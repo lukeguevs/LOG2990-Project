@@ -1,20 +1,8 @@
-.container {
+.title {
     height: 100%;
     display: flex;
+    justify-content: center;
 }
 
-.play-area-container {
-    overflow: auto;
-    flex: 1 1 auto;
-}
 
-.play-area {
-    display: grid;
-    outline: none;
-    height: 100vh;
-}
 
-#sidebar {
-    flex-basis: 350px;
-    min-width: 200px;
-}
