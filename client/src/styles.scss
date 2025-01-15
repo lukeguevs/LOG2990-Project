@@ -88,3 +88,14 @@ body {
     margin: 0;
     padding: 0;
 }
+
+.button {
+    margin-top: 10px;
+    width: 400px;
+    text-align: center;
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    font-family: 'Press Start 2P', sans-serif;
+    transition-duration: 0.3s;
+}
