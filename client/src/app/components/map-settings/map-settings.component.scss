@@ -41,10 +41,12 @@
 
     button {
         &:disabled {
+            color: black;
             background-color: #ccc;
         }
 
         &:hover {
+            color: white;
             background-color: #0056b3;
         }
     }
