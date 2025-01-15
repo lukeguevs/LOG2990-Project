@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { NgForOf, NgStyle } from '@angular/common';
 
 const GRID_SIZE_20 = 20;
@@ -22,18 +22,46 @@ export class GameGridComponent {
     selectedGridSize: number = GRID_SIZE_10;
 
     grid: string[][] = [];
+    gameName: string = '';
+    gameMode: string = '';
+    mapSize: string = '';
+    private dragTimeout: unknown;
 
     constructor() {
         this.initializeGrid();
     }
 
-    initializeGrid() {
-        this.grid = Array.from({ length: this.selectedGridSize }, () => Array.from({ length: this.selectedGridSize }, () => ' '));
+    ngOnInit() {
+        const state = window.history.state;
+
+        if (state) {
+            this.gameName = state.gameName || '';
+            this.gameMode = state.gameMode || '';
+            this.mapSize = state.mapSize || '10x10';
+        }
+
+        this.setGridSize();
+
+        this.initializeGrid();
     }
 
-    changeGridSize(size: number) {
-        this.selectedGridSize = size;
-        this.initializeGrid();
+    setGridSize() {
+        if (this.mapSize === '10x10') {
+            this.selectedGridSize = GRID_SIZE_10;
+        } else if (this.mapSize === '15x15') {
+            this.selectedGridSize = GRID_SIZE_15;
+        } else if (this.mapSize === '20x20') {
+            this.selectedGridSize = GRID_SIZE_20;
+        }
+    }
+
+    initializeGrid() {
+        this.grid = Array.from(
+            {
+                length: this.selectedGridSize,
+            },
+            () => Array.from({ length: this.selectedGridSize }, () => ' '),
+        );
     }
 
     updateTile(rowIndex: number, colIndex: number) {
