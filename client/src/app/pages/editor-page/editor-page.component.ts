@@ -10,4 +10,14 @@ import { GameGridComponent } from '@app/components/game-grid/game-grid.component
     imports: [TileBarComponent, ItemBarComponent, GameGridComponent],
     standalone: true,
 })
-export class EditorPageComponent {}
+export class EditorPageComponent {
+    draggedItem: string = '';
+
+    onItemDragged(item: string) {
+        this.draggedItem = item;
+    }
+
+    onTileDropped(event: { rowIndex: number; colIndex: number }) {
+        alert(`Item dropped at row: ${event.rowIndex}, col: ${event.colIndex}`);
+    }
+}

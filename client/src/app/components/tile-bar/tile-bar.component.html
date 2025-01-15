@@ -1,8 +1,18 @@
 <div class="container">
     <div><p class="game-text bar-title">Outil à Tuile</p></div>
-    <div class="tile-icon"> tile delete</div>
-    <div class="tile-icon"> tile water</div>
-    <div class="tile-icon"> tile earth</div>
-    <div class="tile-icon"> tile ice</div>
-    <div class="tile-icon"> tile door</div>
+    <div class="tile-icon" draggable="true" (dragstart)="onDragStart($event, 'Tile Delete')">
+        <p> tile delete </p>
+    </div>
+    <div class="tile-icon" draggable="true" (dragstart)="onDragStart($event, 'Tile Water')">
+        <p> tile water </p>
+    </div>
+    <div class="tile-icon" draggable="true" (dragstart)="onDragStart($event, 'Tile Ground')">
+        <p> tile ground </p>
+    </div>
+    <div class="tile-icon" draggable="true" (dragstart)="onDragStart($event, 'Tile Ice')">
+        <p> tile ice </p>
+    </div>
+    <div class="tile-icon" draggable="true" (dragstart)="onDragStart($event, 'Tile Door')">
+        <p> tile door </p>
+    </div>
 </div>

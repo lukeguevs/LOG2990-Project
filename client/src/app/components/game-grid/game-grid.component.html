@@ -1,8 +1,14 @@
 <div class="grid-container">
-  <div class="grid" [ngStyle]="{'grid-template-columns': 'repeat(' + selectedGridSize + ', 1fr)'}">
-    <div *ngFor="let row of getGrid(); let i = index">
-      <div *ngFor="let tile of row" class="tile">
-        <!-- Optionally display something inside each tile -->
+  <div class="grid" [ngStyle]="{'grid-template-columns': 'repeat(' + selectedGridSize + ', 1fr)', 'grid-template-rows': 'repeat(' + selectedGridSize + ', 1fr)'}">
+    <div *ngFor="let row of getGrid(); let rowIndex = index">
+      <div *ngFor="let tile of row; let colIndex = index"
+           class="tile"
+           (dragover)="onDragOver($event, rowIndex, colIndex)"
+           (dragleave)="onDragLeave($event, rowIndex, colIndex)"
+           (drop)="onDrop($event, rowIndex, colIndex)">
+        <p *ngIf="isTileDragged(rowIndex, colIndex)" class="dragged-item-text">
+          {{ draggedItem }}
+        </p>
       </div>
     </div>
   </div>
