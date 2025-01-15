@@ -12,7 +12,7 @@ const GRID_SIZE_10 = 10;
     styleUrls: ['./game-grid.component.scss'],
     imports: [NgStyle, NgForOf],
 })
-export class GameGridComponent {
+export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = '';
     @Output() tileDropped = new EventEmitter<{ rowIndex: number; colIndex: number }>();
     isDragging: boolean = false;
@@ -25,7 +25,6 @@ export class GameGridComponent {
     gameName: string = '';
     gameMode: string = '';
     mapSize: string = '';
-    private dragTimeout: unknown;
 
     constructor() {
         this.initializeGrid();
@@ -79,16 +78,10 @@ export class GameGridComponent {
             this.isDeleting = true;
             this.updateTile(rowIndex, colIndex);
         }
-        
-    }
-
-    onContextMenu(event: MouseEvent, rowIndex: number, colIndex: number) {
-        event.preventDefault();
     }
 
     onMouseEnter(rowIndex: number, colIndex: number) {
         if (this.isDragging) this.updateTile(rowIndex, colIndex);
-        
     }
 
     onTileClick(rowIndex: number, colIndex: number) {
