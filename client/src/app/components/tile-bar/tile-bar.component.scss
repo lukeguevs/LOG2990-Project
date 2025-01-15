@@ -1,0 +1,19 @@
+.container {
+    width: 15vh;
+    height: 100vh;
+    background-color: slategrey;
+    border: 2px solid black;
+    padding: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 50px;
+
+    position: absolute;
+}
+
+.bar-title {
+    font-size: 15px;
+    line-height: 2;
+}
