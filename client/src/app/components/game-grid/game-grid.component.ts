@@ -5,6 +5,8 @@ const GRID_SIZE_20 = 20;
 const GRID_SIZE_15 = 15;
 const GRID_SIZE_10 = 10;
 
+const WAIT_TIME = 1;
+
 @Component({
     selector: 'app-game-grid',
     standalone: true,
@@ -12,8 +14,6 @@ const GRID_SIZE_10 = 10;
     styleUrls: ['./game-grid.component.scss'],
     imports: [NgStyle, NgForOf, NgIf],
 })
-
-//TO DO : faire une map (Tile (row,col) : type) pour update le visuel et faire en sorte de remettre a zero draggedOverTiles quand la tile est dropped
 export class GameGridComponent {
     @Input() draggedItem: string = '';
     @Output() tileDropped = new EventEmitter<{ rowIndex: number; colIndex: number }>();
@@ -21,47 +21,39 @@ export class GameGridComponent {
     gridSizes = [GRID_SIZE_20, GRID_SIZE_15, GRID_SIZE_10];
     selectedGridSize: number = GRID_SIZE_10;
 
-    draggedOverTiles: Set<string> = new Set();
+    grid: string[][] = [];
+    private dragTimeout: unknown;
 
-    getGrid() {
-        const size = this.selectedGridSize;
-        return Array(size)
-            .fill(null)
-            .map(() => Array(size).fill(null));
+    constructor() {
+        this.initializeGrid();
+    }
+
+    initializeGrid() {
+        this.grid = Array.from({ length: this.selectedGridSize }, () => Array.from({ length: this.selectedGridSize }, () => 'Base Tile'));
     }
 
     changeGridSize(size: number) {
         this.selectedGridSize = size;
+        this.initializeGrid();
     }
 
     onDragOver(event: DragEvent, rowIndex: number, colIndex: number) {
         event.preventDefault();
-        const target = event.target as HTMLElement;
+        if (this.dragTimeout) {
+            // @ts-ignore
+            clearTimeout(this.dragTimeout);
+        }
 
-        const tileKey = `${rowIndex}-${colIndex}`;
-        this.draggedOverTiles.add(tileKey);
-        target.classList.add('highlight');
+        this.dragTimeout = setTimeout(() => {
+            if (this.draggedItem === 'Tile Delete') {
+                this.grid[rowIndex][colIndex] = 'Base Tile';
+            } else {
+                this.grid[rowIndex][colIndex] = this.draggedItem;
+            }
+        }, WAIT_TIME);
     }
 
-    onDrop(event: DragEvent, rowIndex: number, colIndex: number) {
-        event.preventDefault();
-        const target = event.target as HTMLElement;
-        target.classList.remove('highlight');
-
-        this.tileDropped.emit({ rowIndex, colIndex });
-        this.draggedOverTiles.clear();
-    }
-
-    onDragLeave(event: DragEvent, rowIndex: number, colIndex: number) {
-        const target = event.target as HTMLElement;
-        target.classList.remove('highlight');
-
-        const tileKey = `${rowIndex}-${colIndex}`;
-        this.draggedOverTiles.delete(tileKey);
-    }
-
-    isTileDragged(rowIndex: number, colIndex: number): boolean {
-        const tileKey = `${rowIndex}-${colIndex}`;
-        return this.draggedOverTiles.has(tileKey);
+    getTileContent(rowIndex: number, colIndex: number): string {
+        return this.grid[rowIndex][colIndex] || 'Base Tile';
     }
 }
