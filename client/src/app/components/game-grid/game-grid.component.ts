@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { NgForOf, NgStyle } from '@angular/common';
 
 const GRID_SIZE_20 = 20;
@@ -14,7 +14,7 @@ const WAIT_TIME = 1;
     styleUrls: ['./game-grid.component.scss'],
     imports: [NgStyle, NgForOf],
 })
-export class GameGridComponent {
+export class GameGridComponent implements OnInit {
     @Input() draggedItem: string = '';
     @Output() tileDropped = new EventEmitter<{ rowIndex: number; colIndex: number }>();
 
@@ -22,19 +22,46 @@ export class GameGridComponent {
     selectedGridSize: number = GRID_SIZE_20;
 
     grid: string[][] = [];
+    gameName: string = '';
+    gameMode: string = '';
+    mapSize: string = '';
     private dragTimeout: unknown;
 
     constructor() {
         this.initializeGrid();
     }
 
-    initializeGrid() {
-        this.grid = Array.from({ length: this.selectedGridSize }, () => Array.from({ length: this.selectedGridSize }, () => ' '));
+    ngOnInit() {
+        const state = window.history.state;
+
+        if (state) {
+            this.gameName = state.gameName || '';
+            this.gameMode = state.gameMode || '';
+            this.mapSize = state.mapSize || '10x10';
+        }
+
+        this.setGridSize();
+
+        this.initializeGrid();
     }
 
-    changeGridSize(size: number) {
-        this.selectedGridSize = size;
-        this.initializeGrid();
+    setGridSize() {
+        if (this.mapSize === '10x10') {
+            this.selectedGridSize = GRID_SIZE_10;
+        } else if (this.mapSize === '15x15') {
+            this.selectedGridSize = GRID_SIZE_15;
+        } else if (this.mapSize === '20x20') {
+            this.selectedGridSize = GRID_SIZE_20;
+        }
+    }
+
+    initializeGrid() {
+        this.grid = Array.from(
+            {
+                length: this.selectedGridSize,
+            },
+            () => Array.from({ length: this.selectedGridSize }, () => ' '),
+        );
     }
 
     onDragOver(event: DragEvent, rowIndex: number, colIndex: number) {
