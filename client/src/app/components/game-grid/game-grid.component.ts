@@ -19,7 +19,7 @@ export class GameGridComponent {
     @Output() tileDropped = new EventEmitter<{ rowIndex: number; colIndex: number }>();
 
     gridSizes = [GRID_SIZE_20, GRID_SIZE_15, GRID_SIZE_10];
-    selectedGridSize: number = GRID_SIZE_10;
+    selectedGridSize: number = GRID_SIZE_20;
 
     grid: string[][] = [];
     private dragTimeout: unknown;
@@ -29,7 +29,7 @@ export class GameGridComponent {
     }
 
     initializeGrid() {
-        this.grid = Array.from({ length: this.selectedGridSize }, () => Array.from({ length: this.selectedGridSize }, () => 'Base Tile'));
+        this.grid = Array.from({ length: this.selectedGridSize }, () => Array.from({ length: this.selectedGridSize }, () => ' '));
     }
 
     changeGridSize(size: number) {
@@ -46,7 +46,7 @@ export class GameGridComponent {
 
         this.dragTimeout = setTimeout(() => {
             if (this.draggedItem === 'Tile Delete') {
-                this.grid[rowIndex][colIndex] = 'Base Tile';
+                this.grid[rowIndex][colIndex] = ' ';
             } else {
                 this.grid[rowIndex][colIndex] = this.draggedItem;
             }
@@ -55,5 +55,9 @@ export class GameGridComponent {
 
     getTileContent(rowIndex: number, colIndex: number): string {
         return this.grid[rowIndex][colIndex] || 'Base Tile';
+    }
+
+    getTileSize(): string {
+        return `calc(80vmin / ${this.selectedGridSize})`;
     }
 }
