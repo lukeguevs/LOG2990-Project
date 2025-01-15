@@ -17,7 +17,8 @@ export class MapSettingsComponent {
     constructor(private router: Router) {}
 
     onSubmit(): void {
-        const newId = 1;
-        this.router.navigate([`/editor/${newId}`]);
+        this.router.navigate([`/editor/${this.gameName}`], {
+            state: { gameName: this.gameName, gameMode: this.gameMode, mapSize: this.mapSize },
+        });
     }
 }
