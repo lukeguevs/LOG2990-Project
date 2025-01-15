@@ -1,34 +1,22 @@
-.grid-container {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	height: 850px;
-	width: 850px;
-	margin: 0;
-	padding: 0;
-	position: relative;
-}
+
 
 .grid {
-	display: grid;
-	width: 100%;
-	height: 100%;
-	aspect-ratio: 1;
-	grid-template-columns: repeat(20, 1fr);
-	grid-template-rows: repeat(20, 1fr);
-	gap: 0;
+    display: grid;
+    justify-content: center;
+    width: 50vw;
+    height: 50vh; 
 }
 
 .tile {
-	border: 3px solid black;
-	background-color: lightgray;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	box-sizing: border-box;
-	position: relative;
-	width: 100%;
-	height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ccc;
+    border: 1px solid #aaa;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 1rem;
+    user-select: none;
 }
 
 .tile.highlight {

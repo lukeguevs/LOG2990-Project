@@ -1,21 +1,16 @@
-<div class="grid-container">
+<div class="grid" [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'">
   <div
-    class="grid"
-    [ngStyle]="{
-      'grid-template-columns': 'repeat(' + selectedGridSize + ', 1fr)',
-      'grid-template-rows': 'repeat(' + selectedGridSize + ', 1fr)'
-    }"
+      *ngFor="let row of grid; let rowIndex = index"
+      class="row"
+      [ngStyle]="{ height: getTileSize() }"
   >
-    <div *ngFor="let row of grid; let rowIndex = index">
       <div
-        *ngFor="let tile of row; let colIndex = index"
-        class="tile"
-        (dragover)="onDragOver($event, rowIndex, colIndex)"
+          *ngFor="let tile of row; let colIndex = index"
+          class="tile"
+          [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
+          (dragover)="onDragOver($event, rowIndex, colIndex)"
       >
-<p>
-  {{ getTileContent(rowIndex, colIndex) }}
-</p>
+          {{ getTileContent(rowIndex, colIndex) }}
       </div>
-    </div>
   </div>
 </div>
