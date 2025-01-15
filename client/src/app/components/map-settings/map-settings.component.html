@@ -1,0 +1,34 @@
+<div class="map-settings-container">
+    <h2 class="game-text">Réglages De La Carte</h2>
+
+    <form class="map-settings-form" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+            <label class="game-text small-text" for="gameName">Nom De La Carte</label>
+            <input type="text" id="gameName" name="gameName" [(ngModel)]="gameName"
+                   placeholder="Entrez le nom de la carte" required />
+        </div>
+
+        <div class="form-group">
+            <label class="game-text small-text" for="gameMode">Mode du jeu</label>
+            <select id="gameMode" name="gameMode" [(ngModel)]="gameMode" required>
+                <option value="" disabled selected>Choisissez un mode de jeu</option>
+                <option value="classique">Classique</option>
+                <option value="captureFlag">Capture the Flag</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="game-text small-text" for="mapSize">Grandeur De La Carte</label>
+            <select id="mapSize" name="mapSize" [(ngModel)]="mapSize" required>
+                <option value="" disabled selected>Choisissez une taille de carte</option>
+                <option value="10x10">10x10</option>
+                <option value="15x15">15x15</option>
+                <option value="20x20">20x20</option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" [disabled]="!gameName || !gameMode || !mapSize">Éditer La Carte</button>
+        </div>
+    </form>
+</div>
