@@ -1,0 +1,9 @@
+<div class="grid-container">
+  <div class="grid" [ngStyle]="{'grid-template-columns': 'repeat(' + selectedGridSize + ', 1fr)'}">
+    <div *ngFor="let row of getGrid(); let i = index">
+      <div *ngFor="let tile of row" class="tile">
+        <!-- Optionally display something inside each tile -->
+      </div>
+    </div>
+  </div>
+</div>

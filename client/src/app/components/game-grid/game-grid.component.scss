@@ -1,0 +1,15 @@
+.grid {
+  display: grid;
+  gap: 2px;
+  width: 45%;
+  height: 45%;
+  margin: 0 auto;
+}
+
+.tile {
+  background-color: lightgrey;
+  border: 1px solid black;
+  width: 100%;
+  height: 0;
+  padding-top: 100%;
+}
