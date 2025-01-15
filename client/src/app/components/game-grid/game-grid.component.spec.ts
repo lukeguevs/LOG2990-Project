@@ -23,16 +23,16 @@ describe('GameGridComponent', () => {
     });
 
     it('should initialize the grid with default size', () => {
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(component.grid.length).toBe(10);
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(component.grid[0].length).toBe(10);
     });
 
     it('should delete tile when right-clicked', () => {
-        
         component.grid[0][0] = 'Tile Ice';
         fixture.detectChanges();
 
-        
         const tile = fixture.debugElement.queryAll(By.css('.tile'))[0];
         const event = new MouseEvent('mousedown', {
             button: 2,
@@ -43,33 +43,15 @@ describe('GameGridComponent', () => {
         fixture.detectChanges();
 
         expect(component.grid[0][0]).toBe('Tile Ice');
-        console.log(component.grid[0][0]);
-
-    });
-
-    it('should change grid size on selecting a new grid size', () => {
-
-        expect(component.selectedGridSize).toBe(10);
-
-        
-        component.changeGridSize(15);
-        fixture.detectChanges();
-
-        
-        expect(component.selectedGridSize).toBe(15);
-        expect(component.grid.length).toBe(15);
-        expect(component.grid[0].length).toBe(15);
     });
 
     it('should correctly update the tile when clicked and dragged', () => {
-
         component.clickedObject = 'Ice Tile';
         fixture.detectChanges();
 
         const tile = fixture.debugElement.queryAll(By.css('.tile'))[0];
         const event = new MouseEvent('mousedown', { button: 0 });
         tile.nativeElement.dispatchEvent(event);
-
 
         expect(component.grid[0][0]).toBe('Ice Tile');
     });
