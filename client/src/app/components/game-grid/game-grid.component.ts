@@ -80,6 +80,10 @@ export class GameGridComponent implements OnInit {
         }
     }
 
+    onContextMenu(event: MouseEvent) {
+        event.preventDefault();
+    }
+
     onMouseEnter(rowIndex: number, colIndex: number) {
         if (this.isDragging) this.updateTile(rowIndex, colIndex);
     }

@@ -11,7 +11,7 @@
             (mousedown)="onMouseDown($event, rowIndex, colIndex)"
             (mouseenter)="onMouseEnter(rowIndex, colIndex)"
             (click) = "onTileClick(rowIndex, colIndex)"
-            (contextmenu) = "onContextMenu($event, rowIndex, colIndex)"
+            (contextmenu) = "onContextMenu($event)"
 
         >
           {{ getTileContent(rowIndex, colIndex) }}
