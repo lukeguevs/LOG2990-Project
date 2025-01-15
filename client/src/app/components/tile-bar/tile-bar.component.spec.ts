@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TileBarCompomnent } from '@app/components/tile-bar/tile-bar.component';
+import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
 
-describe('TileBarCompomnent', () => {
-    let component: TileBarCompomnent;
-    let fixture: ComponentFixture<TileBarCompomnent>;
+describe('TileBarComponent', () => {
+    let component: TileBarComponent;
+    let fixture: ComponentFixture<TileBarComponent>;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [TileBarCompomnent],
+            imports: [TileBarComponent],
         }).compileComponents();
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(TileBarCompomnent);
+        fixture = TestBed.createComponent(TileBarComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
     });
