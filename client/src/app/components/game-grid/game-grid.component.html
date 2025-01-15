@@ -1,4 +1,4 @@
-<div class="grid" [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'">
+<div class="grid" [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'" (mouseup) = "onMouseUp()">
   <div
       *ngFor="let row of grid; let rowIndex = index"
       class="row"
@@ -6,10 +6,14 @@
   >
       <div
           *ngFor="let tile of row; let colIndex = index"
-          class="tile"
-          [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
-          (dragover)="onDragOver($event, rowIndex, colIndex)"
-      >
+            class="tile"
+            [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
+            (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+            (mouseenter)="onMouseEnter(rowIndex, colIndex)"
+            (click) = "onTileClick(rowIndex, colIndex)"
+            (contextmenu) = "onContextMenu($event, rowIndex, colIndex)"
+
+        >
           {{ getTileContent(rowIndex, colIndex) }}
       </div>
   </div>

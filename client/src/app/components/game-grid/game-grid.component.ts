@@ -5,8 +5,6 @@ const GRID_SIZE_20 = 20;
 const GRID_SIZE_15 = 15;
 const GRID_SIZE_10 = 10;
 
-const WAIT_TIME = 1;
-
 @Component({
     selector: 'app-game-grid',
     standalone: true,
@@ -15,14 +13,15 @@ const WAIT_TIME = 1;
     imports: [NgStyle, NgForOf],
 })
 export class GameGridComponent {
-    @Input() draggedItem: string = '';
+    @Input() clickedObject: string = '';
     @Output() tileDropped = new EventEmitter<{ rowIndex: number; colIndex: number }>();
+    isDragging: boolean = false;
+    isDeleting: boolean = false;
 
     gridSizes = [GRID_SIZE_20, GRID_SIZE_15, GRID_SIZE_10];
-    selectedGridSize: number = GRID_SIZE_20;
+    selectedGridSize: number = GRID_SIZE_10;
 
     grid: string[][] = [];
-    private dragTimeout: unknown;
 
     constructor() {
         this.initializeGrid();
@@ -37,27 +36,45 @@ export class GameGridComponent {
         this.initializeGrid();
     }
 
-    onDragOver(event: DragEvent, rowIndex: number, colIndex: number) {
-        event.preventDefault();
-        if (this.dragTimeout) {
-            // @ts-ignore
-            clearTimeout(this.dragTimeout);
-        }
+    updateTile(rowIndex: number, colIndex: number) {
+        if (this.clickedObject) this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
+    }
 
-        this.dragTimeout = setTimeout(() => {
-            if (this.draggedItem === 'Tile Delete') {
-                this.grid[rowIndex][colIndex] = ' ';
-            } else {
-                this.grid[rowIndex][colIndex] = this.draggedItem;
-            }
-        }, WAIT_TIME);
+    onMouseDown(event: MouseEvent, rowIndex: number, colIndex: number) {
+        if (event.button === 0) {
+            this.isDragging = true;
+            this.updateTile(rowIndex, colIndex);
+            this.isDeleting = false;
+        }
+        if (event.button === 2) {
+            this.isDragging = true;
+            this.isDeleting = true;
+            this.updateTile(rowIndex, colIndex);
+        }
+        
+    }
+
+    onContextMenu(event: MouseEvent, rowIndex: number, colIndex: number) {
+        event.preventDefault();
+    }
+
+    onMouseEnter(rowIndex: number, colIndex: number) {
+        if (this.isDragging) this.updateTile(rowIndex, colIndex);
+        
+    }
+
+    onTileClick(rowIndex: number, colIndex: number) {
+        this.updateTile(rowIndex, colIndex);
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {
-        return this.grid[rowIndex][colIndex] || 'Base Tile';
+        return this.grid[rowIndex][colIndex] || ' ';
     }
 
     getTileSize(): string {
         return `calc(80vmin / ${this.selectedGridSize})`;
+    }
+    onMouseUp() {
+        this.isDragging = false;
     }
 }
