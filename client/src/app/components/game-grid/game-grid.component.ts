@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { NgForOf, NgIf, NgStyle } from '@angular/common';
+import { NgForOf, NgStyle } from '@angular/common';
 
 const GRID_SIZE_20 = 20;
 const GRID_SIZE_15 = 15;
@@ -12,7 +12,7 @@ const WAIT_TIME = 1;
     standalone: true,
     templateUrl: './game-grid.component.html',
     styleUrls: ['./game-grid.component.scss'],
-    imports: [NgStyle, NgForOf, NgIf],
+    imports: [NgStyle, NgForOf],
 })
 export class GameGridComponent {
     @Input() draggedItem: string = '';

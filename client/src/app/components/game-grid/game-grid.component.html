@@ -12,7 +12,7 @@
         class="tile"
         (dragover)="onDragOver($event, rowIndex, colIndex)"
       >
-<p *ngIf="getTileContent(rowIndex, colIndex) !== 'Base Tile'" [ngStyle]="{ 'color': 'blue' }">
+<p>
   {{ getTileContent(rowIndex, colIndex) }}
 </p>
       </div>
