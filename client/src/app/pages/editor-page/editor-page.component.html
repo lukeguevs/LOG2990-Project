@@ -1,11 +1,11 @@
 <div class="page-container">
     <div class="left-bar">
-        <app-tile-bar (dragged)="onItemDragged($event)"></app-tile-bar>
+        <app-tile-bar (clicked)="onItemClick($event)"></app-tile-bar>
     </div>
     <div class="center-content">
         <p class="game-text title"> Game Editor </p>
         <app-game-grid
-            [draggedItem]="draggedItem"
+            [clickedObject]="clickedObject"
             (tileDropped)="onTileDropped($event)">
         </app-game-grid>
     </div>

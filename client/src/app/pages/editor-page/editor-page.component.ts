@@ -11,10 +11,10 @@ import { GameGridComponent } from '@app/components/game-grid/game-grid.component
     standalone: true,
 })
 export class EditorPageComponent {
-    draggedItem: string = '';
+    clickedObject: string = '';
 
-    onItemDragged(item: string) {
-        this.draggedItem = item;
+    onItemClick(item: string) {
+        this.clickedObject= item;
     }
 
     onTileDropped(event: { rowIndex: number; colIndex: number }) {
