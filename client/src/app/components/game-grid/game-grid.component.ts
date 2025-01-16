@@ -15,6 +15,20 @@ const GRID_SIZE_10 = 10;
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = '';
     @Output() tileDropped = new EventEmitter<{ rowIndex: number; colIndex: number }>();
+    isDragging: boolean = false;
+    isDeleting: boolean = false;
+
+    gridSizes = [GRID_SIZE_20, GRID_SIZE_15, GRID_SIZE_10];
+    selectedGridSize: number = GRID_SIZE_10;
+
+    grid: string[][] = [];
+    gameName: string = '';
+    gameMode: string = '';
+    mapSize: string = '';
+
+    constructor() {
+        this.initializeGrid();
+    }
     @HostListener('document:mousedown', ['$event'])
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
         if (event.button === 0) {
@@ -32,14 +46,15 @@ export class GameGridComponent implements OnInit {
 
         event.preventDefault();
     }
-
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
         if (!this.isDragging) return;
 
         const target = event.target as HTMLElement;
         if (target && target.classList.contains('tile')) {
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             const rowIndex = +target.getAttribute('data-row')!;
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             const colIndex = +target.getAttribute('data-col')!;
             this.updateTile(rowIndex, colIndex);
         }
@@ -53,20 +68,6 @@ export class GameGridComponent implements OnInit {
     @HostListener('document:contextmenu', ['$event'])
     onContextMenu(event: MouseEvent) {
         event.preventDefault();
-    }
-    isDragging: boolean = false;
-    isDeleting: boolean = false;
-
-    gridSizes = [GRID_SIZE_20, GRID_SIZE_15, GRID_SIZE_10];
-    selectedGridSize: number = GRID_SIZE_10;
-
-    grid: string[][] = [];
-    gameName: string = '';
-    gameMode: string = '';
-    mapSize: string = '';
-
-    constructor() {
-        this.initializeGrid();
     }
 
     ngOnInit() {
