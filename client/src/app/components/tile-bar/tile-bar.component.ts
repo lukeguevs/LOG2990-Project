@@ -1,7 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Subject } from 'rxjs';
-
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
@@ -18,8 +16,6 @@ export class TileBarComponent {
     currentTileDescription = '';
     currentTilePosition = { top: 0, left: 0 };
 
-    private mouseOverSubject = new Subject<{ tile: string; tileElement: HTMLElement }>();
-
     // eslint-disable-next-line @typescript-eslint/member-ordering
     tileDescriptions = new Map<string, string>([
         ['Water', 'Water tile, useful for creating rivers.'],
@@ -35,11 +31,6 @@ export class TileBarComponent {
             this.currentTileDescription = '';
             this.clicked.emit('');
         }
-    }
-
-    onMouseOver(tile: string, tileElement: EventTarget | null) {
-        if (!tileElement) return;
-        this.mouseOverSubject.next({ tile, tileElement: tileElement as HTMLElement });
     }
 
     onMouseOut() {
