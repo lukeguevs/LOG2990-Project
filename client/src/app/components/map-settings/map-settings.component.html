@@ -4,8 +4,11 @@
     <form class="map-settings-form" (ngSubmit)="onSubmit()">
         <div class="form-group">
             <label class="game-text small-text" for="gameName">Nom De La Carte</label>
-            <input type="text" id="gameName" name="gameName" [(ngModel)]="gameName"
-                   placeholder="Entrez le nom de la carte" required />
+            <input type="text" id="gameName"
+                   #gameNameInput
+                   name="gameName" [(ngModel)]="gameName"
+                   (click)="onFilling()"
+                   placeholder="Entrez le nom de la carte" />
         </div>
 
         <div class="form-group">
@@ -28,8 +31,8 @@
         </div>
 
         <div class="form-actions">
-            <button class="button" id="editor-button" type="submit"
-                    [disabled]="!gameName || !gameMode || !mapSize">Éditer La Carte</button>
+            <button (click)="onClick()"
+                class="button" id="editor-button">Éditer La Carte</button>
         </div>
     </form>
 </div>
