@@ -1,34 +1,14 @@
 <div class="container">
-	<div>
-		<p class="game-text bar-title">Outil à Tuile</p>
-	</div>
-	<div
-		class="tile-icon"
-		[ngClass]="{ 'selected-border': selectedTile === 'Tile Water' }"
-		(click)="onClick($event, 'Tile Water')"
-	>
-		<p>tile water</p>
-	</div>
-	<div
-		class="tile-icon"
-		[ngClass]="{ 'selected-border': selectedTile === 'Tile Ground' }"
-		(click)="onClick($event, 'Tile Ground')"
-	>
-		<p>tile ground</p>
-	</div>
-	<div
-		class="tile-icon"
-		[ngClass]="{ 'selected-border': selectedTile === 'Tile Ice' }"
-		(click)="onClick($event, 'Tile Ice')"
-	>
-		<p>tile ice</p>
-	</div>
-	<div
-		class="tile-icon"
-		[ngClass]="{ 'selected-border': selectedTile === 'Tile Door' }"
-		(click)="onClick($event, 'Tile Door')"
-	>
-		<p>tile door</p>
-	</div>
+    <div><p class="game-text bar-title">Outil à Tuile</p></div>
+    
+    <div class="tile-icon" 
+         *ngFor="let tile of tiles" 
+          (mouseover)="onMouseOver(tile, $event.target)"
+          (mouseout)="onMouseOut()"
+          (click)="onClick($event, tile)"
+          [matTooltip]="tileDescriptions.get(tile)"
+          >
+        <p>{{ tile }}</p>
+    </div>
 </div>
 
