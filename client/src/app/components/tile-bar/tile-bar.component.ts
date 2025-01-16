@@ -13,7 +13,12 @@ export class TileBarComponent {
     selectedTile: string = '';
 
     onClick(event: MouseEvent, tile: string) {
-        this.clicked.emit(tile);
-        this.selectedTile = tile;
+        if (!(this.selectedTile === tile)) {
+            this.selectedTile = tile;
+            this.clicked.emit(tile);
+        } else {
+            this.selectedTile = '';
+            this.clicked.emit('');
+        }
     }
 }
