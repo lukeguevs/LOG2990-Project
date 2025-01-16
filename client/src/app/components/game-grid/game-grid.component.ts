@@ -18,7 +18,6 @@ export class GameGridComponent implements OnInit {
     isDragging: boolean = false;
     isDeleting: boolean = false;
 
-    gridSizes = [GRID_SIZE_20, GRID_SIZE_15, GRID_SIZE_10];
     selectedGridSize: number = GRID_SIZE_10;
 
     grid: string[][] = [];
@@ -99,15 +98,13 @@ export class GameGridComponent implements OnInit {
             {
                 length: this.selectedGridSize,
             },
-            () => Array.from({ length: this.selectedGridSize }, () => ' '),
+            () => Array.from({ length: this.selectedGridSize }, () => ''),
         );
     }
 
     updateTile(rowIndex: number, colIndex: number) {
         if (rowIndex === undefined || colIndex === undefined) return;
-        if (this.clickedObject) {
-            this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
-        }
+        this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
     }
 
     onTileClick(rowIndex: number, colIndex: number) {

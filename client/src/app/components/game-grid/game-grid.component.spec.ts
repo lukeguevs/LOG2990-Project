@@ -33,16 +33,22 @@ describe('GameGridComponent', () => {
         component.grid[0][0] = 'Tile Ice';
         fixture.detectChanges();
 
-        const tile = fixture.debugElement.queryAll(By.css('.tile'))[0];
         const event = new MouseEvent('mousedown', {
             button: 2,
             bubbles: true,
             cancelable: true,
         });
-        tile.nativeElement.dispatchEvent(event);
+
+        const rowIndex = 0;
+        const colIndex = 0;
+
+        spyOn(component, 'updateTile').and.callThrough();
+
+        component.onMouseDown(event, rowIndex, colIndex);
         fixture.detectChanges();
 
-        expect(component.grid[0][0]).toBe('Tile Ice');
+        expect(component.updateTile).toHaveBeenCalledWith(rowIndex, colIndex);
+        expect(component.grid[rowIndex][colIndex]).toBe(' ');
     });
 
     it('should correctly update the tile when clicked and dragged', () => {

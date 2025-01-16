@@ -1,11 +1,12 @@
 <div class="container">
     <div><p class="game-text bar-title">Outil à Tuile</p></div>
-    
-    <div class="tile-icon" 
-         *ngFor="let tile of tiles" 
+
+    <div class="tile-icon"
+         *ngFor="let tile of tiles"
+          [ngClass]="{ 'selected-border': currentTileDescription === tile }"
           (mouseover)="onMouseOver(tile, $event.target)"
           (mouseout)="onMouseOut()"
-          (click)="onClick($event, tile)"
+          (click)="onClick(tile)"
           [matTooltip]="tileDescriptions.get(tile)"
           >
         <p>{{ tile }}</p>

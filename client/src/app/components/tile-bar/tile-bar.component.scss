@@ -1,5 +1,5 @@
 .container {
-    width: 15vh;
+    width: 15vw;
     height: 100vh;
     background-color: slategrey;
     border-right: 2pt solid black;
@@ -30,3 +30,6 @@
     align-items: center;
 }
 
+.selected-border {
+    border-color: yellow;
+}

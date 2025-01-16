@@ -4,6 +4,7 @@
     grid-template-rows: auto 1fr;
     height: 100vh;
     gap: 20pt;
+    background-color: #001160;
 }
 
 .left-bar, .right-bar {
@@ -21,10 +22,11 @@
     font-size: 24pt;
     margin-bottom: 20pt;
     margin-top: 20pt;
-    color: black;
+    color: white;
 }
 
 .app-game-grid {
     width: 100%;
     height: auto;
 }
+
