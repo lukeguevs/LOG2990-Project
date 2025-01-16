@@ -25,13 +25,13 @@ export class MapSettingsComponent {
 
     onClick(): void {
         if (!this.gameName) {
-            this.gameNameInputRef.nativeElement.style.border = '5px solid red';
+            this.gameNameInputRef.nativeElement.style.border = '5pt solid red';
             this.gameNameInputRef.nativeElement.style.color = 'red';
         }
     }
 
     onFilling(): void {
-        this.gameNameInputRef.nativeElement.style.border = '2px solid black';
+        this.gameNameInputRef.nativeElement.style.border = '5pt solid black';
         this.gameNameInputRef.nativeElement.style.color = 'black';
     }
 }
