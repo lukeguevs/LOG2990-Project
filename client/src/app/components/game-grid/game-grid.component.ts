@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, HostListener } from '@angular/core';
 import { NgForOf, NgStyle } from '@angular/common';
 
 const GRID_SIZE_20 = 20;
@@ -64,28 +64,50 @@ export class GameGridComponent implements OnInit {
     }
 
     updateTile(rowIndex: number, colIndex: number) {
-        if (this.clickedObject) this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
+        if (rowIndex === undefined || colIndex === undefined) return;
+        if (this.clickedObject) {
+            this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
+        }
     }
-
-    onMouseDown(event: MouseEvent, rowIndex: number, colIndex: number) {
+    @HostListener('document:mousedown', ['$event'])
+    onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
         if (event.button === 0) {
             this.isDragging = true;
-            this.updateTile(rowIndex, colIndex);
             this.isDeleting = false;
         }
         if (event.button === 2) {
             this.isDragging = true;
             this.isDeleting = true;
+        }
+
+        if (rowIndex !== undefined && colIndex !== undefined) {
+            this.updateTile(rowIndex, colIndex);
+        }
+
+        event.preventDefault(); 
+    }
+
+    
+    @HostListener('document:mousemove', ['$event'])
+    onMouseMove(event: MouseEvent) {
+        if (!this.isDragging) return;
+
+        const target = event.target as HTMLElement;
+        if (target && target.classList.contains('tile')) {
+            const rowIndex = +target.getAttribute('data-row')!;
+            const colIndex = +target.getAttribute('data-col')!;
             this.updateTile(rowIndex, colIndex);
         }
     }
-
-    onContextMenu(event: MouseEvent) {
+    @HostListener('document:mouseup', ['$event'])
+    onMouseUp(event: MouseEvent) {
         event.preventDefault();
+        this.isDragging = false;
     }
 
-    onMouseEnter(rowIndex: number, colIndex: number) {
-        if (this.isDragging) this.updateTile(rowIndex, colIndex);
+    @HostListener('document:contextmenu', ['$event'])
+    onContextMenu(event: MouseEvent) {
+        event.preventDefault();
     }
 
     onTileClick(rowIndex: number, colIndex: number) {
@@ -98,8 +120,5 @@ export class GameGridComponent implements OnInit {
 
     getTileSize(): string {
         return `calc(80vmin / ${this.selectedGridSize})`;
-    }
-    onMouseUp() {
-        this.isDragging = false;
     }
 }
