@@ -15,6 +15,45 @@ const GRID_SIZE_10 = 10;
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = '';
     @Output() tileDropped = new EventEmitter<{ rowIndex: number; colIndex: number }>();
+    @HostListener('document:mousedown', ['$event'])
+    onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
+        if (event.button === 0) {
+            this.isDragging = true;
+            this.isDeleting = false;
+        }
+        if (event.button === 2) {
+            this.isDragging = true;
+            this.isDeleting = true;
+        }
+
+        if (rowIndex !== undefined && colIndex !== undefined) {
+            this.updateTile(rowIndex, colIndex);
+        }
+
+        event.preventDefault();
+    }
+
+    @HostListener('document:mousemove', ['$event'])
+    onMouseMove(event: MouseEvent) {
+        if (!this.isDragging) return;
+
+        const target = event.target as HTMLElement;
+        if (target && target.classList.contains('tile')) {
+            const rowIndex = +target.getAttribute('data-row')!;
+            const colIndex = +target.getAttribute('data-col')!;
+            this.updateTile(rowIndex, colIndex);
+        }
+    }
+    @HostListener('document:mouseup', ['$event'])
+    onMouseUp(event: MouseEvent) {
+        event.preventDefault();
+        this.isDragging = false;
+    }
+
+    @HostListener('document:contextmenu', ['$event'])
+    onContextMenu(event: MouseEvent) {
+        event.preventDefault();
+    }
     isDragging: boolean = false;
     isDeleting: boolean = false;
 
@@ -68,46 +107,6 @@ export class GameGridComponent implements OnInit {
         if (this.clickedObject) {
             this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
         }
-    }
-    @HostListener('document:mousedown', ['$event'])
-    onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        if (event.button === 0) {
-            this.isDragging = true;
-            this.isDeleting = false;
-        }
-        if (event.button === 2) {
-            this.isDragging = true;
-            this.isDeleting = true;
-        }
-
-        if (rowIndex !== undefined && colIndex !== undefined) {
-            this.updateTile(rowIndex, colIndex);
-        }
-
-        event.preventDefault(); 
-    }
-
-    
-    @HostListener('document:mousemove', ['$event'])
-    onMouseMove(event: MouseEvent) {
-        if (!this.isDragging) return;
-
-        const target = event.target as HTMLElement;
-        if (target && target.classList.contains('tile')) {
-            const rowIndex = +target.getAttribute('data-row')!;
-            const colIndex = +target.getAttribute('data-col')!;
-            this.updateTile(rowIndex, colIndex);
-        }
-    }
-    @HostListener('document:mouseup', ['$event'])
-    onMouseUp(event: MouseEvent) {
-        event.preventDefault();
-        this.isDragging = false;
-    }
-
-    @HostListener('document:contextmenu', ['$event'])
-    onContextMenu(event: MouseEvent) {
-        event.preventDefault();
     }
 
     onTileClick(rowIndex: number, colIndex: number) {

@@ -11,7 +11,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     styleUrls: ['./tile-bar.component.scss'],
     imports: [CommonModule, MatTooltipModule],
 })
-export class TileBarComponent  {
+export class TileBarComponent {
     @Output() clicked = new EventEmitter<string>();
     tiles = ['Ice', 'Water', 'Door'];
 
@@ -20,13 +20,12 @@ export class TileBarComponent  {
 
     private mouseOverSubject = new Subject<{ tile: string; tileElement: HTMLElement }>();
 
+    // eslint-disable-next-line @typescript-eslint/member-ordering
     tileDescriptions = new Map<string, string>([
         ['Water', 'Water tile, useful for creating rivers.'],
         ['Ice', 'Slippery ice tile, hard to walk on.'],
         ['Door', 'A door tile, allows entry and exit.'],
     ]);
-
-    
 
     onClick(event: MouseEvent, item: string) {
         this.clicked.emit(item);
