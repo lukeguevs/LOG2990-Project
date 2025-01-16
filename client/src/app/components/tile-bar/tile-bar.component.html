@@ -3,15 +3,12 @@
     
     <div class="tile-icon" 
          *ngFor="let tile of tiles" 
-          (mouseenter)="onMouseOver(tile, $event.target)"
-          (mouseleave)="onMouseOut()"
-          (click)="onClick($event, tile)">
+          (mouseover)="onMouseOver(tile, $event.target)"
+          (mouseout)="onMouseOut()"
+          (click)="onClick($event, tile)"
+          [matTooltip]="tileDescriptions.get(tile)"
+          >
         <p>{{ tile }}</p>
     </div>
 </div>
-
-<app-popup
-    [description]="tooltipDescription"
-    #tooltip
-></app-popup>
 

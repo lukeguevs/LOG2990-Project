@@ -1,21 +1,24 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { PopupComponent } from '../description-popup/popup.component';
+import { Subject } from 'rxjs';
+
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-tile-bar',
     standalone: true,
     templateUrl: './tile-bar.component.html',
     styleUrls: ['./tile-bar.component.scss'],
-    imports: [CommonModule, PopupComponent],
+    imports: [CommonModule, MatTooltipModule],
 })
-export class TileBarComponent {
+export class TileBarComponent  {
     @Output() clicked = new EventEmitter<string>();
     tiles = ['Ice', 'Water', 'Door'];
 
     currentTileDescription = '';
     currentTilePosition = { top: 0, left: 0 };
-    isTooltipVisible = false;
+
+    private mouseOverSubject = new Subject<{ tile: string; tileElement: HTMLElement }>();
 
     tileDescriptions = new Map<string, string>([
         ['Water', 'Water tile, useful for creating rivers.'],
@@ -23,9 +26,7 @@ export class TileBarComponent {
         ['Door', 'A door tile, allows entry and exit.'],
     ]);
 
-    tooltipDescription = '';
-    tooltipPosition = { top: 0, left: 0 };
-    popupComponent!: PopupComponent;
+    
 
     onClick(event: MouseEvent, item: string) {
         this.clicked.emit(item);
@@ -33,13 +34,11 @@ export class TileBarComponent {
 
     onMouseOver(tile: string, tileElement: EventTarget | null) {
         if (!tileElement) return;
-        const rect = (tileElement as HTMLElement).getBoundingClientRect();
-
-        this.tooltipDescription = this.tileDescriptions.get(tile) || '';
-        this.popupComponent.show(rect.top, rect.left);
+        this.mouseOverSubject.next({ tile, tileElement: tileElement as HTMLElement });
     }
 
     onMouseOut() {
-        this.popupComponent.hide();
+        this.currentTileDescription = '';
+        this.currentTilePosition = { top: 0, left: 0 };
     }
 }
