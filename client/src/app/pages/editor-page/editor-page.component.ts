@@ -14,7 +14,7 @@ export class EditorPageComponent {
     clickedObject: string = '';
 
     onItemClick(item: string) {
-        this.clickedObject= item;
+        this.clickedObject = item;
     }
 
     onTileDropped(event: { rowIndex: number; colIndex: number }) {
