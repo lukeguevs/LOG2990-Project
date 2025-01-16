@@ -21,10 +21,12 @@
 }
 
 .tile-icon {
-    border: 3pt solid #111970;
-    width: 70pt;
-    height: 70pt;
+    padding: 50pt, 50pt;
+    border: 5px solid #111970;
+    width: 70px;
+    height: 70px;
     display: flex;
     justify-content: center;
     align-items: center;
 }
+
