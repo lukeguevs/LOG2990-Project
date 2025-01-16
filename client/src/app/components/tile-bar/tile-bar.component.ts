@@ -27,12 +27,12 @@ export class TileBarComponent {
         ['Door', 'A door tile, allows entry and exit.'],
     ]);
 
-    onClick(event: MouseEvent, tile: string) {
-        if (!(this.selectedTile === tile)) {
-            this.selectedTile = tile;
+    onClick(tile: string) {
+        if (this.currentTileDescription !== tile) {
+            this.currentTileDescription = tile;
             this.clicked.emit(tile);
         } else {
-            this.selectedTile = '';
+            this.currentTileDescription = '';
             this.clicked.emit('');
         }
     }
@@ -43,7 +43,6 @@ export class TileBarComponent {
     }
 
     onMouseOut() {
-        this.currentTileDescription = '';
         this.currentTilePosition = { top: 0, left: 0 };
     }
 }
