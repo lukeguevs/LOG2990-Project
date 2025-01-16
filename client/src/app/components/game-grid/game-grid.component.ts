@@ -104,9 +104,7 @@ export class GameGridComponent implements OnInit {
 
     updateTile(rowIndex: number, colIndex: number) {
         if (rowIndex === undefined || colIndex === undefined) return;
-        if (this.clickedObject) {
-            this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
-        }
+        this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
     }
 
     onTileClick(rowIndex: number, colIndex: number) {
