@@ -4,21 +4,21 @@ import { Type } from 'class-transformer';
 import { IsArray, IsString, ValidateNested } from 'class-validator';
 
 export class GameDto {
-  @ApiProperty()
-  @IsString()
-  name: string;
+    @ApiProperty()
+    @IsString()
+    name: string;
 
-  @ApiProperty()
-  @IsString()
-  description: string;
+    @ApiProperty()
+    @IsString()
+    description: string;
 
-  @ApiProperty()
-  @IsString()
-  GridSize: string; 
+    @ApiProperty()
+    @IsString()
+    gridSize: string;
 
-  @ApiProperty({ type: () => [[BoardCellDto]] })
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => BoardCellDto)
-  Board: BoardCellDto[][];
+    @ApiProperty({ type: () => [[BoardCellDto]] })
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => BoardCellDto)
+    board: BoardCellDto[][];
 }

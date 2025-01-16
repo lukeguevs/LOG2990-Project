@@ -1,5 +1,5 @@
 import { BoardController } from '@app/controllers/game/game.controller';
-import { Game, GameSchema } from '@app/model/database/game';
+import { Game, gameSchema } from '@app/model/database/game';
 import { BoardService } from '@app/services/game/game.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -15,7 +15,7 @@ import { MongooseModule } from '@nestjs/mongoose';
                 uri: config.get<string>('DATABASE_CONNECTION_STRING'), // Loaded from .env
             }),
         }),
-        MongooseModule.forFeature([{ name: Game.name, schema: GameSchema }]),
+        MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
     ],
     controllers: [BoardController],
     providers: [BoardService, Logger],

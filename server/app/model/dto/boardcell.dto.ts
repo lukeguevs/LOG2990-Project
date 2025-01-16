@@ -5,15 +5,15 @@ import { Type } from 'class-transformer';
 import { IsOptional, ValidateNested } from 'class-validator';
 
 export class BoardCellDto {
-  @ApiProperty({ type: () => TileDto, nullable: true })
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => TileDto)
-  tile?: TileDto;
+    @ApiProperty({ type: () => TileDto, nullable: true })
+    @IsOptional()
+    @ValidateNested()
+    @Type(() => TileDto)
+    tile?: TileDto;
 
-  @ApiProperty({ type: () => ItemDto, nullable: true })
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => ItemDto)
-  item?: ItemDto;
+    @ApiProperty({ type: () => ItemDto, nullable: true })
+    @IsOptional()
+    @ValidateNested()
+    @Type(() => ItemDto)
+    item?: ItemDto;
 }
