@@ -1,0 +1,13 @@
+<div class="game-card">
+  <img [src]="imageUrl" alt="Game Thumbnail" class="game-image" />
+  <div class="game-details">
+    <h2>{{ name }}</h2>
+    <p>{{ size }}</p>
+    <p>{{ lastModified }}</p>
+  </div>
+  <div class="game-actions">
+    <button (click)="onEdit()">✏️</button>
+    <button (click)="onHide()">👁️‍🗨️</button>
+    <button (click)="onDelete()">🗑️</button>
+  </div>
+</div>

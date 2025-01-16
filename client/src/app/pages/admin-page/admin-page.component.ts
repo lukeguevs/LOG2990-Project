@@ -5,15 +5,19 @@ import { Component } from '@angular/core';
   templateUrl: './admin-page.component.html',
   styleUrls: ['./admin-page.component.scss'],
 })
+
 export class AdminPageComponent {
   games: any[] = [];
 
- 
   addNewGame(): void {
-    alert("pas fini");
-  }
+    const newGame = {
+      imageUrl: 'path/to/image.png',
+      name: `New Game ${this.games.length + 1}`,
+      size: '10x10',
+      lastModified: new Date().toLocaleDateString(),
+    };
 
-  deleteGame(game: any): void {
-    this.games = this.games.filter(g => g !== game);
+    this.games.push(newGame);
+    console.log(this.games);
   }
 }
