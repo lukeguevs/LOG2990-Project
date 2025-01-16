@@ -1,20 +1,20 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTooltipModule } from '@angular/material/tooltip';
+
+import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-tile-bar',
     standalone: true,
     templateUrl: './tile-bar.component.html',
     styleUrls: ['./tile-bar.component.scss'],
-    imports: [CommonModule, MatTooltipModule],
+    imports: [CommonModule, MatTooltip, MatTooltipModule],
 })
 export class TileBarComponent {
     @Output() clicked = new EventEmitter<string>();
     tiles = ['Ice', 'Water', 'Door'];
 
     currentTileDescription = '';
-    currentTilePosition = { top: 0, left: 0 };
 
     // eslint-disable-next-line @typescript-eslint/member-ordering
     tileDescriptions = new Map<string, string>([
@@ -31,9 +31,5 @@ export class TileBarComponent {
             this.currentTileDescription = '';
             this.clicked.emit('');
         }
-    }
-
-    onMouseOut() {
-        this.currentTilePosition = { top: 0, left: 0 };
     }
 }
