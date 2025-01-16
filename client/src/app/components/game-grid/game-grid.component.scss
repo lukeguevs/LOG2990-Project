@@ -4,7 +4,7 @@
     display: grid;
     justify-content: center;
     width: 50vw;
-    height: 50vh; 
+    height: 50vh;
 }
 
 .tile {
@@ -12,7 +12,7 @@
     align-items: center;
     justify-content: center;
     background-color: #ccc;
-    border: 1px solid #aaa;
+    border: 1pt solid #aaa;
     box-sizing: border-box;
     text-align: center;
     font-size: 1rem;
@@ -25,7 +25,7 @@
 
 .tile p {
 	margin: 0;
-	font-size: 12px;
+	font-size: 12pt;
 	color: black;
 	position: absolute;
 	text-align: center;
@@ -33,7 +33,7 @@
 }
 
 .dragged-item-text {
-	font-size: 12px;
+	font-size: 12pt;
 	color: #333;
 	text-align: center;
 }

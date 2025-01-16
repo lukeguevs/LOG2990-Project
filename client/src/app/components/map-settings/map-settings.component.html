@@ -4,31 +4,35 @@
     <form class="map-settings-form" (ngSubmit)="onSubmit()">
         <div class="form-group">
             <label class="game-text small-text" for="gameName">Nom De La Carte</label>
-            <input type="text" id="gameName" name="gameName" [(ngModel)]="gameName"
-                   placeholder="Entrez le nom de la carte" required />
+            <input type="text" id="gameName"
+                   #gameNameInput
+                   name="gameName" [(ngModel)]="gameName"
+                   (click)="onFilling()"
+                   placeholder="Entrez le nom de la carte" />
         </div>
 
         <div class="form-group">
-            <label class="game-text small-text" for="gameMode">Mode du jeu</label>
-            <select id="gameMode" name="gameMode" [(ngModel)]="gameMode" required>
-                <option value="" disabled selected>Choisissez un mode de jeu</option>
-                <option value="classique">Classique</option>
-                <option value="captureFlag">Capture the Flag</option>
-            </select>
+            <label class="game-text small-text">Mode du jeu</label>
+            <div class="button-group">
+                <button class="button" type="button" [class.selected]="gameMode === 'classique'"
+                        (click)="gameMode = 'classique'">Classique</button>
+                <button class="button" type="button" [class.selected]="gameMode === 'captureFlag'"
+                        (click)="gameMode = 'captureFlag'">Capture the Flag</button>
+            </div>
         </div>
 
         <div class="form-group">
-            <label class="game-text small-text" for="mapSize">Grandeur De La Carte</label>
-            <select id="mapSize" name="mapSize" [(ngModel)]="mapSize" required>
-                <option value="" disabled selected>Choisissez une taille de carte</option>
-                <option value="10x10">10x10</option>
-                <option value="15x15">15x15</option>
-                <option value="20x20">20x20</option>
-            </select>
+            <label class="game-text small-text">Grandeur De La Carte</label>
+            <div class="button-group">
+                <button class="button" type="button" [class.selected]="mapSize === '10x10'" (click)="mapSize = '10x10'">10x10</button>
+                <button class="button" type="button" [class.selected]="mapSize === '15x15'" (click)="mapSize = '15x15'">15x15</button>
+                <button class="button" type="button" [class.selected]="mapSize === '20x20'" (click)="mapSize = '20x20'">20x20</button>
+            </div>
         </div>
 
         <div class="form-actions">
-            <button class="button" type="submit" [disabled]="!gameName || !gameMode || !mapSize">Éditer La Carte</button>
+            <button (click)="onClick()"
+                class="button" id="editor-button">Éditer La Carte</button>
         </div>
     </form>
 </div>

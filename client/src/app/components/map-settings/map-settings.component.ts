@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
     imports: [FormsModule],
 })
 export class MapSettingsComponent {
+    @ViewChild('gameNameInput') gameNameInputRef!: ElementRef;
     gameName: string = '';
     gameMode: string = 'classique';
     mapSize: string = '10x10';
@@ -20,5 +21,17 @@ export class MapSettingsComponent {
         this.router.navigate([`/editor/${this.gameName}`], {
             state: { gameName: this.gameName, gameMode: this.gameMode, mapSize: this.mapSize },
         });
+    }
+
+    onClick(): void {
+        if (!this.gameName) {
+            this.gameNameInputRef.nativeElement.style.border = '5px solid red';
+            this.gameNameInputRef.nativeElement.style.color = 'red';
+        }
+    }
+
+    onFilling(): void {
+        this.gameNameInputRef.nativeElement.style.border = '2px solid black';
+        this.gameNameInputRef.nativeElement.style.color = 'black';
     }
 }

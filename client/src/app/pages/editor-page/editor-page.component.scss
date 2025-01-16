@@ -1,9 +1,9 @@
 .page-container {
     display: grid;
-    grid-template-columns: 200px 1fr 200px;
+    grid-template-columns: 200pt 1fr 200pt;
     grid-template-rows: auto 1fr;
     height: 100vh;
-    gap: 20px;
+    gap: 20pt;
 }
 
 .left-bar, .right-bar {
@@ -18,9 +18,9 @@
 }
 
 .game-text.title {
-    font-size: 24px;
-    margin-bottom: 20px;
-    margin-top: 20px;
+    font-size: 24pt;
+    margin-bottom: 20pt;
+    margin-top: 20pt;
     color: black;
 }
 

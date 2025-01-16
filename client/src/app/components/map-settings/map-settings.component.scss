@@ -27,11 +27,42 @@
         margin-bottom: 5px;
     }
 
-    input, select {
+    input {
         padding: 10px;
         font-size: 16px;
         border: 1px solid #ccc;
-        border-radius: 4px;
+        border-radius: 4pt;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 20pt;
+        justify-content: center;
+    }
+
+    .button-group button {
+        padding: 25pt 50pt;
+        font-size: 10pt;
+        background-color: #ccc;
+        color: black;
+        border: 2pt solid white;
+        border-radius: 15pt;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .button-group button.selected {
+        color: white;
+        background-color: #0056b3;
+    }
+
+    .button-group button:hover {
+        background-color: #0056b3;
+    }
+
+    .button-group button:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
     }
 
     .form-actions {
@@ -39,19 +70,21 @@
         justify-content: center;
     }
 
-    button {
-        &:disabled {
-            color: black;
-            background-color: #ccc;
-        }
-
+    #editor-button {
+        background-color: green;
+        color: white;
         &:hover {
-            color: white;
-            background-color: #0056b3;
+            cursor: pointer;
+            color: black;
+            background-color: lightgreen;
         }
     }
 
     .small-text {
         font-size: 16px;
+    }
+    #gameName {
+        border: 2pt solid black;
+        border-radius: 15pt;
     }
 }
