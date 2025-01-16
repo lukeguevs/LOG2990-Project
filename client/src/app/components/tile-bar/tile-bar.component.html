@@ -1,7 +1,7 @@
 <div class="container">
     <div><p class="game-text bar-title">Outil à Tuile</p></div>
 
-    <div mat-raised-button class="tile-icon"
+    <div class="tile-icon"
          *ngFor="let tile of tiles"
           [ngClass]="{ 'selected-border': currentTileDescription === tile }"
           (click)="onClick(tile)"
