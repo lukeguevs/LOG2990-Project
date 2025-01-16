@@ -19,8 +19,8 @@
     user-select: none;
 }
 
-.tile.highlight {
-	background-color: yellow;
+.tile:hover {
+	border: 2pt solid darkred;
 }
 
 .tile p {
