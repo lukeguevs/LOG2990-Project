@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameGridComponent } from '@app/components/game-grid/game-grid.component';
+import { By } from '@angular/platform-browser';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
