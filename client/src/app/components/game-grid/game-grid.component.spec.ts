@@ -63,24 +63,24 @@ describe('GameGridComponent', () => {
     });
 
     it('should call initializeGrid when the reset button is clicked', () => {
-        spyOn(component, 'initializeGrid'); 
-        const resetButton = fixture.debugElement.query(By.css('.reset-button')); 
-        resetButton.triggerEventHandler('click', null); 
-        expect(component.initializeGrid).toHaveBeenCalled(); 
+        spyOn(component, 'initializeGrid');
+        const resetButton = fixture.debugElement.query(By.css('.reset-button'));
+        resetButton.triggerEventHandler('click', null);
+        expect(component.initializeGrid).toHaveBeenCalled();
     });
-    
+
     it('should reset the grid when initializeGrid is called', () => {
-        
         component.grid = [
-          ['Tile1', 'Tile2'],
-          ['Tile3', 'Tile4']
+            ['Tile1', 'Tile2'],
+            ['Tile3', 'Tile4'],
         ];
         component.selectedGridSize = 2;
-    
-        component.initializeGrid(); 
-    
+        component.initializeGrid();
         expect(component.grid.length).toBe(2);
         expect(component.grid[0].length).toBe(2);
-        expect(component.grid).toEqual([['', ''], ['', '']]);
-      });
+        expect(component.grid).toEqual([
+            ['', ''],
+            ['', ''],
+        ]);
+    });
 });

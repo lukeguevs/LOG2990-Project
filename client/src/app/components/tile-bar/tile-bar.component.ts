@@ -12,7 +12,7 @@ import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 })
 export class TileBarComponent {
     @Output() clicked = new EventEmitter<string>();
-    tiles = ['Ice', 'Water', 'Door'];
+    tiles = ['Ice', 'Water', 'Door', 'Wall'];
 
     currentTileDescription = '';
 
@@ -21,6 +21,7 @@ export class TileBarComponent {
         ['Water', 'Water tile, useful for creating rivers.'],
         ['Ice', 'Slippery ice tile, hard to walk on.'],
         ['Door', 'A door tile, allows entry and exit.'],
+        ['Wall', "Duh, it's a wall"],
     ]);
 
     onClick(tile: string) {
