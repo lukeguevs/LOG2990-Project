@@ -85,7 +85,7 @@ describe('GameGridComponent', () => {
             component.isDragging = false;
             spyOn(component, 'updateTile');
 
-            tile.dispatchEvent(event); // Dispatch the event on the tile element
+            tile.dispatchEvent(event);
 
             expect(component.updateTile).not.toHaveBeenCalled();
         });
@@ -98,7 +98,7 @@ describe('GameGridComponent', () => {
             tile.setAttribute('data-row', '0');
             tile.setAttribute('data-col', '0');
 
-            tile.dispatchEvent(event); // Dispatch the event on the tile element
+            tile.dispatchEvent(event);
 
             expect(component.updateTile).toHaveBeenCalledWith(0, 0);
         });
@@ -107,7 +107,6 @@ describe('GameGridComponent', () => {
             component.isDragging = true;
             spyOn(component, 'updateTile');
 
-            // Create a non-tile element and dispatch the event
             const nonTile = fixture.debugElement.nativeElement.querySelector('.grid');
             nonTile.dispatchEvent(event);
 
