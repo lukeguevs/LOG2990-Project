@@ -30,15 +30,12 @@
     box-sizing: border-box;
     background-color: white;
     color: #111970;
-    font-weight: bold;
     cursor: grab;
     transition: transform 0.2s, background-color 0.2s;
-    font-size: 10pt;
 }
 
 .item-icon:hover {
     transform: scale(1.05);
-    background-color: lightgray;
 }
 
 .label {

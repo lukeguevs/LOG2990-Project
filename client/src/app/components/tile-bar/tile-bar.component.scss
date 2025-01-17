@@ -25,19 +25,14 @@
 	padding: 5pt;
 	box-sizing: border-box;
 	background-color: white;
-	color: #111970;
-	font-weight: bold;
 	transition: transform 0.2s, background-color 0.2s;
-	font-size: 10pt;
 	border-radius: 4px;
 	width: 100%;
     height: 100%;
-	text-align: center;
 }
 
 .tile-icon:hover {
 	transform: scale(1.05);
-	background-color: lightgray;
 }
 
 .selected-border {
