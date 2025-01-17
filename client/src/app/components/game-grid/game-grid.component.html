@@ -1,5 +1,8 @@
-<button class="button" (click)="initializeGrid()">Réinitialiser la grille</button>
-<div class="grid" [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'" 
+<div class="button-container">
+    <button class="button" (click)="initializeGrid()">Réinitialiser la grille</button>
+    <button class="button">Enregistrer et finir</button>
+</div>
+<div class="grid" [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'"
   (mouseup) = "onMouseUp($event)"
   (mousedown)="onMouseDown($event)">
   <div
