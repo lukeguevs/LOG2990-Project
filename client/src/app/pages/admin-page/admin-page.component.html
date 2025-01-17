@@ -15,7 +15,19 @@
         </tr>
       </thead>
       <tbody>
-        
+        <tr *ngFor="let game of games; let i = index">
+          <td colspan="6">
+            <app-game-card
+              [imageUrl]="game.imageUrl"
+              [name]="game.name"
+              [size]="game.size"
+              [lastModified]="game.lastModified"
+              (edit)="onEditGame(i)"
+              (hide)="onHideGame(i)"
+              (delete)="onDeleteGame(i)"
+        ></app-game-card>
+          </td>
+        </tr>
       </tbody>
     </table>
   </div>

@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 @Component({
   selector: 'app-game-card',
   templateUrl: './game-card.component.html',
-  styleUrls: ['./game-card.component.css']
+  styleUrls: ['./game-card.component.scss']
 })
 
 export class GameCardComponent {
@@ -17,14 +17,14 @@ export class GameCardComponent {
   @Output() delete = new EventEmitter<void>();
 
   onEdit() {
-    alert('Edit button clicked');
+    this.edit.emit();
   }
 
   onHide() {
-    alert('Hide button clicked');
+    this.hide.emit();
   }
 
   onDelete() {
-    alert('Delete button clicked');
+    this.delete.emit();
   }
 }
