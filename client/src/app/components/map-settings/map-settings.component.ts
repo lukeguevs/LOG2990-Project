@@ -21,7 +21,6 @@ export class MapSettingsComponent {
 
     onSubmit(): void {
         const grid = new GridGame(this.mapSize, this.gameName, this.gameMode);
-        alert(grid.grid.length);
         this.router.navigate([`/editor/${this.gameName}`], {
             state: { grid },
         });
