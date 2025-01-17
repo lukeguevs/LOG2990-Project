@@ -1,0 +1,32 @@
+.page-container {
+    display: grid;
+    grid-template-columns: 200pt 1fr 200pt;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    gap: 20pt;
+    background-color: #001160;
+}
+
+.left-bar, .right-bar {
+    height: 100%;
+}
+
+.center-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.game-text.title {
+    font-size: 24pt;
+    margin-bottom: 20pt;
+    margin-top: 20pt;
+    color: white;
+}
+
+.app-game-grid {
+    width: 100%;
+    height: auto;
+}
+
