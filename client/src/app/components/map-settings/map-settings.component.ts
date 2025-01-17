@@ -12,10 +12,9 @@ import { GridGame } from '@app/classes/grid';
 })
 export class MapSettingsComponent {
     @ViewChild('gameNameInput') gameNameInputRef!: ElementRef;
-    gameName: string = '';
-    gameMode: string = 'classique';
-    // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-    mapSize: number = 10;
+    gameName: string;
+    gameMode: string;
+    mapSize: number;
 
     constructor(private router: Router) {}
 
