@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameGridComponent } from '@app/components/game-grid/game-grid.component';
+import { By } from '@angular/platform-browser';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
@@ -164,10 +165,10 @@ describe('GameGridComponent', () => {
 
     it('should calculate tile size correctly based on grid size', () => {
         component.selectedGridSize = 10;
-        expect(component.getTileSize()).toBe('calc(80vmin / 10)');
+        expect(component.getTileSize()).toBe('calc(70vmin / 10)');
 
         component.selectedGridSize = 20;
-        expect(component.getTileSize()).toBe('calc(80vmin / 20)');
+        expect(component.getTileSize()).toBe('calc(70vmin / 20)');
     });
 
     it('should call initializeGrid when the reset button is clicked', () => {
