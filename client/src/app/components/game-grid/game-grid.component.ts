@@ -103,8 +103,7 @@ export class GameGridComponent implements OnInit {
     }
 
     updateTile(rowIndex: number, colIndex: number) {
-        if (rowIndex === undefined || colIndex === undefined) return;
-        this.grid[rowIndex][colIndex] = this.isDeleting ? ' ' : this.clickedObject;
+        this.grid[rowIndex][colIndex] = this.isDeleting ? '' : this.clickedObject;
     }
 
     onTileClick(rowIndex: number, colIndex: number) {
@@ -112,7 +111,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {
-        return this.grid[rowIndex][colIndex] || ' ';
+        return this.grid[rowIndex][colIndex];
     }
 
     getTileSize(): string {
