@@ -1,6 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+body {
+    background-color: #000116;
+}
+
 .container {
     min-height: 100vh;
     height: auto;
+    background-color: #000116;
 }
 
 .justified {
@@ -10,15 +17,33 @@
     align-items: center;
 }
 
+.logo {
+    width: 500px;
+    height: auto;
+  }
+
 .button {
     margin-top: 10px;
+    width: 400px;
     text-align: center;
+    background-color: #ffa500;
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    font-family: 'Press Start 2P', sans-serif;
+    transition-duration: 0.3s;
+}
+
+.button:hover {
+    cursor: pointer;
+    color: white;
 }
 
 .team-name {
     margin-top: 0.25em;
     margin-bottom: 0.25em;
-    color: green;
+    font-family: 'Press Start 2P', sans-serif;
+    color: #ffa500;
 }
 
 .header-item {
@@ -30,11 +55,9 @@
     text-align: center;
 }
 
-.footer-item p :nth-child(even) {
-    color: orange;
-}
-.footer-item p :nth-child(odd) {
-    color: blue;
+.footer-item p {
+    font-family: 'Press Start 2P', sans-serif;
+    color: #ffa500;
 }
 
 .server-message {
