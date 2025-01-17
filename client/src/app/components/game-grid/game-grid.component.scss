@@ -20,14 +20,30 @@
     justify-content: center;
     width: 200pt;
     margin-bottom: 20pt;
+    &:hover {
+        cursor: pointer;
+    }
 }
 
-.button:hover {
-    color: #ff4500;
-    transform: scale(1.1);
-    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.7), 0 0 15px rgba(255, 69, 0, 0.8);
-    background: linear-gradient(135deg, #ffffff, #dadada);
+.enter {
+    color: white;
+    background-color: green;
+    &:hover {
+        background-color: lightgreen;
+        color: black;
+    }
 }
+
+.reset {
+    color: white;
+    background-color: darkred;
+    &:hover {
+        background-color: indianred;
+        color: black;
+    }
+}
+
+
 
 .tile {
     display: flex;
