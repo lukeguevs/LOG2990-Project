@@ -1,15 +1,15 @@
-<div class="container">
-    <div><p class="game-text bar-title">Outil à Tuile</p></div>
-
-    <div class="tile-icon"
-         *ngFor="let tile of tiles"
-          [ngClass]="{ 'selected-border': currentTileDescription === tile }"
-          (click)="onClick(tile)"
-          [matTooltip] = "tileDescriptions.get(tile)"
-          matTooltipClass = "custom-tooltip"
-          type="button"
-          >
-        <p>{{ tile }}</p>
-    </div>
+<div class="tool-container">
+	<div class="title-container">
+		<p class="game-text bar-title">Outil à Tuile</p>
+	</div>
+	<div *ngFor="let tile of tiles" class="tile-container">
+		<div class="tile-icon"
+			[ngClass]="{ 'selected-border': currentTileDescription === tile }"
+			(click)="onClick(tile)"
+			[matTooltip]="tileDescriptions.get(tile)"
+			matTooltipClass="custom-tooltip"
+			type="button">
+			<p>{{ tile }}</p>
+		</div>
+	</div>
 </div>
-

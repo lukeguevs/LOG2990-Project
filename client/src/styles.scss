@@ -103,3 +103,47 @@ input {
     font-family: 'Press Start 2P', sans-serif;
     transition-duration: 0.3s;
 }
+
+.tool-container {
+    width: 15vw;
+    height: 100vh;
+    background-color: slategrey;
+    border-left: 2pt solid black;
+    padding: 8pt;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    position: absolute;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.title-container {
+    top: 0;
+    background-color: slategrey;
+    padding-bottom: 10pt;
+    z-index: 10;
+    border-bottom: 2pt solid black;
+}
+
+.bar-title {
+	font-size: 12pt;
+	line-height: 1.5;
+	padding-top: 8pt;
+	color: white;
+	text-align: center;
+}
+
+.custom-tooltip {
+	background-color: #f5deb3 !important;
+	color: #000000 !important;
+	font-family: 'Courier New', Courier, monospace !important;
+	font-size: 14px !important;
+	padding: 8px 12px !important;
+	border: 2px solid #a0522d !important;
+	border-radius: 4px !important;
+	box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2) !important;
+	position: relative;
+}

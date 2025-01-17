@@ -1,35 +1,5 @@
-.container {
-    width: 15vw;
-    height: 100vh;
-    background-color: slategrey;
-    border-left: 2pt solid black;
-    padding: 8pt;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    position: absolute;
+.tool-container {
     right: 0;
-    overflow-y: auto;
-    box-sizing: border-box;
-}
-
-.title {
-    position: sticky;
-    top: 0;
-    background-color: slategrey;
-    padding-bottom: 10pt;
-    z-index: 10;
-    border-bottom: 2pt solid black;
-}
-
-.bar-title {
-    font-size: 12pt;
-    line-height: 1.5;
-    padding-top: 8pt;
-    color: white;
-    text-align: center;
 }
 
 .item-container {
