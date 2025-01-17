@@ -116,6 +116,6 @@ export class GameGridComponent implements OnInit {
     }
 
     getTileSize(): string {
-        return `calc(80vmin / ${this.selectedGridSize})`;
+        return `calc(70vmin / ${this.selectedGridSize})`;
     }
 }

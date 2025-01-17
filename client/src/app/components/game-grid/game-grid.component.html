@@ -1,3 +1,4 @@
+<button class="reset-button" (click)="initializeGrid()">Réinitialiser la grille</button>
 <div class="grid" [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'" 
   (mouseup) = "onMouseUp($event)"
   (mousedown)="onMouseDown($event)">
@@ -16,9 +17,9 @@
             [attr.data-row]="rowIndex"
             [attr.data-col]="colIndex"
             [class] = "tile"
-
         >
           {{ getTileContent(rowIndex, colIndex) }}
       </div>
+
+    </div>
   </div>
-</div>
