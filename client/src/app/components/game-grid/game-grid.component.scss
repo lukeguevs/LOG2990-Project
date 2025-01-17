@@ -5,7 +5,7 @@
     height: 50vh;
 }
 
-.reset-button {
+.button {
     display: inline-block;
     justify-content: center;
     width: 200pt;
@@ -23,7 +23,7 @@
     margin-bottom: 20pt;
 }
 
-.reset-button:hover {
+.button:hover {
     color: #ff4500; 
     transform: scale(1.1); 
     box-shadow: 0px 6px 8px rgba(0, 0, 0, 0.7), 0px 0px 15px rgba(255, 69, 0, 0.8); 

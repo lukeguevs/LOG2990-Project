@@ -4,12 +4,13 @@
 	</div>
 	<div *ngFor="let tile of tiles" class="tile-container">
 		<div class="tile-icon"
+
 			[ngClass]="{ 'selected-border': currentTileDescription === tile }"
 			(click)="onClick(tile)"
 			[matTooltip]="tileDescriptions.get(tile)"
 			matTooltipClass="custom-tooltip"
 			type="button">
-			<p>{{ tile }}</p>
+			<img [src]="getTileImage(tile)" [alt]="tile" class="tile-image"/>
 		</div>
 	</div>
 </div>

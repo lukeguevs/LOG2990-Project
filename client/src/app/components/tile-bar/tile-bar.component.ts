@@ -24,6 +24,18 @@ export class TileBarComponent {
         ['Wall', "Duh, it's a wall"],
     ]);
 
+    tileImages = new Map<string, string>([
+        ['Water','./assets/images/WaterTile.png'],
+        ['Ice', './assets/images/IceTile.png' ],
+        ['Wall', './assets/images/WallTile.png'],
+        ['OpenDoor', "addDoor"],
+        ['ClosedDoor', "addDoor"]
+    ]);
+
+    getTileImage(tile: string) {
+        return this.tileImages.get(tile);
+    }
+
     onClick(tile: string) {
         if (this.currentTileDescription !== tile) {
             this.currentTileDescription = tile;
