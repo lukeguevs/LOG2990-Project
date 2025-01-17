@@ -25,11 +25,11 @@ export class TileBarComponent {
     ]);
 
     tileImages = new Map<string, string>([
-        ['Water','./assets/images/WaterTile.png'],
-        ['Ice', './assets/images/IceTile.png' ],
+        ['Water', './assets/images/WaterTile.png'],
+        ['Ice', './assets/images/IceTile.png'],
         ['Wall', './assets/images/WallTile.png'],
-        ['OpenDoor', "addDoor"],
-        ['ClosedDoor', "addDoor"]
+        ['OpenDoor', 'addDoor'],
+        ['ClosedDoor', 'addDoor'],
     ]);
 
     getTileImage(tile: string) {

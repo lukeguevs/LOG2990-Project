@@ -1,8 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, HostListener } from '@angular/core';
 import { NgForOf, NgStyle } from '@angular/common';
+import { GridGame } from '@app/classes/grid';
 
-const GRID_SIZE_20 = 20;
-const GRID_SIZE_15 = 15;
 const GRID_SIZE_10 = 10;
 
 @Component({
@@ -21,13 +20,8 @@ export class GameGridComponent implements OnInit {
     selectedGridSize: number = GRID_SIZE_10;
 
     grid: string[][] = [];
-    gameName: string = '';
-    gameMode: string = '';
-    mapSize: string = '';
+    game: GridGame;
 
-    constructor() {
-        this.initializeGrid();
-    }
     @HostListener('document:mousedown', ['$event'])
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
         if (event.button === 0) {
@@ -72,34 +66,16 @@ export class GameGridComponent implements OnInit {
     ngOnInit() {
         const state = window.history.state;
 
-        if (state) {
-            this.gameName = state.gameName || '';
-            this.gameMode = state.gameMode || '';
-            this.mapSize = state.mapSize || '10x10';
-        }
-
-        this.setGridSize();
-
-        this.initializeGrid();
+        this.game = state.grid;
+        this.grid = this.createNewGrid(this.game.grid);
     }
 
-    setGridSize() {
-        if (this.mapSize === '10x10') {
-            this.selectedGridSize = GRID_SIZE_10;
-        } else if (this.mapSize === '15x15') {
-            this.selectedGridSize = GRID_SIZE_15;
-        } else if (this.mapSize === '20x20') {
-            this.selectedGridSize = GRID_SIZE_20;
-        }
+    createNewGrid(grid: string[][]) {
+        return grid.map((row) => [...row]);
     }
 
-    initializeGrid() {
-        this.grid = Array.from(
-            {
-                length: this.selectedGridSize,
-            },
-            () => Array.from({ length: this.selectedGridSize }, () => ''),
-        );
+    resetGrid() {
+        this.grid = this.createNewGrid(this.game.grid);
     }
 
     updateTile(rowIndex: number, colIndex: number) {
