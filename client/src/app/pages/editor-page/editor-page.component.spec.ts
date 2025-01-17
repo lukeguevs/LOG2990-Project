@@ -10,12 +10,7 @@ describe('EditorPageComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [
-                EditorPageComponent, // Include the standalone component itself
-                TileBarComponent, // Import dependencies
-                ItemBarComponent,
-                GameGridComponent,
-            ],
+            imports: [EditorPageComponent, TileBarComponent, ItemBarComponent, GameGridComponent],
         }).compileComponents();
     });
 
