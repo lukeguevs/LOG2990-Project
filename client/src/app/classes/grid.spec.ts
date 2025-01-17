@@ -29,7 +29,7 @@ describe('GridGame', () => {
     it('should initialize the grid correctly', () => {
         const size = 15;
         gridGame = new GridGame(size, 'Game Name', 'Multiplayer');
-        const initializedGrid = gridGame['initializeGrid'](); // Access private method for testing
+        const initializedGrid = gridGame['initializeGrid']();
         expect(initializedGrid.length).toBe(size);
         expect(initializedGrid[0].length).toBe(size);
         expect(initializedGrid.every((row) => row.length === size)).toBeTrue();
