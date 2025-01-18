@@ -55,7 +55,7 @@ describe('GameGridComponent', () => {
 
         component.isDeleting = true;
         component.updateTile(0, 0);
-        expect(component.grid[0][0]).toBe('');
+        expect(component.grid[0][0]).toBe('TuileDeBase');
     });
 
     it('should set dragging and deletion states correctly on mouse down', () => {
@@ -150,16 +150,16 @@ describe('GameGridComponent', () => {
     });
 
     it('should update the tile when clicked', () => {
-        component.clickedObject = 'Door';
+        component.clickedObject = 'Porte';
         spyOn(component, 'updateTile');
         component.onTileClick(0, 0);
         expect(component.updateTile).toHaveBeenCalledWith(0, 0);
     });
 
     it('should return the correct tile content', () => {
-        component.grid[0][0] = 'Water';
-        expect(component.getTileContent(0, 0)).toBe('Water');
-        expect(component.getTileContent(1, 1)).toBe('');
+        component.grid[0][0] = 'Eau';
+        expect(component.getTileContent(0, 0)).toBe('Eau');
+        expect(component.getTileContent(1, 1)).toBe('TuileDeBase');
     });
 
     it('should calculate tile size correctly based on grid size', () => {
@@ -172,7 +172,7 @@ describe('GameGridComponent', () => {
 
     it('should call initializeGrid when the reset button is clicked', () => {
         spyOn(component, 'initializeGrid');
-        const resetButton = fixture.debugElement.query(By.css('.reset-button'));
+        const resetButton = fixture.debugElement.query(By.css('.button'));
         resetButton.triggerEventHandler('click', null);
         expect(component.initializeGrid).toHaveBeenCalled();
     });
@@ -187,8 +187,33 @@ describe('GameGridComponent', () => {
         expect(component.grid.length).toBe(2);
         expect(component.grid[0].length).toBe(2);
         expect(component.grid).toEqual([
-            ['', ''],
-            ['', ''],
+            ['TuileDeBase', 'TuileDeBase'],
+            ['TuileDeBase', 'TuileDeBase'],
         ]);
     });
+
+    it('should toggle the door state when clicked', () => {
+        
+        component.grid = [
+            ['Porte', '', ''],
+            ['', '', ''],
+            ['', '', ''],
+        ];
+        component.clickedObject = 'Porte';
+        component.isDeleting = false;
+    
+        
+        component.updateTile(0, 0);
+    
+        
+        expect(component.grid[0][0]).toBe('PorteOuverte');
+    
+        
+        component.updateTile(0, 0);
+    
+        
+        expect(component.grid[0][0]).toBe('Porte');
+    });
+
+
 });
