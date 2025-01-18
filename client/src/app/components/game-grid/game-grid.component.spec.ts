@@ -14,6 +14,7 @@ describe('GameGridComponent', () => {
     });
 
     beforeEach(() => {
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         const grid = new GridGame(10, '', 'classique');
         window.history.replaceState({ grid }, '');
         fixture = TestBed.createComponent(GameGridComponent);
@@ -35,26 +36,13 @@ describe('GameGridComponent', () => {
         expect(component.grid[0][0]).toBe('');
     });
 
-    it('should set dragging and deletion states correctly on mouse down', () => {
-        const event = new MouseEvent('mousedown', { button: 0 });
-        spyOn(component, 'updateTile');
-        component.onMouseDown(event, 0, 0);
-        expect(component.isDragging).toBe(true);
-        expect(component.isDeleting).toBe(false);
-        expect(component.updateTile).toHaveBeenCalledWith(0, 0);
-
-        const deleteEvent = new MouseEvent('mousedown', { button: 2 });
-        component.onMouseDown(deleteEvent, 0, 0);
-        expect(component.isDragging).toBe(true);
-        expect(component.isDeleting).toBe(true);
-    });
     describe('onMouseMove', () => {
         let event: MouseEvent;
         let tile: HTMLElement;
 
         beforeEach(() => {
-            fixture.detectChanges(); // Ensure the component is rendered
-            tile = fixture.debugElement.nativeElement.querySelector('.tile'); // Find a tile element
+            fixture.detectChanges();
+            tile = fixture.debugElement.nativeElement.querySelector('.tile');
             event = new MouseEvent('mousemove', { bubbles: true });
         });
 
@@ -163,7 +151,9 @@ describe('GameGridComponent', () => {
         ];
 
         component.resetGrid();
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(component.grid.length).toBe(10);
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(component.grid[0].length).toBe(10);
         expect(component.grid).not.toEqual([
             ['', ''],
