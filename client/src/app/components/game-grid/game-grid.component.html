@@ -8,17 +8,17 @@
       [ngStyle]="{ height: getTileSize() }"
   >
       <div
-          *ngFor="let tile of row; let colIndex = index"
-            class="tile"
-            [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
-            (mousedown)="onMouseDown($event, rowIndex, colIndex)"
-            (click) = "onTileClick(rowIndex, colIndex)"
-            (contextmenu) = "onContextMenu($event)"
-            [attr.data-row]="rowIndex"
-            [attr.data-col]="colIndex"
-            [class] = "tile"
-        >
-          {{ getTileContent(rowIndex, colIndex) }}
+          *ngFor="let tile of row; let colIndex = index">
+          
+          <img class="tile"
+          [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
+          (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+          (click) = "onTileClick(rowIndex, colIndex)"
+          (contextmenu) = "onContextMenu($event)"
+          [attr.data-row]="rowIndex"
+          [attr.data-col]="colIndex"
+          [class] = "tile"
+          [src] = "getImage(rowIndex, colIndex)">
       </div>
 
     </div>

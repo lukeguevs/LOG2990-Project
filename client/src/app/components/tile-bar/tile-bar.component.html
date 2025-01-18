@@ -2,9 +2,10 @@
 	<div class="title-container">
 		<p class="game-text bar-title">Outil à Tuile</p>
 	</div>
-	<div *ngFor="let tile of tiles" class="tile-container">
+	<div *ngFor="let tile of tiles">
+		<label class = "game-text label">{{tile}}</label>
+	<div class="tile-container">
 		<div class="tile-icon"
-
 			[ngClass]="{ 'selected-border': currentTileDescription === tile }"
 			(click)="onClick(tile)"
 			[matTooltip]="tileDescriptions.get(tile)"
@@ -12,5 +13,6 @@
 			type="button">
 			<img [src]="getTileImage(tile)" [alt]="tile" class="tile-image"/>
 		</div>
+	</div>
 	</div>
 </div>

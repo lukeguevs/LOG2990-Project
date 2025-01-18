@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, HostListener } from '@angular/core';
 import { NgForOf, NgStyle } from '@angular/common';
+import { TILE_IMAGES } from 'src/assets/images/imagePaths';
 
 const GRID_SIZE_20 = 20;
 const GRID_SIZE_15 = 15;
@@ -10,7 +11,7 @@ const GRID_SIZE_10 = 10;
     standalone: true,
     templateUrl: './game-grid.component.html',
     styleUrls: ['./game-grid.component.scss'],
-    imports: [NgStyle, NgForOf],
+    imports: [NgStyle, NgForOf ],
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = '';
@@ -28,6 +29,7 @@ export class GameGridComponent implements OnInit {
     constructor() {
         this.initializeGrid();
     }
+
     @HostListener('document:mousedown', ['$event'])
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
         if (event.button === 0) {
@@ -98,16 +100,22 @@ export class GameGridComponent implements OnInit {
             {
                 length: this.selectedGridSize,
             },
-            () => Array.from({ length: this.selectedGridSize }, () => ''),
+            () => Array.from({ length: this.selectedGridSize }, () => 'TuileDeBase'),
         );
     }
 
     updateTile(rowIndex: number, colIndex: number) {
-        this.grid[rowIndex][colIndex] = this.isDeleting ? '' : this.clickedObject;
+        this.grid[rowIndex][colIndex] = this.isDeleting ? 'TuileDeBase' : this.clickedObject;
+        if (!this.isDeleting && !this.clickedObject) this.grid[rowIndex][colIndex] = 'TuileDeBase';
+
     }
 
     onTileClick(rowIndex: number, colIndex: number) {
         this.updateTile(rowIndex, colIndex);
+    }
+
+    getImage(rowIndex: number, colIndex: number) {
+        return TILE_IMAGES.get(this.grid[rowIndex][colIndex]);
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {
