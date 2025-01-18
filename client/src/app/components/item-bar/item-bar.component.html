@@ -1,38 +1,71 @@
-<div class="tool-container">
-	<div class="title-container">
-		<p class="game-text bar-title">Outil à Objets</p>
-	</div>
+<div class="tool-container" draggable="false">
+    <div class="title-container">
+        <p class="game-text bar-title">Outil à Objets</p>
+    </div>
+
     <label class="game-text label">Items attribut</label>
-	<div class="item-container">
-		<div class="item-icon" draggable="true">
-			<p>item 1</p>
-		</div>
-		<div class="item-icon" draggable="true">
-			<p>item 2</p>
-		</div>
-	</div>
-		<label class="game-text label" >Items Condition</label>
-		<div class="item-container">
-			<div class="item-icon" draggable="true">
-				<p>item 1</p>
-			</div>
-			<div class="item-icon" draggable="true">
-				<p>item 2</p>
-			</div>
-		</div>
-		<label class="game-text label" >Items Fonctionnement</label>
-		<div class="item-container">
-			<div class="item-icon" draggable="true">
-				<p>item 1</p>
-			</div>
-			<div class="item-icon" draggable="true">
-				<p>item 2</p>
-			</div>
-		</div>
-		<label class="game-text label" >Drapeau</label>
-		<div class="item-container one-item">
-			<div class="item-icon" draggable="true">
-				<p>item 1</p>
-			</div>
-		</div>
+    <div class="item-container">
+        <div class="item-icon"
+             (drop)="onDrop($event)"
+             (dragover)="allowDrop($event)">
+            <p id="item-1" draggable="true"
+               (dragstart)="onDragStart($event, 'item-1')"
+               (dragend)="onDragEnd($event)">item 1</p>
+        </div>
+        <div class="item-icon"
+             (drop)="onDrop($event)"
+             (dragover)="allowDrop($event)">
+            <p id="item-2" draggable="true"
+               (dragstart)="onDragStart($event, 'item-2')">
+                item 2
+            </p>
+        </div>
+    </div>
+
+    <label class="game-text label">Items Condition</label>
+    <div class="item-container">
+        <div class="item-icon"
+             (drop)="onDrop($event)"
+             (dragover)="allowDrop($event)">
+            <p id="item-3" draggable="true"
+               (dragstart)="onDragStart($event, 'item-3')"
+               (dragend)="onDragEnd($event)">item 1</p>
+        </div>
+        <div class="item-icon"
+             (drop)="onDrop($event)"
+             (dragover)="allowDrop($event)">
+            <p id="item-4" draggable="true"
+               (dragstart)="onDragStart($event, 'item-4')"
+               (dragend)="onDragEnd($event)">item 2</p>
+        </div>
+    </div>
+
+    <label class="game-text label">Items Fonctionnement</label>
+    <div class="item-container">
+        <div class="item-icon"
+             (drop)="onDrop($event)"
+             (dragover)="allowDrop($event)">
+            <p id="item-5" draggable="true"
+               (dragstart)="onDragStart($event, 'item-5')"
+               (dragend)="onDragEnd($event)">item 1</p>
+        </div>
+        <div class="item-icon"
+             (drop)="onDrop($event)"
+             (dragover)="allowDrop($event)">
+            <p id="item-6" draggable="true"
+               (dragstart)="onDragStart($event, 'item-6')"
+               (dragend)="onDragEnd($event)">item 2</p>
+        </div>
+    </div>
+
+    <label class="game-text label">Drapeau</label>
+    <div class="item-container one-item">
+        <div class="item-icon"
+             (drop)="onDrop($event)"
+             (dragover)="allowDrop($event)">
+            <p id="item-7" draggable="true"
+               (dragstart)="onDragStart($event, 'item-7')"
+               (dragend)="onDragEnd($event)">item 1</p>
+        </div>
+    </div>
 </div>
