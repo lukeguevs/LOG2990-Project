@@ -15,7 +15,6 @@ export class AppComponent {
     showHeader = true;
     excludedRoutes = ['/home'];
     constructor(private router: Router) {
-        // Subscribe to router events to detect route changes
         this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
             this.showHeader = !this.excludedRoutes.includes(this.router.url);
         });

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapSettingsComponent } from '@app/components/map-settings/map-settings.component';
 import { Router } from '@angular/router';
 import { ElementRef } from '@angular/core';
+import { GridGame } from '@app/classes/grid';
 
 describe('MapSettingsComponent', () => {
     let component: MapSettingsComponent;
@@ -32,12 +33,13 @@ describe('MapSettingsComponent', () => {
     it('should navigate to the editor route with correct state on form submit', () => {
         component.gameName = 'TestGame';
         component.gameMode = 'classique';
-        component.mapSize = '10x10';
+        component.mapSize = 10;
 
         component.onSubmit();
+        const grid = new GridGame(component.mapSize, component.gameName, component.gameMode);
 
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/editor/TestGame'], {
-            state: { gameName: 'TestGame', gameMode: 'classique', mapSize: '10x10' },
+            state: { grid },
         });
     });
 
