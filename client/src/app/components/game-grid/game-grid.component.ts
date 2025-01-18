@@ -105,8 +105,14 @@ export class GameGridComponent implements OnInit {
     }
 
     updateTile(rowIndex: number, colIndex: number) {
-        this.grid[rowIndex][colIndex] = this.isDeleting ? 'TuileDeBase' : this.clickedObject;
-        if (!this.isDeleting && !this.clickedObject) this.grid[rowIndex][colIndex] = 'TuileDeBase';
+        let cell = this.grid[rowIndex][colIndex];
+
+        if (this.isDeleting || !this.clickedObject) cell = 'TuileDeBase';
+        else if (cell === 'Porte' && this.clickedObject === 'Porte') cell = 'PorteOuverte';
+        else if (cell === 'PorteOuverte' && this.clickedObject === 'Porte') cell = 'Porte';
+        else { cell = this.clickedObject; }
+
+        this.grid[rowIndex][colIndex] = cell;
 
     }
 

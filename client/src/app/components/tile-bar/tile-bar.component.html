@@ -10,6 +10,7 @@
 			(click)="onClick(tile)"
 			[matTooltip]="tileDescriptions.get(tile)"
 			matTooltipClass="custom-tooltip"
+			matTooltipPosition = "right"
 			type="button">
 			<img [src]="getTileImage(tile)" [alt]="tile" class="tile-image"/>
 		</div>
