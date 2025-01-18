@@ -66,7 +66,11 @@ export class GameGridComponent implements OnInit {
     ngOnInit() {
         const state = window.history.state;
 
-        this.game = state.grid;
+        if (state.grid) {
+            this.game = state.grid;
+        } else {
+            this.game = new GridGame(GRID_SIZE_10, '', 'classique');
+        }
         this.grid = this.createNewGrid(this.game.grid);
     }
 
