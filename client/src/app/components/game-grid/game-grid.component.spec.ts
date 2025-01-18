@@ -193,7 +193,6 @@ describe('GameGridComponent', () => {
     });
 
     it('should toggle the door state when clicked', () => {
-        
         component.grid = [
             ['Porte', '', ''],
             ['', '', ''],
@@ -201,19 +200,13 @@ describe('GameGridComponent', () => {
         ];
         component.clickedObject = 'Porte';
         component.isDeleting = false;
-    
-        
+
         component.updateTile(0, 0);
-    
-        
+
         expect(component.grid[0][0]).toBe('PorteOuverte');
-    
-        
+
         component.updateTile(0, 0);
-    
-        
+
         expect(component.grid[0][0]).toBe('Porte');
     });
-
-
 });

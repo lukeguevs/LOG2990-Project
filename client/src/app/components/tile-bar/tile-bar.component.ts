@@ -22,9 +22,8 @@ export class TileBarComponent {
         ['Eau', "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
         ['Glace', "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],
         ['Porte', 'Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.'],
-        ['Mur', "Bloque le chemin des joueurs.  Appuyer pour sélectionner."],
+        ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
     ]);
-
 
     getTileImage(tile: string) {
         return TILE_IMAGES.get(tile);

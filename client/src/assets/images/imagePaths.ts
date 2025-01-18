@@ -4,5 +4,5 @@ export const TILE_IMAGES = new Map<string, string>([
     ['Mur', './assets/images/WallTile.png'],
     ['PorteOuverte', './assets/images/OpenedDoor.png'],
     ['Porte', './assets/images/ClosedDoor.png'],
-    ['TuileDeBase', './assets/images/GroundTile.png']
+    ['TuileDeBase', './assets/images/GroundTile.png'],
 ]);

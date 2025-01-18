@@ -11,7 +11,7 @@ const GRID_SIZE_10 = 10;
     standalone: true,
     templateUrl: './game-grid.component.html',
     styleUrls: ['./game-grid.component.scss'],
-    imports: [NgStyle, NgForOf ],
+    imports: [NgStyle, NgForOf],
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = '';
@@ -109,7 +109,6 @@ export class GameGridComponent implements OnInit {
 
         if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting) cell = 'PorteOuverte';
         else if (cell === 'PorteOuverte' && this.clickedObject === 'Porte' && !this.isDeleting) cell = 'Porte';
-
         else if (!this.isDeleting && this.clickedObject) cell = this.clickedObject;
         else if (!this.clickedObject && !this.isDeleting) return;
         else cell = 'TuileDeBase';
