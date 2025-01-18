@@ -165,9 +165,9 @@ export class GameGridComponent implements OnInit {
         this.updateTile(rowIndex, colIndex);
     }
 
-    getImage(rowIndex: number, colIndex: number) {
-        return TILE_IMAGES.get(this.grid[rowIndex][colIndex]);
-    }
+    // getImage(rowIndex: number, colIndex: number) {
+    //     return TILE_IMAGES.get(this.grid[rowIndex][colIndex]);
+    // }
 
     getTileContent(rowIndex: number, colIndex: number): string {
         const tileContent = this.grid[rowIndex][colIndex];
