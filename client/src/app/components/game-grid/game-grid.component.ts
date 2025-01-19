@@ -2,6 +2,7 @@ import { Component, Input, OnInit, HostListener } from '@angular/core';
 import { NgForOf, NgIf, NgOptimizedImage, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
+// eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
 
 const GRID_SIZE_10 = 10;
@@ -175,7 +176,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getImage(rowIndex: number, colIndex: number): string {
-        return <string>TILE_IMAGES.get(this.getTileContent(rowIndex, colIndex));
+        return TILE_IMAGES.get(this.getTileContent(rowIndex, colIndex)) as string;
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {

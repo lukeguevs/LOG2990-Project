@@ -19,7 +19,6 @@ export class ItemBarComponent {
         if (target) {
             target.style.opacity = '0.5';
             target.draggable = false;
-
         }
     }
 

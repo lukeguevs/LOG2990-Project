@@ -25,8 +25,8 @@ export class TileBarComponent {
         ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
     ]);
 
-    getTileImage(tile: string):string {
-        return <string>TILE_IMAGES.get(tile);
+    getTileImage(tile: string): string {
+        return TILE_IMAGES.get(tile) as string;
     }
 
     onClick(tile: string) {
