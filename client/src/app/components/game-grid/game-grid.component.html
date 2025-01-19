@@ -16,7 +16,6 @@
             [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
             (dragover)="allowDrop($event)"
             (dragend)="onDragEnd($event)"
-            (mousedown)="onMouseDown($event, rowIndex, colIndex)"
             (drop)="onDrop($event)"
             (click) = "onTileClick(rowIndex, colIndex)"
             (contextmenu) = "onContextMenu($event)"
@@ -24,8 +23,13 @@
             [attr.data-col]="colIndex"
             [class] = "tile"
         >
-          {{ getTileContent(rowIndex, colIndex) }}
-          <div class="item-icon" draggable="true" (dragstart)="onDragStart($event, getItem(rowIndex, colIndex))"> {{ getItem(rowIndex, colIndex) }} </div>
+          <img class="tile-image" (dragover)="allowDrop($event)"
+               (click) = "onTileClick(rowIndex, colIndex)"
+               (dragend)="onDragEnd($event)"
+               (drop)="onDrop($event)"
+               (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+               [src]="getImage(rowIndex, colIndex)" draggable="false">
+          <img *ngIf="getItem(rowIndex, colIndex)" src="./assets/favicon.ico" alt="allo" class="item-icon" draggable="true" (dragstart)="onDragStart($event, getItem(rowIndex, colIndex))">
       </div>
 
     </div>

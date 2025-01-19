@@ -55,27 +55,33 @@
     text-align: center;
     font-size: 1rem;
     user-select: none;
+    position: relative; /* Ensures stacking context for children */
 }
 
 .tile:hover {
-	border: 2pt solid darkred;
+    border: 2pt solid darkred;
 }
 
-.tile p {
-	margin: 0;
-	font-size: 12pt;
-	color: black;
-	position: absolute;
-	text-align: center;
-	width: 100%;
-}
-
-.dragged-item-text {
-	font-size: 12pt;
-	color: #333;
-	text-align: center;
+.tile-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute; /* Makes the image cover the entire tile */
+    top: 0;
+    left: 0;
+    z-index: 1; /* Keeps the image below the icon */
 }
 
 .item-icon {
     cursor: grab;
+    position: absolute; /* Allows positioning over the tile */
+    z-index: 10; /* Ensures it appears above the tile image */
+    width: 50%; /* Adjust size as needed */
+    height: 50%; /* Adjust size as needed */
+    object-position: center;
+    object-fit: cover;
+    top: 50%; /* Centers the icon vertically */
+    left: 50%; /* Centers the icon horizontally */
+    transform: translate(-50%, -50%); /* Ensures perfect centering */
 }
+

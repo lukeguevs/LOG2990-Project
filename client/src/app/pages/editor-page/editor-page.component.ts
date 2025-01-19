@@ -11,13 +11,9 @@ import { GameGridComponent } from '@app/components/game-grid/game-grid.component
     standalone: true,
 })
 export class EditorPageComponent {
-    clickedObject: string = '';
+    clickedObject: string = 'TuileDeBase';
 
     onItemClick(item: string) {
         this.clickedObject = item;
-    }
-
-    onTileDropped(event: { rowIndex: number; colIndex: number }) {
-        alert(`Item dropped at row: ${event.rowIndex}, col: ${event.colIndex}`);
     }
 }

@@ -5,12 +5,10 @@
 
     <label class="game-text label">Items attribut</label>
     <div class="item-container">
-        <div class="item-icon"
-             (drop)="onDrop($event)"
-             (dragover)="allowDrop($event)">
-            <p id="item-1" draggable="true"
+        <div class="item-icon">
+            <img src="./assets/favicon.ico" id="item-1" draggable="true"
                (dragstart)="onDragStart($event, 'item-1')"
-               (dragend)="onDragEnd($event)">item 1</p>
+               (dragend)="onDragEnd($event)" (drop)="onDrop($event)" (dragover)="allowDrop($event)">
         </div>
         <div class="item-icon"
              (drop)="onDrop($event)"

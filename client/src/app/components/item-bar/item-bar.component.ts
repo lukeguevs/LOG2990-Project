@@ -16,7 +16,7 @@ export class ItemBarComponent {
         const target = event.target as HTMLElement;
 
         if (target) {
-            target.style.visibility = 'hidden';
+            target.style.opacity = '0.5';
         }
     }
 
@@ -28,7 +28,7 @@ export class ItemBarComponent {
             const didNotDrop = this.dragDropService.getIsDragging();
             if (didNotDrop) {
                 if (draggedItem) {
-                    draggedItem.style.visibility = 'visible';
+                    draggedItem.style.opacity = '1';
                 }
             }
             this.dragDropService.setIsDragging(false);

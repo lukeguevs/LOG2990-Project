@@ -35,7 +35,7 @@ export class TileBarComponent {
             this.clicked.emit(tile);
         } else {
             this.currentTileDescription = '';
-            this.clicked.emit('');
+            this.clicked.emit('TuileDeBase');
         }
     }
 }

@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter, OnInit, HostListener } from '@angular/core';
-import { NgForOf, NgStyle } from '@angular/common';
+import { Component, Input, OnInit, HostListener } from '@angular/core';
+import { NgForOf, NgIf, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
+import { TILE_IMAGES } from '../../../assets/images/imagePaths';
 
 const GRID_SIZE_10 = 10;
 
@@ -10,11 +11,10 @@ const GRID_SIZE_10 = 10;
     standalone: true,
     templateUrl: './game-grid.component.html',
     styleUrls: ['./game-grid.component.scss'],
-    imports: [NgStyle, NgForOf],
+    imports: [NgStyle, NgForOf, NgIf],
 })
 export class GameGridComponent implements OnInit {
-    @Input() clickedObject: string = '';
-    @Output() tileDropped = new EventEmitter<{ rowIndex: number; colIndex: number }>();
+    @Input() clickedObject: string = 'TuileDeBase';
     isDragging: boolean = false;
     isDeleting: boolean = false;
     isMoving: boolean = false;
@@ -41,22 +41,6 @@ export class GameGridComponent implements OnInit {
             const colIndex = +target.getAttribute('data-col')!;
             this.updateTile(rowIndex, colIndex);
         }
-    }
-
-    @HostListener('document:drop', ['$event'])
-    onDrop(event: DragEvent) {
-        this.dragDropService.setIsDragging(false);
-        const item = event.dataTransfer?.getData('text');
-        const target = event.target as HTMLElement;
-        if (item && target && target.classList.contains('tile')) {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            const rowIndex = +target.getAttribute('data-row')!;
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            const colIndex = +target.getAttribute('data-col')!;
-            this.grid[rowIndex][colIndex] += `,${item}`;
-        }
-
-        this.draggedItem?.parentNode?.removeChild(this.draggedItem);
         event.stopPropagation();
     }
 
@@ -72,6 +56,24 @@ export class GameGridComponent implements OnInit {
         event.preventDefault();
     }
 
+    onDrop(event: DragEvent) {
+        this.dragDropService.setIsDragging(false);
+        const item = event.dataTransfer?.getData('text');
+        let target = event.target as HTMLElement;
+        if (target.tagName.toLowerCase() === 'img') {
+            target = target.parentElement as HTMLElement;
+        }
+        if (item && target && target.classList.contains('tile')) {
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            const rowIndex = +target.getAttribute('data-row')!;
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            const colIndex = +target.getAttribute('data-col')!;
+            this.grid[rowIndex][colIndex] += `,${item}`;
+        }
+        this.draggedItem?.parentNode?.removeChild(this.draggedItem);
+        event.stopPropagation();
+    }
+
     onDragEnd(event: DragEvent) {
         const id = event.dataTransfer?.getData('text');
         // @ts-ignore
@@ -80,11 +82,13 @@ export class GameGridComponent implements OnInit {
             const didNotDrop = this.dragDropService.getIsDragging();
             if (didNotDrop) {
                 if (draggedItem) {
-                    draggedItem.style.visibility = 'visible';
+                    draggedItem.style.opacity = '1';
                 }
             }
             this.dragDropService.setIsDragging(false);
         }, 0);
+        this.draggedItem?.parentNode?.removeChild(this.draggedItem);
+        event.stopPropagation();
         event.preventDefault();
     }
 
@@ -99,12 +103,12 @@ export class GameGridComponent implements OnInit {
         this.draggedItem = event.target as HTMLElement;
 
         if (this.draggedItem) {
-            this.draggedItem.style.visibility = 'hidden';
+            this.draggedItem.style.opacity = '0.5';
         }
     }
 
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        if (event.button === 0 && this.clickedObject !== '') {
+        if (event.button === 0 && this.clickedObject !== 'TuileDeBase') {
             this.isDragging = true;
             this.isDeleting = false;
         } else if (event.button === 2) {
@@ -117,6 +121,7 @@ export class GameGridComponent implements OnInit {
         if (rowIndex !== undefined && colIndex !== undefined) {
             this.updateTile(rowIndex, colIndex);
         }
+        event.stopPropagation();
         event.preventDefault();
     }
 
@@ -126,6 +131,7 @@ export class GameGridComponent implements OnInit {
 
         if (state && state.grid) {
             this.game = state.grid;
+            this.selectedGridSize = state.grid.size;
         } else {
             this.game = new GridGame(GRID_SIZE_10, '', 'classique');
         }
@@ -146,11 +152,11 @@ export class GameGridComponent implements OnInit {
             if (this.isDeleting) {
                 const item = document.getElementById(id);
                 if (item && !this.isMoving) {
-                    item.style.visibility = 'visible';
+                    item.style.opacity = '1';
                     this.grid[rowIndex][colIndex] = this.getTileContent(rowIndex, colIndex);
                     return;
                 } else {
-                    this.grid[rowIndex][colIndex] = `,${id}`;
+                    this.grid[rowIndex][colIndex] = `TuileDeBase,${id}`;
                     return;
                 }
             } else {
@@ -158,16 +164,16 @@ export class GameGridComponent implements OnInit {
                 return;
             }
         }
-        this.grid[rowIndex][colIndex] = this.isDeleting ? '' : this.clickedObject;
+        this.grid[rowIndex][colIndex] = this.isDeleting ? 'TuileDeBase' : this.clickedObject;
     }
 
     onTileClick(rowIndex: number, colIndex: number) {
         this.updateTile(rowIndex, colIndex);
     }
 
-    // getImage(rowIndex: number, colIndex: number) {
-    //     return TILE_IMAGES.get(this.grid[rowIndex][colIndex]);
-    // }
+    getImage(rowIndex: number, colIndex: number) {
+        return TILE_IMAGES.get(this.getTileContent(rowIndex, colIndex));
+    }
 
     getTileContent(rowIndex: number, colIndex: number): string {
         const tileContent = this.grid[rowIndex][colIndex];

@@ -34,7 +34,7 @@ export class GridGame {
             {
                 length: this.size,
             },
-            () => Array.from({ length: this.size }, () => ''),
+            () => Array.from({ length: this.size }, () => 'TuileDeBase'),
         );
     }
 }
