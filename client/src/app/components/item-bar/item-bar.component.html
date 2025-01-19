@@ -6,12 +6,11 @@
     <label class="game-text label">Items attribut</label>
     <div class="item-container">
         <div class="item-icon">
-            <img src="./assets/favicon.ico" id="item-1" draggable="true"
+            <img src="./assets/favicon.ico" alt="1" id="item-1" draggable="true"
                (dragstart)="onDragStart($event, 'item-1')"
-               (dragend)="onDragEnd($event)" (drop)="onDrop($event)" (dragover)="allowDrop($event)">
+               (dragend)="onDragEnd($event)"    (dragover)="allowDrop($event)">
         </div>
         <div class="item-icon"
-             (drop)="onDrop($event)"
              (dragover)="allowDrop($event)">
             <p id="item-2" draggable="true"
                (dragstart)="onDragStart($event, 'item-2')">
@@ -23,14 +22,13 @@
     <label class="game-text label">Items Condition</label>
     <div class="item-container">
         <div class="item-icon"
-             (drop)="onDrop($event)"
+
              (dragover)="allowDrop($event)">
             <p id="item-3" draggable="true"
                (dragstart)="onDragStart($event, 'item-3')"
                (dragend)="onDragEnd($event)">item 1</p>
         </div>
         <div class="item-icon"
-             (drop)="onDrop($event)"
              (dragover)="allowDrop($event)">
             <p id="item-4" draggable="true"
                (dragstart)="onDragStart($event, 'item-4')"
@@ -41,14 +39,12 @@
     <label class="game-text label">Items Fonctionnement</label>
     <div class="item-container">
         <div class="item-icon"
-             (drop)="onDrop($event)"
              (dragover)="allowDrop($event)">
             <p id="item-5" draggable="true"
                (dragstart)="onDragStart($event, 'item-5')"
                (dragend)="onDragEnd($event)">item 1</p>
         </div>
         <div class="item-icon"
-             (drop)="onDrop($event)"
              (dragover)="allowDrop($event)">
             <p id="item-6" draggable="true"
                (dragstart)="onDragStart($event, 'item-6')"
@@ -59,7 +55,6 @@
     <label class="game-text label">Drapeau</label>
     <div class="item-container one-item">
         <div class="item-icon"
-             (drop)="onDrop($event)"
              (dragover)="allowDrop($event)">
             <p id="item-7" draggable="true"
                (dragstart)="onDragStart($event, 'item-7')"

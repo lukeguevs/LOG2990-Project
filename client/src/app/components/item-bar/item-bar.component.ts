@@ -17,6 +17,8 @@ export class ItemBarComponent {
 
         if (target) {
             target.style.opacity = '0.5';
+            target.draggable = false;
+
         }
     }
 
@@ -29,6 +31,7 @@ export class ItemBarComponent {
             if (didNotDrop) {
                 if (draggedItem) {
                     draggedItem.style.opacity = '1';
+                    draggedItem.draggable = true;
                 }
             }
             this.dragDropService.setIsDragging(false);
@@ -38,14 +41,5 @@ export class ItemBarComponent {
 
     allowDrop(event: DragEvent) {
         event.preventDefault();
-    }
-
-    onDrop(event: DragEvent): void {
-        const id = event.dataTransfer?.getData('text');
-        // @ts-ignore
-        const draggedItem = document.getElementById(id);
-        if (draggedItem) {
-            draggedItem.style.visibility = 'visible';
-        }
     }
 }

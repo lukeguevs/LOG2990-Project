@@ -14,22 +14,21 @@
           *ngFor="let tile of row; let colIndex = index"
             class="tile"
             [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
-            (dragover)="allowDrop($event)"
-            (dragend)="onDragEnd($event)"
-            (drop)="onDrop($event)"
-            (click) = "onTileClick(rowIndex, colIndex)"
-            (contextmenu) = "onContextMenu($event)"
             [attr.data-row]="rowIndex"
             [attr.data-col]="colIndex"
             [class] = "tile"
         >
-          <img class="tile-image" (dragover)="allowDrop($event)"
-               (click) = "onTileClick(rowIndex, colIndex)"
+          <img class="tile-image"
+               (contextmenu) = "onContextMenu($event)"
+               (dragover)="allowDrop($event)"
                (dragend)="onDragEnd($event)"
                (drop)="onDrop($event)"
                (mousedown)="onMouseDown($event, rowIndex, colIndex)"
-               [src]="getImage(rowIndex, colIndex)" draggable="false">
-          <img *ngIf="getItem(rowIndex, colIndex)" src="./assets/favicon.ico" alt="allo" class="item-icon" draggable="true" (dragstart)="onDragStart($event, getItem(rowIndex, colIndex))">
+               [ngSrc]="getImage(rowIndex, colIndex)" draggable="false" fill>
+          <img *ngIf="getItem(rowIndex, colIndex)" ngSrc="./assets/favicon.ico" alt="allo" class="item-icon"
+               draggable="true" (dragstart)="onDragStart($event, getItem(rowIndex, colIndex))"
+               (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+               height="32" width="32">
       </div>
 
     </div>

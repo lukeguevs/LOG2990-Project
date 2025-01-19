@@ -46,6 +46,7 @@
 
 
 .tile {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -53,9 +54,8 @@
     border: 1pt solid #aaa;
     box-sizing: border-box;
     text-align: center;
-    font-size: 1rem;
     user-select: none;
-    position: relative; /* Ensures stacking context for children */
+    z-index: 0;
 }
 
 .tile:hover {
@@ -63,25 +63,26 @@
 }
 
 .tile-image {
+    pointer-events: auto;
     display: block;
     width: 100%;
     height: 100%;
-    position: absolute; /* Makes the image cover the entire tile */
+    position: absolute;
     top: 0;
     left: 0;
-    z-index: 1; /* Keeps the image below the icon */
+    z-index: 1;
 }
 
 .item-icon {
     cursor: grab;
-    position: absolute; /* Allows positioning over the tile */
-    z-index: 10; /* Ensures it appears above the tile image */
-    width: 50%; /* Adjust size as needed */
-    height: 50%; /* Adjust size as needed */
+    position: absolute;
+    z-index: 10;
+    width: 50%;
+    height: 50%;
     object-position: center;
     object-fit: cover;
-    top: 50%; /* Centers the icon vertically */
-    left: 50%; /* Centers the icon horizontally */
-    transform: translate(-50%, -50%); /* Ensures perfect centering */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
