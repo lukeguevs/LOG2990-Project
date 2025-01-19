@@ -22,25 +22,6 @@ body {
     height: auto;
   }
 
-.button {
-    margin-top: 10px;
-    width: 400px;
-    text-align: center;
-    background-color: white;
-    border: 2px solid #0056b3;
-    border-radius: 20px;
-    padding: 20px;
-    font-family: 'Press Start 2P', sans-serif;
-    transition-duration: 0.3s;
-}
-
-.button:hover {
-    cursor: pointer;
-    background-color: #0056b3;
-    border: 2px solid white;
-    color: white;
-}
-
 .team-name {
     margin-top: 0.25em;
     margin-bottom: 0.25em;

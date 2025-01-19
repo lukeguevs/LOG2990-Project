@@ -1,32 +1,23 @@
 <div class="container">
-    <header class="header">
-      <h1>POLY ARENA</h1>
-      <button class="new-game-btn" (click)="addNewGame()">Créer un nouveau jeu</button>
-    </header>
-    <table class="game-table">
-      <thead>
-        <tr>
-          <th>Image</th>
-          <th>Nom</th>
-          <th>Taille</th>
-          <th>Mode de jeu</th>
-          <th>Dernière modification</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
+  <div class="new-game-btn-wrapper">
+    <button class="button" (click)="addNewGame()">Créer un nouveau jeu</button>
+  </div>
+    <table class="game-table game-text">
       <tbody>
+        <tr *ngIf="games.length === 0">
+          <td>Wow, c'est vide ici...</td>
+        </tr>
         <tr *ngFor="let game of games; let i = index">
-          <td colspan="6">
-            <app-game-card
-              [imageUrl]="game.imageUrl"
-              [name]="game.name"
-              [size]="game.size"
-              [lastModified]="game.lastModified"
-              (edit)="onEditGame(i)"
-              (hide)="onHideGame(i)"
-              (delete)="onDeleteGame(i)"
+          <app-game-card
+            [imageUrl]="game.image"
+            [name]="game.name"
+            [size]="game.size"
+            [lastModified]="game.lastModified"
+            [gameDescription]="game.gameDescription"
+            (edit)="onEditGame(i)"
+            (hide)="onHideGame(i)"
+            (delete)="onDeleteGame(i)"
         ></app-game-card>
-          </td>
         </tr>
       </tbody>
     </table>
