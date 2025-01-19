@@ -57,6 +57,7 @@ export class GameGridComponent implements OnInit {
                 if (draggedItem) {
                     draggedItem.style.opacity = '1';
                     draggedItem.draggable = true;
+                    draggedItem.style.cursor = 'grab';
                 }
             }
             this.dragDropService.setIsDragging(false);
@@ -158,6 +159,7 @@ export class GameGridComponent implements OnInit {
                 if (item && !this.isMoving) {
                     item.style.opacity = '1';
                     item.draggable = true;
+                    item.style.cursor = 'grab';
                     this.grid[rowIndex][colIndex] = this.getTileContent(rowIndex, colIndex);
                     return;
                 } else {
@@ -172,7 +174,7 @@ export class GameGridComponent implements OnInit {
         this.grid[rowIndex][colIndex] = this.isDeleting ? 'TuileDeBase' : this.clickedObject;
     }
 
-    getImage(rowIndex: number, colIndex: number):string {
+    getImage(rowIndex: number, colIndex: number): string {
         return <string>TILE_IMAGES.get(this.getTileContent(rowIndex, colIndex));
     }
 

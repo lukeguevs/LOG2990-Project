@@ -30,8 +30,10 @@
     padding: 8pt;
     background-color: white;
     color: #111970;
-    cursor: grab;
     transition: transform 0.2s, background-color 0.2s;
+    img {
+        cursor: grab;
+    }
 }
 
 .item-icon:hover {

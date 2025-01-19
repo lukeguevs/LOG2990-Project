@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { DragDropService } from '@app/services/drag-drop.service';
+
 @Component({
     selector: 'app-item-bar',
     standalone: true,
@@ -31,7 +32,12 @@ export class ItemBarComponent {
             if (didNotDrop) {
                 if (draggedItem) {
                     draggedItem.style.opacity = '1';
+                    draggedItem.style.cursor = 'grab';
                     draggedItem.draggable = true;
+                }
+            } else {
+                if (draggedItem) {
+                    draggedItem.style.cursor = 'default';
                 }
             }
             this.dragDropService.setIsDragging(false);
