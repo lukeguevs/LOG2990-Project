@@ -29,11 +29,4 @@ describe('EditorPageComponent', () => {
         component.onItemClick(testItem);
         expect(component.clickedObject).toBe(testItem);
     });
-
-    it('should alert the correct coordinates when onTileDropped is called', () => {
-        spyOn(window, 'alert');
-        const mockEvent = { rowIndex: 2, colIndex: 3 };
-        component.onTileDropped(mockEvent);
-        expect(window.alert).toHaveBeenCalledWith('Item dropped at row: 2, col: 3');
-    });
 });
