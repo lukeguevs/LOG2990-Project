@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { DragDropService } from '@app/services/drag-drop.service';
 
 @Component({
@@ -22,10 +22,9 @@ export class ItemBarComponent {
         }
     }
 
+    @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
-        const id = event.dataTransfer?.getData('text');
-        // @ts-ignore
-        const draggedItem = document.getElementById(id);
+        const draggedItem = event.target as HTMLElement;
         setTimeout(() => {
             const didNotDrop = this.dragDropService.getIsDragging();
             if (didNotDrop) {
@@ -34,14 +33,25 @@ export class ItemBarComponent {
                     draggedItem.style.cursor = 'grab';
                     draggedItem.draggable = true;
                 }
-            } else {
-                if (draggedItem) {
-                    draggedItem.style.cursor = 'default';
-                }
             }
             this.dragDropService.setIsDragging(false);
         }, 0);
         event.preventDefault();
+        if (draggedItem?.parentElement?.classList.contains('item-container')) {
+            draggedItem.style.opacity = '1';
+            draggedItem.draggable = true;
+            draggedItem.style.cursor = 'grab';
+        }
+    }
+
+    onDrop(event: DragEvent) {
+        this.dragDropService.setIsDragging(false);
+        const target = event.target as HTMLElement;
+        if (target) {
+            target.style.opacity = '1';
+            target.draggable = true;
+            target.style.cursor = 'grab';
+        }
     }
 
     allowDrop(event: DragEvent) {

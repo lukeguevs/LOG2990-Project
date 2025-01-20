@@ -25,9 +25,10 @@
                (drop)="onDrop($event)"
                (mousedown)="onMouseDown($event, rowIndex, colIndex)"
                [ngSrc]="getImage(rowIndex, colIndex)" draggable="false" fill>
-          <img *ngIf="getItem(rowIndex, colIndex)" ngSrc="./assets/favicon.ico" alt="allo" class="item-icon"
-               draggable="true" (dragstart)="onDragStart($event, getItem(rowIndex, colIndex))"
+          <img *ngIf="getItem(rowIndex, colIndex)" ngSrc="./assets/health-potion.png" alt="item" class="item-icon"
+               draggable="true" (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex))"
                (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+               [id]="getId(rowIndex, colIndex)"
                height="32" width="32">
       </div>
 

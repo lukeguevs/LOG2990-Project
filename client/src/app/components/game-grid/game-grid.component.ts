@@ -21,6 +21,7 @@ export class GameGridComponent implements OnInit {
     isMoving: boolean = false;
 
     draggedItem: HTMLElement;
+    draggedItemCoords: number[] = [-1, -1];
 
     selectedGridSize: number = GRID_SIZE_10;
 
@@ -49,23 +50,13 @@ export class GameGridComponent implements OnInit {
 
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
-        const id = event.dataTransfer?.getData('text');
-        // @ts-ignore
-        const draggedItem = document.getElementById(id);
-        setTimeout(() => {
-            const didNotDrop = this.dragDropService.getIsDragging();
-            if (didNotDrop) {
-                if (draggedItem) {
-                    draggedItem.style.opacity = '1';
-                    draggedItem.draggable = true;
-                    draggedItem.style.cursor = 'grab';
-                }
-            }
-            this.dragDropService.setIsDragging(false);
-        }, 0);
-        this.draggedItem?.parentNode?.removeChild(this.draggedItem);
-        event.stopPropagation();
-        event.preventDefault();
+        const draggedItem = event.target as HTMLElement;
+        if (draggedItem?.parentElement?.classList.contains('tile')) {
+            event.preventDefault();
+            draggedItem.style.opacity = '1';
+            draggedItem.draggable = true;
+            draggedItem.style.cursor = 'grab';
+        }
     }
 
     @HostListener('document:mouseup', ['$event'])
@@ -93,20 +84,25 @@ export class GameGridComponent implements OnInit {
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             const colIndex = +target.getAttribute('data-col')!;
             this.grid[rowIndex][colIndex] += `,${item}`;
+            if (rowIndex !== this.draggedItemCoords[0] || colIndex !== this.draggedItemCoords[1]) {
+                this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]] = this.getTileContent(
+                    this.draggedItemCoords[0],
+                    this.draggedItemCoords[1],
+                );
+            }
         }
-        this.draggedItem?.parentNode?.removeChild(this.draggedItem);
-        event.stopPropagation();
     }
 
     allowDrop(event: DragEvent) {
         event.preventDefault();
     }
 
-    onDragStart(event: DragEvent, item: string): void {
+    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string): void {
         this.dragDropService.setIsDragging(true);
         event.dataTransfer?.setData('text', item);
 
         this.draggedItem = event.target as HTMLElement;
+        this.draggedItemCoords = [rowIndex, colIndex];
 
         if (this.draggedItem) {
             this.draggedItem.style.opacity = '0.5';
@@ -149,11 +145,23 @@ export class GameGridComponent implements OnInit {
     }
 
     resetGrid() {
+        this.isDeleting = true;
+        this.isMoving = false;
+        for (let rowIndex = 0; rowIndex < this.grid.length; rowIndex++) {
+            const row = this.grid[rowIndex];
+            for (let colIndex = 0; colIndex < row.length; colIndex++) {
+                const tile = row[colIndex];
+                if (tile.includes('item')) {
+                    this.updateTile(rowIndex, colIndex);
+                }
+            }
+        }
         this.grid = this.createNewGrid(this.game.grid);
+        this.isDeleting = false;
     }
 
     updateTile(rowIndex: number, colIndex: number) {
-        const id: string = this.getItem(rowIndex, colIndex);
+        const id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
         if (id) {
             if (this.isDeleting) {
                 const item = document.getElementById(id);
@@ -191,5 +199,10 @@ export class GameGridComponent implements OnInit {
 
     getTileSize(): string {
         return `calc(70vmin / ${this.selectedGridSize})`;
+    }
+
+    getId(rowIndex: number, colIndex: number): string {
+        const item = this.getItem(rowIndex, colIndex);
+        return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 }
