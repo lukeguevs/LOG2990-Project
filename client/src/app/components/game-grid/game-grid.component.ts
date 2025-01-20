@@ -35,11 +35,11 @@ export class GameGridComponent implements OnInit {
         let target = event.target as HTMLElement;
         if (target && target.parentElement?.classList.contains('tile')) {
             target = target.parentElement as HTMLElement;
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            const rowIndex = +target.getAttribute('data-row')!;
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            const colIndex = +target.getAttribute('data-col')!;
-            this.updateTile(rowIndex, colIndex);
+            const rowIndex = target.getAttribute('data-row');
+            const colIndex = target.getAttribute('data-col');
+            if (rowIndex && colIndex) {
+                this.updateTile(+rowIndex, +colIndex);
+            }
         }
     }
 
@@ -66,16 +66,16 @@ export class GameGridComponent implements OnInit {
         let target = event.target as HTMLElement;
         if (item && target.parentElement?.classList.contains('tile')) {
             target = target.parentElement as HTMLElement;
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            const rowIndex = +target.getAttribute('data-row')!;
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            const colIndex = +target.getAttribute('data-col')!;
-            this.grid[rowIndex][colIndex] += `,${item}`;
-            if (rowIndex !== this.draggedItemCoords[0] || colIndex !== this.draggedItemCoords[1]) {
-                this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]] = this.getTileContent(
-                    this.draggedItemCoords[0],
-                    this.draggedItemCoords[1],
-                );
+            const rowIndex = target?.getAttribute('data-row');
+            const colIndex = target?.getAttribute('data-col');
+            if (rowIndex && colIndex) {
+                this.grid[+rowIndex][+colIndex] += `,${item}`;
+                if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
+                    this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]] = this.getTileContent(
+                        this.draggedItemCoords[0],
+                        this.draggedItemCoords[1],
+                    );
+                }
             }
         }
     }
@@ -107,10 +107,8 @@ export class GameGridComponent implements OnInit {
     }
 
     ngOnInit() {
-        // eslint-disable-next-line @typescript-eslint/no-shadow
-        const state = window.history.state;
-
-        if (state && state.grid) {
+        const state = window.history.state as { grid?: GridGame };
+        if (state?.grid) {
             this.game = state.grid;
             this.selectedGridSize = state.grid.size;
         } else {
