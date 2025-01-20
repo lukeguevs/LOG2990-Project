@@ -10,18 +10,6 @@ import { DragDropService } from '@app/services/drag-drop.service';
 export class ItemBarComponent {
     constructor(private dragDropService: DragDropService) {}
 
-    onDragStart(event: DragEvent, item: string): void {
-        this.dragDropService.setIsDragging(true);
-        event.dataTransfer?.setData('text', item);
-
-        const target = event.target as HTMLElement;
-
-        if (target) {
-            target.style.opacity = '0.5';
-            target.draggable = false;
-        }
-    }
-
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
         const draggedItem = event.target as HTMLElement;
@@ -41,6 +29,18 @@ export class ItemBarComponent {
             draggedItem.style.opacity = '1';
             draggedItem.draggable = true;
             draggedItem.style.cursor = 'grab';
+        }
+    }
+
+    onDragStart(event: DragEvent, item: string): void {
+        this.dragDropService.setIsDragging(true);
+        event.dataTransfer?.setData('text', item);
+
+        const target = event.target as HTMLElement;
+
+        if (target) {
+            target.style.opacity = '0.5';
+            target.draggable = false;
         }
     }
 
