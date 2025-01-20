@@ -1,8 +1,6 @@
-import { Controller, Get, Put, Delete, Param, Body, NotFoundException, Patch, Post } from '@nestjs/common';
+import { Controller, Get, Put, Delete, Param, Body, NotFoundException, Post } from '@nestjs/common';
 import { MapsService } from '@app/services/maps/maps.service';
-import { ApiTags } from '@nestjs/swagger';
 
-@ApiTags('editor')
 @Controller('editor')
 export class MapsController {
     constructor(private readonly mapsService: MapsService) {}

@@ -4,6 +4,8 @@ import { GridGame } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
+import { EditorService } from '@app/services/editor.service';
+import { ActivatedRoute } from '@angular/router';
 
 const GRID_SIZE_10 = 10;
 
@@ -16,6 +18,7 @@ const GRID_SIZE_10 = 10;
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = 'TuileDeBase';
+    id: string;
     isDragging: boolean = false;
     isDeleting: boolean = false;
     isMoving: boolean = false;
@@ -25,7 +28,11 @@ export class GameGridComponent implements OnInit {
     grid: string[][];
     game: GridGame;
 
-    constructor(private dragDropService: DragDropService) {}
+    constructor(
+        private dragDropService: DragDropService,
+        private editorService: EditorService,
+        private route: ActivatedRoute,
+    ) {}
 
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
@@ -107,14 +114,18 @@ export class GameGridComponent implements OnInit {
     }
 
     ngOnInit() {
-        const state = window.history.state as { grid?: GridGame };
-        if (state?.grid) {
-            this.game = state.grid;
-            this.selectedGridSize = state.grid.size;
-        } else {
-            this.game = new GridGame(GRID_SIZE_10, '', 'classique');
-        }
-        this.grid = this.createNewGrid(this.game.grid);
+        this.route.paramMap.subscribe((params) => {
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            this.id = params.get('id')!;
+        });
+        this.editorService.getMap(this.id).subscribe({
+            next: (response: unknown) => {
+                // @ts-ignore
+                this.game = new GridGame(response.grid, response.name, response.mode);
+                this.selectedGridSize = this.game.size;
+                this.grid = this.createNewGrid(this.game.grid);
+            },
+        });
     }
 
     createNewGrid(grid: string[][]) {

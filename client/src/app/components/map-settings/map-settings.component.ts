@@ -18,21 +18,23 @@ export class MapSettingsComponent {
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers
     mapSize: number = 10;
 
-    constructor(private router: Router, private editorService: EditorService ) {}
+    constructor(
+        private router: Router,
+        private editorService: EditorService,
+    ) {}
 
     onSubmit(): void {
         const grid = new GridGame(this.mapSize, this.gameName, this.gameMode);
         const newMap = { name: this.gameName, mode: this.gameMode, grid: grid.grid };
         this.editorService.addMap(newMap).subscribe({
-            next: (response: any) => {
-                this.router.navigate([`/editor/${response.id}`]);
+            next: (response: unknown) => {
+                this.router.navigate([`/editor/${response}`]);
             },
             error: (error) => {
                 alert(error.error.message);
-            }
+            },
         });
     }
-
 
     onClick(): void {
         if (!this.gameName) {
