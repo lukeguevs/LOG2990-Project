@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MapSettingsComponent } from '@app/components/map-settings/map-settings.component';
+import { EditorService } from '@app/services/editor.service';
 
 @Component({
     selector: 'app-editor-creation-page',
@@ -8,4 +9,9 @@ import { MapSettingsComponent } from '@app/components/map-settings/map-settings.
     imports: [MapSettingsComponent],
     standalone: true,
 })
-export class EditorCreatorPageComponent {}
+export class EditorCreatorPageComponent implements OnInit {
+    constructor(private editorService: EditorService) {}
+    ngOnInit() {
+        this.editorService;
+    }
+}
