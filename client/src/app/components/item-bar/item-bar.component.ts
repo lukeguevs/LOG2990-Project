@@ -47,10 +47,15 @@ export class ItemBarComponent {
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
         const target = event.target as HTMLElement;
+        const id = event.dataTransfer?.getData('text');
         if (target) {
             target.style.opacity = '1';
             target.draggable = true;
             target.style.cursor = 'grab';
+        }
+        if (id) {
+            const item = document.getElementById(id);
+            item?.parentElement?.removeChild(item);
         }
     }
 
