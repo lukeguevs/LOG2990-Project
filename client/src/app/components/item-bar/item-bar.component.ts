@@ -12,36 +12,11 @@ export class ItemBarComponent {
 
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
-        const draggedItem = event.target as HTMLElement;
-        setTimeout(() => {
-            const didNotDrop = this.dragDropService.getIsDragging();
-            if (didNotDrop) {
-                if (draggedItem) {
-                    draggedItem.style.opacity = '1';
-                    draggedItem.style.cursor = 'grab';
-                    draggedItem.draggable = true;
-                }
-            }
-            this.dragDropService.setIsDragging(false);
-        }, 0);
-        event.preventDefault();
-        if (draggedItem?.parentElement?.classList.contains('item-container')) {
-            draggedItem.style.opacity = '1';
-            draggedItem.draggable = true;
-            draggedItem.style.cursor = 'grab';
-        }
+        this.dragDropService.onDragEnd(event);
     }
 
     onDragStart(event: DragEvent, item: string): void {
-        this.dragDropService.setIsDragging(true);
-        event.dataTransfer?.setData('text', item);
-
-        const target = event.target as HTMLElement;
-
-        if (target) {
-            target.style.opacity = '0.5';
-            target.draggable = false;
-        }
+        this.dragDropService.onDragStart(event, item);
     }
 
     onDrop(event: DragEvent) {

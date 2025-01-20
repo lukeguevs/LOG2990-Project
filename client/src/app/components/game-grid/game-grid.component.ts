@@ -19,10 +19,7 @@ export class GameGridComponent implements OnInit {
     isDragging: boolean = false;
     isDeleting: boolean = false;
     isMoving: boolean = false;
-
-    draggedItem: HTMLElement;
     draggedItemCoords: number[] = [-1, -1];
-
     selectedGridSize: number = GRID_SIZE_10;
 
     grid: string[][];
@@ -50,13 +47,7 @@ export class GameGridComponent implements OnInit {
 
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
-        const draggedItem = event.target as HTMLElement;
-        if (draggedItem?.parentElement?.classList.contains('tile')) {
-            event.preventDefault();
-            draggedItem.style.opacity = '1';
-            draggedItem.draggable = true;
-            draggedItem.style.cursor = 'grab';
-        }
+        this.dragDropService.onDragEnd(event);
     }
 
     @HostListener('document:mouseup', ['$event'])
@@ -75,10 +66,8 @@ export class GameGridComponent implements OnInit {
         this.dragDropService.setIsDragging(false);
         const item = event.dataTransfer?.getData('text');
         let target = event.target as HTMLElement;
-        if (target.tagName.toLowerCase() === 'img') {
+        if (item && target.parentElement?.classList.contains('tile')) {
             target = target.parentElement as HTMLElement;
-        }
-        if (item && target && target.classList.contains('tile')) {
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             const rowIndex = +target.getAttribute('data-row')!;
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -98,16 +87,8 @@ export class GameGridComponent implements OnInit {
     }
 
     onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string): void {
-        this.dragDropService.setIsDragging(true);
-        event.dataTransfer?.setData('text', item);
-
-        this.draggedItem = event.target as HTMLElement;
+        this.dragDropService.onDragStart(event, item);
         this.draggedItemCoords = [rowIndex, colIndex];
-
-        if (this.draggedItem) {
-            this.draggedItem.style.opacity = '0.5';
-            this.draggedItem.draggable = false;
-        }
     }
 
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
