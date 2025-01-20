@@ -33,10 +33,8 @@ export class GameGridComponent implements OnInit {
         this.isMoving = true;
 
         let target = event.target as HTMLElement;
-        if (target.tagName.toLowerCase() === 'img') {
+        if (target && target.parentElement?.classList.contains('tile')) {
             target = target.parentElement as HTMLElement;
-        }
-        if (target && target.classList.contains('tile')) {
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             const rowIndex = +target.getAttribute('data-row')!;
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
