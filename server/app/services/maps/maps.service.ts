@@ -3,15 +3,15 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class MapsService {
     private editorData = {
-        1: { id: 1, title: 'Editor 1', content: 'This is editor 1 content' },
-        2: { id: 2, title: 'Editor 2', content: 'This is editor 2 content' },
+        1: { id: 1, name: 'Editor 1', mode: 'Classic', grid: [] },
+        2: { id: 2, name: 'Editor 2', mode: 'Adventure', grid: [] },
     };
 
     findMapById(id: number) {
         return this.editorData[id] || null;
     }
 
-    updateMap(id: number, newData: Partial<{ title: string; content: string }>) {
+    updateMap(id: number, newData: Partial<{ name: string; mode: string; grid: string[][] }>) {
         if (!this.editorData[id]) return null;
         this.editorData[id] = { ...this.editorData[id], ...newData };
         return this.editorData[id];
@@ -23,7 +23,20 @@ export class MapsService {
         return true;
     }
 
-    addMap(id : number) {
-        return id;
+    addMap(newMap: { name: string; mode: string; grid: string[][] }) {
+        // Check if a map with the same name already exists
+        for (const id in this.editorData) {
+            if (this.editorData[id].name === newMap.name) {
+                return parseInt(id, 10);
+            }
+        }
+
+        // Find a new unique ID
+        const newId = Math.max(...Object.keys(this.editorData).map(Number)) + 1;
+
+        // Add the new map
+        this.editorData[newId] = newMap;
+
+        return newId; // Return the new ID
     }
 }

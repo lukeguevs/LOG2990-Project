@@ -1,6 +1,8 @@
-import { Controller, Get, Put, Delete, Param, Body, NotFoundException, Patch } from '@nestjs/common';
+import { Controller, Get, Put, Delete, Param, Body, NotFoundException, Patch, Post } from '@nestjs/common';
 import { MapsService } from '@app/services/maps/maps.service';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('editor')
 @Controller('editor')
 export class MapsController {
     constructor(private readonly mapsService: MapsService) {}
@@ -16,8 +18,8 @@ export class MapsController {
     }
 
     // PUT /editor/:id
-    @Patch(':id')
-    updateMap(@Param('id') id: string, @Body() newData: { title?: string; content?: string }) {
+    @Put(':id')
+    updateMap(@Param('id') id: string, @Body() newData: Partial<{ name: string; mode: string; grid: string[][] }>) {
         const updatedEditor = this.mapsService.updateMap(+id, newData);
         if (!updatedEditor) {
             throw new NotFoundException('Editor not found');
@@ -25,10 +27,9 @@ export class MapsController {
         return updatedEditor;
     }
 
-    @Put('id')
-    addMap(@Param('id') id: string) {
-        const updatedMaps = this.mapsService.addMap(+id);
-        return updatedMaps;
+    @Post('/')
+    addMap(@Body() newData: { name: string; mode: string; grid: string[][] }) {
+        return this.mapsService.addMap(newData);
     }
 
     // DELETE /editor/:id

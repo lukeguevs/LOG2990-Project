@@ -2,6 +2,7 @@ import { Component, ViewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GridGame } from '@app/classes/grid';
+import { EditorService } from '@app/services/editor.service';
 
 @Component({
     selector: 'app-map-settings',
@@ -17,14 +18,21 @@ export class MapSettingsComponent {
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers
     mapSize: number = 10;
 
-    constructor(private router: Router) {}
+    constructor(private router: Router, private editorService: EditorService ) {}
 
     onSubmit(): void {
         const grid = new GridGame(this.mapSize, this.gameName, this.gameMode);
-        this.router.navigate([`/editor/${this.gameName}`], {
-            state: { grid },
+        const newMap = { name: this.gameName, mode: this.gameMode, grid: grid.grid };
+        this.editorService.addMap(newMap).subscribe({
+            next: (response: any) => {
+                this.router.navigate([`/editor/${response.id}`]);
+            },
+            error: (error) => {
+                alert(error.error.message);
+            }
         });
     }
+
 
     onClick(): void {
         if (!this.gameName) {

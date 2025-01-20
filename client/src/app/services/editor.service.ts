@@ -1,24 +1,36 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
     providedIn: 'root',
 })
 export class EditorService {
-    private readonly apiUrl = 'http://localhost:3000/editor';
+    private readonly apiUrl = environment.serverUrl;
 
     constructor(private http: HttpClient) {}
 
-    geMap(id: string): Observable<unknown> {
+    // Fetch a map by ID
+    getMap(id: string): Observable<unknown> {
         return this.http.get(`${this.apiUrl}/${id}`);
     }
 
-    updateMap(id: string, data: { title?: string; content?: string }): Observable<unknown> {
+    // Update a map by ID
+    updateMap(
+        id: string,
+        data: Partial<{ name: string; mode: string; grid: string[][] }>
+    ): Observable<unknown> {
         return this.http.put(`${this.apiUrl}/${id}`, data);
     }
 
+    // Delete a map by ID
     deleteMap(id: string): Observable<unknown> {
         return this.http.delete(`${this.apiUrl}/${id}`);
+    }
+
+    // Add a new map
+    addMap(data: { name: string; mode: string; grid: string[][] }): Observable<unknown> {
+        return this.http.post(this.apiUrl, data);
     }
 }
