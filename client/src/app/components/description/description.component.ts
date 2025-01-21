@@ -26,18 +26,8 @@ export class DescriptionComponent {
     async onSubmit() {
         const grid = sessionStorage.getItem('grid');
         if (grid) {
-            const parsedGrid: string[][] = JSON.parse(grid);
-
-            this.grid = parsedGrid.map((row) =>
-                row.map((gridIndex) => {
-                    const [tileName, itemName] = gridIndex.split(',');
-                    return {
-                        tile: { name: tileName },
-                        item: { name: itemName },
-                    } as GridTile;
-                }),
-            );
-
+            this.grid = JSON.parse(grid) as GridTile[][];
+            
             sessionStorage.clear();
             await this.router.navigate(['/']);
         }
