@@ -73,6 +73,7 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 html,
 body {
     height: 100%;
+    background-color: #003670;
 }
 body {
     margin: 0;
@@ -97,11 +98,19 @@ input {
     margin-top: 10px;
     width: 400px;
     text-align: center;
-    border: 2px solid #ffffff;
+    background-color: white;
+    border: 2px solid #0056b3;
     border-radius: 20px;
     padding: 20px;
     font-family: 'Press Start 2P', sans-serif;
     transition-duration: 0.3s;
+}
+
+.button:hover {
+    cursor: pointer;
+    background-color: #0056b3;
+    border: 2px solid white;
+    color: white;
 }
 
 .tool-container {
