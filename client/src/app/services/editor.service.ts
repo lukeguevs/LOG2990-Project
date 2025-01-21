@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 // eslint-disable-next-line no-restricted-imports
 import { environment } from '../../environments/environment';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -12,23 +13,19 @@ export class EditorService {
 
     constructor(private http: HttpClient) {}
 
-    // Fetch a map by ID
-    getMap(id: string): Observable<unknown> {
-        return this.http.get(`${this.apiUrl}${id}`);
+    async getMap(id: string): Promise<unknown> {
+        return firstValueFrom(this.http.get(`${this.apiUrl}${id}`));
     }
 
-    // Update a map by ID
-    updateMap(id: string, data: Partial<{ name: string; mode: string; grid: string[][] }>): Observable<unknown> {
+    updateMap(id: string, data: Partial<{ name: string; description: string; grid: string[][] }>): Observable<unknown> {
         return this.http.put(`${this.apiUrl}${id}`, data);
     }
 
-    // Delete a map by ID
     deleteMap(id: string): Observable<unknown> {
         return this.http.delete(`${this.apiUrl}${id}`);
     }
 
-    // Add a new map
-    addMap(data: { name: string; mode: string; grid: string[][] }): Observable<unknown> {
+    addMap(data: { mode: string; grid: string[][] }): Observable<unknown> {
         return this.http.post(this.apiUrl, data);
     }
 }

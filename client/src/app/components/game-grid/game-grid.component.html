@@ -1,6 +1,6 @@
 <div class="button-container">
     <button class="button reset" (click)="resetGrid()">Réinitialiser la grille</button>
-    <button class="button enter">Enregistrer et finir</button>
+    <button class="button enter" (click)="saveGrid()">Enregistrer et finir</button>
 </div>
 <div class="grid" [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'"
   (mouseup) = "onMouseUp($event)"

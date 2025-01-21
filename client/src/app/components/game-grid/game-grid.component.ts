@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, HostListener } from '@angular/core';
+import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@angular/core';
 import { NgForOf, NgIf, NgOptimizedImage, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
@@ -18,6 +18,7 @@ const GRID_SIZE_10 = 10;
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = 'TuileDeBase';
+    @Output() visibilityChange = new EventEmitter<boolean>();
     id: string;
     isDragging: boolean = false;
     isDeleting: boolean = false;
@@ -113,19 +114,19 @@ export class GameGridComponent implements OnInit {
         event.preventDefault();
     }
 
-    ngOnInit() {
+    async ngOnInit() {
         this.route.paramMap.subscribe((params) => {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             this.id = params.get('id')!;
         });
-        this.editorService.getMap(this.id).subscribe({
-            next: (response: unknown) => {
-                // @ts-ignore
-                this.game = new GridGame(response.grid, response.name, response.mode);
-                this.selectedGridSize = this.game.size;
-                this.grid = this.createNewGrid(this.game.grid);
-            },
-        });
+        try {
+            const response = await this.editorService.getMap(this.id);
+            // @ts-ignore
+            this.game = new GridGame(response.grid, response.name, response.mode);
+            this.selectedGridSize = this.game.size;
+            this.grid = this.createNewGrid(this.game.grid);
+        } catch (error) {
+            console.error('Error fetching map:', error);
+        }
     }
 
     createNewGrid(grid: string[][]) {
@@ -192,5 +193,13 @@ export class GameGridComponent implements OnInit {
     getId(rowIndex: number, colIndex: number): string {
         const item = this.getItem(rowIndex, colIndex);
         return item.startsWith('tile-') ? item : `tile-${item}`;
+    }
+
+    async saveGrid() {
+        this.editorService.updateMap(this.id, { grid: this.grid }).subscribe({
+            next: (response: unknown) => {
+                this.visibilityChange.emit(true);
+            }
+        })
     }
 }
