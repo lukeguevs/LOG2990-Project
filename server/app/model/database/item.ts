@@ -7,7 +7,4 @@ export class Item {
     @Prop()
     name: string;
 
-    @ApiProperty()
-    @Prop()
-    description: string;
 }

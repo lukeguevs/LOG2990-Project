@@ -7,15 +7,4 @@ export class Tile {
     @Prop()
     name: string;
 
-    @ApiProperty()
-    @Prop()
-    weight: number;
-
-    @ApiProperty()
-    @Prop({ default: null })
-    status?: string;
-
-    @ApiProperty()
-    @Prop({ default: null })
-    imageUrl?: string;
 }

@@ -1,7 +1,7 @@
 import { BoardCellDto } from '@app/model/dto/boardcell.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsOptional, IsString, ValidateNested } from 'class-validator';
 
 export class GameDto {
     @ApiProperty()
@@ -18,13 +18,17 @@ export class GameDto {
 
     @ApiProperty()
     @IsOptional()
-    @IsString()
-    visibility?: string;
+    @IsBoolean()
+    isHidden?: boolean;
 
     @ApiProperty()
     @IsString()
     gridSize: string;
 
+    @ApiProperty()
+    @IsString()
+    imageUrl: string;
+    
     @ApiProperty({ type: () => [[BoardCellDto]] })
     @IsArray()
     @ValidateNested({ each: true })

@@ -31,12 +31,16 @@ export class Game {
     gameMode: string;
 
     @ApiProperty()
-    @Prop({ default: 'true' })
-    visibility?: string;
+    @Prop({ default: false })
+    isHidden?: boolean;
 
     @ApiProperty()
     @Prop({ required: true })
     gridSize: string;
+
+    @ApiProperty()
+    @Prop({required: true})
+    imageUrl: string;
 
     @ApiProperty()
     @Prop({ type: [[BoardCell]], required: true })

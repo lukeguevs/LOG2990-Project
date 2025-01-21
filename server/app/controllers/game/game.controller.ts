@@ -29,7 +29,7 @@ export class BoardController {
             throw error;
         }
     }
-    
+
     @Get(':id')
     async getGame(@Param('id') id: string): Promise<GameDto> {
         try {
@@ -45,4 +45,12 @@ export class BoardController {
         }
     }
 
-}
+    @Post('validate')
+    async validateGameMap(@Body() gameData: any): Promise<string[]> {
+        this.logger.log('Game data received:', gameData); 
+        return this.boardService.validateAndSaveGame(gameData);
+    }
+
+  }
+
+
