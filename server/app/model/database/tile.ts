@@ -6,5 +6,4 @@ export class Tile {
     @ApiProperty()
     @Prop()
     name: string;
-
 }

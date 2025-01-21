@@ -6,5 +6,4 @@ export class Item {
     @ApiProperty()
     @Prop()
     name: string;
-
 }

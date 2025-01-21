@@ -39,7 +39,7 @@ export class Game {
     gridSize: string;
 
     @ApiProperty()
-    @Prop({required: true})
+    @Prop({ required: true })
     imageUrl: string;
 
     @ApiProperty()

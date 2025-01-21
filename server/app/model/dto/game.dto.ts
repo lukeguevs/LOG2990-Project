@@ -11,7 +11,7 @@ export class GameDto {
     @ApiProperty()
     @IsString()
     description: string;
-    
+
     @ApiProperty()
     @IsString()
     gameMode: string;
@@ -28,7 +28,7 @@ export class GameDto {
     @ApiProperty()
     @IsString()
     imageUrl: string;
-    
+
     @ApiProperty({ type: () => [[BoardCellDto]] })
     @IsArray()
     @ValidateNested({ each: true })
