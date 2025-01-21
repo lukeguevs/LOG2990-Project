@@ -5,6 +5,7 @@
     padding: 1rem;
     text-align: center;
     width: 300px;
+    position: relative;
     transition:
         transform 0.3s ease,
         box-shadow 0.3s ease;
@@ -19,4 +20,39 @@
     max-width: 100%;
     border-radius: 8px;
     margin-bottom: 1rem;
+}
+
+.card .game-mode-image {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+}
+
+.card #game-mode-classic {
+    width: 60px;
+    top: 5px;
+    left: -7px;
+}
+.card #game-mode-CTF {
+    top: 5px;
+    left: 5px;
+}
+
+.card .max-players {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 12px;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.card .players-icon{
+    width: 30px;
+    height: 30px;
+    left: 25px;
+    bottom:-18px;
+    position:absolute;
 }

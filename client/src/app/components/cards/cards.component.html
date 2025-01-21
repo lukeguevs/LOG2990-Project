@@ -1,5 +1,10 @@
 <div class="card">
-    <img [src]="data.image" alt="{{ data.title }}" class="card-image" />
-    <h2 class="card-title">{{ data.title }}</h2>
-    <p class="card-description">{{ data.description }}</p>
-</div>
+    <div class="card-header">
+      <img [src]="gameData.gameModeImage" alt="Game Mode" class="game-mode-image" [id]="'game-mode-' + gameData.gameMode" />
+      <span class="max-players">0/{{ gameData.maxPlayers }}
+        <img [src]="playersIcon" alt="-" class="players-icon" />
+      </span>
+    </div>
+    <h2 class="card-title">{{ gameData.title }}</h2>
+    <img [src]="gameData.image" alt="{{ gameData.title }}" class="card-image" />
+  </div>
