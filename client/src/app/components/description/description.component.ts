@@ -33,43 +33,12 @@ export class DescriptionComponent {
     }
 
     async onSubmit() {
-        if (this.name && this.description) {
-            const grid = sessionStorage.getItem('grid');
-            // const imagePayload = sessionStorage.getItem('image');
-
-            if (grid) {
-                const parsedGrid: string[][] = JSON.parse(grid);
-
-                this.grid = parsedGrid.map((row) =>
-                    row.map((gridIndex) => {
-                        const [tileName, itemName] = gridIndex.split(',');
-                        return {
-                            tile: { name: tileName },
-                            item: { name: itemName },
-                        } as GridTile;
-                    }),
-                );
-
-                sessionStorage.clear();
-                await this.router.navigate(['/admin']);
-            }
-        } else {
-            if (!this.description) {
-                const description = document.getElementById('description');
-                if (description) {
-                    description.style.border = '5pt solid red';
-                    description.style.color = 'red';
-                }
-            }
-            if (!this.name) {
-                const name = document.getElementById('name');
-                if (name) {
-                    name.style.border = '5pt solid red';
-                    name.style.color = 'red';
-                }
-            }
-
+        const grid = sessionStorage.getItem('grid');
+        if (grid) {
+            this.grid = JSON.parse(grid) as GridTile[][];
+            
+            sessionStorage.clear();
+            await this.router.navigate(['/']);
         }
     }
-
 }
