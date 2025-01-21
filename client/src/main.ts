@@ -18,7 +18,7 @@ if (environment.production) {
 }
 
 const routes: Routes = [
-    { path: '', redirectTo: '/game-creation', pathMatch: 'full' },
+    { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
     { path: 'game-creation', component: GameCreationPageComponent },
     { path: 'admin', component: AdminPageComponent },
@@ -26,7 +26,7 @@ const routes: Routes = [
     { path: 'editor', component: EditorCreatorPageComponent },
     { path: 'editor/:id', component: EditorPageComponent },
     { path: 'material', component: MaterialPageComponent },
-    { path: '**', redirectTo: '/game-creation' },
+    { path: '**', redirectTo: '/home' },
 ];
 
 bootstrapApplication(AppComponent, {

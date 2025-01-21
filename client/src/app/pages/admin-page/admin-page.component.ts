@@ -31,7 +31,7 @@ export class AdminPageComponent {
     }
 
     onHideGame(index: number): void {
-      console.log(`Hide game at index ${index}`);
+        console.log(`Hide game at index ${index}`);
     }
 
     onDeleteGame(index: number): void {
