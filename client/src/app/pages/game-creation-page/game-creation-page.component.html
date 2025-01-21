@@ -1,11 +1,8 @@
 <div class="game-creation-page">
-    <header>bonjourno</header>
 
     <main class="page-content">
-        <div></div>
-
-        <section class="cards">
-            <div></div>
+        <section class="cards-section">
+            <app-cards *ngFor="let card of cards" [data]="card"></app-cards>
         </section>
     </main>
 </div>
