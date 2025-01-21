@@ -1,7 +1,12 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { EditorService } from '@app/services/editor.service';
-import { ActivatedRoute, Router } from '@angular/router';
+// import { EditorService } from '@app/services/editor.service';
+import { Router } from '@angular/router';
+
+interface GridTile {
+    tile: { name: string };
+    item: { name: string };
+}
 
 @Component({
     selector: 'app-description',
@@ -14,23 +19,27 @@ export class DescriptionComponent {
     name: string = '';
     description: string = '';
     id: string = '';
+    grid: GridTile[][] = [];
 
-    constructor(
-        private editorService: EditorService,
-        private route: ActivatedRoute,
-        private router: Router,
-    ) {}
+    constructor(private router: Router) {}
+
     async onSubmit() {
-        this.route.paramMap.subscribe((params) => {
-            const id = params.get('id');
-            if (id) {
-                this.id = id;
-            }
-        });
-        this.editorService.updateMap(this.id, { name: this.name, description: this.description }).subscribe({
-            next: () => {
-                this.router.navigate(['/']);
-            },
-        });
+        const grid = sessionStorage.getItem('grid');
+        if (grid) {
+            const parsedGrid: string[][] = JSON.parse(grid);
+
+            this.grid = parsedGrid.map((row) =>
+                row.map((gridIndex) => {
+                    const [tileName, itemName] = gridIndex.split(',');
+                    return {
+                        tile: { name: tileName },
+                        item: { name: itemName },
+                    } as GridTile;
+                }),
+            );
+
+            sessionStorage.clear();
+            await this.router.navigate(['/']);
+        }
     }
 }

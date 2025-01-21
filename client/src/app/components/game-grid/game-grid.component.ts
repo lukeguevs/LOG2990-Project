@@ -4,8 +4,6 @@ import { GridGame } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
-import { EditorService } from '@app/services/editor.service';
-import { ActivatedRoute } from '@angular/router';
 
 const GRID_SIZE_10 = 10;
 
@@ -29,11 +27,7 @@ export class GameGridComponent implements OnInit {
     grid: string[][];
     game: GridGame;
 
-    constructor(
-        private dragDropService: DragDropService,
-        private editorService: EditorService,
-        private route: ActivatedRoute,
-    ) {}
+    constructor(private dragDropService: DragDropService) {}
 
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
@@ -114,22 +108,16 @@ export class GameGridComponent implements OnInit {
         event.preventDefault();
     }
 
-    async ngOnInit() {
-        this.route.paramMap.subscribe((params) => {
-            const id = params.get('id');
-            if (id) {
-                this.id = id;
-            }
-        });
-        try {
-            const response = await this.editorService.getMap(this.id);
-            // @ts-ignore
-            this.game = new GridGame(response.grid, response.name, response.mode);
-            this.selectedGridSize = this.game.size;
-            this.grid = this.createNewGrid(this.game.grid);
-        } catch (error) {
-            alert(error);
+    ngOnInit() {
+        const size = sessionStorage.getItem('size');
+        const mode = sessionStorage.getItem('mode');
+        if (size) {
+            this.selectedGridSize = +size;
         }
+        if (mode) {
+            this.game = new GridGame(this.selectedGridSize, '', mode);
+        }
+        this.grid = this.game.grid;
     }
 
     createNewGrid(grid: string[][]) {
@@ -199,10 +187,7 @@ export class GameGridComponent implements OnInit {
     }
 
     async saveGrid() {
-        this.editorService.updateMap(this.id, { grid: this.grid }).subscribe({
-            next: () => {
-                this.visibilityChange.emit(true);
-            },
-        });
+        sessionStorage.setItem('grid', JSON.stringify(this.grid));
+        this.visibilityChange.emit(true);
     }
 }

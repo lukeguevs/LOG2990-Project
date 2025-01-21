@@ -20,8 +20,8 @@ const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
     { path: 'game', component: GamePageComponent },
-    { path: 'editor', component: EditorCreatorPageComponent },
-    { path: 'editor/:id', component: EditorPageComponent },
+    { path: 'settings-editor', component: EditorCreatorPageComponent },
+    { path: 'map-editor', component: EditorPageComponent },
     { path: 'material', component: MaterialPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
