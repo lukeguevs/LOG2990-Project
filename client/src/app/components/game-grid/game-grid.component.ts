@@ -2,6 +2,7 @@ import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@a
 import { NgForOf, NgIf, NgOptimizedImage, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
+import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
 
@@ -139,7 +140,6 @@ export class GameGridComponent implements OnInit {
                 if (tile.includes('item')) {
                     this.updateItem(rowIndex, colIndex);
                 }
-
             }
         }
         this.grid = this.createNewGrid(this.game.grid);
@@ -169,23 +169,18 @@ export class GameGridComponent implements OnInit {
     }
 
     updateTile(rowIndex: number, colIndex: number) {
-
-        //check with the teacher if we could only close and open doors with a click and not a drag
-
+        // check with the teacher if we could only close and open doors with a click and not a drag
 
         let cell = this.grid[rowIndex][colIndex];
 
         if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && this.isMoving) {
             this.grid[rowIndex][colIndex] = 'Porte';
             return;
-        }
-        else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
+        } else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
             cell = 'PorteOuverte';
-        }
-        else if (cell === 'PorteOuverte' && this.clickedObject === 'Porte' && !this.isDeleting) {
+        } else if (cell === 'PorteOuverte' && this.clickedObject === 'Porte' && !this.isDeleting) {
             cell = 'Porte';
-        }
-        else if (!this.isDeleting && this.clickedObject) cell = this.clickedObject;
+        } else if (!this.isDeleting && this.clickedObject) cell = this.clickedObject;
         else if (!this.clickedObject && !this.isDeleting) return;
         else cell = 'TuileDeBase';
 
@@ -216,7 +211,47 @@ export class GameGridComponent implements OnInit {
     }
 
     async saveGrid() {
+        await this.takeScreenshot();
         sessionStorage.setItem('grid', JSON.stringify(this.grid));
         this.visibilityChange.emit(true);
+    }
+
+    async takeScreenshot() {
+        const tiles = document.querySelectorAll('.tile');
+        const container = document.createElement('div');
+
+        container.style.display = 'grid';
+        container.style.gridTemplateColumns = 'repeat(' + this.selectedGridSize + ', ' + this.getTileSize() + ')';
+        document.body.appendChild(container);
+
+        // Append each tile to the new container
+        tiles.forEach((tile) => {
+            container.appendChild(tile.cloneNode(true));
+        });
+
+        container.style.width = '70vmin';
+
+        try {
+            const canvas = await html2canvas(container, {
+                useCORS: true,
+                backgroundColor: null,
+            });
+
+            const imgData = canvas.toDataURL('image/png');
+            const imagePayload = imgData.split(',')[1];
+            alert(imagePayload);
+            sessionStorage.setItem('image', imagePayload);
+            // TODO : send the payload to the server and when the client asks
+            //  for it send the payload and convert like this
+
+            // const imgElement = document.createElement('img');
+            // imgElement.src = `data:image/png;base64,${imagePayload}`;
+            // imgElement.style.maxWidth = '100%';
+            // imgElement.style.border = '1px solid black';
+            // document.body.appendChild(imgElement);
+        } catch (error) {
+            alert(error);
+        }
+        container.parentNode?.removeChild(container);
     }
 }

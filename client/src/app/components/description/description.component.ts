@@ -20,11 +20,14 @@ export class DescriptionComponent {
     description: string = '';
     id: string = '';
     grid: GridTile[][] = [];
+    image: string = '';
 
     constructor(private router: Router) {}
 
     async onSubmit() {
         const grid = sessionStorage.getItem('grid');
+        // const imagePayload = sessionStorage.getItem('image');
+
         if (grid) {
             const parsedGrid: string[][] = JSON.parse(grid);
 
