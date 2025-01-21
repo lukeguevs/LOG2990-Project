@@ -3,7 +3,7 @@
       <button class="button" (click)="addNewGame()">Créer un nouveau jeu</button>
     </div>
   
-    <app-collapsible-menu label="Classic">
+    <app-collapsible-menu label="Classic" [games]="filteredGames('Classic')">
       <table class="game-table game-text">
         <tbody>
           <tr *ngIf="filteredGames('Classic').length === 0">
@@ -25,7 +25,7 @@
       </table>
     </app-collapsible-menu>
   
-    <app-collapsible-menu label="Capture The Flag">
+    <app-collapsible-menu label="Capture The Flag" [games]="filteredGames('CTF')">
       <table class="game-table game-text">
         <tbody>
           <tr *ngIf="filteredGames('CTF').length === 0">

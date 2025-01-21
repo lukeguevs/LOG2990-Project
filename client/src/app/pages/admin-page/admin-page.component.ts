@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Game } from '@app/classes/game-type';
-import { GameCardComponent } from '@app/components/game-card/game-card.component';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
+import { GameCardComponent } from '@app/components/game-card/game-card.component';
 
 @Component({
     selector: 'app-admin-page',
@@ -19,7 +19,7 @@ export class AdminPageComponent {
     addNewGame(): void {
       const newGame: Game = {
         image: 'assets/logo.png',
-        name: 'New Game',
+        name: 'New Game ' + this.games.length,
         size: '10x10',
         mode: 'CTF',
         lastModified: new Date().toISOString().split('T')[0],
