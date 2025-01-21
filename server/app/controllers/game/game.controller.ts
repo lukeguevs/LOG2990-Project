@@ -1,6 +1,6 @@
 import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
-import { Body, Controller, Get, Logger, Post } from '@nestjs/common';
+import { Body, Controller, Get, Logger, Param, Post } from '@nestjs/common';
 
 @Controller('game')
 export class BoardController {
@@ -29,4 +29,20 @@ export class BoardController {
             throw error;
         }
     }
+    
+    @Get(':id')
+    async getGame(@Param('id') id: string): Promise<GameDto> {
+        try {
+            const game = await this.boardService.gameModel.findById(id);
+            if (!game) {
+                this.logger.warn(`Game with ID ${id} not found`);
+                throw new Error('Game not found');
+            }
+            return game;
+        } catch (error) {
+            this.logger.error(`Error fetching game with ID ${id}`, error.stack);
+            throw error;
+        }
+    }
+
 }

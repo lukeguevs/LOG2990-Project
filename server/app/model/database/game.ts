@@ -28,6 +28,14 @@ export class Game {
 
     @ApiProperty()
     @Prop({ required: true })
+    gameMode: string;
+
+    @ApiProperty()
+    @Prop({ default: 'true' })
+    visibility?: string;
+
+    @ApiProperty()
+    @Prop({ required: true })
     gridSize: string;
 
     @ApiProperty()

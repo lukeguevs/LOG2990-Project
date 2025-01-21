@@ -23,6 +23,7 @@ export class BoardService {
         const fakeGame: GameDto = {
             name: 'Test Game',
             description: 'A fake game for testing purposes.',
+            gameMode: 'CTF',
             gridSize: '5x5',
             board: [
                 [
@@ -61,6 +62,7 @@ export class BoardService {
                     { tile: { name: 'Wall', weight: 0 }, item: null },
                 ],
             ],
+            visibility: ''
         };
 
         this.logger.log('Populating the database with a fake game...');
