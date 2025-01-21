@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@angular/core';
-import { NgForOf, NgIf, NgOptimizedImage, NgStyle } from '@angular/common';
+import { NgForOf , NgOptimizedImage, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
@@ -180,15 +180,12 @@ export class GameGridComponent implements OnInit {
         let cell = this.grid[rowIndex][colIndex].tile.name;
 
         if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && this.isMoving) {
-<<<<<<< HEAD
             cell = 'Porte'
         }
         else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
-=======
-            this.grid[rowIndex][colIndex] = 'Porte';
+            cell = 'Porte';
             return;
         } else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
->>>>>>> c9423e319d5d28bd3bf20d024c0bdf0333d91e38
             cell = 'PorteOuverte';
         } else if (cell === 'PorteOuverte' && this.clickedObject === 'Porte' && !this.isDeleting) {
             cell = 'Porte';
