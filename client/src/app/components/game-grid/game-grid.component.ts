@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, HostListener } from '@angular/core';
+import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@angular/core';
 import { NgForOf, NgIf, NgOptimizedImage, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
@@ -16,6 +16,8 @@ const GRID_SIZE_10 = 10;
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = 'TuileDeBase';
+    @Output() visibilityChange = new EventEmitter<boolean>();
+    id: string;
     isDragging: boolean = false;
     isDeleting: boolean = false;
     isMoving: boolean = false;
@@ -107,14 +109,15 @@ export class GameGridComponent implements OnInit {
     }
 
     ngOnInit() {
-        const state = window.history.state as { grid?: GridGame };
-        if (state?.grid) {
-            this.game = state.grid;
-            this.selectedGridSize = state.grid.size;
-        } else {
-            this.game = new GridGame(GRID_SIZE_10, '', 'classique');
+        const size = sessionStorage.getItem('size');
+        const mode = sessionStorage.getItem('mode');
+        if (size) {
+            this.selectedGridSize = +size;
         }
-        this.grid = this.createNewGrid(this.game.grid);
+        if (mode) {
+            this.game = new GridGame(this.selectedGridSize, '', mode);
+        }
+        this.grid = this.game.grid;
     }
 
     createNewGrid(grid: string[][]) {
@@ -181,5 +184,10 @@ export class GameGridComponent implements OnInit {
     getId(rowIndex: number, colIndex: number): string {
         const item = this.getItem(rowIndex, colIndex);
         return item.startsWith('tile-') ? item : `tile-${item}`;
+    }
+
+    async saveGrid() {
+        sessionStorage.setItem('grid', JSON.stringify(this.grid));
+        this.visibilityChange.emit(true);
     }
 }

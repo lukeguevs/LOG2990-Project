@@ -1,7 +1,8 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { GridGame } from '@app/classes/grid';
+
+const GRID_SIZE_SMALL = 10;
 
 @Component({
     selector: 'app-map-settings',
@@ -11,30 +12,14 @@ import { GridGame } from '@app/classes/grid';
     imports: [FormsModule],
 })
 export class MapSettingsComponent {
-    @ViewChild('gameNameInput') gameNameInputRef!: ElementRef;
-    gameName: string = '';
     gameMode: string = 'classique';
-    // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-    mapSize: number = 10;
+    mapSize: number = GRID_SIZE_SMALL;
 
     constructor(private router: Router) {}
 
-    onSubmit(): void {
-        const grid = new GridGame(this.mapSize, this.gameName, this.gameMode);
-        this.router.navigate([`/editor/${this.gameName}`], {
-            state: { grid },
-        });
-    }
-
-    onClick(): void {
-        if (!this.gameName) {
-            this.gameNameInputRef.nativeElement.style.border = '5pt solid red';
-            this.gameNameInputRef.nativeElement.style.color = 'red';
-        }
-    }
-
-    onFilling(): void {
-        this.gameNameInputRef.nativeElement.style.border = '5pt solid black';
-        this.gameNameInputRef.nativeElement.style.color = 'black';
+    async onSubmit(): Promise<void> {
+        sessionStorage.setItem('size', this.mapSize.toString());
+        sessionStorage.setItem('mode', this.gameMode);
+        await this.router.navigate(['map-editor']);
     }
 }
