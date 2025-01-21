@@ -73,6 +73,7 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 html,
 body {
     height: 100%;
+    background-color: #003670;
 }
 body {
     margin: 0;
@@ -81,7 +82,7 @@ body {
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-.game-text{
+.game-text {
     font-family: 'Press Start 2P', cursive;
     font-size: 24px;
     text-align: center;
@@ -98,11 +99,19 @@ input {
     margin-top: 10px;
     width: 400px;
     text-align: center;
-    border: 2px solid #ffffff;
+    background-color: white;
+    border: 2px solid #0056b3;
     border-radius: 20px;
     padding: 20px;
     font-family: 'Press Start 2P', sans-serif;
     transition-duration: 0.3s;
+}
+
+.button:hover {
+    cursor: pointer;
+    background-color: #0056b3;
+    border: 2px solid white;
+    color: white;
 }
 
 .tool-container {
@@ -130,23 +139,23 @@ input {
 }
 
 .bar-title {
-	font-size: 12pt;
-	line-height: 1.5;
-	padding-top: 8pt;
-	color: white;
-	text-align: center;
+    font-size: 12pt;
+    line-height: 1.5;
+    padding-top: 8pt;
+    color: white;
+    text-align: center;
 }
 
 .custom-tooltip {
-	background-color: #f5deb3 !important;
-	color: #000000 !important;
-	font-family: 'Courier New', Courier, monospace !important;
-	font-size: 14px !important;
-	padding: 8px 12px !important;
-	border: 2px solid #a0522d !important;
-	border-radius: 4px !important;
-	box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2) !important;
-	position: relative;
+    background-color: #f5deb3 !important;
+    color: #000000 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    font-size: 14px !important;
+    padding: 8px 12px !important;
+    border: 2px solid #a0522d !important;
+    border-radius: 4px !important;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2) !important;
+    position: relative;
 }
 
 .label {

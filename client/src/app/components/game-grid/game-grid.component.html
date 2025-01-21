@@ -16,7 +16,7 @@
             [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
             [attr.data-row]="rowIndex"
             [attr.data-col]="colIndex"
-            [class] = "tile"
+            [class]="tile"
         >
           <img class="tile-image" alt="tile"
                (contextmenu) = "onContextMenu($event)"
@@ -33,4 +33,4 @@
       </div>
 
     </div>
-  </div>
+</div>
