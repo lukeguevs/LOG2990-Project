@@ -10,17 +10,16 @@ import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
 import { environment } from './environments/environment';
 import { EditorPageComponent } from '@app/pages/editor-page/editor-page.component';
-import { EditorCreatorPageComponent} from '@app/pages/editor-creator-page/editor-creator-page.component';
+import { EditorCreatorPageComponent } from '@app/pages/editor-creator-page/editor-creator-page.component';
 
 if (environment.production) {
     enableProdMode();
 }
 
-
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
-    { path: 'admin', component: AdminPageComponent},
+    { path: 'admin', component: AdminPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: 'editor', component: EditorCreatorPageComponent },
     { path: 'editor/:id', component: EditorPageComponent },
@@ -30,4 +29,4 @@ const routes: Routes = [
 
 bootstrapApplication(AppComponent, {
     providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideAnimations()],
-})
+});

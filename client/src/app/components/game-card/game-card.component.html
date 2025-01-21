@@ -1,28 +1,25 @@
 <div class="game-card">
-  <div class="map-image" [matTooltip]="gameDescription" matTooltipClass="custom-tooltip">
-    <img [src]="imageUrl" alt="Game Thumbnail"/>
-  </div>
-  <div class="game-details">
-    <h2>{{ name }}</h2>
-    <p>{{ size }}</p>
-    <p>{{ lastModified }}</p>
-  </div>
-  <div class="game-actions">
-    <button (click)="onEdit()" routerLink="/editor/:id">
-      <img src="assets/edit.png" alt="Edit" />
-    </button>
-  </div>
-  <div class="game-actions">
-    <button (click)="onHide()">
-      <img 
-      [src]="isHidden ? 'assets/visibility-private.png' : 'assets/visibility-public.png'" 
-      [alt]="isHidden ? 'Show' : 'Hide'" 
-      />
-    </button>
-  </div>
-  <div class="game-actions">
-    <button (click)="onDelete()"> 
-      <img src="assets/delete.png" alt="Delete" />
-    </button>
-  </div>
+    <div class="map-image" [matTooltip]="gameDescription" matTooltipClass="custom-tooltip">
+        <img [src]="imageUrl" alt="Game Thumbnail" />
+    </div>
+    <div class="game-details">
+        <h2>{{ name }}</h2>
+        <p>{{ size }}</p>
+        <p>{{ lastModified }}</p>
+    </div>
+    <div class="game-actions">
+        <button (click)="onEdit()" routerLink="/editor/:id">
+            <img src="assets/edit.png" alt="Edit" />
+        </button>
+    </div>
+    <div class="game-actions">
+        <button (click)="onHide()">
+            <img [src]="isHidden ? 'assets/visibility-private.png' : 'assets/visibility-public.png'" [alt]="isHidden ? 'Show' : 'Hide'" />
+        </button>
+    </div>
+    <div class="game-actions">
+        <button (click)="onDelete()">
+            <img src="assets/delete.png" alt="Delete" />
+        </button>
+    </div>
 </div>

@@ -1,95 +1,95 @@
 .container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  flex-direction: column;
-  align-content: center;
-  padding: 20px;
-  border-radius: 8px;
-  color: #fff;
-  font-family: 'Arial', sans-serif;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    flex-direction: column;
+    align-content: center;
+    padding: 20px;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Arial', sans-serif;
 }
 
 .new-game-btn-wrapper {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
 }
 
 .new-game-btn {
-  background-color: #1a1a2e;
-  color: #fff;
-  border: 2px solid #1f4068;
-  border-radius: 8px;
-  padding: 10px 20px;
-  font-size: 16px;
-  cursor: pointer;
-  text-transform: uppercase;
+    background-color: #1a1a2e;
+    color: #fff;
+    border: 2px solid #1f4068;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    text-transform: uppercase;
 }
 
 .new-game-btn:hover {
-  background-color: #1f4068;
+    background-color: #1f4068;
 }
 
 .game-table {
-  width: 1200px;
-  border-collapse: separate;
-  border-spacing: 0 15px;
+    width: 1200px;
+    border-collapse: separate;
+    border-spacing: 0 15px;
 }
 
 thead th {
-  color: #fff;
-  text-align: left;
-  padding: 10px;
+    color: #fff;
+    text-align: left;
+    padding: 10px;
 }
 
 tbody td {
-  background-color: #1a1a2e;
-  border-radius: 8px;
-  padding: 5px;
-  vertical-align: middle;
-  height: 100px;
+    background-color: #1a1a2e;
+    border-radius: 8px;
+    padding: 5px;
+    vertical-align: middle;
+    height: 100px;
 }
 
 .game-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 20px;
-  border-radius: 8px;
-  background-color: #1a1a2e;
-  color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background-color: #1a1a2e;
+    color: #fff;
 }
 
 .game-card img {
-  width: 60px;
-  height: 60px;
-  border-radius: 4px;
-  margin-right: 10px;
+    width: 60px;
+    height: 60px;
+    border-radius: 4px;
+    margin-right: 10px;
 }
 
 .game-details h2 {
-  font-size: 18px;
-  margin: 0;
+    font-size: 18px;
+    margin: 0;
 }
 
 .game-details p {
-  font-size: 14px;
-  margin: 2px 0;
-  color: #c2c2c2;
+    font-size: 14px;
+    margin: 2px 0;
+    color: #c2c2c2;
 }
 
 .game-actions button {
-  background-color: #0e0e1a;
-  color: #fff;
-  border: none;
-  font-size: 18px;
-  padding: 10px;
-  margin-left: 10px;
-  border-radius: 50%;
-  cursor: pointer;
+    background-color: #0e0e1a;
+    color: #fff;
+    border: none;
+    font-size: 18px;
+    padding: 10px;
+    margin-left: 10px;
+    border-radius: 50%;
+    cursor: pointer;
 }
 
 .game-actions button:hover {
-  background-color: #1f4068;
+    background-color: #1f4068;
 }

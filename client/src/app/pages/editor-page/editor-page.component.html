@@ -4,10 +4,7 @@
     </div>
     <div class="center-content">
         <p class="game-text title">Éditeur De Carte</p>
-        <app-game-grid
-            [clickedObject]="clickedObject"
-            (tileDropped)="onTileDropped($event)">
-        </app-game-grid>
+        <app-game-grid [clickedObject]="clickedObject" (tileDropped)="onTileDropped($event)"> </app-game-grid>
     </div>
     <div class="right-bar">
         <app-item-bar></app-item-bar>

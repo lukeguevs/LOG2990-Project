@@ -31,7 +31,9 @@
     background-color: white;
     color: #111970;
     cursor: grab;
-    transition: transform 0.2s, background-color 0.2s;
+    transition:
+        transform 0.2s,
+        background-color 0.2s;
 }
 
 .item-icon:hover {
