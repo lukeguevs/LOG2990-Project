@@ -103,6 +103,10 @@ export class GameGridComponent implements OnInit {
         }
 
         if (rowIndex !== undefined && colIndex !== undefined) {
+            if (this.grid[rowIndex][colIndex].includes('item')) {
+                this.updateItem(rowIndex, colIndex);
+                return;
+            }
             this.updateTile(rowIndex, colIndex);
         }
         event.preventDefault();
@@ -131,16 +135,18 @@ export class GameGridComponent implements OnInit {
             const row = this.grid[rowIndex];
             for (let colIndex = 0; colIndex < row.length; colIndex++) {
                 const tile = row[colIndex];
+                this.updateTile(rowIndex, colIndex);
                 if (tile.includes('item')) {
-                    this.updateTile(rowIndex, colIndex);
+                    this.updateItem(rowIndex, colIndex);
                 }
+
             }
         }
         this.grid = this.createNewGrid(this.game.grid);
         this.isDeleting = false;
     }
 
-    updateTile(rowIndex: number, colIndex: number) {
+    updateItem(rowIndex: number, colIndex: number) {
         const id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
         if (id) {
             if (this.isDeleting) {
@@ -160,7 +166,30 @@ export class GameGridComponent implements OnInit {
                 return;
             }
         }
-        this.grid[rowIndex][colIndex] = this.isDeleting ? 'TuileDeBase' : this.clickedObject;
+    }
+
+    updateTile(rowIndex: number, colIndex: number) {
+
+        //check with the teacher if we could only close and open doors with a click and not a drag
+
+
+        let cell = this.grid[rowIndex][colIndex];
+
+        if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && this.isMoving) {
+            this.grid[rowIndex][colIndex] = 'Porte';
+            return;
+        }
+        else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
+            cell = 'PorteOuverte';
+        }
+        else if (cell === 'PorteOuverte' && this.clickedObject === 'Porte' && !this.isDeleting) {
+            cell = 'Porte';
+        }
+        else if (!this.isDeleting && this.clickedObject) cell = this.clickedObject;
+        else if (!this.clickedObject && !this.isDeleting) return;
+        else cell = 'TuileDeBase';
+
+        this.grid[rowIndex][colIndex] = cell;
     }
 
     getImage(rowIndex: number, colIndex: number): string {
