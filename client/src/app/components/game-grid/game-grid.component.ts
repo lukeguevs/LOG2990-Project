@@ -116,7 +116,10 @@ export class GameGridComponent implements OnInit {
 
     async ngOnInit() {
         this.route.paramMap.subscribe((params) => {
-            this.id = params.get('id')!;
+            const id = params.get('id');
+            if (id) {
+                this.id = id;
+            }
         });
         try {
             const response = await this.editorService.getMap(this.id);
@@ -125,7 +128,7 @@ export class GameGridComponent implements OnInit {
             this.selectedGridSize = this.game.size;
             this.grid = this.createNewGrid(this.game.grid);
         } catch (error) {
-            console.error('Error fetching map:', error);
+            alert(error);
         }
     }
 
@@ -197,9 +200,9 @@ export class GameGridComponent implements OnInit {
 
     async saveGrid() {
         this.editorService.updateMap(this.id, { grid: this.grid }).subscribe({
-            next: (response: unknown) => {
+            next: () => {
                 this.visibilityChange.emit(true);
-            }
-        })
+            },
+        });
     }
 }

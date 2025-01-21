@@ -9,7 +9,7 @@ import { NgIf } from '@angular/common';
     selector: 'app-game-page',
     templateUrl: './editor-page.component.html',
     styleUrls: ['./editor-page.component.scss'],
-    imports: [ DescriptionComponent ,TileBarComponent, ItemBarComponent, GameGridComponent, NgIf],
+    imports: [DescriptionComponent, TileBarComponent, ItemBarComponent, GameGridComponent, NgIf],
     standalone: true,
 })
 export class EditorPageComponent {
