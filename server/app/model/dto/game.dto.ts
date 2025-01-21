@@ -27,7 +27,7 @@ export class GameDto {
 
     @ApiProperty()
     @IsString()
-    imageUrl: string;
+    imagePayload: string;
 
     @ApiProperty({ type: () => [[BoardCellDto]] })
     @IsArray()

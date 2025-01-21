@@ -3,8 +3,15 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
+enum GridSizeItems {
+    '10x10' = 2,
+    '15x15' = 4,
+    '20x20' = 6,
+}
+
 @Injectable()
 export class BoardService {
+
     constructor(
         @InjectModel(Game.name) public gameModel: Model<GameDocument>,
         private readonly logger: Logger,
@@ -38,7 +45,6 @@ export class BoardService {
             for (let col = 0; col < cols; col++) {
                 const tile = board[row][col];
                 if (tile.tile.name === 'Porte' || tile.tile.name === 'PorteOuverte') {
-                    console.log(tile.tile.name);
                     const isValidDoor = this.isDoorValid(board, row, col);
                     if (!isValidDoor) {
                         errors.push(`Invalid door placement at row ${row}, col ${col}.`);
@@ -73,6 +79,13 @@ export class BoardService {
             errors.push('Flag not placed for Capture The Flag mode.');
         }
 
+        // 7. Items cannot be placed on doors
+        if(!this.validateItems(board)){
+            errors.push('Items cannot placed on wall tiles')
+        }
+
+
+
         return errors;
     }
     private isDoorValid(board: any[][], row: number, col: number): boolean {
@@ -101,6 +114,7 @@ export class BoardService {
         return horizontalValid || verticalValid;
     }
 
+
     private areTerrainsAccessible(board: any[][]): boolean {
         // BFS or DFS to ensure all terrain tiles are connected
         // Implement the logic here (left as an exercise or can be added later)
@@ -115,17 +129,36 @@ export class BoardService {
     }
 
     private allStartingPointsPlaced(game: GameDocument): boolean {
-        const gameSettings = ['10x10', '15x15', '20x20'];
-
-        return true; // Placeholder
+        const requiredStartingPoints = GridSizeItems[game.gridSize as keyof typeof GridSizeItems];
+        const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name === 'StartingPoint').length;
+        return actualStartingPoints === requiredStartingPoints;
     }
+    
 
     private correctNumberOfItemsPlaced(game: GameDocument): boolean {
-        // Logic to validate number of items for map size
-        return true; // Placeholder
+        const requiredItems = GridSizeItems[game.gridSize as keyof typeof GridSizeItems];
+        const actualItems = game.board.flat().filter((tile) => tile.item && tile.item?.name !== 'StartingPoint' 
+        && tile.item?.name !== 'Flag').length;
+        return actualItems === requiredItems;
     }
-
+    
     private isFlagPlaced(board: any[][]): boolean {
         return board.flat().some((tile) => tile.item?.name === 'Flag');
     }
+
+    private validateItems(board) {
+        for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
+            for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
+                const cell = board[rowIndex][colIndex];
+                
+                
+                if (cell.tile.name === "Mur" && cell.item) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+      
 }
