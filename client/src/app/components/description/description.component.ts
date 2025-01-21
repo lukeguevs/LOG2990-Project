@@ -20,8 +20,17 @@ export class DescriptionComponent {
     description: string = '';
     id: string = '';
     grid: GridTile[][] = [];
+    image: string = '';
 
     constructor(private router: Router) {}
+
+    reset(event: Event): void {
+        if (event) {
+            const input = event.target as HTMLElement;
+            input.style.color = 'black';
+            input.style.border = '5pt solid black';
+        }
+    }
 
     async onSubmit() {
         const grid = sessionStorage.getItem('grid');
