@@ -1,11 +1,10 @@
 import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@angular/core';
-import { NgForOf , NgOptimizedImage, NgStyle } from '@angular/common';
-import { GridGame } from '@app/classes/grid';
+import { NgForOf, NgOptimizedImage, NgStyle } from '@angular/common';
+import { GridGame, GridTile } from '@app/classes/grid';
 import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
-import { GridTile } from '@app/classes/grid';
 
 const GRID_SIZE_10 = 10;
 
@@ -14,7 +13,7 @@ const GRID_SIZE_10 = 10;
     standalone: true,
     templateUrl: './game-grid.component.html',
     styleUrls: ['./game-grid.component.scss'],
-    imports: [NgStyle, NgForOf , NgOptimizedImage],
+    imports: [NgStyle, NgForOf, NgOptimizedImage],
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = 'TuileDeBase';
@@ -127,11 +126,11 @@ export class GameGridComponent implements OnInit {
     }
 
     createNewGrid(grid: GridTile[][]): GridTile[][] {
-        return grid.map((row) => 
+        return grid.map((row) =>
             row.map((tile) => ({
-                tile: { ...tile.tile },  
+                tile: { ...tile.tile },
                 item: { ...tile.item },
-            }))
+            })),
         );
     }
 
@@ -168,7 +167,7 @@ export class GameGridComponent implements OnInit {
                     return;
                 }
             } else {
-                this.grid[rowIndex][colIndex].item.name = this.clickedObject ;
+                // this.grid[rowIndex][colIndex].item.name = this.clickedObject;
                 return;
             }
         }
@@ -180,9 +179,8 @@ export class GameGridComponent implements OnInit {
         let cell = this.grid[rowIndex][colIndex].tile.name;
 
         if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && this.isMoving) {
-            cell = 'Porte'
-        }
-        else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
+            cell = 'Porte';
+        } else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
             cell = 'Porte';
             return;
         } else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {

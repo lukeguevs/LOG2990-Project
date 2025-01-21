@@ -2,7 +2,7 @@ const mapSize1 = 10;
 const mapSize2 = 15;
 const mapSize3 = 20;
 
-export  interface GridTile {
+export interface GridTile {
     tile: { name: string };
     item: { name: string };
 }
@@ -37,9 +37,9 @@ export class GridGame {
     private initializeGrid(): GridTile[][] {
         return Array.from({ length: this.size }, () =>
             Array.from({ length: this.size }, () => ({
-                tile: { name: "TuileDeBase" },
-                item: { name: "" },
-            }))
+                tile: { name: 'TuileDeBase' },
+                item: { name: '' },
+            })),
         );
     }
 }
