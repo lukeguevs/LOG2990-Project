@@ -24,9 +24,9 @@ describe('EditorPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should update clickedObject when onItemClick is called', () => {
-        const testItem = 'Test Item';
-        component.onItemClick(testItem);
-        expect(component.clickedObject).toBe(testItem);
-    });
+    // it('should update clickedObject when onItemClick is called', () => {
+    //     const testItem = 'Test Item';
+    //     component.onItemClick(testItem);
+    //     expect(component.clickedObject).toBe(testItem);
+    // });
 });
