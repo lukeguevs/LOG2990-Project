@@ -5,11 +5,16 @@
 .menu-toggle {
   display: block;
   width: 100%;
-  padding: 10px;
   background-color: #007bff;
   color: white;
-  border: none;
   cursor: pointer;
+  margin-top: 10px;
+  text-align: center;
+  border: 2px solid #0056b3;
+  border-radius: 20px;
+  padding: 20px;
+  font-family: 'Press Start 2P', sans-serif;
+  font: bold large;
 }
 
 .menu {
@@ -20,4 +25,13 @@
 
 .menu.open {
   max-height: 500px;
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.arrow.open {
+  transform: rotate(90deg);
 }
