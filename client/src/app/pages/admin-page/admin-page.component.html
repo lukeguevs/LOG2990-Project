@@ -1,24 +1,50 @@
 <div class="container">
     <div class="new-game-btn-wrapper">
-        <button class="button" (click)="addNewGame()">Créer un nouveau jeu</button>
+      <button class="button" (click)="addNewGame()">Créer un nouveau jeu</button>
     </div>
-    <table class="game-table game-text">
+  
+    <app-collapsible-menu label="Classic">
+      <table class="game-table game-text">
         <tbody>
-            <tr *ngIf="games.length === 0">
-                <td>Wow, c'est vide ici...</td>
-            </tr>
-            <tr *ngFor="let game of games; let i = index">
-                <app-game-card
-                    [imageUrl]="game.image"
-                    [name]="game.name"
-                    [size]="game.size"
-                    [lastModified]="game.lastModified"
-                    [gameDescription]="game.gameDescription"
-                    (edit)="onEditGame(i)"
-                    (hide)="onHideGame(i)"
-                    (delete)="onDeleteGame(i)"
-                ></app-game-card>
-            </tr>
+          <tr *ngIf="filteredGames('Classic').length === 0">
+            <td>Wow, c'est vide ici...</td>
+          </tr>
+          <tr *ngFor="let game of filteredGames('Classic'); let i = index">
+            <app-game-card
+              [imageUrl]="game.image"
+              [name]="game.name"
+              [size]="game.size"
+              [lastModified]="game.lastModified"
+              [gameDescription]="game.gameDescription"
+              (edit)="onEditGame(i)"
+              (hide)="onHideGame(i)"
+              (delete)="onDeleteGame(i)"
+            ></app-game-card>
+          </tr>
         </tbody>
-    </table>
-</div>
+      </table>
+    </app-collapsible-menu>
+  
+    <app-collapsible-menu label="CTF">
+      <table class="game-table game-text">
+        <tbody>
+          <tr *ngIf="filteredGames('CTF').length === 0">
+            <td>Wow, c'est vide ici...</td>
+          </tr>
+          <tr *ngFor="let game of filteredGames('CTF'); let i = index">
+            <app-game-card
+              [imageUrl]="game.image"
+              [name]="game.name"
+              [size]="game.size"
+              [lastModified]="game.lastModified"
+              [gameDescription]="game.gameDescription"
+              (edit)="onEditGame(i)"
+              (hide)="onHideGame(i)"
+              (delete)="onDeleteGame(i)"
+            ></app-game-card>
+          </tr>
+        </tbody>
+      </table>
+    </app-collapsible-menu>
+  </div>
+  
