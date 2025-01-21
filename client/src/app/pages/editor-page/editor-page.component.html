@@ -1,0 +1,12 @@
+<div class="page-container">
+    <div class="left-bar">
+        <app-tile-bar (clicked)="onItemClick($event)"></app-tile-bar>
+    </div>
+    <div class="center-content">
+        <p class="game-text title">Éditeur De Carte</p>
+        <app-game-grid [clickedObject]="clickedObject" (tileDropped)="onTileDropped($event)"> </app-game-grid>
+    </div>
+    <div class="right-bar">
+        <app-item-bar></app-item-bar>
+    </div>
+</div>

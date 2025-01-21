@@ -1,0 +1,42 @@
+.tool-container {
+    left: 0;
+}
+
+.tile-container {
+    display: flex;
+    gap: 8pt;
+    margin-top: 10pt;
+    border: 2pt solid #111970;
+    padding: 8pt;
+    box-sizing: border-box;
+    background-color: #f9f9f9;
+    border-radius: 5pt;
+    width: 120pt;
+    height: 120pt;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.tile-icon {
+    border: 2pt solid #111970;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5pt;
+    box-sizing: border-box;
+    background-color: white;
+    transition:
+        transform 0.2s,
+        background-color 0.2s;
+    border-radius: 4px;
+    width: 100%;
+    height: 100%;
+}
+
+.tile-icon:hover {
+    transform: scale(1.05);
+}
+
+.selected-border {
+    border: 5pt solid #f9cd0b;
+}
