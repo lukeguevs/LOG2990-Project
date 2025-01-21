@@ -15,7 +15,9 @@
 
 .game-details h2 {
     margin: 0;
-    font-size: 20px;
+    font-size: 25px;
+    text-align: left;
+    padding-bottom: 15px;
 }
 
 .game-details p {
@@ -54,4 +56,12 @@ button img {
 
 .game-actions button:active {
     transform: scale(1);
+}
+
+#map-size{
+    text-align: left;
+}
+
+#last-modified {
+    text-align: right;
 }
