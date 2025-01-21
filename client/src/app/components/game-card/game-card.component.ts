@@ -7,6 +7,7 @@ import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
     templateUrl: './game-card.component.html',
     styleUrls: ['./game-card.component.scss'],
     imports: [RouterLink, MatTooltip, MatTooltipModule],
+    standalone: true,
 })
 export class GameCardComponent {
     @Input() imageUrl: string = '';

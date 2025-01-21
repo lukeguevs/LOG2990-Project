@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TILE_IMAGES } from 'src/assets/images/imagePaths';
 
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 
@@ -12,17 +13,21 @@ import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 })
 export class TileBarComponent {
     @Output() clicked = new EventEmitter<string>();
-    tiles = ['Ice', 'Water', 'Door', 'Wall'];
+    tiles = ['Glace', 'Eau', 'Porte', 'Mur'];
 
     currentTileDescription = '';
 
     // eslint-disable-next-line @typescript-eslint/member-ordering
     tileDescriptions = new Map<string, string>([
-        ['Water', 'Water tile, useful for creating rivers.'],
-        ['Ice', 'Slippery ice tile, hard to walk on.'],
-        ['Door', 'A door tile, allows entry and exit.'],
-        ['Wall', "Duh, it's a wall"],
+        ['Eau', "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
+        ['Glace', "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],
+        ['Porte', 'Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.'],
+        ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
     ]);
+
+    getTileImage(tile: string): string {
+        return TILE_IMAGES.get(tile) as string;
+    }
 
     onClick(tile: string) {
         if (this.currentTileDescription !== tile) {
@@ -30,7 +35,7 @@ export class TileBarComponent {
             this.clicked.emit(tile);
         } else {
             this.currentTileDescription = '';
-            this.clicked.emit('');
+            this.clicked.emit('TuileDeBase');
         }
     }
 }

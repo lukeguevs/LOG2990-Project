@@ -9,6 +9,7 @@ import { GameCardComponent } from '@app/components/game-card/game-card.component
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     imports: [RouterLink, GameCardComponent, CommonModule],
+    standalone: true,
 })
 export class AdminPageComponent {
     games: Game[] = [];

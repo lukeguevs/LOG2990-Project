@@ -23,8 +23,8 @@ const routes: Routes = [
     { path: 'game-creation', component: GameCreationPageComponent },
     { path: 'admin', component: AdminPageComponent },
     { path: 'game', component: GamePageComponent },
-    { path: 'editor', component: EditorCreatorPageComponent },
-    { path: 'editor/:id', component: EditorPageComponent },
+    { path: 'settings-editor', component: EditorCreatorPageComponent },
+    { path: 'map-editor', component: EditorPageComponent },
     { path: 'material', component: MaterialPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
