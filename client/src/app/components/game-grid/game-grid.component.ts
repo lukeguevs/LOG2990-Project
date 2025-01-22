@@ -230,41 +230,29 @@ export class GameGridComponent implements OnInit {
     }
 
     async takeScreenshot() {
-        const tiles = document.querySelectorAll('.tile');
-        const container = document.createElement('div');
+        const grid = document.querySelector('.grid');
+        if (grid) {
+            try {
+                const canvas = await html2canvas(grid as HTMLElement, {
+                    useCORS: true,
+                    backgroundColor: null,
+                });
 
-        container.style.display = 'grid';
-        container.style.gridTemplateColumns = 'repeat(' + this.selectedGridSize + ', ' + this.getTileSize() + ')';
-        document.body.appendChild(container);
+                const imgData = canvas.toDataURL('image/png');
+                const imagePayload = imgData.split(',')[1];
+                alert(imagePayload);
+                sessionStorage.setItem('image', imagePayload);
+                // TODO : send the payload to the server and when the client asks
+                //  for it send the payload and convert like this
 
-        // Append each tile to the new container
-        tiles.forEach((tile) => {
-            container.appendChild(tile.cloneNode(true));
-        });
-
-        container.style.width = '70vmin';
-
-        try {
-            const canvas = await html2canvas(container, {
-                useCORS: true,
-                backgroundColor: null,
-            });
-
-            const imgData = canvas.toDataURL('image/png');
-            const imagePayload = imgData.split(',')[1];
-            alert(imagePayload);
-            sessionStorage.setItem('image', imagePayload);
-            // TODO : send the payload to the server and when the client asks
-            //  for it send the payload and convert like this
-
-            // const imgElement = document.createElement('img');
-            // imgElement.src = `data:image/png;base64,${imagePayload}`;
-            // imgElement.style.maxWidth = '100%';
-            // imgElement.style.border = '1px solid black';
-            // document.body.appendChild(imgElement);
-        } catch (error) {
-            alert(error);
+                // const imgElement = document.createElement('img');
+                // imgElement.src = `data:image/png;base64,${imagePayload}`;
+                // imgElement.style.maxWidth = '100%';
+                // imgElement.style.border = '1px solid black';
+                // document.body.appendChild(imgElement);
+            } catch (error) {
+                alert(error);
+            }
         }
-        container.parentNode?.removeChild(container);
     }
 }
