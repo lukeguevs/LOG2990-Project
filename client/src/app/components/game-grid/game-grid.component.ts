@@ -173,23 +173,31 @@ export class GameGridComponent implements OnInit {
         }
     }
 
-    // eslint-disable-next-line complexity
     updateTile(rowIndex: number, colIndex: number) {
-        // check with the teacher if we could only close and open doors with a click and not a drag
-
         let cell = this.grid[rowIndex][colIndex].tile.name;
 
-        if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && this.isMoving) {
-            cell = 'Porte';
-        } else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
-            cell = 'PorteOuverte';
-        } else if (cell === 'PorteOuverte' && this.clickedObject === 'Porte' && !this.isDeleting) {
-            cell = 'Porte';
-        } else if (!this.isDeleting && this.clickedObject) cell = this.clickedObject;
-        else if (!this.clickedObject && !this.isDeleting) return;
-        else cell = 'TuileDeBase';
+        if (!this.isDeleting) {
+            if (this.clickedObject === 'Porte' && !this.isMoving) {
+                cell = this.toggleDoor(cell);
+            } else if (this.clickedObject) {
+                cell = this.clickedObject;
+            }
+        } else {
+            cell = 'TuileDeBase';
+        }
 
         this.grid[rowIndex][colIndex].tile.name = cell;
+    }
+
+    toggleDoor(cell: string) {
+        if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isMoving) {
+            return 'Porte';
+        } else if (cell === 'Porte' && !this.isMoving) {
+            return 'PorteOuverte';
+        } else if (cell === 'PorteOuverte') {
+            return 'Porte';
+        }
+        return cell;
     }
 
     getImage(rowIndex: number, colIndex: number): string {
