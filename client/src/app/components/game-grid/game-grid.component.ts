@@ -173,6 +173,7 @@ export class GameGridComponent implements OnInit {
         }
     }
 
+    // eslint-disable-next-line complexity
     updateTile(rowIndex: number, colIndex: number) {
         // check with the teacher if we could only close and open doors with a click and not a drag
 
@@ -180,9 +181,6 @@ export class GameGridComponent implements OnInit {
 
         if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && this.isMoving) {
             cell = 'Porte';
-        } else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
-            cell = 'Porte';
-            return;
         } else if (cell === 'Porte' && this.clickedObject === 'Porte' && !this.isDeleting && !this.isMoving) {
             cell = 'PorteOuverte';
         } else if (cell === 'PorteOuverte' && this.clickedObject === 'Porte' && !this.isDeleting) {
