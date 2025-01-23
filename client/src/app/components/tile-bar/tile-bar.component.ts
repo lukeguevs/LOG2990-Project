@@ -14,10 +14,10 @@ import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 export class TileBarComponent {
     @Output() clicked = new EventEmitter<string>();
     tiles = ['Glace', 'Eau', 'Porte', 'Mur'];
+    preloadTiles: string[] = ['TuileDeBase', 'PorteOuverte'];
 
     currentTileDescription = '';
 
-    // eslint-disable-next-line @typescript-eslint/member-ordering
     tileDescriptions = new Map<string, string>([
         ['Eau', "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
         ['Glace', "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],

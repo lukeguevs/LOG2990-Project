@@ -1,13 +1,35 @@
 import { Component, HostListener } from '@angular/core';
 import { DragDropService } from '@app/services/drag-drop.service';
+import { MatTooltip } from '@angular/material/tooltip';
+
 
 @Component({
     selector: 'app-item-bar',
     standalone: true,
     templateUrl: './item-bar.component.html',
     styleUrls: ['./item-bar.component.scss'],
+    imports: [MatTooltip],
 })
 export class ItemBarComponent {
+    groupedItems = [
+        {
+            label: 'Items Attribut',
+            items: [{ id: 'item-1' }, { id: 'item-2' }],
+        },
+        {
+            label: 'Items Condition',
+            items: [{ id: 'item-3' }, { id: 'item-4' }],
+        },
+        {
+            label: 'Items Fonctionnement',
+            items: [{ id: 'item-5' }, { id: 'item-6' }],
+        },
+        {
+            label: 'Drapeau',
+            items: [{ id: 'item-7' }],
+        },
+    ];
+
     constructor(private dragDropService: DragDropService) {}
 
     @HostListener('document:dragend', ['$event'])

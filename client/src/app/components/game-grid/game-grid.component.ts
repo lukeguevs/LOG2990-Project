@@ -1,9 +1,12 @@
 import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@angular/core';
-import { NgForOf, NgIf, NgOptimizedImage, NgStyle } from '@angular/common';
+import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
+import { GridTile } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
+import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 const GRID_SIZE_10 = 10;
 
@@ -12,7 +15,7 @@ const GRID_SIZE_10 = 10;
     standalone: true,
     templateUrl: './game-grid.component.html',
     styleUrls: ['./game-grid.component.scss'],
-    imports: [NgStyle, NgForOf, NgIf, NgOptimizedImage],
+    imports: [NgStyle, NgOptimizedImage],
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = 'TuileDeBase';
@@ -24,10 +27,21 @@ export class GameGridComponent implements OnInit {
     draggedItemCoords: number[] = [-1, -1];
     selectedGridSize: number = GRID_SIZE_10;
 
-    grid: string[][];
+    grid: GridTile[][];
     game: GridGame;
 
-    constructor(private dragDropService: DragDropService) {}
+    constructor(
+        private dragDropService: DragDropService,
+        private errorMessage: MatSnackBar
+    ) {}
+    
+    showError(message: string) {
+        this.errorMessage.open(message, 'Close', {
+          duration: 3000, // Display for 5 seconds
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
+      }
 
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
@@ -71,9 +85,9 @@ export class GameGridComponent implements OnInit {
             const rowIndex = target?.getAttribute('data-row');
             const colIndex = target?.getAttribute('data-col');
             if (rowIndex && colIndex) {
-                this.grid[+rowIndex][+colIndex] += `,${item}`;
+                this.grid[+rowIndex][+colIndex].item.name += `,${item}`;
                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
-                    this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]] = this.getTileContent(
+                    this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = this.getItem(
                         this.draggedItemCoords[0],
                         this.draggedItemCoords[1],
                     );
@@ -103,6 +117,10 @@ export class GameGridComponent implements OnInit {
         }
 
         if (rowIndex !== undefined && colIndex !== undefined) {
+            if (this.grid[rowIndex][colIndex].item.name.includes('item')) {
+                this.updateItem(rowIndex, colIndex);
+                return;
+            }
             this.updateTile(rowIndex, colIndex);
         }
         event.preventDefault();
@@ -120,8 +138,13 @@ export class GameGridComponent implements OnInit {
         this.grid = this.game.grid;
     }
 
-    createNewGrid(grid: string[][]) {
-        return grid.map((row) => [...row]);
+    createNewGrid(grid: GridTile[][]): GridTile[][] {
+        return grid.map((row) =>
+            row.map((tile) => ({
+                tile: { ...tile.tile },
+                item: { ...tile.item },
+            })),
+        );
     }
 
     resetGrid() {
@@ -130,9 +153,10 @@ export class GameGridComponent implements OnInit {
         for (let rowIndex = 0; rowIndex < this.grid.length; rowIndex++) {
             const row = this.grid[rowIndex];
             for (let colIndex = 0; colIndex < row.length; colIndex++) {
-                const tile = row[colIndex];
+                const tile = row[colIndex].item.name;
+                this.updateTile(rowIndex, colIndex);
                 if (tile.includes('item')) {
-                    this.updateTile(rowIndex, colIndex);
+                    this.updateItem(rowIndex, colIndex);
                 }
             }
         }
@@ -140,7 +164,7 @@ export class GameGridComponent implements OnInit {
         this.isDeleting = false;
     }
 
-    updateTile(rowIndex: number, colIndex: number) {
+    updateItem(rowIndex: number, colIndex: number) {
         const id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
         if (id) {
             if (this.isDeleting) {
@@ -149,18 +173,43 @@ export class GameGridComponent implements OnInit {
                     item.style.opacity = '1';
                     item.draggable = true;
                     item.style.cursor = 'grab';
-                    this.grid[rowIndex][colIndex] = this.getTileContent(rowIndex, colIndex);
+                    this.grid[rowIndex][colIndex].item.name = '';
                     return;
                 } else {
-                    this.grid[rowIndex][colIndex] = `TuileDeBase,${id}`;
+                    this.grid[rowIndex][colIndex].item.name = id;
                     return;
                 }
             } else {
-                this.grid[rowIndex][colIndex] = `${this.clickedObject},${id}`;
                 return;
             }
         }
-        this.grid[rowIndex][colIndex] = this.isDeleting ? 'TuileDeBase' : this.clickedObject;
+    }
+
+    updateTile(rowIndex: number, colIndex: number) {
+        let cell = this.grid[rowIndex][colIndex].tile.name;
+
+        if (!this.isDeleting) {
+            if (this.clickedObject === 'Porte' && !this.isMoving) {
+                cell = this.toggleDoor(cell);
+            } else if (this.clickedObject) {
+                cell = this.clickedObject;
+            }
+        } else {
+            cell = 'TuileDeBase';
+        }
+
+        this.grid[rowIndex][colIndex].tile.name = cell;
+    }
+
+    toggleDoor(cell: string) {
+        if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isMoving) {
+            return 'Porte';
+        } else if (cell === 'Porte' && !this.isMoving) {
+            return 'PorteOuverte';
+        } else if (cell === 'PorteOuverte') {
+            return 'Porte';
+        }
+        return cell;
     }
 
     getImage(rowIndex: number, colIndex: number): string {
@@ -168,12 +217,12 @@ export class GameGridComponent implements OnInit {
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {
-        const tileContent = this.grid[rowIndex][colIndex];
+        const tileContent = this.grid[rowIndex][colIndex].tile.name;
         return tileContent.split(',')[0];
     }
 
     getItem(rowIndex: number, colIndex: number) {
-        const tileContent = this.grid[rowIndex][colIndex];
+        const tileContent = this.grid[rowIndex][colIndex].item.name;
         return tileContent.split(',')[1];
     }
 
@@ -186,8 +235,44 @@ export class GameGridComponent implements OnInit {
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 
+    isValidGrid() {
+        return "";
+    }
+
     async saveGrid() {
+        if (this.isValidGrid()) {
+            this.showError(this.isValidGrid());
+            return
+        }
+        await this.takeScreenshot();
         sessionStorage.setItem('grid', JSON.stringify(this.grid));
         this.visibilityChange.emit(true);
+    }
+
+    async takeScreenshot() {
+        const grid = document.querySelector('.grid');
+        if (grid) {
+            try {
+                const canvas = await html2canvas(grid as HTMLElement, {
+                    useCORS: true,
+                    backgroundColor: null,
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                const imagePayload = imgData.split(',')[1];
+                alert(imagePayload);
+                sessionStorage.setItem('image', imagePayload);
+                // TODO : send the payload to the server and when the client asks
+                //  for it send the payload and convert like this
+
+                // const imgElement = document.createElement('img');
+                // imgElement.src = `data:image/png;base64,${imagePayload}`;
+                // imgElement.style.maxWidth = '100%';
+                // imgElement.style.border = '1px solid black';
+                // document.body.appendChild(imgElement);
+            } catch (error) {
+                alert(error);
+            }
+        }
     }
 }
