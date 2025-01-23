@@ -11,11 +11,11 @@
                 </tr>
                 <tr *ngFor="let game of filteredGames('Classic'); let i = index">
                     <app-game-card
-                        [imageUrl]="game.image"
+                        [imagePayload]="game.imagePayload"
                         [name]="game.name"
-                        [size]="game.size"
+                        [gridSize]="game.gridSize"
                         [lastModified]="game.lastModified"
-                        [gameDescription]="game.gameDescription"
+                        [description]="game.description"
                         (edit)="onEditGame(i)"
                         (hide)="onHideGame(i)"
                         (delete)="onDeleteGame(i)"
@@ -33,11 +33,11 @@
                 </tr>
                 <tr *ngFor="let game of filteredGames('CTF'); let i = index">
                     <app-game-card
-                        [imageUrl]="game.image"
+                        [imagePayload]="game.imagePayload"
                         [name]="game.name"
-                        [size]="game.size"
+                        [gridSize]="game.gridSize"
                         [lastModified]="game.lastModified"
-                        [gameDescription]="game.gameDescription"
+                        [description]="game.description"
                         (edit)="onEditGame(i)"
                         (hide)="onHideGame(i)"
                         (delete)="onDeleteGame(i)"

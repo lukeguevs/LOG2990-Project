@@ -10,13 +10,13 @@ import { RouterLink } from '@angular/router';
     imports: [RouterLink, MatTooltip, MatTooltipModule],
 })
 export class GameCardComponent {
-    @Input() imageUrl: string;
+    @Input() imagePayload: string;
     @Input() name: string;
-    @Input() size: string;
-    @Input() mode: string;
+    @Input() gridSize: string;
+    @Input() gameModemode: string;
     @Input() lastModified: string;
     @Input() isHidden: boolean = false;
-    @Input() gameDescription: string;
+    @Input() description: string;
 
     @Output() edit = new EventEmitter<void>();
     @Output() hide = new EventEmitter<void>();

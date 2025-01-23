@@ -1,9 +1,10 @@
 export type Game = {
-    image: string;
+    _id: string;
     name: string;
-    size: string;
-    mode: string;
-    lastModified: string;
+    description: string;
+    gameMode: string;
     isHidden: boolean;
-    gameDescription: string;
+    gridSize: string;
+    imagePayload: string;
+    lastModified: string;
 };

@@ -1,10 +1,10 @@
 <div class="game-card">
-    <div class="map-image" [matTooltip]="gameDescription" matTooltipClass="custom-tooltip">
-        <img [src]="imageUrl" alt="Game Thumbnail" />
+    <div class="map-image" [matTooltip]="description" matTooltipClass="custom-tooltip">
+        <img [src]="imagePayload"/>
     </div>
     <div class="game-details">
         <h2>{{ name }}</h2>
-        <p id="map-size">{{ size }}</p>
+        <p id="map-size">{{ gridSize }}</p>
         <p id="last-modified">{{ lastModified }}</p>
     </div>
     <div class="game-actions">
