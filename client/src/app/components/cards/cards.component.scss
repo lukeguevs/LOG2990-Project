@@ -24,7 +24,6 @@
 
 .card .game-mode-image {
     position: absolute;
-    width: 40px;
     height: 40px;
 }
 
@@ -34,8 +33,10 @@
     left: -7px;
 }
 .card #game-mode-CTF {
-    top: 5px;
-    left: 5px;
+    top: -1px;
+    left: -7px;
+    width: 60px;
+    height: 60px;
 }
 
 .card .max-players {
