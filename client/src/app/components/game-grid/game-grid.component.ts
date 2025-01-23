@@ -76,6 +76,14 @@ export class GameGridComponent implements OnInit {
         event.preventDefault();
     }
 
+    showError(message: string) {
+        this.errorMessage.open(message, 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
+    }
+
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
         const item = event.dataTransfer?.getData('text');
@@ -85,7 +93,7 @@ export class GameGridComponent implements OnInit {
             const rowIndex = target?.getAttribute('data-row');
             const colIndex = target?.getAttribute('data-col');
             if (rowIndex && colIndex) {
-                this.grid[+rowIndex][+colIndex].item.name += `,${item}`;
+                this.grid[+rowIndex][+colIndex].item.name += item;
                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
                     this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = this.getItem(
                         this.draggedItemCoords[0],
@@ -129,11 +137,31 @@ export class GameGridComponent implements OnInit {
     ngOnInit() {
         const size = sessionStorage.getItem('size');
         const mode = sessionStorage.getItem('mode');
+        const grid = sessionStorage.getItem('grid');
         if (size) {
             this.selectedGridSize = +size;
         }
         if (mode) {
-            this.game = new GridGame(this.selectedGridSize, '', mode);
+            if (grid && grid !== 'undefined') {
+                const objectGrid = JSON.parse(grid) as GridTile[][];
+                for (const row of objectGrid) {
+                    for (const tile of row) {
+                        if (tile.item.name !== '') {
+                            setTimeout(() => {
+                                const item = document.getElementById(tile.item.name);
+                                if (item) {
+                                    item.style.opacity = '0.5';
+                                    item.draggable = false;
+                                    item.style.cursor = 'default';
+                                }
+                            }, 0);
+                        }
+                    }
+                }
+                this.game = new GridGame(objectGrid, '', mode);
+            } else {
+                this.game = new GridGame(this.selectedGridSize, '', mode);
+            }
         }
         this.grid = this.game.grid;
     }
@@ -217,13 +245,11 @@ export class GameGridComponent implements OnInit {
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {
-        const tileContent = this.grid[rowIndex][colIndex].tile.name;
-        return tileContent.split(',')[0];
+        return this.grid[rowIndex][colIndex].tile.name;
     }
 
     getItem(rowIndex: number, colIndex: number) {
-        const tileContent = this.grid[rowIndex][colIndex].item.name;
-        return tileContent.split(',')[1];
+        return this.grid[rowIndex][colIndex].item.name;
     }
 
     getTileSize(): string {
@@ -244,9 +270,9 @@ export class GameGridComponent implements OnInit {
             this.showError(this.isValidGrid());
             return;
         }
-        await this.takeScreenshot();
         sessionStorage.setItem('grid', JSON.stringify(this.grid));
         this.visibilityChange.emit(true);
+        await this.takeScreenshot();
     }
 
     async takeScreenshot() {
@@ -262,6 +288,7 @@ export class GameGridComponent implements OnInit {
                 const imagePayload = imgData.split(',')[1];
                 alert(imagePayload);
                 sessionStorage.setItem('image', imagePayload);
+
                 // TODO : send the payload to the server and when the client asks
                 //  for it send the payload and convert like this
 
