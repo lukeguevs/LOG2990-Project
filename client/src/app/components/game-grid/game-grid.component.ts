@@ -135,7 +135,7 @@ export class GameGridComponent implements OnInit {
         }
         if (mode) {
             // TODO test this with actual grid
-            if (grid) {
+            if (grid && grid !== 'undefined') {
                 const objectGrid = JSON.parse(grid) as GridTile[][];
                 for (const row of objectGrid) {
                     for (const tile of row) {
