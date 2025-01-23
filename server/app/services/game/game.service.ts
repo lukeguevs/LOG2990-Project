@@ -53,33 +53,27 @@ export class BoardService {
             }
         }
 
-        // 2. No terrain tile is inaccessible
         if (!this.areTerrainsAccessible(board)) {
             errors.push('Some tiles are inaccessible.');
         }
 
-        // 3. More than 50% of the map must be terrain tiles
         const terrainPercentage = this.calculateTerrainPercentage(board);
         if (terrainPercentage <= 50) {
             errors.push(`Terrain tiles occupy only ${terrainPercentage}% of the map.`);
         }
 
-        // 4. All starting points have been placed
         if (!this.allStartingPointsPlaced(gameData)) {
             errors.push('Not all starting points have been placed.');
         }
 
-        // 5. Correct number of items placed for map size
         if (!this.correctNumberOfItemsPlaced(gameData)) {
             errors.push('Incorrect number of items placed for map size.');
         }
 
-        // 6. Flag must be placed if applicable
         if (gameData.gameMode === 'CTF' && !this.isFlagPlaced(board)) {
             errors.push('Flag not placed for Capture The Flag mode.');
         }
 
-        // 7. Items cannot be placed on doors
         if(!this.validateItems(board)){
             errors.push('Items cannot be placed on wall tiles')
         }
@@ -89,6 +83,43 @@ export class BoardService {
         return errors;
     }
 
+
+    async modifyGame(gameId: string, updatedData: any): Promise<string[]> {
+        const errors: string[] = [];
+        
+        const validationErrors = await this.validateGameMapFromFrontend(updatedData);
+        if (validationErrors.length > 0) {
+            return validationErrors;
+        }
+    
+        try {
+            console.log(gameId);
+            const existingGame = await this.gameModel.findById(gameId);
+
+            if (!existingGame) {
+                this.logger.error(`Game with ID ${gameId} not found.`);
+                errors.push('Game not found.');
+                return errors;
+            }
+
+            existingGame.name = updatedData.name;
+            existingGame.description = updatedData.description;
+            existingGame.gameMode = updatedData.gameMode;
+            existingGame.isHidden = updatedData.isHidden;
+            existingGame.gridSize = updatedData.gridSize;
+            existingGame.imagePayload = updatedData.imagePayload;
+            existingGame.board = updatedData.board;
+
+            await existingGame.save();
+            this.logger.log(`Game with ID ${gameId} updated successfully.`);
+        } catch (error) {
+            this.logger.error('Error updating the game:', error);
+            errors.push('Error updating the game in the database.');
+        }
+    
+        return errors;
+    }
+    
     
     private isDoorValid(board: any[][], row: number, col: number): boolean {
         const wall = 'Mur';

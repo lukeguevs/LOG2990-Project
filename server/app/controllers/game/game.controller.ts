@@ -51,9 +51,11 @@ export class BoardController {
         return this.boardService.validateAndSaveGame(gameData);
     }
 
-    @Patch('id')
-    async editingGame(@Body() gameData:any): Promise<string[]> {
-        return this.boardService.validateAndSaveGame(gameData);
+    @Patch(':id')
+    async editingGame(@Body() gameData: any, @Param('id') id: string): Promise<string[]> {
+        this.logger.log(`Editing game with ID: ${id}`);
+        return this.boardService.modifyGame(id, gameData);
     }
     
+  
 }
