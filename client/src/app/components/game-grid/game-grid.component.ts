@@ -7,6 +7,7 @@ import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { GridVerfier } from '@app/classes/gridVerifier';
 
 const GRID_SIZE_10 = 10;
 
@@ -250,15 +251,13 @@ export class GameGridComponent implements OnInit {
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 
-    isValidGrid() {
-        return '';
-    }
+    
 
     async saveGrid() {
-        if (this.isValidGrid()) {
-            this.showError(this.isValidGrid());
-            return;
-        }
+        // if (GridVerfier.validateGameMapFromFrontend(this.game)) {
+        //     this.showError(GridVerfier.validateGameMapFromFrontend(this.game));
+        //     return;
+        // }
         sessionStorage.setItem('grid', JSON.stringify(this.grid));
         this.visibilityChange.emit(true);
         await this.takeScreenshot();
