@@ -12,7 +12,12 @@ export class EditorService {
 
     constructor(private http: HttpClient) {}
 
-    addMap(data: { mode: string; grid: string[][] }): Observable<unknown> {
-        return this.http.post(this.apiUrl, data);
+    validateAndAddMap(gameData: unknown): Observable<string[]> {
+        return this.http.post<string[]>(`${this.apiUrl}validate`, gameData);
+    }
+
+    // a changer pour max
+    updateGame(id: string, gameData: unknown): Observable<string[]> {
+        return this.http.post<string[]>(`${this.apiUrl}validate`, gameData);
     }
 }

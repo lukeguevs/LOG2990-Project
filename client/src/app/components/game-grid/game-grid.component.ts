@@ -158,9 +158,9 @@ export class GameGridComponent implements OnInit {
                         }
                     }
                 }
-                this.game = new GridGame(objectGrid, '', mode);
+                this.game = new GridGame(objectGrid, mode);
             } else {
-                this.game = new GridGame(this.selectedGridSize, '', mode);
+                this.game = new GridGame(+this.selectedGridSize, mode);
             }
         }
         this.grid = this.game.grid;
