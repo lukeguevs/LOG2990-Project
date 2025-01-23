@@ -14,7 +14,7 @@ export class CollapsibleMenuComponent implements AfterViewInit, OnChanges, After
     @Input() games: Game[] = [];
     @ViewChild('menu') menu: ElementRef | undefined;
 
-    isMenuOpen: boolean = false;
+    isMenuOpen: boolean = true;
     gameCount: number = 0;
 
     constructor(private cdRef: ChangeDetectorRef) {}

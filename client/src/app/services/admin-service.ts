@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
     providedIn: 'root',
 })
 export class AdminService {
-    private readonly apiUrl = environment.serverUrl + '/api/game/';
+    private readonly apiUrl = environment.serverUrl + '/game/';
 
     constructor(private http: HttpClient) {}
 

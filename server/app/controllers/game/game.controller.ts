@@ -23,7 +23,7 @@ export class BoardController {
     @Get()
     async getAllGames(): Promise<GameDto[]> {
         try {
-            return await this.boardService.gameModel.find();
+            return await this.boardService.gameModel.find().exec();
         } catch (error) {
             this.logger.error('Error fetching games', error.stack);
             throw error;

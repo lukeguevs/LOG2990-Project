@@ -32,7 +32,7 @@ export class AdminPageComponent {
             },
         });
     }
-
+    
     addNewGame(): void {
         const newGame: Game = {
             _id: (this.games.length + 1).toString(),

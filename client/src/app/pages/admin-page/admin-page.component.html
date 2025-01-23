@@ -1,6 +1,6 @@
 <div class="container">
     <div class="new-game-btn-wrapper">
-        <button class="button" (click)="addNewGame()">Créer un nouveau jeu</button>
+        <button class="button" (click)="addNewGame()" routerLink="/settings-editor">Créer un nouveau jeu</button>
     </div>
 
     <app-collapsible-menu label="Classic" [games]="filteredGames('Classic')">
