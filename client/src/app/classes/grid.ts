@@ -1,7 +1,7 @@
 const mapSize1 = 10;
 const mapSize2 = 15;
 const mapSize3 = 20;
-import { GridTile } from "@app/interfaces/gridTile";
+import { GridTile } from '@app/interfaces/gridTile';
 
 export class GridGame {
     grid: GridTile[][];

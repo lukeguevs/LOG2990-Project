@@ -11,37 +11,26 @@ import { NgFor } from '@angular/common';
     imports: [MatTooltip, NgFor],
 })
 export class ItemBarComponent {
-    constructor(private dragDropService: DragDropService) {}
-
     groupedItems = [
         {
-          label: 'Items Attribut',
-          items: [
-            { id: 'item-1' },
-            { id: 'item-2' }
-          ]
+            label: 'Items Attribut',
+            items: [{ id: 'item-1' }, { id: 'item-2' }],
         },
         {
-          label: 'Items Condition',
-          items: [
-            { id: 'item-3' },
-            { id: 'item-4' }
-          ]
+            label: 'Items Condition',
+            items: [{ id: 'item-3' }, { id: 'item-4' }],
         },
         {
-          label: 'Items Fonctionnement',
-          items: [
-            { id: 'item-5' },
-            { id: 'item-6' }
-          ]
+            label: 'Items Fonctionnement',
+            items: [{ id: 'item-5' }, { id: 'item-6' }],
         },
         {
-          label: 'Drapeau',
-          items: [
-            { id: 'item-7' }
-          ]
-        }
-      ];
+            label: 'Drapeau',
+            items: [{ id: 'item-7' }],
+        },
+    ];
+
+    constructor(private dragDropService: DragDropService) {}
 
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
