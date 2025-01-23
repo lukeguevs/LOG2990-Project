@@ -54,7 +54,7 @@ describe('DescriptionComponent', () => {
 
         await component.onSubmit();
 
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/']);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
         expect(sessionStorage.clear).toHaveBeenCalled();
     });
 
