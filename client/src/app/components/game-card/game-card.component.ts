@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-game-card',
@@ -8,7 +8,6 @@ import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
     styleUrls: ['./game-card.component.scss'],
     standalone: true,
     imports: [RouterLink, MatTooltip, MatTooltipModule],
-    standalone: true,
 })
 export class GameCardComponent {
     @Input() imageUrl: string;

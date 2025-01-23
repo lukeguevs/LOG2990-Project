@@ -32,16 +32,16 @@ export class GameGridComponent implements OnInit {
 
     constructor(
         private dragDropService: DragDropService,
-        private errorMessage: MatSnackBar
+        private errorMessage: MatSnackBar,
     ) {}
-    
+
     showError(message: string) {
         this.errorMessage.open(message, 'Close', {
-          duration: 3000, // Display for 5 seconds
+            duration: 3000, // Display for 5 seconds
             panelClass: ['error-snackbar'],
             verticalPosition: 'top',
         });
-      }
+    }
 
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
@@ -236,13 +236,13 @@ export class GameGridComponent implements OnInit {
     }
 
     isValidGrid() {
-        return "";
+        return '';
     }
 
     async saveGrid() {
         if (this.isValidGrid()) {
             this.showError(this.isValidGrid());
-            return
+            return;
         }
         await this.takeScreenshot();
         sessionStorage.setItem('grid', JSON.stringify(this.grid));
