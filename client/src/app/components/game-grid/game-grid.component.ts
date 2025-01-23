@@ -85,7 +85,7 @@ export class GameGridComponent implements OnInit {
             const rowIndex = target?.getAttribute('data-row');
             const colIndex = target?.getAttribute('data-col');
             if (rowIndex && colIndex) {
-                this.grid[+rowIndex][+colIndex].item.name += `,${item}`;
+                this.grid[+rowIndex][+colIndex].item.name += item;
                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
                     this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = this.getItem(
                         this.draggedItemCoords[0],
@@ -134,17 +134,19 @@ export class GameGridComponent implements OnInit {
             this.selectedGridSize = +size;
         }
         if (mode) {
-            // TODO test this with actual grid
             if (grid && grid !== 'undefined') {
                 const objectGrid = JSON.parse(grid) as GridTile[][];
                 for (const row of objectGrid) {
                     for (const tile of row) {
                         if (tile.item.name !== '') {
-                            const itemId = tile.item.name.replace('tile-', '');
-                            const item = document.createElement(`${itemId}`);
-                            item.style.opacity = '0.5';
-                            item.draggable = false;
-                            item.style.cursor = 'default';
+                            setTimeout(() => {
+                                const item = document.getElementById(tile.item.name);
+                                if (item) {
+                                    item.style.opacity = '0.5';
+                                    item.draggable = false;
+                                    item.style.cursor = 'default';
+                                }
+                            }, 0);
                         }
                     }
                 }
@@ -235,13 +237,11 @@ export class GameGridComponent implements OnInit {
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {
-        const tileContent = this.grid[rowIndex][colIndex].tile.name;
-        return tileContent.split(',')[0];
+        return this.grid[rowIndex][colIndex].tile.name;
     }
 
     getItem(rowIndex: number, colIndex: number) {
-        const tileContent = this.grid[rowIndex][colIndex].item.name;
-        return tileContent.split(',')[1];
+        return this.grid[rowIndex][colIndex].item.name;
     }
 
     getTileSize(): string {
@@ -262,9 +262,9 @@ export class GameGridComponent implements OnInit {
             this.showError(this.isValidGrid());
             return;
         }
-        await this.takeScreenshot();
         sessionStorage.setItem('grid', JSON.stringify(this.grid));
         this.visibilityChange.emit(true);
+        await this.takeScreenshot();
     }
 
     async takeScreenshot() {
@@ -280,6 +280,17 @@ export class GameGridComponent implements OnInit {
                 const imagePayload = imgData.split(',')[1];
                 alert(imagePayload);
                 sessionStorage.setItem('image', imagePayload);
+
+                // Create a temporary anchor element
+                const downloadLink = document.createElement('a');
+                downloadLink.href = imgData;
+                downloadLink.download = 'grid_screenshot.png';
+
+                // Append to the body, click programmatically, and remove
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+
                 // TODO : send the payload to the server and when the client asks
                 //  for it send the payload and convert like this
 
