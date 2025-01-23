@@ -1,14 +1,13 @@
 import { Component, HostListener } from '@angular/core';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { MatTooltip } from '@angular/material/tooltip';
-import { NgFor } from '@angular/common';
 
 @Component({
     selector: 'app-item-bar',
     standalone: true,
     templateUrl: './item-bar.component.html',
     styleUrls: ['./item-bar.component.scss'],
-    imports: [MatTooltip, NgFor],
+    imports: [MatTooltip],
 })
 export class ItemBarComponent {
     groupedItems = [

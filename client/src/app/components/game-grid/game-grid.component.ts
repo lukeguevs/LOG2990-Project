@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@angular/core';
-import { NgForOf, NgOptimizedImage, NgStyle } from '@angular/common';
+import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
 import { GridTile } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
@@ -14,7 +14,7 @@ const GRID_SIZE_10 = 10;
     standalone: true,
     templateUrl: './game-grid.component.html',
     styleUrls: ['./game-grid.component.scss'],
-    imports: [NgStyle, NgForOf, NgOptimizedImage],
+    imports: [NgStyle, NgOptimizedImage],
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = 'TuileDeBase';
