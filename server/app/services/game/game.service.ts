@@ -1,5 +1,5 @@
 import { Game, GameDocument } from '@app/model/database/game';
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
@@ -29,7 +29,7 @@ export class BoardService {
                 this.logger.log('Game saved successfully.');
             } catch (error) {
                 this.logger.error('Error saving the game:', error);
-                errors.push('Error saving the game to the database.');
+                throw new HttpException('Error saving the game to the database.', HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
 
@@ -47,7 +47,7 @@ export class BoardService {
                 if (tile?.name === 'Porte' || tile?.name === 'PorteOuverte') {
                     const isValidDoor = this.isDoorValid(board, row, col);
                     if (!isValidDoor) {
-                        errors.push(`Invalid door placement at row ${row+1}, col ${col+1}.`);
+                        errors.push(`Invalid door placement at row ${row + 1}, col ${col + 1}.`);
                     }
                 }
             }
@@ -74,22 +74,23 @@ export class BoardService {
             errors.push('Flag not placed for Capture The Flag mode.');
         }
 
-        if(!this.validateItems(board)){
-            errors.push('Items cannot be placed on wall tiles')
+        if (!this.validateItems(board)) {
+            errors.push('Items cannot be placed on wall tiles');
         }
 
-
+        if (errors.length > 0) {
+            throw new HttpException(errors, HttpStatus.BAD_REQUEST);
+        }
 
         return errors;
     }
-
 
     async modifyGame(gameId: string, updatedData: any): Promise<string[]> {
         const errors: string[] = [];
         
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
         if (validationErrors.length > 0) {
-            return validationErrors;
+            throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
         }
     
         try {
@@ -98,8 +99,7 @@ export class BoardService {
 
             if (!existingGame) {
                 this.logger.error(`Game with ID ${gameId} not found.`);
-                errors.push('Game not found.');
-                return errors;
+                throw new HttpException('Game not found.', HttpStatus.NOT_FOUND);
             }
 
             existingGame.name = updatedData.name;
@@ -114,7 +114,7 @@ export class BoardService {
             this.logger.log(`Game with ID ${gameId} updated successfully.`);
         } catch (error) {
             this.logger.error('Error updating the game:', error);
-            errors.push('Error updating the game in the database.');
+            throw new HttpException('Error updating the game in the database.', HttpStatus.INTERNAL_SERVER_ERROR);
         }
     
         return errors;
