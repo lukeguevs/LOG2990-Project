@@ -1,27 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MapSettingsComponent } from '@app/components/map-settings/map-settings.component';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ElementRef } from '@angular/core';
+import { MapSettingsComponent } from './map-settings.component';
 
 describe('MapSettingsComponent', () => {
     let component: MapSettingsComponent;
     let fixture: ComponentFixture<MapSettingsComponent>;
-    let mockRouter: jasmine.SpyObj<Router>;
+    let routerSpy: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
-        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
-            imports: [MapSettingsComponent],
-            providers: [{ provide: Router, useValue: mockRouter }],
+            imports: [MapSettingsComponent, FormsModule],
+            providers: [{ provide: Router, useValue: routerSpy }],
         }).compileComponents();
-    });
 
-    beforeEach(() => {
         fixture = TestBed.createComponent(MapSettingsComponent);
         component = fixture.componentInstance;
-
-        component.gameNameInputRef = new ElementRef(document.createElement('input'));
         fixture.detectChanges();
     });
 
@@ -29,32 +25,25 @@ describe('MapSettingsComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should navigate to the editor route with correct state on form submit', () => {
-        component.gameName = 'TestGame';
-        component.gameMode = 'classique';
-        component.mapSize = '10x10';
-
-        component.onSubmit();
-
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/editor/TestGame'], {
-            state: { gameName: 'TestGame', gameMode: 'classique', mapSize: '10x10' },
-        });
+    it('should initialize with default values', () => {
+        expect(component.gameMode).toBe('classique');
+        expect(component.mapSize).toBe(10);
     });
 
-    it('should highlight the input field in red when gameName is empty and onClick is called', () => {
-        component.gameName = '';
-        component.onClick();
+    it('should store settings in sessionStorage and navigate on submit', async () => {
+        spyOn(sessionStorage, 'setItem');
+        component.gameMode = 'advanced';
+        component.mapSize = 15;
 
-        const inputStyle = component.gameNameInputRef.nativeElement.style;
-        expect(inputStyle.border).toBe('5pt solid red');
-        expect(inputStyle.color).toBe('red');
+        await component.onSubmit();
+
+        expect(sessionStorage.setItem).toHaveBeenCalledWith('size', '15');
+        expect(sessionStorage.setItem).toHaveBeenCalledWith('mode', 'advanced');
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['map-editor']);
     });
 
-    it('should reset input field styling when onFilling is called', () => {
-        component.onFilling();
-
-        const inputStyle = component.gameNameInputRef.nativeElement.style;
-        expect(inputStyle.border).toBe('5pt solid black');
-        expect(inputStyle.color).toBe('black');
+    it('should navigate to map-editor after submit', async () => {
+        await component.onSubmit();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['map-editor']);
     });
 });
