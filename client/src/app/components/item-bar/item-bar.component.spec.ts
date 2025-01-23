@@ -50,14 +50,12 @@ describe('ItemBarComponent', () => {
         const mockTarget = document.createElement('div');
         Object.defineProperty(mockEvent, 'target', { value: mockTarget });
         Object.defineProperty(mockEvent, 'dataTransfer', {
-            value: { getData: jasmine.createSpy().and.returnValue('item-1') },
+            value: { getData: jasmine.createSpy().and.returnValue('tile-item-1') },
         });
 
-        const mockItem = document.createElement('div');
-        mockItem.id = 'item-1';
+        const mockItem = document.createElement('img');
+        mockItem.id = 'tile-item-1';
         document.body.appendChild(mockItem);
-
-        spyOn(document, 'getElementById').and.returnValue(mockItem);
 
         component.onDrop(mockEvent);
 
@@ -65,7 +63,7 @@ describe('ItemBarComponent', () => {
         expect(mockTarget.style.opacity).toBe('1');
         expect(mockTarget.draggable).toBeTrue();
         expect(mockTarget.style.cursor).toBe('grab');
-        expect(document.getElementById('item-1')).toBeNull();
+        expect(document.getElementById('tile-item-1')).toBe(null);
     });
 
     it('should prevent default on allowDrop', () => {
