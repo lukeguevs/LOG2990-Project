@@ -3,14 +3,14 @@
 }
 
 .item-container {
-    display: grid;
+    display: flex;
+    align-content: center;
+    justify-content: center;
     gap: 8pt;
-    grid-template-columns: repeat(auto-fill, minmax(50pt, 1fr));
-    grid-auto-rows: auto;
     margin-top: 10pt;
     border: 2pt solid #111970;
-    padding: 8pt;
-    box-sizing: border-box;
+    padding-top: 8pt;
+    padding-bottom: 8pt;
     background-color: #f9f9f9;
     border-radius: 5pt;
     min-height: 1px;
@@ -23,17 +23,17 @@
 
 .item-icon {
     border: 2pt solid #111970;
+    border-radius: 5pt;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 5pt;
-    box-sizing: border-box;
+    padding: 8pt;
     background-color: white;
     color: #111970;
-    cursor: grab;
-    transition:
-        transform 0.2s,
-        background-color 0.2s;
+    transition: transform 0.2s, background-color 0.2s;
+    img {
+        cursor: grab;
+    }
 }
 
 .item-icon:hover {

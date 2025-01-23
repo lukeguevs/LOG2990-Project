@@ -78,6 +78,7 @@ body {
 body {
     margin: 0;
     font-family: Roboto, 'Helvetica Neue', sans-serif;
+    user-select: none;
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
@@ -155,4 +156,27 @@ input {
     border-radius: 4px !important;
     box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2) !important;
     position: relative;
+}
+
+.label {
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin-top: 8pt;
+    margin-bottom: 1pt;
+    font-size: 8pt;
+    font-weight: normal;
+}
+
+.error-snackbar {
+    background-color: #ff0000 !important;
+    color: #000000 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    font-size: 12pt !important;
+    padding: 8px 12px !important;
+    border: 2px solid #ff0000 !important;
+    border-radius: 4px !important;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2) !important;
+    position: relative;
+    white-space: pre-line;
 }
