@@ -7,6 +7,8 @@ import { BehaviorSubject } from 'rxjs';
 export class DragDropService {
     private isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
+    isDragging$ = this.isDragging.asObservable();
+
     getIsDragging() {
         return this.isDragging.value;
     }
@@ -18,9 +20,9 @@ export class DragDropService {
     onDragStart(event: DragEvent, item: string): void {
         this.setIsDragging(true);
         event.dataTransfer?.setData('text', item);
-
+        
         const target = event.target as HTMLElement;
-
+        
         if (target) {
             target.style.opacity = '0.5';
             target.draggable = false;
@@ -29,7 +31,6 @@ export class DragDropService {
 
     onDragEnd(event: DragEvent) {
         const draggedItem = event.target as HTMLElement;
-        setTimeout(() => {
             const didNotDrop = this.getIsDragging();
             if (didNotDrop) {
                 if (draggedItem) {
@@ -39,18 +40,19 @@ export class DragDropService {
                 }
             }
             this.setIsDragging(false);
-        }, 0);
         event.preventDefault();
         if (draggedItem?.parentElement?.classList.contains('item-container')) {
             draggedItem.style.opacity = '1';
             draggedItem.draggable = true;
             draggedItem.style.cursor = 'grab';
+            
         } else if (draggedItem?.parentElement?.classList.contains('tile')) {
-            event.preventDefault();
             draggedItem.style.opacity = '1';
             draggedItem.draggable = true;
             draggedItem.style.cursor = 'grab';
+            event.preventDefault();
         }
+            
         event.stopImmediatePropagation();
     }
 }
