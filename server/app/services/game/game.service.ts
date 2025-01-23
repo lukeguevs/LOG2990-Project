@@ -43,11 +43,11 @@ export class BoardService {
 
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
-                const tile = board[row][col];
-                if (tile.tile.name === 'Porte' || tile.tile.name === 'PorteOuverte') {
+                const tile = board[row]?.[col]?.tile;
+                if (tile?.name === 'Porte' || tile?.name === 'PorteOuverte') {
                     const isValidDoor = this.isDoorValid(board, row, col);
                     if (!isValidDoor) {
-                        errors.push(`Invalid door placement at row ${row}, col ${col}.`);
+                        errors.push(`Invalid door placement at row ${row+1}, col ${col+1}.`);
                     }
                 }
             }
@@ -55,7 +55,7 @@ export class BoardService {
 
         // 2. No terrain tile is inaccessible
         if (!this.areTerrainsAccessible(board)) {
-            errors.push('Some basic tiles are inaccessible.');
+            errors.push('Some tiles are inaccessible.');
         }
 
         // 3. More than 50% of the map must be terrain tiles
@@ -81,13 +81,15 @@ export class BoardService {
 
         // 7. Items cannot be placed on doors
         if(!this.validateItems(board)){
-            errors.push('Items cannot placed on wall tiles')
+            errors.push('Items cannot be placed on wall tiles')
         }
 
 
 
         return errors;
     }
+
+    
     private isDoorValid(board: any[][], row: number, col: number): boolean {
         const wall = 'Mur';
         const terrain = ['TuileDeBase', 'Glace', 'Eau'];
@@ -116,10 +118,74 @@ export class BoardService {
 
 
     private areTerrainsAccessible(board: any[][]): boolean {
-        // BFS or DFS to ensure all terrain tiles are connected
-        // Implement the logic here (left as an exercise or can be added later)
-        return true; // Placeholder
+        const rows = board.length;
+        const cols = board[0].length;
+        const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte']);
+        
+        const dfs = (x: number, y: number, visited: Set<string>) => {
+            visited.add(`${x},${y}`);
+            const directions = [
+                [0, 1],  
+                [1, 0],  
+                [0, -1], 
+                [-1, 0], 
+            ];
+    
+            for (const [dx, dy] of directions) {
+                const newX = x + dx;
+                const newY = y + dy;
+    
+                if (
+                    newX >= 0 &&
+                    newX < rows &&
+                    newY >= 0 &&
+                    newY < cols &&
+                    validTerrains.has(board[newX][newY]?.tile?.name) &&
+                    !visited.has(`${newX},${newY}`)
+                ) {
+                    dfs(newX, newY, visited);
+                }
+            }
+        };
+       
+        let startX = -1;
+        let startY = -1;
+    
+        const terrainSet = new Set<string>(); 
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+                const itemName = board[i][j]?.item?.name;
+                const tileName = board[i][j]?.tile?.name;
+                if (itemName === 'StartingPoint') {
+                    startX = i;
+                    startY = j;
+                }
+                if (validTerrains.has(tileName)) {
+                    terrainSet.add(`${i},${j}`);
+                }
+            }
+        }
+    
+        if (startX === -1 || startY === -1) {
+            return false;
+        }
+    
+        if (terrainSet.size === 0) {
+            return false;
+        }
+        const visited = new Set<string>();
+        dfs(startX, startY, visited);
+    
+        for (const tile of terrainSet) {
+            if (!visited.has(tile)) {
+                console.log("hello");
+                return false; 
+            }
+        }
+    
+        return true;
     }
+    
 
     private calculateTerrainPercentage(board: any[][]): number {
         const terrain = ['TuileDeBase', 'Glace', 'Eau', 'PorteOuverte', 'Porte'];
@@ -146,18 +212,16 @@ export class BoardService {
         return board.flat().some((tile) => tile.item?.name === 'Flag');
     }
 
-    private validateItems(board) {
+    private validateItems(board: any[][]): boolean {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];
-                
-                
                 if (cell.tile.name === "Mur" && cell.item) {
-                    return true;
+                    return false;
                 }
             }
         }
-        return false;
+        return true;
     }
     
       
