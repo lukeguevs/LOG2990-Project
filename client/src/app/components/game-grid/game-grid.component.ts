@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@angular/core';
 import { NgForOf, NgOptimizedImage, NgStyle } from '@angular/common';
-import { GridGame, GridTile } from '@app/classes/grid';
+import { GridGame } from '@app/classes/grid';
+import { GridTile } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
@@ -167,7 +168,6 @@ export class GameGridComponent implements OnInit {
                     return;
                 }
             } else {
-                // this.grid[rowIndex][colIndex].item.name = this.clickedObject;
                 return;
             }
         }

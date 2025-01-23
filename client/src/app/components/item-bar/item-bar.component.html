@@ -1,70 +1,20 @@
 <div class="tool-container" draggable="false">
     <div class="title-container">
-        <p class="game-text bar-title">Outil à Objets</p>
+      <p class="game-text bar-title">Outil à Objets</p>
     </div>
-
-    <label class="game-text label">Items Attribut</label>
-    <div class="item-container">
-        <div class="item-icon">
-            <img src="./assets/health-potion.png" alt="item 1" id="item-1" draggable="true"
-                 (dragstart)="onDragStart($event, 'item-1')"
-                 (dragend)="onDragEnd($event)"
-                 (dragover)="allowDrop($event)"
-                 (drop)="onDrop($event)">
+  
+    <ng-container *ngFor="let group of groupedItems">
+      <label class="game-text label">{{ group.label }}</label>
+      <div class="item-container" [class.one-item]="group.items.length === 1">
+        <div class="item-icon" *ngFor="let item of group.items">
+          <img src="./assets/health-potion.png" [alt]="'item ' + item.id" [id]="item.id" draggable="true"
+               (dragstart)="onDragStart($event, item.id)"
+               (dragend)="onDragEnd($event)"
+               (dragover)="allowDrop($event)"
+               (drop)="onDrop($event)"
+               [matTooltip]="'Potion Magique'"
+               matTooltipClass="custom-tooltip">
         </div>
-        <div class="item-icon">
-            <img src="./assets/health-potion.png" alt="item 2" id="item-2" draggable="true"
-                 (dragstart)="onDragStart($event, 'item-2')"
-                 (dragend)="onDragEnd($event)"
-                 (dragover)="allowDrop($event)"
-                 (drop)="onDrop($event)">
-        </div>
-    </div>
-
-    <label class="game-text label">Items Condition</label>
-    <div class="item-container">
-        <div class="item-icon">
-            <img src="./assets/health-potion.png" alt="item 3" id="item-3" draggable="true"
-                 (dragstart)="onDragStart($event, 'item-3')"
-                 (dragend)="onDragEnd($event)"
-                 (dragover)="allowDrop($event)"
-                 (drop)="onDrop($event)">
-        </div>
-        <div class="item-icon">
-            <img src="./assets/health-potion.png" alt="item 4" id="item-4" draggable="true"
-                 (dragstart)="onDragStart($event, 'item-4')"
-                 (dragend)="onDragEnd($event)"
-                 (dragover)="allowDrop($event)"
-                 (drop)="onDrop($event)">
-        </div>
-    </div>
-
-    <label class="game-text label">Items Fonctionnement</label>
-    <div class="item-container">
-        <div class="item-icon">
-            <img src="./assets/health-potion.png" alt="item 5" id="item-5" draggable="true"
-                 (dragstart)="onDragStart($event, 'item-5')"
-                 (dragend)="onDragEnd($event)"
-                 (dragover)="allowDrop($event)"
-                 (drop)="onDrop($event)">
-        </div>
-        <div class="item-icon">
-            <img src="./assets/health-potion.png" alt="item 6" id="item-6" draggable="true"
-                 (dragstart)="onDragStart($event, 'item-6')"
-                 (dragend)="onDragEnd($event)"
-                 (dragover)="allowDrop($event)"
-                 (drop)="onDrop($event)">
-        </div>
-    </div>
-
-    <label class="game-text label">Drapeau</label>
-    <div class="item-container one-item">
-        <div class="item-icon">
-            <img src="./assets/health-potion.png" alt="item 7" id="item-7" draggable="true"
-                 (dragstart)="onDragStart($event, 'item-7')"
-                 (dragend)="onDragEnd($event)"
-                 (dragover)="allowDrop($event)"
-                 (drop)="onDrop($event)">
-        </div>
-    </div>
-</div>
+      </div>
+    </ng-container>
+  </div>
