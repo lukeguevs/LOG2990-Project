@@ -7,7 +7,7 @@ import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { GridVerfier } from '@app/classes/gridVerifier';
+//import { GridVerfier } from '@app/classes/gridVerifier';
 
 const GRID_SIZE_10 = 10;
 
@@ -47,6 +47,16 @@ export class GameGridComponent implements OnInit {
             const rowIndex = target.getAttribute('data-row');
             const colIndex = target.getAttribute('data-col');
             if (rowIndex && colIndex) {
+                const existingItemId = this.grid[+rowIndex][+colIndex].item.name;
+                if (this.grid[+rowIndex][+colIndex].item.name.includes('item')) {
+                    const existingItem = document.getElementById(existingItemId);
+                    if (existingItem) {
+                        existingItem.style.opacity = '1';
+                        existingItem.draggable = true;
+                        existingItem.style.cursor = 'grab';
+                        this.grid[+rowIndex][+colIndex].item.name = '';
+                    }
+                }
                 this.updateTile(+rowIndex, +colIndex);
             }
         }
@@ -95,6 +105,9 @@ export class GameGridComponent implements OnInit {
     }
 
     allowDrop(event: DragEvent) {
+        let target = event.target as HTMLElement;
+        if (target.id === 'Mur' || target.id === 'PorteOuverte' || target.id === 'Porte') 
+            return;
         event.preventDefault();
     }
 
@@ -104,6 +117,8 @@ export class GameGridComponent implements OnInit {
     }
 
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
+        
+        
         if (event.button === 0 && this.clickedObject !== 'TuileDeBase') {
             this.isDragging = true;
             this.isDeleting = false;
@@ -113,15 +128,21 @@ export class GameGridComponent implements OnInit {
         } else {
             return;
         }
-
+        
         if (rowIndex !== undefined && colIndex !== undefined) {
+            const existingItemId = this.grid[rowIndex][colIndex].item.name;
             if (this.grid[rowIndex][colIndex].item.name.includes('item')) {
-                this.updateItem(rowIndex, colIndex);
-                return;
+                const existingItem = document.getElementById(existingItemId);
+                if (existingItem) {
+                    existingItem.style.opacity = '1';
+                    existingItem.draggable = true;
+                    existingItem.style.cursor = 'grab';
+                    this.grid[rowIndex][colIndex].item.name = '';
+                }
+                this.updateTile(rowIndex, colIndex);
             }
-            this.updateTile(rowIndex, colIndex);
+            event.preventDefault();
         }
-        event.preventDefault();
     }
 
     ngOnInit() {
@@ -185,8 +206,8 @@ export class GameGridComponent implements OnInit {
     updateItem(rowIndex: number, colIndex: number) {
         const id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
         if (id) {
+            const item = document.getElementById(id);
             if (this.isDeleting) {
-                const item = document.getElementById(id);
                 if (item && !this.isMoving) {
                     item.style.opacity = '1';
                     item.draggable = true;
