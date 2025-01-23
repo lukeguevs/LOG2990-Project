@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { TILE_IMAGES } from 'src/assets/images/imagePaths';
 
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
@@ -9,11 +9,12 @@ import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
     standalone: true,
     templateUrl: './tile-bar.component.html',
     styleUrls: ['./tile-bar.component.scss'],
-    imports: [CommonModule, MatTooltip, MatTooltipModule],
+    imports: [CommonModule, MatTooltip, MatTooltipModule, NgOptimizedImage],
 })
 export class TileBarComponent {
     @Output() clicked = new EventEmitter<string>();
     tiles = ['Glace', 'Eau', 'Porte', 'Mur'];
+    preloadTiles: string[] = ['TuileDeBase', 'PorteOuverte'];
 
     currentTileDescription = '';
 
