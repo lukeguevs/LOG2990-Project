@@ -2,24 +2,20 @@
 <div class="page-container">
     <div class="left-bar">
         @if (!isSaving) {
-            <app-tile-bar (clicked)="onItemClick($event)"></app-tile-bar>
+        <app-tile-bar (clicked)="onItemClick($event)"></app-tile-bar>
         }
     </div>
     <div class="center-content">
         <p class="game-text title">Éditeur De Carte</p>
         @if (!isSaving) {
-            <app-game-grid
-                [clickedObject]="clickedObject"
-                (visibilityChange)="toggleIsSaving($event)">
-            </app-game-grid>
-        }
-        @if (isSaving) {
-            <app-description></app-description>
+        <app-game-grid [clickedObject]="clickedObject" (visibilityChange)="toggleIsSaving($event)"> </app-game-grid>
+        } @if (isSaving) {
+        <app-description></app-description>
         }
     </div>
     <div class="right-bar">
         @if (!isSaving) {
-            <app-item-bar></app-item-bar>
+        <app-item-bar></app-item-bar>
         }
     </div>
 </div>

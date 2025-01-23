@@ -4,36 +4,51 @@
         <button class="button reset" (click)="resetGrid()">Réinitialiser la grille</button>
         <button class="button enter" (click)="saveGrid()">Enregistrer et finir</button>
     </div>
-    <div class="grid" [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'"
-         (mouseup)="onMouseUp($event)"
-         (mousedown)="onMouseDown($event)">
-      @for (row of grid; track row; let rowIndex = $index) {
-        <div class="row"
-             [ngStyle]="{ height: getTileSize() }">
-          @for (tile of row; track tile; let colIndex = $index) {
-            <div class="tile"
-                 [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
-                 [attr.data-row]="rowIndex"
-                 [attr.data-col]="colIndex"
-                 [class]="tile">
-              <img class="tile-image" alt="tile"
-                   (contextmenu)="onContextMenu($event)"
-                   (dragover)="allowDrop($event)"
-                   (dragend)="onDragEnd($event)"
-                   (drop)="onDrop($event)"
-                   (mousedown)="onMouseDown($event, rowIndex, colIndex)"
-                   [ngSrc]="getImage(rowIndex, colIndex)" draggable="false" fill>
-              @if (getItem(rowIndex, colIndex)) {
-                <img ngSrc="./assets/health-potion.png" alt="item" class="item-icon"
-                     draggable="true" (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex))"
-                     (mousedown)="onMouseDown($event, rowIndex, colIndex)"
-                     [id]="getId(rowIndex, colIndex)"
-                     height="32" width="32">
-              }
+    <div
+        class="grid"
+        [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'"
+        (mouseup)="onMouseUp($event)"
+        (mousedown)="onMouseDown($event)"
+    >
+        @for (row of grid; track row; let rowIndex = $index) {
+        <div class="row" [ngStyle]="{ height: getTileSize() }">
+            @for (tile of row; track tile; let colIndex = $index) {
+            <div
+                class="tile"
+                [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
+                [attr.data-row]="rowIndex"
+                [attr.data-col]="colIndex"
+                [class]="tile"
+            >
+                <img
+                    class="tile-image"
+                    alt="tile"
+                    (contextmenu)="onContextMenu($event)"
+                    (dragover)="allowDrop($event)"
+                    (dragend)="onDragEnd($event)"
+                    (drop)="onDrop($event)"
+                    (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+                    [ngSrc]="getImage(rowIndex, colIndex)"
+                    draggable="false"
+                    fill
+                />
+                @if (getItem(rowIndex, colIndex)) {
+                <img
+                    ngSrc="./assets/health-potion.png"
+                    alt="item"
+                    class="item-icon"
+                    draggable="true"
+                    (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex))"
+                    (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+                    [id]="getId(rowIndex, colIndex)"
+                    height="32"
+                    width="32"
+                />
+                }
             </div>
-          }
+            }
         </div>
-      }
+        }
     </div>
 </div>
 }
