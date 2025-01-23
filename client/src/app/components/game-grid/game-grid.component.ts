@@ -129,11 +129,29 @@ export class GameGridComponent implements OnInit {
     ngOnInit() {
         const size = sessionStorage.getItem('size');
         const mode = sessionStorage.getItem('mode');
+        const grid = sessionStorage.getItem('grid');
         if (size) {
             this.selectedGridSize = +size;
         }
         if (mode) {
-            this.game = new GridGame(this.selectedGridSize, '', mode);
+            // TODO test this with actual grid
+            if (grid) {
+                const objectGrid = JSON.parse(grid) as GridTile[][];
+                for (const row of objectGrid) {
+                    for (const tile of row) {
+                        if (tile.item.name !== '') {
+                            const itemId = tile.item.name.replace('tile-', '');
+                            const item = document.createElement(`${itemId}`);
+                            item.style.opacity = '0.5';
+                            item.draggable = false;
+                            item.style.cursor = 'default';
+                        }
+                    }
+                }
+                this.game = new GridGame(objectGrid, '', mode);
+            } else {
+                this.game = new GridGame(this.selectedGridSize, '', mode);
+            }
         }
         this.grid = this.game.grid;
     }
