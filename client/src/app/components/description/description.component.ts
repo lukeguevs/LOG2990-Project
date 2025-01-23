@@ -39,7 +39,7 @@ export class DescriptionComponent {
                 this.grid = JSON.parse(grid) as GridTile[][];
 
                 sessionStorage.clear();
-                await this.router.navigate(['/']);
+                await this.router.navigate(['/admin']);
             }
         } else {
             if (!this.description) {
