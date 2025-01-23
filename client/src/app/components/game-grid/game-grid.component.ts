@@ -85,12 +85,9 @@ export class GameGridComponent implements OnInit {
             const rowIndex = target?.getAttribute('data-row');
             const colIndex = target?.getAttribute('data-col');
             if (rowIndex && colIndex) {
-                this.grid[+rowIndex][+colIndex].item.name += item;
+                this.grid[+rowIndex][+colIndex].item.name = item;
                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
-                    this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = this.getItem(
-                        this.draggedItemCoords[0],
-                        this.draggedItemCoords[1],
-                    );
+                    this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
                 }
             }
         }
