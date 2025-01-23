@@ -35,6 +35,14 @@ export class GameGridComponent implements OnInit {
         private errorMessage: MatSnackBar,
     ) {}
 
+    showError(message: string) {
+        this.errorMessage.open(message, 'Close', {
+            duration: 3000, // Display for 5 seconds
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
+    }
+
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
         if (!this.isDragging) return;
