@@ -281,16 +281,6 @@ export class GameGridComponent implements OnInit {
                 alert(imagePayload);
                 sessionStorage.setItem('image', imagePayload);
 
-                // Create a temporary anchor element
-                const downloadLink = document.createElement('a');
-                downloadLink.href = imgData;
-                downloadLink.download = 'grid_screenshot.png';
-
-                // Append to the body, click programmatically, and remove
-                document.body.appendChild(downloadLink);
-                downloadLink.click();
-                document.body.removeChild(downloadLink);
-
                 // TODO : send the payload to the server and when the client asks
                 //  for it send the payload and convert like this
 
