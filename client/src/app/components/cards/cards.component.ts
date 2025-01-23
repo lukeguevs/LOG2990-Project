@@ -8,7 +8,7 @@ import { Component, Input } from '@angular/core';
     styleUrl: './cards.component.scss',
 })
 export class CardsComponent {
-    playersIcon = 'assets/players.png';
+    playersIcon: string = 'assets/players.png';
     @Input() gameData!: { title: string; description: string; image: string, gameMode: string, size: string, maxPlayers: number, gameModeImage: string };
     ngOnInit(): void {
         this.gameData.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
