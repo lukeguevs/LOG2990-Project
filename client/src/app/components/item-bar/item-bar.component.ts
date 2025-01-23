@@ -50,7 +50,7 @@ export class ItemBarComponent {
             target.draggable = true;
             target.style.cursor = 'grab';
         }
-        if (id) {
+        if (id && id.includes('tile-')) {
             const item = document.getElementById(id);
             item?.parentElement?.removeChild(item);
         }
