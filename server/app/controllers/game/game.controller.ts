@@ -1,6 +1,6 @@
 import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
-import { Body, Controller, Get, Logger, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Logger, Param, Patch, Post } from '@nestjs/common';
 
 @Controller('game')
 export class BoardController {
@@ -47,7 +47,13 @@ export class BoardController {
 
     @Post('validate')
     async validateGameMap(@Body() gameData: any): Promise<string[]> {
-        this.logger.log('Game data received:', gameData);
+        // this.logger.log('Game data received:', gameData);
         return this.boardService.validateAndSaveGame(gameData);
     }
+
+    @Patch('id')
+    async editingGame(@Body() gameData:any): Promise<string[]> {
+        return this.boardService.validateAndSaveGame(gameData);
+    }
+    
 }
