@@ -40,7 +40,7 @@ export class Game {
 
     @ApiProperty()
     @Prop({ required: true })
-    imageUrl: string;
+    imagePayload: string;
 
     @ApiProperty()
     @Prop({ type: [[BoardCell]], required: true })
