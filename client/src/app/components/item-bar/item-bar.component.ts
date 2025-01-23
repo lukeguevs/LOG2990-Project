@@ -2,6 +2,7 @@ import { Component, HostListener } from '@angular/core';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { MatTooltip } from '@angular/material/tooltip';
 
+
 @Component({
     selector: 'app-item-bar',
     standalone: true,

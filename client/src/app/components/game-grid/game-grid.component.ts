@@ -6,6 +6,7 @@ import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 const GRID_SIZE_10 = 10;
 
@@ -29,7 +30,18 @@ export class GameGridComponent implements OnInit {
     grid: GridTile[][];
     game: GridGame;
 
-    constructor(private dragDropService: DragDropService) {}
+    constructor(
+        private dragDropService: DragDropService,
+        private errorMessage: MatSnackBar
+    ) {}
+    
+    showError(message: string) {
+        this.errorMessage.open(message, 'Close', {
+          duration: 3000, // Display for 5 seconds
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
+      }
 
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
@@ -223,7 +235,15 @@ export class GameGridComponent implements OnInit {
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 
+    isValidGrid() {
+        return "";
+    }
+
     async saveGrid() {
+        if (this.isValidGrid()) {
+            this.showError(this.isValidGrid());
+            return
+        }
         await this.takeScreenshot();
         sessionStorage.setItem('grid', JSON.stringify(this.grid));
         this.visibilityChange.emit(true);
