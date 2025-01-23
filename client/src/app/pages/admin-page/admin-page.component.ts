@@ -12,25 +12,24 @@ import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/colla
     standalone: true,
     imports: [CommonModule, RouterLink, GameCardComponent, CollapsibleMenuComponent],
 })
-
 export class AdminPageComponent {
     games: Game[] = [];
 
     addNewGame(): void {
-      const newGame: Game = {
-        image: 'assets/logo.png',
-        name: 'New Game ' + (this.games.length + 1),
-        size: '10x10',
-        mode: 'CTF',
-        lastModified: new Date().toISOString().split('T')[0],
-        isHidden: false,
-        gameDescription: 'Description',
-      };
-      this.games.push(newGame);
+        const newGame: Game = {
+            image: 'assets/logo.png',
+            name: 'New Game ' + (this.games.length + 1),
+            size: '10x10',
+            mode: 'CTF',
+            lastModified: new Date().toISOString().split('T')[0],
+            isHidden: false,
+            gameDescription: 'Description',
+        };
+        this.games.push(newGame);
     }
 
     filteredGames(mode: string) {
-      return this.games.filter(game => game.mode === mode);
+        return this.games.filter((game) => game.mode === mode);
     }
 
     onEditGame(index: number): void {
