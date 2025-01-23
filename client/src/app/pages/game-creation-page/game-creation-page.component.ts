@@ -1,9 +1,8 @@
 import { Component } from '@angular/core';
-import { NgFor } from '@angular/common';
 import { CardsComponent } from '@app/components/cards/cards.component';
 @Component({
     selector: 'app-game-creation-page',
-    imports: [CardsComponent, NgFor],
+    imports: [CardsComponent],
     standalone: true,
     templateUrl: './game-creation-page.component.html',
     styleUrl: './game-creation-page.component.scss',

@@ -2,7 +2,7 @@
 
     <main class="page-content">
         <section class="cards-section">
-            <app-cards *ngFor="let card of cards" [gameData]="card"></app-cards>
+            @for (card of cards; track $index){<app-cards [gameData]="card"></app-cards>}
         </section>
     </main>
 </div>
