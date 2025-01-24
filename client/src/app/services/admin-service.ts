@@ -17,8 +17,12 @@ export class AdminService {
         return this.http.get<Game[]>(this.apiUrl);
     }
 
-    getGameById(id: string): Observable<Game> {
+    getGame(id: string): Observable<Game> {
         return this.http.get<Game>(`${this.apiUrl}${id}`);
+    }
+
+    updateGameVisibility(id: string, isHidden: boolean): Observable<void> {
+        return this.http.patch<void>(`${this.apiUrl}${id}/isHidden`, { isHidden });
     }
 
     deleteGame(id: string): Observable<void> {
