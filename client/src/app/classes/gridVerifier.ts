@@ -1,15 +1,13 @@
-import { GridGame } from "./grid"
-
+import { GridGame } from './grid';
 
 const GridSizeItems = new Map<string, number>([
     ['10', 2],
     ['15', 4],
-    ['20', 6]
+    ['20', 6],
 ]);
 
-export class GridVerfier{
+export class GridVerfier {
     game: GridGame;
-
 
     private static isDoorValid(grid: any[][], row: number, col: number): boolean {
         const wall = 'Mur';
@@ -37,37 +35,37 @@ export class GridVerfier{
         return horizontalValid || verticalValid;
     }
 
-     private static calculateTerrainPercentage(grid: any[][]): number {
+    private static calculateTerrainPercentage(grid: any[][]): number {
         const terrain = ['TuileDeBase', 'Glace', 'Eau', 'PorteOuverte', 'Porte'];
         const totalTiles = grid.length * grid[0].length;
         const terrainTiles = grid.flat().filter((tile) => terrain.includes(tile.tile.name)).length;
         return (terrainTiles / totalTiles) * 100;
     }
 
-     private static allStartingPointsPlaced(game: GridGame): boolean {
+    private static allStartingPointsPlaced(game: GridGame): boolean {
         const requiredStartingPoints = GridSizeItems[game.size.toString() as keyof typeof GridSizeItems];
         const actualStartingPoints = game.grid.flat().filter((tile) => tile.item?.name === 'StartingPoint').length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
-     private static areTerrainsAccessible(grid: any[][]): boolean {
+    private static areTerrainsAccessible(grid: any[][]): boolean {
         const rows = grid.length;
         const cols = grid[0].length;
         const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte']);
-        
+
         const dfs = (x: number, y: number, visited: Set<string>) => {
             visited.add(`${x},${y}`);
             const directions = [
-                [0, 1],  
-                [1, 0],  
-                [0, -1], 
-                [-1, 0], 
+                [0, 1],
+                [1, 0],
+                [0, -1],
+                [-1, 0],
             ];
-    
+
             for (const [dx, dy] of directions) {
                 const newX = x + dx;
                 const newY = y + dy;
-    
+
                 if (
                     newX >= 0 &&
                     newX < rows &&
@@ -80,11 +78,11 @@ export class GridVerfier{
                 }
             }
         };
-       
+
         let startX = -1;
         let startY = -1;
-    
-        const terrainSet = new Set<string>(); 
+
+        const terrainSet = new Set<string>();
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
                 const itemName = grid[i][j]?.item?.name;
@@ -98,43 +96,42 @@ export class GridVerfier{
                 }
             }
         }
-    
+
         if (startX === -1 || startY === -1) {
             return false;
         }
-    
+
         if (terrainSet.size === 0) {
             return false;
         }
         const visited = new Set<string>();
         dfs(startX, startY, visited);
-    
+
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
-                console.log("hello");
-                return false; 
+                console.log('hello');
+                return false;
             }
         }
-    
+
         return true;
     }
 
-     private static correctNumberOfItemsPlaced(game: GridGame): boolean {
+    private static correctNumberOfItemsPlaced(game: GridGame): boolean {
         const requiredItems = GridSizeItems[game.size.toString() as keyof typeof GridSizeItems];
-        const actualItems = game.grid.flat().filter((tile) => tile.item && tile.item?.name !== 'StartingPoint' 
-        && tile.item?.name !== 'Flag').length;
+        const actualItems = game.grid.flat().filter((tile) => tile.item && tile.item?.name !== 'StartingPoint' && tile.item?.name !== 'Flag').length;
         return actualItems === requiredItems;
     }
-    
-     private static isFlagPlaced(grid: any[][]): boolean {
+
+    private static isFlagPlaced(grid: any[][]): boolean {
         return grid.flat().some((tile) => tile.item?.name === 'Flag');
     }
 
-     private static validateItems(board: any[][]): boolean {
+    private static validateItems(board: any[][]): boolean {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];
-                if (cell.tile.name === "Mur" && cell.item) {
+                if (cell.tile.name === 'Mur' && cell.item) {
                     return false;
                 }
             }
@@ -142,14 +139,12 @@ export class GridVerfier{
         return true;
     }
 
-
     static validateGameMapFromFrontend(game: GridGame): string {
         const { grid, size } = game;
         const rows = size;
         const cols = size;
-        
 
-        let errors: string = '';
+        let errors = '';
 
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
@@ -190,11 +185,4 @@ export class GridVerfier{
 
         return errors;
     }
-
-
-
-
-
-
-
 }

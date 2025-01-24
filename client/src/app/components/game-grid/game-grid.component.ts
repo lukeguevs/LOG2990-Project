@@ -1,13 +1,13 @@
-import { Component, Input, OnInit, HostListener, EventEmitter, Output } from '@angular/core';
 import { NgOptimizedImage, NgStyle } from '@angular/common';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { GridGame } from '@app/classes/grid';
 import { GridTile } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
-import { TILE_IMAGES } from '../../../assets/images/imagePaths';
 import { MatSnackBar } from '@angular/material/snack-bar';
-//import { GridVerfier } from '@app/classes/gridVerifier';
+import { TILE_IMAGES } from '../../../assets/images/imagePaths';
+// import { GridVerfier } from '@app/classes/gridVerifier';
 
 const GRID_SIZE_10 = 10;
 
@@ -105,9 +105,8 @@ export class GameGridComponent implements OnInit {
     }
 
     allowDrop(event: DragEvent) {
-        let target = event.target as HTMLElement;
-        if (target.id === 'Mur' || target.id === 'PorteOuverte' || target.id === 'Porte') 
-            return;
+        const target = event.target as HTMLElement;
+        if (target.id === 'Mur' || target.id === 'PorteOuverte' || target.id === 'Porte') return;
         event.preventDefault();
     }
 
@@ -117,8 +116,6 @@ export class GameGridComponent implements OnInit {
     }
 
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        
-        
         if (event.button === 0 && this.clickedObject !== 'TuileDeBase') {
             this.isDragging = true;
             this.isDeleting = false;
@@ -128,7 +125,7 @@ export class GameGridComponent implements OnInit {
         } else {
             return;
         }
-        
+
         if (rowIndex !== undefined && colIndex !== undefined) {
             const existingItemId = this.grid[rowIndex][colIndex].item.name;
             if (this.grid[rowIndex][colIndex].item.name.includes('item')) {
@@ -139,10 +136,10 @@ export class GameGridComponent implements OnInit {
                     existingItem.style.cursor = 'grab';
                     this.grid[rowIndex][colIndex].item.name = '';
                 }
-                this.updateTile(rowIndex, colIndex);
             }
-            event.preventDefault();
+            this.updateTile(rowIndex, colIndex);
         }
+        event.preventDefault();
     }
 
     ngOnInit() {
@@ -271,8 +268,6 @@ export class GameGridComponent implements OnInit {
         const item = this.getItem(rowIndex, colIndex);
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
-
-    
 
     async saveGrid() {
         // if (GridVerfier.validateGameMapFromFrontend(this.game)) {
