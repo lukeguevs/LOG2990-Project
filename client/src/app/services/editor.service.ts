@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 // eslint-disable-next-line no-restricted-imports
 import { environment } from '../../environments/environment';
+import { GridTile } from '@app/interfaces/gridTile';
 
 @Injectable({
     providedIn: 'root',
@@ -12,12 +13,19 @@ export class EditorService {
 
     constructor(private http: HttpClient) {}
 
-    validateAndAddMap(gameData: unknown): Observable<string[]> {
+    validateAndAddMap(gameData: {
+        name: string;
+        description: string;
+        grid: GridTile[][];
+        gridSize: number;
+        mode: string;
+        imagePayload: string;
+    }): Observable<string[]> {
         return this.http.post<string[]>(`${this.apiUrl}validate`, gameData);
     }
 
     // a changer pour max
-    updateGame(id: string, gameData: unknown): Observable<string[]> {
-        return this.http.post<string[]>(`${this.apiUrl}validate`, gameData);
+    updateGame(gameData: { id: string; name: string; description: string; grid: GridTile[][]; imagePayload: string }): Observable<string[]> {
+        return this.http.patch<string[]>(`${this.apiUrl}update`, gameData);
     }
 }

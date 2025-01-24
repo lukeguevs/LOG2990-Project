@@ -29,9 +29,9 @@ export class TileBarComponent implements OnInit {
 
     ngOnInit() {
         this.dragDropService.isDragging$.subscribe((isDragging) => {
-        if (isDragging) {
-            this.currentTileDescription = '';
-        }
+            if (isDragging) {
+                this.currentTileDescription = '';
+            }
         });
     }
 
