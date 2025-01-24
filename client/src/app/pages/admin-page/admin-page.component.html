@@ -9,16 +9,16 @@
                 <tr *ngIf="filteredGames('Classic').length === 0">
                     <td>Wow, c'est vide ici...</td>
                 </tr>
-                <tr *ngFor="let game of filteredGames('Classic'); let i = index">
+                <tr *ngFor="let game of filteredGames('Classic')">
                     <app-game-card
                         [imagePayload]="game.imagePayload"
                         [name]="game.name"
                         [gridSize]="game.gridSize"
-                        [lastModified]="game.lastModified"
+                        [lastModified]="(game.lastModified | date:'yyyy-MM-dd') || 'no date'"
                         [description]="game.description"
-                        (edit)="onEditGame(i)"
-                        (hide)="onHideGame(i)"
-                        (delete)="onDeleteGame(i)"
+                        (edit)="onEditGame(game._id)"
+                        (hide)="onHideGame(game._id)"
+                        (delete)="onDeleteGame(game._id)"
                     ></app-game-card>
                 </tr>
             </tbody>
@@ -31,16 +31,16 @@
                 <tr *ngIf="filteredGames('CTF').length === 0">
                     <td>Wow, c'est vide ici...</td>
                 </tr>
-                <tr *ngFor="let game of filteredGames('CTF'); let i = index">
+                <tr *ngFor="let game of filteredGames('CTF')">
                     <app-game-card
                         [imagePayload]="game.imagePayload"
                         [name]="game.name"
                         [gridSize]="game.gridSize"
-                        [lastModified]="game.lastModified"
+                        [lastModified]="(game.lastModified | date:'yyyy-MM-dd') || 'N/A'"
                         [description]="game.description"
-                        (edit)="onEditGame(i)"
-                        (hide)="onHideGame(i)"
-                        (delete)="onDeleteGame(i)"
+                        (edit)="onEditGame(game._id)"
+                        (hide)="onHideGame(game._id)"
+                        (delete)="onDeleteGame(game._id)"
                     ></app-game-card>
                 </tr>
             </tbody>

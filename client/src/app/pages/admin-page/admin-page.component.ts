@@ -15,6 +15,9 @@ import { AdminService } from '@app/services/admin-service';
 })
 export class AdminPageComponent {
     games: Game[] = [];
+    filteredGames(mode: string) {
+        return this.games.filter((game) => game.gameMode === mode);
+    }
 
     constructor(private adminService: AdminService) {}
 
@@ -47,45 +50,48 @@ export class AdminPageComponent {
     //     this.games.push(newGame);
     // }
 
-    onEditGame(index: number): void {
-        // const gameToEdit = this.games[index];
-        // this.adminService.getGameById(gameToEdit._id).subscribe({
-        //     next: () => {
-        //         sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
-        //     },
-        //     error: (err) => {
-        //         console.error('Error trying to edit game:', err);
-        //     }
-        // })
+    onEditGame(id: string): void {
+        const gameToEdit = this.games.find(game => game._id === id);
+            if (gameToEdit) {
+            this.adminService.getGameById(id).subscribe({
+                next: () => {
+                    sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
+                },
+                error: (err) => {
+                    console.error('Error trying to edit game:', err);
+                }
+            });
+        }
     }
 
-    onHideGame(index: number): void {
-        const gameToHide = this.games[index];
-        this.adminService.updateGameVisibility(gameToHide._id, !gameToHide.isHidden).subscribe({
-            next: () => {
-                this.games[index].isHidden = !gameToHide.isHidden;
-            },
-            error: (err) => {
-                console.error('Error updating game visibility:', err);
-            },
-        });
+    onHideGame(id: string): void {
+        const gameToHide = this.games.find(game => game._id === id);
+        if (gameToHide) {
+            this.adminService.updateGameVisibility(id, !gameToHide.isHidden).subscribe({
+                next: () => {
+                    gameToHide.isHidden = !gameToHide.isHidden;
+                },
+                error: (err) => {
+                    console.error('Error updating game visibility:', err);
+                },
+            });
+        }
     }
 
-    onDeleteGame(index: number): void {
-        const gameToDelete = this.games[index];
-        this.games.splice(index, 1);
-        
-        this.adminService.deleteGame(gameToDelete._id).subscribe({
-            next: () => {
-                this.games.splice(index, 1);
-            },
-            error: (err) => {
-                console.error('Error deleting game:', err);
-            },
-        });
-    }
-
-    filteredGames(mode: string) {
-        return this.games.filter((game) => game.gameMode === mode);
+    onDeleteGame(id: string): void {
+        const gameToDelete = this.games.find(game => game._id === id);
+        const gameToDeleteIndex = this.games.findIndex(game => game._id === id);
+        if (gameToDelete) {
+            this.filteredGames(gameToDelete.gameMode).splice(gameToDeleteIndex, 1);
+            
+            this.adminService.deleteGame(gameToDelete._id).subscribe({
+                next: () => {
+                    this.games.splice(gameToDeleteIndex, 1);
+                },
+                error: (err) => {
+                    console.error('Error deleting game:', err);
+                },
+            });
+        }
     }
 }

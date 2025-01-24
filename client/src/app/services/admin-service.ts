@@ -17,7 +17,7 @@ export class AdminService {
         return this.http.get<Game[]>(this.apiUrl);
     }
 
-    getGame(id: string): Observable<Game> {
+    getGameById(id: string): Observable<Game> {
         return this.http.get<Game>(`${this.apiUrl}${id}`);
     }
 
