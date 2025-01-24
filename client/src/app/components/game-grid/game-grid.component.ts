@@ -158,7 +158,7 @@ export class GameGridComponent implements OnInit {
                             setTimeout(() => {
                                 const item = document.getElementById(tile.item.name);
                                 if (item) {
-                                    item.style.opacity = '0.5';
+                                    item.style.opacity = '0.25';
                                     item.draggable = false;
                                     item.style.cursor = 'default';
                                 }
@@ -250,6 +250,16 @@ export class GameGridComponent implements OnInit {
 
     getImage(rowIndex: number, colIndex: number): string {
         return TILE_IMAGES.get(this.getTileContent(rowIndex, colIndex)) as string;
+    }
+
+    getItemImage(rowIndex: number, colIndex: number): string {
+        let item = this.getItem(rowIndex, colIndex);
+        item = item.replace('item-', '');
+        item = item.replace('tile-', '');
+        if (item.match(/[1234567890]/)) {
+            return './assets/circles/randomIcon.png';
+        }
+        return `./assets/circles/${item}.png`;
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {
