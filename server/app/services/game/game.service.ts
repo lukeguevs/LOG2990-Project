@@ -204,12 +204,12 @@ export class BoardService {
         if (terrainSet.size === 0) {
             return false;
         }
+        
         const visited = new Set<string>();
         dfs(startX, startY, visited);
     
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
-                console.log("hello");
                 return false; 
             }
         }
