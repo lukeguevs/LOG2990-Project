@@ -32,16 +32,26 @@ describe('ItemBarComponent', () => {
     it('should initialize mapSize and mode from sessionStorage', () => {
         spyOn(sessionStorage, 'getItem').and.returnValues('15', 'classique');
         component.ngOnInit();
-        expect(component.mapSize).toBe(15);
+        const fifteen = 15;
+        expect(component.mapSize).toBe(fifteen);
         expect(component.mode).toBe('classique');
     });
 
     it('should filter items by map size', () => {
         component.mapSize = 15;
         const items = [
-            [{ id: '1' }, { id: '2' }],
-            [{ id: '3' }, { id: '4' }],
-            [{ id: '5' }, { id: '6' }],
+            [
+                { id: '1', image: '', tooltip: '' },
+                { id: '2', image: '', tooltip: '' },
+            ],
+            [
+                { id: '3', image: '', tooltip: '' },
+                { id: '4', image: '', tooltip: '' },
+            ],
+            [
+                { id: '5', image: '', tooltip: '' },
+                { id: '6', image: '', tooltip: '' },
+            ],
         ];
         const filteredItems = component.filterItemsByMapSize(items);
         expect(filteredItems.length).toBe(2);
@@ -50,7 +60,7 @@ describe('ItemBarComponent', () => {
 
     it('should filter sections by mode', () => {
         component.mode = 'classique';
-        const sections: { label: string; items: unknown[][] }[] = [
+        const sections: { label: string; items: [][] }[] = [
             { label: 'Items Aléatoires', items: [] },
             { label: 'Drapeau', items: [] },
             { label: 'Positions de Départ', items: [] },

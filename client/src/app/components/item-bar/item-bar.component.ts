@@ -11,6 +11,21 @@ const SMALL_ITEM = 2;
 const MED_ITEM = 4;
 const BIG_ITEM = 6;
 
+interface Item {
+    id: string;
+    image: string;
+    tooltip: string;
+}
+
+interface Section {
+    label: string;
+    items: Item[][];
+}
+
+interface GroupedItem {
+    sections: Section[];
+}
+
 @Component({
     selector: 'app-item-bar',
     standalone: true,
@@ -22,7 +37,7 @@ export class ItemBarComponent implements OnInit {
     mapSize: number;
     mode: string;
 
-    groupedItems = [
+    groupedItems: GroupedItem[] = [
         {
             sections: [
                 {
@@ -108,7 +123,7 @@ export class ItemBarComponent implements OnInit {
         event.preventDefault();
     }
 
-    filterItemsByMapSize(items: any[][]): any[][] {
+    filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
         switch (this.mapSize) {
             case SIZE10:
@@ -127,7 +142,7 @@ export class ItemBarComponent implements OnInit {
         return items.slice(0, Math.ceil(itemCount / 2)).map((row) => row.slice(0, 2));
     }
 
-    filterSectionsByMode(sections: any[]): any[] {
+    filterSectionsByMode(sections: Section[]): Section[] {
         if (this.mode === 'classique') {
             // @ts-ignore
             return sections.filter((section) => section.label !== 'Drapeau');
