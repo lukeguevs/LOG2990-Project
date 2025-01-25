@@ -275,6 +275,7 @@ export class GameGridComponent implements OnInit {
         let item = this.getItem(rowIndex, colIndex);
         item = item.replace('item-', '');
         item = item.replace('tile-', '');
+        item = item.replace('StartingPoint-', '');
         if (item.match(/[1234567890]/)) {
             return './assets/circles/randomIcon.png';
         }

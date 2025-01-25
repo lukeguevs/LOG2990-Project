@@ -65,16 +65,16 @@ export class ItemBarComponent implements OnInit {
                     label: 'Positions de Départ',
                     items: [
                         [
-                            { id: 'item-blue', image: `${startingImagePath}blue.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-red', image: `${startingImagePath}red.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-blue', image: `${startingImagePath}blue.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-red', image: `${startingImagePath}red.png`, tooltip: 'Point de Départ Joueur' },
                         ],
                         [
-                            { id: 'item-green', image: `${startingImagePath}green.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-lightBlue', image: `${startingImagePath}lightBlue.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-green', image: `${startingImagePath}green.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-lightBlue', image: `${startingImagePath}lightBlue.png`, tooltip: 'Point de Départ Joueur' },
                         ],
                         [
-                            { id: 'item-yellow', image: `${startingImagePath}yellow.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-purple', image: `${startingImagePath}purple.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-yellow', image: `${startingImagePath}yellow.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-purple', image: `${startingImagePath}purple.png`, tooltip: 'Point de Départ Joueur' },
                         ],
                     ],
                 },
