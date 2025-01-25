@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TILE_IMAGES } from 'src/assets/images/imagePaths';
-import { DragDropService } from '@app/services/drag-drop.service';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { TILE_IMAGES } from 'src/assets/images/imagePaths';
 
 @Component({
     selector: 'app-tile-bar',
