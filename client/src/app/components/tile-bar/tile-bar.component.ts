@@ -23,7 +23,7 @@ export class TileBarComponent implements OnInit {
     tileDescriptions = new Map<string, string>([
         ['Eau', "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
         ['Glace', "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],
-        ['Porte', "Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\nSi la porte est sélectionnée, cliquer sur un autre porte pour l'ouvrir."],
+        ['Porte', "Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\n Si la porte est sélectionnée, cliquer sur un autre porte pour l'ouvrir."],
         ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
     ]);
 

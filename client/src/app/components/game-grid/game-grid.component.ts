@@ -319,7 +319,6 @@ export class GameGridComponent implements OnInit {
 
                 const imgData = canvas.toDataURL('image/png');
                 const imagePayload = imgData.split(',')[1];
-                alert(imagePayload);
                 this.objectGrid.imagePayload = imagePayload;
                 sessionStorage.setItem('gameToEdit', JSON.stringify(this.objectGrid));
 

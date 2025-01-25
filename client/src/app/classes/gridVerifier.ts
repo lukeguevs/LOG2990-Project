@@ -64,9 +64,8 @@ export class GridVerfier {
 
     private static areTerrainsAccessible(game: GridGame): string {
 
-        if (!this.allStartingPointsPlaced(game)) {
-            return "Pas tous les points de départs ont été placés.\n";
-        }
+        let error = '';
+
         const rows = game.grid.length;
         const cols = game.grid[0].length;
         const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte', 'PorteOuverte']);
@@ -99,7 +98,7 @@ export class GridVerfier {
        
         let startX = -1;
         let startY = -1;
-    
+        
         const terrainSet = new Set<string>(); 
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
@@ -114,25 +113,25 @@ export class GridVerfier {
                 }
             }
         }
-    
-        if (startX === -1 || startY === -1) {
-            return "Pas toutes les tuiles sont accessibles.\n";
+        
+        if (!this.allStartingPointsPlaced(game)) {
+            error += "Pas tous les points de départs ont été placés.\n";
         }
     
         if (terrainSet.size === 0) {
-            return "Pas toutes les tuiles sont accessibles.\n";
+            error += "Pas toutes les tuiles sont accessibles.\n";
         }
         
         const visited = new Set<string>();
         dfs(startX, startY, visited);
     
         for (const tile of terrainSet) {
-            if (!visited.has(tile)) {
-                return "Pas toutes les tuiles sont accessibles.\n"; 
+            if (!visited.has(tile) && this.allStartingPointsPlaced(game)) {
+                error += "Pas toutes les tuiles sont accessibles.\n"; 
+                return error;
             }
         }
-    
-        return '';
+        return error;
     }
 
 
