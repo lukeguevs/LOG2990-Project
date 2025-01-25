@@ -9,13 +9,17 @@ describe('MapSettingsComponent', () => {
     let routerSpy: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
-        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        const routerSpyObj = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
-            imports: [MapSettingsComponent, FormsModule],
-            providers: [{ provide: Router, useValue: routerSpy }],
+            imports: [FormsModule, MapSettingsComponent],
+            providers: [{ provide: Router, useValue: routerSpyObj }],
         }).compileComponents();
 
+        routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+    });
+
+    beforeEach(() => {
         fixture = TestBed.createComponent(MapSettingsComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -30,20 +34,36 @@ describe('MapSettingsComponent', () => {
         expect(component.mapSize).toBe(10);
     });
 
-    it('should store settings in sessionStorage and navigate on submit', async () => {
+    it('should clear sessionStorage, set gameToEdit, and navigate on submit', async () => {
+        spyOn(sessionStorage, 'clear');
         spyOn(sessionStorage, 'setItem');
-        component.gameMode = 'advanced';
-        component.mapSize = 15;
 
         await component.onSubmit();
 
-        expect(sessionStorage.setItem).toHaveBeenCalledWith('size', '15');
-        expect(sessionStorage.setItem).toHaveBeenCalledWith('mode', 'advanced');
+        expect(sessionStorage.clear).toHaveBeenCalled();
+        expect(sessionStorage.setItem).toHaveBeenCalledWith(
+            'gameToEdit',
+            JSON.stringify({
+                gridSize: 10,
+                gameMode: 'classique',
+            }),
+        );
         expect(routerSpy.navigate).toHaveBeenCalledWith(['map-editor']);
     });
 
-    it('should navigate to map-editor after submit', async () => {
+    it('should use updated values when submitting', async () => {
+        component.gameMode = 'capture';
+        component.mapSize = 15;
+        spyOn(sessionStorage, 'setItem');
+
         await component.onSubmit();
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['map-editor']);
+
+        expect(sessionStorage.setItem).toHaveBeenCalledWith(
+            'gameToEdit',
+            JSON.stringify({
+                gridSize: 15,
+                gameMode: 'capture',
+            }),
+        );
     });
 });

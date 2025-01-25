@@ -1,4 +1,5 @@
 import { GridGame } from './grid';
+import { GridTile } from '@app/interfaces/gridTile';
 
 const GridSizeItems = new Map<string, number>([
     ['10', 2],
@@ -9,7 +10,7 @@ const GridSizeItems = new Map<string, number>([
 export class GridVerfier {
     game: GridGame;
 
-    private static isDoorValid(grid: any[][], row: number, col: number): boolean {
+    private static isDoorValid(grid: GridTile[][], row: number, col: number): boolean {
         const wall = 'Mur';
         const terrain = ['TuileDeBase', 'Glace', 'Eau'];
         

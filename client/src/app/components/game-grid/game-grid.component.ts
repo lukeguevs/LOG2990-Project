@@ -1,12 +1,13 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { GridGame } from '@app/classes/grid';
-import { GridTile } from '@app/interfaces/gridTile';
+import { GridTile, Grid } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { GridVerfier } from '@app/classes/gridVerifier';
+// eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
 
 const GRID_SIZE_10 = 10;
@@ -29,6 +30,7 @@ export class GameGridComponent implements OnInit {
     selectedGridSize: number = GRID_SIZE_10;
     nonTerrainTiles: string[] = ['Mur', 'Porte', 'PorteOuverte'];
 
+    objectGrid: Grid;
     grid: GridTile[][];
     game: GridGame;
 
@@ -58,7 +60,7 @@ export class GameGridComponent implements OnInit {
                 this.updateTile(+rowIndex, +colIndex);
             }
         }
-        event.preventDefault()
+        event.preventDefault();
     }
 
     @HostListener('document:dragend', ['$event'])
@@ -104,9 +106,10 @@ export class GameGridComponent implements OnInit {
     }
 
     allowDrop(event: DragEvent) {
-        let target = event.target as HTMLElement;
-        if (this.nonTerrainTiles.includes(target.id))
+        const target = event.target as HTMLElement;
+        if (this.nonTerrainTiles.includes(target.id)) {
             return;
+        }
         event.preventDefault();
     }
 
@@ -163,16 +166,12 @@ export class GameGridComponent implements OnInit {
     }
 
     ngOnInit() {
-        const size = sessionStorage.getItem('size');
-        const mode = sessionStorage.getItem('mode');
-        const grid = sessionStorage.getItem('grid');
-        if (size) {
-            this.selectedGridSize = +size;
-        }
-        if (mode) {
-            if (grid && grid !== 'undefined') {
-                const objectGrid = JSON.parse(grid) as GridTile[][];
-                for (const row of objectGrid) {
+        const objectGrid = sessionStorage.getItem('gameToEdit');
+        if (objectGrid && objectGrid !== 'undefined') {
+            this.objectGrid = JSON.parse(objectGrid) as Grid;
+            this.selectedGridSize = +this.objectGrid.gridSize;
+            if (this.objectGrid.board) {
+                for (const row of this.objectGrid.board) {
                     for (const tile of row) {
                         if (tile.item.name !== '') {
                             setTimeout(() => {
@@ -186,9 +185,9 @@ export class GameGridComponent implements OnInit {
                         }
                     }
                 }
-                this.game = new GridGame(objectGrid, mode);
+                this.game = new GridGame(this.objectGrid.board, this.objectGrid.gameMode);
             } else {
-                this.game = new GridGame(+this.selectedGridSize, mode);
+                this.game = new GridGame(+this.selectedGridSize, this.objectGrid.gameMode);
             }
         }
         this.grid = this.game.grid;
@@ -299,14 +298,12 @@ export class GameGridComponent implements OnInit {
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 
-    
-
     async saveGrid() {
         if (GridVerfier.validateGameMapFromFrontend(this.game)) {
             this.showError(GridVerfier.validateGameMapFromFrontend(this.game));
             return;
         }
-        sessionStorage.setItem('grid', JSON.stringify(this.grid));
+        this.objectGrid.board = this.grid;
         this.visibilityChange.emit(true);
         await this.takeScreenshot();
     }
@@ -323,19 +320,40 @@ export class GameGridComponent implements OnInit {
                 const imgData = canvas.toDataURL('image/png');
                 const imagePayload = imgData.split(',')[1];
                 alert(imagePayload);
-                sessionStorage.setItem('image', imagePayload);
+                this.objectGrid.imagePayload = imagePayload;
+                sessionStorage.setItem('gameToEdit', JSON.stringify(this.objectGrid));
 
                 // TODO : send the payload to the server and when the client asks
                 //  for it send the payload and convert like this
 
                 // const imgElement = document.createElement('img');
                 // imgElement.src = `data:image/png;base64,${imagePayload}`;
-                // imgElement.style.maxWidth = '100%';
-                // imgElement.style.border = '1px solid black';
                 // document.body.appendChild(imgElement);
             } catch (error) {
                 alert(error);
             }
+        }
+    }
+
+    private handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
+        if (this.isDeleting && !this.grid[+rowIndex][+colIndex].item.name) {
+            this.updateTile(rowIndex, colIndex);
+            return;
+        }
+        if (this.isDeleting) {
+            this.updateItem(rowIndex, colIndex);
+            return;
+        }
+        if (this.nonTerrainTiles.includes(this.clickedObject)) {
+            existingItem.style.opacity = '1';
+            existingItem.draggable = true;
+            existingItem.style.cursor = 'grab';
+            this.grid[+rowIndex][+colIndex].item.name = '';
+        }
+
+        if (!this.nonTerrainTiles.includes(this.clickedObject) || this.clickedObject !== 'TuileDeBase') {
+            this.updateTile(rowIndex, colIndex);
+            return;
         }
     }
 }

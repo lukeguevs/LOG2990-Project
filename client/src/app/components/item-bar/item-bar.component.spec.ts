@@ -30,11 +30,12 @@ describe('ItemBarComponent', () => {
     });
 
     it('should initialize mapSize and mode from sessionStorage', () => {
-        spyOn(sessionStorage, 'getItem').and.returnValues('15', 'classique');
+        const mockGame = { gridSize: '15', gameMode: 'capture' };
+        spyOn(sessionStorage, 'getItem').and.returnValue(JSON.stringify(mockGame));
         component.ngOnInit();
-        const fifteen = 15;
-        expect(component.mapSize).toBe(fifteen);
-        expect(component.mode).toBe('classique');
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        expect(component.mapSize).toBe(15);
+        expect(component.mode).toBe('capture');
     });
 
     it('should filter items by map size', () => {
@@ -60,14 +61,13 @@ describe('ItemBarComponent', () => {
 
     it('should filter sections by mode', () => {
         component.mode = 'classique';
-        const sections: { label: string; items: [][] }[] = [
+        const sections = [
             { label: 'Items Aléatoires', items: [] },
             { label: 'Drapeau', items: [] },
             { label: 'Positions de Départ', items: [] },
         ];
         const filteredSections = component.filterSectionsByMode(sections);
         expect(filteredSections.length).toBe(2);
-        // @ts-ignore
         expect(filteredSections.find((s) => s.label === 'Drapeau')).toBeUndefined();
     });
 
