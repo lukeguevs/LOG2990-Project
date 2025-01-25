@@ -12,27 +12,40 @@ export class GridVerfier {
     private static isDoorValid(grid: any[][], row: number, col: number): boolean {
         const wall = 'Mur';
         const terrain = ['TuileDeBase', 'Glace', 'Eau'];
-
-        const isValidRow = row >= 0 && row < grid.length;
+        
+        const isValidRow = row >= 0 && row < grid.length; 
         const isValidCol = col >= 0 && col < grid[0].length;
-
-        if (!isValidRow || !isValidCol) {
+        
+        if (!isValidRow || !isValidCol) 
             return false;
-        }
-
+        
+        
         const horizontalValid =
-            grid[row]?.[col - 1]?.tile?.name === wall &&
-            grid[row]?.[col + 1]?.tile?.name === wall &&
-            terrain.includes(grid[row - 1]?.[col]?.tile?.name) &&
-            terrain.includes(grid[row + 1]?.[col]?.tile?.name);
+        grid[row]?.[col - 1]?.tile?.name === wall &&
+        grid[row]?.[col + 1]?.tile?.name === wall &&
+        terrain.includes(grid[row - 1]?.[col]?.tile?.name) &&
+        terrain.includes(grid[row + 1]?.[col]?.tile?.name);
 
         const verticalValid =
-            grid[row - 1]?.[col]?.tile?.name === wall &&
-            grid[row + 1]?.[col]?.tile?.name === wall &&
-            terrain.includes(grid[row]?.[col - 1]?.tile?.name) &&
-            terrain.includes(grid[row]?.[col + 1]?.tile?.name);
-
+        grid[row - 1]?.[col]?.tile?.name === wall &&
+        grid[row + 1]?.[col]?.tile?.name === wall &&
+        terrain.includes(grid[row]?.[col - 1]?.tile?.name) &&
+        terrain.includes(grid[row]?.[col + 1]?.tile?.name);
+        
         return horizontalValid || verticalValid;
+    }
+    
+    private static areDoorsValid(game: GridGame) : boolean {
+        const portes = ['PorteOuverte', 'Porte'];
+
+        for (let i = 0; i < game.size - 1; i++) {
+            for (let j = 0; j < game.size - 1; j++){
+                if (portes.includes(game.grid[i][j].tile.name)) {
+                    if (!this.isDoorValid(game.grid, i, j)) return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static calculateTerrainPercentage(grid: any[][]): number {
@@ -48,45 +61,45 @@ export class GridVerfier {
         return actualStartingPoints === requiredStartingPoints;
     }
 
-    private static areTerrainsAccessible(grid: any[][]): boolean {
-        const rows = grid.length;
-        const cols = grid[0].length;
+    private static areTerrainsAccessible(board: any[][]): boolean {
+        const rows = board.length;
+        const cols = board[0].length;
         const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte']);
-
+        
         const dfs = (x: number, y: number, visited: Set<string>) => {
             visited.add(`${x},${y}`);
             const directions = [
-                [0, 1],
-                [1, 0],
-                [0, -1],
-                [-1, 0],
+                [0, 1],  
+                [1, 0],  
+                [0, -1], 
+                [-1, 0], 
             ];
-
+    
             for (const [dx, dy] of directions) {
                 const newX = x + dx;
                 const newY = y + dy;
-
+    
                 if (
                     newX >= 0 &&
                     newX < rows &&
                     newY >= 0 &&
                     newY < cols &&
-                    validTerrains.has(grid[newX][newY]?.tile?.name) &&
+                    validTerrains.has(board[newX][newY]?.tile?.name) &&
                     !visited.has(`${newX},${newY}`)
                 ) {
                     dfs(newX, newY, visited);
                 }
             }
         };
-
+       
         let startX = -1;
         let startY = -1;
-
-        const terrainSet = new Set<string>();
+    
+        const terrainSet = new Set<string>(); 
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
-                const itemName = grid[i][j]?.item?.name;
-                const tileName = grid[i][j]?.tile?.name;
+                const itemName = board[i][j]?.item?.name;
+                const tileName = board[i][j]?.tile?.name;
                 if (itemName.includes('StartingPoint')) {
                     startX = i;
                     startY = j;
@@ -96,26 +109,27 @@ export class GridVerfier {
                 }
             }
         }
-
+    
         if (startX === -1 || startY === -1) {
             return false;
         }
-
+    
         if (terrainSet.size === 0) {
             return false;
         }
+        
         const visited = new Set<string>();
         dfs(startX, startY, visited);
-
+    
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
-                console.log('hello');
-                return false;
+                return false; 
             }
         }
-
+    
         return true;
     }
+
 
     private static correctNumberOfItemsPlaced(game: GridGame): boolean {
         const requiredItems = GridSizeItems.get(game.size.toString());
@@ -126,7 +140,6 @@ export class GridVerfier {
     private static isFlagPlaced(grid: any[][]): boolean {
         return grid.flat().some((tile) => tile.item?.name.includes('flag'));
     }
-
     private static validateItems(board: any[][]): boolean {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
@@ -140,23 +153,9 @@ export class GridVerfier {
     }
 
     static validateGameMapFromFrontend(game: GridGame): string {
-        const { grid, size } = game;
-        const rows = size;
-        const cols = size;
+        const { grid } = game;
 
         let errors = '';
-
-        for (let row = 0; row < rows; row++) {
-            for (let col = 0; col < cols; col++) {
-                const tile = grid[row]?.[col]?.tile;
-                if (tile?.name === 'Porte' || tile?.name === 'PorteOuverte') {
-                    const isValidDoor = this.isDoorValid(grid, row, col);
-                    if (!isValidDoor) {
-                        errors += `Incorrect placement d'une porte à la rangée ${row + 1}, colonne ${col + 1}. \n`;
-                    }
-                }
-            }
-        }
 
         if (!this.areTerrainsAccessible(grid)) {
             errors += 'Quelques tuiles sont inaccessibles. \n';
@@ -183,6 +182,11 @@ export class GridVerfier {
             // errors += 'Les items ne peuvent pas être placés sur des tuiles de mur.\n';
         }
 
+        if (!this.areDoorsValid(game)) {
+            // errors += 'Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
+        }
+
         return errors;
     }
+
 }
