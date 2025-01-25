@@ -1,0 +1,39 @@
+.menu-container {
+    width: 1200px;
+}
+
+.menu-toggle {
+    display: block;
+    width: 100%;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+    margin-top: 10px;
+    text-align: center;
+    border: 2px solid #0056b3;
+    border-radius: 20px;
+    padding: 20px;
+    font-family: 'Press Start 2P', sans-serif;
+    font-weight: bold;
+    font-size: large;
+    text-align: left;
+}
+
+.menu {
+    overflow: hidden;
+    height: 0;
+    transition: height 0.3s ease-out;
+}
+
+.menu.open {
+    height: auto;
+}
+
+.arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+}
+
+.arrow.open {
+    transform: rotate(90deg);
+}
