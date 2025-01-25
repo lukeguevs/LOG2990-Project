@@ -11,7 +11,7 @@ import { CardsComponent } from '@app/components/game-creation-cards/cards.compon
 export class GameCreationPageComponent {
     cards = [
         {
-            title: 'project two in the pocket wooooooooohoooooooo',
+            title: 'la conquête des mages du meuuuuuuuhkkkkkk',
             description: 'UNe tres longue description  d un jeu super mega incroyable popopooooooooooooooo ',
             image: 'assets/mapTest.png',
             gameMode: 'CTF',
@@ -60,7 +60,7 @@ export class GameCreationPageComponent {
         },
         { title: 'Card 3', description: 'Description 3', image: 'assets/mapTest.png', gameMode: 'CTF', size: 'l', gameModeImage: '', maxPlayers: 0 },
         {
-            title: 'project two in the pocket',
+            title: 'il était une fois dans polyquest boom boom',
             description: 'UNe tres longue description  d un jeu super mega incroyable ',
             image: 'assets/mapTest.png',
             gameMode: 'CTF',
