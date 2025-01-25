@@ -61,10 +61,14 @@ export class GridVerfier {
         return actualStartingPoints === requiredStartingPoints;
     }
 
-    private static areTerrainsAccessible(board: any[][]): boolean {
-        const rows = board.length;
-        const cols = board[0].length;
-        const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte']);
+    private static areTerrainsAccessible(game: GridGame): string {
+
+        if (!this.allStartingPointsPlaced(game)) {
+            return "Pas tous les points de départs ont été placés.\n";
+        }
+        const rows = game.grid.length;
+        const cols = game.grid[0].length;
+        const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte', 'PorteOuverte']);
         
         const dfs = (x: number, y: number, visited: Set<string>) => {
             visited.add(`${x},${y}`);
@@ -84,7 +88,7 @@ export class GridVerfier {
                     newX < rows &&
                     newY >= 0 &&
                     newY < cols &&
-                    validTerrains.has(board[newX][newY]?.tile?.name) &&
+                    validTerrains.has(game.grid[newX][newY]?.tile?.name) &&
                     !visited.has(`${newX},${newY}`)
                 ) {
                     dfs(newX, newY, visited);
@@ -98,8 +102,8 @@ export class GridVerfier {
         const terrainSet = new Set<string>(); 
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
-                const itemName = board[i][j]?.item?.name;
-                const tileName = board[i][j]?.tile?.name;
+                const itemName = game.grid[i][j]?.item?.name;
+                const tileName = game.grid[i][j]?.tile?.name;
                 if (itemName.includes('StartingPoint')) {
                     startX = i;
                     startY = j;
@@ -111,11 +115,11 @@ export class GridVerfier {
         }
     
         if (startX === -1 || startY === -1) {
-            return false;
+            return "Pas toutes les tuiles sont accessibles.\n";
         }
     
         if (terrainSet.size === 0) {
-            return false;
+            return "Pas toutes les tuiles sont accessibles.\n";
         }
         
         const visited = new Set<string>();
@@ -123,11 +127,11 @@ export class GridVerfier {
     
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
-                return false; 
+                return "Pas toutes les tuiles sont accessibles.\n"; 
             }
         }
     
-        return true;
+        return '';
     }
 
 
@@ -157,33 +161,28 @@ export class GridVerfier {
 
         let errors = '';
 
-        if (!this.areTerrainsAccessible(grid)) {
-            errors += 'Quelques tuiles sont inaccessibles. \n';
+        if (this.areTerrainsAccessible(game)) {
+            errors += this.areTerrainsAccessible(game);
         }
 
-        const terrainPercentage = this.calculateTerrainPercentage(grid);
-        if (terrainPercentage < 50) {
-            // errors += `Les tuiles de terres occupent seulement ${terrainPercentage}% du terrain.\n DOIT ÊTRE >= 50%. \n`;
-        }
-
-        if (!this.allStartingPointsPlaced(game)) {
-            // errors += 'Pas tous les points de départs ont été placés. \n';
+        if (this.calculateTerrainPercentage(grid) < 50) {
+            errors += `Les tuiles de terres occupent seulement ${this.calculateTerrainPercentage(grid)}% du terrain.\n DOIT ÊTRE >= 50%. \n`;
         }
 
         if (!this.correctNumberOfItemsPlaced(game)) {
-            // errors += "Pas tous les items ont été placés. \n";
+            errors += "Pas tous les items ont été placés. \n";
         }
-
+        
         if (game.gameMode === 'CTF' && !this.isFlagPlaced(grid)) {
-            // errors += "Le drapeau n'a pas été placé.\n";
+            errors += "Le drapeau n'a pas été placé.\n";
         }
 
         if (!this.validateItems(grid)) {
-            // errors += 'Les items ne peuvent pas être placés sur des tuiles de mur.\n';
+            errors += 'Les items ne peuvent pas être placés sur des tuiles de mur.\n';
         }
 
         if (!this.areDoorsValid(game)) {
-            // errors += 'Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
+            errors += 'Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
         }
 
         return errors;
