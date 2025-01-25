@@ -281,8 +281,8 @@ export class GameGridComponent implements OnInit {
             return;
         }
         this.objectGrid.board = this.grid;
-        this.visibilityChange.emit(true);
         await this.takeScreenshot();
+        this.visibilityChange.emit(true);
     }
 
     async takeScreenshot() {
@@ -295,9 +295,7 @@ export class GameGridComponent implements OnInit {
                 });
 
                 const imgData = canvas.toDataURL('image/png');
-                const imagePayload = imgData.split(',')[1];
-                alert(imagePayload);
-                this.objectGrid.imagePayload = imagePayload;
+                this.objectGrid.imagePayload = imgData.split(',')[1];
                 sessionStorage.setItem('gameToEdit', JSON.stringify(this.objectGrid));
 
                 // TODO : send the payload to the server and when the client asks

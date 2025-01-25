@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-// import { EditorService } from '@app/services/editor.service';
 import { Router } from '@angular/router';
 import { Grid } from '@app/interfaces/gridTile';
+import { EditorService } from '@app/services/editor.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
     selector: 'app-description',
@@ -14,7 +15,10 @@ import { Grid } from '@app/interfaces/gridTile';
 export class DescriptionComponent implements OnInit {
     gameObject: Grid;
 
-    constructor(private router: Router) {}
+    constructor(
+        private router: Router,
+        private editorService: EditorService,
+    ) {}
 
     ngOnInit() {
         const game = sessionStorage.getItem('gameToEdit');
@@ -33,7 +37,18 @@ export class DescriptionComponent implements OnInit {
 
     async onSubmit() {
         if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
-            // send to server here
+            try {
+                let response: string[] | undefined;
+                if (this.gameObject._id) {
+                    response = await firstValueFrom(this.editorService.updateGame(this.gameObject));
+                } else {
+                    response = await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
+                }
+                alert(response);
+            } catch (error) {
+                // @ts-ignore
+                alert(error.message);
+            }
             await this.router.navigate(['/admin']);
             sessionStorage.clear();
         } else {
