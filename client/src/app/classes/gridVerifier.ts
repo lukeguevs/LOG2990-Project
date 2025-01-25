@@ -47,7 +47,7 @@ export class GridVerfier {
         return true;
     }
 
-    private static calculateTerrainPercentage(grid: unknown[][]): number {
+    private static calculateTerrainPercentage(grid: any[][]): number {
         const specialTiles = ['Glace', 'Eau', 'PorteOuverte', 'Porte'];
         const totalTiles = grid.length * grid[0].length;
         const totalSpecialTiles = grid.flat().filter((tile) => specialTiles.includes(tile.tile.name)).length;
@@ -140,10 +140,10 @@ export class GridVerfier {
         return actualItems === requiredItems;
     }
 
-    private static isFlagPlaced(grid: unknown[][]): boolean {
+    private static isFlagPlaced(grid: any[][]): boolean {
         return grid.flat().some((tile) => tile.item?.name.includes('flag'));
     }
-    private static validateItems(board: unknown[][]): boolean {
+    private static validateItems(board: any[][]): boolean {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];
