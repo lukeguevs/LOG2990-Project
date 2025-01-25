@@ -1,6 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { MatTooltip } from '@angular/material/tooltip';
+import { Grid } from '@app/interfaces/gridTile';
 
 const startingImagePath = './assets/circles/';
 
@@ -90,13 +91,11 @@ export class ItemBarComponent implements OnInit {
     }
 
     ngOnInit() {
-        const size = sessionStorage.getItem('size');
-        const mode = sessionStorage.getItem('mode');
-        if (size) {
-            this.mapSize = +size;
-        }
-        if (mode) {
-            this.mode = mode;
+        const game = sessionStorage.getItem('gameToEdit');
+        if (game && game !== 'undefined') {
+            const gameObject = JSON.parse(game) as Grid;
+            this.mapSize = +gameObject.gridSize;
+            this.mode = gameObject.gameMode;
         }
     }
 

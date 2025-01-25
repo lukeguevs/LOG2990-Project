@@ -5,8 +5,8 @@ import { GridTile } from '@app/interfaces/gridTile';
 
 export class GridGame {
     grid: GridTile[][];
-    size: number;
     gameMode: string;
+    size: number;
 
     constructor(mapSize: number, gameMode: string);
 
@@ -24,7 +24,6 @@ export class GridGame {
             this.size = mapSizeOrGrid.length;
             this.grid = mapSizeOrGrid;
         }
-
         this.gameMode = gameMode;
     }
 

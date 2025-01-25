@@ -1,4 +1,5 @@
 import { GridGame } from './grid';
+import { GridTile } from '@app/interfaces/gridTile';
 
 const GridSizeItems = new Map<string, number>([
     ['10', 2],
@@ -9,7 +10,7 @@ const GridSizeItems = new Map<string, number>([
 export class GridVerfier {
     game: GridGame;
 
-    private static isDoorValid(grid: any[][], row: number, col: number): boolean {
+    private static isDoorValid(grid: GridTile[][], row: number, col: number): boolean {
         const wall = 'Mur';
         const terrain = ['TuileDeBase', 'Glace', 'Eau'];
 
@@ -35,7 +36,7 @@ export class GridVerfier {
         return horizontalValid || verticalValid;
     }
 
-    private static calculateTerrainPercentage(grid: any[][]): number {
+    private static calculateTerrainPercentage(grid: GridTile[][]): number {
         const terrain = ['TuileDeBase', 'Glace', 'Eau', 'PorteOuverte', 'Porte'];
         const totalTiles = grid.length * grid[0].length;
         const terrainTiles = grid.flat().filter((tile) => terrain.includes(tile.tile.name)).length;
@@ -48,7 +49,7 @@ export class GridVerfier {
         return actualStartingPoints === requiredStartingPoints;
     }
 
-    private static areTerrainsAccessible(grid: any[][]): boolean {
+    private static areTerrainsAccessible(grid: GridTile[][]): boolean {
         const rows = grid.length;
         const cols = grid[0].length;
         const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte']);
@@ -123,11 +124,11 @@ export class GridVerfier {
         return actualItems === requiredItems;
     }
 
-    private static isFlagPlaced(grid: any[][]): boolean {
+    private static isFlagPlaced(grid: GridTile[][]): boolean {
         return grid.flat().some((tile) => tile.item?.name === 'Flag');
     }
 
-    private static validateItems(board: any[][]): boolean {
+    private static validateItems(board: GridTile[][]): boolean {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];

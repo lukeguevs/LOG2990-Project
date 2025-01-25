@@ -92,7 +92,7 @@
 //             tile.setAttribute('data-col', '3');
 
 //             tile.dispatchEvent(event);
-            
+
 //             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
 //             expect(component.updateTile).toHaveBeenCalledWith(2, 3);
 //         });
@@ -101,12 +101,12 @@
 //             component.isDragging = true;
 //             component.clickedObject = 'Water';
 //             spyOn(component, 'updateTile');
-        
+
 //             tile.setAttribute('data-row', '0');
 //             tile.setAttribute('data-col', '0');
-        
+
 //             tile.dispatchEvent(event);
-        
+
 //             expect(component.updateTile).toHaveBeenCalledWith(0, 0);
 //         });
 //     });
@@ -126,7 +126,6 @@
 
 //         expect(event.preventDefault).toHaveBeenCalled();
 //     });
-
 
 //     it('should return the correct tile content', () => {
 //         component.grid[0][0].tile.name = 'Eau';
@@ -153,7 +152,7 @@
 //                 { tile: { name: 'Tile4' }, item: { name: '' } },
 //             ],
 //         ];
-    
+
 //         component.resetGrid();
 //         expect(component.grid.length).toBe(10);
 //         expect(component.grid[0].length).toBe(10);
