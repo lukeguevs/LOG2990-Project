@@ -1,8 +1,5 @@
 <div class="game-creation-page">
-
     <main class="page-content">
-        <section class="cards-section">
-            @for (card of cards; track $index){<app-cards [gameData]="card"></app-cards>}
-        </section>
+        <section class="cards-section">@for (card of cards; track $index){<app-cards [gameData]="card"></app-cards>}</section>
     </main>
 </div>

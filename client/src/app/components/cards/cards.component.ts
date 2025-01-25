@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
@@ -8,15 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     templateUrl: './cards.component.html',
     styleUrl: './cards.component.scss',
 })
-export class CardsComponent {
-    readonly N_PLAYERS_LARGE_GRID = 6;
-    readonly N_PLAYERS_MEDIUM_GRID = 4;
-    readonly N_PLAYERS_SMALL_GRID = 2;
-
-    playersIcon: string = 'assets/players.png';
-    cardBG:string = 'assets/creationCardsBG.png';
-    cardBorder:string = 'assets/creationCardsBorder.png';
-
+export class CardsComponent implements OnInit {
     @Input() gameData!: {
         title: string;
         description: string;
@@ -26,6 +18,14 @@ export class CardsComponent {
         maxPlayers: number;
         gameModeImage: string;
     };
+    readonly nPlayersLargeGrid = 6;
+    readonly nPlayersMediumGrid = 4;
+    readonly nPlayersSmallGrid = 2;
+
+    playersIcon: string = 'assets/players.png';
+    cardBG: string = 'assets/creationCardsBG.png';
+    cardBorder: string = 'assets/creationCardsBorder.png';
+
     ngOnInit(): void {
         this.gameData.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
         this.gameData.maxPlayers = this.getMaxPlayers(this.gameData.size);
@@ -45,13 +45,13 @@ export class CardsComponent {
     getMaxPlayers(size: string): number {
         switch (size) {
             case 's':
-                return this.N_PLAYERS_SMALL_GRID;
+                return this.nPlayersSmallGrid;
             case 'm':
-                return this.N_PLAYERS_MEDIUM_GRID;
+                return this.nPlayersMediumGrid;
             case 'l':
-                return this.N_PLAYERS_LARGE_GRID;
+                return this.nPlayersLargeGrid;
             default:
-                return this.N_PLAYERS_SMALL_GRID;
+                return this.nPlayersSmallGrid;
         }
     }
 }

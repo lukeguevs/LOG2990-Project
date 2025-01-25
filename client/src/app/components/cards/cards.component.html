@@ -2,11 +2,11 @@
     <div class="card-header">
         <img [src]="gameData.gameModeImage" alt="Game Mode" class="game-mode-image" [id]="'game-mode-' + gameData.gameMode" />
         <span class="max-players">
-          0/{{ gameData.maxPlayers }}
-          <span class="icon-container">
-              <img [src]="playersIcon" alt="-" class="players-icon" />
-          </span>
-      </span>
+            0/{{ gameData.maxPlayers }}
+            <span class="icon-container">
+                <img [src]="playersIcon" alt="-" class="players-icon" />
+            </span>
+        </span>
     </div>
     <h2 class="card-title">{{ gameData.title }}</h2>
     <img [src]="gameData.image" alt="{{ gameData.title }}" class="card-image" />
