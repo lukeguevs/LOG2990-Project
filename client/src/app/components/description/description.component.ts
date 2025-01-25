@@ -44,13 +44,14 @@ export class DescriptionComponent implements OnInit {
                 } else {
                     response = await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
                 }
+                await this.router.navigate(['/admin']);
+                sessionStorage.clear();
                 alert(response);
             } catch (error) {
                 // @ts-ignore
                 alert(error.message);
+                window.location.reload();
             }
-            await this.router.navigate(['/admin']);
-            sessionStorage.clear();
         } else {
             if (!this.gameObject.description) {
                 const description = document.getElementById('description');

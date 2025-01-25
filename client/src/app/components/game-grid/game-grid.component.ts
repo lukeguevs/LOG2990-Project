@@ -291,7 +291,7 @@ export class GameGridComponent implements OnInit {
             try {
                 const canvas = await html2canvas(grid as HTMLElement, {
                     useCORS: true,
-                    backgroundColor: null,
+                    scale: 0.5,
                 });
 
                 const imgData = canvas.toDataURL('image/png');
