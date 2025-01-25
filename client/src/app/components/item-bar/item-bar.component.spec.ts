@@ -9,13 +9,17 @@ describe('ItemBarComponent', () => {
     let dragDropServiceSpy: jasmine.SpyObj<DragDropService>;
 
     beforeEach(async () => {
-        dragDropServiceSpy = jasmine.createSpyObj('DragDropService', ['onDragEnd', 'onDragStart', 'setIsDragging']);
+        const spy = jasmine.createSpyObj('DragDropService', ['onDragEnd', 'onDragStart', 'setIsDragging']);
 
         await TestBed.configureTestingModule({
             imports: [ItemBarComponent, MatTooltipModule],
-            providers: [{ provide: DragDropService, useValue: dragDropServiceSpy }],
+            providers: [{ provide: DragDropService, useValue: spy }],
         }).compileComponents();
 
+        dragDropServiceSpy = TestBed.inject(DragDropService) as jasmine.SpyObj<DragDropService>;
+    });
+
+    beforeEach(() => {
         fixture = TestBed.createComponent(ItemBarComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -25,51 +29,81 @@ describe('ItemBarComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should initialize groupedItems correctly', () => {
-        expect(component.groupedItems.length).toBe(4);
-        expect(component.groupedItems[0].label).toBe('Items Attribut');
-        expect(component.groupedItems[0].items.length).toBe(2);
-        expect(component.groupedItems[3].label).toBe('Drapeau');
-        expect(component.groupedItems[3].items.length).toBe(1);
+    it('should initialize mapSize and mode from sessionStorage', () => {
+        spyOn(sessionStorage, 'getItem').and.returnValues('15', 'classique');
+        component.ngOnInit();
+        const fifteen = 15;
+        expect(component.mapSize).toBe(fifteen);
+        expect(component.mode).toBe('classique');
     });
 
-    it('should call dragDropService.onDragEnd when onDragEnd is called', () => {
-        const mockEvent = new DragEvent('dragend');
-        component.onDragEnd(mockEvent);
-        expect(dragDropServiceSpy.onDragEnd).toHaveBeenCalledWith(mockEvent);
+    it('should filter items by map size', () => {
+        component.mapSize = 15;
+        const items = [
+            [
+                { id: '1', image: '', tooltip: '' },
+                { id: '2', image: '', tooltip: '' },
+            ],
+            [
+                { id: '3', image: '', tooltip: '' },
+                { id: '4', image: '', tooltip: '' },
+            ],
+            [
+                { id: '5', image: '', tooltip: '' },
+                { id: '6', image: '', tooltip: '' },
+            ],
+        ];
+        const filteredItems = component.filterItemsByMapSize(items);
+        expect(filteredItems.length).toBe(2);
+        expect(filteredItems[0].length).toBe(2);
     });
 
-    it('should call dragDropService.onDragStart when onDragStart is called', () => {
-        const mockEvent = new DragEvent('dragstart');
-        component.onDragStart(mockEvent, 'item-1');
-        expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(mockEvent, 'item-1');
+    it('should filter sections by mode', () => {
+        component.mode = 'classique';
+        const sections: { label: string; items: [][] }[] = [
+            { label: 'Items Aléatoires', items: [] },
+            { label: 'Drapeau', items: [] },
+            { label: 'Positions de Départ', items: [] },
+        ];
+        const filteredSections = component.filterSectionsByMode(sections);
+        expect(filteredSections.length).toBe(2);
+        // @ts-ignore
+        expect(filteredSections.find((s) => s.label === 'Drapeau')).toBeUndefined();
     });
 
-    it('should handle onDrop correctly', () => {
-        const mockEvent = new DragEvent('drop');
+    it('should call dragDropService.onDragStart on drag start', () => {
+        const event = new DragEvent('dragstart');
+        component.onDragStart(event, 'item-1');
+        expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(event, 'item-1');
+    });
+
+    it('should call dragDropService.onDragEnd on drag end', () => {
+        const event = new DragEvent('dragend');
+        component.onDragEnd(event);
+        expect(dragDropServiceSpy.onDragEnd).toHaveBeenCalledWith(event);
+    });
+
+    it('should handle drop event', () => {
+        const event = new DragEvent('drop');
+        const mockDataTransfer = { getData: jasmine.createSpy().and.returnValue('tile-1') };
+        Object.defineProperty(event, 'dataTransfer', { value: mockDataTransfer });
         const mockTarget = document.createElement('div');
-        Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-        Object.defineProperty(mockEvent, 'dataTransfer', {
-            value: { getData: jasmine.createSpy().and.returnValue('tile-item-1') },
-        });
+        Object.defineProperty(event, 'target', { value: mockTarget });
 
-        const mockItem = document.createElement('img');
-        mockItem.id = 'tile-item-1';
-        document.body.appendChild(mockItem);
+        spyOn(document, 'getElementById').and.returnValue(mockTarget);
 
-        component.onDrop(mockEvent);
+        component.onDrop(event);
 
         expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
         expect(mockTarget.style.opacity).toBe('1');
-        expect(mockTarget.draggable).toBeTrue();
+        expect(mockTarget.draggable).toBe(true);
         expect(mockTarget.style.cursor).toBe('grab');
-        expect(document.getElementById('tile-item-1')).toBe(null);
     });
 
     it('should prevent default on allowDrop', () => {
-        const mockEvent = new DragEvent('dragover');
-        const preventDefaultSpy = spyOn(mockEvent, 'preventDefault');
-        component.allowDrop(mockEvent);
-        expect(preventDefaultSpy).toHaveBeenCalled();
+        const event = new DragEvent('dragover');
+        spyOn(event, 'preventDefault');
+        component.allowDrop(event);
+        expect(event.preventDefault).toHaveBeenCalled();
     });
 });

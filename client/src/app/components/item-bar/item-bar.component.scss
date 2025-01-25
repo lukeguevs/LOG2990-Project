@@ -4,21 +4,27 @@
 
 .item-container {
     display: flex;
-    align-content: center;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     gap: 8pt;
     margin-top: 10pt;
     border: 2pt solid #111970;
-    padding-top: 8pt;
-    padding-bottom: 8pt;
+    padding: 8pt;
     background-color: #f9f9f9;
     border-radius: 5pt;
     min-height: 1px;
     width: 90%;
 }
 
+.item-row {
+    display: flex;
+    justify-content: center;
+    gap: 8pt;
+    width: 100%;
+}
+
 .one-item {
-    width: 45%;
+    justify-content: center;
 }
 
 .item-icon {
@@ -33,6 +39,7 @@
     transition:
         transform 0.2s,
         background-color 0.2s;
+    width: 45%;
     img {
         cursor: grab;
     }

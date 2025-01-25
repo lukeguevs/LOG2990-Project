@@ -18,6 +18,7 @@ export class MapSettingsComponent {
     constructor(private router: Router) {}
 
     async onSubmit(): Promise<void> {
+        sessionStorage.clear();
         sessionStorage.setItem('size', this.mapSize.toString());
         sessionStorage.setItem('mode', this.gameMode);
         await this.router.navigate(['map-editor']);

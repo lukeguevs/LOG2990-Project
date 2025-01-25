@@ -7,6 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 export class DragDropService {
     private isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
+    // eslint-disable-next-line @typescript-eslint/member-ordering
     isDragging$ = this.isDragging.asObservable();
 
     getIsDragging() {
@@ -24,7 +25,7 @@ export class DragDropService {
         const target = event.target as HTMLElement;
 
         if (target) {
-            target.style.opacity = '0.5';
+            target.style.opacity = '0.25';
             target.draggable = false;
         }
     }
