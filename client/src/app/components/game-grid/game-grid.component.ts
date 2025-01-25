@@ -3,7 +3,7 @@ import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { GridGame } from '@app/classes/grid';
 import { GridTile } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
-//import html2canvas from 'html2canvas';
+import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
 import { MatSnackBar } from '@angular/material/snack-bar';
