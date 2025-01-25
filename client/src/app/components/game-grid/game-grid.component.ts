@@ -118,29 +118,6 @@ export class GameGridComponent implements OnInit {
         this.draggedItemCoords = [rowIndex, colIndex];
     }
 
-    private handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
-        if (this.isDeleting) {
-            if (!this.grid[+rowIndex][+colIndex].item.name) {
-                this.updateTile(rowIndex, colIndex);
-                return;
-            }
-            this.updateItem(rowIndex, colIndex);
-            return;
-        }
-        if (this.nonTerrainTiles.includes(this.clickedObject)) {
-            existingItem.style.opacity = '1';
-            existingItem.draggable = true;
-            existingItem.style.cursor = 'grab';
-            this.grid[+rowIndex][+colIndex].item.name = '';
-        }
-    
-        if (!this.nonTerrainTiles.includes(this.clickedObject) || this.clickedObject !== 'TuileDeBase') {
-            this.updateTile(rowIndex, colIndex);
-            return;
-        }
-        
-    }
-
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
         if (event.button === 0 && this.clickedObject !== 'TuileDeBase') {
             this.isDragging = true;
@@ -335,4 +312,25 @@ export class GameGridComponent implements OnInit {
         }
     }
 
+    private handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
+        if (this.isDeleting) {
+            if (!this.grid[+rowIndex][+colIndex].item.name) {
+                this.updateTile(rowIndex, colIndex);
+                return;
+            }
+            this.updateItem(rowIndex, colIndex);
+            return;
+        }
+        if (this.nonTerrainTiles.includes(this.clickedObject)) {
+            existingItem.style.opacity = '1';
+            existingItem.draggable = true;
+            existingItem.style.cursor = 'grab';
+            this.grid[+rowIndex][+colIndex].item.name = '';
+        }
+
+        if (!this.nonTerrainTiles.includes(this.clickedObject) || this.clickedObject !== 'TuileDeBase') {
+            this.updateTile(rowIndex, colIndex);
+            return;
+        }
+    }
 }
