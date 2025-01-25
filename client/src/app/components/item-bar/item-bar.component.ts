@@ -6,7 +6,7 @@ import { Grid } from '@app/interfaces/gridTile';
 const startingImagePath = './assets/circles/';
 
 const SIZE10 = 10;
-const SIZE15 = 20;
+const SIZE15 = 15;
 const SIZE20 = 20;
 const SMALL_ITEM = 2;
 const MED_ITEM = 4;

@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TILE_IMAGES } from 'src/assets/images/imagePaths';
-import { DragDropService } from '@app/services/drag-drop.service';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { TILE_IMAGES } from 'src/assets/images/imagePaths';
 
 @Component({
     selector: 'app-tile-bar',
@@ -16,19 +16,20 @@ export class TileBarComponent implements OnInit {
     tiles = ['Glace', 'Eau', 'Porte', 'Mur'];
     preloadTiles: string[] = ['TuileDeBase', 'PorteOuverte'];
 
-    currentTileDescription = '';
-
-    constructor(private dragDropService: DragDropService) {}
-
     tileDescriptions = new Map<string, string>([
         ['Eau', "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
         ['Glace', "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],
         [
             'Porte',
-            "Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\nSi la porte est sélectionnée, cliquer sur un autre porte pour l'ouvrir.",
+            'Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\n ' +
+                "Si la porte est sélectionnée, cliquer sur un autre porte pour l'ouvrir.",
         ],
         ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
     ]);
+
+    currentTileDescription = '';
+
+    constructor(private dragDropService: DragDropService) {}
 
     ngOnInit() {
         this.dragDropService.isDragging$.subscribe((isDragging) => {

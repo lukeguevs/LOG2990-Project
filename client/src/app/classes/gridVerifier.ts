@@ -10,6 +10,38 @@ const GridSizeItems = new Map<string, number>([
 export class GridVerfier {
     game: GridGame;
 
+    static validateGameMapFromFrontend(game: GridGame): string {
+        const { grid } = game;
+
+        let errors = '';
+
+        if (this.areTerrainsAccessible(game)) {
+            errors += this.areTerrainsAccessible(game);
+        }
+
+        if (this.calculateTerrainPercentage(grid) < 50) {
+            errors += `Les tuiles de terres occupent seulement ${this.calculateTerrainPercentage(grid)}% du terrain.\n DOIT ÊTRE >= 50%. \n`;
+        }
+
+        if (!this.correctNumberOfItemsPlaced(game)) {
+            errors += 'Pas tous les items ont été placés. \n';
+        }
+
+        if (game.gameMode === 'CTF' && !this.isFlagPlaced(grid)) {
+            errors += "Le drapeau n'a pas été placé.\n";
+        }
+
+        if (!this.validateItems(grid)) {
+            errors += 'Les items ne peuvent pas être placés sur des tuiles de mur.\n';
+        }
+
+        if (!this.areDoorsValid(game)) {
+            errors += 'Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
+        }
+
+        return errors;
+    }
+
     private static isDoorValid(grid: GridTile[][], row: number, col: number): boolean {
         const wall = 'Mur';
         const terrain = ['TuileDeBase', 'Glace', 'Eau'];
@@ -47,7 +79,7 @@ export class GridVerfier {
         return true;
     }
 
-    private static calculateTerrainPercentage(grid: unknown[][]): number {
+    private static calculateTerrainPercentage(grid: GridTile[][]): number {
         const specialTiles = ['Glace', 'Eau', 'PorteOuverte', 'Porte'];
         const totalTiles = grid.length * grid[0].length;
         const totalSpecialTiles = grid.flat().filter((tile) => specialTiles.includes(tile.tile.name)).length;
@@ -61,9 +93,8 @@ export class GridVerfier {
     }
 
     private static areTerrainsAccessible(game: GridGame): string {
-        if (!this.allStartingPointsPlaced(game)) {
-            return 'Pas tous les points de départs ont été placés.\n';
-        }
+        let error = '';
+
         const rows = game.grid.length;
         const cols = game.grid[0].length;
         const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte', 'PorteOuverte']);
@@ -112,24 +143,24 @@ export class GridVerfier {
             }
         }
 
-        if (startX === -1 || startY === -1) {
-            return 'Pas toutes les tuiles sont accessibles.\n';
+        if (!this.allStartingPointsPlaced(game)) {
+            error += 'Pas tous les points de départs ont été placés.\n';
         }
 
         if (terrainSet.size === 0) {
-            return 'Pas toutes les tuiles sont accessibles.\n';
+            error += 'Pas toutes les tuiles sont accessibles.\n';
         }
 
         const visited = new Set<string>();
         dfs(startX, startY, visited);
 
         for (const tile of terrainSet) {
-            if (!visited.has(tile)) {
-                return 'Pas toutes les tuiles sont accessibles.\n';
+            if (!visited.has(tile) && this.allStartingPointsPlaced(game)) {
+                error += 'Pas toutes les tuiles sont accessibles.\n';
+                return error;
             }
         }
-
-        return '';
+        return error;
     }
 
     private static correctNumberOfItemsPlaced(game: GridGame): boolean {
@@ -140,10 +171,10 @@ export class GridVerfier {
         return actualItems === requiredItems;
     }
 
-    private static isFlagPlaced(grid: unknown[][]): boolean {
+    private static isFlagPlaced(grid: GridTile[][]): boolean {
         return grid.flat().some((tile) => tile.item?.name.includes('flag'));
     }
-    private static validateItems(board: unknown[][]): boolean {
+    private static validateItems(board: GridTile[][]): boolean {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];
@@ -153,37 +184,5 @@ export class GridVerfier {
             }
         }
         return true;
-    }
-
-    static validateGameMapFromFrontend(game: GridGame): string {
-        const { grid } = game;
-
-        let errors = '';
-
-        if (this.areTerrainsAccessible(game)) {
-            errors += this.areTerrainsAccessible(game);
-        }
-
-        if (this.calculateTerrainPercentage(grid) < 50) {
-            errors += `Les tuiles de terres occupent seulement ${this.calculateTerrainPercentage(grid)}% du terrain.\n DOIT ÊTRE >= 50%. \n`;
-        }
-
-        if (!this.correctNumberOfItemsPlaced(game)) {
-            errors += 'Pas tous les items ont été placés. \n';
-        }
-
-        if (game.gameMode === 'CTF' && !this.isFlagPlaced(grid)) {
-            errors += "Le drapeau n'a pas été placé.\n";
-        }
-
-        if (!this.validateItems(grid)) {
-            errors += 'Les items ne peuvent pas être placés sur des tuiles de mur.\n';
-        }
-
-        if (!this.areDoorsValid(game)) {
-            errors += 'Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
-        }
-
-        return errors;
     }
 }
