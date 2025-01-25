@@ -32,6 +32,7 @@ export class TileBarComponent implements OnInit {
             if (isDragging) {
                 this.currentTileDescription = '';
             }
+            this.clicked.emit('TuileDeBase');
         });
     }
 

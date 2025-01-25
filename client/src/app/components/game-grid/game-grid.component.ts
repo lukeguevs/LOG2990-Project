@@ -6,8 +6,8 @@ import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { GridVerfier } from '@app/classes/gridVerifier';
 import { TILE_IMAGES } from '../../../assets/images/imagePaths';
-// import { GridVerfier } from '@app/classes/gridVerifier';
 
 const GRID_SIZE_10 = 10;
 
@@ -27,6 +27,7 @@ export class GameGridComponent implements OnInit {
     isMoving: boolean = false;
     draggedItemCoords: number[] = [-1, -1];
     selectedGridSize: number = GRID_SIZE_10;
+    nonTerrainTiles: string[] = ['Mur', 'Porte', 'PorteOuverte'];
 
     grid: GridTile[][];
     game: GridGame;
@@ -51,15 +52,13 @@ export class GameGridComponent implements OnInit {
                 if (this.grid[+rowIndex][+colIndex].item.name.includes('item')) {
                     const existingItem = document.getElementById(existingItemId);
                     if (existingItem) {
-                        existingItem.style.opacity = '1';
-                        existingItem.draggable = true;
-                        existingItem.style.cursor = 'grab';
-                        this.grid[+rowIndex][+colIndex].item.name = '';
+                        this.handleTileUpdate(existingItem, +rowIndex, +colIndex);
                     }
                 }
                 this.updateTile(+rowIndex, +colIndex);
             }
         }
+        event.preventDefault()
     }
 
     @HostListener('document:dragend', ['$event'])
@@ -105,14 +104,38 @@ export class GameGridComponent implements OnInit {
     }
 
     allowDrop(event: DragEvent) {
-        const target = event.target as HTMLElement;
-        if (target.id === 'Mur' || target.id === 'PorteOuverte' || target.id === 'Porte') return;
+        let target = event.target as HTMLElement;
+        if (this.nonTerrainTiles.includes(target.id))
+            return;
         event.preventDefault();
     }
 
     onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string): void {
         this.dragDropService.onDragStart(event, item);
         this.draggedItemCoords = [rowIndex, colIndex];
+    }
+
+    private handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
+        if (this.isDeleting && !this.grid[+rowIndex][+colIndex].item.name) {
+            this.updateTile(rowIndex, colIndex);
+            return;
+        }
+        if (this.isDeleting) {
+            this.updateItem(rowIndex, colIndex);
+            return;
+        }
+        if (this.nonTerrainTiles.includes(this.clickedObject)) {
+            existingItem.style.opacity = '1';
+            existingItem.draggable = true;
+            existingItem.style.cursor = 'grab';
+            this.grid[+rowIndex][+colIndex].item.name = '';
+        }
+    
+        if (!this.nonTerrainTiles.includes(this.clickedObject) || this.clickedObject !== 'TuileDeBase') {
+            this.updateTile(rowIndex, colIndex);
+            return;
+        }
+        
     }
 
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
@@ -125,16 +148,13 @@ export class GameGridComponent implements OnInit {
         } else {
             return;
         }
-
         if (rowIndex !== undefined && colIndex !== undefined) {
             const existingItemId = this.grid[rowIndex][colIndex].item.name;
             if (this.grid[rowIndex][colIndex].item.name.includes('item')) {
                 const existingItem = document.getElementById(existingItemId);
                 if (existingItem) {
-                    existingItem.style.opacity = '1';
-                    existingItem.draggable = true;
-                    existingItem.style.cursor = 'grab';
-                    this.grid[rowIndex][colIndex].item.name = '';
+                    this.handleTileUpdate(existingItem, rowIndex, colIndex);
+                    return;
                 }
             }
             this.updateTile(rowIndex, colIndex);
@@ -210,7 +230,6 @@ export class GameGridComponent implements OnInit {
                     item.draggable = true;
                     item.style.cursor = 'grab';
                     this.grid[rowIndex][colIndex].item.name = '';
-                    return;
                 } else {
                     this.grid[rowIndex][colIndex].item.name = id;
                     return;
@@ -269,11 +288,13 @@ export class GameGridComponent implements OnInit {
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 
+    
+
     async saveGrid() {
-        // if (GridVerfier.validateGameMapFromFrontend(this.game)) {
-        //     this.showError(GridVerfier.validateGameMapFromFrontend(this.game));
-        //     return;
-        // }
+        if (GridVerfier.validateGameMapFromFrontend(this.game)) {
+            this.showError(GridVerfier.validateGameMapFromFrontend(this.game));
+            return;
+        }
         sessionStorage.setItem('grid', JSON.stringify(this.grid));
         this.visibilityChange.emit(true);
         await this.takeScreenshot();
