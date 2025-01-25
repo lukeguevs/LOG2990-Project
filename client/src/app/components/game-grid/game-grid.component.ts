@@ -116,11 +116,11 @@ export class GameGridComponent implements OnInit {
     }
 
     private handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
-        if (this.isDeleting && !this.grid[+rowIndex][+colIndex].item.name) {
-            this.updateTile(rowIndex, colIndex);
-            return;
-        }
         if (this.isDeleting) {
+            if (!this.grid[+rowIndex][+colIndex].item.name) {
+                this.updateTile(rowIndex, colIndex);
+                return;
+            }
             this.updateItem(rowIndex, colIndex);
             return;
         }
