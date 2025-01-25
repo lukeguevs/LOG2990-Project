@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { CardsComponent } from '@app/components/cards/cards.component';
+import { CardsComponent } from '@app/components/game-creation-cards/cards.component';
 
 @Component({
     selector: 'app-game-creation-page',

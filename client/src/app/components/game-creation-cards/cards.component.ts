@@ -9,7 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     styleUrl: './cards.component.scss',
 })
 export class CardsComponent implements OnInit {
-    @Input() gameData!: {
+    @Input() gameData: {
         title: string;
         description: string;
         image: string;
@@ -17,6 +17,14 @@ export class CardsComponent implements OnInit {
         size: string;
         maxPlayers: number;
         gameModeImage: string;
+    } = {
+        title: '',
+        description: '',
+        image: '',
+        gameMode: 'classic',
+        size: 'm',
+        maxPlayers: 4,
+        gameModeImage: ''
     };
     readonly nPlayersLargeGrid = 6;
     readonly nPlayersMediumGrid = 4;
