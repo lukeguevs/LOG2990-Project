@@ -24,7 +24,7 @@ export class CardsComponent implements OnInit {
         gameMode: 'classic',
         size: 'm',
         maxPlayers: 4,
-        gameModeImage: ''
+        gameModeImage: '',
     };
     readonly nPlayersLargeGrid = 6;
     readonly nPlayersMediumGrid = 4;
