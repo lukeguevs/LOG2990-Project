@@ -18,8 +18,9 @@ export class MapSettingsComponent {
     constructor(private router: Router) {}
 
     async onSubmit(): Promise<void> {
-        sessionStorage.setItem('size', this.mapSize.toString());
-        sessionStorage.setItem('mode', this.gameMode);
+        sessionStorage.clear();
+        const gameToEdit = { gridSize: this.mapSize, gameMode: this.gameMode };
+        sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
         await this.router.navigate(['map-editor']);
     }
 }

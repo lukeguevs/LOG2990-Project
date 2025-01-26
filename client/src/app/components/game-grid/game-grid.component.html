@@ -19,10 +19,11 @@
                 [attr.data-row]="rowIndex"
                 [attr.data-col]="colIndex"
                 [class]="tile"
-            >
+                >
                 <img
+                    [id] = "getTileContent(rowIndex, colIndex)"
                     class="tile-image"
-                    alt="tile"
+                    alt=""
                     (contextmenu)="onContextMenu($event)"
                     (dragover)="allowDrop($event)"
                     (dragend)="onDragEnd($event)"
@@ -34,8 +35,8 @@
                 />
                 @if (getItem(rowIndex, colIndex)) {
                 <img
-                    ngSrc="./assets/health-potion.png"
-                    alt="item"
+                    [ngSrc]="getItemImage(rowIndex, colIndex)"
+                    [alt]="getItemImage(rowIndex, colIndex)"
                     class="item-icon"
                     draggable="true"
                     (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex))"

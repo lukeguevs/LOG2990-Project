@@ -1,12 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-// import { EditorService } from '@app/services/editor.service';
 import { Router } from '@angular/router';
-
-interface GridTile {
-    tile: { name: string };
-    item: { name: string };
-}
+import { Grid } from '@app/interfaces/gridTile';
+import { EditorService } from '@app/services/editor.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
     selector: 'app-description',
@@ -15,14 +12,20 @@ interface GridTile {
     standalone: true,
     styleUrl: './description.component.scss',
 })
-export class DescriptionComponent {
-    name: string = '';
-    description: string = '';
-    id: string = '';
-    grid: GridTile[][] = [];
-    image: string = '';
+export class DescriptionComponent implements OnInit {
+    gameObject: Grid;
 
-    constructor(private router: Router) {}
+    constructor(
+        private router: Router,
+        private editorService: EditorService,
+    ) {}
+
+    ngOnInit() {
+        const game = sessionStorage.getItem('gameToEdit');
+        if (game && game !== 'undefined') {
+            this.gameObject = JSON.parse(game) as Grid;
+        }
+    }
 
     reset(event: Event): void {
         if (event) {
@@ -33,23 +36,31 @@ export class DescriptionComponent {
     }
 
     async onSubmit() {
-        if (this.name && this.description) {
-            const grid = sessionStorage.getItem('grid');
-            if (grid) {
-                this.grid = JSON.parse(grid) as GridTile[][];
-
-                sessionStorage.clear();
+        if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
+            try {
+                let response: string[] | undefined;
+                if (this.gameObject._id) {
+                    response = await firstValueFrom(this.editorService.updateGame(this.gameObject));
+                } else {
+                    response = await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
+                }
                 await this.router.navigate(['/admin']);
+                sessionStorage.clear();
+                alert(response);
+            } catch (error) {
+                // @ts-ignore
+                alert(error.message);
+                window.location.reload();
             }
         } else {
-            if (!this.description) {
+            if (!this.gameObject.description) {
                 const description = document.getElementById('description');
                 if (description) {
                     description.style.color = 'red';
                     description.style.border = '5pt solid red';
                 }
             }
-            if (!this.name) {
+            if (!this.gameObject.name) {
                 const name = document.getElementById('name');
                 if (name) {
                     name.style.color = 'red';
