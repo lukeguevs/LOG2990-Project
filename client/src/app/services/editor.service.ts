@@ -14,7 +14,7 @@ export class EditorService {
     constructor(private http: HttpClient) {}
 
     validateAndAddMap(gameData: Partial<Grid>): Observable<string[]> {
-        return this.http.post<string[]>(`${this.apiUrl}validate`, gameData);
+        return this.http.post<string[]>(`${this.apiUrl}`, gameData);
     }
 
     // a changer pour max

@@ -12,7 +12,7 @@ const GRID_SIZE_SMALL = 10;
     imports: [FormsModule],
 })
 export class MapSettingsComponent {
-    gameMode: string = 'classique';
+    gameMode: string = 'Classic';
     mapSize: number = GRID_SIZE_SMALL;
 
     constructor(private router: Router) {}
