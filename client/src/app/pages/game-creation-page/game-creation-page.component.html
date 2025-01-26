@@ -1,11 +1,5 @@
 <div class="game-creation-page">
-    <header>bonjourno</header>
-
     <main class="page-content">
-        <div></div>
-
-        <section class="cards">
-            <div></div>
-        </section>
+        <section class="cards-section">@for (card of cards; track $index){<app-cards [gameData]="card"></app-cards>}</section>
     </main>
 </div>
