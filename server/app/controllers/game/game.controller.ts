@@ -94,7 +94,5 @@ export class BoardController {
             this.logger.error(`Error deleting game with ID ${id}`, error.stack);
             throw new HttpException('Internal server error', HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        
     }
-    
 }

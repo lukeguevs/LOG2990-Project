@@ -67,7 +67,7 @@ export class AdminPageComponent {
     onHideGame(id: string): void {
         const gameToHide = this.games.find(game => game._id === id);
         if (gameToHide) {
-            this.adminService.updateGameVisibility(id, !gameToHide.isHidden).subscribe({
+            this.adminService.updateVisibility(id).subscribe({
                 next: () => {
                     gameToHide.isHidden = !gameToHide.isHidden;
                 },
@@ -76,7 +76,7 @@ export class AdminPageComponent {
                 },
             });
         }
-    }
+    }    
 
     onDeleteGame(id: string): void {
         const gameToDelete = this.games.find(game => game._id === id);

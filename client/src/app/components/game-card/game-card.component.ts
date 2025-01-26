@@ -12,8 +12,8 @@ import { RouterLink } from '@angular/router';
 export class GameCardComponent {
     @Input() imagePayload: string;
     @Input() name: string;
-    @Input() gridSize: string;
-    @Input() gameModemode: string;
+    @Input() gridSize: number;
+    @Input() gameMode: string;
     @Input() lastModified: string;
     @Input() isHidden: boolean = false;
     @Input() description: string;
