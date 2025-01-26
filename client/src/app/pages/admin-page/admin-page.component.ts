@@ -29,6 +29,7 @@ export class AdminPageComponent {
         this.adminService.getAllGames().subscribe({
             next: (data) => {
                 this.games = data;
+                console.log(this.games);
             },
             error: (err) => {
                 console.error('Error fetching games:', err);

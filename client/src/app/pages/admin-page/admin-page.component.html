@@ -14,7 +14,7 @@
                         [imagePayload]="game.imagePayload"
                         [name]="game.name"
                         [gridSize]="game.gridSize"
-                        [lastModified]="(game.lastModified | date:'yyyy-MM-dd') || 'no date'"
+                        [lastModified]="(game.lastModified | date:'yyyy-MM-dd') || 'N/A'"
                         [description]="game.description"
                         (edit)="onEditGame(game._id)"
                         (hide)="onHideGame(game._id)"
