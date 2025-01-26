@@ -2,8 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Game } from '@app/classes/game-type';
-import { GameCardComponent } from '@app/components/game-card/game-card.component';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
+import { GameCardComponent } from '@app/components/game-card/game-card.component';
+import { AdminService } from '@app/services/admin-service';
 
 @Component({
     selector: 'app-admin-page',
@@ -14,33 +15,83 @@ import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/colla
 })
 export class AdminPageComponent {
     games: Game[] = [];
-
-    addNewGame(): void {
-        const newGame: Game = {
-            image: 'assets/logo.png',
-            name: 'New Game ' + (this.games.length + 1),
-            size: '10x10',
-            mode: 'CTF',
-            lastModified: new Date().toISOString().split('T')[0],
-            isHidden: false,
-            gameDescription: 'Description',
-        };
-        this.games.push(newGame);
-    }
-
     filteredGames(mode: string) {
-        return this.games.filter((game) => game.mode === mode);
+        return this.games.filter((game) => game.gameMode === mode);
     }
 
-    onEditGame(index: number): void {
-        console.log(`Edit game at index ${index}`);
+    constructor(private adminService: AdminService) {}
+
+    ngOnInit(): void {
+        this.fetchGames();
     }
 
-    onHideGame(index: number): void {
-        console.log(`Hide game at index ${index}`);
+    fetchGames(): void {
+        this.adminService.getAllGames().subscribe({
+            next: (data) => {
+                this.games = data;
+            },
+            error: (err) => {
+                console.error('Error fetching games:', err);
+            },
+        });
+    }
+    
+    // addNewGame(): void {
+    //     const newGame: Game = {
+    //         _id: (this.games.length + 1).toString(),
+    //         name: 'New Game ' + (this.games.length + 1),
+    //         description: 'Description',
+    //         gridSize: '10x10',
+    //         gameMode: 'CTF',
+    //         lastModified: new Date().toISOString().split('T')[0],
+    //         isHidden: false,
+    //         imagePayload: 'assets/logo.png',
+    //     };
+    //     this.games.push(newGame);
+    // }
+
+    onEditGame(id: string): void {
+        const gameToEdit = this.games.find(game => game._id === id);
+            if (gameToEdit) {
+            this.adminService.getGameById(id).subscribe({
+                next: () => {
+                    sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
+                },
+                error: (err) => {
+                    console.error('Error trying to edit game:', err);
+                }
+            });
+        }
     }
 
-    onDeleteGame(index: number): void {
-        this.games.splice(index, 1);
+    onHideGame(id: string): void {
+        const gameToHide = this.games.find(game => game._id === id);
+        if (gameToHide) {
+            this.adminService.updateVisibility(id).subscribe({
+                next: () => {
+                    gameToHide.isHidden = !gameToHide.isHidden;
+                },
+                error: (err) => {
+                    console.error('Error updating game visibility:', err);
+                },
+            });
+        }
+    }    
+
+    onDeleteGame(id: string): void {
+        const gameToDelete = this.games.find(game => game._id === id);
+        const gameToDeleteIndex = this.games.findIndex(game => game._id === id);
+        if (gameToDelete) {
+            this.filteredGames(gameToDelete.gameMode).splice(gameToDeleteIndex, 1);
+            
+            this.adminService.deleteGame(gameToDelete._id).subscribe({
+                next: () => {
+                    this.games.splice(gameToDeleteIndex, 1);
+                },
+                error: (err) => {
+                    console.error('Error deleting game:', err);
+                },
+            });
+        }
     }
 }
