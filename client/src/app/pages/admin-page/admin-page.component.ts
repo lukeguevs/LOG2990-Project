@@ -16,7 +16,9 @@ import { AdminService } from '@app/services/admin-service';
 export class AdminPageComponent {
     games: Game[] = [];
     filteredGames(mode: string) {
-        return this.games.filter((game) => game.gameMode === mode);
+        return this.games
+            .filter((game) => game.gameMode === mode)
+            .sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
     }
 
     constructor(private adminService: AdminService) {}
@@ -29,7 +31,6 @@ export class AdminPageComponent {
         this.adminService.getAllGames().subscribe({
             next: (data) => {
                 this.games = data;
-                console.log(this.games);
             },
             error: (err) => {
                 console.error('Error fetching games:', err);

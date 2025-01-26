@@ -15,7 +15,7 @@ export class GameCardComponent {
     @Input() gridSize: number;
     @Input() gameMode: string;
     @Input() lastModified: string;
-    @Input() isHidden: boolean = false;
+    @Input() isHidden: boolean;
     @Input() description: string;
 
     @Output() edit = new EventEmitter<void>();
