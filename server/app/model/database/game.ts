@@ -36,7 +36,7 @@ export class Game {
 
     @ApiProperty()
     @Prop({ required: true })
-    gridSize: string;
+    gridSize: number;
 
     @ApiProperty()
     @Prop({ required: true })
