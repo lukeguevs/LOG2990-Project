@@ -4,7 +4,7 @@
         <div class="form-group">
             <div class="name-container">
                 <label class="game-text small-text">Nom de la Carte</label>
-                <input name="name" placeholder="Entre le nom ici." id="name" maxlength="20" [(ngModel)]="name" (click)="reset($event)" />
+                <input name="name" placeholder="Entre le nom ici." id="name" maxlength="20" [(ngModel)]="gameObject.name" (click)="reset($event)" />
             </div>
         </div>
 
@@ -17,8 +17,8 @@
                     placeholder="Entre la description ici."
                     maxlength="250"
                     id="description"
-                    [(ngModel)]="description"
-                    (click)="reset($event)"
+                    [(ngModel)]="gameObject.description"
+                    (focus)="reset($event)"
                 ></textarea>
             </div>
         </div>

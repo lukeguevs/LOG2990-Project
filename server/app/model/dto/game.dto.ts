@@ -29,6 +29,10 @@ export class GameDto {
     @IsString()
     imagePayload: string;
 
+    @ApiProperty()
+    @IsString()
+    lastModified?: string
+
     @ApiProperty({ type: () => [[BoardCellDto]] })
     @IsArray()
     @Type(() => BoardCellDto)

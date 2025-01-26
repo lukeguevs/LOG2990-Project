@@ -1,21 +1,34 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DescriptionComponent } from './description.component';
-import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { EditorService } from '@app/services/editor.service';
+import { DescriptionComponent } from './description.component';
+import { of } from 'rxjs';
+import { Grid } from '@app/interfaces/gridTile';
 
 describe('DescriptionComponent', () => {
     let component: DescriptionComponent;
     let fixture: ComponentFixture<DescriptionComponent>;
     let routerSpy: jasmine.SpyObj<Router>;
+    let editorServiceSpy: jasmine.SpyObj<EditorService>;
 
     beforeEach(async () => {
-        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        const routerSpyObj = jasmine.createSpyObj('Router', ['navigate']);
+        const editorServiceSpyObj = jasmine.createSpyObj('EditorService', ['updateGame', 'validateAndAddMap']);
 
         await TestBed.configureTestingModule({
-            imports: [DescriptionComponent, FormsModule],
-            providers: [{ provide: Router, useValue: routerSpy }],
+            imports: [FormsModule, DescriptionComponent],
+            providers: [
+                { provide: Router, useValue: routerSpyObj },
+                { provide: EditorService, useValue: editorServiceSpyObj },
+            ],
         }).compileComponents();
 
+        routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+        editorServiceSpy = TestBed.inject(EditorService) as jasmine.SpyObj<EditorService>;
+    });
+
+    beforeEach(() => {
         fixture = TestBed.createComponent(DescriptionComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -25,77 +38,62 @@ describe('DescriptionComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should initialize with empty values', () => {
-        expect(component.name).toBe('');
-        expect(component.description).toBe('');
-        expect(component.id).toBe('');
-        expect(component.grid).toEqual([]);
-        expect(component.image).toBe('');
+    it('should initialize gameObject from sessionStorage', () => {
+        const mockGame: Grid = {
+            name: 'Test Game',
+            description: 'Test Description',
+        } as Grid;
+        spyOn(sessionStorage, 'getItem').and.returnValue(JSON.stringify(mockGame));
+        component.ngOnInit();
+        expect(component.gameObject).toEqual(mockGame);
     });
 
-    it('should reset input styles when reset is called', () => {
-        const mockInput = document.createElement('input');
+    it('should reset input styles', () => {
         const mockEvent = {
-            target: mockInput,
+            target: document.createElement('input'),
         } as unknown as Event;
-
         component.reset(mockEvent);
-
-        expect(mockInput.style.color).toBe('black');
-        expect(mockInput.style.border).toBe('5pt solid black');
+        expect((mockEvent.target as HTMLElement).style.color).toBe('black');
+        expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid black');
     });
 
-    it('should navigate to home when name and description are provided', async () => {
-        component.name = 'Test Name';
-        component.description = 'Test Description';
-
-        spyOn(sessionStorage, 'getItem').and.returnValue(JSON.stringify([[]]));
-        spyOn(sessionStorage, 'clear');
-
+    it('should update existing game on submit', async () => {
+        component.gameObject = { _id: '123', name: 'Test', description: 'Test Desc' } as Grid;
+        editorServiceSpy.updateGame.and.returnValue(of(['Game updated']));
+        spyOn(window, 'alert');
         await component.onSubmit();
-
+        expect(editorServiceSpy.updateGame).toHaveBeenCalledWith(component.gameObject);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
-        expect(sessionStorage.clear).toHaveBeenCalled();
+        expect(window.alert).toHaveBeenCalledWith(['Game updated']);
     });
 
-    it('should set error styles when name is missing', async () => {
-        component.description = 'Test Description';
-        const nameMock = document.createElement('input');
+    it('should add new game on submit', async () => {
+        component.gameObject = { name: 'New Test', description: 'New Test Desc' } as Grid;
+        editorServiceSpy.validateAndAddMap.and.returnValue(of(['Game added']));
+        spyOn(window, 'alert');
+        await component.onSubmit();
+        expect(editorServiceSpy.validateAndAddMap).toHaveBeenCalledWith(component.gameObject);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
+        expect(window.alert).toHaveBeenCalledWith(['Game added']);
+    });
 
-        spyOn(document, 'getElementById').and.callFake((id: string) => {
-            if (id === 'name') return nameMock;
-            return null;
-        });
+    it('should highlight missing fields on submit', async () => {
+        component.gameObject = {} as Grid;
+        const descriptionEl = document.createElement('textarea');
+        const nameEl = document.createElement('input');
+        descriptionEl.id = 'description';
+        nameEl.id = 'name';
+        document.body.appendChild(descriptionEl);
+        document.body.appendChild(nameEl);
 
         await component.onSubmit();
 
-        expect(nameMock.style.color).toBe('red');
-        expect(nameMock.style.border).toBe('5pt solid red');
-    });
+        expect(descriptionEl.style.color).toBe('red');
+        expect(descriptionEl.style.border).toBe('5pt solid red');
+        expect(nameEl.style.color).toBe('red');
+        expect(nameEl.style.border).toBe('5pt solid red');
 
-    it('should set error styles when description is missing', async () => {
-        component.name = 'Test Name';
-        const descriptionMock = document.createElement('textarea');
-
-        spyOn(document, 'getElementById').and.callFake((id: string) => {
-            if (id === 'description') return descriptionMock;
-            return null;
-        });
-
-        await component.onSubmit();
-
-        expect(descriptionMock.style.color).toBe('red');
-        expect(descriptionMock.style.border).toBe('5pt solid red');
-    });
-
-    it('should not navigate when sessionStorage is empty', async () => {
-        component.name = 'Test Name';
-        component.description = 'Test Description';
-
-        spyOn(sessionStorage, 'getItem').and.returnValue(null);
-
-        await component.onSubmit();
-
-        expect(routerSpy.navigate).not.toHaveBeenCalled();
+        document.body.removeChild(descriptionEl);
+        document.body.removeChild(nameEl);
     });
 });

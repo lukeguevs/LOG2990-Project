@@ -1,5 +1,5 @@
 import { Game, GameDocument } from '@app/model/database/game';
-import { Injectable, Logger } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
@@ -29,7 +29,7 @@ export class BoardService {
                 this.logger.log('Game saved successfully.');
             } catch (error) {
                 this.logger.error('Error saving the game:', error);
-                errors.push('Error saving the game to the database.');
+                throw new HttpException('Error saving the game to the database.', HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
 
@@ -47,48 +47,79 @@ export class BoardService {
                 if (tile?.name === 'Porte' || tile?.name === 'PorteOuverte') {
                     const isValidDoor = this.isDoorValid(board, row, col);
                     if (!isValidDoor) {
-                        errors.push(`Invalid door placement at row ${row+1}, col ${col+1}.`);
+                        errors.push(`Invalid door placement at row ${row + 1}, col ${col + 1}.`);
                     }
                 }
             }
         }
 
-        // 2. No terrain tile is inaccessible
         if (!this.areTerrainsAccessible(board)) {
             errors.push('Some tiles are inaccessible.');
         }
 
-        // 3. More than 50% of the map must be terrain tiles
         const terrainPercentage = this.calculateTerrainPercentage(board);
         if (terrainPercentage <= 50) {
             errors.push(`Terrain tiles occupy only ${terrainPercentage}% of the map.`);
         }
 
-        // 4. All starting points have been placed
         if (!this.allStartingPointsPlaced(gameData)) {
             errors.push('Not all starting points have been placed.');
         }
 
-        // 5. Correct number of items placed for map size
         if (!this.correctNumberOfItemsPlaced(gameData)) {
             errors.push('Incorrect number of items placed for map size.');
         }
 
-        // 6. Flag must be placed if applicable
         if (gameData.gameMode === 'CTF' && !this.isFlagPlaced(board)) {
             errors.push('Flag not placed for Capture The Flag mode.');
         }
 
-        // 7. Items cannot be placed on doors
-        if(!this.validateItems(board)){
-            errors.push('Items cannot be placed on wall tiles')
+        if (!this.validateItems(board)) {
+            errors.push('Items cannot be placed on wall tiles');
         }
 
-
+        if (errors.length > 0) {
+            throw new HttpException(errors, HttpStatus.BAD_REQUEST);
+        }
 
         return errors;
     }
 
+    async modifyGame(gameId: string, updatedData: any): Promise<string[]> {
+        const errors: string[] = [];
+        
+        const validationErrors = await this.validateGameMapFromFrontend(updatedData);
+        if (validationErrors.length > 0) {
+            throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
+        }
+    
+        try {
+            console.log(gameId);
+            const existingGame = await this.gameModel.findById(gameId);
+
+            if (!existingGame) {
+                this.logger.error(`Game with ID ${gameId} not found.`);
+                throw new HttpException('Game not found.', HttpStatus.NOT_FOUND);
+            }
+
+            existingGame.name = updatedData.name;
+            existingGame.description = updatedData.description;
+            existingGame.gameMode = updatedData.gameMode;
+            existingGame.isHidden = updatedData.isHidden;
+            existingGame.gridSize = updatedData.gridSize;
+            existingGame.imagePayload = updatedData.imagePayload;
+            existingGame.board = updatedData.board;
+
+            await existingGame.save();
+            this.logger.log(`Game with ID ${gameId} updated successfully.`);
+        } catch (error) {
+            this.logger.error('Error updating the game:', error);
+            throw new HttpException('Error updating the game in the database.', HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    
+        return errors;
+    }
+    
     
     private isDoorValid(board: any[][], row: number, col: number): boolean {
         const wall = 'Mur';
@@ -173,12 +204,12 @@ export class BoardService {
         if (terrainSet.size === 0) {
             return false;
         }
+        
         const visited = new Set<string>();
         dfs(startX, startY, visited);
     
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
-                console.log("hello");
                 return false; 
             }
         }
