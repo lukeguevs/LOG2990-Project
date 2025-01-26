@@ -142,7 +142,7 @@ export class ItemBarComponent implements OnInit {
     }
 
     filterSectionsByMode(sections: Section[]): Section[] {
-        if (this.mode === 'classique') {
+        if (this.mode === 'Classic') {
             // @ts-ignore
             return sections.filter((section) => section.label !== 'Drapeau');
         }

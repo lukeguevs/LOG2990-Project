@@ -30,7 +30,8 @@ describe('MapSettingsComponent', () => {
     });
 
     it('should initialize with default values', () => {
-        expect(component.gameMode).toBe('classique');
+        expect(component.gameMode).toBe('Classic');
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(component.mapSize).toBe(10);
     });
 
@@ -45,14 +46,14 @@ describe('MapSettingsComponent', () => {
             'gameToEdit',
             JSON.stringify({
                 gridSize: 10,
-                gameMode: 'classique',
+                gameMode: 'Classic',
             }),
         );
         expect(routerSpy.navigate).toHaveBeenCalledWith(['map-editor']);
     });
 
     it('should use updated values when submitting', async () => {
-        component.gameMode = 'capture';
+        component.gameMode = 'CTF';
         component.mapSize = 15;
         spyOn(sessionStorage, 'setItem');
 
@@ -62,7 +63,7 @@ describe('MapSettingsComponent', () => {
             'gameToEdit',
             JSON.stringify({
                 gridSize: 15,
-                gameMode: 'capture',
+                gameMode: 'CTF',
             }),
         );
     });

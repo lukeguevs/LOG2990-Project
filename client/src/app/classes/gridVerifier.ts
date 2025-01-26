@@ -69,8 +69,8 @@ export class GridVerfier {
     private static areDoorsValid(game: GridGame): boolean {
         const portes = ['PorteOuverte', 'Porte'];
 
-        for (let i = 0; i < game.size - 1; i++) {
-            for (let j = 0; j < game.size - 1; j++) {
+        for (let i = 0; i < game.size; i++) {
+            for (let j = 0; j < game.size; j++) {
                 if (portes.includes(game.grid[i][j].tile.name)) {
                     if (!this.isDoorValid(game.grid, i, j)) return false;
                 }
