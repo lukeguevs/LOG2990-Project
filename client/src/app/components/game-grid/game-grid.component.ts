@@ -291,19 +291,12 @@ export class GameGridComponent implements OnInit {
             try {
                 const canvas = await html2canvas(grid as HTMLElement, {
                     useCORS: true,
-                    scale: 0.5,
+                    scale: 1,
                 });
 
                 const imgData = canvas.toDataURL('image/png');
                 this.objectGrid.imagePayload = imgData.split(',')[1];
                 sessionStorage.setItem('gameToEdit', JSON.stringify(this.objectGrid));
-
-                // TODO : send the payload to the server and when the client asks
-                //  for it send the payload and convert like this
-
-                // const imgElement = document.createElement('img');
-                // imgElement.src = `data:image/png;base64,${imagePayload}`;
-                // document.body.appendChild(imgElement);
             } catch (error) {
                 alert(error);
             }

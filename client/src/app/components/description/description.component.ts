@@ -38,15 +38,16 @@ export class DescriptionComponent implements OnInit {
     async onSubmit() {
         if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
             try {
-                let response: string[] | undefined;
                 if (this.gameObject._id) {
-                    response = await firstValueFrom(this.editorService.updateGame(this.gameObject));
+                    await firstValueFrom(this.editorService.updateGame(this.gameObject));
                 } else {
-                    response = await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
+                    const response = await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
+                    for (const res of response) {
+                        alert(res);
+                    }
                 }
                 await this.router.navigate(['/admin']);
                 sessionStorage.clear();
-                alert(response);
             } catch (error) {
                 // @ts-ignore
                 alert(error.message);
