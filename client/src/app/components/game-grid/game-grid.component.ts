@@ -107,7 +107,8 @@ export class GameGridComponent implements OnInit {
 
     allowDrop(event: DragEvent) {
         const target = event.target as HTMLElement;
-        if (this.nonTerrainTiles.includes(target.id)) {
+        const tile = target.parentElement;
+        if (this.nonTerrainTiles.includes(target.id) || (tile && tile.childElementCount > 1)) {
             return;
         }
         event.preventDefault();
