@@ -1,5 +1,5 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
-import { Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { GridGame } from '@app/classes/grid';
 import { GridTile, Grid } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
