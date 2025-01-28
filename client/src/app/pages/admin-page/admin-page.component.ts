@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Game } from '@app/classes/game-type';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
@@ -13,13 +13,15 @@ import { AdminService } from '@app/services/admin-service';
     standalone: true,
     imports: [CommonModule, RouterLink, GameCardComponent, CollapsibleMenuComponent],
 })
-export class AdminPageComponent {
+export class AdminPageComponent implements OnInit {
     games: Game[] = [];
+    errorMessage: string = '';
+
+    constructor(private adminService: AdminService) {}
+
     filteredGames(mode: string) {
         return this.games.filter((game) => game.gameMode === mode);
     }
-
-    constructor(private adminService: AdminService) {}
 
     ngOnInit(): void {
         this.fetchGames();
@@ -31,11 +33,11 @@ export class AdminPageComponent {
                 this.games = data;
             },
             error: (err) => {
-                console.error('Error fetching games:', err);
+                this.errorMessage = err;
             },
         });
     }
-    
+
     // addNewGame(): void {
     //     const newGame: Game = {
     //         _id: (this.games.length + 1).toString(),
@@ -51,45 +53,45 @@ export class AdminPageComponent {
     // }
 
     onEditGame(id: string): void {
-        const gameToEdit = this.games.find(game => game._id === id);
-            if (gameToEdit) {
+        const gameToEdit = this.games.find((game) => game._id === id);
+        if (gameToEdit) {
             this.adminService.getGameById(id).subscribe({
                 next: () => {
                     sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
                 },
                 error: (err) => {
-                    console.error('Error trying to edit game:', err);
-                }
+                    this.errorMessage = 'Error trying to edit game: ' + err;
+                },
             });
         }
     }
 
     onHideGame(id: string): void {
-        const gameToHide = this.games.find(game => game._id === id);
+        const gameToHide = this.games.find((game) => game._id === id);
         if (gameToHide) {
             this.adminService.updateVisibility(id).subscribe({
                 next: () => {
                     gameToHide.isHidden = !gameToHide.isHidden;
                 },
                 error: (err) => {
-                    console.error('Error updating game visibility:', err);
+                    this.errorMessage = 'Error updating game visibility: ' + err.message;
                 },
             });
         }
-    }    
+    }
 
     onDeleteGame(id: string): void {
-        const gameToDelete = this.games.find(game => game._id === id);
-        const gameToDeleteIndex = this.games.findIndex(game => game._id === id);
+        const gameToDelete = this.games.find((game) => game._id === id);
+        const gameToDeleteIndex = this.games.findIndex((game) => game._id === id);
         if (gameToDelete) {
             this.filteredGames(gameToDelete.gameMode).splice(gameToDeleteIndex, 1);
-            
+
             this.adminService.deleteGame(gameToDelete._id).subscribe({
                 next: () => {
                     this.games.splice(gameToDeleteIndex, 1);
                 },
                 error: (err) => {
-                    console.error('Error deleting game:', err);
+                    this.errorMessage = 'Error deleting game:' + err;
                 },
             });
         }
