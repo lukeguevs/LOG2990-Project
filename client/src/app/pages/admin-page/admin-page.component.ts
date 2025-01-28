@@ -18,7 +18,7 @@ export class AdminPageComponent {
     filteredGames(mode: string) {
         return this.games
             .filter((game) => game.gameMode === mode)
-            .sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
+            //.sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
     }
 
     constructor(private adminService: AdminService, private router: Router) {}
@@ -38,20 +38,6 @@ export class AdminPageComponent {
             },
         });
     }
-
-    // addNewGame(): void {
-    //     const newGame: Game = {
-    //         _id: (this.games.length + 1).toString(),
-    //         name: 'New Game ' + (this.games.length + 1),
-    //         description: 'Description',
-    //         gridSize: '10x10',
-    //         gameMode: 'CTF',
-    //         lastModified: new Date().toISOString().split('T')[0],
-    //         isHidden: false,
-    //         imagePayload: 'assets/logo.png',
-    //     };
-    //     this.games.push(newGame);
-    // }
 
     onEditGame(id: string): void {
         const gameToEdit = this.games.find((game) => game._id === id);
