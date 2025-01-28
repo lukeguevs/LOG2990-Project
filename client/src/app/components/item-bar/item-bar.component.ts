@@ -97,7 +97,15 @@ export class ItemBarComponent implements OnInit {
         },
     ];
 
-    constructor(private dragDropService: DragDropService) {}
+    constructor(private dragDropService: DragDropService) {
+        this.dragDropService.observeItemCounter().subscribe((itemCount) => {
+            if (itemCount === 0) {
+                this.updateItemStyles(itemCount === 0);
+            } else if (itemCount > 0) {
+                this.updateItemStyles(itemCount === 0);
+            }
+        });
+    }
 
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
@@ -115,6 +123,11 @@ export class ItemBarComponent implements OnInit {
 
     onDragStart(event: DragEvent, item: string, itemDescription: string): void {
         this.dragDropService.onDragStart(event, item, itemDescription);
+    }
+
+    getItemLeft() {
+        const itemCount: number = this.dragDropService.observeItemCounter().value;
+        return `${itemCount} items left to place`;
     }
 
     onDrop(event: DragEvent) {
@@ -155,7 +168,6 @@ export class ItemBarComponent implements OnInit {
         } else {
             return items;
         }
-
         return items.slice(0, Math.ceil(itemCount / 2)).map((row) => row.slice(0, 2));
     }
 
@@ -164,5 +176,26 @@ export class ItemBarComponent implements OnInit {
             return sections.filter((section) => section.label !== 'Drapeau');
         }
         return sections;
+    }
+
+    private updateItemStyles(makeUndraggable: boolean): void {
+        this.groupedItems[0].sections.forEach((section) => {
+            section.items.forEach((row) => {
+                row.forEach((item) => {
+                    if (/\d/.test(item.id)) {
+                        const element = document.getElementById(item.id);
+                        if (element) {
+                            if (makeUndraggable) {
+                                element.setAttribute('draggable', 'false');
+                                element.style.cursor = 'default';
+                            } else if (!(element.style.opacity === '0.25')) {
+                                element.setAttribute('draggable', 'true');
+                                element.style.cursor = 'grab';
+                            }
+                        }
+                    }
+                });
+            });
+        });
     }
 }

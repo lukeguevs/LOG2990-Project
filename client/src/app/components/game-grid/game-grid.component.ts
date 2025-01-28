@@ -152,6 +152,7 @@ export class GameGridComponent implements OnInit {
         if (objectGrid && objectGrid !== 'undefined') {
             this.objectGrid = JSON.parse(objectGrid) as Grid;
             this.selectedGridSize = +this.objectGrid.gridSize;
+            this.dragDropService.setItemCounter(this.selectedGridSize);
             if (this.objectGrid.board) {
                 this.game = new GridGame(this.objectGrid.board, this.objectGrid.gameMode);
             } else {
@@ -212,6 +213,9 @@ export class GameGridComponent implements OnInit {
                     item.style.cursor = 'grab';
                     this.grid[rowIndex][colIndex].item.name = '';
                     this.grid[rowIndex][colIndex].item.description = '';
+                    if (/\d/.test(item.id)) {
+                        this.dragDropService.incrementItemCounter();
+                    }
                 } else {
                     this.grid[rowIndex][colIndex].item.name = id;
                     return;

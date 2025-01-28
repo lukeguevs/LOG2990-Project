@@ -2,6 +2,9 @@
     <div class="title-container">
         <p class="game-text bar-title">Outil à Objets</p>
     </div>
+    <div>
+        <label class="game-text label" style='color: black'>{{ getItemLeft() }}</label>
+    </div>
     @for (group of groupedItems; track group) {
     <ng-container>
         @for (section of filterSectionsByMode(group.sections); track section) {
