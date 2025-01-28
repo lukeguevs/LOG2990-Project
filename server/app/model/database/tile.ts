@@ -4,6 +4,6 @@ import { ApiProperty } from '@nestjs/swagger';
 @Schema()
 export class Tile {
     @ApiProperty()
-    @Prop( {default: ""})
+    @Prop({ default: '' })
     name: string;
 }
