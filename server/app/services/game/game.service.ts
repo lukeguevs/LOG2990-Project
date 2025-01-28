@@ -79,6 +79,7 @@ export class BoardService {
             errors.push('Items cannot be placed on wall tiles');
         }
 
+
         if (errors.length > 0) {
             throw new HttpException(errors, HttpStatus.BAD_REQUEST);
         }
@@ -248,13 +249,12 @@ export class BoardService {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];
-                if (cell.tile.name === "Mur" && cell.item) {
+                if (cell.tile.name.includes('Mur') && !cell.item.name.includes("")) {
                     return false;
                 }
             }
         }
         return true;
     }
-    
       
 }
