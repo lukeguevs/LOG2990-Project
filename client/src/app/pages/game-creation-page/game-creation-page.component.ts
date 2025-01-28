@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { Game } from '@app/classes/game-type';
 import { CardsComponent } from '@app/components/game-creation-cards/cards.component';
-
+import { AdminService } from '@app/services/admin-service';
 @Component({
     selector: 'app-game-creation-page',
     imports: [CardsComponent],
@@ -8,105 +9,23 @@ import { CardsComponent } from '@app/components/game-creation-cards/cards.compon
     templateUrl: './game-creation-page.component.html',
     styleUrl: './game-creation-page.component.scss',
 })
-export class GameCreationPageComponent {
-    cards = [
-        {
-            title: 'la conquête des mages du meuuuuuuuhkkkkkk',
-            description: 'UNe tres longue description  d un jeu super mega incroyable popopooooooooooooooo ',
-            image: 'assets/mapTest.png',
-            gameMode: 'CTF',
-            size: 's',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        {
-            title: 'Card 2',
-            description: 'Description 2',
-            image: 'assets/mapTest.png',
-            gameMode: 'classic',
-            size: 'm',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        { title: 'Card 3', description: 'Description 3', image: 'assets/mapTest.png', gameMode: 'CTF', size: 'l', gameModeImage: '', maxPlayers: 0 },
-        {
-            title: 'Card 1',
-            description: 'Description 1',
-            image: 'assets/mapTest.png',
-            gameMode: 'classic',
-            size: 's',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        { title: 'Card 2', description: 'Description 2', image: 'assets/mapTest.png', gameMode: 'CTF', size: 'm', gameModeImage: '', maxPlayers: 0 },
-        {
-            title: 'Card 3',
-            description: 'Description 3',
-            image: 'assets/mapTest.png',
-            gameMode: 'classic',
-            size: 'l',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        { title: 'Card 1', description: 'Description 1', image: 'assets/mapTest.png', gameMode: 'CTF', size: 's', gameModeImage: '', maxPlayers: 0 },
-        {
-            title: 'Card 2',
-            description: 'Description 2',
-            image: 'assets/mapTest.png',
-            gameMode: 'classic',
-            size: 'm',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        { title: 'Card 3', description: 'Description 3', image: 'assets/mapTest.png', gameMode: 'CTF', size: 'l', gameModeImage: '', maxPlayers: 0 },
-        {
-            title: 'il était une fois dans polyquest boom boom',
-            description: 'UNe tres longue description  d un jeu super mega incroyable ',
-            image: 'assets/mapTest.png',
-            gameMode: 'CTF',
-            size: 's',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        {
-            title: 'Card 2',
-            description: 'Description 2',
-            image: 'assets/mapTest.png',
-            gameMode: 'classic',
-            size: 'm',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        { title: 'Card 3', description: 'Description 3', image: 'assets/mapTest.png', gameMode: 'CTF', size: 'l', gameModeImage: '', maxPlayers: 0 },
-        {
-            title: 'Card 1',
-            description: 'Description 1',
-            image: 'assets/mapTest.png',
-            gameMode: 'classic',
-            size: 's',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        { title: 'Card 2', description: 'Description 2', image: 'assets/mapTest.png', gameMode: 'CTF', size: 'm', gameModeImage: '', maxPlayers: 0 },
-        {
-            title: 'Card 3',
-            description: 'Description 3',
-            image: 'assets/mapTest.png',
-            gameMode: 'classic',
-            size: 'l',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        { title: 'Card 1', description: 'Description 1', image: 'assets/mapTest.png', gameMode: 'CTF', size: 's', gameModeImage: '', maxPlayers: 0 },
-        {
-            title: 'Card 2',
-            description: 'Description 2',
-            image: 'assets/mapTest.png',
-            gameMode: 'classic',
-            size: 'm',
-            gameModeImage: '',
-            maxPlayers: 0,
-        },
-        { title: 'Card 3', description: 'Description 3', image: 'assets/mapTest.png', gameMode: 'CTF', size: 'l', gameModeImage: '', maxPlayers: 0 },
-    ];
+export class GameCreationPageComponent implements OnInit {
+    cards: Game[] = [];
+
+    constructor(private adminService: AdminService) {}
+
+    ngOnInit(): void {
+        this.loadGames();
+    }
+
+    private loadGames(): void {
+        this.adminService.getAllGames().subscribe({
+            next: (games: Game[]) => {
+                this.cards = games;
+            },
+            error: (err) => {
+                alert(`Erreur lors du chargement des jeux : ${err.message || err}`);
+            },
+        });
+    }
 }
