@@ -58,9 +58,7 @@ describe('GameCreationPageComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [GameCreationPageComponent],
-            providers: [
-                { provide: AdminService, useValue: adminServiceSpy }, 
-            ],
+            providers: [{ provide: AdminService, useValue: adminServiceSpy }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(GameCreationPageComponent);
@@ -77,16 +75,12 @@ describe('GameCreationPageComponent', () => {
 
         component.ngOnInit();
         expect(adminServiceSpy.getAllGames).toHaveBeenCalled();
-        expect(component.cards).toEqual([
-            mockGames[0],
-            mockGames[2],
-            mockGames[3],
-        ]);
+        expect(component.cards).toEqual([mockGames[0], mockGames[2], mockGames[3]]);
     });
 
     it('should handle errors from AdminService', () => {
         const error = { message: 'Failed to load games' };
-        spyOn(window, 'alert'); 
+        spyOn(window, 'alert');
         adminServiceSpy.getAllGames.and.returnValue(throwError(() => error));
 
         component.loadGames();
@@ -99,10 +93,10 @@ describe('GameCreationPageComponent', () => {
         adminServiceSpy.getAllGames.and.returnValue(of(mockGames));
 
         component.loadGames();
-        fixture.detectChanges(); 
+        fixture.detectChanges();
 
         const compiled = fixture.nativeElement as HTMLElement;
         const cardElements = compiled.querySelectorAll('.card');
-        expect(cardElements.length).toBe(3); 
+        expect(cardElements.length).toBe(3);
     });
 });
