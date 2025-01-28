@@ -21,7 +21,10 @@ export class AdminPageComponent {
             //.sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
     }
 
-    constructor(private adminService: AdminService, private router: Router) {}
+    constructor(
+        private adminService: AdminService,
+        private router: Router,
+    ) {}
 
     ngOnInit(): void {
         this.fetchGames();
@@ -49,13 +52,13 @@ export class AdminPageComponent {
                 },
                 error: (err) => {
                     console.error('Error trying to edit game:', err);
-                }
+                },
             });
         }
     }
 
     onHideGame(id: string): void {
-        const gameToHide = this.games.find(game => game._id === id);
+        const gameToHide = this.games.find((game) => game._id === id);
         if (gameToHide) {
             this.adminService.updateVisibility(id).subscribe({
                 next: () => {
@@ -69,8 +72,8 @@ export class AdminPageComponent {
     }
 
     onDeleteGame(id: string): void {
-        const gameToDelete = this.games.find(game => game._id === id);
-        const gameToDeleteIndex = this.games.findIndex(game => game._id === id);
+        const gameToDelete = this.games.find((game) => game._id === id);
+        const gameToDeleteIndex = this.games.findIndex((game) => game._id === id);
         if (gameToDelete) {
             this.filteredGames(gameToDelete.gameMode).splice(gameToDeleteIndex, 1);
 
