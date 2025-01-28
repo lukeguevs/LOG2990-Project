@@ -39,7 +39,7 @@ describe('AdminPageComponent', () => {
 
         fixture = TestBed.createComponent(AdminPageComponent);
         component = fixture.componentInstance;
-        fixture.detectChanges(); // ??
+        fixture.detectChanges();
         adminServiceSpy = TestBed.inject(AdminService) as jasmine.SpyObj<AdminService>;
 
         component.games = mockGames;
