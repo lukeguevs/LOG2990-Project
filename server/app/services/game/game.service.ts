@@ -79,6 +79,7 @@ export class BoardService {
             errors.push('Items cannot be placed on wall tiles');
         }
 
+
         if (errors.length > 0) {
             throw new HttpException(errors, HttpStatus.BAD_REQUEST);
         }
@@ -152,7 +153,7 @@ export class BoardService {
     private areTerrainsAccessible(board: any[][]): boolean {
         const rows = board.length;
         const cols = board[0].length;
-        const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte']);
+        const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte', 'PorteOuverte']);
         
         const dfs = (x: number, y: number, visited: Set<string>) => {
             visited.add(`${x},${y}`);
@@ -188,7 +189,7 @@ export class BoardService {
             for (let j = 0; j < cols; j++) {
                 const itemName = board[i][j]?.item?.name;
                 const tileName = board[i][j]?.tile?.name;
-                if (itemName === 'StartingPoint') {
+                if (itemName.includes('StartingPoint')) {
                     startX = i;
                     startY = j;
                 }
@@ -228,33 +229,32 @@ export class BoardService {
 
     private allStartingPointsPlaced(game: GameDocument): boolean {
         const requiredStartingPoints = GridSizeItems[game.gridSize as keyof typeof GridSizeItems];
-        const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name === 'StartingPoint').length;
+        const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name.includes('StartingPoint')).length;
         return actualStartingPoints === requiredStartingPoints;
     }
     
 
     private correctNumberOfItemsPlaced(game: GameDocument): boolean {
         const requiredItems = GridSizeItems[game.gridSize as keyof typeof GridSizeItems];
-        const actualItems = game.board.flat().filter((tile) => tile.item && tile.item?.name !== 'StartingPoint' 
-        && tile.item?.name !== 'Flag').length;
+        const actualItems = game.board.flat().filter((tile) => tile.item && tile.item?.name.includes('StartingPoint') 
+        && !tile.item?.name.includes('flag')).length;
         return actualItems === requiredItems;
     }
     
     private isFlagPlaced(board: any[][]): boolean {
-        return board.flat().some((tile) => tile.item?.name === 'Flag');
+        return board.flat().some((tile) => tile.item?.name.includes('flag'));
     }
 
     private validateItems(board: any[][]): boolean {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];
-                if (cell.tile.name === "Mur" && cell.item) {
+                if (cell.tile.name.includes('Mur') && !cell.item.name.includes("")) {
                     return false;
                 }
             }
         }
         return true;
     }
-    
       
 }
