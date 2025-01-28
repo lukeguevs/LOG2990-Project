@@ -89,30 +89,35 @@ export class BoardService {
 
     async modifyGame(gameId: string, updatedData: any): Promise<string[]> {
         const errors: string[] = [];
-        
+    
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
         if (validationErrors.length > 0) {
             throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
         }
     
         try {
-            console.log(gameId);
-            const existingGame = await this.gameModel.findById(gameId);
-
+            const existingGame = await this.gameModel.findOneAndUpdate(
+                { _id: gameId }, 
+                {
+                    $set: {
+                        name: updatedData.name,
+                        description: updatedData.description,
+                        gameMode: updatedData.gameMode,
+                        isHidden: updatedData.isHidden,
+                        gridSize: updatedData.gridSize,
+                        imagePayload: updatedData.imagePayload,
+                        board: updatedData.board,
+                        lastModified: new Date().toISOString(),
+                    },
+                },
+                { new: true, upsert: false } 
+            );
+    
             if (!existingGame) {
                 this.logger.error(`Game with ID ${gameId} not found.`);
                 throw new HttpException('Game not found.', HttpStatus.NOT_FOUND);
             }
-
-            existingGame.name = updatedData.name;
-            existingGame.description = updatedData.description;
-            existingGame.gameMode = updatedData.gameMode;
-            existingGame.isHidden = updatedData.isHidden;
-            existingGame.gridSize = updatedData.gridSize;
-            existingGame.imagePayload = updatedData.imagePayload;
-            existingGame.board = updatedData.board;
-
-            await existingGame.save();
+    
             this.logger.log(`Game with ID ${gameId} updated successfully.`);
         } catch (error) {
             this.logger.error('Error updating the game:', error);
@@ -121,6 +126,7 @@ export class BoardService {
     
         return errors;
     }
+    
     
     
     private isDoorValid(board: any[][], row: number, col: number): boolean {
