@@ -149,20 +149,6 @@ export class GameGridComponent implements OnInit {
             this.objectGrid = JSON.parse(objectGrid) as Grid;
             this.selectedGridSize = +this.objectGrid.gridSize;
             if (this.objectGrid.board) {
-                for (const row of this.objectGrid.board) {
-                    for (const tile of row) {
-                        if (tile.item.name !== '') {
-                            setTimeout(() => {
-                                const item = document.getElementById(tile.item.name);
-                                if (item) {
-                                    item.style.opacity = '0.25';
-                                    item.draggable = false;
-                                    item.style.cursor = 'default';
-                                }
-                            }, 0);
-                        }
-                    }
-                }
                 this.game = new GridGame(this.objectGrid.board, this.objectGrid.gameMode);
             } else {
                 this.game = new GridGame(+this.selectedGridSize, this.objectGrid.gameMode);
@@ -172,6 +158,20 @@ export class GameGridComponent implements OnInit {
     }
 
     createNewGrid(grid: GridTile[][]): GridTile[][] {
+        for (const row of grid) {
+            for (const tile of row) {
+                if (tile.item.name !== '') {
+                    setTimeout(() => {
+                        const item = document.getElementById(tile.item.name);
+                        if (item) {
+                            item.style.opacity = '0.25';
+                            item.draggable = false;
+                            item.style.cursor = 'default';
+                        }
+                    }, 0);
+                }
+            }
+        }
         return grid.map((row) =>
             row.map((tile) => ({
                 tile: { ...tile.tile },
