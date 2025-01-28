@@ -1,4 +1,4 @@
-import { GameDocument } from '@app/model/database/game';
+import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
 import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
 import { Response } from 'express';
@@ -27,12 +27,12 @@ export class BoardController {
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
             this.logger.error(`Error fetching game with ID ${id}`, error.stack);
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
+            response.status(HttpStatus.NOT_FOUND).send('Game not found');
         }
     }
 
     @Post()
-    async validateGameMap(@Body() gameData: GameDocument, @Res() response: Response): Promise<void> {
+    async validateGameMap(@Body() gameData: GameDto, @Res() response: Response): Promise<void> {
         try {
             const validationResult = await this.boardService.validateAndSaveGame(gameData);
             response.status(HttpStatus.CREATED).json(validationResult);
@@ -43,7 +43,7 @@ export class BoardController {
     }
 
     @Patch(':id')
-    async editingGame(@Body() gameData: GameDocument, @Param('id') id: string, @Res() response: Response): Promise<void> {
+    async editingGame(@Body() gameData: GameDto, @Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
             this.logger.log(`Editing game with ID: ${id}`);
             const result = await this.boardService.modifyGame(id, gameData);
