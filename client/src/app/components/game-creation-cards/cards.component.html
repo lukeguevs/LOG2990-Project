@@ -9,5 +9,5 @@
         </span>
     </div>
     <h2 class="card-title">{{ gameData.name }}</h2>
-    <img [src]="cardImageTest" alt="{{ gameData.name }}" class="card-image" />
+    <img [src]="'data:image/png;base64,' + gameData.imagePayload" alt="cardImageTest" class="card-image" />
 </div>

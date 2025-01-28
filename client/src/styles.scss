@@ -73,7 +73,12 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 html,
 body {
     height: 100%;
-    background-color: #003670;
+    background-color: black;
+    background-image: url('./assets/mainBG.png');
+    background-size: contain;
+    background-repeat: no-repeat; 
+    background-position: center; 
+    background-attachment: fixed;
 }
 body {
     margin: 0;

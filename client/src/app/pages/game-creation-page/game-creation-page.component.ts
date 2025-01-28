@@ -2,9 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { Game } from '@app/classes/game-type';
 import { CardsComponent } from '@app/components/game-creation-cards/cards.component';
 import { AdminService } from '@app/services/admin-service';
+import { RouterLink } from '@angular/router';
 @Component({
     selector: 'app-game-creation-page',
-    imports: [CardsComponent],
+    imports: [CardsComponent, RouterLink],
     standalone: true,
     templateUrl: './game-creation-page.component.html',
     styleUrl: './game-creation-page.component.scss',

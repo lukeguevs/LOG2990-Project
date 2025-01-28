@@ -1,3 +1,9 @@
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+}
 .game-creation-page {
     display: flex;
     flex-direction: column;
@@ -8,18 +14,19 @@
     flex-direction: column;
     align-items: center;
     padding: 2rem;
-    background-color: #000116;
 }
 
 .cards-section {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, 1fr); 
     gap: 1rem;
     width: 100%;
     max-width: 1200px;
     padding: 1rem;
     box-sizing: border-box;
+    height: 100%; 
 }
+
 
 .card {
     display: flex;
@@ -60,6 +67,26 @@
     font-size: 1rem;
     color: #666;
     text-align: center;
+}
+
+.no-games {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    text-align: center;
+    background-color: #000116;
+}
+
+.no-games h2,
+.no-games p {
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-family: 'Press Start 2P', sans-serif;
 }
 
 @media (max-width: 1024px) {
