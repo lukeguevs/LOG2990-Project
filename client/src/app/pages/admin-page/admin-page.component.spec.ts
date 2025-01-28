@@ -1,22 +1,131 @@
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { AdminPageComponent } from './admin-page.component';
+import { AdminService } from '@app/services/admin-service';
+import { Game } from '@app/classes/game-type';
+import { ActivatedRoute } from '@angular/router';
 
-// import { AdminPageComponent } from './admin-page.component';
+fdescribe('AdminPageComponent', () => {
+    let component: AdminPageComponent;
+    let fixture: ComponentFixture<AdminPageComponent>;
+    let adminServiceSpy: jasmine.SpyObj<AdminService>;
+    let mockGames: Game[];
 
-// describe('AdminPageComponent', () => {
-//     let component: AdminPageComponent;
-//     let fixture: ComponentFixture<AdminPageComponent>;
+    beforeEach(async () => {
 
-//     beforeEach(async () => {
-//         await TestBed.configureTestingModule({
-//             imports: [AdminPageComponent],
-//         }).compileComponents();
+        const adminServiceMock = jasmine.createSpyObj('AdminService', [
+            'getAllGames',
+            'getGameById',
+            'updateGameVisibility',
+            'deleteGame',
+        ]);
 
-//         fixture = TestBed.createComponent(AdminPageComponent);
-//         component = fixture.componentInstance;
-//         fixture.detectChanges();
-//     });
+        mockGames = [
+            { _id: '1', name: 'Game 1', gameMode: 'Classic', gridSize: 10, isHidden: false, imagePayload: '', description: '', lastModified: '' },
+            { _id: '2', name: 'Game 2', gameMode: 'CTF', gridSize: 15, isHidden: false, imagePayload: '', description: '', lastModified: '' },
+            { _id: '3', name: 'Game 3', gameMode: 'Classic', gridSize: 20, isHidden: true, imagePayload: '', description: '', lastModified: '' },
+        ];
 
-//     it('should create', () => {
-//         expect(component).toBeTruthy();
-//     });
-// });
+        adminServiceMock.getAllGames.and.returnValue(of([]));
+
+        const activatedRouteMock = {
+            snapshot: {
+                params: {},
+                queryParams: {},
+            },
+        };
+
+        await TestBed.configureTestingModule({
+            imports: [AdminPageComponent],
+            providers: [
+                { provide: AdminService, useValue: adminServiceMock}, 
+                { provide: ActivatedRoute, useValue: activatedRouteMock}
+            ],
+        }).compileComponents();
+
+        fixture = TestBed.createComponent(AdminPageComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();  //??
+        adminServiceSpy = TestBed.inject(AdminService) as jasmine.SpyObj<AdminService>;
+
+        component.games = mockGames;
+    });
+
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
+
+    describe('fetchGames', () => {
+        it('should fetch and populate games', () => {
+            adminServiceSpy.getAllGames.and.returnValue(of(mockGames));
+            component.fetchGames();
+            expect(adminServiceSpy.getAllGames).toHaveBeenCalled();
+            expect(component.games).toEqual(mockGames);
+        });
+        it('should log an error if fetching games fails', ()=> {
+            spyOn(console, 'error');
+            adminServiceSpy.getAllGames.and.returnValue(throwError(() => new Error('Failed to fetch')));
+            component.fetchGames();
+
+            expect(adminServiceSpy.getAllGames).toHaveBeenCalled();
+            expect(console.error).toHaveBeenCalledWith('Error fetching games:', jasmine.any(Error));
+        });
+    });
+
+    describe('filteredGames', () => {
+        it('should filter games by mode', () => {
+            const result = component.filteredGames('Classic');
+            expect(result).toEqual([component.games[0], component.games[2]]);
+        });
+    });
+
+    describe('onEditGame', () => {
+        it('should store the game in sessionStorage when editing', () => {
+            adminServiceSpy.getGameById.and.returnValue(of(mockGames[0]));
+
+            spyOn(sessionStorage, 'setItem');
+            component.onEditGame('1');
+
+            expect(adminServiceSpy.getGameById).toHaveBeenCalledWith('1');
+            expect(sessionStorage.setItem).toHaveBeenCalledWith('gameToEdit', JSON.stringify(mockGames[0]));
+        });
+    });
+
+    describe('onHideGame', () => {
+        it ('should toggle the visibility of a game', () => {
+            adminServiceSpy.updateVisibility.and.returnValue(of(undefined));
+
+            component.onHideGame('1');
+            component.onHideGame('3');
+
+            expect(adminServiceSpy.updateVisibility).toHaveBeenCalledWith('1');
+            expect(adminServiceSpy.updateVisibility).toHaveBeenCalledWith('3');
+            expect(mockGames[0].isHidden).toBeTrue();
+            expect(mockGames[2].isHidden).toBeFalse();
+        });
+
+        it('should do nothing if the game ID does not exist', () => {
+            adminServiceSpy.updateVisibility.and.returnValue(of(undefined));
+            component.onHideGame('invalid-id');
+            expect(adminServiceSpy.updateVisibility).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('onDeleteGame', () => {
+        it('should delete a game from the list', () => {
+            adminServiceSpy.deleteGame.and.returnValue(of(undefined));
+            component.onDeleteGame('2');
+            expect(adminServiceSpy.deleteGame).toHaveBeenCalledWith('2');
+            expect(component.games.length).toBe(2);
+            expect(component.games.find((game) => game._id === '2')).toBeUndefined();
+        });
+        it('should handle error if game deletion fails', () => {
+            adminServiceSpy.deleteGame.and.returnValue(of(undefined));
+            component.onDeleteGame('nonexistent-id');
+            expect(adminServiceSpy.deleteGame).not.toHaveBeenCalled();
+            expect(component.games.length).toBe(3);
+        });
+    });
+
+
+});
