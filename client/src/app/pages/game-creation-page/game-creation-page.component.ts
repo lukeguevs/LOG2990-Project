@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Game } from '@app/classes/game-type';
 import { CardsComponent } from '@app/components/game-creation-cards/cards.component';
 import { AdminService } from '@app/services/admin-service';
-import { RouterLink } from '@angular/router';
 @Component({
     selector: 'app-game-creation-page',
     imports: [CardsComponent, RouterLink],
@@ -19,7 +19,7 @@ export class GameCreationPageComponent implements OnInit {
         this.loadGames();
     }
 
-    private loadGames(): void {
+    loadGames(): void {
         this.adminService.getAllGames().subscribe({
             next: (games: Game[]) => {
                 this.cards = games;
