@@ -16,7 +16,7 @@ fdescribe('AdminPageComponent', () => {
         const adminServiceMock = jasmine.createSpyObj('AdminService', [
             'getAllGames',
             'getGameById',
-            'updateGameVisibility',
+            'updateVisibility',
             'deleteGame',
         ]);
 
@@ -126,6 +126,4 @@ fdescribe('AdminPageComponent', () => {
             expect(component.games.length).toBe(3);
         });
     });
-
-
 });
