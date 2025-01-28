@@ -277,8 +277,10 @@ export class GameGridComponent implements OnInit {
     }
 
     async saveGrid() {
+        this.game.grid = this.grid;
         if (GridVerfier.validateGameMapFromFrontend(this.game)) {
             this.showError(GridVerfier.validateGameMapFromFrontend(this.game));
+            this.game.grid = this.objectGrid.board;
             return;
         }
         this.objectGrid.board = this.grid;
