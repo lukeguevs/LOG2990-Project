@@ -1,0 +1,75 @@
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    flex-direction: column;
+    align-content: center;
+    padding: 20px;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Arial', sans-serif;
+    gap: 20px;
+    position: relative;
+}
+
+.header {
+    text-align: center;
+}
+
+.player-list {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #3a3f47;
+    height: 300px;
+}
+
+.chat {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #3a3f47;
+    max-height: 200px;
+    overflow-y: auto;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 300px;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+}
+
+.loading-container {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.spinner {
+    width: 80px;
+    height: 80px;
+    border: 8px solid #e0e0e0;
+    border-top: 8px solid #0078d7;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-text {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    color: #ffffff;
+}
