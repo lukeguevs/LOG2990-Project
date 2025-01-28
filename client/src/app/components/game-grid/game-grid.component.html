@@ -11,7 +11,7 @@
         (mousedown)="onMouseDown($event)"
     >
         @for (row of grid; track row; let rowIndex = $index) {
-        <div class="row" [ngStyle]="{ height: getTileSize() }">
+        <div class="row">
             @for (tile of row; track tile; let colIndex = $index) {
             <div
                 class="tile"
@@ -46,7 +46,8 @@
                     width="32"
                     [matTooltip] = "getItemDescription(rowIndex, colIndex)"
                     matTooltipClass = "custom-tooltip"
-                    [style.cursor] = "getCursorStyle(rowIndex, colIndex)"
+                    [style.cursor] = "getCursorStyle()"
+    
                 />
                 }
             </div>

@@ -227,7 +227,7 @@ export class BoardService {
     
 
     private calculateTerrainPercentage(board: any[][]): number {
-        const terrain = ['TuileDeBase', 'Glace', 'Eau', 'PorteOuverte', 'Porte'];
+        const terrain = ['TuileDeBase', 'Glace', 'Eau'];
         const totalTiles = board.length * board[0].length;
         const terrainTiles = board.flat().filter((tile) => terrain.includes(tile.tile.name)).length;
         return (terrainTiles / totalTiles) * 100;

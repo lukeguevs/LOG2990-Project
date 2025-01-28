@@ -20,7 +20,7 @@ export class GridVerfier {
         }
 
         if (this.calculateTerrainPercentage(grid) < 50) {
-            errors += `Les tuiles de terres occupent seulement ${this.calculateTerrainPercentage(grid)}% du terrain.\n DOIT ÊTRE >= 50%. \n`;
+            errors += `Les tuiles de terrain occupent seulement ${this.calculateTerrainPercentage(grid)}% de la map.\n DOIT ÊTRE >= 50%. \n`;
         }
 
         if (!this.correctNumberOfItemsPlaced(game)) {
@@ -80,10 +80,10 @@ export class GridVerfier {
     }
 
     private static calculateTerrainPercentage(grid: GridTile[][]): number {
-        const specialTiles = ['Glace', 'Eau', 'PorteOuverte', 'Porte'];
+        const terrainTiles = ['Glace', 'Eau', 'TuileDeBase'];
         const totalTiles = grid.length * grid[0].length;
-        const totalSpecialTiles = grid.flat().filter((tile) => specialTiles.includes(tile.tile.name)).length;
-        return 100 - (totalSpecialTiles / totalTiles) * 100;
+        const totalTerrainTiles = grid.flat().filter((tile) => terrainTiles.includes(tile.tile.name)).length;
+        return (totalTerrainTiles / totalTiles) * 100;
     }
 
     private static allStartingPointsPlaced(game: GridGame): boolean {

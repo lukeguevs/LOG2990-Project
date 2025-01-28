@@ -22,7 +22,7 @@ export class TileBarComponent implements OnInit {
         [
             'Porte',
             'Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\n ' +
-                "Si la porte est sélectionnée, cliquer sur un autre porte pour l'ouvrir.",
+                "Si la porte est sélectionnée, cliquer sur une autre porte pour l'ouvrir.",
         ],
         ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
     ]);

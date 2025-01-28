@@ -1,5 +1,5 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
-import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, ChangeDetectorRef } from '@angular/core';
 import { GridGame } from '@app/classes/grid';
 import { GridTile, Grid } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
@@ -38,7 +38,15 @@ export class GameGridComponent implements OnInit {
     constructor(
         private dragDropService: DragDropService,
         private errorMessage: MatSnackBar,
+        private cdr: ChangeDetectorRef
     ) {}
+
+    @HostListener('window:resize', ['$event'])
+  onResize(event: Event): void {
+        this.getTileSize();
+        this.cdr.detectChanges();
+        
+  }
 
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
@@ -67,7 +75,7 @@ export class GameGridComponent implements OnInit {
 
     }
 
-    getCursorStyle(rowIndex: number, colIndex: number): string {
+    getCursorStyle(): string {
         if (this.clickedObject !== 'TuileDeBase') {
             return 'default';
         } else {
