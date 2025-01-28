@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Game } from '@app/classes/game-type';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
@@ -13,7 +13,7 @@ import { AdminService } from '@app/services/admin-service';
     standalone: true,
     imports: [CommonModule, RouterLink, GameCardComponent, CollapsibleMenuComponent],
 })
-export class AdminPageComponent {
+export class AdminPageComponent implements OnInit {
     games: Game[] = [];
     filteredGames(mode: string) {
         return this.games
@@ -21,7 +21,10 @@ export class AdminPageComponent {
             .sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
     }
 
-    constructor(private adminService: AdminService, private router: Router) {}
+    constructor(
+        private adminService: AdminService,
+        private router: Router,
+    ) {}
 
     ngOnInit(): void {
         this.fetchGames();
@@ -63,13 +66,13 @@ export class AdminPageComponent {
                 },
                 error: (err) => {
                     console.error('Error trying to edit game:', err);
-                }
+                },
             });
         }
     }
 
     onHideGame(id: string): void {
-        const gameToHide = this.games.find(game => game._id === id);
+        const gameToHide = this.games.find((game) => game._id === id);
         if (gameToHide) {
             this.adminService.updateVisibility(id).subscribe({
                 next: () => {
@@ -83,8 +86,8 @@ export class AdminPageComponent {
     }
 
     onDeleteGame(id: string): void {
-        const gameToDelete = this.games.find(game => game._id === id);
-        const gameToDeleteIndex = this.games.findIndex(game => game._id === id);
+        const gameToDelete = this.games.find((game) => game._id === id);
+        const gameToDeleteIndex = this.games.findIndex((game) => game._id === id);
         if (gameToDelete) {
             this.filteredGames(gameToDelete.gameMode).splice(gameToDeleteIndex, 1);
 
