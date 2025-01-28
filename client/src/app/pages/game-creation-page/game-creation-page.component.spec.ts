@@ -4,6 +4,8 @@ import { GameCreationPageComponent } from './game-creation-page.component';
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@app/classes/game-type';
 
+const EXPECTED_VISIBLE_CARDS = 3;
+
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
     let fixture: ComponentFixture<GameCreationPageComponent>;
@@ -97,6 +99,6 @@ describe('GameCreationPageComponent', () => {
 
         const compiled = fixture.nativeElement as HTMLElement;
         const cardElements = compiled.querySelectorAll('.card');
-        expect(cardElements.length).toBe(3);
+        expect(cardElements.length).toBe(EXPECTED_VISIBLE_CARDS);
     });
 });

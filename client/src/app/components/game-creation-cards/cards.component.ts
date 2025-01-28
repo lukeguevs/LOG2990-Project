@@ -66,7 +66,7 @@ export class CardsComponent implements OnInit {
                     alert("Le jeu n'est plus disponible.");
                     window.location.reload();
                 } else {
-                    console.log('Cool, le jeu est disponible.');
+                    // console.log('Cool, le jeu est disponible.');
                 }
             },
             error: (err) => {
