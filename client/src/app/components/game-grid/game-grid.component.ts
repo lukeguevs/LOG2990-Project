@@ -42,28 +42,38 @@ export class GameGridComponent implements OnInit {
 
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
-        if (!this.isDragging) return;
         this.isMoving = true;
-
         let target = event.target as HTMLElement;
-        if (target && target.parentElement?.classList.contains('tile')) {
-            target = target.parentElement as HTMLElement;
-            const rowIndex = target.getAttribute('data-row');
-            const colIndex = target.getAttribute('data-col');
-            if (rowIndex && colIndex) {
-                const existingItemId = this.grid[+rowIndex][+colIndex].item.name;
-                if (this.grid[+rowIndex][+colIndex].item.name.includes('item')) {
-                    const existingItem = document.getElementById(existingItemId);
-                    if (existingItem) {
-                        this.handleTileUpdate(existingItem, +rowIndex, +colIndex);
+
+
+        if (this.isDragging) {
+            if (target && target.parentElement?.classList.contains('tile')) {
+                target = target.parentElement as HTMLElement;
+                const rowIndex = target.getAttribute('data-row');
+                const colIndex = target.getAttribute('data-col');
+                if (rowIndex && colIndex) {
+                    const existingItemId = this.grid[+rowIndex][+colIndex].item.name;
+                    if (this.grid[+rowIndex][+colIndex].item.name.includes('item')) {
+                        const existingItem = document.getElementById(existingItemId);
+                        if (existingItem) {
+                            this.handleTileUpdate(existingItem, +rowIndex, +colIndex);
+                        }
                     }
+                    this.updateTile(+rowIndex, +colIndex);
                 }
-                this.updateTile(+rowIndex, +colIndex);
             }
+            event.preventDefault();
         }
-        event.preventDefault();
+
     }
 
+    getCursorStyle(rowIndex: number, colIndex: number): string {
+        if (this.clickedObject !== 'TuileDeBase') {
+            return 'default';
+        } else {
+            return 'grab';
+        }
+    }
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
         this.dragDropService.onDragEnd(event);
@@ -280,6 +290,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getItemDescription(rowIndex: number, colIndex: number) {
+        if (this.clickedObject !== 'TuileDeBase') return '';
         return this.grid[rowIndex][colIndex].item.description;
     }
 
