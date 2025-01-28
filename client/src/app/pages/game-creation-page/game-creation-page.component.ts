@@ -22,9 +22,10 @@ export class GameCreationPageComponent implements OnInit {
     loadGames(): void {
         this.adminService.getAllGames().subscribe({
             next: (games: Game[]) => {
-                this.cards = games;
+                this.cards = games.filter((game) => !game.isHidden);
             },
             error: (err) => {
+                this.cards = [];
                 alert(`Erreur lors du chargement des jeux : ${err.message || err}`);
             },
         });
