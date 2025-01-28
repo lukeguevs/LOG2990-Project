@@ -40,9 +40,9 @@ export class GameGridComponent implements OnInit {
         private errorMessage: MatSnackBar,
     ) {}
 
-
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
+        if (!this.isDragging) return;
         this.isMoving = true;
         let target = event.target as HTMLElement;
 
@@ -77,12 +77,12 @@ export class GameGridComponent implements OnInit {
         this.isDragging = false;
         this.isMoving = false;
     }
-    
+
     @HostListener('document:contextmenu', ['$event'])
     onContextMenu(event: MouseEvent) {
         event.preventDefault();
     }
-    
+
     getCursorStyle(): string {
         if (this.clickedObject !== 'TuileDeBase') {
             return 'default';
@@ -294,7 +294,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getTileSize(): string {
-        return `calc(70vmin / ${this.selectedGridSize})`;
+        return `calc(300pt / ${this.selectedGridSize})`;
     }
 
     getId(rowIndex: number, colIndex: number): string {
