@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Game } from '@app/classes/game-type';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
@@ -13,18 +13,19 @@ import { AdminService } from '@app/services/admin-service';
     standalone: true,
     imports: [CommonModule, RouterLink, GameCardComponent, CollapsibleMenuComponent],
 })
-export class AdminPageComponent {
+export class AdminPageComponent implements OnInit {
     games: Game[] = [];
+    errorMessage: string = '';
+
+    constructor(
+      private adminService: AdminService,
+      private router: Router,
+    ) {}
+
     filteredGames(mode: string) {
         return this.games
             .filter((game) => game.gameMode === mode)
-            //.sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
     }
-
-    constructor(
-        private adminService: AdminService,
-        private router: Router,
-    ) {}
 
     ngOnInit(): void {
         this.fetchGames();
@@ -37,7 +38,7 @@ export class AdminPageComponent {
                 this.games = data;
             },
             error: (err) => {
-                console.error('Error fetching games:', err);
+                this.errorMessage = err;
             },
         });
     }
@@ -51,7 +52,7 @@ export class AdminPageComponent {
                     this.router.navigate(['/map-editor']);
                 },
                 error: (err) => {
-                    console.error('Error trying to edit game:', err);
+                    this.errorMessage = 'Error trying to edit game: ' + err;
                 },
             });
         }
@@ -65,7 +66,7 @@ export class AdminPageComponent {
                     gameToHide.isHidden = !gameToHide.isHidden;
                 },
                 error: (err) => {
-                    console.error('Error updating game visibility:', err);
+                    this.errorMessage = 'Error updating game visibility: ' + err.message;
                 },
             });
         }
@@ -82,7 +83,7 @@ export class AdminPageComponent {
                     this.games.splice(gameToDeleteIndex, 1);
                 },
                 error: (err) => {
-                    console.error('Error deleting game:', err);
+                    this.errorMessage = 'Error deleting game:' + err;
                 },
             });
         }
