@@ -31,7 +31,7 @@ export class GridGame {
         return Array.from({ length: this.size }, () =>
             Array.from({ length: this.size }, () => ({
                 tile: { name: 'TuileDeBase' },
-                item: { name: '', description: ''},
+                item: { name: '', description: '' },
             })),
         );
     }

@@ -38,21 +38,13 @@ export class GameGridComponent implements OnInit {
     constructor(
         private dragDropService: DragDropService,
         private errorMessage: MatSnackBar,
-        private cdr: ChangeDetectorRef
     ) {}
 
-    @HostListener('window:resize', ['$event'])
-  onResize(event: Event): void {
-        this.getTileSize();
-        this.cdr.detectChanges();
-        
-  }
 
     @HostListener('document:mousemove', ['$event'])
     onMouseMove(event: MouseEvent) {
         this.isMoving = true;
         let target = event.target as HTMLElement;
-
 
         if (this.isDragging) {
             if (target && target.parentElement?.classList.contains('tile')) {
@@ -72,16 +64,8 @@ export class GameGridComponent implements OnInit {
             }
             event.preventDefault();
         }
-
     }
 
-    getCursorStyle(): string {
-        if (this.clickedObject !== 'TuileDeBase') {
-            return 'default';
-        } else {
-            return 'grab';
-        }
-    }
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
         this.dragDropService.onDragEnd(event);
@@ -93,12 +77,19 @@ export class GameGridComponent implements OnInit {
         this.isDragging = false;
         this.isMoving = false;
     }
-
+    
     @HostListener('document:contextmenu', ['$event'])
     onContextMenu(event: MouseEvent) {
         event.preventDefault();
     }
-
+    
+    getCursorStyle(): string {
+        if (this.clickedObject !== 'TuileDeBase') {
+            return 'default';
+        } else {
+            return 'grab';
+        }
+    }
     showError(message: string) {
         this.errorMessage.open(message, 'Close', {
             duration: 3000,

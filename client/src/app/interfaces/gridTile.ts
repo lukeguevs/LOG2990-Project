@@ -1,6 +1,6 @@
 export interface GridTile {
     tile: { name: string };
-    item: { name: string, description: string };
+    item: { name: string; description: string };
 }
 
 export interface Grid {
