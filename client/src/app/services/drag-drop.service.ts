@@ -30,6 +30,10 @@ export class DragDropService {
         this.itemCounter.next(this.itemCounter.value + 1);
     }
 
+    decrementItemCounter(): void {
+        this.itemCounter.next(this.itemCounter.value - 1);
+    }
+
     observeItemCounter(): BehaviorSubject<number> {
         return this.itemCounter;
     }
@@ -54,7 +58,7 @@ export class DragDropService {
 
     onDragStart(event: DragEvent, item: string, itemDescription: string): void {
         this.setIsDragging(true);
-        event.dataTransfer?.setData('text', item + "," + itemDescription);
+        event.dataTransfer?.setData('text', item + ',' + itemDescription);
 
         const target = event.target as HTMLElement;
 

@@ -92,7 +92,7 @@ export class GameGridComponent implements OnInit {
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
         const item = event.dataTransfer?.getData('text')?.split(',')[0];
-        const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];;
+        const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];
         let target = event.target as HTMLElement;
         if (item && itemDescription && target.parentElement?.classList.contains('tile')) {
             target = target.parentElement as HTMLElement;
@@ -118,7 +118,7 @@ export class GameGridComponent implements OnInit {
         event.preventDefault();
     }
 
-    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string, itemDescription:string): void {
+    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string, itemDescription: string): void {
         this.dragDropService.onDragStart(event, item, itemDescription);
         this.draggedItemCoords = [rowIndex, colIndex];
     }
@@ -152,7 +152,6 @@ export class GameGridComponent implements OnInit {
         if (objectGrid && objectGrid !== 'undefined') {
             this.objectGrid = JSON.parse(objectGrid) as Grid;
             this.selectedGridSize = +this.objectGrid.gridSize;
-            this.dragDropService.setItemCounter(this.selectedGridSize);
             if (this.objectGrid.board) {
                 this.game = new GridGame(this.objectGrid.board, this.objectGrid.gameMode);
             } else {
@@ -163,6 +162,7 @@ export class GameGridComponent implements OnInit {
     }
 
     createNewGrid(grid: GridTile[][]): GridTile[][] {
+        this.dragDropService.setItemCounter(this.selectedGridSize);
         for (const row of grid) {
             for (const tile of row) {
                 if (tile.item.name !== '') {
@@ -172,6 +172,9 @@ export class GameGridComponent implements OnInit {
                             item.style.opacity = '0.25';
                             item.draggable = false;
                             item.style.cursor = 'default';
+                            if (/\d/.test(item.id)) {
+                                this.dragDropService.decrementItemCounter();
+                            }
                         }
                     }, 0);
                 }
