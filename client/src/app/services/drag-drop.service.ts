@@ -18,10 +18,10 @@ export class DragDropService {
         this.isDragging.next(isDragging);
     }
 
-    onDragStart(event: DragEvent, item: string): void {
+    onDragStart(event: DragEvent, item: string, itemDescription: string): void {
         this.setIsDragging(true);
-        event.dataTransfer?.setData('text', item);
-
+        event.dataTransfer?.setData('text', item + "," + itemDescription);
+        
         const target = event.target as HTMLElement;
 
         if (target) {

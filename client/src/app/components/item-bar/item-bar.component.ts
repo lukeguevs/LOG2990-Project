@@ -113,14 +113,14 @@ export class ItemBarComponent implements OnInit {
         }
     }
 
-    onDragStart(event: DragEvent, item: string): void {
-        this.dragDropService.onDragStart(event, item);
+    onDragStart(event: DragEvent, item: string, itemDescription: string): void {
+        this.dragDropService.onDragStart(event, item, itemDescription);
     }
 
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
         const target = event.target as HTMLElement;
-        const id = event.dataTransfer?.getData('text');
+        const id = event.dataTransfer?.getData('text')?.split(',')[0];
         if (target) {
             target.style.opacity = '1';
             target.draggable = true;

@@ -5,6 +5,7 @@ import { GridTile, Grid } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
 // eslint-disable-next-line no-restricted-imports
+import { MatTooltip } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { GridVerfier } from '@app/classes/gridVerifier';
 // eslint-disable-next-line no-restricted-imports
@@ -17,7 +18,7 @@ const GRID_SIZE_10 = 10;
     standalone: true,
     templateUrl: './game-grid.component.html',
     styleUrls: ['./game-grid.component.scss'],
-    imports: [NgStyle, NgOptimizedImage],
+    imports: [NgStyle, NgOptimizedImage, MatTooltip],
 })
 export class GameGridComponent implements OnInit {
     @Input() clickedObject: string = 'TuileDeBase';
@@ -90,14 +91,16 @@ export class GameGridComponent implements OnInit {
 
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
-        const item = event.dataTransfer?.getData('text');
+        const item = event.dataTransfer?.getData('text')?.split(',')[0];
+        const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];;
         let target = event.target as HTMLElement;
-        if (item && target.parentElement?.classList.contains('tile')) {
+        if (item && itemDescription && target.parentElement?.classList.contains('tile')) {
             target = target.parentElement as HTMLElement;
             const rowIndex = target?.getAttribute('data-row');
             const colIndex = target?.getAttribute('data-col');
             if (rowIndex && colIndex) {
                 this.grid[+rowIndex][+colIndex].item.name = item;
+                this.grid[+rowIndex][+colIndex].item.description = itemDescription;
                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
                     this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
                 }
@@ -114,8 +117,8 @@ export class GameGridComponent implements OnInit {
         event.preventDefault();
     }
 
-    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string): void {
-        this.dragDropService.onDragStart(event, item);
+    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string, itemDescription:string): void {
+        this.dragDropService.onDragStart(event, item, itemDescription);
         this.draggedItemCoords = [rowIndex, colIndex];
     }
 
@@ -265,6 +268,10 @@ export class GameGridComponent implements OnInit {
 
     getItem(rowIndex: number, colIndex: number) {
         return this.grid[rowIndex][colIndex].item.name;
+    }
+
+    getItemDescription(rowIndex: number, colIndex: number) {
+        return this.grid[rowIndex][colIndex].item.description;
     }
 
     getTileSize(): string {

@@ -39,11 +39,13 @@
                     [alt]="getItemImage(rowIndex, colIndex)"
                     class="item-icon"
                     draggable="true"
-                    (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex))"
+                    (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex), getItemDescription(rowIndex, colIndex))"
                     (mousedown)="onMouseDown($event, rowIndex, colIndex)"
                     [id]="getId(rowIndex, colIndex)"
                     height="32"
                     width="32"
+                    [matTooltip] = "getItemDescription(rowIndex, colIndex)"
+                    matTooltipClass = "custom-tooltip"
                 />
                 }
             </div>

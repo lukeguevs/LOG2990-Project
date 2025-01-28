@@ -16,7 +16,7 @@
                         [alt]="''"
                         [id]="item.id"
                         draggable="true"
-                        (dragstart)="onDragStart($event, item.id)"
+                        (dragstart)="onDragStart($event, item.id, item.tooltip)"
                         (dragend)="onDragEnd($event)"
                         (dragover)="allowDrop($event)"
                         (drop)="onDrop($event)"
