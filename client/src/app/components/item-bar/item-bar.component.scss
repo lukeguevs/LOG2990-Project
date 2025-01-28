@@ -9,11 +9,11 @@
     gap: 8pt;
     margin-top: 10pt;
     border: 2pt solid #111970;
-    padding: 8pt;
+    padding: 4pt;
     background-color: #f9f9f9;
     border-radius: 5pt;
     min-height: 1px;
-    width: 90%;
+    width: 80%;
 }
 
 .item-row {
@@ -23,30 +23,28 @@
     width: 100%;
 }
 
-.one-item {
-    justify-content: center;
-}
-
 .item-icon {
     border: 2pt solid #111970;
     border-radius: 5pt;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 8pt;
+    padding: 4pt;
     background-color: white;
     color: #111970;
     transition:
         transform 0.2s,
         background-color 0.2s;
-    width: 45%;
+    width: 40%;
     img {
         cursor: grab;
+        max-width: 80%;
+        max-height: 80%;
     }
 }
 
 .item-icon:hover {
-    transform: scale(1.05);
+    transform: scale(1.03);
 }
 
 .label {
@@ -55,6 +53,6 @@
     text-align: center;
     margin-top: 8pt;
     margin-bottom: 1pt;
-    font-size: 8pt;
+    font-size: 7pt;
     font-weight: normal;
 }

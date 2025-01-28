@@ -42,21 +42,35 @@ export class ItemBarComponent implements OnInit {
         {
             sections: [
                 {
-                    label: 'Items Aléatoires',
+                    label: 'Attributs',
                     items: [
                         [
                             { id: 'item-1', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
                             { id: 'item-2', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
                         ],
+                    ],
+                },
+                {
+                    label: 'Conditionnel',
+                    items: [
                         [
                             { id: 'item-3', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
                             { id: 'item-4', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
                         ],
+                    ],
+                },
+                {
+                    label: 'Fonctionnement',
+                    items: [
                         [
                             { id: 'item-5', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
                             { id: 'item-6', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
                         ],
                     ],
+                },
+                {
+                    label: 'Item Aléatoire',
+                    items: [[{ id: 'item-7', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' }]],
                 },
                 {
                     label: 'Drapeau',
@@ -124,18 +138,22 @@ export class ItemBarComponent implements OnInit {
 
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
-        switch (this.mapSize) {
-            case SIZE10:
-                itemCount = SMALL_ITEM;
-                break;
-            case SIZE15:
-                itemCount = MED_ITEM;
-                break;
-            case SIZE20:
-                itemCount = BIG_ITEM;
-                break;
-            default:
-                itemCount = MED_ITEM;
+        if (items[0][0].id.includes('StartingPoint-')) {
+            switch (this.mapSize) {
+                case SIZE10:
+                    itemCount = SMALL_ITEM;
+                    break;
+                case SIZE15:
+                    itemCount = MED_ITEM;
+                    break;
+                case SIZE20:
+                    itemCount = BIG_ITEM;
+                    break;
+                default:
+                    itemCount = MED_ITEM;
+            }
+        } else {
+            return items;
         }
 
         return items.slice(0, Math.ceil(itemCount / 2)).map((row) => row.slice(0, 2));
@@ -143,7 +161,6 @@ export class ItemBarComponent implements OnInit {
 
     filterSectionsByMode(sections: Section[]): Section[] {
         if (this.mode === 'Classic') {
-            // @ts-ignore
             return sections.filter((section) => section.label !== 'Drapeau');
         }
         return sections;
