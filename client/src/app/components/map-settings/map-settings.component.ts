@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { MatTooltip } from '@angular/material/tooltip';
 
 const GRID_SIZE_SMALL = 10;
 
@@ -9,7 +10,7 @@ const GRID_SIZE_SMALL = 10;
     standalone: true,
     templateUrl: './map-settings.component.html',
     styleUrls: ['./map-settings.component.scss'],
-    imports: [FormsModule],
+    imports: [FormsModule, MatTooltip],
 })
 export class MapSettingsComponent {
     gameMode: string = 'Classic';
