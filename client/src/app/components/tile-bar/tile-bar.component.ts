@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { TILE_IMAGES } from 'src/assets/images/imagePaths';
 
 @Component({
     selector: 'app-tile-bar',
@@ -10,19 +11,38 @@ import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
     styleUrls: ['./tile-bar.component.scss'],
     imports: [CommonModule, MatTooltip, MatTooltipModule],
 })
-export class TileBarComponent {
+export class TileBarComponent implements OnInit {
     @Output() clicked = new EventEmitter<string>();
-    tiles = ['Ice', 'Water', 'Door', 'Wall'];
+    tiles = ['Glace', 'Eau', 'Porte', 'Mur'];
+    preloadTiles: string[] = ['TuileDeBase', 'PorteOuverte'];
+
+    tileDescriptions = new Map<string, string>([
+        ['Eau', "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
+        ['Glace', "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],
+        [
+            'Porte',
+            'Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\n ' +
+                "Si la porte est sélectionnée, cliquer sur un autre porte pour l'ouvrir.",
+        ],
+        ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
+    ]);
 
     currentTileDescription = '';
 
-    // eslint-disable-next-line @typescript-eslint/member-ordering
-    tileDescriptions = new Map<string, string>([
-        ['Water', 'Water tile, useful for creating rivers.'],
-        ['Ice', 'Slippery ice tile, hard to walk on.'],
-        ['Door', 'A door tile, allows entry and exit.'],
-        ['Wall', "Duh, it's a wall"],
-    ]);
+    constructor(private dragDropService: DragDropService) {}
+
+    ngOnInit() {
+        this.dragDropService.isDragging$.subscribe((isDragging) => {
+            if (isDragging) {
+                this.currentTileDescription = '';
+            }
+            this.clicked.emit('TuileDeBase');
+        });
+    }
+
+    getTileImage(tile: string): string {
+        return TILE_IMAGES.get(tile) as string;
+    }
 
     onClick(tile: string) {
         if (this.currentTileDescription !== tile) {
@@ -30,7 +50,7 @@ export class TileBarComponent {
             this.clicked.emit(tile);
         } else {
             this.currentTileDescription = '';
-            this.clicked.emit('');
+            this.clicked.emit('TuileDeBase');
         }
     }
 }

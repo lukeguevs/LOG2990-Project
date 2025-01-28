@@ -1,9 +1,151 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { MatTooltip } from '@angular/material/tooltip';
+import { Grid } from '@app/interfaces/gridTile';
+
+const startingImagePath = './assets/circles/';
+
+const SIZE10 = 10;
+const SIZE15 = 15;
+const SIZE20 = 20;
+const SMALL_ITEM = 2;
+const MED_ITEM = 4;
+const BIG_ITEM = 6;
+
+interface Item {
+    id: string;
+    image: string;
+    tooltip: string;
+}
+
+interface Section {
+    label: string;
+    items: Item[][];
+}
+
+interface GroupedItem {
+    sections: Section[];
+}
 
 @Component({
     selector: 'app-item-bar',
     standalone: true,
     templateUrl: './item-bar.component.html',
     styleUrls: ['./item-bar.component.scss'],
+    imports: [MatTooltip],
 })
-export class ItemBarComponent {}
+export class ItemBarComponent implements OnInit {
+    mapSize: number;
+    mode: string;
+
+    groupedItems: GroupedItem[] = [
+        {
+            sections: [
+                {
+                    label: 'Items Aléatoires',
+                    items: [
+                        [
+                            { id: 'item-1', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                            { id: 'item-2', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                        ],
+                        [
+                            { id: 'item-3', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                            { id: 'item-4', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                        ],
+                        [
+                            { id: 'item-5', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                            { id: 'item-6', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                        ],
+                    ],
+                },
+                {
+                    label: 'Drapeau',
+                    items: [[{ id: 'item-flag', image: `${startingImagePath}flag.png`, tooltip: 'Drapeau' }]],
+                },
+                {
+                    label: 'Positions de Départ',
+                    items: [
+                        [
+                            { id: 'item-StartingPoint-blue', image: `${startingImagePath}blue.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-red', image: `${startingImagePath}red.png`, tooltip: 'Point de Départ Joueur' },
+                        ],
+                        [
+                            { id: 'item-StartingPoint-green', image: `${startingImagePath}green.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-lightBlue', image: `${startingImagePath}lightBlue.png`, tooltip: 'Point de Départ Joueur' },
+                        ],
+                        [
+                            { id: 'item-StartingPoint-yellow', image: `${startingImagePath}yellow.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-purple', image: `${startingImagePath}purple.png`, tooltip: 'Point de Départ Joueur' },
+                        ],
+                    ],
+                },
+            ],
+        },
+    ];
+
+    constructor(private dragDropService: DragDropService) {}
+
+    @HostListener('document:dragend', ['$event'])
+    onDragEnd(event: DragEvent) {
+        this.dragDropService.onDragEnd(event);
+    }
+
+    ngOnInit() {
+        const game = sessionStorage.getItem('gameToEdit');
+        if (game && game !== 'undefined') {
+            const gameObject = JSON.parse(game) as Grid;
+            this.mapSize = +gameObject.gridSize;
+            this.mode = gameObject.gameMode;
+        }
+    }
+
+    onDragStart(event: DragEvent, item: string): void {
+        this.dragDropService.onDragStart(event, item);
+    }
+
+    onDrop(event: DragEvent) {
+        this.dragDropService.setIsDragging(false);
+        const target = event.target as HTMLElement;
+        const id = event.dataTransfer?.getData('text');
+        if (target) {
+            target.style.opacity = '1';
+            target.draggable = true;
+            target.style.cursor = 'grab';
+        }
+        if (id && id.includes('tile-')) {
+            const item = document.getElementById(id);
+            item?.parentElement?.removeChild(item);
+        }
+    }
+
+    allowDrop(event: DragEvent) {
+        event.preventDefault();
+    }
+
+    filterItemsByMapSize(items: Item[][]): Item[][] {
+        let itemCount: number;
+        switch (this.mapSize) {
+            case SIZE10:
+                itemCount = SMALL_ITEM;
+                break;
+            case SIZE15:
+                itemCount = MED_ITEM;
+                break;
+            case SIZE20:
+                itemCount = BIG_ITEM;
+                break;
+            default:
+                itemCount = MED_ITEM;
+        }
+
+        return items.slice(0, Math.ceil(itemCount / 2)).map((row) => row.slice(0, 2));
+    }
+
+    filterSectionsByMode(sections: Section[]): Section[] {
+        if (this.mode === 'Classic') {
+            // @ts-ignore
+            return sections.filter((section) => section.label !== 'Drapeau');
+        }
+        return sections;
+    }
+}

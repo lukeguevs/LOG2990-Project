@@ -1,20 +1,21 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-game-card',
     templateUrl: './game-card.component.html',
     styleUrls: ['./game-card.component.scss'],
-    imports: [RouterLink, MatTooltip, MatTooltipModule],
+    standalone: true,
+    imports: [MatTooltip, MatTooltipModule],
 })
 export class GameCardComponent {
-    @Input() imageUrl: string = '';
-    @Input() name: string = '';
-    @Input() size: string = '';
-    @Input() lastModified: string = '';
-    @Input() isHidden: boolean = false;
-    @Input() gameDescription: string = '';
+    @Input() imagePayload: string;
+    @Input() name: string;
+    @Input() gridSize: number;
+    @Input() gameMode: string;
+    @Input() lastModified: string;
+    @Input() isHidden: boolean;
+    @Input() description: string;
 
     @Output() edit = new EventEmitter<void>();
     @Output() hide = new EventEmitter<void>();

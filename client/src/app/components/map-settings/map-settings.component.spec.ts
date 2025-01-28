@@ -1,27 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MapSettingsComponent } from '@app/components/map-settings/map-settings.component';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ElementRef } from '@angular/core';
+import { MapSettingsComponent } from './map-settings.component';
 
 describe('MapSettingsComponent', () => {
     let component: MapSettingsComponent;
     let fixture: ComponentFixture<MapSettingsComponent>;
-    let mockRouter: jasmine.SpyObj<Router>;
+    let routerSpy: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
-        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+        const routerSpyObj = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
-            imports: [MapSettingsComponent],
-            providers: [{ provide: Router, useValue: mockRouter }],
+            imports: [FormsModule, MapSettingsComponent],
+            providers: [{ provide: Router, useValue: routerSpyObj }],
         }).compileComponents();
+
+        routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
     });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(MapSettingsComponent);
         component = fixture.componentInstance;
-
-        component.gameNameInputRef = new ElementRef(document.createElement('input'));
         fixture.detectChanges();
     });
 
@@ -29,32 +29,42 @@ describe('MapSettingsComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should navigate to the editor route with correct state on form submit', () => {
-        component.gameName = 'TestGame';
-        component.gameMode = 'classique';
-        component.mapSize = '10x10';
-
-        component.onSubmit();
-
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/editor/TestGame'], {
-            state: { gameName: 'TestGame', gameMode: 'classique', mapSize: '10x10' },
-        });
+    it('should initialize with default values', () => {
+        expect(component.gameMode).toBe('Classic');
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        expect(component.mapSize).toBe(10);
     });
 
-    it('should highlight the input field in red when gameName is empty and onClick is called', () => {
-        component.gameName = '';
-        component.onClick();
+    it('should clear sessionStorage, set gameToEdit, and navigate on submit', async () => {
+        spyOn(sessionStorage, 'clear');
+        spyOn(sessionStorage, 'setItem');
 
-        const inputStyle = component.gameNameInputRef.nativeElement.style;
-        expect(inputStyle.border).toBe('5pt solid red');
-        expect(inputStyle.color).toBe('red');
+        await component.onSubmit();
+
+        expect(sessionStorage.clear).toHaveBeenCalled();
+        expect(sessionStorage.setItem).toHaveBeenCalledWith(
+            'gameToEdit',
+            JSON.stringify({
+                gridSize: 10,
+                gameMode: 'Classic',
+            }),
+        );
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['map-editor']);
     });
 
-    it('should reset input field styling when onFilling is called', () => {
-        component.onFilling();
+    it('should use updated values when submitting', async () => {
+        component.gameMode = 'CTF';
+        component.mapSize = 15;
+        spyOn(sessionStorage, 'setItem');
 
-        const inputStyle = component.gameNameInputRef.nativeElement.style;
-        expect(inputStyle.border).toBe('5pt solid black');
-        expect(inputStyle.color).toBe('black');
+        await component.onSubmit();
+
+        expect(sessionStorage.setItem).toHaveBeenCalledWith(
+            'gameToEdit',
+            JSON.stringify({
+                gridSize: 15,
+                gameMode: 'CTF',
+            }),
+        );
     });
 });

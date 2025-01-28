@@ -1,6 +1,8 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+
+const GRID_SIZE_SMALL = 10;
 
 @Component({
     selector: 'app-map-settings',
@@ -10,28 +12,15 @@ import { Router } from '@angular/router';
     imports: [FormsModule],
 })
 export class MapSettingsComponent {
-    @ViewChild('gameNameInput') gameNameInputRef!: ElementRef;
-    gameName: string = '';
-    gameMode: string = 'classique';
-    mapSize: string = '10x10';
+    gameMode: string = 'Classic';
+    mapSize: number = GRID_SIZE_SMALL;
 
     constructor(private router: Router) {}
 
-    onSubmit(): void {
-        this.router.navigate([`/editor/${this.gameName}`], {
-            state: { gameName: this.gameName, gameMode: this.gameMode, mapSize: this.mapSize },
-        });
-    }
-
-    onClick(): void {
-        if (!this.gameName) {
-            this.gameNameInputRef.nativeElement.style.border = '5pt solid red';
-            this.gameNameInputRef.nativeElement.style.color = 'red';
-        }
-    }
-
-    onFilling(): void {
-        this.gameNameInputRef.nativeElement.style.border = '5pt solid black';
-        this.gameNameInputRef.nativeElement.style.color = 'black';
+    async onSubmit(): Promise<void> {
+        sessionStorage.clear();
+        const gameToEdit = { gridSize: this.mapSize, gameMode: this.gameMode };
+        sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
+        await this.router.navigate(['map-editor']);
     }
 }

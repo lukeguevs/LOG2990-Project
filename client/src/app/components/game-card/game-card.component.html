@@ -1,14 +1,14 @@
 <div class="game-card">
-    <div class="map-image" [matTooltip]="gameDescription" matTooltipClass="custom-tooltip">
-        <img [src]="imageUrl" alt="Game Thumbnail" />
+    <div class="map-image" [matTooltip]="description" matTooltipClass="custom-tooltip">
+        <img [src]="'data:image/png;base64,' + imagePayload" />
     </div>
     <div class="game-details">
         <h2>{{ name }}</h2>
-        <p>{{ size }}</p>
-        <p>{{ lastModified }}</p>
+        <p id="map-size">{{ gridSize }}x{{ gridSize }}</p>
+        <p id="last-modified">{{ lastModified }}</p>
     </div>
     <div class="game-actions">
-        <button (click)="onEdit()" routerLink="/editor/:id">
+        <button (click)="onEdit()">
             <img src="assets/edit.png" alt="Edit" />
         </button>
     </div>

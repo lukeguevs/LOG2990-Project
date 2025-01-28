@@ -1,24 +1,51 @@
 <div class="container">
     <div class="new-game-btn-wrapper">
-        <button class="button" (click)="addNewGame()">Créer un nouveau jeu</button>
+        <button class="button" routerLink="/settings-editor">Créer un nouveau jeu</button>
     </div>
-    <table class="game-table game-text">
-        <tbody>
-            <tr *ngIf="games.length === 0">
-                <td>Wow, c'est vide ici...</td>
-            </tr>
-            <tr *ngFor="let game of games; let i = index">
-                <app-game-card
-                    [imageUrl]="game.image"
-                    [name]="game.name"
-                    [size]="game.size"
-                    [lastModified]="game.lastModified"
-                    [gameDescription]="game.gameDescription"
-                    (edit)="onEditGame(i)"
-                    (hide)="onHideGame(i)"
-                    (delete)="onDeleteGame(i)"
-                ></app-game-card>
-            </tr>
-        </tbody>
-    </table>
+
+    <app-collapsible-menu label="Classic" [games]="filteredGames('Classic')">
+        <table class="game-table game-text">
+            <tbody>
+                <tr *ngIf="filteredGames('Classic').length === 0">
+                    <td>Wow, c'est vide ici...</td>
+                </tr>
+                <tr *ngFor="let game of filteredGames('Classic')">
+                    <app-game-card
+                        [imagePayload]="game.imagePayload"
+                        [name]="game.name"
+                        [gridSize]="game.gridSize"
+                        [lastModified]="(game.lastModified | date: 'yyyy-MM-dd HH:mm:ss') || 'N/A'"
+                        [isHidden]="game.isHidden"
+                        [description]="game.description"
+                        (edit)="onEditGame(game._id)"
+                        (hide)="onHideGame(game._id)"
+                        (delete)="onDeleteGame(game._id)"
+                    ></app-game-card>
+                </tr>
+            </tbody>
+        </table>
+    </app-collapsible-menu>
+
+    <app-collapsible-menu label="Capture The Flag" [games]="filteredGames('CTF')">
+        <table class="game-table game-text">
+            <tbody>
+                <tr *ngIf="filteredGames('CTF').length === 0">
+                    <td>Wow, c'est vide ici...</td>
+                </tr>
+                <tr *ngFor="let game of filteredGames('CTF')">
+                    <app-game-card
+                        [imagePayload]="game.imagePayload"
+                        [name]="game.name"
+                        [gridSize]="game.gridSize"
+                        [lastModified]="(game.lastModified | date: 'yyyy-MM-dd HH:mm:ss') || 'N/A'"
+                        [isHidden]="game.isHidden"
+                        [description]="game.description"
+                        (edit)="onEditGame(game._id)"
+                        (hide)="onHideGame(game._id)"
+                        (delete)="onDeleteGame(game._id)"
+                    ></app-game-card>
+                </tr>
+            </tbody>
+        </table>
+    </app-collapsible-menu>
 </div>
