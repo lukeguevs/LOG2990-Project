@@ -5,7 +5,7 @@ import { AdminService } from '@app/services/admin-service';
 import { Game } from '@app/classes/game-type';
 import { ActivatedRoute } from '@angular/router';
 
-fdescribe('AdminPageComponent', () => {
+describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let fixture: ComponentFixture<AdminPageComponent>;
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
