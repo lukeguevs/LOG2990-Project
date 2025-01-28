@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Game } from '@app/classes/game-type';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
 import { GameCardComponent } from '@app/components/game-card/game-card.component';
@@ -17,7 +17,10 @@ export class AdminPageComponent implements OnInit {
     games: Game[] = [];
     errorMessage: string = '';
 
-    constructor(private adminService: AdminService) {}
+    constructor(
+      private adminService: AdminService,
+      private router: Router,
+    ) {}
 
     filteredGames(mode: string) {
         return this.games
