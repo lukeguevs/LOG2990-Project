@@ -107,7 +107,8 @@ export class GameGridComponent implements OnInit {
 
     allowDrop(event: DragEvent) {
         const target = event.target as HTMLElement;
-        if (this.nonTerrainTiles.includes(target.id)) {
+        const tile = target.parentElement;
+        if (this.nonTerrainTiles.includes(target.id) || (tile && tile.childElementCount > 1)) {
             return;
         }
         event.preventDefault();
@@ -148,29 +149,29 @@ export class GameGridComponent implements OnInit {
             this.objectGrid = JSON.parse(objectGrid) as Grid;
             this.selectedGridSize = +this.objectGrid.gridSize;
             if (this.objectGrid.board) {
-                for (const row of this.objectGrid.board) {
-                    for (const tile of row) {
-                        if (tile.item.name !== '') {
-                            setTimeout(() => {
-                                const item = document.getElementById(tile.item.name);
-                                if (item) {
-                                    item.style.opacity = '0.25';
-                                    item.draggable = false;
-                                    item.style.cursor = 'default';
-                                }
-                            }, 0);
-                        }
-                    }
-                }
                 this.game = new GridGame(this.objectGrid.board, this.objectGrid.gameMode);
             } else {
                 this.game = new GridGame(+this.selectedGridSize, this.objectGrid.gameMode);
             }
         }
-        this.grid = this.game.grid;
+        this.grid = this.createNewGrid(this.game.grid);
     }
 
     createNewGrid(grid: GridTile[][]): GridTile[][] {
+        for (const row of grid) {
+            for (const tile of row) {
+                if (tile.item.name !== '') {
+                    setTimeout(() => {
+                        const item = document.getElementById(tile.item.name);
+                        if (item) {
+                            item.style.opacity = '0.25';
+                            item.draggable = false;
+                            item.style.cursor = 'default';
+                        }
+                    }, 0);
+                }
+            }
+        }
         return grid.map((row) =>
             row.map((tile) => ({
                 tile: { ...tile.tile },
@@ -276,8 +277,10 @@ export class GameGridComponent implements OnInit {
     }
 
     async saveGrid() {
+        this.game.grid = this.grid;
         if (GridVerfier.validateGameMapFromFrontend(this.game)) {
             this.showError(GridVerfier.validateGameMapFromFrontend(this.game));
+            this.game.grid = this.objectGrid.board;
             return;
         }
         this.objectGrid.board = this.grid;
@@ -291,19 +294,12 @@ export class GameGridComponent implements OnInit {
             try {
                 const canvas = await html2canvas(grid as HTMLElement, {
                     useCORS: true,
-                    scale: 0.5,
+                    scale: 1,
                 });
 
                 const imgData = canvas.toDataURL('image/png');
                 this.objectGrid.imagePayload = imgData.split(',')[1];
                 sessionStorage.setItem('gameToEdit', JSON.stringify(this.objectGrid));
-
-                // TODO : send the payload to the server and when the client asks
-                //  for it send the payload and convert like this
-
-                // const imgElement = document.createElement('img');
-                // imgElement.src = `data:image/png;base64,${imagePayload}`;
-                // document.body.appendChild(imgElement);
             } catch (error) {
                 alert(error);
             }

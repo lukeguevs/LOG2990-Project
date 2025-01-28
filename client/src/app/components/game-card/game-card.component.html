@@ -1,6 +1,6 @@
 <div class="game-card">
     <div class="map-image" [matTooltip]="description" matTooltipClass="custom-tooltip">
-        <img [src]="imagePayload"/>
+        <img [src]="'data:image/png;base64,' + imagePayload" />
     </div>
     <div class="game-details">
         <h2>{{ name }}</h2>
@@ -8,7 +8,7 @@
         <p id="last-modified">{{ lastModified }}</p>
     </div>
     <div class="game-actions">
-        <button (click)="onEdit()" routerLink="/map-editor">
+        <button (click)="onEdit()">
             <img src="assets/edit.png" alt="Edit" />
         </button>
     </div>

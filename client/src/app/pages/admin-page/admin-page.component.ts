@@ -20,11 +20,14 @@ export class AdminPageComponent implements OnInit {
     constructor(private adminService: AdminService) {}
 
     filteredGames(mode: string) {
-        return this.games.filter((game) => game.gameMode === mode);
+        return this.games
+            .filter((game) => game.gameMode === mode)
+            //.sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
     }
 
     ngOnInit(): void {
         this.fetchGames();
+        sessionStorage.clear();
     }
 
     fetchGames(): void {
@@ -58,6 +61,7 @@ export class AdminPageComponent implements OnInit {
             this.adminService.getGameById(id).subscribe({
                 next: () => {
                     sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
+                    this.router.navigate(['/map-editor']);
                 },
                 error: (err) => {
                     this.errorMessage = 'Error trying to edit game: ' + err;

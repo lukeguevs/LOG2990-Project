@@ -3,11 +3,11 @@ import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-enum GridSizeItems {
-    '10x10' = 2,
-    '15x15' = 4,
-    '20x20' = 6,
-}
+const GridSizeItems: Record<number, number> = {
+    10: 2,
+    15: 4,
+    20: 6,
+};
 
 @Injectable()
 export class BoardService {
@@ -38,8 +38,9 @@ export class BoardService {
 
     async validateGameMapFromFrontend(gameData: any): Promise<string[]> {
         const errors: string[] = [];
-        const { board, gridSize } = gameData;
-        const [rows, cols] = gridSize.split('x').map(Number);
+        const board  = gameData.board;
+        const rows = gameData.gridSize;
+        const cols = gameData.gridSize;
 
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
@@ -78,6 +79,7 @@ export class BoardService {
             errors.push('Items cannot be placed on wall tiles');
         }
 
+
         if (errors.length > 0) {
             throw new HttpException(errors, HttpStatus.BAD_REQUEST);
         }
@@ -87,30 +89,35 @@ export class BoardService {
 
     async modifyGame(gameId: string, updatedData: any): Promise<string[]> {
         const errors: string[] = [];
-        
+    
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
         if (validationErrors.length > 0) {
             throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
         }
     
         try {
-            console.log(gameId);
-            const existingGame = await this.gameModel.findById(gameId);
-
+            const existingGame = await this.gameModel.findOneAndUpdate(
+                { _id: gameId }, 
+                {
+                    $set: {
+                        name: updatedData.name,
+                        description: updatedData.description,
+                        gameMode: updatedData.gameMode,
+                        isHidden: updatedData.isHidden,
+                        gridSize: updatedData.gridSize,
+                        imagePayload: updatedData.imagePayload,
+                        board: updatedData.board,
+                        lastModified: new Date().toISOString(),
+                    },
+                },
+                { new: true, upsert: false } 
+            );
+    
             if (!existingGame) {
                 this.logger.error(`Game with ID ${gameId} not found.`);
                 throw new HttpException('Game not found.', HttpStatus.NOT_FOUND);
             }
-
-            existingGame.name = updatedData.name;
-            existingGame.description = updatedData.description;
-            existingGame.gameMode = updatedData.gameMode;
-            existingGame.isHidden = updatedData.isHidden;
-            existingGame.gridSize = updatedData.gridSize;
-            existingGame.imagePayload = updatedData.imagePayload;
-            existingGame.board = updatedData.board;
-
-            await existingGame.save();
+    
             this.logger.log(`Game with ID ${gameId} updated successfully.`);
         } catch (error) {
             this.logger.error('Error updating the game:', error);
@@ -119,6 +126,7 @@ export class BoardService {
     
         return errors;
     }
+    
     
     
     private isDoorValid(board: any[][], row: number, col: number): boolean {
@@ -151,7 +159,7 @@ export class BoardService {
     private areTerrainsAccessible(board: any[][]): boolean {
         const rows = board.length;
         const cols = board[0].length;
-        const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte']);
+        const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte', 'PorteOuverte']);
         
         const dfs = (x: number, y: number, visited: Set<string>) => {
             visited.add(`${x},${y}`);
@@ -187,7 +195,7 @@ export class BoardService {
             for (let j = 0; j < cols; j++) {
                 const itemName = board[i][j]?.item?.name;
                 const tileName = board[i][j]?.tile?.name;
-                if (itemName === 'StartingPoint') {
+                if (itemName.includes('StartingPoint')) {
                     startX = i;
                     startY = j;
                 }
@@ -227,33 +235,32 @@ export class BoardService {
 
     private allStartingPointsPlaced(game: GameDocument): boolean {
         const requiredStartingPoints = GridSizeItems[game.gridSize as keyof typeof GridSizeItems];
-        const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name === 'StartingPoint').length;
+        const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name.includes('StartingPoint')).length;
         return actualStartingPoints === requiredStartingPoints;
     }
     
 
     private correctNumberOfItemsPlaced(game: GameDocument): boolean {
         const requiredItems = GridSizeItems[game.gridSize as keyof typeof GridSizeItems];
-        const actualItems = game.board.flat().filter((tile) => tile.item && tile.item?.name !== 'StartingPoint' 
-        && tile.item?.name !== 'Flag').length;
+        const actualItems = game.board.flat().filter((tile) => tile.item && tile.item?.name.includes('StartingPoint') 
+        && !tile.item?.name.includes('flag')).length;
         return actualItems === requiredItems;
     }
     
     private isFlagPlaced(board: any[][]): boolean {
-        return board.flat().some((tile) => tile.item?.name === 'Flag');
+        return board.flat().some((tile) => tile.item?.name.includes('flag'));
     }
 
     private validateItems(board: any[][]): boolean {
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];
-                if (cell.tile.name === "Mur" && cell.item) {
+                if (cell.tile.name.includes('Mur') && !cell.item.name.includes("")) {
                     return false;
                 }
             }
         }
         return true;
     }
-    
       
 }
