@@ -103,6 +103,7 @@ export class GameGridComponent implements OnInit {
                 this.grid[+rowIndex][+colIndex].item.description = itemDescription;
                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
                     this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
+                    this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.description = '';
                 }
             }
         }
@@ -210,6 +211,7 @@ export class GameGridComponent implements OnInit {
                     item.draggable = true;
                     item.style.cursor = 'grab';
                     this.grid[rowIndex][colIndex].item.name = '';
+                    this.grid[rowIndex][colIndex].item.description = '';
                 } else {
                     this.grid[rowIndex][colIndex].item.name = id;
                     return;
@@ -327,6 +329,7 @@ export class GameGridComponent implements OnInit {
             existingItem.draggable = true;
             existingItem.style.cursor = 'grab';
             this.grid[+rowIndex][+colIndex].item.name = '';
+            this.grid[+rowIndex][+colIndex].item.description = '';
         }
 
         if (!this.nonTerrainTiles.includes(this.clickedObject) || this.clickedObject !== 'TuileDeBase') {
