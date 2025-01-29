@@ -79,7 +79,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getCursorStyle(): string {
-        if (this.clickedObject !== 'TuileDeBase') {
+        if (this.clickedObject !== TileTypes.DEFAULT) {
             return 'default';
         } else {
             return 'grab';
@@ -128,7 +128,7 @@ export class GameGridComponent implements OnInit {
     }
 
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        if (event.button === 0 && this.clickedObject !== 'TuileDeBase') {
+        if (event.button === 0 && this.clickedObject !== TileTypes.DEFAULT) {
             this.isDragging = true;
             this.isDeleting = false;
         } else if (event.button === 2) {
@@ -237,25 +237,25 @@ export class GameGridComponent implements OnInit {
         let cell = this.grid[rowIndex][colIndex].tile.name;
 
         if (!this.isDeleting) {
-            if (this.clickedObject === 'Porte' && !this.isMoving) {
+            if (this.clickedObject === TileTypes.DOOR && !this.isMoving) {
                 cell = this.toggleDoor(cell);
             } else if (this.clickedObject) {
                 cell = this.clickedObject;
             }
         } else {
-            cell = 'TuileDeBase';
+            cell = TileTypes.DEFAULT;
         }
 
         this.grid[rowIndex][colIndex].tile.name = cell;
     }
 
     toggleDoor(cell: string) {
-        if (cell !== 'Porte' && this.clickedObject === 'Porte' && !this.isMoving) {
-            return 'Porte';
-        } else if (cell === 'Porte' && !this.isMoving) {
-            return 'PorteOuverte';
-        } else if (cell === 'PorteOuverte') {
-            return 'Porte';
+        if (cell !== TileTypes.DOOR && this.clickedObject === TileTypes.DOOR && !this.isMoving) {
+            return TileTypes.DOOR;
+        } else if (cell === TileTypes.DOOR && !this.isMoving) {
+            return TileTypes.OPENED_DOOR;
+        } else if (cell === TileTypes.OPENED_DOOR) {
+            return TileTypes.DOOR;
         }
         return cell;
     }
@@ -284,7 +284,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getItemDescription(rowIndex: number, colIndex: number) {
-        if (this.clickedObject !== 'TuileDeBase') return '';
+        if (this.clickedObject !== TileTypes.DEFAULT) return '';
         return this.grid[rowIndex][colIndex].item.description;
     }
 
@@ -344,7 +344,7 @@ export class GameGridComponent implements OnInit {
             this.grid[+rowIndex][+colIndex].item.description = '';
         }
 
-        if (NON_TERRAIN_TILES.includes(this.clickedObject) || this.clickedObject !== 'TuileDeBase') {
+        if (NON_TERRAIN_TILES.includes(this.clickedObject) || this.clickedObject !== TileTypes.DEFAULT) {
             this.updateTile(rowIndex, colIndex);
             return;
         }

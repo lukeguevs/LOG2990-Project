@@ -16,6 +16,10 @@ export class TileBarComponent implements OnInit {
 
     currentTileDescription = '';
 
+    protected readonly tiles = TILES.filter((tile) => !PRELOAD_TILES.includes(tile));
+    protected readonly preloadTiles = PRELOAD_TILES;
+    protected readonly tileDescriptions = TILE_DESCRIPTIONS;
+
     constructor(private dragDropService: DragDropService) {}
 
     ngOnInit() {
@@ -40,8 +44,4 @@ export class TileBarComponent implements OnInit {
             this.clicked.emit('TuileDeBase');
         }
     }
-
-    protected readonly TILES = TILES;
-    protected readonly PRELOAD_TILES = PRELOAD_TILES;
-    protected readonly TILE_DESCRIPTIONS = TILE_DESCRIPTIONS;
 }

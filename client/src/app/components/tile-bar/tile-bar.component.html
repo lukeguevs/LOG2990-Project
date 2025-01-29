@@ -2,7 +2,7 @@
     <div class="title-container">
         <p class="game-text bar-title">Outil à Tuile</p>
     </div>
-    @for (tile of TILES; track tile) {
+    @for (tile of tiles; track tile) {
     <ng-container>
         <label class="game-text label">{{ tile }}</label>
         <div class="tile-container">
@@ -10,7 +10,7 @@
                 class="tile-icon"
                 [ngClass]="{ 'selected-border': currentTileDescription === tile }"
                 (click)="onClick(tile)"
-                [matTooltip]="TILE_DESCRIPTIONS.get(tile)"
+                [matTooltip]="tileDescriptions.get(tile)"
                 matTooltipClass="custom-tooltip"
                 matTooltipPosition="right"
                 type="button"
@@ -21,7 +21,7 @@
     </ng-container>
     }
 </div>
-@for (tile of PRELOAD_TILES; track tile) {
+@for (tile of preloadTiles; track tile) {
 <div class="preload">
     <img draggable="false" [src]="getTileImage(tile)" [alt]="tile" class="tile-image" height="1" width="1" />
 </div>

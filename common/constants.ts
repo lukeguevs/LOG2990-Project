@@ -10,22 +10,23 @@ export enum GameSizes {
     BIG = 20,
 }
 
-export const TILE_IMAGES = new Map<string, string>([
-    ['Eau', './assets/images/WaterTile.png'],
-    ['Glace', './assets/images/IceTile.png'],
-    ['Mur', './assets/images/WallTile.png'],
-    ['PorteOuverte', './assets/images/OpenedDoor.png'],
-    ['Porte', './assets/images/ClosedDoor.png'],
-    ['TuileDeBase', './assets/images/GroundTile.png'],
-]);
-
 export enum TileTypes {
     ICE = 'Glace',
     WATER = 'Eau',
     DOOR = 'Porte',
     WALL = 'Mur',
+    OPENED_DOOR = 'PorteOuverte',
     DEFAULT = 'TuileDeBase',
 }
+
+export const TILE_IMAGES = new Map<string, string>([
+    [TileTypes.WATER, './assets/images/WaterTile.png'],
+    [TileTypes.ICE, './assets/images/IceTile.png'],
+    [TileTypes.WALL, './assets/images/WallTile.png'],
+    [TileTypes.OPENED_DOOR, './assets/images/OpenedDoor.png'],
+    [TileTypes.DOOR, './assets/images/ClosedDoor.png'],
+    [TileTypes.DEFAULT, './assets/images/GroundTile.png'],
+]);
 
 export const TILES = Object.values(TileTypes);
 
