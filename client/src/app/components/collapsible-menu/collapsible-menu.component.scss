@@ -1,5 +1,7 @@
 .menu-container {
     width: 150vmin;
+    justify-content: center;
+    align-items: center;
 }
 
 .menu-toggle {
@@ -16,16 +18,24 @@
     font-weight: bold;
     font-size: 3vmin;
     text-align: left;
+    justify-content: center;
 }
 
 .menu {
     overflow: hidden;
     height: 0;
     transition: height 0.3s ease-out;
+    justify-content: center;
+    text-align: center;
+    display: flex;
 }
 
 .menu.open {
     height: auto;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+
 }
 
 .arrow {
