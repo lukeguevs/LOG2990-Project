@@ -4,38 +4,25 @@
     justify-content: center;
     flex-direction: column;
     align-content: center;
-    padding: 20px;
-    border-radius: 8px;
+    padding: 4vmin;
     color: #fff;
     font-family: 'Arial', sans-serif;
-    gap: 20px;
+    gap: 2vmin;
+    align-items: center;
 }
 
 .new-game-btn-wrapper {
     display: flex;
     justify-content: center;
-    margin-bottom: 20px;
-}
-
-.new-game-btn {
-    background-color: #1a1a2e;
-    color: #fff;
-    border: 2px solid #1f4068;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-    text-transform: uppercase;
-}
-
-.new-game-btn:hover {
-    background-color: #1f4068;
+    margin-bottom: 1vmin;
+    align-items: center;
+    font-size: 4vmin;
 }
 
 .game-table {
-    width: 1200px;
+    width: 150vmin;
     border-collapse: separate;
-    border-spacing: 0 15px;
+    border-spacing: 0 1vmin;
 }
 
 thead th {
@@ -52,22 +39,6 @@ tbody td {
     height: 100px;
 }
 
-.game-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 20px;
-    border-radius: 8px;
-    background-color: #1a1a2e;
-    color: #fff;
-}
-
-.game-card img {
-    width: 60px;
-    height: 60px;
-    border-radius: 4px;
-    margin-right: 10px;
-}
 
 .game-details h2 {
     font-size: 18px;
@@ -93,4 +64,11 @@ tbody td {
 
 .game-actions button:hover {
     background-color: #1f4068;
+}
+
+.button{
+    width: 40vmin;
+    height: 4vmin;
+    margin-bottom: 1vmin;
+    font-size: 1.5vmin;
 }

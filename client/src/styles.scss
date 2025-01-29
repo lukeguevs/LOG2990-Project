@@ -87,8 +87,11 @@ body {
     font-size: 3vmin;
     text-align: center;
     color: white;
-    margin: 0;
-    padding: 0;
+    margin: 0.5vmin;
+    padding: 0.5vmin;
+    display: flex;
+    justify-content: center;
+
 }
 
 input {
@@ -96,22 +99,26 @@ input {
 }
 
 .button {
-    margin-top: 10pt;
-    width: 200pt;
+    margin-top: 2vmin;
+    margin-bottom: 1vmin;
+    width: 30vmin;
     text-align: center;
     background-color: white;
-    border: 2pt solid #0056b3;
-    border-radius: 20pt;
-    padding: 20pt;
+    border: 0.5vmin solid #0056b3;
+    border-radius: 5vmin;
+    padding: 5vmin;
     font-family: 'Press Start 2P', sans-serif;
     transition-duration: 0.3s;
     display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 10vmin;
 }
 
 .button:hover {
     cursor: pointer;
     background-color: #0056b3;
-    border: 2pt solid white;
+    border: 0.5vmin solid white;
     color: white;
 }
 
@@ -119,7 +126,7 @@ input {
     width: 15vw;
     height: 100vh;
     background-color: slategrey;
-    border-left: 2pt solid black;
+    border-left: 0.5vmin solid black;
 
     display: flex;
     flex-direction: column;
@@ -137,6 +144,7 @@ input {
     position: sticky;
     z-index: 10;
     border-bottom: 2pt solid black;
+    display: flex;
 }
 
 .bar-title {
@@ -151,26 +159,27 @@ input {
     background-color: #f5deb3 !important;
     color: #000000 !important;
     font-family: 'Courier New', Courier, monospace !important;
-    font-size: 10pt !important;
-    padding: 8pt 12pt !important;
-    border: 2pt solid #a0522d !important;
-    border-radius: 4pt !important;
-    box-shadow: 2pt 2pt 5pt rgba(0, 0, 0, 0.2) !important;
-    position: relative;
-    white-space: pre-line;
+    font-size: 2.5vmin !important;
+    padding: 1vmin 2vmin !important;
+    border: 0.5vmin solid #a0522d !important;
+    border-radius: 1vmin !important;
+    box-shadow: 0.5vmin  0.5vmin 2pt rgba(0, 0, 0, 0.2) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    display: flex;
 }
 .settings-tooltip{
     background-color: #000000 !important;
     color: #ffa500 !important;
     font-family: 'Press Start 2P', sans-serif!important;
-    font-size: 10pt !important;
-    padding: 8pt 12pt !important;
-    border-radius: 4pt !important;
+    font-size: 2vmin !important;
+    padding: 2vmin 2vmin !important;
+    border-radius: 1vmin !important;
     box-shadow: none !important;
     position: relative;
     white-space: pre-line;
 }
-
 
 
 .label {

@@ -1,5 +1,5 @@
 .menu-container {
-    width: 1200px;
+    width: 150vmin;
 }
 
 .menu-toggle {
@@ -8,14 +8,13 @@
     background-color: #007bff;
     color: white;
     cursor: pointer;
-    margin-top: 10px;
     text-align: center;
     border: 2px solid #0056b3;
-    border-radius: 20px;
-    padding: 20px;
+    border-radius: 3vmin;
+    padding: 2vmin;
     font-family: 'Press Start 2P', sans-serif;
     font-weight: bold;
-    font-size: large;
+    font-size: 3vmin;
     text-align: left;
 }
 

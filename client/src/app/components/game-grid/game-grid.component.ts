@@ -294,7 +294,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getTileSize(): string {
-        return `calc(75vmin / ${this.selectedGridSize})`;
+        return `calc(70vmin / ${this.selectedGridSize})`;
     }
 
     getId(rowIndex: number, colIndex: number): string {
