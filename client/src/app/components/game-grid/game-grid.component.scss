@@ -17,8 +17,8 @@
     justify-content: center;
     align-items: center;
     width: 100%;
-    padding: 8px;
-    gap: 20pt;
+    padding: 1vmin;
+    gap: 5vmin;
     box-sizing: border-box;
 }
 
@@ -26,13 +26,13 @@
     align-items: center;
     display: flex;
     justify-content: center;
-    width: 150pt;
-    margin-bottom: 20pt;
+    width: 30vmin;
+    margin-bottom: 5vmin;
     &:hover {
         cursor: pointer;
     }
-    font-size: 7pt;
-    height: 25pt;
+    font-size: 1.4vmin;
+    height: 8vmin;
 }
 
 
@@ -67,7 +67,7 @@
 }
 
 .tile:hover {
-    border: 2pt solid darkred;
+    border: 0.5vmin solid darkred;
 }
 
 .tile-image {

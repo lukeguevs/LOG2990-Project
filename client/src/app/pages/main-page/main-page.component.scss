@@ -18,15 +18,19 @@ body {
 }
 
 .logo {
-    width: 500px;
+    width: 50vmin;
     height: auto;
+    display: flex;
 }
 
 .team-name {
-    margin-top: 0.25em;
-    margin-bottom: 0.25em;
+    margin-top: 2vmin;
+    margin-bottom: 2vmin;
     font-family: 'Press Start 2P', sans-serif;
     color: #ffa500;
+    font-size: 10pt;
+    align-items: center;
+
 }
 
 .header-item {
