@@ -17,7 +17,8 @@ export class GridVerifier {
         }
 
         if (this.calculateTerrainPercentage(grid) < FIFTY) {
-            errors += `Les tuiles de terrain occupent seulement ${this.calculateTerrainPercentage(grid)}% de la map.\n DOIT ÊTRE >= 50%. \n`;
+            errors += `Les tuiles de terrain occupent seulement ${this.calculateTerrainPercentage(grid)}% de la carte.
+            \n DOIT ÊTRE >= 50%. \n`;
         }
 
         if (!this.correctNumberOfItemsPlaced(game)) {
