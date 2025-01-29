@@ -1,5 +1,5 @@
 import { GridTile } from '@app/interfaces/gridTile';
-import { GameSizes } from '@common/constants';
+import { GameSizes, TileTypes } from '@common/constants';
 
 export class GridGame {
     grid: GridTile[][];
@@ -28,7 +28,7 @@ export class GridGame {
     private initializeGrid(): GridTile[][] {
         return Array.from({ length: this.size }, () =>
             Array.from({ length: this.size }, () => ({
-                tile: { name: 'TuileDeBase' },
+                tile: { name: TileTypes.DEFAULT },
                 item: { name: '', description: '' },
             })),
         );

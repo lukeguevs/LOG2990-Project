@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES } from '@common/constants';
+import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES, TileTypes } from '@common/constants';
 
 @Component({
     selector: 'app-tile-bar',
@@ -27,7 +27,7 @@ export class TileBarComponent implements OnInit {
             if (isDragging) {
                 this.currentTileDescription = '';
             }
-            this.clicked.emit('TuileDeBase');
+            this.clicked.emit(TileTypes.DEFAULT);
         });
     }
 
@@ -41,7 +41,7 @@ export class TileBarComponent implements OnInit {
             this.clicked.emit(tile);
         } else {
             this.currentTileDescription = '';
-            this.clicked.emit('TuileDeBase');
+            this.clicked.emit(TileTypes.DEFAULT);
         }
     }
 }

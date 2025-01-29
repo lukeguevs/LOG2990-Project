@@ -6,7 +6,7 @@ import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { GridVerfier } from '@app/classes/gridVerifier';
+import { GridVerifier } from '@app/classes/gridVerifier';
 import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes } from '@common/constants';
 
 @Component({
@@ -116,7 +116,7 @@ export class GameGridComponent implements OnInit {
     allowDrop(event: DragEvent) {
         const target = event.target as HTMLElement;
         const tile = target.parentElement;
-        if (NON_TERRAIN_TILES.includes(target.id) || (tile && tile.childElementCount > 1)) {
+        if (NON_TERRAIN_TILES.includes(target.id as TileTypes) || (tile && tile.childElementCount > 1)) {
             return;
         }
         event.preventDefault();
@@ -299,9 +299,8 @@ export class GameGridComponent implements OnInit {
 
     async saveGrid() {
         this.game.grid = this.grid;
-        if (GridVerfier.validateGameMapFromFrontend(this.game)) {
-            this.showError(GridVerfier.validateGameMapFromFrontend(this.game));
-            this.game.grid = this.objectGrid.board;
+        if (GridVerifier.validateGameMapFromFrontend(this.game)) {
+            this.showError(GridVerifier.validateGameMapFromFrontend(this.game));
             return;
         }
         this.objectGrid.board = this.grid;
@@ -336,7 +335,7 @@ export class GameGridComponent implements OnInit {
             this.updateItem(rowIndex, colIndex);
             return;
         }
-        if (NON_TERRAIN_TILES.includes(this.clickedObject)) {
+        if (NON_TERRAIN_TILES.includes(this.clickedObject as TileTypes)) {
             existingItem.style.opacity = '1';
             existingItem.draggable = true;
             existingItem.style.cursor = 'grab';
@@ -344,7 +343,7 @@ export class GameGridComponent implements OnInit {
             this.grid[+rowIndex][+colIndex].item.description = '';
         }
 
-        if (NON_TERRAIN_TILES.includes(this.clickedObject) || this.clickedObject !== TileTypes.DEFAULT) {
+        if (NON_TERRAIN_TILES.includes(this.clickedObject as TileTypes) || this.clickedObject !== TileTypes.DEFAULT) {
             this.updateTile(rowIndex, colIndex);
             return;
         }

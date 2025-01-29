@@ -40,4 +40,11 @@ export const TILE_DESCRIPTIONS = new Map<string, string>([
     [TileTypes.WALL, 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
 ]);
 
-export const NON_TERRAIN_TILES = ['Porte', 'PorteOuverte', 'Mur'];
+export const NON_TERRAIN_TILES = [TileTypes.DOOR, TileTypes.OPENED_DOOR, TileTypes.WALL];
+
+
+export const GRID_SIZE_ITEMS = new Map<string, number>([
+    ['10', 2],
+    ['15', 4],
+    ['20', 6],
+]);
