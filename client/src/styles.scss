@@ -127,6 +127,7 @@ input {
     height: 100vh;
     background-color: slategrey;
     border-left: 0.5vmin solid black;
+    padding-inline: 2vmin;
 
     display: flex;
     flex-direction: column;
@@ -135,6 +136,7 @@ input {
     position: absolute;
     overflow-y: auto;
     box-sizing: border-box;
+    overflow-x: hidden;
 }
 
 .title-container {
