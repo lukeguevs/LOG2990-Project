@@ -23,7 +23,8 @@ export enum TileTypes {
     ICE = 'Glace',
     WATER = 'Eau',
     DOOR = 'Porte',
-    WALL = 'Mur'
+    WALL = 'Mur',
+    DEFAULT = 'TuileDeBase',
 }
 
 export const TILES = Object.values(TileTypes);

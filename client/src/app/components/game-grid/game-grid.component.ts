@@ -7,7 +7,7 @@ import html2canvas from 'html2canvas';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { GridVerfier } from '@app/classes/gridVerifier';
-import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES } from '@common/constants';
+import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes } from '@common/constants';
 
 @Component({
     selector: 'app-game-grid',
@@ -17,7 +17,7 @@ import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES } from '@common/constants';
     imports: [NgStyle, NgOptimizedImage, MatTooltip],
 })
 export class GameGridComponent implements OnInit {
-    @Input() clickedObject: string = 'TuileDeBase';
+    @Input() clickedObject: string = TileTypes.DEFAULT;
     @Output() visibilityChange = new EventEmitter<boolean>();
     id: string;
     isDragging: boolean = false;
