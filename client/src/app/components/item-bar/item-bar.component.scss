@@ -12,7 +12,8 @@
     padding: 4pt;
     background-color: #f9f9f9;
     border-radius: 5pt;
-    min-height: 1px;
+    min-height: min-content;
+    height: auto;
     width: 80%;
 }
 

@@ -127,7 +127,7 @@ export class ItemBarComponent implements OnInit {
 
     getItemLeft() {
         const itemCount: number = this.dragDropService.observeItemCounter().value;
-        return `${itemCount} items left to place`;
+        return `Items restants à placer : ${itemCount}`;
     }
 
     onDrop(event: DragEvent) {

@@ -6,7 +6,6 @@
         }
     </div>
     <div class="center-content">
-        <p class="game-text title">Éditeur De Carte</p>
         @if (!isSaving) {
         <app-game-grid [clickedObject]="clickedObject" (visibilityChange)="toggleIsSaving($event)"> </app-game-grid>
         } @if (isSaving) {
