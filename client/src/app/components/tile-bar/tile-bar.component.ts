@@ -16,9 +16,9 @@ export class TileBarComponent implements OnInit {
 
     currentTileDescription = '';
 
-    protected readonly tiles = TILES.filter((tile) => !PRELOAD_TILES.includes(tile));
-    protected readonly preloadTiles = PRELOAD_TILES;
-    protected readonly tileDescriptions = TILE_DESCRIPTIONS;
+    readonly tiles = TILES.filter((tile) => !PRELOAD_TILES.includes(tile));
+    readonly preloadTiles = PRELOAD_TILES;
+    readonly tileDescriptions = TILE_DESCRIPTIONS;
 
     constructor(private dragDropService: DragDropService) {}
 
