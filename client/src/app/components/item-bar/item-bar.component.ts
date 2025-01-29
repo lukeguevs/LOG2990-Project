@@ -2,15 +2,9 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Grid } from '@app/interfaces/gridTile';
+import { GameSizes, ItemCounts } from '@common/constants';
 
 const startingImagePath = './assets/circles/';
-
-const SIZE10 = 10;
-const SIZE15 = 15;
-const SIZE20 = 20;
-const SMALL_ITEM = 2;
-const MED_ITEM = 4;
-const BIG_ITEM = 6;
 
 interface Item {
     id: string;
@@ -153,17 +147,17 @@ export class ItemBarComponent implements OnInit {
         let itemCount: number;
         if (items[0][0].id.includes('StartingPoint-')) {
             switch (this.mapSize) {
-                case SIZE10:
-                    itemCount = SMALL_ITEM;
+                case GameSizes.SMALL:
+                    itemCount = ItemCounts.SMALL_ITEM;
                     break;
-                case SIZE15:
-                    itemCount = MED_ITEM;
+                case GameSizes.MED:
+                    itemCount = ItemCounts.MED_ITEM;
                     break;
-                case SIZE20:
-                    itemCount = BIG_ITEM;
+                case GameSizes.BIG:
+                    itemCount = ItemCounts.BIG_ITEM;
                     break;
                 default:
-                    itemCount = MED_ITEM;
+                    itemCount = ItemCounts.SMALL_ITEM;
             }
         } else {
             return items;

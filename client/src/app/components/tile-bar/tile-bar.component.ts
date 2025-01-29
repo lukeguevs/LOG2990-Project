@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { TILE_IMAGES } from 'src/assets/images/imagePaths';
+import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES } from '@common/constants';
 
 @Component({
     selector: 'app-tile-bar',
@@ -13,19 +13,6 @@ import { TILE_IMAGES } from 'src/assets/images/imagePaths';
 })
 export class TileBarComponent implements OnInit {
     @Output() clicked = new EventEmitter<string>();
-    tiles = ['Glace', 'Eau', 'Porte', 'Mur'];
-    preloadTiles: string[] = ['TuileDeBase', 'PorteOuverte'];
-
-    tileDescriptions = new Map<string, string>([
-        ['Eau', "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
-        ['Glace', "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],
-        [
-            'Porte',
-            'Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\n ' +
-                "Si la porte est sélectionnée, cliquer sur une autre porte pour l'ouvrir.",
-        ],
-        ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
-    ]);
 
     currentTileDescription = '';
 
@@ -53,4 +40,8 @@ export class TileBarComponent implements OnInit {
             this.clicked.emit('TuileDeBase');
         }
     }
+
+    protected readonly TILES = TILES;
+    protected readonly PRELOAD_TILES = PRELOAD_TILES;
+    protected readonly TILE_DESCRIPTIONS = TILE_DESCRIPTIONS;
 }

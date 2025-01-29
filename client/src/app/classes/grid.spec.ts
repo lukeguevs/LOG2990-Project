@@ -1,10 +1,11 @@
 import { GridGame } from '@app/classes/grid';
+import { GameSizes } from '@common/constants';
 
 describe('GridGame', () => {
     let gridGame: GridGame;
 
     it('should be created with valid size', () => {
-        const validMapSize = 10;
+        const validMapSize = GameSizes.SMALL;
         gridGame = new GridGame(validMapSize, 'classique');
         expect(gridGame).toBeTruthy();
         expect(gridGame.size).toBe(validMapSize);
@@ -18,8 +19,7 @@ describe('GridGame', () => {
     });
 
     it('should be created with a predefined grid', () => {
-        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        const predefinedGrid = Array.from({ length: 10 }, () => Array(10).fill(''));
+        const predefinedGrid = Array.from({ length: GameSizes.SMALL }, () => Array(10).fill(''));
         gridGame = new GridGame(predefinedGrid, 'CTF');
         expect(gridGame).toBeTruthy();
         expect(gridGame.size).toBe(predefinedGrid.length);

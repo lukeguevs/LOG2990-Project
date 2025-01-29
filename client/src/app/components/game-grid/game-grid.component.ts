@@ -4,14 +4,10 @@ import { GridGame } from '@app/classes/grid';
 import { GridTile, Grid } from '@app/interfaces/gridTile';
 import { DragDropService } from '@app/services/drag-drop.service';
 import html2canvas from 'html2canvas';
-// eslint-disable-next-line no-restricted-imports
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { GridVerfier } from '@app/classes/gridVerifier';
-// eslint-disable-next-line no-restricted-imports
-import { TILE_IMAGES } from '../../../assets/images/imagePaths';
-
-const GRID_SIZE_10 = 10;
+import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES } from '@common/constants';
 
 @Component({
     selector: 'app-game-grid',
@@ -28,8 +24,7 @@ export class GameGridComponent implements OnInit {
     isDeleting: boolean = false;
     isMoving: boolean = false;
     draggedItemCoords: number[] = [-1, -1];
-    selectedGridSize: number = GRID_SIZE_10;
-    nonTerrainTiles: string[] = ['Mur', 'Porte', 'PorteOuverte'];
+    selectedGridSize: number = GameSizes.SMALL;
 
     objectGrid: Grid;
     grid: GridTile[][];
@@ -121,7 +116,7 @@ export class GameGridComponent implements OnInit {
     allowDrop(event: DragEvent) {
         const target = event.target as HTMLElement;
         const tile = target.parentElement;
-        if (this.nonTerrainTiles.includes(target.id) || (tile && tile.childElementCount > 1)) {
+        if (NON_TERRAIN_TILES.includes(target.id) || (tile && tile.childElementCount > 1)) {
             return;
         }
         event.preventDefault();
@@ -341,7 +336,7 @@ export class GameGridComponent implements OnInit {
             this.updateItem(rowIndex, colIndex);
             return;
         }
-        if (this.nonTerrainTiles.includes(this.clickedObject)) {
+        if (NON_TERRAIN_TILES.includes(this.clickedObject)) {
             existingItem.style.opacity = '1';
             existingItem.draggable = true;
             existingItem.style.cursor = 'grab';
@@ -349,7 +344,7 @@ export class GameGridComponent implements OnInit {
             this.grid[+rowIndex][+colIndex].item.description = '';
         }
 
-        if (!this.nonTerrainTiles.includes(this.clickedObject) || this.clickedObject !== 'TuileDeBase') {
+        if (NON_TERRAIN_TILES.includes(this.clickedObject) || this.clickedObject !== 'TuileDeBase') {
             this.updateTile(rowIndex, colIndex);
             return;
         }
