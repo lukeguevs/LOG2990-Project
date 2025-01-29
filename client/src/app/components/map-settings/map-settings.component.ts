@@ -2,8 +2,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatTooltip } from '@angular/material/tooltip';
-
-const GRID_SIZE_SMALL = 10;
+import { GameSizes } from '@common/constants';
 
 @Component({
     selector: 'app-map-settings',
@@ -14,7 +13,7 @@ const GRID_SIZE_SMALL = 10;
 })
 export class MapSettingsComponent {
     gameMode: string = 'Classic';
-    mapSize: number = GRID_SIZE_SMALL;
+    mapSize: number = GameSizes.SMALL;
 
     constructor(private router: Router) {}
 
