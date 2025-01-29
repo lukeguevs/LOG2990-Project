@@ -23,14 +23,18 @@
 }
 
 .button {
-    display: inline-block;
+    align-items: center;
+    display: flex;
     justify-content: center;
-    width: 200pt;
+    width: 150pt;
     margin-bottom: 20pt;
     &:hover {
         cursor: pointer;
     }
+    font-size: 7pt;
+    height: 25pt;
 }
+
 
 .enter {
     color: white;

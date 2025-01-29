@@ -110,7 +110,7 @@ input {
 .button:hover {
     cursor: pointer;
     background-color: #0056b3;
-    border: 2px solid white;
+    border: 2pt solid white;
     color: white;
 }
 
@@ -193,10 +193,4 @@ input {
     box-shadow: 2pt 2pt 5pt rgba(0, 0, 0, 0.2) !important;
     position: relative;
     white-space: pre-line;
-}
-
-.tile-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
 }

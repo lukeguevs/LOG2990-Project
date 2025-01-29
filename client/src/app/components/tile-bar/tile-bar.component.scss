@@ -13,8 +13,8 @@
     box-sizing: border-box;
     background-color: #f9f9f9;
     border-radius: 5pt;
-    width: 70pt;
-    height: 70pt;
+    width: 60pt;
+    height: 60pt;
     flex-direction: column;
     justify-content: center;
     margin-bottom: 10pt;
@@ -52,4 +52,10 @@
     width: 1pt;
     left: 0;
     top: 0;
+}
+
+.tile-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
