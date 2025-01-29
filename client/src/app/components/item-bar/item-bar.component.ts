@@ -39,8 +39,8 @@ export class ItemBarComponent implements OnInit {
                     label: 'Attributs',
                     items: [
                         [
-                            { id: 'item-1', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
-                            { id: 'item-2', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                            { id: 'item-1', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 1' },
+                            { id: 'item-2', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 2' },
                         ],
                     ],
                 },
@@ -48,8 +48,8 @@ export class ItemBarComponent implements OnInit {
                     label: 'Conditionnel',
                     items: [
                         [
-                            { id: 'item-3', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
-                            { id: 'item-4', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                            { id: 'item-3', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 3' },
+                            { id: 'item-4', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 4' },
                         ],
                     ],
                 },
@@ -57,8 +57,8 @@ export class ItemBarComponent implements OnInit {
                     label: 'Fonctionnement',
                     items: [
                         [
-                            { id: 'item-5', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
-                            { id: 'item-6', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                            { id: 'item-5', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 5' },
+                            { id: 'item-6', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 6' },
                         ],
                     ],
                 },
@@ -74,16 +74,16 @@ export class ItemBarComponent implements OnInit {
                     label: 'Positions de Départ',
                     items: [
                         [
-                            { id: 'item-StartingPoint-blue', image: `${startingImagePath}blue.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-StartingPoint-red', image: `${startingImagePath}red.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-blue', image: `${startingImagePath}blue.png`, tooltip: 'Départ Joueur 1' },
+                            { id: 'item-StartingPoint-red', image: `${startingImagePath}red.png`, tooltip: 'Départ Joueur 2' },
                         ],
                         [
-                            { id: 'item-StartingPoint-green', image: `${startingImagePath}green.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-StartingPoint-lightBlue', image: `${startingImagePath}lightBlue.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-green', image: `${startingImagePath}green.png`, tooltip: 'Départ Joueur 3' },
+                            { id: 'item-StartingPoint-lightBlue', image: `${startingImagePath}lightBlue.png`, tooltip: 'Départ Joueur 4' },
                         ],
                         [
-                            { id: 'item-StartingPoint-yellow', image: `${startingImagePath}yellow.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-StartingPoint-purple', image: `${startingImagePath}purple.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-yellow', image: `${startingImagePath}yellow.png`, tooltip: 'Départ Joueur 5' },
+                            { id: 'item-StartingPoint-purple', image: `${startingImagePath}purple.png`, tooltip: 'Départ Joueur 6' },
                         ],
                     ],
                 },
