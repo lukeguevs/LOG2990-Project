@@ -63,9 +63,7 @@ export class DragDropService {
         const target = event.target as HTMLElement;
 
         if (target) {
-            target.style.opacity = '0.25';
-            target.draggable = false;
-            target.style.cursor = 'default';
+            this.setDraggable(target, false);
         }
     }
 
@@ -74,9 +72,7 @@ export class DragDropService {
         const didNotDrop = this.getIsDragging();
         if (didNotDrop) {
             if (draggedItem) {
-                draggedItem.style.opacity = '1';
-                draggedItem.style.cursor = 'grab';
-                draggedItem.draggable = true;
+                this.setDraggable(draggedItem, true);
             }
         } else if (/\d/.test(draggedItem.id)) {
             this.itemCounter.next(this.itemCounter.value - 1);
@@ -84,16 +80,24 @@ export class DragDropService {
         this.setIsDragging(false);
         event.preventDefault();
         if (draggedItem?.parentElement?.classList.contains('item-container')) {
-            draggedItem.style.opacity = '1';
-            draggedItem.draggable = true;
-            draggedItem.style.cursor = 'grab';
+            this.setDraggable(draggedItem, true);
         } else if (draggedItem?.parentElement?.classList.contains('tile')) {
-            draggedItem.style.opacity = '1';
-            draggedItem.draggable = true;
-            draggedItem.style.cursor = 'grab';
+            this.setDraggable(draggedItem, true);
             event.preventDefault();
         }
 
         event.stopImmediatePropagation();
+    }
+
+    setDraggable(draggedItem: HTMLElement, draggable: boolean) {
+        if (draggable) {
+            draggedItem.style.opacity = '1';
+            draggedItem.draggable = true;
+            draggedItem.style.cursor = 'grab';
+        } else {
+            draggedItem.style.opacity = '0.25';
+            draggedItem.draggable = false;
+            draggedItem.style.cursor = 'default';
+        }
     }
 }

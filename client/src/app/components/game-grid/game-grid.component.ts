@@ -173,9 +173,7 @@ export class GameGridComponent implements OnInit {
                     setTimeout(() => {
                         const item = document.getElementById(tile.item.name);
                         if (item) {
-                            item.style.opacity = '0.25';
-                            item.draggable = false;
-                            item.style.cursor = 'default';
+                            this.dragDropService.setDraggable(item, false);
                             if (/\d/.test(item.id)) {
                                 this.dragDropService.decrementItemCounter();
                             }
@@ -215,9 +213,7 @@ export class GameGridComponent implements OnInit {
             const item = document.getElementById(id);
             if (this.isDeleting) {
                 if (item && !this.isMoving) {
-                    item.style.opacity = '1';
-                    item.draggable = true;
-                    item.style.cursor = 'grab';
+                    this.dragDropService.setDraggable(item, true);
                     this.grid[rowIndex][colIndex].item.name = '';
                     this.grid[rowIndex][colIndex].item.description = '';
                     if (/\d/.test(item.id)) {
@@ -336,9 +332,7 @@ export class GameGridComponent implements OnInit {
             return;
         }
         if (NON_TERRAIN_TILES.includes(this.clickedObject as TileTypes)) {
-            existingItem.style.opacity = '1';
-            existingItem.draggable = true;
-            existingItem.style.cursor = 'grab';
+            this.dragDropService.setDraggable(existingItem, true);
             this.grid[+rowIndex][+colIndex].item.name = '';
             this.grid[+rowIndex][+colIndex].item.description = '';
         }

@@ -121,7 +121,7 @@ export class ItemBarComponent implements OnInit {
 
     getItemLeft() {
         const itemCount: number = this.dragDropService.observeItemCounter().value;
-        return `Items restants à placer : ${itemCount}`;
+        return `Items restants à placer: ${itemCount}`;
     }
 
     onDrop(event: DragEvent) {
@@ -129,9 +129,7 @@ export class ItemBarComponent implements OnInit {
         const target = event.target as HTMLElement;
         const id = event.dataTransfer?.getData('text')?.split(',')[0];
         if (target) {
-            target.style.opacity = '1';
-            target.draggable = true;
-            target.style.cursor = 'grab';
+            this.dragDropService.setDraggable(target, true);
         }
         if (id && id.includes('tile-')) {
             const item = document.getElementById(id);
