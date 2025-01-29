@@ -46,8 +46,12 @@ export class LoadingPageComponent {
     }
 
     onKick(player: any): void {
-        const playerToKickIndex = this.players.findIndex((player) => player === player);
-        this.players.splice(playerToKickIndex, playerToKickIndex+1);
+        const playerToKickIndex = this.players.findIndex((p) => p === player);
+    
+        if (playerToKickIndex !== -1) {
+            this.players.splice(playerToKickIndex, 1);
+        }
         this.checkLoadingState();
     }
+    
 }
