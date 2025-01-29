@@ -4,6 +4,7 @@
     justify-content: center;
     flex-direction: column;
     align-content: center;
+    text-align: center;
     padding: 4vmin;
     color: #fff;
     font-family: 'Arial', sans-serif;
@@ -20,7 +21,7 @@
 }
 
 .game-table {
-    width: 150vmin;
+    width: 100vmin;
     border-collapse: separate;
     border-spacing: 0 1vmin;
 }
@@ -33,10 +34,12 @@ thead th {
 
 tbody td {
     background-color: #1a1a2e;
-    border-radius: 8px;
-    padding: 5px;
+    border-radius: 2vmin;
+    padding: 2vmin;
     vertical-align: middle;
-    height: 100px;
+    height: 10vmin;
+    width: 130vmin;
+
 }
 
 
