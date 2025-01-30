@@ -128,6 +128,7 @@ export class BoardService {
         }
 
         if (errors.length > 0) {
+            this.logger.log(errors);
             throw new HttpException(errors, HttpStatus.BAD_REQUEST);
         }
 

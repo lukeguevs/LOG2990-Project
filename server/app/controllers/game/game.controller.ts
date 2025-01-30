@@ -50,7 +50,7 @@ export class BoardController {
             response.status(HttpStatus.OK).json(result);
         } catch (error) {
             this.logger.error(`Error editing game with ID ${id}`, error.stack);
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
+            response.status(HttpStatus.NOT_FOUND).send('Game not found');
         }
     }
 
@@ -61,7 +61,7 @@ export class BoardController {
             response.status(HttpStatus.NO_CONTENT).send();
         } catch (error) {
             this.logger.error(`Error deleting game with ID ${id}`, error.stack);
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
+            response.status(HttpStatus.NOT_FOUND).send('Game not found');
         }
     }
 
