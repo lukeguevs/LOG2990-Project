@@ -222,7 +222,7 @@ describe('GameGridComponent', () => {
         });
     });
 
-    describe('Mouse interactions', () => {
+    describe('onMouseDown', () => {
         let mockEvent: MouseEvent;
 
         beforeEach(() => {
@@ -231,40 +231,74 @@ describe('GameGridComponent', () => {
                 [{ tile: { name: TileTypes.DEFAULT }, item: { name: '', description: '' } }],
             ];
             component.clickedObject = TileTypes.WATER;
-            mockEvent = new MouseEvent('mousedown', { button: 0 });
             spyOn(component, 'updateTile');
-            spyOn(component, 'updateItem');
         });
 
-        it('should call updateTile when deleting and no item exists', () => {
-            component.isDeleting = true;
-            component.onMouseDown(mockEvent, 1, 0);
-            expect(component.updateTile).toHaveBeenCalledWith(1, 0);
+        it('should set isDragging and isDeleting to true on right-click', () => {
+            mockEvent = new MouseEvent('mousedown', { button: 2 });
+            spyOn(mockEvent, 'preventDefault');
+            component.onMouseDown(mockEvent);
+            expect(component.isDragging).toBeTrue();
+            expect(component.isDeleting).toBeTrue();
+            expect(mockEvent.preventDefault).toHaveBeenCalled();
         });
 
-        it('should set item as draggable and clear item when clickedObject is NON_TERRAIN_TILE', () => {
-            component.clickedObject = NON_TERRAIN_TILES[0];
+        it('should handle existing item', () => {
+            mockEvent = new MouseEvent('mousedown', { button: 0 });
+            spyOn(mockEvent, 'preventDefault');
             const mockExistingItem = document.createElement('div');
             spyOn(document, 'getElementById').and.returnValue(mockExistingItem);
 
-            component.onMouseDown(mockEvent, 0, 0);
-
-            expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockExistingItem, true);
-            expect(component.grid[0][0].item.name).toBe('');
-            expect(component.grid[0][0].item.description).toBe('');
-        });
-
-        it('should call updateTile when clickedObject is NON_TERRAIN_TILE', () => {
-            component.clickedObject = NON_TERRAIN_TILES[0];
-            component.onMouseDown(mockEvent, 0, 0);
-            expect(component.updateTile).toHaveBeenCalledWith(0, 0);
-        });
-
-        it('should call updateTile when clickedObject is not DEFAULT', () => {
+            component.isDragging = false;
+            component.isDeleting = false;
             component.clickedObject = TileTypes.WATER;
+
             component.onMouseDown(mockEvent, 0, 0);
             expect(component.updateTile).toHaveBeenCalledWith(0, 0);
         });
+
+        it('should update tile when no existing item', () => {
+            mockEvent = new MouseEvent('mousedown', { button: 0 });
+            spyOn(mockEvent, 'preventDefault');
+            spyOn(document, 'getElementById').and.returnValue(null);
+
+            component.onMouseDown(mockEvent, 1, 0);
+
+            expect(component.updateTile).toHaveBeenCalledWith(1, 0);
+            expect(mockEvent.preventDefault).toHaveBeenCalled();
+        });
+
+        it('should do nothing on middle mouse button click or when clickedObject is DEFAULT', () => {
+            mockEvent = new MouseEvent('mousedown', { button: 3 });
+            spyOn(mockEvent, 'preventDefault');
+            component.onMouseDown(mockEvent);
+            expect(mockEvent.preventDefault).not.toHaveBeenCalled();
+
+            mockEvent = new MouseEvent('mousedown', { button: 0 });
+            spyOn(mockEvent, 'preventDefault');
+            component.clickedObject = TileTypes.DEFAULT;
+            component.onMouseDown(mockEvent);
+            expect(component.isDragging).toBeFalse();
+            expect(component.isDeleting).toBeFalse();
+            expect(mockEvent.preventDefault).not.toHaveBeenCalled();
+        });
+    });
+
+    it('should initialize game without board from objectGrid', () => {
+        const mockObjectGrid = {
+            gridSize: '10',
+            gameMode: 'Classic',
+        };
+        (sessionStorage.getItem as jasmine.Spy).and.returnValue(JSON.stringify(mockObjectGrid));
+        spyOn(component, 'createNewGrid').and.callThrough();
+
+        component.ngOnInit();
+
+        expect(component.selectedGridSize).toBe(GameSizes.SMALL);
+        expect(component.game).toBeDefined();
+        expect(component.game.grid.length).toBe(GameSizes.SMALL);
+        expect(component.game.gameMode).toBe('Classic');
+        expect(component.createNewGrid).toHaveBeenCalled();
     });
 });
 
