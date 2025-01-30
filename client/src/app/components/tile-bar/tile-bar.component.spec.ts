@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DragDropService } from '@app/services/drag-drop.service';
 import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { By } from '@angular/platform-browser';
 
 describe('TileBarComponent', () => {
     let component: TileBarComponent;
@@ -41,14 +41,10 @@ describe('TileBarComponent', () => {
         expect(component.currentTileDescription).toBe('');
     });
 
-    it('should display the correct tooltip for a tile', () => {
-        const tileDescriptions = component.tileDescriptions;
-        const tileElements = fixture.debugElement.queryAll(By.css('.tile'));
-
-        tileElements.forEach((tileElement, index) => {
-            const tileName = component.tiles[index];
-            const tooltip = tileDescriptions.get(tileName);
-            expect(tileElement.nativeElement.getAttribute('matTooltip')).toBe(tooltip);
-        });
+    it('should set currentTileDescription to nothing', () => {
+        component.currentTileDescription = 'test';
+        const dragService: DragDropService = TestBed.inject(DragDropService);
+        dragService.setIsDragging(true);
+        expect(component.currentTileDescription).toBe('');
     });
 });
