@@ -14,7 +14,7 @@ export class BoardController {
     async getAllGames(@Res() response: Response): Promise<void> {
         try {
             const games = await this.boardService.getAllGames();
-            if(games){
+            if (games) {
                 response.status(HttpStatus.OK).json(games);
             }
         } catch (error) {
@@ -27,7 +27,7 @@ export class BoardController {
     async getGame(@Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
             const game = await this.boardService.getGameById(id);
-            if(game){
+            if (game) {
                 response.status(HttpStatus.OK).json(game);
             }
         } catch (error) {

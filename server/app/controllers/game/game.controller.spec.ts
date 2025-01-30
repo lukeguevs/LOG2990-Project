@@ -93,18 +93,17 @@ describe('BoardController', () => {
     });
 
     it('validateGameMap() should succeed if service is able to validate and add the game', async () => {
-        boardService.validateAndSaveGame.resolves([]); 
-    
+        boardService.validateAndSaveGame.resolves([]);
+
         const result = await controller.validateGameMap(gameData);
         expect(result).toEqual([]);
     });
-    
+
     it('validateGameMap() should return BAD_REQUEST when the game is not validated', async () => {
         boardService.validateAndSaveGame.rejects(new Error('Bad request'));
-    
-        await expect(controller.validateGameMap(new Game()))
-            .rejects.toThrow(new HttpException('Bad request', HttpStatus.BAD_REQUEST));
-    });    
+
+        await expect(controller.validateGameMap(new Game())).rejects.toThrow(new HttpException('Bad request', HttpStatus.BAD_REQUEST));
+    });
 
     it('editingGame() should succeed if service able to modify the game', async () => {
         boardService.modifyGame.resolves();

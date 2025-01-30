@@ -8,9 +8,13 @@ export const gameData: GameDto = {
     gridSize: 10,
     board: [
         [{ tile: { name: 'TuileDeBase' } }, { tile: { name: 'Mur' } }, { tile: { name: 'Mur' } }],
-        [{ tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' },item: { name: 'StartingPoint' }  }, { tile: { name: 'Glace' }, item: { name: 'StartingPoint' } }],
+        [
+            { tile: { name: 'TuileDeBase' } },
+            { tile: { name: 'TuileDeBase' }, item: { name: 'StartingPoint' } },
+            { tile: { name: 'Glace' }, item: { name: 'StartingPoint' } },
+        ],
         [{ tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' }, item: { name: 'flag' } }],
     ],
 };
 
-export const validGameId = '123'; 
+export const validGameId = '123';
