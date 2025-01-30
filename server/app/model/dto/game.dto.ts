@@ -31,7 +31,7 @@ export class GameDto {
 
     @ApiProperty()
     @IsString()
-    lastModified?: string;
+    lastModified?: string
 
     @ApiProperty({ type: () => [[BoardCellDto]] })
     @IsArray()

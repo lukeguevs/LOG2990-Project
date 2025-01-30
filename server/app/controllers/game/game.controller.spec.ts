@@ -1,7 +1,7 @@
 import { gameData, validGameId } from '@app/controllers/game/game.data.mock';
 import { Game } from '@app/model/database/game';
 import { BoardService } from '@app/services/game/game.service';
-import { HttpStatus } from '@nestjs/common';
+import { HttpException, HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
@@ -93,29 +93,16 @@ describe('BoardController', () => {
     });
 
     it('validateGameMap() should succeed if service is able to validate and add the game', async () => {
-        boardService.validateAndSaveGame.resolves();
+        boardService.validateAndSaveGame.resolves([]);
 
-        const res = {
-            status: jest.fn().mockReturnThis(),
-            send: jest.fn().mockReturnThis(),
-        } as unknown as Response;
-
-        await controller.validateGameMap(gameData, res);
-        expect(res.status).toHaveBeenCalledWith(HttpStatus.CREATED);
-        expect(res.send).toHaveBeenCalledTimes(1);
+        const result = await controller.validateGameMap(gameData);
+        expect(result).toEqual([]);
     });
 
     it('validateGameMap() should return BAD_REQUEST when the game is not validated', async () => {
-        boardService.validateAndSaveGame.rejects();
+        boardService.validateAndSaveGame.rejects(new Error('Bad request'));
 
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.BAD_REQUEST);
-            return res;
-        };
-        res.send = () => res;
-
-        await controller.validateGameMap(new Game(), res);
+        await expect(controller.validateGameMap(new Game())).rejects.toThrow(new HttpException('Bad request', HttpStatus.BAD_REQUEST));
     });
 
     it('editingGame() should succeed if service able to modify the game', async () => {
@@ -133,7 +120,7 @@ describe('BoardController', () => {
         expect(res.json).toHaveBeenCalled();
     });
 
-    it('editingGame() should succeed if service able to modify the game', async () => {
+    it('editingGame() should return NOT_FOUND if service is not able modify the game', async () => {
         boardService.modifyGame.rejects();
 
         const res = {} as unknown as Response;

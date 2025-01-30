@@ -75,7 +75,6 @@ export class BoardService {
                 const savedGame = new this.gameModel(gameData);
                 await savedGame.save();
                 this.logger.log('Game saved successfully.');
-                throw new HttpException('Game created', HttpStatus.CREATED);
             } catch (error) {
                 this.logger.error('Error saving the game:', error);
                 throw new HttpException('Error saving the game to the database.', HttpStatus.INTERNAL_SERVER_ERROR);
