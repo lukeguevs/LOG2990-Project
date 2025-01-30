@@ -57,25 +57,15 @@
 //         expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid black');
 //     });
 
-//     it('should update existing game on submit', async () => {
-//         component.gameObject = { _id: '123', name: 'Test', description: 'Test Desc' } as Grid;
-//         editorServiceSpy.updateGame.and.returnValue(of(['Game updated']));
-//         spyOn(window, 'alert');
-//         await component.onSubmit();
-//         expect(editorServiceSpy.updateGame).toHaveBeenCalledWith(component.gameObject);
-//         expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
-//         expect(window.alert).toHaveBeenCalledWith(['Game updated']);
-//     });
-
-//     it('should add new game on submit', async () => {
-//         component.gameObject = { name: 'New Test', description: 'New Test Desc' } as Grid;
-//         editorServiceSpy.validateAndAddMap.and.returnValue(of(['Game added']));
-//         spyOn(window, 'alert');
-//         await component.onSubmit();
-//         expect(editorServiceSpy.validateAndAddMap).toHaveBeenCalledWith(component.gameObject);
-//         expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
-//         expect(window.alert).toHaveBeenCalledWith(['Game added']);
-//     });
+    it('should add new game on submit', async () => {
+        component.gameObject = { name: 'New Test', description: 'New Test Desc' } as Grid;
+        editorServiceSpy.validateAndAddMap.and.returnValue(of(['Game added']));
+        spyOn(window, 'alert');
+        await component.onSubmit();
+        expect(editorServiceSpy.validateAndAddMap).toHaveBeenCalledWith(component.gameObject);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
+        expect(window.alert).toHaveBeenCalledWith('Game added');
+    });
 
 //     it('should highlight missing fields on submit', async () => {
 //         component.gameObject = {} as Grid;
