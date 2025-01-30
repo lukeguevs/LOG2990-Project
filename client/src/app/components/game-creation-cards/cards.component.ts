@@ -62,15 +62,19 @@ export class CardsComponent implements OnInit {
     onCardClick(): void {
         this.adminService.getGameById(this.gameData._id).subscribe({
             next: (game) => {
-                if (!game||game.isHidden) {
-                    alert("Le jeu n'est plus disponible.");
+                if (game.isHidden) {
+                    alert("Le jeu n'est plus visible.");
                     window.location.reload();
                 } else {
-                    // console.log('Cool, le jeu est disponible.');
                 }
             },
             error: (err) => {
-                alert(err);
+                if (err.status === 404) {
+                    alert("Le jeu n'existe plus.");
+                    window.location.reload();
+                } else {
+                    alert(err);
+                }
             },
         });
     }
