@@ -142,7 +142,7 @@ describe('GameGridComponent', () => {
 
                 component.createNewGrid(mockGridTest);
 
-                jasmine.clock().tick(1); // This triggers the setTimeout callback
+                jasmine.clock().tick(1);
 
                 expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockItem, false);
                 expect(dragDropServiceSpy.decrementItemCounter).not.toHaveBeenCalled();
