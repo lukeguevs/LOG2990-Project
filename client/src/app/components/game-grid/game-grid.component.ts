@@ -85,6 +85,7 @@ export class GameGridComponent implements OnInit {
             return 'grab';
         }
     }
+
     showError(message: string) {
         this.errorMessage.open(message, 'Close', {
             duration: 3000,

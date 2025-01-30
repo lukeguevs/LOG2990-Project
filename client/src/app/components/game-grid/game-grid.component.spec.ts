@@ -1,163 +1,299 @@
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { GridGame } from '@app/classes/grid';
-// import { GameGridComponent } from '@app/components/game-grid/game-grid.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { GameGridComponent } from './game-grid.component';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { TileTypes, GameSizes, NON_TERRAIN_TILES } from '@common/constants';
+import { GridGame } from '@app/classes/grid';
+import { Grid } from '@app/interfaces/gridTile';
 
-// describe('GameGridComponent', () => {
-//     let component: GameGridComponent;
-//     let fixture: ComponentFixture<GameGridComponent>;
+describe('GameGridComponent', () => {
+    let component: GameGridComponent;
+    let fixture: ComponentFixture<GameGridComponent>;
+    let dragDropServiceSpy: jasmine.SpyObj<DragDropService>;
+    let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
 
-//     beforeEach(async () => {
-//         await TestBed.configureTestingModule({
-//             imports: [GameGridComponent],
-//         }).compileComponents();
-//     });
+    const mockGrid: Grid = {
+        _id: '1',
+        name: 'Test Grid',
+        description: 'Test Description',
+        isHidden: false,
+        gridSize: GameSizes.SMALL.toString(),
+        gameMode: 'Classic',
+        board: [[{ tile: { name: TileTypes.DEFAULT }, item: { name: '', description: '' } }]],
+        imagePayload: 'test-image-payload',
+        lastModified: new Date().toISOString(),
+    };
 
-//     beforeEach(() => {
-//         // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-//         const grid = new GridGame(10, '');
-//         grid.grid = grid.grid = Array.from({ length: 10 }, () =>
-//             Array.from({ length: 10 }, () => ({
-//                 tile: { name: 'TuileDeBase' },
-//                 item: { name: '' },
-//             }))
-//         );
+    beforeEach(async () => {
+        dragDropServiceSpy = jasmine.createSpyObj('DragDropService', [
+            'setItemCounter',
+            'setDraggable',
+            'decrementItemCounter',
+            'onDragEnd',
+            'setIsDragging',
+            'onDragStart',
+            'incrementItemCounter',
+        ]);
+        snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
 
-//         window.history.replaceState({ grid }, '');
-//         fixture = TestBed.createComponent(GameGridComponent);
-//         component = fixture.componentInstance;
-//         fixture.detectChanges();
-//     });
+        spyOn(sessionStorage, 'getItem').and.returnValue(JSON.stringify(mockGrid));
 
-//     it('should create the component', () => {
-//         expect(component).toBeTruthy();
-//     });
+        await TestBed.configureTestingModule({
+            imports: [GameGridComponent],
+            providers: [
+                { provide: DragDropService, useValue: dragDropServiceSpy },
+                { provide: MatSnackBar, useValue: snackBarSpy },
+            ],
+        }).compileComponents();
 
-//     it('should update the tile correctly when called', () => {
-//         component.clickedObject = 'Glace';
-//         component.updateTile(0, 0);
-//         expect(component.grid[0][0].tile.name).toBe('Glace');
+        fixture = TestBed.createComponent(GameGridComponent);
+        component = fixture.componentInstance;
+        component.game = new GridGame(GameSizes.SMALL, 'Classic');
+        fixture.detectChanges();
+    });
 
-//         component.isDeleting = true;
-//         component.updateTile(0, 0);
-//         expect(component.grid[0][0].tile.name).toBe('TuileDeBase');
-//     });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-//     describe('onMouseMove', () => {
-//         let event: MouseEvent;
-//         let tile: HTMLElement;
+    describe('Initialization', () => {
+        it('should initialize with default values', () => {
+            expect(component.clickedObject).toBe(TileTypes.DEFAULT);
+            expect(component.isDragging).toBeFalse();
+            expect(component.isDeleting).toBeFalse();
+            expect(component.isMoving).toBeFalse();
+            expect(component.draggedItemCoords).toEqual([-1, -1]);
+            expect(component.selectedGridSize).toBe(GameSizes.SMALL);
+        });
+    });
 
-//         beforeEach(() => {
-//             fixture.detectChanges();
-//             tile = fixture.debugElement.nativeElement.querySelector('.tile');
-//             event = new MouseEvent('mousemove', { bubbles: true });
-//         });
+    describe('Tile operations', () => {
+        it('should update tile on mouse down', () => {
+            const event = new MouseEvent('mousedown', { button: 0 });
+            component.clickedObject = TileTypes.WATER;
+            component.grid = [[{ tile: { name: TileTypes.DEFAULT }, item: { name: '', description: '' } }]];
+            component.onMouseDown(event, 0, 0);
+            expect(component.grid[0][0].tile.name).toBe(TileTypes.WATER);
+        });
 
-//         it('should not call updateTile if not dragging', () => {
-//             component.isDragging = false;
-//             spyOn(component, 'updateTile');
+        it('should toggle door correctly', () => {
+            component.clickedObject = TileTypes.DOOR;
+            expect(component.toggleDoor(TileTypes.DEFAULT)).toBe(TileTypes.DOOR);
+            expect(component.toggleDoor(TileTypes.DOOR)).toBe(TileTypes.OPENED_DOOR);
+            expect(component.toggleDoor(TileTypes.OPENED_DOOR)).toBe(TileTypes.DOOR);
+        });
+    });
 
-//             tile.dispatchEvent(event);
+    describe('UI interactions', () => {
+        it('should get correct cursor style', () => {
+            component.clickedObject = TileTypes.DEFAULT;
+            expect(component.getCursorStyle()).toBe('grab');
+            component.clickedObject = TileTypes.WATER;
+            expect(component.getCursorStyle()).toBe('default');
+        });
 
-//             expect(component.updateTile).not.toHaveBeenCalled();
-//         });
+        it('should show error message', () => {
+            const errorMsg = 'Test error';
+            component.showError(errorMsg);
+            expect(snackBarSpy.open).toHaveBeenCalledWith(errorMsg, 'Close', jasmine.any(Object));
+        });
+    });
 
-//         it('should call updateTile with correct arguments if dragging and target is a tile', () => {
-//             component.isDragging = true;
-//             component.clickedObject = 'Water';
-//             spyOn(component, 'updateTile');
+    describe('Grid operations', () => {
+        it('should reset grid', () => {
+            component.grid = [[{ tile: { name: TileTypes.WATER }, item: { name: 'item-1', description: 'desc' } }]];
+            component.resetGrid();
+            expect(component.grid[0][0].tile.name).toBe(TileTypes.DEFAULT);
+            expect(component.grid[0][0].item.name).toBe('');
+            expect(component.grid[0][0].item.description).toBe('');
+            expect(dragDropServiceSpy.setItemCounter).toHaveBeenCalled();
+        });
+    });
 
-//             tile.setAttribute('data-row', '0');
-//             tile.setAttribute('data-col', '0');
+    describe('Drag and drop operations', () => {
+        it('should update tile on mouse move when dragging', () => {
+            component.isDragging = true;
+            component.grid = [[{ tile: { name: 'default' }, item: { name: 'item-1', description: 'item-1' } }]];
+            const updateTileSpy = spyOn(component, 'updateTile');
+            const mockEvent = new MouseEvent('mousemove', { cancelable: true });
+            Object.defineProperty(mockEvent, 'target', {
+                value: {
+                    parentElement: {
+                        classList: { contains: (className: string) => className === 'tile' },
+                        getAttribute: (attr: string) => (attr === 'data-row' ? '0' : '0'),
+                    },
+                },
+            });
+            spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
 
-//             tile.dispatchEvent(event);
+            component.onMouseMove(mockEvent);
 
-//             expect(component.updateTile).toHaveBeenCalledWith(0, 0);
-//         });
+            expect(component.isMoving).toBeTrue();
+            expect(updateTileSpy).toHaveBeenCalledWith(0, 0);
+            expect(mockEvent.defaultPrevented).toBeTrue();
+        });
 
-//         it('should not call updateTile if dragging and target is not a tile', () => {
-//             component.isDragging = true;
-//             spyOn(component, 'updateTile');
+        it('should call dragDropService.onDragEnd when drag ends', () => {
+            const mockDragEvent = new DragEvent('dragend');
+            component.onDragEnd(mockDragEvent);
+            expect(dragDropServiceSpy.onDragEnd).toHaveBeenCalledWith(mockDragEvent);
+        });
 
-//             const nonTile = fixture.debugElement.nativeElement.querySelector('.grid');
-//             nonTile.dispatchEvent(event);
+        it('should update state and prevent default on mouse up', () => {
+            const mockEvent = new MouseEvent('mouseup');
+            spyOn(mockEvent, 'preventDefault');
+            component.isDragging = true;
+            component.isMoving = true;
 
-//             expect(component.updateTile).not.toHaveBeenCalled();
-//         });
+            component.onMouseUp(mockEvent);
 
-//         it('should call updateTile with correct rowIndex and colIndex based on attributes', () => {
-//             component.isDragging = true;
-//             spyOn(component, 'updateTile');
+            expect(mockEvent.preventDefault).toHaveBeenCalled();
+            expect(component.isDragging).toBeFalse();
+            expect(component.isMoving).toBeFalse();
+        });
 
-//             tile.setAttribute('data-row', '2');
-//             tile.setAttribute('data-col', '3');
+        it('should prevent default on context menu', () => {
+            const mockEvent = new MouseEvent('contextmenu');
+            spyOn(mockEvent, 'preventDefault');
+            component.onContextMenu(mockEvent);
+            expect(mockEvent.preventDefault).toHaveBeenCalled();
+        });
 
-//             tile.dispatchEvent(event);
+        it('should update grid on item drop', () => {
+            const mockEvent = createMockDragEvent('item-1,Item Description');
+            setupGridForDrop(component);
 
-//             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-//             expect(component.updateTile).toHaveBeenCalledWith(2, 3);
-//         });
+            component.onDrop(mockEvent);
 
-//         it('should call updateTile with correct arguments if dragging and target is a tile', () => {
-//             component.isDragging = true;
-//             component.clickedObject = 'Water';
-//             spyOn(component, 'updateTile');
+            expect(component.grid[1][1].item.name).toBe('item-1');
+            expect(component.grid[1][1].item.description).toBe('Item Description');
+            expect(component.grid[0][0].item.name).toBe('');
+            expect(component.grid[0][0].item.description).toBe('');
+        });
 
-//             tile.setAttribute('data-row', '0');
-//             tile.setAttribute('data-col', '0');
+        describe('allowDrop', () => {
+            let mockEvent: DragEvent;
 
-//             tile.dispatchEvent(event);
+            beforeEach(() => {
+                mockEvent = new DragEvent('dragover', { cancelable: true });
+            });
 
-//             expect(component.updateTile).toHaveBeenCalledWith(0, 0);
-//         });
-//     });
+            it('should allow drop on a regular tile', () => {
+                const regularTile = document.createElement('div');
+                regularTile.id = 'regular-tile';
+                Object.defineProperty(mockEvent, 'target', { value: regularTile });
+                spyOn(mockEvent, 'preventDefault');
 
-//     it('should stop dragging on mouse up', () => {
-//         const event = new MouseEvent('mouseup');
-//         component.isDragging = true;
-//         component.onMouseUp(event);
-//         expect(component.isDragging).toBe(false);
-//     });
+                component.allowDrop(mockEvent);
 
-//     it('should prevent the context menu on right-click', () => {
-//         const event = new MouseEvent('contextmenu');
-//         spyOn(event, 'preventDefault');
+                expect(mockEvent.preventDefault).toHaveBeenCalled();
+            });
 
-//         component.onContextMenu(event);
+            it('should prevent drop on a non-terrain tile', () => {
+                const nonTerrainTile = document.createElement('div');
+                nonTerrainTile.id = NON_TERRAIN_TILES[0];
+                Object.defineProperty(mockEvent, 'target', { value: nonTerrainTile });
+                spyOn(mockEvent, 'preventDefault');
 
-//         expect(event.preventDefault).toHaveBeenCalled();
-//     });
+                component.allowDrop(mockEvent);
 
-//     it('should return the correct tile content', () => {
-//         component.grid[0][0].tile.name = 'Eau';
-//         expect(component.getTileContent(0, 0)).toBe('Eau');
-//         expect(component.getTileContent(1, 1)).toBe('TuileDeBase');
-//     });
+                expect(mockEvent.preventDefault).not.toHaveBeenCalled();
+            });
 
-//     it('should calculate tile size correctly based on grid size', () => {
-//         component.selectedGridSize = 10;
-//         expect(component.getTileSize()).toBe('calc(70vmin / 10)');
+            it('should prevent drop on a tile that already has an item', () => {
+                const tileWithItem = document.createElement('div');
+                const parentTile = document.createElement('div');
+                parentTile.appendChild(tileWithItem);
+                parentTile.appendChild(document.createElement('div'));
+                Object.defineProperty(mockEvent, 'target', { value: tileWithItem });
+                spyOn(mockEvent, 'preventDefault');
 
-//         component.selectedGridSize = 20;
-//         expect(component.getTileSize()).toBe('calc(70vmin / 20)');
-//     });
+                component.allowDrop(mockEvent);
 
-//     it('should reset the grid when initializeGrid is called', () => {
-//         component.grid = [
-//             [
-//                 { tile: { name: 'Tile1' }, item: { name: '' } },
-//                 { tile: { name: 'Tile2' }, item: { name: '' } },
-//             ],
-//             [
-//                 { tile: { name: 'Tile3' }, item: { name: '' } },
-//                 { tile: { name: 'Tile4' }, item: { name: '' } },
-//             ],
-//         ];
+                expect(mockEvent.preventDefault).not.toHaveBeenCalled();
+            });
+        });
 
-//         component.resetGrid();
-//         expect(component.grid.length).toBe(10);
-//         expect(component.grid[0].length).toBe(10);
-//         expect(component.grid[0][0].tile.name).toBe('TuileDeBase');
-//         expect(component.grid[0][0].item.name).toBe('');
-//     });
+        it('should call DragDropService and set dragged item coordinates on drag start', () => {
+            const mockDragEvent = new DragEvent('dragstart');
+            component.onDragStart(mockDragEvent, 1, 2, 'item-1', 'Test Description');
+            expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(mockDragEvent, 'item-1', 'Test Description');
+            expect(component.draggedItemCoords).toEqual([1, 2]);
+        });
+    });
 
-// });
+    describe('Mouse interactions', () => {
+        let mockEvent: MouseEvent;
+
+        beforeEach(() => {
+            component.grid = [
+                [{ tile: { name: TileTypes.DEFAULT }, item: { name: 'item-1', description: 'desc' } }],
+                [{ tile: { name: TileTypes.DEFAULT }, item: { name: '', description: '' } }],
+            ];
+            component.clickedObject = TileTypes.WATER;
+            mockEvent = new MouseEvent('mousedown', { button: 0 });
+            spyOn(component, 'updateTile');
+            spyOn(component, 'updateItem');
+        });
+
+        it('should call updateTile when deleting and no item exists', () => {
+            component.isDeleting = true;
+            component.onMouseDown(mockEvent, 1, 0);
+            expect(component.updateTile).toHaveBeenCalledWith(1, 0);
+        });
+
+        it('should set item as draggable and clear item when clickedObject is NON_TERRAIN_TILE', () => {
+            component.clickedObject = NON_TERRAIN_TILES[0];
+            const mockExistingItem = document.createElement('div');
+            spyOn(document, 'getElementById').and.returnValue(mockExistingItem);
+
+            component.onMouseDown(mockEvent, 0, 0);
+
+            expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockExistingItem, true);
+            expect(component.grid[0][0].item.name).toBe('');
+            expect(component.grid[0][0].item.description).toBe('');
+        });
+
+        it('should call updateTile when clickedObject is NON_TERRAIN_TILE', () => {
+            component.clickedObject = NON_TERRAIN_TILES[0];
+            component.onMouseDown(mockEvent, 0, 0);
+            expect(component.updateTile).toHaveBeenCalledWith(0, 0);
+        });
+
+        it('should call updateTile when clickedObject is not DEFAULT', () => {
+            component.clickedObject = TileTypes.WATER;
+            component.onMouseDown(mockEvent, 0, 0);
+            expect(component.updateTile).toHaveBeenCalledWith(0, 0);
+        });
+    });
+});
+
+function createMockDragEvent(data: string): DragEvent {
+    const mockEvent = new DragEvent('drop');
+    const mockDataTransfer = { getData: jasmine.createSpy('getData').and.returnValue(data) };
+    Object.defineProperty(mockEvent, 'dataTransfer', { value: mockDataTransfer });
+    Object.defineProperty(mockEvent, 'target', {
+        value: {
+            parentElement: {
+                classList: { contains: (className: string) => className === 'tile' },
+                getAttribute: (attr: string) => (attr === 'data-row' ? '1' : '1'),
+            },
+        },
+    });
+    return mockEvent;
+}
+
+function setupGridForDrop(component: GameGridComponent) {
+    component.grid = [
+        [
+            { tile: { name: 'default' }, item: { name: '', description: '' } },
+            { tile: { name: 'default' }, item: { name: '', description: '' } },
+        ],
+        [
+            { tile: { name: 'default' }, item: { name: '', description: '' } },
+            { tile: { name: 'default' }, item: { name: '', description: '' } },
+        ],
+    ];
+    component.draggedItemCoords = [0, 0];
+    component['dragDropService'] = jasmine.createSpyObj('DragDropService', ['setIsDragging']);
+}
