@@ -25,7 +25,7 @@ export class BoardService {
         this.logger.log('BoardService initialized.');
     }
 
-    async getAllGames(): Promise<GameDto[]> {
+    async getAllGames(): Promise<Game[]> {
         const games = await this.gameModel.find();
         if (!games || games.length === 0) {
             throw new HttpException('No games found', HttpStatus.NOT_FOUND);
@@ -33,7 +33,7 @@ export class BoardService {
         return games;
     }
 
-    async getGameById(id: string): Promise<GameDto> {
+    async getGameById(id: string): Promise<Game> {
         const game = await this.gameModel.findById(id);
         if (!game) {
             this.logger.warn(`Game with ID ${id} not found`);
@@ -67,7 +67,7 @@ export class BoardService {
         return game;
     }
 
-    async validateAndSaveGame(gameData: GameDto): Promise<string[]> {
+    async validateAndSaveGame(gameData: Game): Promise<string[]> {
         const errors: string[] = await this.validateGameMapFromFrontend(gameData);
 
         if (errors.length === 0) {
@@ -75,7 +75,6 @@ export class BoardService {
                 const savedGame = new this.gameModel(gameData);
                 await savedGame.save();
                 this.logger.log('Game saved successfully.');
-                throw new HttpException('Game created', HttpStatus.CREATED);
             } catch (error) {
                 this.logger.error('Error saving the game:', error);
                 throw new HttpException('Error saving the game to the database.', HttpStatus.INTERNAL_SERVER_ERROR);
@@ -84,7 +83,7 @@ export class BoardService {
 
         return errors;
     }
-    async validateGameMapFromFrontend(gameData: GameDto): Promise<string[]> {
+    async validateGameMapFromFrontend(gameData: Game): Promise<string[]> {
         const errors: string[] = [];
         const board = gameData.board;
         const rows = gameData.gridSize;
@@ -135,7 +134,7 @@ export class BoardService {
         return errors;
     }
 
-    async modifyGame(gameId: string, updatedData: GameDto): Promise<string[]> {
+    async modifyGame(gameId: string, updatedData: Game): Promise<string[]> {
         const errors: string[] = [];
 
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
@@ -278,13 +277,13 @@ export class BoardService {
         return (terrainTiles / totalTiles) * oneHundred;
     }
 
-    private allStartingPointsPlaced(game: GameDto): boolean {
+    private allStartingPointsPlaced(game: Game): boolean {
         const requiredStartingPoints = gridSizeItems.get(game.gridSize.toString());
         const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name.includes('StartingPoint')).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
-    private correctNumberOfItemsPlaced(game: GameDto): boolean {
+    private correctNumberOfItemsPlaced(game: Game): boolean {
         const requiredItems = gridSizeItems.get(game.gridSize.toString());
         const actualItems = game.board
             .flat()

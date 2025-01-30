@@ -1,6 +1,7 @@
+import { Game } from '@app/model/database/game';
 import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
-import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
 import { Response } from 'express';
 
 @Controller('game')
@@ -13,7 +14,9 @@ export class BoardController {
     async getAllGames(@Res() response: Response): Promise<void> {
         try {
             const games = await this.boardService.getAllGames();
-            response.status(HttpStatus.OK).json(games);
+            if(games){
+                response.status(HttpStatus.OK).json(games);
+            }
         } catch (error) {
             this.logger.error('Error fetching games', error.stack);
             response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
@@ -24,7 +27,9 @@ export class BoardController {
     async getGame(@Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
             const game = await this.boardService.getGameById(id);
-            response.status(HttpStatus.OK).json(game);
+            if(game){
+                response.status(HttpStatus.OK).json(game);
+            }
         } catch (error) {
             this.logger.error(`Error fetching game with ID ${id}`, error.stack);
             response.status(HttpStatus.NOT_FOUND).send('Game not found');
@@ -32,13 +37,12 @@ export class BoardController {
     }
 
     @Post()
-    async validateGameMap(@Body() gameData: GameDto, @Res() response: Response): Promise<void> {
+    async validateGameMap(@Body() gameData: Game): Promise<string[]> {
         try {
-            const validationResult = await this.boardService.validateAndSaveGame(gameData);
-            response.status(HttpStatus.CREATED).json(validationResult);
+            return this.boardService.validateAndSaveGame(gameData);
         } catch (error) {
             this.logger.error('Error validating game map', error.stack);
-            response.status(HttpStatus.BAD_REQUEST).send('Bad request');
+            throw new HttpException('Bad request', HttpStatus.BAD_REQUEST);
         }
     }
 
