@@ -43,8 +43,8 @@ export class Game {
     imagePayload: string;
 
     @ApiProperty()
-    @Prop({ default: () => new Date().toISOString() })
-    lastModified?: string;
+    @Prop({default:() => new Date().toISOString() })
+    lastModified?: string
 
     @ApiProperty()
     @Prop({ type: [[BoardCell]], required: true })
