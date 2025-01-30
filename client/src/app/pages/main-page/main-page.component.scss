@@ -18,7 +18,7 @@ body {
 }
 
 .logo {
-    width: 50vmin;
+    width: 60vmin;
     display: flex;
     background: black;
     background-size: contain;
@@ -26,11 +26,11 @@ body {
 }
 
 .mainPageButton{
-    width: 35vmin;
-    height: 5vmin;
-    font-size: 1.5vmin;
+    width: 45vmin;
+    height: 2vmin;
+    font-size: 1vmin;
     margin-bottom: 1vmin;
-    margin-top: 2vmin;
+    margin-top: 1vmin;
 
 }
 
@@ -39,10 +39,8 @@ body {
     margin-bottom: 1vmin;
     font-family: 'Press Start 2P', sans-serif;
     color: #ffa500;
-    font-size: 0.75vmin;
+    font-size: 1vmin;
     align-items: center;
-    margin-top: 1vmin;
-
 }
 
 .header-item {
