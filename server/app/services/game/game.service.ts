@@ -25,7 +25,7 @@ export class BoardService {
         this.logger.log('BoardService initialized.');
     }
 
-    async getAllGames(): Promise<Game[]> {
+    async getAllGames(): Promise<GameDto[]> {
         const games = await this.gameModel.find();
         if (!games || games.length === 0) {
             throw new HttpException('No games found', HttpStatus.NOT_FOUND);
@@ -33,7 +33,7 @@ export class BoardService {
         return games;
     }
 
-    async getGameById(id: string): Promise<Game> {
+    async getGameById(id: string): Promise<GameDto> {
         const game = await this.gameModel.findById(id);
         if (!game) {
             this.logger.warn(`Game with ID ${id} not found`);
@@ -67,7 +67,7 @@ export class BoardService {
         return game;
     }
 
-    async validateAndSaveGame(gameData: Game): Promise<string[]> {
+    async validateAndSaveGame(gameData: GameDto): Promise<string[]> {
         const errors: string[] = await this.validateGameMapFromFrontend(gameData);
 
         if (errors.length === 0) {
@@ -83,7 +83,7 @@ export class BoardService {
 
         return errors;
     }
-    async validateGameMapFromFrontend(gameData: Game): Promise<string[]> {
+    async validateGameMapFromFrontend(gameData: GameDto): Promise<string[]> {
         const errors: string[] = [];
         const board = gameData.board;
         const rows = gameData.gridSize;
@@ -134,7 +134,7 @@ export class BoardService {
         return errors;
     }
 
-    async modifyGame(gameId: string, updatedData: Game): Promise<string[]> {
+    async modifyGame(gameId: string, updatedData: GameDto): Promise<string[]> {
         const errors: string[] = [];
 
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
@@ -277,13 +277,13 @@ export class BoardService {
         return (terrainTiles / totalTiles) * oneHundred;
     }
 
-    private allStartingPointsPlaced(game: Game): boolean {
+    private allStartingPointsPlaced(game: GameDto): boolean {
         const requiredStartingPoints = gridSizeItems.get(game.gridSize.toString());
         const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name.includes('StartingPoint')).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
-    private correctNumberOfItemsPlaced(game: Game): boolean {
+    private correctNumberOfItemsPlaced(game: GameDto): boolean {
         const requiredItems = gridSizeItems.get(game.gridSize.toString());
         const actualItems = game.board
             .flat()
