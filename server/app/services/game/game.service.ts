@@ -24,15 +24,19 @@ export class BoardService {
 
         if (errors.length === 0) {
             try {
+                const existingGame = await this.gameModel.findOne({ name: gameData.name });
+                if (existingGame) {
+                    errors.push('Le nom est déjà pris.');
+                    return errors;
+                }
                 const savedGame = new this.gameModel(gameData);
                 await savedGame.save();
                 this.logger.log('Game saved successfully.');
             } catch (error) {
                 this.logger.error('Error saving the game:', error);
-                throw new HttpException('Error saving the game to the database.', HttpStatus.INTERNAL_SERVER_ERROR);
+                throw new HttpException(error, HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
-
         return errors;
     }
 
@@ -89,15 +93,15 @@ export class BoardService {
 
     async modifyGame(gameId: string, updatedData: any): Promise<string[]> {
         const errors: string[] = [];
-    
+
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
         if (validationErrors.length > 0) {
             throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
         }
-    
+
         try {
             const existingGame = await this.gameModel.findOneAndUpdate(
-                { _id: gameId }, 
+                { _id: gameId },
                 {
                     $set: {
                         name: updatedData.name,
@@ -110,25 +114,25 @@ export class BoardService {
                         lastModified: new Date().toISOString(),
                     },
                 },
-                { new: true, upsert: false } 
+                { new: true, upsert: false }
             );
-    
+
             if (!existingGame) {
                 this.logger.error(`Game with ID ${gameId} not found.`);
                 throw new HttpException('Game not found.', HttpStatus.NOT_FOUND);
             }
-    
+
             this.logger.log(`Game with ID ${gameId} updated successfully.`);
         } catch (error) {
             this.logger.error('Error updating the game:', error);
             throw new HttpException('Error updating the game in the database.', HttpStatus.INTERNAL_SERVER_ERROR);
         }
-    
+
         return errors;
     }
-    
-    
-    
+
+
+
     private isDoorValid(board: any[][], row: number, col: number): boolean {
         const wall = 'Mur';
         const terrain = ['TuileDeBase', 'Glace', 'Eau'];
@@ -160,20 +164,20 @@ export class BoardService {
         const rows = board.length;
         const cols = board[0].length;
         const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte', 'PorteOuverte']);
-        
+
         const dfs = (x: number, y: number, visited: Set<string>) => {
             visited.add(`${x},${y}`);
             const directions = [
-                [0, 1],  
-                [1, 0],  
-                [0, -1], 
-                [-1, 0], 
+                [0, 1],
+                [1, 0],
+                [0, -1],
+                [-1, 0],
             ];
-    
+
             for (const [dx, dy] of directions) {
                 const newX = x + dx;
                 const newY = y + dy;
-    
+
                 if (
                     newX >= 0 &&
                     newX < rows &&
@@ -186,11 +190,11 @@ export class BoardService {
                 }
             }
         };
-       
+
         let startX = -1;
         let startY = -1;
-    
-        const terrainSet = new Set<string>(); 
+
+        const terrainSet = new Set<string>();
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
                 const itemName = board[i][j]?.item?.name;
@@ -204,27 +208,27 @@ export class BoardService {
                 }
             }
         }
-    
+
         if (startX === -1 || startY === -1) {
             return false;
         }
-    
+
         if (terrainSet.size === 0) {
             return false;
         }
-        
+
         const visited = new Set<string>();
         dfs(startX, startY, visited);
-    
+
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
-                return false; 
+                return false;
             }
         }
-    
+
         return true;
     }
-    
+
 
     private calculateTerrainPercentage(board: any[][]): number {
         const terrain = ['TuileDeBase', 'Glace', 'Eau'];
@@ -238,15 +242,15 @@ export class BoardService {
         const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name.includes('StartingPoint')).length;
         return actualStartingPoints === requiredStartingPoints;
     }
-    
+
 
     private correctNumberOfItemsPlaced(game: GameDocument): boolean {
         const requiredItems = GridSizeItems[game.gridSize as keyof typeof GridSizeItems];
-        const actualItems = game.board.flat().filter((tile) => tile.item && tile.item?.name.includes('StartingPoint') 
+        const actualItems = game.board.flat().filter((tile) => tile.item && tile.item?.name.includes('StartingPoint')
         && !tile.item?.name.includes('flag')).length;
         return actualItems === requiredItems;
     }
-    
+
     private isFlagPlaced(board: any[][]): boolean {
         return board.flat().some((tile) => tile.item?.name.includes('flag'));
     }
@@ -262,5 +266,5 @@ export class BoardService {
         }
         return true;
     }
-      
+
 }

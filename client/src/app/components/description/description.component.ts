@@ -36,22 +36,25 @@ export class DescriptionComponent implements OnInit {
     }
 
     async onSubmit() {
+        let response: string[];
         if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
             try {
                 if (this.gameObject._id) {
                     await firstValueFrom(this.editorService.updateGame(this.gameObject));
                 } else {
-                    const response = await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
+                    response = await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
                     for (const res of response) {
                         alert(res);
+                    }
+                    if (response[0]) {
+                        window.location.reload();
+                        return;
                     }
                 }
                 await this.router.navigate(['/admin']);
                 sessionStorage.clear();
             } catch (error) {
-                // @ts-ignore
-                alert(error.message);
-                window.location.reload();
+                alert('Erreur avec la demander, réssayer ultérieurement');
             }
         } else {
             if (!this.gameObject.description) {
