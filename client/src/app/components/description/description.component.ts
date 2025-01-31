@@ -45,6 +45,13 @@ export class DescriptionComponent implements OnInit {
             try {
                 this.gameObject.name = this.removeExtraSpaces(this.gameObject.name as string);
                 this.gameObject.description = this.removeExtraSpaces(this.gameObject.description as string);
+                if (
+                    !(this.gameObject.name && /\S/.test(this.gameObject.name)) ||
+                    !(this.gameObject.description && /\S/.test(this.gameObject.description))
+                ) {
+                    alert('Le nom et la description doivent contenir des caractères visibles');
+                    return;
+                }
                 if (this.gameObject._id) {
                     await firstValueFrom(this.editorService.updateGame(this.gameObject));
                 } else {
