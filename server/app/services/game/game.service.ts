@@ -77,10 +77,9 @@ export class BoardService {
                 this.logger.log('Game saved successfully.');
             } catch (error) {
                 this.logger.error('Error saving the game:', error);
-                throw new HttpException('Error saving the game to the database.', HttpStatus.INTERNAL_SERVER_ERROR);
+                throw new HttpException(error, HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
-
         return errors;
     }
     async validateGameMapFromFrontend(gameData: GameDto): Promise<string[]> {

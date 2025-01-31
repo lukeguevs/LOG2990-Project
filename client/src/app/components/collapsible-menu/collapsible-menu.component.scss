@@ -1,5 +1,7 @@
 .menu-container {
-    width: 1200px;
+    width: 150vmin;
+    justify-content: center;
+    align-items: center;
 }
 
 .menu-toggle {
@@ -8,25 +10,31 @@
     background-color: #007bff;
     color: white;
     cursor: pointer;
-    margin-top: 10px;
-    text-align: center;
     border: 2px solid #0056b3;
-    border-radius: 20px;
-    padding: 20px;
+    border-radius: 3vmin;
+    padding: 2vmin;
     font-family: 'Press Start 2P', sans-serif;
     font-weight: bold;
-    font-size: large;
+    font-size: 3vmin;
     text-align: left;
+    justify-content: center;
 }
 
 .menu {
     overflow: hidden;
     height: 0;
     transition: height 0.3s ease-out;
+    justify-content: center;
+    text-align: center;
+    display: flex;
 }
 
 .menu.open {
     height: auto;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+
 }
 
 .arrow {

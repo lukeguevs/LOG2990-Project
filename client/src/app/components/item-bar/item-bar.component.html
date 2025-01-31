@@ -2,6 +2,9 @@
     <div class="title-container">
         <p class="game-text bar-title">Outil à Objets</p>
     </div>
+    <div>
+        <label class="game-text label" style='color: darkred'>{{ getItemLeft() }}</label>
+    </div>
     @for (group of groupedItems; track group) {
     <ng-container>
         @for (section of filterSectionsByMode(group.sections); track section) {
@@ -16,7 +19,7 @@
                         [alt]="''"
                         [id]="item.id"
                         draggable="true"
-                        (dragstart)="onDragStart($event, item.id)"
+                        (dragstart)="onDragStart($event, item.id, item.tooltip)"
                         (dragend)="onDragEnd($event)"
                         (dragover)="allowDrop($event)"
                         (drop)="onDrop($event)"

@@ -7,7 +7,7 @@ body {
 .container {
     min-height: 100vh;
     height: auto;
-    background-color: #000116;
+    background-color: black;
 }
 
 .justified {
@@ -18,15 +18,29 @@ body {
 }
 
 .logo {
-    width: 500px;
-    height: auto;
+    width: 60vmin;
+    display: flex;
+    background: black;
+    background-size: contain;
+    margin-bottom: 2vmin;
+}
+
+.mainPageButton{
+    width: 45vmin;
+    height: 2vmin;
+    font-size: 1vmin;
+    margin-bottom: 1vmin;
+    margin-top: 1vmin;
+
 }
 
 .team-name {
-    margin-top: 0.25em;
-    margin-bottom: 0.25em;
+    margin-top: 1vmin;
+    margin-bottom: 1vmin;
     font-family: 'Press Start 2P', sans-serif;
     color: #ffa500;
+    font-size: 1vmin;
+    align-items: center;
 }
 
 .header-item {
@@ -47,4 +61,16 @@ body {
     justify-content: center;
     width: 20%;
     min-width: min-content;
+}
+
+.noHover{
+    background-color: white;
+    color:rgb(173, 173, 173);
+    border: 0.5vmin solid #0056b3;
+}
+
+.noHover:hover{
+    background-color: white;
+    color:rgb(173, 173, 173);
+    border: 0.5vmin solid #0056b3;
 }

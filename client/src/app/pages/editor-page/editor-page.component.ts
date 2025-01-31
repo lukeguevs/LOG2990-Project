@@ -3,6 +3,7 @@ import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
 import { ItemBarComponent } from '@app/components/item-bar/item-bar.component';
 import { GameGridComponent } from '@app/components/game-grid/game-grid.component';
 import { DescriptionComponent } from '@app/components/description/description.component';
+import { TileTypes } from '@common/constants';
 
 @Component({
     selector: 'app-game-page',
@@ -12,7 +13,7 @@ import { DescriptionComponent } from '@app/components/description/description.co
     standalone: true,
 })
 export class EditorPageComponent {
-    clickedObject: string = 'TuileDeBase';
+    clickedObject: string = TileTypes.DEFAULT;
     isSaving: boolean = false;
 
     onItemClick(item: string) {

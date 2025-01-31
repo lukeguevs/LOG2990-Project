@@ -1,11 +1,19 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
+const SIZE10 = 10;
+const SIZE15 = 15;
+const SIZE20 = 20;
+const SMALL_ITEM = 2;
+const MED_ITEM = 4;
+const BIG_ITEM = 6;
+
 @Injectable({
     providedIn: 'root',
 })
 export class DragDropService {
     private isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+    private itemCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
     // eslint-disable-next-line @typescript-eslint/member-ordering
     isDragging$ = this.isDragging.asObservable();
@@ -18,15 +26,44 @@ export class DragDropService {
         this.isDragging.next(isDragging);
     }
 
-    onDragStart(event: DragEvent, item: string): void {
+    incrementItemCounter(): void {
+        this.itemCounter.next(this.itemCounter.value + 1);
+    }
+
+    decrementItemCounter(): void {
+        this.itemCounter.next(this.itemCounter.value - 1);
+    }
+
+    observeItemCounter(): BehaviorSubject<number> {
+        return this.itemCounter;
+    }
+
+    setItemCounter(value: number): void {
+        let itemCount: number;
+        switch (value) {
+            case SIZE10:
+                itemCount = SMALL_ITEM;
+                break;
+            case SIZE15:
+                itemCount = MED_ITEM;
+                break;
+            case SIZE20:
+                itemCount = BIG_ITEM;
+                break;
+            default:
+                itemCount = MED_ITEM;
+        }
+        this.itemCounter.next(itemCount);
+    }
+
+    onDragStart(event: DragEvent, item: string, itemDescription: string): void {
         this.setIsDragging(true);
-        event.dataTransfer?.setData('text', item);
+        event.dataTransfer?.setData('text', item + ',' + itemDescription);
 
         const target = event.target as HTMLElement;
 
         if (target) {
-            target.style.opacity = '0.25';
-            target.draggable = false;
+            this.setDraggable(target, false);
         }
     }
 
@@ -35,24 +72,32 @@ export class DragDropService {
         const didNotDrop = this.getIsDragging();
         if (didNotDrop) {
             if (draggedItem) {
-                draggedItem.style.opacity = '1';
-                draggedItem.style.cursor = 'grab';
-                draggedItem.draggable = true;
+                this.setDraggable(draggedItem, true);
             }
+        } else if (/\d/.test(draggedItem.id)) {
+            this.itemCounter.next(this.itemCounter.value - 1);
         }
         this.setIsDragging(false);
         event.preventDefault();
         if (draggedItem?.parentElement?.classList.contains('item-container')) {
-            draggedItem.style.opacity = '1';
-            draggedItem.draggable = true;
-            draggedItem.style.cursor = 'grab';
+            this.setDraggable(draggedItem, true);
         } else if (draggedItem?.parentElement?.classList.contains('tile')) {
-            draggedItem.style.opacity = '1';
-            draggedItem.draggable = true;
-            draggedItem.style.cursor = 'grab';
+            this.setDraggable(draggedItem, true);
             event.preventDefault();
         }
 
         event.stopImmediatePropagation();
+    }
+
+    setDraggable(draggedItem: HTMLElement, draggable: boolean) {
+        if (draggable) {
+            draggedItem.style.opacity = '1';
+            draggedItem.draggable = true;
+            draggedItem.style.cursor = 'grab';
+        } else {
+            draggedItem.style.opacity = '0.25';
+            draggedItem.draggable = false;
+            draggedItem.style.cursor = 'default';
+        }
     }
 }

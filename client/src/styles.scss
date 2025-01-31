@@ -89,11 +89,14 @@ body {
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 .game-text {
     font-family: 'Press Start 2P', cursive;
-    font-size: 24px;
+    font-size: 3vmin;
     text-align: center;
     color: white;
-    margin: 0;
-    padding: 0;
+    margin: 0.5vmin;
+    padding: 0.5vmin;
+    display: flex;
+    justify-content: center;
+
 }
 
 input {
@@ -101,21 +104,26 @@ input {
 }
 
 .button {
-    margin-top: 10px;
-    width: 400px;
+    margin-top: 2vmin;
+    margin-bottom: 1vmin;
+    width: 60vmin;
     text-align: center;
     background-color: white;
-    border: 2px solid #0056b3;
-    border-radius: 20px;
-    padding: 20px;
+    border: 0.5vmin solid #0056b3;
+    border-radius: 5vmin;
+    padding: 3vmin;
     font-family: 'Press Start 2P', sans-serif;
     transition-duration: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 10vmin;
 }
 
 .button:hover {
     cursor: pointer;
     background-color: #0056b3;
-    border: 2px solid white;
+    border: 0.5vmin solid white;
     color: white;
 }
 
@@ -123,8 +131,8 @@ input {
     width: 15vw;
     height: 100vh;
     background-color: slategrey;
-    border-left: 2pt solid black;
-    padding: 8pt;
+    border-left: 0.5vmin solid black;
+    padding-inline: 2vmin;
 
     display: flex;
     flex-direction: column;
@@ -133,18 +141,21 @@ input {
     position: absolute;
     overflow-y: auto;
     box-sizing: border-box;
+    overflow-x: hidden;
 }
 
 .title-container {
     top: 0;
     background-color: slategrey;
     padding-bottom: 10pt;
+    position: sticky;
     z-index: 10;
     border-bottom: 2pt solid black;
+    display: flex;
 }
 
 .bar-title {
-    font-size: 12pt;
+    font-size: 2vmin;
     line-height: 1.5;
     padding-top: 8pt;
     color: white;
@@ -155,14 +166,30 @@ input {
     background-color: #f5deb3 !important;
     color: #000000 !important;
     font-family: 'Courier New', Courier, monospace !important;
-    font-size: 14px !important;
-    padding: 8px 12px !important;
-    border: 2px solid #a0522d !important;
-    border-radius: 4px !important;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2) !important;
-    position: relative;
-    white-space: pre-line;
+    font-size: 2vmin !important;
+    padding: 1vmin 1vmin !important;
+    border: 0.5vmin solid #a0522d !important;
+    border-radius: 1vmin !important;
+    box-shadow: 0.5vmin  0.5vmin 2pt rgba(0, 0, 0, 0.2) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    display: flex;
 }
+.settings-tooltip{
+    background-color: #000000 !important;
+    color: #ffa500 !important;
+    font-family: 'Press Start 2P', sans-serif!important;
+    font-size: 1.5vmin !important;
+    border-radius: 1vmin !important;
+    padding: 1vmin 1vmin;
+    box-shadow: none !important;
+    position: relative !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
 
 .label {
     display: block;
@@ -179,10 +206,10 @@ input {
     color: #000000 !important;
     font-family: 'Courier New', Courier, monospace !important;
     font-size: 12pt !important;
-    padding: 8px 12px !important;
-    border: 2px solid #ff0000 !important;
-    border-radius: 4px !important;
-    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2) !important;
+    padding: 6pt 10pt !important;
+    border: 2pt solid #ff0000 !important;
+    border-radius: 4pt !important;
+    box-shadow: 2pt 2pt 5pt rgba(0, 0, 0, 0.2) !important;
     position: relative;
     white-space: pre-line;
 }
