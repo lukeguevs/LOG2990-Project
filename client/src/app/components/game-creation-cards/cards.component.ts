@@ -20,6 +20,8 @@ const N_PLAYERS_LARGE_GRID = 6;
 })
 export class CardsComponent implements OnInit {
     @Input() gameData!: Game;
+    @Output() gameUpdated = new EventEmitter<void>();
+
     gameModeImage: string;
     maxPlayers: number;
     playersIcon: string = 'assets/players.png';
@@ -27,8 +29,6 @@ export class CardsComponent implements OnInit {
     cardImageTest: string = 'assets/mapTest.png';
 
     constructor(private adminService: AdminService) {}
-
-    @Output() gameUpdated = new EventEmitter<void>();
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);

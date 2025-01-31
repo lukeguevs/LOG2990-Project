@@ -126,7 +126,7 @@ describe('CardsComponent', () => {
     });
 
     it('getMaxPlayers should return 2 on default', () => {
-        const result = component.getMaxPlayers(SMALL_GRID_SIZE+LARGE_GRID_SIZE);
+        const result = component.getMaxPlayers(SMALL_GRID_SIZE + LARGE_GRID_SIZE);
         expect(result).toBe(N_PLAYERS_SMALL_GRID);
     });
 
@@ -167,7 +167,6 @@ describe('CardsComponent', () => {
     });
 
     it('onClick should indicate user if game visibility has changed', () => {
-
         adminServiceSpy.getGameById.and.returnValue(of(mockGames[1]));
 
         component.onCardClick();
