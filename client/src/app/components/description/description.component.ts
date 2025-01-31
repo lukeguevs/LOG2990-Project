@@ -52,8 +52,6 @@ export class DescriptionComponent implements OnInit {
                         const errors: string[] = [];
                         error.error.forEach((message) => errors.push(message + '\n'));
                         alert(errors);
-                    } else if (typeof error.error === 'object' && error.error !== null) {
-                        alert(JSON.stringify(error.error));
                     } else {
                         alert(`Error: ${error.status} ${error.statusText}`);
                     }
