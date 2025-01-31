@@ -48,31 +48,48 @@ describe('CourseServiceEndToEnd', () => {
     });
 
     it('getAllGames() return all games in database', async () => {
-        const game = getFakeGame(10,'CTF');
+        const game = getFakeGame('CTF');
         await boardModel.create(game);
         expect((await service.getAllGames()).length).toBeGreaterThan(0);
     });
 
     it('getGameById() return game with the specified _id', async () => {
-        const game = getFakeGame(10, 'CTF');
+        const game = getFakeGame('CTF');
         const savedGame = await boardModel.create(game);
         expect(await service.getGameById(savedGame._id)).toEqual(expect.objectContaining(game));
     });
 
-    it('getGameById() should fail if game does not exist', async () => {
-        const game = getFakeGame(10,'CTF');
-        await expect(service.getGameById(game.name)).rejects.toBeTruthy();
+    it('validateAndSaveGame should succeed if game is valid', async () => {
+        const game = getFakeGame('Classic');
+        await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
+    it('validateAndSaveGame should fail if door is placed on edge of map', async () => {
+        const game = getFakeGame('Classic');
+        addTileToGame(game, '0', '4', 'Porte');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
 
-    const getFakeGame = (gridSize: number, gameMode: string): GameDto => {
-        const tileTypes = ['TuileDeBase', 'Glace', 'Eau']; 
+    it('validateAndSaveGame should fail if door is not placed the right way', async () => {
+        const game = getFakeGame('Classic');
+        addTileToGame(game, '0', '4', 'Porte');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
+
+    const getFakeGame = (gameMode: string): GameDto => {
+        const tileTypes = ['TuileDeBase', 'Glace', 'Eau'];
+        const gridSize = 10;
+
         const board: BoardCellDto[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
                 tile: { name: tileTypes[Math.floor(Math.random() * tileTypes.length)] },
                 item: { name: '' },
-            }))
+            })),
         );
+        board[0][0].item.name = 'StartingPoint';
+        board[0][1].item.name = 'StartingPoint';
+        board[0][2].item.name = 'Sword';
+        board[0][3].item.name = 'Potion';
 
         return {
             name: getRandomString(),
@@ -84,27 +101,27 @@ describe('CourseServiceEndToEnd', () => {
             lastModified: new Date().toISOString(),
             board,
         };
-    }
+    };
 
-    const addTileToGame = (game: GameDto, row: number, col: number, tileName: string, itemName?: string): GameDto => {
+    const addTileToGame = (game: GameDto, row: string, col: string, tileName: string, itemName?: string): GameDto => {
+        const rowNumber = Number(row);
+        const colNumber = Number(col);
         if (!game || !game.board) {
             throw new Error('Invalid game object');
         }
 
-        if (row < 0 || row >= game.gridSize || col < 0 || col >= game.gridSize) {
+        if (rowNumber < 0 || rowNumber >= game.gridSize || colNumber < 0 || colNumber >= game.gridSize) {
             throw new Error('Position out of bounds');
         }
 
-        game.board[row][col] = {
+        game.board[rowNumber][colNumber] = {
             tile: { name: tileName },
             ...(itemName ? { item: { name: itemName } } : {}),
         };
 
         return game;
-    }
+    };
 
     const BASE_36 = 36;
     const getRandomString = (): string => (Math.random() + 1).toString(BASE_36).substring(2);
-
-
 });

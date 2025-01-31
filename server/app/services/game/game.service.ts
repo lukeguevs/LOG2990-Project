@@ -8,6 +8,7 @@ import { Model } from 'mongoose';
 const ITEMS_SP_FOR_TEN = 2;
 const ITEMS_SP_FOR_FIFTEEN = 4;
 const ITEMS_SP_FOR_TWENTY = 6;
+const ERROR_CODE_MONGODB = 11000;
 
 const gridSizeItems = new Map<string, number>([
     ['10', ITEMS_SP_FOR_TEN],
@@ -76,19 +77,15 @@ export class BoardService {
                 await savedGame.save();
                 this.logger.log('Jeu sauvegardé');
             } catch (error) {
-                if (error.code === 11000) {
+                if (error.code === ERROR_CODE_MONGODB) {
                     this.logger.error(`Le jeu avec le nom "${gameData.name}" existe déjà.`);
-                    throw new HttpException(
-                        `Un jeu avec le nom "${gameData.name}" existe déjà.`,
-                        HttpStatus.BAD_REQUEST,
-                    );
+                    throw new HttpException(`Un jeu avec le nom "${gameData.name}" existe déjà.`, HttpStatus.BAD_REQUEST);
                 } else {
                     this.logger.error('Erreur lors de la sauvegarde', error);
                     throw new HttpException('Erreur lors de la sauvegarde du jeu', HttpStatus.INTERNAL_SERVER_ERROR);
                 }
             }
         }
-
 
         return errors;
     }
