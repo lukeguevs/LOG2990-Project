@@ -90,7 +90,6 @@ describe('DescriptionComponent', () => {
         expect(sessionStorage.clear).toHaveBeenCalled();
     });
 
-
     it('should highlight missing fields on submit', async () => {
         component.gameObject = {} as Grid;
         const descriptionEl = document.createElement('textarea');
