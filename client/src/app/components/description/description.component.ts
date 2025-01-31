@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Grid } from '@app/interfaces/gridTile';
 import { EditorService } from '@app/services/editor.service';
 import { firstValueFrom } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
     selector: 'app-description',
@@ -36,25 +37,28 @@ export class DescriptionComponent implements OnInit {
     }
 
     async onSubmit() {
-        let response: string[];
         if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
             try {
                 if (this.gameObject._id) {
                     await firstValueFrom(this.editorService.updateGame(this.gameObject));
                 } else {
-                    response = await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
-                    for (const res of response) {
-                        alert(res);
-                    }
-                    if (response[0]) {
-                        window.location.reload();
-                        return;
-                    }
+                    await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
                 }
                 await this.router.navigate(['/admin']);
                 sessionStorage.clear();
             } catch (error) {
-                alert('Erreur avec la demander, réssayer ultérieurement');
+                if (error instanceof HttpErrorResponse) {
+                    if (error.error instanceof Array) {
+                        const errors: string[] = [];
+                        error.error.forEach((message) => errors.push(message + '\n'));
+                        alert(errors);
+                    } else if (typeof error.error === 'object' && error.error !== null) {
+                        alert(JSON.stringify(error.error));
+                    } else {
+                        alert(`Error: ${error.status} ${error.statusText}`);
+                    }
+                    window.location.reload();
+                }
             }
         } else {
             if (!this.gameObject.description) {
