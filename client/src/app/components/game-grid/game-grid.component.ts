@@ -64,6 +64,7 @@ export class GameGridComponent implements OnInit {
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
         this.dragDropService.onDragEnd(event);
+        this.isDragging = false;
     }
 
     @HostListener('document:mouseup', ['$event'])
@@ -112,6 +113,7 @@ export class GameGridComponent implements OnInit {
                 }
             }
         }
+        this.isDragging = false;
     }
 
     allowDrop(event: DragEvent) {
@@ -126,6 +128,7 @@ export class GameGridComponent implements OnInit {
     onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string, itemDescription: string): void {
         this.dragDropService.onDragStart(event, item, itemDescription);
         this.draggedItemCoords = [rowIndex, colIndex];
+        this.isDragging = true;
     }
 
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {

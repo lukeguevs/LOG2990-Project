@@ -53,10 +53,13 @@ describe('GridVerifier', () => {
             expect(errors).toContain('Pas tous les points de départ ont été placés.');
         });
 
-        // it('should return an error if the flag is not placed in CTF mode', () => {
-        //     const errors = GridVerifier.validateGameMapFromFrontend(game);
-        //     expect(errors).toContain("Le drapeau n'a pas été placé");
-        // });
+        it('should return an error if the flag is not placed in CTF mode', () => {
+            game.gameMode = 'CTF';
+            game.grid[2][3].tile.name = 'flag';
+
+            const errors = GridVerifier.validateGameMapFromFrontend(game);
+            expect(errors).toContain("Le drapeau n'a pas été placé");
+        });
 
         it('should return an error if items are placed on wall tiles', () => {
 
