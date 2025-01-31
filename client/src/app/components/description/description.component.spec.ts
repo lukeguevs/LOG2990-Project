@@ -57,15 +57,39 @@ describe('DescriptionComponent', () => {
         expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid black');
     });
 
+    it('should remove extra spaces', () => {
+        const input = 'Test   String';
+        const result = component.removeExtraSpaces(input);
+        expect(result).toBe('Test String');
+    });
+
+    it('should not let name and description be empty on submit', async () => {
+        component.gameObject = { name: ' ', description: ' ' } as Grid;
+        spyOn(window, 'alert');
+        await component.onSubmit();
+        expect(window.alert).toHaveBeenCalledWith('Le nom et la description doivent contenir des caractères visibles');
+    });
+
     it('should add new game on submit', async () => {
         component.gameObject = { name: 'New Test', description: 'New Test Desc' } as Grid;
-        editorServiceSpy.validateAndAddMap.and.returnValue(of(['Game added']));
-        spyOn(window, 'alert');
+        editorServiceSpy.validateAndAddMap.and.returnValue(of([]));
+        spyOn(sessionStorage, 'clear');
         await component.onSubmit();
         expect(editorServiceSpy.validateAndAddMap).toHaveBeenCalledWith(component.gameObject);
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
-        expect(window.alert).toHaveBeenCalledWith('Game added');
+        expect(sessionStorage.clear).toHaveBeenCalled();
     });
+
+    it('should update existing game on submit', async () => {
+        component.gameObject = { _id: '123', name: 'Updated Test', description: 'Updated Test Desc' } as Grid;
+        editorServiceSpy.updateGame.and.returnValue(of([]));
+        spyOn(sessionStorage, 'clear');
+        await component.onSubmit();
+        expect(editorServiceSpy.updateGame).toHaveBeenCalledWith(component.gameObject);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
+        expect(sessionStorage.clear).toHaveBeenCalled();
+    });
+
 
     it('should highlight missing fields on submit', async () => {
         component.gameObject = {} as Grid;
