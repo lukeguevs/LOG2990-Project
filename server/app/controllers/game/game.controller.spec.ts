@@ -1,6 +1,6 @@
-import { gameData, validGameId } from '@app/controllers/game/game.data.mock';
 import { Game } from '@app/model/database/game';
 import { BoardService } from '@app/services/game/game.service';
+import { gameData, validGameId } from '@common/game.data.mock';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
