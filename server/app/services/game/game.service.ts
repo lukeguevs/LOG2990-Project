@@ -22,13 +22,13 @@ export class BoardService {
         @InjectModel(Game.name) public gameModel: Model<GameDocument>,
         private readonly logger: Logger,
     ) {
-        this.logger.log('BoardService initialized.');
+        this.logger.log('BoardService initialise.');
     }
 
     async getAllGames(): Promise<GameDto[]> {
         const games = await this.gameModel.find();
         if (!games || games.length === 0) {
-            throw new HttpException('No games found', HttpStatus.NOT_FOUND);
+            throw new HttpException('Aucun jeu trouve', HttpStatus.NOT_FOUND);
         }
         return games;
     }
@@ -36,8 +36,8 @@ export class BoardService {
     async getGameById(id: string): Promise<GameDto> {
         const game = await this.gameModel.findById(id);
         if (!game) {
-            this.logger.warn(`Game with ID ${id} not found`);
-            throw new HttpException('Game not found', HttpStatus.NOT_FOUND);
+            this.logger.warn(`Jeu avec ID ${id} pas trouve`);
+            throw new HttpException('Le jeu est introuvable', HttpStatus.NOT_FOUND);
         }
         return game;
     }
@@ -46,20 +46,20 @@ export class BoardService {
         const game = await this.gameModel.findById(id);
 
         if (!game) {
-            this.logger.warn(`Game with ID ${id} not found`);
-            throw new HttpException('Game not found', HttpStatus.NOT_FOUND);
+            this.logger.warn(`Jeu avec ID ${id} introuvable`);
+            throw new HttpException('Le jeu est introuvable', HttpStatus.NOT_FOUND);
         }
 
         await this.gameModel.deleteOne({ _id: id });
-        this.logger.log(`Game with ID ${id} has been deleted`);
+        this.logger.log(`Jeu avec ID ${id} a ete supprime`);
     }
 
     async toggleGameVisibility(id: string): Promise<GameDto> {
         const game = await this.gameModel.findById(id);
 
         if (!game) {
-            this.logger.warn(`Game with ID ${id} not found`);
-            throw new HttpException('Game not found', HttpStatus.NOT_FOUND);
+            this.logger.warn(`Jeu avec ID ${id} introuvable`);
+            throw new HttpException('Le jeu est introuvable', HttpStatus.NOT_FOUND);
         }
 
         game.isHidden = !game.isHidden;
@@ -74,12 +74,21 @@ export class BoardService {
             try {
                 const savedGame = new this.gameModel(gameData);
                 await savedGame.save();
-                this.logger.log('Game saved successfully.');
+                this.logger.log('Jeu sauvegardé');
             } catch (error) {
-                this.logger.error('Error saving the game:', error);
-                throw new HttpException('Error saving the game to the database.', HttpStatus.INTERNAL_SERVER_ERROR);
+                if (error.code === 11000) {
+                    this.logger.error(`Le jeu avec le nom "${gameData.name}" existe déjà.`);
+                    throw new HttpException(
+                        `Un jeu avec le nom "${gameData.name}" existe déjà.`,
+                        HttpStatus.BAD_REQUEST,
+                    );
+                } else {
+                    this.logger.error('Erreur lors de la sauvegarde', error);
+                    throw new HttpException('Erreur lors de la sauvegarde du jeu', HttpStatus.INTERNAL_SERVER_ERROR);
+                }
             }
         }
+
 
         return errors;
     }
@@ -95,35 +104,35 @@ export class BoardService {
                 if (tile?.name === 'Porte' || tile?.name === 'PorteOuverte') {
                     const isValidDoor = this.isDoorValid(board, row, col);
                     if (!isValidDoor) {
-                        errors.push(`Invalid door placement at row ${row + 1}, col ${col + 1}.`);
+                        errors.push(`Placement de porte invalide a ligne ${row + 1}, colonne ${col + 1}.`);
                     }
                 }
             }
         }
 
         if (!this.areTerrainsAccessible(board)) {
-            errors.push('Some tiles are inaccessible.');
+            errors.push('Certaines tuiles sont inaccessibles');
         }
 
         const terrainPercentage = this.calculateTerrainPercentage(board);
         if (terrainPercentage <= percentageAccepted) {
-            errors.push(`Terrain tiles occupy only ${terrainPercentage}% of the map.`);
+            errors.push(`Tuiles de terrain occupent seulement ${terrainPercentage}% de la map.`);
         }
 
         if (!this.allStartingPointsPlaced(gameData)) {
-            errors.push('Not all starting points have been placed.');
+            errors.push('Pas tous les points de departs ont ete placees');
         }
 
         if (!this.correctNumberOfItemsPlaced(gameData)) {
-            errors.push('Incorrect number of items placed for map size.');
+            errors.push("Pas assez d'items ont ete places");
         }
 
         if (gameData.gameMode === 'CTF' && !this.isFlagPlaced(board)) {
-            errors.push('Flag not placed for Capture The Flag mode.');
+            errors.push('Flag pas place pour mode Capture The Flag.');
         }
 
         if (!this.validateItems(board)) {
-            errors.push('Items cannot be placed on wall tiles');
+            errors.push('les items ne peuvent pas etre sur des tuiles de mur');
         }
 
         if (errors.length > 0) {
@@ -161,14 +170,14 @@ export class BoardService {
             );
 
             if (!existingGame) {
-                this.logger.error(`Game with ID ${gameId} not found.`);
-                throw new HttpException('Game not found.', HttpStatus.NOT_FOUND);
+                this.logger.error(`Jeu aved ID ${gameId} pas trouve.`);
+                throw new HttpException('Jeu introuvable.', HttpStatus.NOT_FOUND);
             }
 
-            this.logger.log(`Game with ID ${gameId} updated successfully.`);
+            this.logger.log(`Jeu avec ID ${gameId} modifie avec succes.`);
         } catch (error) {
-            this.logger.error('Error updating the game:', error);
-            throw new HttpException('Error updating the game in the database.', HttpStatus.INTERNAL_SERVER_ERROR);
+            this.logger.error('Erreur lors de la modification du jeu:', error);
+            throw new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
         return errors;
