@@ -59,16 +59,18 @@ describe('CourseServiceEndToEnd', () => {
         expect(await service.getGameById(savedGame._id)).toEqual(expect.objectContaining(game));
     });
 
-    
+    it('getGameById() should fail if game does not exist', async () => {
+        const game = getFakeGame(10,'CTF');
+        await expect(service.getGameById(game.name)).rejects.toBeTruthy();
+    });
 
 
     const getFakeGame = (gridSize: number, gameMode: string): GameDto => {
         const tileTypes = ['TuileDeBase', 'Glace', 'Eau']; 
-        const itemTypes = ['']; 
         const board: BoardCellDto[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
                 tile: { name: tileTypes[Math.floor(Math.random() * tileTypes.length)] },
-                item: Math.random() > 0.7 ? { name: itemTypes[Math.floor(Math.random() * itemTypes.length)] } : undefined,
+                item: { name: '' },
             }))
         );
 
