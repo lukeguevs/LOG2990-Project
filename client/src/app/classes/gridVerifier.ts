@@ -141,7 +141,7 @@ export class GridVerifier {
         }
 
         if (!this.allStartingPointsPlaced(game)) {
-            error += 'Pas tous les points de départs ont été placés.\n';
+            error += 'Pas tous les points de départ ont été placés.\n';
         }
 
         if (terrainSet.size === 0) {
