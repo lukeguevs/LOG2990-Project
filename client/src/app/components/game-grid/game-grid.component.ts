@@ -298,11 +298,13 @@ export class GameGridComponent implements OnInit {
     }
 
     async saveGrid() {
+        const wrongGrid: GridTile[][] = this.game.grid;
+        this.game.grid = this.createNewGrid(this.grid);
         if (GridVerifier.validateGameMapFromFrontend(this.game)) {
             this.showError(GridVerifier.validateGameMapFromFrontend(this.game));
+            this.game.grid = wrongGrid;
             return;
         }
-        this.game.grid = this.createNewGrid(this.grid);
         this.objectGrid.board = this.grid;
         await this.takeScreenshot();
         this.visibilityChange.emit(true);
