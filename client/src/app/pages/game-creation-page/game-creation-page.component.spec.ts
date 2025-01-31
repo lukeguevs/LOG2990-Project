@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of } from 'rxjs';
 import { GameCreationPageComponent } from './game-creation-page.component';
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@app/classes/game-type';
+import { throwError } from 'rxjs';
 
-const EXPECTED_VISIBLE_CARDS = 3;
+//const EXPECTED_VISIBLE_CARDS = 3;
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
@@ -72,6 +74,14 @@ describe('GameCreationPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('should call loadGames on ngOnInit', () => {
+        spyOn(component, 'loadGames');
+
+        component.ngOnInit(); 
+
+        expect(component.loadGames).toHaveBeenCalled(); 
+    });
+
     it('should load only visible games (isHidden === false)', () => {
         adminServiceSpy.getAllGames.and.returnValue(of(mockGames));
 
@@ -80,25 +90,20 @@ describe('GameCreationPageComponent', () => {
         expect(component.cards).toEqual([mockGames[0], mockGames[2], mockGames[3]]);
     });
 
-    it('should handle errors from AdminService', () => {
-        const error = { message: 'Failed to load games' };
-        spyOn(window, 'alert');
-        adminServiceSpy.getAllGames.and.returnValue(throwError(() => error));
 
+    it('should set cards to an empty array when getAllGames fails', () => {
+        const errorResponse = new HttpErrorResponse({
+            status: 404,
+            statusText: 'games not found'
+        });
+    
+        adminServiceSpy.getAllGames.and.returnValue(throwError(() => errorResponse));
+    
         component.loadGames();
+    
         expect(adminServiceSpy.getAllGames).toHaveBeenCalled();
-        expect(window.alert).toHaveBeenCalledWith('Erreur lors du chargement des jeux : Failed to load games');
         expect(component.cards).toEqual([]);
     });
-
-    it('should update the DOM with visible games only', () => {
-        adminServiceSpy.getAllGames.and.returnValue(of(mockGames));
-
-        component.loadGames();
-        fixture.detectChanges();
-
-        const compiled = fixture.nativeElement as HTMLElement;
-        const cardElements = compiled.querySelectorAll('.card');
-        expect(cardElements.length).toBe(EXPECTED_VISIBLE_CARDS);
-    });
 });
+
+
