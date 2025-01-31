@@ -24,11 +24,6 @@ export class BoardService {
 
         if (errors.length === 0) {
             try {
-                const existingGame = await this.gameModel.findOne({ name: gameData.name });
-                if (existingGame) {
-                    errors.push('Le nom est déjà pris.');
-                    return errors;
-                }
                 const savedGame = new this.gameModel(gameData);
                 await savedGame.save();
                 this.logger.log('Game saved successfully.');
