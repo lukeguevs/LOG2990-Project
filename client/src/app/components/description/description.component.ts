@@ -36,9 +36,15 @@ export class DescriptionComponent implements OnInit {
         }
     }
 
+    removeExtraSpaces(input: string): string {
+        return input.replace(/\s{2,}/g, ' ').trim();
+    }
+
     async onSubmit() {
         if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
             try {
+                this.gameObject.name = this.removeExtraSpaces(this.gameObject.name as string);
+                this.gameObject.description = this.removeExtraSpaces(this.gameObject.description as string);
                 if (this.gameObject._id) {
                     await firstValueFrom(this.editorService.updateGame(this.gameObject));
                 } else {
