@@ -70,19 +70,36 @@ describe('CourseServiceEndToEnd', () => {
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
+    it('validateAndSaveGame should succeed if flag is placed in CTF mode', async () => {
+        const game = getFakeGame('CTF');
+        addTileToGame(game, '0', '4', 'TuileDeBase','flag');
+        await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
+    });
+
     it('validateAndSaveGame should fail if door is not placed the right way', async () => {
         const game = getFakeGame('Classic');
-        addTileToGame(game, '0', '4', 'Porte');
+        addTileToGame(game, '1', '4', 'Porte');
+        addTileToGame(game, '0', '4', 'Mur');
+        addTileToGame(game,'2','4','Glace');
+        
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
-    const getFakeGame = (gameMode: string): GameDto => {
-        const tileTypes = ['TuileDeBase', 'Glace', 'Eau'];
-        const gridSize = 10;
+    it('validateAndSaveGame should succeed if door is placed the right way', async () => {
+        let game = getFakeGame('Classic');
+        game = addTileToGame(game, '1', '4', 'Porte');
+        game = addTileToGame(game, '0', '4', 'Mur');
+        game = addTileToGame(game,'2','4','Mur');
+        console.log("game:", game);
+        await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
+    });
 
+
+    const getFakeGame = (gameMode: string): GameDto => {
+        const gridSize = 10;
         const board: BoardCellDto[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
-                tile: { name: tileTypes[Math.floor(Math.random() * tileTypes.length)] },
+                tile: { name: 'TuileDeBase' },
                 item: { name: '' },
             })),
         );
@@ -116,7 +133,8 @@ describe('CourseServiceEndToEnd', () => {
 
         game.board[rowNumber][colNumber] = {
             tile: { name: tileName },
-            ...(itemName ? { item: { name: itemName } } : {}),
+            ...(itemName ? { item: { name: itemName } } : { item: { name: '' } }),
+
         };
 
         return game;

@@ -304,7 +304,7 @@ export class BoardService {
     private validateItems(board: BoardCellDto[][]): boolean {
         for (const row of board) {
             for (const cell of row) {
-                if (cell.tile.name.includes('Mur') && !cell.item.name.includes('')) {
+                if (cell.tile.name === 'Mur' && !cell.item.name.includes('')) {
                     return false;
                 }
             }
