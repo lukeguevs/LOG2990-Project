@@ -3,6 +3,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Game } from '@app/classes/game-type';
 import { AdminService } from '@app/services/admin-service';
 
+const NOT_FOUND = 404;
 enum GridSize {
     Large = 20,
     Medium = 15,
@@ -65,11 +66,10 @@ export class CardsComponent implements OnInit {
                 if (game.isHidden) {
                     alert("Le jeu n'est plus visible.");
                     window.location.reload();
-                } else {
                 }
             },
             error: (err) => {
-                if (err.status === 404) {
+                if (err.status === NOT_FOUND) {
                     alert("Le jeu n'existe plus.");
                     window.location.reload();
                 } else {

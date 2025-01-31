@@ -1,12 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { GameCreationPageComponent } from './game-creation-page.component';
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@app/classes/game-type';
-import { throwError } from 'rxjs';
 
-//const EXPECTED_VISIBLE_CARDS = 3;
+// const EXPECTED_VISIBLE_CARDS = 3;
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
@@ -77,9 +76,9 @@ describe('GameCreationPageComponent', () => {
     it('should call loadGames on ngOnInit', () => {
         spyOn(component, 'loadGames');
 
-        component.ngOnInit(); 
+        component.ngOnInit();
 
-        expect(component.loadGames).toHaveBeenCalled(); 
+        expect(component.loadGames).toHaveBeenCalled();
     });
 
     it('should load only visible games (isHidden === false)', () => {
@@ -90,20 +89,17 @@ describe('GameCreationPageComponent', () => {
         expect(component.cards).toEqual([mockGames[0], mockGames[2], mockGames[3]]);
     });
 
-
     it('should set cards to an empty array when getAllGames fails', () => {
         const errorResponse = new HttpErrorResponse({
             status: 404,
-            statusText: 'games not found'
+            statusText: 'games not found',
         });
-    
+
         adminServiceSpy.getAllGames.and.returnValue(throwError(() => errorResponse));
-    
+
         component.loadGames();
-    
+
         expect(adminServiceSpy.getAllGames).toHaveBeenCalled();
         expect(component.cards).toEqual([]);
     });
 });
-
-
