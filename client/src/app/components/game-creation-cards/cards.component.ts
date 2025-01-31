@@ -1,7 +1,9 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Game } from '@app/classes/game-type';
+import { AdminService } from '@app/services/admin-service';
 
+const NOT_FOUND = 404;
 enum GridSize {
     Large = 20,
     Medium = 15,
@@ -27,6 +29,8 @@ export class CardsComponent implements OnInit {
     playersIcon: string = 'assets/players.png';
     cardBG: string = 'assets/creationCardsBG.png';
     cardImageTest: string = 'assets/mapTest.png';
+
+    constructor(private adminService: AdminService) {}
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
@@ -55,5 +59,23 @@ export class CardsComponent implements OnInit {
             default:
                 return Nplayers.SmallGrid;
         }
+    }
+    onCardClick(): void {
+        this.adminService.getGameById(this.gameData._id).subscribe({
+            next: (game) => {
+                if (game.isHidden) {
+                    alert("Le jeu n'est plus visible.");
+                    window.location.reload();
+                }
+            },
+            error: (err) => {
+                if (err.status === NOT_FOUND) {
+                    alert("Le jeu n'existe plus.");
+                    window.location.reload();
+                } else {
+                    alert(err);
+                }
+            },
+        });
     }
 }

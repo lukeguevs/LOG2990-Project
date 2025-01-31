@@ -24,9 +24,8 @@ export class GameCreationPageComponent implements OnInit {
             next: (games: Game[]) => {
                 this.cards = games.filter((game) => !game.isHidden);
             },
-            error: (err) => {
+            error: () => {
                 this.cards = [];
-                alert(`Erreur lors du chargement des jeux : ${err.message || err}`);
             },
         });
     }
