@@ -5,7 +5,7 @@ import { GameCreationPageComponent } from './game-creation-page.component';
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@app/classes/game-type';
 
-// const EXPECTED_VISIBLE_CARDS = 3;
+const NOT_FOUND = 404;
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
@@ -25,7 +25,7 @@ describe('GameCreationPageComponent', () => {
         },
         {
             _id: '2',
-            name: 'Classic',
+            name: 'Classique',
             description: 'Find the hidden treasures before your opponents!',
             gameMode: 'Adventure',
             isHidden: true,
@@ -35,7 +35,7 @@ describe('GameCreationPageComponent', () => {
         },
         {
             _id: '3',
-            name: 'Classic',
+            name: 'Classique',
             description: 'Navigate through complex mazes and escape!',
             gameMode: 'Puzzle',
             isHidden: false,
@@ -49,7 +49,7 @@ describe('GameCreationPageComponent', () => {
             description: 'Defend the galaxy from waves of alien invaders.',
             gameMode: 'CTF',
             isHidden: false,
-            gridSize: 25,
+            gridSize: 20,
             imagePayload: '',
             lastModified: '2025-01-25T14:20:00Z',
         },
@@ -91,7 +91,7 @@ describe('GameCreationPageComponent', () => {
 
     it('should set cards to an empty array when getAllGames fails', () => {
         const errorResponse = new HttpErrorResponse({
-            status: 404,
+            status: NOT_FOUND,
             statusText: 'games not found',
         });
 

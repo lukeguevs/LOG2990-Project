@@ -1,20 +1,16 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Game } from '@app/classes/game-type';
 import { AdminService } from '@app/services/admin-service';
 
 const NOT_FOUND = 404;
-enum GridSize {
-    Large = 20,
-    Medium = 15,
-    Small = 10,
-}
+const SMALL_GRID_SIZE = 10;
+const MEDIUM_GRID_SIZE = 15;
+const LARGE_GRID_SIZE = 20;
+const N_PLAYERS_SMALL_GRID = 2;
+const N_PLAYERS_MEDIUM_GRID = 4;
+const N_PLAYERS_LARGE_GRID = 6;
 
-enum Nplayers {
-    LargeGrid = 6,
-    MediumGrid = 4,
-    SmallGrid = 2,
-}
 @Component({
     selector: 'app-cards',
     imports: [MatTooltipModule],
@@ -31,6 +27,8 @@ export class CardsComponent implements OnInit {
     cardImageTest: string = 'assets/mapTest.png';
 
     constructor(private adminService: AdminService) {}
+
+    @Output() gameUpdated = new EventEmitter<void>();
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
@@ -50,14 +48,14 @@ export class CardsComponent implements OnInit {
 
     getMaxPlayers(size: number): number {
         switch (size) {
-            case GridSize.Small:
-                return Nplayers.SmallGrid;
-            case GridSize.Medium:
-                return Nplayers.MediumGrid;
-            case GridSize.Large:
-                return Nplayers.LargeGrid;
+            case SMALL_GRID_SIZE:
+                return N_PLAYERS_SMALL_GRID;
+            case MEDIUM_GRID_SIZE:
+                return N_PLAYERS_MEDIUM_GRID;
+            case LARGE_GRID_SIZE:
+                return N_PLAYERS_LARGE_GRID;
             default:
-                return Nplayers.SmallGrid;
+                return N_PLAYERS_SMALL_GRID;
         }
     }
     onCardClick(): void {
@@ -65,13 +63,13 @@ export class CardsComponent implements OnInit {
             next: (game) => {
                 if (game.isHidden) {
                     alert("Le jeu n'est plus visible.");
-                    window.location.reload();
+                    this.gameUpdated.emit();
                 }
             },
             error: (err) => {
                 if (err.status === NOT_FOUND) {
                     alert("Le jeu n'existe plus.");
-                    window.location.reload();
+                    this.gameUpdated.emit();
                 } else {
                     alert(err);
                 }
