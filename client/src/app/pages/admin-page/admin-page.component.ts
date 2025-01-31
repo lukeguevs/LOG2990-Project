@@ -15,16 +15,17 @@ import { AdminService } from '@app/services/admin-service';
 })
 export class AdminPageComponent implements OnInit {
     games: Game[] = [];
+    errorMessage: string = '';
+
+    constructor(
+      private adminService: AdminService,
+      private router: Router,
+    ) {}
+
     filteredGames(mode: string) {
         return this.games
             .filter((game) => game.gameMode === mode)
-            .sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
     }
-
-    constructor(
-        private adminService: AdminService,
-        private router: Router,
-    ) {}
 
     ngOnInit(): void {
         this.fetchGames();
@@ -37,24 +38,10 @@ export class AdminPageComponent implements OnInit {
                 this.games = data;
             },
             error: (err) => {
-                console.error('Error fetching games:', err);
+                this.errorMessage = err;
             },
         });
     }
-
-    // addNewGame(): void {
-    //     const newGame: Game = {
-    //         _id: (this.games.length + 1).toString(),
-    //         name: 'New Game ' + (this.games.length + 1),
-    //         description: 'Description',
-    //         gridSize: '10x10',
-    //         gameMode: 'CTF',
-    //         lastModified: new Date().toISOString().split('T')[0],
-    //         isHidden: false,
-    //         imagePayload: 'assets/logo.png',
-    //     };
-    //     this.games.push(newGame);
-    // }
 
     onEditGame(id: string): void {
         const gameToEdit = this.games.find((game) => game._id === id);
@@ -65,7 +52,7 @@ export class AdminPageComponent implements OnInit {
                     this.router.navigate(['/map-editor']);
                 },
                 error: (err) => {
-                    console.error('Error trying to edit game:', err);
+                    this.errorMessage = 'Error trying to edit game: ' + err;
                 },
             });
         }
@@ -79,7 +66,7 @@ export class AdminPageComponent implements OnInit {
                     gameToHide.isHidden = !gameToHide.isHidden;
                 },
                 error: (err) => {
-                    console.error('Error updating game visibility:', err);
+                    this.errorMessage = 'Error updating game visibility: ' + err.message;
                 },
             });
         }
@@ -96,7 +83,7 @@ export class AdminPageComponent implements OnInit {
                     this.games.splice(gameToDeleteIndex, 1);
                 },
                 error: (err) => {
-                    console.error('Error deleting game:', err);
+                    this.errorMessage = 'Error deleting game:' + err;
                 },
             });
         }

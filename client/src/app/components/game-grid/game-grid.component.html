@@ -19,9 +19,9 @@
                 [attr.data-row]="rowIndex"
                 [attr.data-col]="colIndex"
                 [class]="tile"
-                >
+            >
                 <img
-                    [id] = "getTileContent(rowIndex, colIndex)"
+                    [id]="getTileContent(rowIndex, colIndex)"
                     class="tile-image"
                     alt=""
                     (contextmenu)="onContextMenu($event)"
