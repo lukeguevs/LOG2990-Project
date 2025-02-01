@@ -184,13 +184,6 @@ export class BoardService {
         const wall = 'Mur';
         const terrain = ['TuileDeBase', 'Glace', 'Eau'];
 
-        const isValidRow = row >= 0 && row < board.length;
-        const isValidCol = col >= 0 && col < board[0].length;
-
-        if (!isValidRow || !isValidCol) {
-            return false;
-        }
-
         const horizontalValid =
             board[row]?.[col - 1]?.tile?.name === wall &&
             board[row]?.[col + 1]?.tile?.name === wall &&
@@ -259,10 +252,6 @@ export class BoardService {
             return false;
         }
 
-        if (terrainSet.size === 0) {
-            return false;
-        }
-
         const visited = new Set<string>();
         dfs(startX, startY, visited);
 
@@ -291,9 +280,13 @@ export class BoardService {
 
     private correctNumberOfItemsPlaced(game: GameDto): boolean {
         const requiredItems = gridSizeItems.get(game.gridSize.toString());
+
         const actualItems = game.board
             .flat()
-            .filter((tile) => tile.item && tile.item?.name.includes('StartingPoint') && !tile.item?.name.includes('flag')).length;
+            .filter(
+                (tile) => tile.item && tile.item.name !== '' && !tile.item.name.includes('StartingPoint') && !tile.item.name.includes('flag'),
+            ).length;
+
         return actualItems === requiredItems;
     }
 

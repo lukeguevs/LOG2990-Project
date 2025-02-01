@@ -2,11 +2,12 @@ import { Game, GameDocument, gameSchema } from '@app/model/database/game';
 import { BoardCellDto } from '@app/model/dto/boardcell.dto';
 import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
+import { FAKE_ID, SMALL_GRID_SIZE } from '@common/game.data.mock';
 import { Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
-import { Connection, Model } from 'mongoose';
+import { Connection, DeleteResult, Model } from 'mongoose';
 
 describe('CourseServiceEndToEnd', () => {
     let service: BoardService;
@@ -48,61 +49,190 @@ describe('CourseServiceEndToEnd', () => {
     });
 
     it('getAllGames() return all games in database', async () => {
-        const game = getFakeGame('CTF');
+        const game = getValidFakeGame('CTF');
         await boardModel.create(game);
         expect((await service.getAllGames()).length).toBeGreaterThan(0);
     });
 
+    it('getAllGames() throws an exception when no games exist', async () => {
+        await expect(service.getAllGames()).rejects.toBeTruthy();
+    });
+
     it('getGameById() return game with the specified _id', async () => {
-        const game = getFakeGame('CTF');
+        const game = getValidFakeGame('CTF');
         const savedGame = await boardModel.create(game);
         expect(await service.getGameById(savedGame._id)).toEqual(expect.objectContaining(game));
     });
 
-    it('validateAndSaveGame should succeed if game is valid', async () => {
-        const game = getFakeGame('Classic');
+    it('getGameById() throws an exception when game is not found', async () => {
+        await expect(service.getGameById(FAKE_ID)).rejects.toBeTruthy();
+    });
+
+    it('deleteGameById() deletes a game when it exists', async () => {
+        const game = getValidFakeGame('CTF');
+        const savedGame = await boardModel.create(game);
+
+        jest.spyOn(boardModel, 'findById').mockResolvedValue(savedGame);
+        jest.spyOn(boardModel, 'deleteOne').mockResolvedValue({ deletedCount: 1 } as DeleteResult);
+
+        await expect(service.deleteGameById(savedGame._id)).resolves.toBeUndefined();
+    });
+
+    it('deleteGameById() throws an exception when game does not exist', async () => {
+        jest.spyOn(boardModel, 'findById').mockResolvedValue(null);
+
+        await expect(service.deleteGameById('123')).rejects.toThrow('Le jeu est introuvable');
+    });
+
+    it('toggleGameVisibility() toggles visibility when game exists', async () => {
+        const game = getValidFakeGame('CTF');
+        game.isHidden = false;
+        const savedGame = await boardModel.create(game);
+
+        jest.spyOn(boardModel, 'findById').mockResolvedValue(savedGame);
+        jest.spyOn(savedGame, 'save').mockResolvedValue(savedGame);
+
+        const updatedGame = await service.toggleGameVisibility(savedGame._id);
+        expect(updatedGame.isHidden).toBe(true);
+    });
+
+    it('toggleGameVisibility() throws an exception when game does not exist', async () => {
+        jest.spyOn(boardModel, 'findById').mockResolvedValue(null);
+
+        await expect(service.toggleGameVisibility('123')).rejects.toThrow('Le jeu est introuvable');
+    });
+
+    it('validateAndSaveGame should succeed if map is valid', async () => {
+        const game = getValidFakeGame('Classic');
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
-    it('validateAndSaveGame should fail if door is placed on edge of map', async () => {
-        const game = getFakeGame('Classic');
-        addTileToGame(game, '0', '4', 'Porte');
-        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
-    });
-
     it('validateAndSaveGame should succeed if flag is placed in CTF mode', async () => {
-        const game = getFakeGame('CTF');
-        addTileToGame(game, '0', '4', 'TuileDeBase','flag');
+        const game = getValidFakeGame('CTF');
+        addTileToGame(game, '0', '4', 'TuileDeBase', 'flag');
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if flag is not placed in CTF mode', async () => {
-        const game = getFakeGame('CTF');
+        const game = getValidFakeGame('CTF');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
-    
+    it('validateAndSaveGame should fail if door is placed on edge of map', async () => {
+        const game = getValidFakeGame('Classic');
+        addTileToGame(game, '0', '4', 'Porte');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
 
     it('validateAndSaveGame should fail if door is not placed the right way', async () => {
-        const game = getFakeGame('Classic');
+        const game = getValidFakeGame('Classic');
         addTileToGame(game, '1', '4', 'Porte');
         addTileToGame(game, '0', '4', 'Mur');
-        addTileToGame(game,'2','4','Glace');
-        
+        addTileToGame(game, '2', '4', 'Glace');
+
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should succeed if door is placed the right way', async () => {
-        let game = getFakeGame('Classic');
+        let game = getValidFakeGame('Classic');
         game = addTileToGame(game, '1', '4', 'Porte');
         game = addTileToGame(game, '0', '4', 'Mur');
-        game = addTileToGame(game,'2','4','Mur');
-        console.log("game:", game);
+        game = addTileToGame(game, '2', '4', 'Mur');
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
+    it('validateAndSaveGame should fail if not all the terrains are available', async () => {
+        let game = getValidFakeGame('Classic');
+        game = addTileToGame(game, '0', '5', 'Glace');
+        game = addTileToGame(game, '0', '4', 'Mur');
+        game = addTileToGame(game, '0', '6', 'Mur');
+        game = addTileToGame(game, '1', '5', 'Mur');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
 
-    const getFakeGame = (gameMode: string): GameDto => {
+    it('validateAndSaveGame should fail if less than 50% of the map are terrain tiles', async () => {
+        let game = getValidFakeGame('Classic');
+
+        const totalTiles = SMALL_GRID_SIZE * SMALL_GRID_SIZE;
+        const murTilesNeeded = Math.ceil(totalTiles * TILE_PERCENTAGE);
+
+        let count = 0;
+        for (let row = 0; row < SMALL_GRID_SIZE; row++) {
+            for (let col = 0; col < SMALL_GRID_SIZE; col++) {
+                if (count >= murTilesNeeded) break;
+                game = addTileToGame(game, row.toString(), col.toString(), 'Mur');
+                count++;
+            }
+            if (count >= murTilesNeeded) break;
+        }
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
+
+    it('validateAndSaveGame should fail if not all items have been placed', async () => {
+        let game = getValidFakeGame('Classic');
+        game = addTileToGame(game, '0', '2', 'Glace', '');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
+
+    it('validateAndSaveGame should fail if too many items have been placed', async () => {
+        let game = getValidFakeGame('Classic');
+        game = addTileToGame(game, '0', '4', 'Glace', 'sword');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
+
+    it('validateAndSaveGame should fail if too many StartingPoints have been placed', async () => {
+        let game = getValidFakeGame('Classic');
+        game = addTileToGame(game, '0', '4', 'Glace', 'StartingPoint');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
+
+    it('validateAndSaveGame should fail if not all StartingPoints have been placed', async () => {
+        let game = getValidFakeGame('Classic');
+        game = addTileToGame(game, '0', '0', 'Glace', '');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
+
+    it('validateAndSaveGame should fail if item is placed on a Wall Tile', async () => {
+        let game = getValidFakeGame('Classic');
+        game = addTileToGame(game, '0', '5', 'Wall', 'sword');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
+
+    it('validateAndSaveGame should fail if same name is used for two games', async () => {
+        const game = getValidFakeGame('Classic');
+        const game2 = game;
+        await boardModel.create(game);
+        await expect(service.validateAndSaveGame(game2)).rejects.toBeTruthy();
+    });
+
+    it('modifyGame should succeed if a game is updated with a valid game', async () => {
+        const game = getValidFakeGame('Classic');
+        const game2 = game;
+        const savedGame = await boardModel.create(game);
+        await expect(service.modifyGame(savedGame._id, game2)).resolves.toBeTruthy();
+    });
+
+    it('modifyGame should succeed if a game is updated with a valid game', async () => {
+        const game = getValidFakeGame('Classic');
+        const updatedGame = game;
+        const savedGame = await boardModel.create(game);
+        await expect(service.modifyGame(savedGame._id, updatedGame)).resolves.toBeTruthy();
+    });
+
+    it('modifyGame should fail if a game is updated with a non-valid game', async () => {
+        const game = getValidFakeGame('Classic');
+        const updatedGame = addTileToGame(game, '0', '0', 'Glace', '');
+        const savedGame = await boardModel.create(game);
+        await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toBeTruthy();
+    });
+
+    it('modifyGame should fail if a non-existant game is updated with a game', async () => {
+        const game = getValidFakeGame('Classic');
+        const updatedGame = addTileToGame(game, '0', '0', 'Glace', '');
+        await expect(service.modifyGame(FAKE_ID, updatedGame)).rejects.toBeTruthy();
+    });
+
+    const getValidFakeGame = (gameMode: string): GameDto => {
         const gridSize = 10;
         const board: BoardCellDto[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
@@ -141,12 +271,12 @@ describe('CourseServiceEndToEnd', () => {
         game.board[rowNumber][colNumber] = {
             tile: { name: tileName },
             ...(itemName ? { item: { name: itemName } } : { item: { name: '' } }),
-
         };
 
         return game;
     };
 
     const BASE_36 = 36;
+    const TILE_PERCENTAGE = 0.51;
     const getRandomString = (): string => (Math.random() + 1).toString(BASE_36).substring(2);
 });
