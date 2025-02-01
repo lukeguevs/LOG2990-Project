@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 import { Game } from '@app/classes/game-type';
 import { AdminService } from '@app/services/admin-service';
 
@@ -28,7 +29,10 @@ export class CardsComponent implements OnInit {
     cardBG: string = 'assets/creationCardsBG.png';
     cardImageTest: string = 'assets/mapTest.png';
 
-    constructor(private adminService: AdminService) {}
+    constructor(
+        private adminService: AdminService,
+        private router: Router,
+    ) {}
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
@@ -64,6 +68,8 @@ export class CardsComponent implements OnInit {
                 if (game.isHidden) {
                     alert("Le jeu n'est plus visible.");
                     this.gameUpdated.emit();
+                } else {
+                    this.router.navigate(['/character-selection']);
                 }
             },
             error: (err) => {
