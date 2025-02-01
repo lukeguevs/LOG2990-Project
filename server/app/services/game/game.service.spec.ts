@@ -76,6 +76,13 @@ describe('CourseServiceEndToEnd', () => {
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
+    it('validateAndSaveGame should fail if flag is not placed in CTF mode', async () => {
+        const game = getFakeGame('CTF');
+        await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
+    });
+
+    
+
     it('validateAndSaveGame should fail if door is not placed the right way', async () => {
         const game = getFakeGame('Classic');
         addTileToGame(game, '1', '4', 'Porte');
