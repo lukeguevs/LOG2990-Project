@@ -22,7 +22,6 @@ describe('CardsComponent', () => {
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
     let routerSpy: jasmine.SpyObj<Router>;
 
-
     const mockGames: Game[] = [
         {
             _id: '1',
@@ -73,9 +72,10 @@ describe('CardsComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [CardsComponent],
-            providers: [{ provide: AdminService, useValue: adminServiceSpy},
-                {provide: Router, useValue: routerSpy
-             }],
+            providers: [
+                { provide: AdminService, useValue: adminServiceSpy },
+                { provide: Router, useValue: routerSpy },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(CardsComponent);
@@ -182,10 +182,9 @@ describe('CardsComponent', () => {
         expect(component.gameUpdated.emit).toHaveBeenCalled();
     });
 
-    it('Should redirect to character selection page if the game exists', ()=>{
-
+    it('Should redirect to character selection page if the game exists', () => {
         component.onCardClick();
         expect(adminServiceSpy.getGameById).toHaveBeenCalled();
         expect(routerSpy.navigate).toHaveBeenCalledWith(['/character-selection']);
-    })
+    });
 });
