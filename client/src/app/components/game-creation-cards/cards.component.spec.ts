@@ -5,6 +5,7 @@ import { Game } from '@app/classes/game-type';
 import { AdminService } from '@app/services/admin-service';
 import { of, throwError } from 'rxjs';
 import { CardsComponent } from './cards.component';
+import { Router } from '@angular/router';
 
 const NOT_FOUND = 404;
 const INTERNAL_SERVER_ERROR = 500;
@@ -19,6 +20,8 @@ describe('CardsComponent', () => {
     let component: CardsComponent;
     let fixture: ComponentFixture<CardsComponent>;
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
+    let routerSpy: jasmine.SpyObj<Router>;
+
 
     const mockGames: Game[] = [
         {
@@ -66,10 +69,13 @@ describe('CardsComponent', () => {
     beforeEach(async () => {
         adminServiceSpy = jasmine.createSpyObj('AdminService', ['getGameById']);
         adminServiceSpy.getGameById.and.returnValue(of(mockGames[0]));
+        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
             imports: [CardsComponent],
-            providers: [{ provide: AdminService, useValue: adminServiceSpy }],
+            providers: [{ provide: AdminService, useValue: adminServiceSpy},
+                {provide: Router, useValue: routerSpy
+             }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(CardsComponent);
@@ -175,4 +181,11 @@ describe('CardsComponent', () => {
         expect(window.alert).toHaveBeenCalledWith("Le jeu n'est plus visible.");
         expect(component.gameUpdated.emit).toHaveBeenCalled();
     });
+
+    it('Should redirect to character selection page if the game exists', ()=>{
+
+        component.onCardClick();
+        expect(adminServiceSpy.getGameById).toHaveBeenCalled();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/character-selection']);
+    })
 });
