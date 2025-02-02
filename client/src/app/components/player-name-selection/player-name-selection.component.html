@@ -1,0 +1,11 @@
+@if(isVisible){
+    <div class="popup-overlay">
+        <div class="popup-box" [style.backgroundImage]="'url(' + BG + ')'">
+            <button class="back-button" routerLink="/game-creation"><img src="assets/arrow.png" alt="Retour" class="arrow" /></button>
+            <h2>Entrez votre pseudo pour la partie</h2>
+            <form (ngSubmit)="validateUsername()">
+                <input type="text" [(ngModel)]="username" playerName="username" placeholder="Votre pseudo" required />
+                <button type="submit">Valider</button>
+            </form>
+        </div>
+    </div>}

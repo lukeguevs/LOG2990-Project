@@ -1,0 +1,72 @@
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.popup-box {
+    background: #fff;
+    padding: 2vmin;
+    border-radius: 1vmin;
+    text-align: center;
+    font-family: 'Press Start 2P', cursive;
+    box-shadow:
+    0px 0px 0px 4px #0066cc,
+    0px 0px 0px 8px #0099ff,
+    0px 0px 0px 12px #33afff;
+    border: 0.4vmin solid black;
+    image-rendering: pixelated;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+input {
+    margin-bottom: 1vmin;
+    padding: 0.5vmin;
+    font-size: 1.6vmin;
+    border: 0.2vmin solid black;
+    background: #f4f4f4;
+    font-family: 'Press Start 2P', cursive;
+    text-align: center;
+}
+
+button {
+    padding: 0.5vmin 1vmin;
+    font-size: 1.6vmin;
+    cursor: pointer;
+    border: 0.2vmin solid black;
+    background: #ffcc00;
+    font-family: 'Press Start 2P', cursive;
+}
+
+.back-button {
+    position: relative;
+    top: -6vmin;
+    right: 43vmin;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.arrow {
+    width: 6vmin;
+    height: 6vmin;
+    background: #eee;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 0.5vmin solid black;
+    image-rendering: pixelated;
+}
