@@ -1,6 +1,6 @@
 import { GridGame } from './grid';
 import { GridTile } from '@app/interfaces/gridTile';
-import { GRID_SIZE_ITEMS, TileTypes } from '@common/constants';
+import { GRID_SIZE_ITEMS, TileTypes, ItemTypes } from '@common/constants';
 
 const FIFTY = 50;
 const HUNDRED = 100;
@@ -85,7 +85,7 @@ export class GridVerifier {
 
     private static allStartingPointsPlaced(game: GridGame): boolean {
         const requiredStartingPoints = GRID_SIZE_ITEMS.get(game.size.toString());
-        const actualStartingPoints = game.grid.flat().filter((tile) => tile.item?.name.includes('StartingPoint')).length;
+        const actualStartingPoints = game.grid.flat().filter((tile) => tile.item?.name.includes(ItemTypes.STARTINGPOINT)).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
@@ -130,7 +130,7 @@ export class GridVerifier {
             for (let j = 0; j < cols; j++) {
                 const itemName = game.grid[i][j]?.item?.name as TileTypes;
                 const tileName = game.grid[i][j]?.tile?.name as TileTypes;
-                if (itemName.includes('StartingPoint')) {
+                if (itemName.includes(ItemTypes.STARTINGPOINT)) {
                     startX = i;
                     startY = j;
                 }
@@ -164,12 +164,12 @@ export class GridVerifier {
         const requiredItems = GRID_SIZE_ITEMS.get(game.size.toString());
         const actualItems = game.grid
             .flat()
-            .filter((tile) => tile.item.name && !tile.item?.name.includes('StartingPoint') && !tile.item?.name.includes('flag')).length;
+            .filter((tile) => tile.item.name && !tile.item?.name.includes(ItemTypes.STARTINGPOINT) && !tile.item?.name.includes(ItemTypes.FLAG)).length;
         return actualItems === requiredItems;
     }
 
     private static isFlagPlaced(grid: GridTile[][]): boolean {
-        return grid.flat().some((tile) => tile.item?.name.includes('flag'));
+        return grid.flat().some((tile) => tile.item?.name.includes(ItemTypes.FLAG));
     }
 
     private static validateItems(board: GridTile[][]): boolean {
