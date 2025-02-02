@@ -11,9 +11,10 @@
 }
 
 .popup-box {
-    background: #fff;
     padding: 2vmin;
     border-radius: 1vmin;
+    width: 40vmin;
+    height: 15vmin;
     text-align: center;
     font-family: 'Press Start 2P', cursive;
     box-shadow:
@@ -31,8 +32,11 @@ form {
 }
 
 input {
+    position: relative;
     margin-bottom: 1vmin;
     padding: 0.5vmin;
+    height: 5vmin;
+    bottom: 5vmin;
     font-size: 1.6vmin;
     border: 0.2vmin solid black;
     background: #f4f4f4;
@@ -40,33 +44,48 @@ input {
     text-align: center;
 }
 
-button {
+.validate-button {
+    position: relative;
     padding: 0.5vmin 1vmin;
+    bottom: 5vmin;
+    width: 13vmin;
+    height: 4.5vmin;
     font-size: 1.6vmin;
+    text-decoration-color: rgb(255, 243, 243);
     cursor: pointer;
     border: 0.2vmin solid black;
-    background: #ffcc00;
+    background: rgb(34, 209, 34);
     font-family: 'Press Start 2P', cursive;
 }
 
-.back-button {
+.validate-button:hover, .xButton:hover {
+    opacity: 0.7; 
+}
+.close-button {
     position: relative;
-    top: -6vmin;
-    right: 43vmin;
+    background: white;
+    width: 4.5vmin;
+    height: 4.5vmin;
+    border-radius: 50%;
+    top: -4.4vmin;
+    left: 22.4vmin;
     padding: 0;
-    background: none;
-    border: none;
     cursor: pointer;
+    border: none;
 }
 
-.arrow {
-    width: 6vmin;
+.xButton {
+    width: 7vmin;
     height: 6vmin;
-    background: #eee;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: 0.5vmin solid black;
     image-rendering: pixelated;
+    position: relative;
+    bottom: 0.8vmin;
+    right: 1.5vmin;
+}
+
+.title{
+    position: relative;
+    bottom: 7vmin;
+    font-size: 1vmin;
+
 }
