@@ -1,15 +1,16 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
-import { BoardCellDto } from '@app/model/dto/boardcell.dto';
 import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
+import { TileType } from '@common/enum';
 import { FAKE_ID, SMALL_GRID_SIZE } from '@common/game.data.mock';
-import { Logger } from '@nestjs/common';
+import { BoardCell } from '@common/interfaces';
+import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { Connection, DeleteResult, Model } from 'mongoose';
 
-describe('CourseServiceEndToEnd', () => {
+describe('BoardServiceEndToEnd', () => {
     let service: BoardService;
     let boardModel: Model<GameDocument>;
     let mongoServer: MongoMemoryServer;
@@ -49,8 +50,9 @@ describe('CourseServiceEndToEnd', () => {
     });
 
     it('getAllGames() return all games in database', async () => {
-        const game = getValidFakeGame('CTF');
-        await boardModel.create(game);
+        const game = getValidFakeGame('Classic');
+        const savedGame = new boardModel(game);
+        await savedGame.save();
         expect((await service.getAllGames()).length).toBeGreaterThan(0);
     });
 
@@ -58,18 +60,23 @@ describe('CourseServiceEndToEnd', () => {
         await expect(service.getAllGames()).rejects.toBeTruthy();
     });
 
-    it('getGameById() return game with the specified _id', async () => {
-        const game = getValidFakeGame('CTF');
-        const savedGame = await boardModel.create(game);
-        expect(await service.getGameById(savedGame._id)).toEqual(expect.objectContaining(game));
+    it('getGameById() returns a game with the specified _id', async () => {
+        const game = getValidFakeGame('Classic');
+    
+        const savedGame = new boardModel(game);
+        await savedGame.save();
+    
+        const result = await service.getGameById(savedGame._id.toString());
+        expect(result).toEqual(expect.objectContaining(game));
     });
 
-    it('getGameById() throws an exception when game is not found', async () => {
-        await expect(service.getGameById(FAKE_ID)).rejects.toBeTruthy();
+    it('getGameById should throw an HttpException when game is not found', async () => {
+        jest.spyOn(boardModel, 'findById').mockResolvedValue(null);
+        await expect(service.getGameById(FAKE_ID)).rejects.toThrow(new HttpException('Le jeu est introuvable', HttpStatus.NOT_FOUND));
     });
 
     it('deleteGameById() deletes a game when it exists', async () => {
-        const game = getValidFakeGame('CTF');
+        const game = getValidFakeGame('Classic');
         const savedGame = await boardModel.create(game);
 
         jest.spyOn(boardModel, 'findById').mockResolvedValue(savedGame);
@@ -85,7 +92,7 @@ describe('CourseServiceEndToEnd', () => {
     });
 
     it('toggleGameVisibility() toggles visibility when game exists', async () => {
-        const game = getValidFakeGame('CTF');
+        const game = getValidFakeGame('Classic');
         game.isHidden = false;
         const savedGame = await boardModel.create(game);
 
@@ -109,7 +116,7 @@ describe('CourseServiceEndToEnd', () => {
 
     it('validateAndSaveGame should succeed if flag is placed in CTF mode', async () => {
         const game = getValidFakeGame('CTF');
-        addTileToGame(game, '0', '4', 'TuileDeBase', 'flag');
+        addTileToGame(game, '0', '4', TileType.BASE, 'flag');
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
@@ -120,33 +127,33 @@ describe('CourseServiceEndToEnd', () => {
 
     it('validateAndSaveGame should fail if door is placed on edge of map', async () => {
         const game = getValidFakeGame('Classic');
-        addTileToGame(game, '0', '4', 'Porte');
+        addTileToGame(game, '0', '4', TileType.DOOR);
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if door is not placed the right way', async () => {
         const game = getValidFakeGame('Classic');
-        addTileToGame(game, '1', '4', 'Porte');
-        addTileToGame(game, '0', '4', 'Mur');
-        addTileToGame(game, '2', '4', 'Glace');
+        addTileToGame(game, '1', '4', TileType.DOOR);
+        addTileToGame(game, '0', '4', TileType.WALL);
+        addTileToGame(game, '2', '4',TileType.ICE);
 
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should succeed if door is placed the right way', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '1', '4', 'Porte');
-        game = addTileToGame(game, '0', '4', 'Mur');
-        game = addTileToGame(game, '2', '4', 'Mur');
+        game = addTileToGame(game, '1', '4', TileType.DOOR);
+        game = addTileToGame(game, '0', '4', TileType.WALL);
+        game = addTileToGame(game, '2', '4', TileType.WALL);
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if not all the terrains are available', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '5', 'Glace');
-        game = addTileToGame(game, '0', '4', 'Mur');
-        game = addTileToGame(game, '0', '6', 'Mur');
-        game = addTileToGame(game, '1', '5', 'Mur');
+        game = addTileToGame(game, '0', '5', TileType.ICE);
+        game = addTileToGame(game, '0', '4', TileType.WALL);
+        game = addTileToGame(game, '0', '6', TileType.WALL);
+        game = addTileToGame(game, '1', '5', TileType.WALL);
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
@@ -160,7 +167,7 @@ describe('CourseServiceEndToEnd', () => {
         for (let row = 0; row < SMALL_GRID_SIZE; row++) {
             for (let col = 0; col < SMALL_GRID_SIZE; col++) {
                 if (count >= murTilesNeeded) break;
-                game = addTileToGame(game, row.toString(), col.toString(), 'Mur');
+                game = addTileToGame(game, row.toString(), col.toString(), TileType.WALL);
                 count++;
             }
             if (count >= murTilesNeeded) break;
@@ -170,31 +177,31 @@ describe('CourseServiceEndToEnd', () => {
 
     it('validateAndSaveGame should fail if not all items have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '2', 'Glace', '');
+        game = addTileToGame(game, '0', '2', TileType.ICE, '');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if too many items have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '4', 'Glace', 'sword');
+        game = addTileToGame(game, '0', '4', TileType.ICE, 'sword');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if too many StartingPoints have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '4', 'Glace', 'StartingPoint');
+        game = addTileToGame(game, '0', '4', TileType.ICE, 'StartingPoint');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if not all StartingPoints have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '0', 'Glace', '');
+        game = addTileToGame(game, '0', '0',TileType.ICE, '');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if item is placed on a Wall Tile', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '5', 'Wall', 'sword');
+        game = addTileToGame(game, '0', '5', TileType.WALL, 'sword');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
@@ -207,13 +214,6 @@ describe('CourseServiceEndToEnd', () => {
 
     it('modifyGame should succeed if a game is updated with a valid game', async () => {
         const game = getValidFakeGame('Classic');
-        const game2 = game;
-        const savedGame = await boardModel.create(game);
-        await expect(service.modifyGame(savedGame._id, game2)).resolves.toBeTruthy();
-    });
-
-    it('modifyGame should succeed if a game is updated with a valid game', async () => {
-        const game = getValidFakeGame('Classic');
         const updatedGame = game;
         const savedGame = await boardModel.create(game);
         await expect(service.modifyGame(savedGame._id, updatedGame)).resolves.toBeTruthy();
@@ -221,29 +221,36 @@ describe('CourseServiceEndToEnd', () => {
 
     it('modifyGame should fail if a game is updated with a non-valid game', async () => {
         const game = getValidFakeGame('Classic');
-        const updatedGame = addTileToGame(game, '0', '0', 'Glace', '');
+        const updatedGame = addTileToGame(game, '0', '0', TileType.ICE, '');
         const savedGame = await boardModel.create(game);
         await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toBeTruthy();
     });
 
-    it('modifyGame should fail if a non-existant game is updated with a game', async () => {
+    it('modifyGame should fail if a non-existant game is updated with a valid game', async () => {
         const game = getValidFakeGame('Classic');
-        const updatedGame = addTileToGame(game, '0', '0', 'Glace', '');
+        const updatedGame = addTileToGame(game, '0', '0', TileType.ICE, '');
         await expect(service.modifyGame(FAKE_ID, updatedGame)).rejects.toBeTruthy();
+    });
+
+    it('validateAndSaveGame should throw an HttpException on failure', async () => {
+        jest.spyOn(boardModel.prototype, 'save').mockRejectedValue(new Error('Database connection error'));
+        await expect(service.validateAndSaveGame(getValidFakeGame('Classic'))).rejects.toThrow(
+            new HttpException('Erreur lors de la sauvegarde du jeu', HttpStatus.INTERNAL_SERVER_ERROR),
+        );
     });
 
     const getValidFakeGame = (gameMode: string): GameDto => {
         const gridSize = 10;
-        const board: BoardCellDto[][] = Array.from({ length: gridSize }, () =>
+        const board: BoardCell[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
-                tile: { name: 'TuileDeBase' },
-                item: { name: '' },
+                tile: TileType.BASE,
+                item: '',
             })),
         );
-        board[0][0].item.name = 'StartingPoint';
-        board[0][1].item.name = 'StartingPoint';
-        board[0][2].item.name = 'Sword';
-        board[0][3].item.name = 'Potion';
+        board[0][0].item = 'StartingPoint';
+        board[0][1].item = 'StartingPoint';
+        board[0][2].item = 'Sword';
+        board[0][3].item = 'Potion';
 
         return {
             name: getRandomString(),
@@ -257,7 +264,7 @@ describe('CourseServiceEndToEnd', () => {
         };
     };
 
-    const addTileToGame = (game: GameDto, row: string, col: string, tileName: string, itemName?: string): GameDto => {
+    const addTileToGame = (game: GameDto, row: string, col: string, tileName: TileType, itemName?: string): GameDto => {
         const rowNumber = Number(row);
         const colNumber = Number(col);
         if (!game || !game.board) {
@@ -269,8 +276,8 @@ describe('CourseServiceEndToEnd', () => {
         }
 
         game.board[rowNumber][colNumber] = {
-            tile: { name: tileName },
-            ...(itemName ? { item: { name: itemName } } : { item: { name: '' } }),
+            tile: tileName,
+            ...(itemName ? { item:  itemName  } : { item: '' }),
         };
 
         return game;

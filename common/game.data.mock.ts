@@ -1,3 +1,4 @@
+import { TileType } from "./enum";
 
 export const gameData = {
     name: 'test',
@@ -7,64 +8,64 @@ export const gameData = {
     gridSize: 10,
     board: [
         [
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: '' }
         ],
         [
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' }, item: { name: 'StartingPoint' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: 'StartingPoint' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }
         ],
         [
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } },
-            { tile: { name: 'TuileDeBase' } }
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' },
+            { tile: TileType.BASE, item: '' }
         ],
         [
-            { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }
         ],
         [
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } },
-            { tile: { name: 'TuileDeBase' } }
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' },
+            { tile: TileType.BASE, item: '' }
         ],
         [
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }
         ],
         [
-            { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' },item: { name: 'StartingPoint' } }
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: 'StartingPoint' }
         ],
         [
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'TuileDeBase' },item: { name: 'potion' } }
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.BASE, item: 'potion' }
         ],
         [
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } },
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } },
-            { tile: { name: 'TuileDeBase' },item: { name: 'sword' } }
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' },
+            { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' },
+            { tile: TileType.BASE, item: 'sword' }
         ],
         [
-            { tile: { name: 'TuileDeBase' } }, { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }, { tile: { name: 'TuileDeBase' } }, { tile: { name: 'TuileDeBase' } },
-            { tile: { name: 'Glace' } }
+            { tile: TileType.BASE, item: '' }, { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }, { tile: TileType.BASE, item: '' }, { tile: TileType.BASE, item: '' },
+            { tile: TileType.ICE, item: '' }
         ]
     ],
 };

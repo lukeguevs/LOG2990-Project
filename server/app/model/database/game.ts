@@ -1,20 +1,9 @@
-import { Item } from '@app/model/database/item';
-import { Tile } from '@app/model/database/tile';
+import { BoardCell } from '@common/interfaces';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
 import { Document } from 'mongoose';
 
 export type GameDocument = Game & Document;
-
-class BoardCell {
-    @ApiProperty({ type: () => Tile, nullable: true })
-    @Prop({ type: Tile, default: null })
-    tile?: Tile;
-
-    @ApiProperty({ type: () => Item, nullable: true })
-    @Prop({ type: Item, default: null })
-    item?: Item;
-}
 
 @Schema()
 export class Game {
@@ -47,7 +36,7 @@ export class Game {
     lastModified?: string;
 
     @ApiProperty()
-    @Prop({ type: [[BoardCell]], required: true })
+    @Prop()
     board: BoardCell[][];
 
     @ApiProperty()
