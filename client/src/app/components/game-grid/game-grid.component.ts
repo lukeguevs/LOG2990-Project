@@ -145,7 +145,6 @@ export class GameGridComponent implements OnInit {
         }
         if (rowIndex !== undefined && colIndex !== undefined) {
             const existingItemId = this.grid[rowIndex][colIndex].item.name;
-<<<<<<< client/src/app/components/game-grid/game-grid.component.ts
             if (this.grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
                 let existingItem;
                 if (this.grid[rowIndex][colIndex].item.name.includes('item-7')) {
