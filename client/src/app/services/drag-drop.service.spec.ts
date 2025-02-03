@@ -50,7 +50,7 @@ describe('DragDropService', () => {
         expect(service.observeItemCounter().getValue()).toEqual(5);
         service.setItemCounter(GameSizes.SMALL);
         service.decrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(3);
+        expect(service.observeItemCounter().getValue()).toEqual(1);
     });
 
     it('should decrement itemCounter', () => {
@@ -63,11 +63,7 @@ describe('DragDropService', () => {
         service.setItemCounter(GameSizes.SMALL);
         service.decrementItemCounter();
         expect(service.observeItemCounter().getValue()).toEqual(1);
-
-
     });
-
-
 
     describe('onDragStart', () => {
         it('should set isDragging to true', () => {
