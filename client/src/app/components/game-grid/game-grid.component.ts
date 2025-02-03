@@ -107,7 +107,7 @@ export class GameGridComponent implements OnInit {
             const colIndex = target?.getAttribute('data-col');
             if (rowIndex && colIndex) {
                 item = this.dragDropService.giveItemId(item, this.grid);
-                this.grid[+rowIndex][+colIndex].item.name = item;
+                this.grid[+rowIndex][+colIndex].item.name = item.replace('tile-', '');
                 this.grid[+rowIndex][+colIndex].item.description = itemDescription;
                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
                     this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
