@@ -144,7 +144,7 @@ export class GameGridComponent implements OnInit {
         }
         if (rowIndex !== undefined && colIndex !== undefined) {
             const existingItemId = this.grid[rowIndex][colIndex].item.name;
-            if (this.grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
+            if (this.grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM as string)) {
                 const existingItem = document.getElementById(existingItemId);
                 if (existingItem) {
                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
