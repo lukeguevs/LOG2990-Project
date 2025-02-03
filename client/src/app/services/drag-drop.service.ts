@@ -1,13 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { GridTile } from '@app/interfaces/gridTile';
-
-const SIZE10 = 10;
-const SIZE15 = 15;
-const SIZE20 = 20;
-const SMALL_ITEM = 2;
-const MED_ITEM = 4;
-const BIG_ITEM = 6;
+import { ItemCounts, GameSizes } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -42,17 +36,17 @@ export class DragDropService {
     setItemCounter(value: number): void {
         let itemCount: number;
         switch (value) {
-            case SIZE10:
-                itemCount = SMALL_ITEM;
+            case GameSizes.SMALL:
+                itemCount = ItemCounts.SMALL_ITEM;
                 break;
-            case SIZE15:
-                itemCount = MED_ITEM;
+            case GameSizes.MED:
+                itemCount = ItemCounts.MED_ITEM;
                 break;
-            case SIZE20:
-                itemCount = BIG_ITEM;
+            case GameSizes.BIG:
+                itemCount = ItemCounts.BIG_ITEM;
                 break;
             default:
-                itemCount = MED_ITEM;
+                itemCount = ItemCounts.MED_ITEM;
         }
         this.itemCounter.next(itemCount);
     }

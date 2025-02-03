@@ -7,7 +7,7 @@ import html2canvas from 'html2canvas';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { GridVerifier } from '@app/classes/gridVerifier';
-import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes } from '@common/constants';
+import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes, ItemTypes } from '@common/constants';
 
 @Component({
     selector: 'app-game-grid',
@@ -49,7 +49,7 @@ export class GameGridComponent implements OnInit {
                 const colIndex = target.getAttribute('data-col');
                 if (rowIndex && colIndex) {
                     const existingItemId = this.grid[+rowIndex][+colIndex].item.name;
-                    if (this.grid[+rowIndex][+colIndex].item.name.includes('item')) {
+                    if (this.grid[+rowIndex][+colIndex].item.name.includes(ItemTypes.ITEM)) {
                         const existingItem = document.getElementById(existingItemId);
                         if (existingItem) {
                             this.handleTileUpdate(existingItem, +rowIndex, +colIndex);
@@ -145,7 +145,7 @@ export class GameGridComponent implements OnInit {
         }
         if (rowIndex !== undefined && colIndex !== undefined) {
             const existingItemId = this.grid[rowIndex][colIndex].item.name;
-            if (this.grid[rowIndex][colIndex].item.name.includes('item')) {
+            if (this.grid[rowIndex][colIndex].item.name.includes(ItemTypes.item)) {
                 let existingItem;
                 if (this.grid[rowIndex][colIndex].item.name.includes('item-7')) {
                     existingItem = document.getElementById('item-7');
@@ -210,7 +210,7 @@ export class GameGridComponent implements OnInit {
             for (let colIndex = 0; colIndex < row.length; colIndex++) {
                 const tile = row[colIndex].item.name;
                 this.updateTile(rowIndex, colIndex);
-                if (tile.includes('item')) {
+                if (tile.includes(ItemTypes.ITEM)) {
                     this.updateItem(rowIndex, colIndex);
                 }
             }

@@ -19,6 +19,13 @@ export enum TileTypes {
     DEFAULT = 'TuileDeBase',
 }
 
+export enum ItemTypes {
+    STARTINGPOINT = 'StartingPoint',
+    FLAG = 'flag',
+    ITEM = 'item',
+    RANDOMITEM = 'randomitem'
+}
+
 export const TILE_IMAGES = new Map<string, string>([
     [TileTypes.WATER, './assets/images/WaterTile.png'],
     [TileTypes.ICE, './assets/images/IceTile.png'],
