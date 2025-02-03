@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GridVerifier } from '@app/classes/gridVerifier';
 import { GridGame } from '@app/classes/grid';
-import { TileTypes } from '@common/constants';
+import { GameSizes, TileTypes } from '@common/constants';
 
 describe('GridVerifier', () => {
     let game: GridGame;
@@ -10,7 +10,7 @@ describe('GridVerifier', () => {
         TestBed.configureTestingModule({
             providers: [GridVerifier],
         });
-        game = new GridGame(10, 'Classic');
+        game = new GridGame(GameSizes.SMALL, 'Classic');
 
         game.grid[0][0].item.name = 'StartingPoint';
         game.grid[0][1].item.name = 'StartingPoint';
