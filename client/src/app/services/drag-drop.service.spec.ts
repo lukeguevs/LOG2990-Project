@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DragDropService } from './drag-drop.service';
 import { ItemCounts, GameSizes } from '@common/constants';
+import { GridTile } from '@app/interfaces/gridTile';
 
 describe('DragDropService', () => {
     let service: DragDropService;
@@ -142,6 +143,18 @@ describe('DragDropService', () => {
             expect(mockTarget.style.opacity).toBe('1');
             expect(mockTarget.draggable).toBeTrue();
             expect(mockTarget.style.cursor).toBe('grab');
+        });
+    });
+
+    describe('giveItemId', () => {
+        it('should handle item-7 with multiple instances and suffix overflow', () => {
+            const grid: GridTile[][] = [
+                [{ tile: { name: 'default' }, item: { name: 'item-7A', description: '' } }],
+                [{ tile: { name: 'default' }, item: { name: 'item-7B', description: '' } }],
+            ];
+
+            expect(service.giveItemId('item-1', grid)).toBe('item-1');
+            expect(service.giveItemId('item-7', grid)).toBe('item-7C');
         });
     });
 });
