@@ -15,7 +15,7 @@
         <div class="player-grid">
             <div *ngFor="let player of players" class="player-card-container">
                 <app-player-card
-                    [imageAvatar]="player.imagePayload"
+                    [imageAvatar]="player.imageAvatar"
                     [name]="player.name"
                     (kick)="onKick(player)"
                 ></app-player-card>

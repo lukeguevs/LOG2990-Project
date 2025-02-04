@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GameCardComponent } from './game-card.component';
+import { GameSizes } from '@common/constants';
 
 describe('GameCardComponent', () => {
     let component: GameCardComponent;
@@ -8,7 +9,7 @@ describe('GameCardComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [GameCardComponent, MatTooltipModule]
+            imports: [GameCardComponent, MatTooltipModule],
         }).compileComponents();
 
         fixture = TestBed.createComponent(GameCardComponent);
@@ -23,7 +24,7 @@ describe('GameCardComponent', () => {
         it('should correctly bind input properties', () => {
             component.imagePayload = 'base64ImageData';
             component.name = 'Test Game';
-            component.gridSize = 20;
+            component.gridSize = GameSizes.BIG;
             component.gameMode = 'Classic';
             component.lastModified = '2025-02-04';
             component.isHidden = false;
@@ -33,7 +34,7 @@ describe('GameCardComponent', () => {
 
             expect(component.imagePayload).toBe('base64ImageData');
             expect(component.name).toBe('Test Game');
-            expect(component.gridSize).toBe(20);
+            expect(component.gridSize).toBe(GameSizes.BIG);
             expect(component.gameMode).toBe('Classic');
             expect(component.lastModified).toBe('2025-02-04');
             expect(component.isHidden).toBeFalse();
@@ -53,7 +54,7 @@ describe('GameCardComponent', () => {
         it('should toggle isHidden and emit hide event', () => {
             spyOn(component.hide, 'emit');
             component.isHidden = false;
-            
+
             component.onHide();
 
             expect(component.isHidden).toBeTrue();

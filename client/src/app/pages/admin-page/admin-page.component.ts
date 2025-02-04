@@ -18,13 +18,12 @@ export class AdminPageComponent implements OnInit {
     errorMessage: string = '';
 
     constructor(
-      private adminService: AdminService,
-      private router: Router,
+        private adminService: AdminService,
+        private router: Router,
     ) {}
 
     filteredGames(mode: string) {
-        return this.games
-            .filter((game) => game.gameMode === mode)
+        return this.games.filter((game) => game.gameMode === mode);
     }
 
     ngOnInit(): void {
