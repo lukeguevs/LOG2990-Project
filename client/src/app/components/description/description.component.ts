@@ -1,10 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Grid } from '@app/interfaces/gridTile';
 import { EditorService } from '@app/services/editor.service';
+import { Grid } from '@common/constants';
 import { firstValueFrom } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
     selector: 'app-description',
