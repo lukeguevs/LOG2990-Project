@@ -51,7 +51,7 @@ describe('GridVerifier', () => {
 
         it('should return an error if the flag is not placed in CTF mode', () => {
             game.gameMode = 'CTF';
-            game.grid[2][3].item.name = 'flag';
+            game.grid[2][3].item.name = '';
 
             const errors = GridVerifier.validateGameMapFromFrontend(game);
             expect(errors).toContain("Le drapeau n'a pas été placé");

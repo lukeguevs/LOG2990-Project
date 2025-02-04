@@ -168,7 +168,7 @@ export class GridVerifier {
     }
 
     private static isFlagPlaced(grid: BoardCell[][]): boolean {
-        return grid.flat().some((tile) => tile.item?.name.includes('flag'));
+        return grid.flat().some((tile) => tile.item?.name ==='flag');
     }
 
     private static validateItems(board: BoardCell[][]): boolean {
