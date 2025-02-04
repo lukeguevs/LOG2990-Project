@@ -1,9 +1,9 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 // eslint-disable-next-line no-restricted-imports
+import { Grid } from '@common/interfaces';
 import { environment } from '../../environments/environment';
-import { Grid } from '@app/interfaces/gridTile';
 
 @Injectable({
     providedIn: 'root',

@@ -1,19 +1,20 @@
 const MAPSIZE1 = 10;
 const MAPSIZE2 = 15;
 const MAPSIZE3 = 20;
-import { GridTile } from '@app/interfaces/gridTile';
+import { TileType } from '@common/enum';
+import { BoardCell } from '@common/interfaces';
 
 export class GridGame {
-    grid: GridTile[][];
+    grid: BoardCell[][];
     gameMode: string;
     size: number;
 
     constructor(mapSize: number, gameMode: string);
 
     // eslint-disable-next-line @typescript-eslint/unified-signatures
-    constructor(grid: GridTile[][], gameMode: string);
+    constructor(grid: BoardCell[][], gameMode: string);
 
-    constructor(mapSizeOrGrid: number | GridTile[][], gameMode: string) {
+    constructor(mapSizeOrGrid: number | BoardCell[][], gameMode: string) {
         if (typeof mapSizeOrGrid === 'number') {
             if (![MAPSIZE1, MAPSIZE2, MAPSIZE3].includes(mapSizeOrGrid)) {
                 throw new Error('Grid size must be 10x10, 15x15, or 20x20.');
@@ -27,11 +28,11 @@ export class GridGame {
         this.gameMode = gameMode;
     }
 
-    private initializeGrid(): GridTile[][] {
+    private initializeGrid(): BoardCell[][] {
         return Array.from({ length: this.size }, () =>
             Array.from({ length: this.size }, () => ({
-                tile: { name: 'TuileDeBase' },
-                item: { name: '' },
+                tile: TileType.BASE,
+                item: '',
             })),
         );
     }
