@@ -1,16 +1,11 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { Grid } from '@common/interfaces';
+import { MatTooltip } from '@angular/material/tooltip';
+import { Grid } from '@app/interfaces/gridTile';
+import { GameSizes, ItemCounts } from '@common/constants';
 
 const startingImagePath = './assets/circles/';
-
-const SIZE10 = 10;
-const SIZE15 = 15;
-const SIZE20 = 20;
-const SMALL_ITEM = 2;
-const MED_ITEM = 4;
-const BIG_ITEM = 6;
 
 interface Item {
     id: string;
@@ -42,21 +37,35 @@ export class ItemBarComponent implements OnInit {
         {
             sections: [
                 {
-                    label: 'Items Aléatoires',
+                    label: 'Attributs',
                     items: [
                         [
-                            { id: 'item-1', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
-                            { id: 'item-2', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
-                        ],
-                        [
-                            { id: 'item-3', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
-                            { id: 'item-4', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
-                        ],
-                        [
-                            { id: 'item-5', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
-                            { id: 'item-6', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' },
+                            { id: 'item-1', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 1' },
+                            { id: 'item-2', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 2' },
                         ],
                     ],
+                },
+                {
+                    label: 'Conditionnel',
+                    items: [
+                        [
+                            { id: 'item-3', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 3' },
+                            { id: 'item-4', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 4' },
+                        ],
+                    ],
+                },
+                {
+                    label: 'Fonctionnement',
+                    items: [
+                        [
+                            { id: 'item-5', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 5' },
+                            { id: 'item-6', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 6' },
+                        ],
+                    ],
+                },
+                {
+                    label: 'Item Aléatoire',
+                    items: [[{ id: 'item-7', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' }]],
                 },
                 {
                     label: 'Drapeau',
@@ -66,16 +75,16 @@ export class ItemBarComponent implements OnInit {
                     label: 'Positions de Départ',
                     items: [
                         [
-                            { id: 'item-StartingPoint-blue', image: `${startingImagePath}blue.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-StartingPoint-red', image: `${startingImagePath}red.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-blue', image: `${startingImagePath}blue.png`, tooltip: 'Départ Joueur 1' },
+                            { id: 'item-StartingPoint-red', image: `${startingImagePath}red.png`, tooltip: 'Départ Joueur 2' },
                         ],
                         [
-                            { id: 'item-StartingPoint-green', image: `${startingImagePath}green.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-StartingPoint-lightBlue', image: `${startingImagePath}lightBlue.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-green', image: `${startingImagePath}green.png`, tooltip: 'Départ Joueur 3' },
+                            { id: 'item-StartingPoint-lightBlue', image: `${startingImagePath}lightBlue.png`, tooltip: 'Départ Joueur 4' },
                         ],
                         [
-                            { id: 'item-StartingPoint-yellow', image: `${startingImagePath}yellow.png`, tooltip: 'Point de Départ Joueur' },
-                            { id: 'item-StartingPoint-purple', image: `${startingImagePath}purple.png`, tooltip: 'Point de Départ Joueur' },
+                            { id: 'item-StartingPoint-yellow', image: `${startingImagePath}yellow.png`, tooltip: 'Départ Joueur 5' },
+                            { id: 'item-StartingPoint-purple', image: `${startingImagePath}purple.png`, tooltip: 'Départ Joueur 6' },
                         ],
                     ],
                 },
@@ -83,7 +92,15 @@ export class ItemBarComponent implements OnInit {
         },
     ];
 
-    constructor(private dragDropService: DragDropService) {}
+    constructor(private dragDropService: DragDropService) {
+        this.dragDropService.observeItemCounter().subscribe((itemCount) => {
+            if (itemCount === 0) {
+                this.updateItemStyles(itemCount === 0);
+            } else if (itemCount > 0) {
+                this.updateItemStyles(itemCount === 0);
+            }
+        });
+    }
 
     @HostListener('document:dragend', ['$event'])
     onDragEnd(event: DragEvent) {
@@ -99,18 +116,21 @@ export class ItemBarComponent implements OnInit {
         }
     }
 
-    onDragStart(event: DragEvent, item: string): void {
-        this.dragDropService.onDragStart(event, item);
+    onDragStart(event: DragEvent, item: string, itemDescription: string): void {
+        this.dragDropService.onDragStart(event, item, itemDescription);
+    }
+
+    getItemLeft() {
+        const itemCount: number = this.dragDropService.observeItemCounter().value;
+        return `Items restants à placer: ${itemCount}`;
     }
 
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
         const target = event.target as HTMLElement;
-        const id = event.dataTransfer?.getData('text');
+        const id = event.dataTransfer?.getData('text')?.split(',')[0];
         if (target) {
-            target.style.opacity = '1';
-            target.draggable = true;
-            target.style.cursor = 'grab';
+            this.dragDropService.setDraggable(target, true);
         }
         if (id && id.includes('tile-')) {
             const item = document.getElementById(id);
@@ -124,28 +144,51 @@ export class ItemBarComponent implements OnInit {
 
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
-        switch (this.mapSize) {
-            case SIZE10:
-                itemCount = SMALL_ITEM;
-                break;
-            case SIZE15:
-                itemCount = MED_ITEM;
-                break;
-            case SIZE20:
-                itemCount = BIG_ITEM;
-                break;
-            default:
-                itemCount = MED_ITEM;
+        if (items[0][0].id.includes('StartingPoint-')) {
+            switch (this.mapSize) {
+                case GameSizes.SMALL:
+                    itemCount = ItemCounts.SMALL_ITEM;
+                    break;
+                case GameSizes.MED:
+                    itemCount = ItemCounts.MED_ITEM;
+                    break;
+                case GameSizes.BIG:
+                    itemCount = ItemCounts.BIG_ITEM;
+                    break;
+                default:
+                    itemCount = ItemCounts.SMALL_ITEM;
+            }
+        } else {
+            return items;
         }
-
         return items.slice(0, Math.ceil(itemCount / 2)).map((row) => row.slice(0, 2));
     }
 
     filterSectionsByMode(sections: Section[]): Section[] {
         if (this.mode === 'Classic') {
-            // @ts-ignore
             return sections.filter((section) => section.label !== 'Drapeau');
         }
         return sections;
+    }
+
+    private updateItemStyles(makeUndraggable: boolean): void {
+        this.groupedItems[0].sections.forEach((section) => {
+            section.items.forEach((row) => {
+                row.forEach((item) => {
+                    if (/\d/.test(item.id)) {
+                        const element = document.getElementById(item.id);
+                        if (element) {
+                            if (makeUndraggable) {
+                                element.setAttribute('draggable', 'false');
+                                element.style.cursor = 'default';
+                            } else if (!(element.style.opacity === '0.25')) {
+                                element.setAttribute('draggable', 'true');
+                                element.style.cursor = 'grab';
+                            }
+                        }
+                    }
+                });
+            });
+        });
     }
 }

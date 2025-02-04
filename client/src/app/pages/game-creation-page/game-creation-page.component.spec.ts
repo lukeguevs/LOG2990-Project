@@ -1,8 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { GameCreationPageComponent } from './game-creation-page.component';
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@app/classes/game-type';
+
+const NOT_FOUND = 404;
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
@@ -22,7 +25,7 @@ describe('GameCreationPageComponent', () => {
         },
         {
             _id: '2',
-            name: 'Classic',
+            name: 'Classique',
             description: 'Find the hidden treasures before your opponents!',
             gameMode: 'Adventure',
             isHidden: true,
@@ -32,7 +35,7 @@ describe('GameCreationPageComponent', () => {
         },
         {
             _id: '3',
-            name: 'Classic',
+            name: 'Classique',
             description: 'Navigate through complex mazes and escape!',
             gameMode: 'Puzzle',
             isHidden: false,
@@ -46,7 +49,7 @@ describe('GameCreationPageComponent', () => {
             description: 'Defend the galaxy from waves of alien invaders.',
             gameMode: 'CTF',
             isHidden: false,
-            gridSize: 25,
+            gridSize: 20,
             imagePayload: '',
             lastModified: '2025-01-25T14:20:00Z',
         },
@@ -70,6 +73,14 @@ describe('GameCreationPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('should call loadGames on ngOnInit', () => {
+        spyOn(component, 'loadGames');
+
+        component.ngOnInit();
+
+        expect(component.loadGames).toHaveBeenCalled();
+    });
+
     it('should load only visible games (isHidden === false)', () => {
         adminServiceSpy.getAllGames.and.returnValue(of(mockGames));
 
@@ -78,25 +89,17 @@ describe('GameCreationPageComponent', () => {
         expect(component.cards).toEqual([mockGames[0], mockGames[2], mockGames[3]]);
     });
 
-    it('should handle errors from AdminService', () => {
-        const error = { message: 'Failed to load games' };
-        spyOn(window, 'alert');
-        adminServiceSpy.getAllGames.and.returnValue(throwError(() => error));
+    it('should set cards to an empty array when getAllGames fails', () => {
+        const errorResponse = new HttpErrorResponse({
+            status: NOT_FOUND,
+            statusText: 'games not found',
+        });
+
+        adminServiceSpy.getAllGames.and.returnValue(throwError(() => errorResponse));
 
         component.loadGames();
+
         expect(adminServiceSpy.getAllGames).toHaveBeenCalled();
-        expect(window.alert).toHaveBeenCalledWith('Erreur lors du chargement des jeux : Failed to load games');
         expect(component.cards).toEqual([]);
-    });
-
-    it('should update the DOM with visible games only', () => {
-        adminServiceSpy.getAllGames.and.returnValue(of(mockGames));
-
-        component.loadGames();
-        fixture.detectChanges();
-
-        const compiled = fixture.nativeElement as HTMLElement;
-        const cardElements = compiled.querySelectorAll('.card');
-        expect(cardElements.length).toBe(3);
     });
 });

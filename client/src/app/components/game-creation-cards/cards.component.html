@@ -1,8 +1,8 @@
-<div class="card" matTooltip="{{ gameData.description }}" matTooltipPosition="below" [style.backgroundImage]="'url(' + cardBG + ')'">
+<div class="card" matTooltip="{{ gameData.description }}" matTooltipPosition="below" [style.backgroundImage]="'url(' + cardBG + ')'" (click)="onCardClick()">
     <div class="card-header">
-        <img [src]="gameModeImage" alt="Game Mode" class="game-mode-image" [id]="'game-mode-' + gameData.gameMode" />
+        <img [src]="this.getGameModeImage(this.gameData.gameMode)" alt="Game Mode" class="game-mode-image" [id]="'game-mode-' + gameData.gameMode" />
         <span class="max-players">
-            0/{{ maxPlayers }}
+            0/{{ this.getMaxPlayers(this.gameData.gridSize) }}
             <span class="icon-container">
                 <img [src]="playersIcon" alt="-" class="players-icon" />
             </span>

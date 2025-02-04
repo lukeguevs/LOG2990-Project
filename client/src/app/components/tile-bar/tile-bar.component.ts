@@ -2,8 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { TileType } from '@common/enum';
-import { TILE_IMAGES } from 'src/assets/images/imagePaths';
+import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES, TileTypes } from '@common/constants';
 
 @Component({
     selector: 'app-tile-bar',
@@ -13,22 +12,13 @@ import { TILE_IMAGES } from 'src/assets/images/imagePaths';
     imports: [CommonModule, MatTooltip, MatTooltipModule],
 })
 export class TileBarComponent implements OnInit {
-    @Output() clicked = new EventEmitter<TileType>();
-    tiles = [TileType.ICE, TileType.WATER, TileType.DOOR, TileType.WALL];
-    preloadTiles: TileType[] = [TileType.BASE, TileType.ODOOR];
-
-    tileDescriptions = new Map<string, string>([
-        ['Eau', "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
-        ['Glace', "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],
-        [
-            'Porte',
-            'Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\n ' +
-                "Si la porte est sélectionnée, cliquer sur un autre porte pour l'ouvrir.",
-        ],
-        ['Mur', 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
-    ]);
+    @Output() clicked = new EventEmitter<string>();
 
     currentTileDescription = '';
+
+    readonly tiles = TILES.filter((tile) => !PRELOAD_TILES.includes(tile));
+    readonly preloadTiles = PRELOAD_TILES;
+    readonly tileDescriptions = TILE_DESCRIPTIONS;
 
     constructor(private dragDropService: DragDropService) {}
 
@@ -37,7 +27,7 @@ export class TileBarComponent implements OnInit {
             if (isDragging) {
                 this.currentTileDescription = '';
             }
-            this.clicked.emit(TileType.BASE);
+            this.clicked.emit(TileTypes.DEFAULT);
         });
     }
 
@@ -51,7 +41,7 @@ export class TileBarComponent implements OnInit {
             this.clicked.emit(tile);
         } else {
             this.currentTileDescription = '';
-            this.clicked.emit(TileType.BASE);
+            this.clicked.emit(TileTypes.DEFAULT);
         }
     }
 }

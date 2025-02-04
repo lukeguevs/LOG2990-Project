@@ -87,7 +87,6 @@ export class BoardService {
                 }
             }
         }
-
         return errors;
     }
     async validateGameMapFromFrontend(gameData: GameDto): Promise<string[]> {

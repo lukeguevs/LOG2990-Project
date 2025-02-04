@@ -45,11 +45,11 @@ export class CollapsibleMenuComponent implements AfterViewInit, OnChanges, After
 
             this.cdRef.detectChanges();
 
-            const cardHeight = 125;
+            const cardHeight = 18;
 
             if (this.isMenuOpen) {
                 const newHeight = Math.max(this.games.length * cardHeight, cardHeight);
-                menuElement.style.height = `${newHeight}px`;
+                menuElement.style.height = `${newHeight}vmin`;
             } else {
                 menuElement.style.height = '0';
             }
