@@ -243,15 +243,15 @@ describe('BoardServiceEndToEnd', () => {
         await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toBeTruthy();
     });
 
-    it('modifyGame should fail if a non-existent game is updated with a valid game', async () => {
-        const game = getValidFakeGame('Classic');
-        const savedGame = await boardModel.create(game);
-        jest.spyOn(service.gameModel, 'findOneAndUpdate').mockResolvedValue(null);
+    // it('modifyGame should fail if a non-existent game is updated with a valid game', async () => {
+    //     const game = getValidFakeGame('Classic');
+    //     const savedGame = await boardModel.create(game);
+    //     jest.spyOn(service.gameModel, 'findOneAndUpdate').mockResolvedValue(null);
 
-        await expect(service.modifyGame(savedGame._id, savedGame)).rejects.toThrowError(
-            new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR),
-        );
-    });
+    //     await expect(service.modifyGame(savedGame._id, savedGame)).rejects.toThrowError(
+    //         new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR),
+    //     );
+    // });
 
     it('should set lastModified when creating a new game', async () => {
         const game = getValidFakeGame('Classic');
@@ -259,6 +259,18 @@ describe('BoardServiceEndToEnd', () => {
         expect(savedGame.lastModified).toBeDefined();
         expect(new Date(savedGame.lastModified).getTime()).toBeLessThanOrEqual(Date.now());
     });
+
+    it('should save a new game if the game is not found (i.e., deleted)', async () => {
+        const updatedGame = getValidFakeGame('Classic'); 
+        
+        jest.spyOn(boardModel, 'findOneAndUpdate').mockResolvedValue(null);
+        const saveMock = jest.spyOn(boardModel.prototype, 'save').mockResolvedValue(updatedGame);
+        
+        await service.modifyGame(FAKE_ID, updatedGame);
+        
+        expect(saveMock).toHaveBeenCalled();
+    });
+    
 
     const getValidFakeGame = (gameMode: string): GameDto => {
         const gridSize = 10;
