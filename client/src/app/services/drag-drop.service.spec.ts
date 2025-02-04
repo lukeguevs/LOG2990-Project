@@ -44,25 +44,25 @@ describe('DragDropService', () => {
     it('should increment itemCounter', () => {
         service.setItemCounter(GameSizes.BIG);
         service.incrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(7);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BIG_ITEM + 1);
         service.setItemCounter(GameSizes.MED);
         service.incrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(5);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MED_ITEM + 1);
         service.setItemCounter(GameSizes.SMALL);
-        service.decrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(1);
+        service.incrementItemCounter();
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.SMALL_ITEM + 1);
     });
 
     it('should decrement itemCounter', () => {
         service.setItemCounter(GameSizes.BIG);
         service.decrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(5);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BIG_ITEM - 1);
         service.setItemCounter(GameSizes.MED);
         service.decrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(3);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MED_ITEM - 1);
         service.setItemCounter(GameSizes.SMALL);
         service.decrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(1);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.SMALL_ITEM - 1);
     });
 
     describe('onDragStart', () => {
@@ -99,7 +99,7 @@ describe('DragDropService', () => {
             setTimeout(() => {
                 expect(service.getIsDragging()).toBeFalse();
                 done();
-            }, 10);
+            }, 0);
         });
 
         it('should reset target element style if not dropped', (done) => {
@@ -113,7 +113,7 @@ describe('DragDropService', () => {
                 expect(mockTarget.style.cursor).toBe('grab');
                 expect(mockTarget.draggable).toBeTrue();
                 done();
-            }, 10);
+            }, 0);
         });
 
         it('should handle item-container parent', () => {

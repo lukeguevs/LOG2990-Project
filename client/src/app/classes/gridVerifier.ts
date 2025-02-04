@@ -163,7 +163,9 @@ export class GridVerifier {
         const requiredItems = GRID_SIZE_ITEMS.get(game.size.toString());
         const actualItems = game.grid
             .flat()
-            .filter((tile) => tile.item.name && !tile.item?.name.includes(ItemTypes.STARTINGPOINT) && !tile.item?.name.includes(ItemTypes.FLAG)).length;
+            .filter(
+                (tile) => tile.item.name && !tile.item?.name.includes(ItemTypes.STARTINGPOINT) && !tile.item?.name.includes(ItemTypes.FLAG),
+            ).length;
         return actualItems === requiredItems;
     }
 

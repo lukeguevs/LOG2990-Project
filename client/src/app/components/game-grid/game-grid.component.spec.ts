@@ -19,7 +19,7 @@ describe('GameGridComponent', () => {
         isHidden: false,
         gridSize: GameSizes.SMALL.toString(),
         gameMode: 'Classic',
-        board: [[{ tile: TileTypes.DEFAULT , item: { name: 'item-7', description: '' } }]],
+        board: [[{ tile: TileTypes.DEFAULT, item: { name: 'item-7', description: '' } }]],
         imagePayload: 'test-image-payload',
         lastModified: new Date().toISOString(),
     };
@@ -71,8 +71,11 @@ describe('GameGridComponent', () => {
     describe('Tile operations', () => {
         it('should update tile on mouse down', () => {
             const event = new MouseEvent('mousedown', { button: 0 });
+            const mockTarget = document.createElement('div');
+            mockTarget.className = 'center-content';
+            Object.defineProperty(event, 'target', { value: mockTarget, enumerable: true });
             component.clickedObject = TileTypes.WATER;
-            component.grid = [[{ tile: TileTypes.DEFAULT , item: { name: '', description: '' } }]];
+            component.grid = [[{ tile: TileTypes.DEFAULT, item: { name: '', description: '' } }]];
             component.onMouseDown(event, 0, 0);
             expect(component.grid[0][0].tile).toBe(TileTypes.WATER);
         });
@@ -102,7 +105,7 @@ describe('GameGridComponent', () => {
 
     describe('Grid operations', () => {
         it('should reset grid', () => {
-            component.grid = [[{ tile: TileTypes.WATER , item: { name: 'item-1', description: 'desc' } }]];
+            component.grid = [[{ tile: TileTypes.WATER, item: { name: 'item-1', description: 'desc' } }]];
             component.resetGrid();
             expect(component.grid[0][0].tile).toBe(TileTypes.DEFAULT);
             expect(component.grid[0][0].item.name).toBe('item-7');
@@ -122,7 +125,7 @@ describe('GameGridComponent', () => {
                 const mockGridTest: BoardCell[][] = [
                     [
                         {
-                            tile: TileTypes.DEFAULT ,
+                            tile: TileTypes.DEFAULT,
                             item: { name: 'item-1', description: '' },
                         },
                     ],
@@ -166,11 +169,13 @@ describe('GameGridComponent', () => {
 
     describe('onMouseDown', () => {
         let mockEvent: MouseEvent;
+        const mockTarget = document.createElement('div');
+        mockTarget.className = 'center-content';
 
         beforeEach(() => {
             component.grid = [
-                [{ tile:  TileTypes.DEFAULT , item: { name: 'item-7', description: 'desc' } }],
-                [{ tile:  TileTypes.DEFAULT , item: { name: 'item-1', description: '' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: 'item-7', description: 'desc' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: 'item-1', description: '' } }],
             ];
             component.clickedObject = TileTypes.WATER;
             spyOn(component, 'updateTile');
@@ -178,6 +183,7 @@ describe('GameGridComponent', () => {
 
         it('should set isDragging and isDeleting to true on right-click', () => {
             mockEvent = new MouseEvent('mousedown', { button: 2 });
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget, enumerable: true });
             spyOn(mockEvent, 'preventDefault');
             component.onMouseDown(mockEvent);
             expect(component.isDragging).toBeTrue();
@@ -187,6 +193,7 @@ describe('GameGridComponent', () => {
 
         it('should handle existing item', () => {
             mockEvent = new MouseEvent('mousedown', { button: 0 });
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget, enumerable: true });
             spyOn(mockEvent, 'preventDefault');
             const mockExistingItem = document.createElement('div');
             spyOn(document, 'getElementById').and.returnValue(mockExistingItem);
@@ -201,6 +208,7 @@ describe('GameGridComponent', () => {
 
         it('should update tile when no existing item', () => {
             mockEvent = new MouseEvent('mousedown', { button: 0 });
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget, enumerable: true });
             spyOn(mockEvent, 'preventDefault');
             spyOn(document, 'getElementById').and.returnValue(null);
 
@@ -212,11 +220,13 @@ describe('GameGridComponent', () => {
 
         it('should do nothing on middle mouse button click or when clickedObject is DEFAULT', () => {
             mockEvent = new MouseEvent('mousedown', { button: 3 });
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget, enumerable: true });
             spyOn(mockEvent, 'preventDefault');
             component.onMouseDown(mockEvent);
             expect(mockEvent.preventDefault).not.toHaveBeenCalled();
 
             mockEvent = new MouseEvent('mousedown', { button: 0 });
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget, enumerable: true });
             spyOn(mockEvent, 'preventDefault');
             component.clickedObject = TileTypes.DEFAULT;
             component.onMouseDown(mockEvent);

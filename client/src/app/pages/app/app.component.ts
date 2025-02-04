@@ -2,13 +2,12 @@ import { Component } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { filter } from 'rxjs/operators';
-import { NgIf } from '@angular/common';
 
 @Component({
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.scss'],
-    imports: [RouterOutlet, HeaderComponent, NgIf],
+    imports: [RouterOutlet, HeaderComponent],
     standalone: true,
 })
 export class AppComponent {

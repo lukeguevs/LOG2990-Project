@@ -7,7 +7,6 @@
     <div
         class="grid"
         [style.gridTemplateColumns]="'repeat(' + selectedGridSize + ', ' + getTileSize() + ')'"
-        (mouseup)="onMouseUp($event)"
         (mousedown)="onMouseDown($event)"
     >
         @for (row of grid; track row; let rowIndex = $index) {
@@ -41,6 +40,7 @@
                     draggable="true"
                     (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex), getItemDescription(rowIndex, colIndex))"
                     (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+                    (mouseup)="onMouseUp($event, rowIndex, colIndex)"
                     [id]="getId(rowIndex, colIndex)"
                     height="32"
                     width="32"

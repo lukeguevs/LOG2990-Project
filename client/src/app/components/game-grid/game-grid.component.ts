@@ -68,15 +68,50 @@ export class GameGridComponent implements OnInit {
     }
 
     @HostListener('document:mouseup', ['$event'])
-    onMouseUp(event: MouseEvent) {
-        event.preventDefault();
+    onMouseUp(event: MouseEvent, rowIndex: number, colIndex: number) {
+        if (this.isDeleting && !this.isMoving && event.button === 2) {
+            this.updateItem(rowIndex, colIndex);
+        }
+        this.isDeleting = false;
         this.isDragging = false;
         this.isMoving = false;
+        event.preventDefault();
     }
 
     @HostListener('document:contextmenu', ['$event'])
     onContextMenu(event: MouseEvent) {
         event.preventDefault();
+    }
+
+    @HostListener('document:mousedown', ['$event'])
+    onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
+        const eventTarget = event.target as HTMLElement;
+        if (eventTarget.closest('.center-content')) {
+            if (event.button === 0 && this.clickedObject !== TileTypes.DEFAULT) {
+                this.isDragging = true;
+                this.isDeleting = false;
+            } else if (event.button === 2) {
+                this.isDragging = true;
+                this.isDeleting = true;
+            } else {
+                return;
+            }
+            if (rowIndex !== undefined && colIndex !== undefined) {
+                const existingItemId = this.grid[rowIndex][colIndex].item.name;
+                if (this.grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
+                    let existingItem;
+                    if (this.grid[rowIndex][colIndex].item.name.includes('item-7')) {
+                        existingItem = document.getElementById('item-7');
+                    } else existingItem = document.getElementById(existingItemId);
+                    if (existingItem) {
+                        this.handleTileUpdate(existingItem, rowIndex, colIndex);
+                        return;
+                    }
+                }
+                this.updateTile(rowIndex, colIndex);
+            }
+            event.preventDefault();
+        }
     }
 
     getCursorStyle(): string {
@@ -130,33 +165,6 @@ export class GameGridComponent implements OnInit {
         this.dragDropService.onDragStart(event, item, itemDescription);
         this.draggedItemCoords = [rowIndex, colIndex];
         this.isTooltipVisible = true;
-    }
-
-    onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        if (event.button === 0 && this.clickedObject !== TileTypes.DEFAULT) {
-            this.isDragging = true;
-            this.isDeleting = false;
-        } else if (event.button === 2) {
-            this.isDragging = true;
-            this.isDeleting = true;
-        } else {
-            return;
-        }
-        if (rowIndex !== undefined && colIndex !== undefined) {
-            const existingItemId = this.grid[rowIndex][colIndex].item.name;
-            if (this.grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
-                let existingItem;
-                if (this.grid[rowIndex][colIndex].item.name.includes('item-7')) {
-                    existingItem = document.getElementById('item-7');
-                } else existingItem = document.getElementById(existingItemId);
-                if (existingItem) {
-                    this.handleTileUpdate(existingItem, rowIndex, colIndex);
-                    return;
-                }
-            }
-            this.updateTile(rowIndex, colIndex);
-        }
-        event.preventDefault();
     }
 
     ngOnInit() {
@@ -344,7 +352,6 @@ export class GameGridComponent implements OnInit {
                 this.updateTile(rowIndex, colIndex);
                 return;
             }
-            this.updateItem(rowIndex, colIndex);
             return;
         }
         if (NON_TERRAIN_TILES.includes(this.clickedObject as TileTypes)) {

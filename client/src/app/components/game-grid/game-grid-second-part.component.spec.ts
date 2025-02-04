@@ -149,13 +149,14 @@ describe('GameGridComponent', () => {
             expect(dragDropServiceSpy.onDragEnd).toHaveBeenCalledWith(mockDragEvent);
         });
 
-        it('should update state and prevent default on mouse up', () => {
-            const mockEvent = new MouseEvent('mouseup');
+        it('should reset the state on mouse up and delete if not moving and right click', () => {
+            const mockEvent = new MouseEvent('mouseup', { button: 2 });
             spyOn(mockEvent, 'preventDefault');
             component.isDragging = true;
-            component.isMoving = true;
+            component.isMoving = false;
+            component.isDeleting = true;
 
-            component.onMouseUp(mockEvent);
+            component.onMouseUp(mockEvent, 0, 0);
 
             expect(mockEvent.preventDefault).toHaveBeenCalled();
             expect(component.isDragging).toBeFalse();
