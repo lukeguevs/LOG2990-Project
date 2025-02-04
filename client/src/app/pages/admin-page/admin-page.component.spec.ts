@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
 import { AdminService } from '@app/services/admin-service';
-import { Game } from '@app/classes/game-type';
+import { Game } from '@common/constants';
 import { ActivatedRoute } from '@angular/router';
 
 describe('AdminPageComponent', () => {
