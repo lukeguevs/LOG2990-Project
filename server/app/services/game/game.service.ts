@@ -141,13 +141,13 @@ export class BoardService {
 
     async modifyGame(gameId: string, updatedData: GameDto): Promise<string[]> {
         const errors: string[] = [];
-    
+
         // Validate game data
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
         if (validationErrors.length > 0) {
             throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
         }
-    
+
         try {
             // Attempt to find and update the game
             const existingGame = await this.gameModel.findOneAndUpdate(
@@ -166,7 +166,7 @@ export class BoardService {
                 },
                 { new: true, upsert: false },
             );
-    
+
             if (!existingGame) {
                 this.logger.error(`Jeu avec ID ${gameId} pas trouve. Le jeu a ete supprime.`);
                 updatedData.lastModified = new Date().toISOString();
@@ -180,10 +180,9 @@ export class BoardService {
             this.logger.error('Erreur lors de la modification du jeu:', error);
             throw new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR);
         }
-    
+
         return errors;
     }
-    
 
     private isDoorValid(board: BoardCell[][], row: number, col: number): boolean {
         const terrain = [TileTypes.DEFAULT, TileTypes.ICE, TileTypes.WATER];

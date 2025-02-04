@@ -261,16 +261,15 @@ describe('BoardServiceEndToEnd', () => {
     });
 
     it('should save a new game if the game is not found (i.e., deleted)', async () => {
-        const updatedGame = getValidFakeGame('Classic'); 
-        
+        const updatedGame = getValidFakeGame('Classic');
+
         jest.spyOn(boardModel, 'findOneAndUpdate').mockResolvedValue(null);
         const saveMock = jest.spyOn(boardModel.prototype, 'save').mockResolvedValue(updatedGame);
-        
+
         await service.modifyGame(FAKE_ID, updatedGame);
-        
+
         expect(saveMock).toHaveBeenCalled();
     });
-    
 
     const getValidFakeGame = (gameMode: string): GameDto => {
         const gridSize = 10;
