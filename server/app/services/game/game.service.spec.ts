@@ -200,10 +200,9 @@ describe('BoardServiceEndToEnd', () => {
 
     it('validateAndSaveGame should fail if an item is placed on a WALL tile', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '5', TileTypes.WALL, 'sword');    
+        game = addTileToGame(game, '0', '5', TileTypes.WALL, 'sword');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
-    
 
     it('validateAndSaveGame should fail if same name is used for two games', async () => {
         const game = getValidFakeGame('Classic');
@@ -218,27 +217,24 @@ describe('BoardServiceEndToEnd', () => {
         const savedGame = await boardModel.create(game);
         await expect(service.modifyGame(savedGame._id, updatedGame)).resolves.toBeTruthy();
     });
+    it('modifyGame should fail if validation errors are returned', async () => {
+        const game = getValidFakeGame('Classic');
+        const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, '');
+        const savedGame = await boardModel.create(game);
 
-   
+        jest.spyOn(service, 'validateGameMapFromFrontend').mockResolvedValue(['Pas tous les points de departs ont ete placees']);
 
-it('modifyGame should fail if validation errors are returned', async () => {
-    const game = getValidFakeGame('Classic');
-    const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, ''); 
-    const savedGame = await boardModel.create(game);
+        await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toThrowError(
+            new HttpException(['Pas tous les points de departs ont ete placees'], HttpStatus.BAD_REQUEST),
+        );
+    });
 
-    jest.spyOn(service, 'validateGameMapFromFrontend').mockResolvedValue(['Pas tous les points de departs ont ete placees']);
-
-    await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toThrowError(
-        new HttpException(['Pas tous les points de departs ont ete placees'], HttpStatus.BAD_REQUEST)
-    );
-});
-
-it('validateAndSaveGame should throw an HttpException on failure', async () => {
-    jest.spyOn(boardModel.prototype, 'save').mockRejectedValue(new Error('Database connection error'));
-    await expect(service.validateAndSaveGame(getValidFakeGame('Classic'))).rejects.toThrow(
-        new HttpException('Erreur lors de la sauvegarde du jeu', HttpStatus.INTERNAL_SERVER_ERROR),
-    );
-});
+    it('validateAndSaveGame should throw an HttpException on failure', async () => {
+        jest.spyOn(boardModel.prototype, 'save').mockRejectedValue(new Error('Database connection error'));
+        await expect(service.validateAndSaveGame(getValidFakeGame('Classic'))).rejects.toThrow(
+            new HttpException('Erreur lors de la sauvegarde du jeu', HttpStatus.INTERNAL_SERVER_ERROR),
+        );
+    });
 
     it('modifyGame should fail if a game is updated with a non-valid game', async () => {
         const game = getValidFakeGame('Classic');
@@ -251,12 +247,11 @@ it('validateAndSaveGame should throw an HttpException on failure', async () => {
         const game = getValidFakeGame('Classic');
         const savedGame = await boardModel.create(game);
         jest.spyOn(service.gameModel, 'findOneAndUpdate').mockResolvedValue(null);
-    
+
         await expect(service.modifyGame(savedGame._id, savedGame)).rejects.toThrowError(
-            new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR)
+            new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR),
         );
     });
-    
 
     it('should set lastModified when creating a new game', async () => {
         const game = getValidFakeGame('Classic');
@@ -264,7 +259,6 @@ it('validateAndSaveGame should throw an HttpException on failure', async () => {
         expect(savedGame.lastModified).toBeDefined();
         expect(new Date(savedGame.lastModified).getTime()).toBeLessThanOrEqual(Date.now());
     });
-    
 
     const getValidFakeGame = (gameMode: string): GameDto => {
         const gridSize = 10;

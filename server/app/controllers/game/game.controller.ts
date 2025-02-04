@@ -39,10 +39,10 @@ export class BoardController {
     @Post()
     async validateGameMap(@Body() gameData: Game): Promise<string[]> {
         try {
-            const errors  = await this.boardService.validateAndSaveGame(gameData);
+            const errors = await this.boardService.validateAndSaveGame(gameData);
             if (errors.length > 0) {
                 this.logger.error('Erreur lors de la validation de la map', errors);
-                throw new Error('Validation errors found'); 
+                throw new Error('Validation errors found');
             }
 
             return errors;
