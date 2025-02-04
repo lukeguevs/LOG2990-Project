@@ -37,6 +37,11 @@ export type Game = {
     lastModified: string;
 };
 
+export type Player = {
+    imageAvatar: string;
+    name: string;
+};
+
 export interface BoardCell {
     tile: TileTypes;
     item: {name: string, description: string};
