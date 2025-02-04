@@ -1,13 +1,18 @@
 @defer {
-<div class="page-container">
+<div class="page-container"
+(mousemove)="onMouseMove($event)"
+(dragend)="onDragEnd($event)"
+(contextmenu)="onContextMenu($event)"
+(mousedown)="onMouseDown($event)"
+(mouseup)="onMouseUp($event)">
     <div class="left-bar">
         @if (!isSaving) {
-        <app-tile-bar (clicked)="onItemClick($event)"></app-tile-bar>
+        <app-tile-bar></app-tile-bar>
         }
     </div>
     <div class="center-content">
         @if (!isSaving) {
-        <app-game-grid [clickedObject]="clickedObject" (visibilityChange)="toggleIsSaving($event)"> </app-game-grid>
+        <app-game-grid (visibilityChange)="toggleIsSaving($event)"> </app-game-grid>
         } @if (isSaving) {
         <app-description></app-description>
         }

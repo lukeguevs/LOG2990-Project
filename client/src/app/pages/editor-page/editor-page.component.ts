@@ -3,7 +3,8 @@ import { DescriptionComponent } from '@app/components/description/description.co
 import { GameGridComponent } from '@app/components/game-grid/game-grid.component';
 import { ItemBarComponent } from '@app/components/item-bar/item-bar.component';
 import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
-import { TileTypes } from '@common/constants';
+import { GridService } from '@app/services/grid-service.service';
+
 @Component({
     selector: 'app-game-page',
     templateUrl: './editor-page.component.html',
@@ -12,11 +13,28 @@ import { TileTypes } from '@common/constants';
     standalone: true,
 })
 export class EditorPageComponent {
-    clickedObject: TileTypes = TileTypes.DEFAULT;
     isSaving: boolean = false;
 
-    onItemClick(item: TileTypes) {
-        this.clickedObject = item;
+    constructor(private gridService: GridService) {}
+
+    onMouseMove(event: MouseEvent) {
+        this.gridService.onMouseMove(event);
+    }
+
+    onDragEnd(event: DragEvent) {
+        this.gridService.onDragEnd(event);
+    }
+
+    onContextMenu(event: MouseEvent) {
+        this.gridService.onContextMenu(event);
+    }
+
+    onMouseUp(event: MouseEvent) {
+        this.gridService.onMouseUp(event);
+    }
+
+    onMouseDown(event: MouseEvent) {
+        this.gridService.onMouseDown(event);
     }
 
     toggleIsSaving(newValue: boolean) {
