@@ -356,8 +356,11 @@ export class GameGridComponent implements OnInit {
         }
         if (NON_TERRAIN_TILES.includes(this.clickedObject as TileTypes)) {
             this.dragDropService.setDraggable(existingItem, true);
-            this.grid[+rowIndex][+colIndex].item.name = '';
-            this.grid[+rowIndex][+colIndex].item.description = '';
+            if (this.grid[+rowIndex][+colIndex]) {
+                this.dragDropService.incrementItemCounter();
+                this.grid[+rowIndex][+colIndex].item.name = '';
+                this.grid[+rowIndex][+colIndex].item.description = '';
+            }
         }
 
         if (NON_TERRAIN_TILES.includes(this.clickedObject as TileTypes) || this.clickedObject !== TileTypes.DEFAULT) {
