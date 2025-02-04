@@ -255,7 +255,7 @@ function setupGridForDrop(component: GameGridComponent) {
     component.draggedItemCoords = [0, 0];
     component['dragDropService'] = jasmine.createSpyObj('DragDropService', ['setIsDragging', 'giveItemId']);
     const mockDragDropService = jasmine.createSpyObj('DragDropService', ['setIsDragging', 'giveItemId']);
-    mockDragDropService.giveItemId.and.callFake((id: string, grid: GridTile[][]) => {
+    mockDragDropService.giveItemId.and.callFake((id: string, grid: BoardCell[][]) => {
         if (id === 'item-7') {
             const items: string[] = [];
             for (const row of grid) {
