@@ -5,7 +5,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { GridGame } from '@app/classes/grid';
 import { GridVerifier } from '@app/classes/gridVerifier';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { BoardCell, GameSizes, Grid, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes, ItemTypes} from '@common/constants';
+import { BoardCell, GameSizes, Grid, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes, ItemTypes } from '@common/constants';
 import html2canvas from 'html2canvas';
 
 @Component({
@@ -196,7 +196,7 @@ export class GameGridComponent implements OnInit {
         return grid.map((row) =>
             row.map((tile) => ({
                 tile: tile.tile,
-                item: tile.item,
+                item: { ...tile.item },
             })),
         );
     }
@@ -253,7 +253,7 @@ export class GameGridComponent implements OnInit {
                 cell = this.clickedObject;
             }
         } else {
-            cell = TileTypes.DEFAULT; 
+            cell = TileTypes.DEFAULT;
         }
 
         this.grid[rowIndex][colIndex].tile = cell;
