@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
-import { Game } from '@app/classes/game-type';
 import { AdminService } from '@app/services/admin-service';
+import { Game } from '@common/constants';
 
 const NOT_FOUND = 404;
 const SMALL_GRID_SIZE = 10;

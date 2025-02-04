@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
-import { Game } from '@app/classes/game-type';
+import { Game } from '@common/constants';
 
 @Component({
     selector: 'app-collapsible-menu',

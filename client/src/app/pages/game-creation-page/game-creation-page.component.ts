@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Game } from '@app/classes/game-type';
 import { CardsComponent } from '@app/components/game-creation-cards/cards.component';
 import { AdminService } from '@app/services/admin-service';
+import { Game } from '@common/constants';
 @Component({
     selector: 'app-game-creation-page',
     imports: [CardsComponent, RouterLink],
