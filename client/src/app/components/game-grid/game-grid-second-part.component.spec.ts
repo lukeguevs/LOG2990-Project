@@ -94,8 +94,8 @@ describe('GameGridComponent', () => {
     });
 
     it('should return the tile content for a given row and column index', () => {
-        component.grid[0][0].tile.name = 'testTile';
-        expect(component.getTileContent(0, 0)).toBe('testTile');
+        component.grid[0][0].tile = TileTypes.DEFAULT;
+        expect(component.getTileContent(0, 0)).toBe(TileTypes.DEFAULT);
     });
 
     it('should return the item description for a given row and column index', () => {

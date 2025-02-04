@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GameGridComponent } from './game-grid.component';
-import { DragDropService } from '@app/services/drag-drop.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TileTypes, GameSizes } from '@common/constants';
 import { GridGame } from '@app/classes/grid';
-import { Grid, GridTile } from '@app/interfaces/gridTile';
 import { GridVerifier } from '@app/classes/gridVerifier';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { BoardCell, GameSizes, Grid, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
+import { GameGridComponent } from './game-grid.component';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
@@ -20,7 +19,7 @@ describe('GameGridComponent', () => {
         isHidden: false,
         gridSize: GameSizes.SMALL.toString(),
         gameMode: 'Classic',
-        board: [[{ tile: { name: TileTypes.DEFAULT }, item: { name: 'item-7', description: '' } }]],
+        board: [[{ tile: TileTypes.DEFAULT , item: { name: 'item-7', description: '' } }]],
         imagePayload: 'test-image-payload',
         lastModified: new Date().toISOString(),
     };
@@ -73,9 +72,9 @@ describe('GameGridComponent', () => {
         it('should update tile on mouse down', () => {
             const event = new MouseEvent('mousedown', { button: 0 });
             component.clickedObject = TileTypes.WATER;
-            component.grid = [[{ tile: { name: TileTypes.DEFAULT }, item: { name: '', description: '' } }]];
+            component.grid = [[{ tile: TileTypes.DEFAULT , item: { name: '', description: '' } }]];
             component.onMouseDown(event, 0, 0);
-            expect(component.grid[0][0].tile.name).toBe(TileTypes.WATER);
+            expect(component.grid[0][0].tile).toBe(TileTypes.WATER);
         });
 
         it('should toggle door correctly', () => {
@@ -103,9 +102,9 @@ describe('GameGridComponent', () => {
 
     describe('Grid operations', () => {
         it('should reset grid', () => {
-            component.grid = [[{ tile: { name: TileTypes.WATER }, item: { name: 'item-1', description: 'desc' } }]];
+            component.grid = [[{ tile: TileTypes.WATER , item: { name: 'item-1', description: 'desc' } }]];
             component.resetGrid();
-            expect(component.grid[0][0].tile.name).toBe(TileTypes.DEFAULT);
+            expect(component.grid[0][0].tile).toBe(TileTypes.DEFAULT);
             expect(component.grid[0][0].item.name).toBe('item-7');
             expect(component.grid[0][0].item.description).toBe('');
             expect(dragDropServiceSpy.setItemCounter).toHaveBeenCalled();
@@ -120,10 +119,10 @@ describe('GameGridComponent', () => {
             });
 
             it('should set draggable and decrement item counter for items with numbers', () => {
-                const mockGridTest: GridTile[][] = [
+                const mockGridTest: BoardCell[][] = [
                     [
                         {
-                            tile: { name: 'default' },
+                            tile: TileTypes.DEFAULT ,
                             item: { name: 'item-1', description: '' },
                         },
                     ],
@@ -142,10 +141,10 @@ describe('GameGridComponent', () => {
             });
 
             it('should not decrement item counter for items without numbers', () => {
-                const mockGridTest: GridTile[][] = [
+                const mockGridTest: BoardCell[][] = [
                     [
                         {
-                            tile: { name: 'default' },
+                            tile: TileTypes.DEFAULT,
                             item: { name: 'item-a', description: '' },
                         },
                     ],
@@ -170,8 +169,8 @@ describe('GameGridComponent', () => {
 
         beforeEach(() => {
             component.grid = [
-                [{ tile: { name: TileTypes.DEFAULT }, item: { name: 'item-7', description: 'desc' } }],
-                [{ tile: { name: TileTypes.DEFAULT }, item: { name: 'item-1', description: '' } }],
+                [{ tile:  TileTypes.DEFAULT , item: { name: 'item-7', description: 'desc' } }],
+                [{ tile:  TileTypes.DEFAULT , item: { name: 'item-1', description: '' } }],
             ];
             component.clickedObject = TileTypes.WATER;
             spyOn(component, 'updateTile');

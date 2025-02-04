@@ -1,6 +1,5 @@
-import { BoardCellDto } from '@app/model/dto/boardcell.dto';
+import { BoardCell } from '@common/constants';
 import { ApiProperty } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class GameDto {
@@ -31,10 +30,9 @@ export class GameDto {
 
     @ApiProperty()
     @IsString()
-    lastModified?: string
+    lastModified?: string;
 
-    @ApiProperty({ type: () => [[BoardCellDto]] })
+    @ApiProperty()
     @IsArray()
-    @Type(() => BoardCellDto)
-    board: BoardCellDto[][];
+    board: BoardCell[][];
 }

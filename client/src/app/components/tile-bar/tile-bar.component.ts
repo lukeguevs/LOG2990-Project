@@ -12,7 +12,7 @@ import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES, TileTypes } from 
     imports: [CommonModule, MatTooltip, MatTooltipModule],
 })
 export class TileBarComponent implements OnInit {
-    @Output() clicked = new EventEmitter<string>();
+    @Output() clicked = new EventEmitter<TileTypes>();
 
     currentTileDescription = '';
 
@@ -31,11 +31,11 @@ export class TileBarComponent implements OnInit {
         });
     }
 
-    getTileImage(tile: string): string {
+    getTileImage(tile: TileTypes): string {
         return TILE_IMAGES.get(tile) as string;
     }
 
-    onClick(tile: string) {
+    onClick(tile: TileTypes) {
         if (this.currentTileDescription !== tile) {
             this.currentTileDescription = tile;
             this.clicked.emit(tile);
