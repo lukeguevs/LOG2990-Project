@@ -1,0 +1,11 @@
+@if(isVisible){
+    <div class="popup-overlay">
+        <div class="popup-box" [style.backgroundImage]="'url(' + BG + ')'">
+            <button class="close-button" (click)="xButtonClick()"><img src="assets/xButton.png" alt="Retour" class="xButton" /></button>
+            <h2 class=" title">Entrez votre pseudo pour la partie</h2>
+            <form (ngSubmit)="validateUsername()">
+                <input type="text" [(ngModel)]="username" name="username" placeholder="Votre pseudo" required maxlength="20"/>
+                <button type="submit" class = "validate-button">Valider</button>
+            </form>
+        </div>
+    </div>}
