@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameGridComponent } from './game-grid.component';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { TileTypes, GameSizes, NON_TERRAIN_TILES } from '@common/constants';
+import { TileTypes, GameSizes, NON_TERRAIN_TILES, BoarCell } from '@common/constants';
 import { GridGame } from '@app/classes/grid';
 
 describe('GameGridComponent', () => {
