@@ -118,7 +118,7 @@ describe('CollapsibleMenuComponent', () => {
             component.isMenuOpen = true;
 
             const menuElement = { nativeElement: { style: { height: '' } } };
-            component.menu = menuElement as ElementRef<any>;
+            component.menu = menuElement as ElementRef<unknown>;
             component.updateMenuHeight();
 
             const cardHeight = 18;
@@ -128,7 +128,7 @@ describe('CollapsibleMenuComponent', () => {
 
         it('should set menu height to 0 when menu is closed', () => {
             const menuElement = { nativeElement: { style: { height: '' } } };
-            component.menu = menuElement as ElementRef<any>;
+            component.menu = menuElement as ElementRef<unknown>;
             component.isMenuOpen = false;
 
             component.updateMenuHeight();
