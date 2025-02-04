@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { GridTile } from '@app/interfaces/gridTile';
 import { ItemCounts, GameSizes } from '@common/constants';
 
 @Injectable({
@@ -93,5 +94,27 @@ export class DragDropService {
             draggedItem.draggable = false;
             draggedItem.style.cursor = 'default';
         }
+    }
+
+    giveItemId(id: string, grid: GridTile[][]) {
+        if (id === 'item-7') {
+            const items: string[] = [];
+            for (const row of grid) {
+                for (const tile of row) {
+                    if (tile.item.name.includes(id)) {
+                        items.push(tile.item.name);
+                    }
+                }
+            }
+            const newId = id;
+            let suffix = 'A';
+            while (items.includes(newId + suffix)) {
+                suffix = String.fromCharCode(suffix.charCodeAt(0) + 1);
+                if (suffix > 'Z') {
+                    suffix = 'A' + (parseInt(suffix.slice(1) || '0', 10) + 1);
+                }
+            }
+            return newId + suffix;
+        } else return id;
     }
 }

@@ -98,7 +98,7 @@ export class GameGridComponent implements OnInit {
 
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
-        const item = event.dataTransfer?.getData('text')?.split(',')[0];
+        let item = event.dataTransfer?.getData('text')?.split(',')[0];
         const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];
         let target = event.target as HTMLElement;
         if (item && itemDescription && target.parentElement?.classList.contains('tile')) {
@@ -106,7 +106,8 @@ export class GameGridComponent implements OnInit {
             const rowIndex = target?.getAttribute('data-row');
             const colIndex = target?.getAttribute('data-col');
             if (rowIndex && colIndex) {
-                this.grid[+rowIndex][+colIndex].item.name = item;
+                item = this.dragDropService.giveItemId(item, this.grid);
+                this.grid[+rowIndex][+colIndex].item.name = item.replace('tile-', '');
                 this.grid[+rowIndex][+colIndex].item.description = itemDescription;
                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
                     this.grid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
@@ -144,8 +145,11 @@ export class GameGridComponent implements OnInit {
         }
         if (rowIndex !== undefined && colIndex !== undefined) {
             const existingItemId = this.grid[rowIndex][colIndex].item.name;
-            if (this.grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM as string)) {
-                const existingItem = document.getElementById(existingItemId);
+            if (this.grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
+                let existingItem;
+                if (this.grid[rowIndex][colIndex].item.name.includes('item-7')) {
+                    existingItem = document.getElementById('item-7');
+                } else existingItem = document.getElementById(existingItemId);
                 if (existingItem) {
                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
                     return;
@@ -176,7 +180,10 @@ export class GameGridComponent implements OnInit {
             for (const tile of row) {
                 if (tile.item.name !== '') {
                     setTimeout(() => {
-                        const item = document.getElementById(tile.item.name);
+                        let item;
+                        if (tile.item.name.includes('item-7')) {
+                            item = document.getElementById('item-7');
+                        } else item = document.getElementById(tile.item.name);
                         if (item) {
                             this.dragDropService.setDraggable(item, false);
                             if (/\d/.test(item.id)) {
@@ -213,7 +220,10 @@ export class GameGridComponent implements OnInit {
     }
 
     updateItem(rowIndex: number, colIndex: number) {
-        const id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
+        let id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
+        if (id.includes('item-7')) {
+            id = 'item-7';
+        }
         if (id) {
             const item = document.getElementById(id);
             if (this.isDeleting) {
