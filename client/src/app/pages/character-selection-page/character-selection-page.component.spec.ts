@@ -7,23 +7,22 @@ describe('CharacterSelectionPageComponent', () => {
     let component: CharacterSelectionPageComponent;
     let fixture: ComponentFixture<CharacterSelectionPageComponent>;
     let activatedRouteSpy: jasmine.SpyObj<ActivatedRoute>;
-    
+
     beforeEach(async () => {
         activatedRouteSpy = jasmine.createSpyObj('ActivatedRoute', [], {
             snapshot: { paramMap: { get: () => '1' } },
             paramMap: of({ get: (key: string) => (key === 'id' ? '1' : null) }),
         });
-    
+
         await TestBed.configureTestingModule({
-            imports: [CharacterSelectionPageComponent], 
+            imports: [CharacterSelectionPageComponent],
             providers: [{ provide: ActivatedRoute, useValue: activatedRouteSpy }],
         }).compileComponents();
-    
+
         fixture = TestBed.createComponent(CharacterSelectionPageComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
     });
-    
 
     it('should create', () => {
         expect(component).toBeTruthy();
