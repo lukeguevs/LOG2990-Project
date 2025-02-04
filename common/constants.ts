@@ -91,3 +91,78 @@ export const GRID_SIZE_ITEMS = new Map<string, number>([
     ['15', 4],
     ['20', 6],
 ]);
+
+
+export const GAME_DATA = {
+    name: 'test',
+    description: 'test',
+    imagePayload: 'test',
+    gameMode: 'CTF',
+    gridSize: 10,
+    board: [
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: 'StartingPoint', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: 'sword', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }, { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } }
+        ]
+    ],
+};
+
+export const validGameId = '123';
+export const SMALL_GRID_SIZE = 10;
+export const FAKE_ID = '123';

@@ -1,6 +1,6 @@
 import { Game } from '@app/model/database/game';
 import { BoardService } from '@app/services/game/game.service';
-import { gameData, validGameId } from '@common/game.data.mock';
+import { GAME_DATA, validGameId } from '@common/constants';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
@@ -95,7 +95,7 @@ describe('BoardController', () => {
     it('validateGameMap() should succeed if service is able to validate and add the game', async () => {
         boardService.validateAndSaveGame.resolves([]);
 
-        const result = await controller.validateGameMap(gameData);
+        const result = await controller.validateGameMap(GAME_DATA);
         expect(result).toEqual([]);
     });
 
@@ -113,7 +113,7 @@ describe('BoardController', () => {
             json: jest.fn().mockReturnThis(),
         } as unknown as Response;
 
-        await controller.editingGame(gameData, validGameId, res);
+        await controller.editingGame(GAME_DATA, validGameId, res);
 
         expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
 
@@ -160,7 +160,7 @@ describe('BoardController', () => {
     });
 
     it('updateVisibility() should succeed if service able to update game visibility', async () => {
-        boardService.toggleGameVisibility.resolves(gameData);
+        boardService.toggleGameVisibility.resolves(GAME_DATA);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -168,7 +168,7 @@ describe('BoardController', () => {
             return res;
         };
         res.json = (game) => {
-            expect(game).toEqual(gameData);
+            expect(game).toEqual(GAME_DATA);
             return res;
         };
 
