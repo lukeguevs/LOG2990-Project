@@ -167,7 +167,7 @@ export class GridVerifier {
         return actualItems === requiredItems;
     }
 
-    private static isFlagPlaced(grid: GridTile[][]): boolean {
+    private static isFlagPlaced(grid: BoardCell[][]): boolean {
         return grid.flat().some((tile) => tile.item?.name.includes(ItemTypes.FLAG));
     }
 

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DragDropService } from './drag-drop.service';
-import { ItemCounts, GameSizes } from '@common/constants';
+import { ItemCounts, GameSizes, BoardCell } from '@common/constants';
 
 describe('DragDropService', () => {
     let service: DragDropService;
@@ -147,7 +147,7 @@ describe('DragDropService', () => {
 
     describe('giveItemId', () => {
         it('should handle item-7 with multiple instances and suffix overflow', () => {
-            const grid: GridTile[][] = [
+            const grid: BoardCell[][] = [
                 [{ tile: { name: 'default' }, item: { name: 'item-7A', description: '' } }],
                 [{ tile: { name: 'default' }, item: { name: 'item-7B', description: '' } }],
             ];
