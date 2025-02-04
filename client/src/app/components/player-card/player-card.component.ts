@@ -6,7 +6,6 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
     styleUrls: ['./player-card.component.scss'],
     standalone: true,
 })
-
 export class PlayerCardComponent {
     @Input() imageAvatar: string;
     @Input() name: string;
