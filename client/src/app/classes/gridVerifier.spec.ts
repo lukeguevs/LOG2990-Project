@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GridGame } from '@app/classes/grid';
+import { GameSizes, TileTypes } from '@common/constants';
 import { GridVerifier } from '@app/classes/gridVerifier';
-import { TileTypes } from '@common/constants';
 
 describe('GridVerifier', () => {
     let game: GridGame;
@@ -10,7 +10,7 @@ describe('GridVerifier', () => {
         TestBed.configureTestingModule({
             providers: [GridVerifier],
         });
-        game = new GridGame(10, 'Classic');
+        game = new GridGame(GameSizes.SMALL, 'Classic');
 
         game.grid[0][0].item.name = 'StartingPoint';
         game.grid[0][1].item.name = 'StartingPoint';
@@ -62,6 +62,17 @@ describe('GridVerifier', () => {
 
             const errors = GridVerifier.validateGameMapFromFrontend(game);
             expect(errors).toContain('Les items ne peuvent pas être placés sur des tuiles de mur');
+        });
+
+        it('should return an error if door has walls incorrectly placed', () => {
+            game.grid[1][1].tile = TileTypes.DOOR;
+            game.grid[1][0].tile = TileTypes.WALL;
+            game.grid[1][2].tile = TileTypes.WALL;
+            game.grid[0][1].tile = TileTypes.WALL;
+            game.grid[2][1].tile = TileTypes.WALL;
+
+            const errors = GridVerifier.validateGameMapFromFrontend(game);
+            expect(errors).toContain('Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe');
         });
 
         it('should return an error if door is on the edge of the board', () => {

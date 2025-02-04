@@ -1,104 +1,159 @@
-// import { TestBed } from '@angular/core/testing';
-// import { DragDropService } from './drag-drop.service';
+import { TestBed } from '@angular/core/testing';
+import { DragDropService } from './drag-drop.service';
+import { ItemCounts, GameSizes, BoardCell, TileTypes } from '@common/constants';
 
-// describe('DragDropService', () => {
-//     let service: DragDropService;
+describe('DragDropService', () => {
+    let service: DragDropService;
 
-//     beforeEach(() => {
-//         TestBed.configureTestingModule({});
-//         service = TestBed.inject(DragDropService);
-//     });
+    beforeEach(() => {
+        TestBed.configureTestingModule({});
+        service = TestBed.inject(DragDropService);
+    });
 
-//     it('should be created', () => {
-//         expect(service).toBeTruthy();
-//     });
+    it('should be created', () => {
+        expect(service).toBeTruthy();
+    });
 
-//     it('should initialize isDragging as false', () => {
-//         expect(service.getIsDragging()).toBeFalse();
-//     });
+    it('should initialize isDragging as false', () => {
+        expect(service.getIsDragging()).toBeFalse();
+    });
 
-//     it('should set isDragging', () => {
-//         service.setIsDragging(true);
-//         expect(service.getIsDragging()).toBeTrue();
-//     });
+    it('should set isDragging', () => {
+        service.setIsDragging(true);
+        expect(service.getIsDragging()).toBeTrue();
+    });
 
-//     describe('onDragStart', () => {
-//         it('should set isDragging to true', () => {
-//             const mockEvent = new DragEvent('dragstart');
-//             service.onDragStart(mockEvent, 'testItem');
-//             expect(service.getIsDragging()).toBeTrue();
-//         });
+    it('should set item counter', () => {
+        service.setItemCounter(GameSizes.SMALL);
+        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.SMALL_ITEM);
+        service.setItemCounter(GameSizes.MED);
+        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.MED_ITEM);
+        service.setItemCounter(GameSizes.BIG);
+        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.BIG_ITEM);
+        service.setItemCounter(0);
+        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.MED_ITEM);
+    });
 
-//         it('should set data transfer', () => {
-//             const mockEvent = new DragEvent('dragstart');
-//             Object.defineProperty(mockEvent, 'dataTransfer', {
-//                 value: jasmine.createSpyObj('DataTransfer', ['setData']),
-//             });
-//             service.onDragStart(mockEvent, 'testItem');
-//             expect(mockEvent.dataTransfer?.setData).toHaveBeenCalledWith('text', 'testItem');
-//         });
+    it('should set isDragging', () => {
+        service.setIsDragging(false);
+        expect(service.getIsDragging()).toBeFalse();
+        service.setIsDragging(true);
+        expect(service.getIsDragging()).toBeTrue();
+    });
 
-//         it('should modify target element style', () => {
-//             const mockTarget = document.createElement('div');
-//             const mockEvent = new DragEvent('dragstart');
-//             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-//             service.onDragStart(mockEvent, 'testItem');
-//             expect(mockTarget.style.opacity).toBe('0.25');
-//             expect(mockTarget.draggable).toBeFalse();
-//         });
-//     });
+    it('should increment itemCounter', () => {
+        service.setItemCounter(GameSizes.BIG);
+        service.incrementItemCounter();
+        expect(service.observeItemCounter().getValue()).toEqual(7);
+        service.setItemCounter(GameSizes.MED);
+        service.incrementItemCounter();
+        expect(service.observeItemCounter().getValue()).toEqual(5);
+        service.setItemCounter(GameSizes.SMALL);
+        service.decrementItemCounter();
+        expect(service.observeItemCounter().getValue()).toEqual(1);
+    });
 
-//     describe('onDragEnd', () => {
-//         it('should set isDragging to false', (done) => {
-//             const mockEvent = new DragEvent('dragend');
-//             service.setIsDragging(true);
-//             service.onDragEnd(mockEvent);
-//             setTimeout(() => {
-//                 expect(service.getIsDragging()).toBeFalse();
-//                 done();
-//             }, 10);
-//         });
+    it('should decrement itemCounter', () => {
+        service.setItemCounter(GameSizes.BIG);
+        service.decrementItemCounter();
+        expect(service.observeItemCounter().getValue()).toEqual(5);
+        service.setItemCounter(GameSizes.MED);
+        service.decrementItemCounter();
+        expect(service.observeItemCounter().getValue()).toEqual(3);
+        service.setItemCounter(GameSizes.SMALL);
+        service.decrementItemCounter();
+        expect(service.observeItemCounter().getValue()).toEqual(1);
+    });
 
-//         it('should reset target element style if not dropped', (done) => {
-//             const mockTarget = document.createElement('div');
-//             const mockEvent = new DragEvent('dragend');
-//             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-//             service.setIsDragging(true);
-//             service.onDragEnd(mockEvent);
-//             setTimeout(() => {
-//                 expect(mockTarget.style.opacity).toBe('1');
-//                 expect(mockTarget.style.cursor).toBe('grab');
-//                 expect(mockTarget.draggable).toBeTrue();
-//                 done();
-//             }, 10);
-//         });
+    describe('onDragStart', () => {
+        it('should set isDragging to true', () => {
+            const mockEvent = new DragEvent('dragstart');
+            service.onDragStart(mockEvent, 'testItem', 'testItem');
+            expect(service.getIsDragging()).toBeTrue();
+        });
 
-//         it('should handle item-container parent', () => {
-//             const mockParent = document.createElement('div');
-//             mockParent.classList.add('item-container');
-//             const mockTarget = document.createElement('div');
-//             mockParent.appendChild(mockTarget);
-//             const mockEvent = new DragEvent('dragend');
-//             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-//             service.onDragEnd(mockEvent);
-//             expect(mockTarget.style.opacity).toBe('1');
-//             expect(mockTarget.draggable).toBeTrue();
-//             expect(mockTarget.style.cursor).toBe('grab');
-//         });
+        it('should set data transfer', () => {
+            const mockEvent = new DragEvent('dragstart');
+            Object.defineProperty(mockEvent, 'dataTransfer', {
+                value: jasmine.createSpyObj('DataTransfer', ['setData']),
+            });
+            service.onDragStart(mockEvent, 'testItem', 'testItem');
+            expect(mockEvent.dataTransfer?.setData).toHaveBeenCalledWith('text', 'testItem,testItem');
+        });
 
-//         it('should handle tile parent', () => {
-//             const mockParent = document.createElement('div');
-//             mockParent.classList.add('tile');
-//             const mockTarget = document.createElement('div');
-//             mockParent.appendChild(mockTarget);
-//             const mockEvent = new DragEvent('dragend');
-//             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-//             const preventDefaultSpy = spyOn(mockEvent, 'preventDefault');
-//             service.onDragEnd(mockEvent);
-//             expect(preventDefaultSpy).toHaveBeenCalled();
-//             expect(mockTarget.style.opacity).toBe('1');
-//             expect(mockTarget.draggable).toBeTrue();
-//             expect(mockTarget.style.cursor).toBe('grab');
-//         });
-//     });
-// });
+        it('should modify target element style', () => {
+            const mockTarget = document.createElement('div');
+            const mockEvent = new DragEvent('dragstart');
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
+            service.onDragStart(mockEvent, 'testItem', 'testItem');
+            expect(mockTarget.style.opacity).toBe('0.25');
+            expect(mockTarget.draggable).toBeFalse();
+        });
+    });
+
+    describe('onDragEnd', () => {
+        it('should set isDragging to false', (done) => {
+            const mockEvent = new DragEvent('dragend');
+            service.setIsDragging(true);
+            service.onDragEnd(mockEvent);
+            setTimeout(() => {
+                expect(service.getIsDragging()).toBeFalse();
+                done();
+            }, 10);
+        });
+
+        it('should reset target element style if not dropped', (done) => {
+            const mockTarget = document.createElement('div');
+            const mockEvent = new DragEvent('dragend');
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
+            service.setIsDragging(true);
+            service.onDragEnd(mockEvent);
+            setTimeout(() => {
+                expect(mockTarget.style.opacity).toBe('1');
+                expect(mockTarget.style.cursor).toBe('grab');
+                expect(mockTarget.draggable).toBeTrue();
+                done();
+            }, 10);
+        });
+
+        it('should handle item-container parent', () => {
+            const mockParent = document.createElement('div');
+            mockParent.classList.add('item-container');
+            const mockTarget = document.createElement('div');
+            mockParent.appendChild(mockTarget);
+            const mockEvent = new DragEvent('dragend');
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
+            service.onDragEnd(mockEvent);
+            expect(mockTarget.style.opacity).toBe('1');
+            expect(mockTarget.draggable).toBeTrue();
+            expect(mockTarget.style.cursor).toBe('grab');
+        });
+
+        it('should handle tile parent', () => {
+            const mockParent = document.createElement('div');
+            mockParent.classList.add('tile');
+            const mockTarget = document.createElement('div');
+            mockParent.appendChild(mockTarget);
+            const mockEvent = new DragEvent('dragend');
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
+            const preventDefaultSpy = spyOn(mockEvent, 'preventDefault');
+            service.onDragEnd(mockEvent);
+            expect(preventDefaultSpy).toHaveBeenCalled();
+            expect(mockTarget.style.opacity).toBe('1');
+            expect(mockTarget.draggable).toBeTrue();
+            expect(mockTarget.style.cursor).toBe('grab');
+        });
+    });
+
+    describe('giveItemId', () => {
+        it('should handle item-7 with multiple instances and suffix overflow', () => {
+            const grid: BoardCell[][] = [
+                [{ tile: TileTypes.DEFAULT, item: { name: 'item-7A', description: '' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: 'item-7B', description: '' } }],
+            ];
+
+            expect(service.giveItemId('item-1', grid)).toBe('item-1');
+            expect(service.giveItemId('item-7', grid)).toBe('item-7C');
+        });
+    });
+});

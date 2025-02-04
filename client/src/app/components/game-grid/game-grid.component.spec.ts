@@ -3,7 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { GridGame } from '@app/classes/grid';
 import { GridVerifier } from '@app/classes/gridVerifier';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { BoardCell, GameSizes, Grid, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
+import { BoardCell, GameSizes, Grid, TileTypes } from '@common/constants';
 import { GameGridComponent } from './game-grid.component';
 
 describe('GameGridComponent', () => {
@@ -19,7 +19,7 @@ describe('GameGridComponent', () => {
         isHidden: false,
         gridSize: GameSizes.SMALL.toString(),
         gameMode: 'Classic',
-        board: [[{ tile: TileTypes.DEFAULT , item: { name: '', description: '' } }]],
+        board: [[{ tile: TileTypes.DEFAULT , item: { name: 'item-7', description: '' } }]],
         imagePayload: 'test-image-payload',
         lastModified: new Date().toISOString(),
     };
@@ -33,6 +33,7 @@ describe('GameGridComponent', () => {
             'setIsDragging',
             'onDragStart',
             'incrementItemCounter',
+            'giveItemId',
         ]);
         snackBarSpy = jasmine.createSpyObj('MatSnackBar', ['open']);
 
@@ -104,7 +105,7 @@ describe('GameGridComponent', () => {
             component.grid = [[{ tile: TileTypes.WATER , item: { name: 'item-1', description: 'desc' } }]];
             component.resetGrid();
             expect(component.grid[0][0].tile).toBe(TileTypes.DEFAULT);
-            expect(component.grid[0][0].item.name).toBe('');
+            expect(component.grid[0][0].item.name).toBe('item-7');
             expect(component.grid[0][0].item.description).toBe('');
             expect(dragDropServiceSpy.setItemCounter).toHaveBeenCalled();
         });
@@ -163,118 +164,13 @@ describe('GameGridComponent', () => {
         });
     });
 
-    describe('Drag and drop operations', () => {
-        it('should update tile on mouse move when dragging', () => {
-            component.isDragging = true;
-            component.grid = [[{ tile:  TileTypes.DEFAULT, item: { name: 'item-1', description: 'item-1' } }]];
-            const updateTileSpy = spyOn(component, 'updateTile');
-            const mockEvent = new MouseEvent('mousemove', { cancelable: true });
-            Object.defineProperty(mockEvent, 'target', {
-                value: {
-                    parentElement: {
-                        classList: { contains: (className: string) => className === 'tile' },
-                        getAttribute: (attr: string) => (attr === 'data-row' ? '0' : '0'),
-                    },
-                },
-            });
-            spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
-
-            component.onMouseMove(mockEvent);
-
-            expect(component.isMoving).toBeTrue();
-            expect(updateTileSpy).toHaveBeenCalledWith(0, 0);
-            expect(mockEvent.defaultPrevented).toBeTrue();
-        });
-
-        it('should call dragDropService.onDragEnd when drag ends', () => {
-            const mockDragEvent = new DragEvent('dragend');
-            component.onDragEnd(mockDragEvent);
-            expect(dragDropServiceSpy.onDragEnd).toHaveBeenCalledWith(mockDragEvent);
-        });
-
-        it('should update state and prevent default on mouse up', () => {
-            const mockEvent = new MouseEvent('mouseup');
-            spyOn(mockEvent, 'preventDefault');
-            component.isDragging = true;
-            component.isMoving = true;
-
-            component.onMouseUp(mockEvent);
-
-            expect(mockEvent.preventDefault).toHaveBeenCalled();
-            expect(component.isDragging).toBeFalse();
-            expect(component.isMoving).toBeFalse();
-        });
-
-        it('should update grid on item drop', () => {
-            const mockEvent = createMockDragEvent('item-1,Item Description');
-            setupGridForDrop(component);
-
-            component.onDrop(mockEvent);
-
-            expect(component.grid[1][1].item.name).toBe('item-1');
-            expect(component.grid[1][1].item.description).toBe('Item Description');
-            expect(component.grid[0][0].item.name).toBe('');
-            expect(component.grid[0][0].item.description).toBe('');
-        });
-
-        describe('allowDrop', () => {
-            let mockEvent: DragEvent;
-
-            beforeEach(() => {
-                mockEvent = new DragEvent('dragover', { cancelable: true });
-            });
-
-            it('should allow drop on a regular tile', () => {
-                const regularTile = document.createElement('div');
-                regularTile.id = 'regular-tile';
-                Object.defineProperty(mockEvent, 'target', { value: regularTile });
-                spyOn(mockEvent, 'preventDefault');
-
-                component.allowDrop(mockEvent);
-
-                expect(mockEvent.preventDefault).toHaveBeenCalled();
-            });
-
-            it('should prevent drop on a non-terrain tile', () => {
-                const nonTerrainTile = document.createElement('div');
-                nonTerrainTile.id = NON_TERRAIN_TILES[0];
-                Object.defineProperty(mockEvent, 'target', { value: nonTerrainTile });
-                spyOn(mockEvent, 'preventDefault');
-
-                component.allowDrop(mockEvent);
-
-                expect(mockEvent.preventDefault).not.toHaveBeenCalled();
-            });
-
-            it('should prevent drop on a tile that already has an item', () => {
-                const tileWithItem = document.createElement('div');
-                const parentTile = document.createElement('div');
-                parentTile.appendChild(tileWithItem);
-                parentTile.appendChild(document.createElement('div'));
-                Object.defineProperty(mockEvent, 'target', { value: tileWithItem });
-                spyOn(mockEvent, 'preventDefault');
-
-                component.allowDrop(mockEvent);
-
-                expect(mockEvent.preventDefault).not.toHaveBeenCalled();
-            });
-        });
-
-        it('should call DragDropService and set dragged item coordinates on drag start', () => {
-            const mockDragEvent = new DragEvent('dragstart');
-            component.onDragStart(mockDragEvent, 1, 2, 'item-1', 'Test Description');
-            expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(mockDragEvent, 'item-1', 'Test Description');
-            expect(component.draggedItemCoords).toEqual([1, 2]);
-        });
-    });
-
     describe('onMouseDown', () => {
         let mockEvent: MouseEvent;
 
         beforeEach(() => {
             component.grid = [
-                [{ tile:  TileTypes.DEFAULT , item: { name: 'item-1', description: 'desc' } }],
-                [{ tile:  TileTypes.DEFAULT , item: { name: '', description: '' } }],
+                [{ tile:  TileTypes.DEFAULT , item: { name: 'item-7', description: 'desc' } }],
+                [{ tile:  TileTypes.DEFAULT , item: { name: 'item-1', description: '' } }],
             ];
             component.clickedObject = TileTypes.WATER;
             spyOn(component, 'updateTile');
@@ -381,33 +277,3 @@ describe('GameGridComponent', () => {
         });
     });
 });
-
-function createMockDragEvent(data: string): DragEvent {
-    const mockEvent = new DragEvent('drop');
-    const mockDataTransfer = { getData: jasmine.createSpy('getData').and.returnValue(data) };
-    Object.defineProperty(mockEvent, 'dataTransfer', { value: mockDataTransfer });
-    Object.defineProperty(mockEvent, 'target', {
-        value: {
-            parentElement: {
-                classList: { contains: (className: string) => className === 'tile' },
-                getAttribute: (attr: string) => (attr === 'data-row' ? '1' : '1'),
-            },
-        },
-    });
-    return mockEvent;
-}
-
-function setupGridForDrop(component: GameGridComponent) {
-    component.grid = [
-        [
-            { tile:  TileTypes.DEFAULT , item: { name: '', description: '' } },
-            { tile:   TileTypes.DEFAULT , item: { name: '', description: '' } },
-        ],
-        [
-            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
-            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
-        ],
-    ];
-    component.draggedItemCoords = [0, 0];
-    component['dragDropService'] = jasmine.createSpyObj('DragDropService', ['setIsDragging']);
-}

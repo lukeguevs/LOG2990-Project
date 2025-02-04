@@ -19,6 +19,13 @@ export enum TileTypes {
     DEFAULT = 'TuileDeBase',
 }
 
+export enum ItemTypes {
+    STARTINGPOINT = 'StartingPoint',
+    FLAG = 'flag',
+    ITEM = 'item',
+    RANDOMITEM = 'randomitem'
+}
+
 export type Game = {
     _id: string;
     name: string;
