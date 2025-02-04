@@ -75,11 +75,17 @@
 }
 
 .card-title {
-    width: 200px;
+    width: 100%;
     height: 100px;
-    display: flex;
     font-family: 'Press Start 2P', sans-serif;
+    text-align: center;
+    font-size: clamp(12px, 5vw, 20px);
+    white-space: normal;
+    word-break: break-word;
+    display: flex;
     justify-content: center;
     align-items: center;
-    margin: 0 auto;
+    text-align: center;
+    line-height: 1.2;
+    padding: 0 10px;
 }
