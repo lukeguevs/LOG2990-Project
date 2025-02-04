@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { EventEmitter } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Game } from '@app/classes/game-type';
+import { Game } from '@common/constants';
 import { AdminService } from '@app/services/admin-service';
 import { of, throwError } from 'rxjs';
 import { CardsComponent } from './cards.component';
