@@ -41,7 +41,7 @@ export class CollapsibleMenuComponent implements AfterViewInit, OnChanges, After
         this.updateMenuHeight();
     }
 
-    private updateMenuHeight() {
+    updateMenuHeight() {
         if (this.menu) {
             const menuElement = this.menu.nativeElement;
 
