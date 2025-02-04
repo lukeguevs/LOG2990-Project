@@ -1,8 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Game } from '@common/constants';
-import { environment } from '../../environments/environment';
+import { environment } from 'src/environments/environment';
 import { AdminService } from './admin-service';
+import { httpMessage } from '@common/httpMessage';
 
 describe('AdminService', () => {
     let service: AdminService;
@@ -48,11 +49,11 @@ describe('AdminService', () => {
         it('should handle error when getAllGames fails', () => {
             service.getAllGames().subscribe({
                 next: () => fail('Expected error, but got success response'),
-                error: (error) => expect(error.status).toBe(500),
+                error: (error) => expect(error.status).toBe(httpMessage.INTERNAL_SERVER_ERROR),
             });
             const req = httpMock.expectOne(apiUrl);
             expect(req.request.method).toBe('GET');
-            req.flush('Error fetching games', { status: 500, statusText: 'Internal Server Error' });
+            req.flush('Error fetching games', { status: httpMessage.INTERNAL_SERVER_ERROR, statusText: 'Internal Server Error' });
         });
     });
 
@@ -72,10 +73,10 @@ describe('AdminService', () => {
             for (let i = 1; i <= mockGames.length; i++) {
                 service.getGameById(i.toString()).subscribe({
                     next: () => fail('Expected error, but got success response'),
-                    error: (error) => expect(error.status).toBe(404),
+                    error: (error) => expect(error.status).toBe(httpMessage.NOT_FOUND),
                 });
                 const req = httpMock.expectOne(`${apiUrl}${i}`);
-                req.flush('Game not found', { status: 404, statusText: 'Not Found' });
+                req.flush('Game not found', { status: httpMessage.NOT_FOUND, statusText: 'Not Found' });
             }
         });
     });
@@ -96,10 +97,10 @@ describe('AdminService', () => {
             for (let i = 1; i <= mockGames.length; i++) {
                 service.updateVisibility(i.toString()).subscribe({
                     next: () => fail('Expected error, but got success response'),
-                    error: (error) => expect(error.status).toBe(400),
+                    error: (error) => expect(error.status).toBe(httpMessage.BAD_REQUEST),
                 });
                 const req = httpMock.expectOne(`${apiUrl}isHidden/${i}`);
-                req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+                req.flush('Invalid request', { status: httpMessage.BAD_REQUEST, statusText: 'Bad Request' });
             }
         });
     });
@@ -120,10 +121,10 @@ describe('AdminService', () => {
             for (let i = 1; i <= mockGames.length; i++) {
                 service.deleteGame('2').subscribe({
                     next: () => fail('Expected error, but got success response'),
-                    error: (error) => expect(error.status).toBe(500),
+                    error: (error) => expect(error.status).toBe(httpMessage.INTERNAL_SERVER_ERROR),
                 });
                 const req = httpMock.expectOne(`${apiUrl}2`);
-                req.flush('Deletion failed', { status: 500, statusText: 'Internal Server Error' });
+                req.flush('Deletion failed', { status: httpMessage.INTERNAL_SERVER_ERROR, statusText: 'Internal Server Error' });
             }
         });
     });
