@@ -1,8 +1,7 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
 import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
-import { BoardCell, TileTypes } from '@common/constants';
-import { FAKE_ID, SMALL_GRID_SIZE } from '@common/constants';
+import { BoardCell, FAKE_ID, SMALL_GRID_SIZE, TileTypes } from '@common/constants';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
@@ -35,6 +34,7 @@ describe('BoardServiceEndToEnd', () => {
     });
 
     afterEach(async () => {
+        jest.restoreAllMocks();
         await boardModel.deleteMany({});
     });
 
@@ -61,10 +61,10 @@ describe('BoardServiceEndToEnd', () => {
 
     it('getGameById() returns a game with the specified _id', async () => {
         const game = getValidFakeGame('Classic');
-    
+
         const savedGame = new boardModel(game);
         await savedGame.save();
-    
+
         const result = await service.getGameById(savedGame._id.toString());
         expect(result).toEqual(expect.objectContaining(game));
     });
@@ -134,7 +134,7 @@ describe('BoardServiceEndToEnd', () => {
         const game = getValidFakeGame('Classic');
         addTileToGame(game, '1', '4', TileTypes.DOOR);
         addTileToGame(game, '0', '4', TileTypes.WALL);
-        addTileToGame(game, '2', '4',TileTypes.ICE);
+        addTileToGame(game, '2', '4', TileTypes.ICE);
 
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
@@ -194,15 +194,16 @@ describe('BoardServiceEndToEnd', () => {
 
     it('validateAndSaveGame should fail if not all StartingPoints have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '0',TileTypes.ICE, '');
+        game = addTileToGame(game, '0', '0', TileTypes.ICE, '');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
-    it('validateAndSaveGame should fail if item is placed on a Wall Tile', async () => {
+    it('validateAndSaveGame should fail if an item is placed on a WALL tile', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '5', TileTypes.WALL, 'sword');
+        game = addTileToGame(game, '0', '5', TileTypes.WALL, 'sword');    
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
+    
 
     it('validateAndSaveGame should fail if same name is used for two games', async () => {
         const game = getValidFakeGame('Classic');
@@ -218,6 +219,27 @@ describe('BoardServiceEndToEnd', () => {
         await expect(service.modifyGame(savedGame._id, updatedGame)).resolves.toBeTruthy();
     });
 
+   
+
+it('modifyGame should fail if validation errors are returned', async () => {
+    const game = getValidFakeGame('Classic');
+    const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, ''); 
+    const savedGame = await boardModel.create(game);
+
+    jest.spyOn(service, 'validateGameMapFromFrontend').mockResolvedValue(['Pas tous les points de departs ont ete placees']);
+
+    await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toThrowError(
+        new HttpException(['Pas tous les points de departs ont ete placees'], HttpStatus.BAD_REQUEST)
+    );
+});
+
+it('validateAndSaveGame should throw an HttpException on failure', async () => {
+    jest.spyOn(boardModel.prototype, 'save').mockRejectedValue(new Error('Database connection error'));
+    await expect(service.validateAndSaveGame(getValidFakeGame('Classic'))).rejects.toThrow(
+        new HttpException('Erreur lors de la sauvegarde du jeu', HttpStatus.INTERNAL_SERVER_ERROR),
+    );
+});
+
     it('modifyGame should fail if a game is updated with a non-valid game', async () => {
         const game = getValidFakeGame('Classic');
         const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, '');
@@ -225,25 +247,31 @@ describe('BoardServiceEndToEnd', () => {
         await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toBeTruthy();
     });
 
-    it('modifyGame should fail if a non-existant game is updated with a valid game', async () => {
+    it('modifyGame should fail if a non-existent game is updated with a valid game', async () => {
         const game = getValidFakeGame('Classic');
-        const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, '');
-        await expect(service.modifyGame(FAKE_ID, updatedGame)).rejects.toBeTruthy();
-    });
-
-    it('validateAndSaveGame should throw an HttpException on failure', async () => {
-        jest.spyOn(boardModel.prototype, 'save').mockRejectedValue(new Error('Database connection error'));
-        await expect(service.validateAndSaveGame(getValidFakeGame('Classic'))).rejects.toThrow(
-            new HttpException('Erreur lors de la sauvegarde du jeu', HttpStatus.INTERNAL_SERVER_ERROR),
+        const savedGame = await boardModel.create(game);
+        jest.spyOn(service.gameModel, 'findOneAndUpdate').mockResolvedValue(null);
+    
+        await expect(service.modifyGame(savedGame._id, savedGame)).rejects.toThrowError(
+            new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR)
         );
     });
+    
+
+    it('should set lastModified when creating a new game', async () => {
+        const game = getValidFakeGame('Classic');
+        const savedGame = await boardModel.create(game);
+        expect(savedGame.lastModified).toBeDefined();
+        expect(new Date(savedGame.lastModified).getTime()).toBeLessThanOrEqual(Date.now());
+    });
+    
 
     const getValidFakeGame = (gameMode: string): GameDto => {
         const gridSize = 10;
         const board: BoardCell[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
                 tile: TileTypes.DEFAULT,
-                item: {name:'',description:''},
+                item: { name: '', description: '' },
             })),
         );
         board[0][0].item.name = 'StartingPoint';
@@ -276,7 +304,7 @@ describe('BoardServiceEndToEnd', () => {
 
         game.board[rowNumber][colNumber] = {
             tile: tileName,
-            ...(itemName ? { item: { name: itemName, description:''}  } : { item: { name: '', description:''}}),
+            ...(itemName ? { item: { name: itemName, description: '' } } : { item: { name: '', description: '' } }),
         };
 
         return game;

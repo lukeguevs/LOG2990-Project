@@ -30,6 +30,7 @@ export class GameDto {
 
     @ApiProperty()
     @IsString()
+    @IsOptional()
     lastModified?: string;
 
     @ApiProperty()
