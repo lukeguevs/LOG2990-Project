@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Game } from '@app/classes/game-type';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
 import { GameCardComponent } from '@app/components/game-card/game-card.component';
 import { AdminService } from '@app/services/admin-service';
+import { Game } from '@common/constants';
 
 @Component({
     selector: 'app-admin-page',

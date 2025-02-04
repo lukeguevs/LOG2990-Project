@@ -1,12 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-
-const SIZE10 = 10;
-const SIZE15 = 15;
-const SIZE20 = 20;
-const SMALL_ITEM = 2;
-const MED_ITEM = 4;
-const BIG_ITEM = 6;
+import { ItemCounts, GameSizes, BoardCell } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -41,17 +35,17 @@ export class DragDropService {
     setItemCounter(value: number): void {
         let itemCount: number;
         switch (value) {
-            case SIZE10:
-                itemCount = SMALL_ITEM;
+            case GameSizes.SMALL:
+                itemCount = ItemCounts.SMALL_ITEM;
                 break;
-            case SIZE15:
-                itemCount = MED_ITEM;
+            case GameSizes.MED:
+                itemCount = ItemCounts.MED_ITEM;
                 break;
-            case SIZE20:
-                itemCount = BIG_ITEM;
+            case GameSizes.BIG:
+                itemCount = ItemCounts.BIG_ITEM;
                 break;
             default:
-                itemCount = MED_ITEM;
+                itemCount = ItemCounts.MED_ITEM;
         }
         this.itemCounter.next(itemCount);
     }
@@ -99,5 +93,27 @@ export class DragDropService {
             draggedItem.draggable = false;
             draggedItem.style.cursor = 'default';
         }
+    }
+
+    giveItemId(id: string, grid: BoardCell[][]) {
+        if (id === 'item-7') {
+            const items: string[] = [];
+            for (const row of grid) {
+                for (const tile of row) {
+                    if (tile.item.name.includes(id)) {
+                        items.push(tile.item.name);
+                    }
+                }
+            }
+            const newId = id;
+            let suffix = 'A';
+            while (items.includes(newId + suffix)) {
+                suffix = String.fromCharCode(suffix.charCodeAt(0) + 1);
+                if (suffix > 'Z') {
+                    suffix = 'A' + (parseInt(suffix.slice(1) || '0', 10) + 1);
+                }
+            }
+            return newId + suffix;
+        } else return id;
     }
 }

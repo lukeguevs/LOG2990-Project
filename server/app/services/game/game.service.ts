@@ -1,6 +1,6 @@
 import { Game, GameDocument } from '@app/model/database/game';
-import { BoardCellDto } from '@app/model/dto/boardcell.dto';
 import { GameDto } from '@app/model/dto/game.dto';
+import { BoardCell, TileTypes } from '@common/constants';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -8,6 +8,7 @@ import { Model } from 'mongoose';
 const ITEMS_SP_FOR_TEN = 2;
 const ITEMS_SP_FOR_FIFTEEN = 4;
 const ITEMS_SP_FOR_TWENTY = 6;
+const ERROR_CODE_MONGODB = 11000;
 
 const gridSizeItems = new Map<string, number>([
     ['10', ITEMS_SP_FOR_TEN],
@@ -22,13 +23,13 @@ export class BoardService {
         @InjectModel(Game.name) public gameModel: Model<GameDocument>,
         private readonly logger: Logger,
     ) {
-        this.logger.log('BoardService initialized.');
+        this.logger.log('BoardService initialise.');
     }
 
     async getAllGames(): Promise<GameDto[]> {
         const games = await this.gameModel.find();
         if (!games || games.length === 0) {
-            throw new HttpException('No games found', HttpStatus.NOT_FOUND);
+            throw new HttpException('Aucun jeu trouve', HttpStatus.NOT_FOUND);
         }
         return games;
     }
@@ -36,8 +37,8 @@ export class BoardService {
     async getGameById(id: string): Promise<GameDto> {
         const game = await this.gameModel.findById(id);
         if (!game) {
-            this.logger.warn(`Game with ID ${id} not found`);
-            throw new HttpException('Game not found', HttpStatus.NOT_FOUND);
+            this.logger.warn(`Jeu avec ID ${id} pas trouve`);
+            throw new HttpException('Le jeu est introuvable', HttpStatus.NOT_FOUND);
         }
         return game;
     }
@@ -46,20 +47,20 @@ export class BoardService {
         const game = await this.gameModel.findById(id);
 
         if (!game) {
-            this.logger.warn(`Game with ID ${id} not found`);
-            throw new HttpException('Game not found', HttpStatus.NOT_FOUND);
+            this.logger.warn(`Jeu avec ID ${id} introuvable`);
+            throw new HttpException('Le jeu est introuvable', HttpStatus.NOT_FOUND);
         }
 
         await this.gameModel.deleteOne({ _id: id });
-        this.logger.log(`Game with ID ${id} has been deleted`);
+        this.logger.log(`Jeu avec ID ${id} a ete supprime`);
     }
 
     async toggleGameVisibility(id: string): Promise<GameDto> {
         const game = await this.gameModel.findById(id);
 
         if (!game) {
-            this.logger.warn(`Game with ID ${id} not found`);
-            throw new HttpException('Game not found', HttpStatus.NOT_FOUND);
+            this.logger.warn(`Jeu avec ID ${id} introuvable`);
+            throw new HttpException('Le jeu est introuvable', HttpStatus.NOT_FOUND);
         }
 
         game.isHidden = !game.isHidden;
@@ -74,10 +75,15 @@ export class BoardService {
             try {
                 const savedGame = new this.gameModel(gameData);
                 await savedGame.save();
-                this.logger.log('Game saved successfully.');
+                this.logger.log('Jeu sauvegardé');
             } catch (error) {
-                this.logger.error('Error saving the game:', error);
-                throw new HttpException(error, HttpStatus.INTERNAL_SERVER_ERROR);
+                if (error.code === ERROR_CODE_MONGODB) {
+                    this.logger.error(`Le jeu avec le nom "${gameData.name}" existe déjà.`);
+                    throw new HttpException(`Un jeu avec le nom "${gameData.name}" existe déjà.`, HttpStatus.BAD_REQUEST);
+                } else {
+                    this.logger.error('Erreur lors de la sauvegarde', error);
+                    throw new HttpException('Erreur lors de la sauvegarde du jeu', HttpStatus.INTERNAL_SERVER_ERROR);
+                }
             }
         }
         return errors;
@@ -91,38 +97,38 @@ export class BoardService {
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
                 const tile = board[row]?.[col]?.tile;
-                if (tile?.name === 'Porte' || tile?.name === 'PorteOuverte') {
+                if (tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR) {
                     const isValidDoor = this.isDoorValid(board, row, col);
                     if (!isValidDoor) {
-                        errors.push(`Invalid door placement at row ${row + 1}, col ${col + 1}.`);
+                        errors.push(`Placement de porte invalide a ligne ${row + 1}, colonne ${col + 1}.`);
                     }
                 }
             }
         }
 
         if (!this.areTerrainsAccessible(board)) {
-            errors.push('Some tiles are inaccessible.');
+            errors.push('Certaines tuiles sont inaccessibles');
         }
 
         const terrainPercentage = this.calculateTerrainPercentage(board);
         if (terrainPercentage <= percentageAccepted) {
-            errors.push(`Terrain tiles occupy only ${terrainPercentage}% of the map.`);
+            errors.push(`Tuiles de terrain occupent seulement ${terrainPercentage}% de la map.`);
         }
 
         if (!this.allStartingPointsPlaced(gameData)) {
-            errors.push('Not all starting points have been placed.');
+            errors.push('Pas tous les points de departs ont ete placees');
         }
 
         if (!this.correctNumberOfItemsPlaced(gameData)) {
-            errors.push('Incorrect number of items placed for map size.');
+            errors.push("Pas assez d'items ont ete places");
         }
 
         if (gameData.gameMode === 'CTF' && !this.isFlagPlaced(board)) {
-            errors.push('Flag not placed for Capture The Flag mode.');
+            errors.push('Flag pas place pour mode Capture The Flag.');
         }
 
         if (!this.validateItems(board)) {
-            errors.push('Items cannot be placed on wall tiles');
+            errors.push('les items ne peuvent pas etre sur des tuiles de Mur');
         }
 
         if (errors.length > 0) {
@@ -160,49 +166,41 @@ export class BoardService {
             );
 
             if (!existingGame) {
-                this.logger.error(`Game with ID ${gameId} not found.`);
-                throw new HttpException('Game not found.', HttpStatus.NOT_FOUND);
+                this.logger.error(`Jeu aved ID ${gameId} pas trouve.`);
+                throw new HttpException('Jeu introuvable.', HttpStatus.NOT_FOUND);
             }
 
-            this.logger.log(`Game with ID ${gameId} updated successfully.`);
+            this.logger.log(`Jeu avec ID ${gameId} modifie avec succes.`);
         } catch (error) {
-            this.logger.error('Error updating the game:', error);
-            throw new HttpException('Error updating the game in the database.', HttpStatus.INTERNAL_SERVER_ERROR);
+            this.logger.error('Erreur lors de la modification du jeu:', error);
+            throw new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
         return errors;
     }
 
-    private isDoorValid(board: BoardCellDto[][], row: number, col: number): boolean {
-        const wall = 'Mur';
-        const terrain = ['TuileDeBase', 'Glace', 'Eau'];
-
-        const isValidRow = row >= 0 && row < board.length;
-        const isValidCol = col >= 0 && col < board[0].length;
-
-        if (!isValidRow || !isValidCol) {
-            return false;
-        }
+    private isDoorValid(board: BoardCell[][], row: number, col: number): boolean {
+        const terrain = [TileTypes.DEFAULT, TileTypes.ICE, TileTypes.WATER];
 
         const horizontalValid =
-            board[row]?.[col - 1]?.tile?.name === wall &&
-            board[row]?.[col + 1]?.tile?.name === wall &&
-            terrain.includes(board[row - 1]?.[col]?.tile?.name) &&
-            terrain.includes(board[row + 1]?.[col]?.tile?.name);
+            board[row]?.[col - 1]?.tile === TileTypes.WALL &&
+            board[row]?.[col + 1]?.tile === TileTypes.WALL &&
+            terrain.includes(board[row - 1]?.[col]?.tile) &&
+            terrain.includes(board[row + 1]?.[col]?.tile);
 
         const verticalValid =
-            board[row - 1]?.[col]?.tile?.name === wall &&
-            board[row + 1]?.[col]?.tile?.name === wall &&
-            terrain.includes(board[row]?.[col - 1]?.tile?.name) &&
-            terrain.includes(board[row]?.[col + 1]?.tile?.name);
+            board[row - 1]?.[col]?.tile === TileTypes.WALL &&
+            board[row + 1]?.[col]?.tile === TileTypes.WALL &&
+            terrain.includes(board[row]?.[col - 1]?.tile) &&
+            terrain.includes(board[row]?.[col + 1]?.tile);
 
         return horizontalValid || verticalValid;
     }
 
-    private areTerrainsAccessible(board: BoardCellDto[][]): boolean {
+    private areTerrainsAccessible(board: BoardCell[][]): boolean {
         const rows = board.length;
         const cols = board[0].length;
-        const validTerrains = new Set(['Eau', 'Glace', 'TuileDeBase', 'Porte', 'PorteOuverte']);
+        const validTerrains = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
 
         const dfs = (x: number, y: number, visitedCells: Set<string>) => {
             visitedCells.add(`${x},${y}`);
@@ -222,7 +220,7 @@ export class BoardService {
                     newX < rows &&
                     newY >= 0 &&
                     newY < cols &&
-                    validTerrains.has(board[newX][newY]?.tile?.name) &&
+                    validTerrains.has(board[newX][newY]?.tile) &&
                     !visitedCells.has(`${newX},${newY}`)
                 ) {
                     dfs(newX, newY, visited);
@@ -236,8 +234,8 @@ export class BoardService {
         const terrainSet = new Set<string>();
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
-                const itemName = board[i][j]?.item?.name;
-                const tileName = board[i][j]?.tile?.name;
+                const itemName = board[i][j]?.item.name;
+                const tileName = board[i][j]?.tile;
                 if (itemName.includes('StartingPoint')) {
                     startX = i;
                     startY = j;
@@ -249,10 +247,6 @@ export class BoardService {
         }
 
         if (startX === -1 || startY === -1) {
-            return false;
-        }
-
-        if (terrainSet.size === 0) {
             return false;
         }
 
@@ -268,36 +262,40 @@ export class BoardService {
         return true;
     }
 
-    private calculateTerrainPercentage(board: BoardCellDto[][]): number {
+    private calculateTerrainPercentage(board: BoardCell[][]): number {
         const oneHundred = 100;
-        const terrain = ['TuileDeBase', 'Glace', 'Eau', 'PorteOuverte', 'Porte'];
+        const terrain = [TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR];
         const totalTiles = board.length * board[0].length;
-        const terrainTiles = board.flat().filter((tile) => terrain.includes(tile.tile.name)).length;
+        const terrainTiles = board.flat().filter((tile) => terrain.includes(tile.tile)).length;
         return (terrainTiles / totalTiles) * oneHundred;
     }
 
     private allStartingPointsPlaced(game: GameDto): boolean {
         const requiredStartingPoints = gridSizeItems.get(game.gridSize.toString());
-        const actualStartingPoints = game.board.flat().filter((tile) => tile.item?.name.includes('StartingPoint')).length;
+        const actualStartingPoints = game.board.flat().filter((tile) => tile.item.name.includes('StartingPoint')).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
     private correctNumberOfItemsPlaced(game: GameDto): boolean {
         const requiredItems = gridSizeItems.get(game.gridSize.toString());
+
         const actualItems = game.board
             .flat()
-            .filter((tile) => tile.item && tile.item?.name.includes('StartingPoint') && !tile.item?.name.includes('flag')).length;
+            .filter(
+                (tile) => tile.item.name && tile.item.name !== '' && !tile.item.name.includes('StartingPoint') && !tile.item.name.includes('flag'),
+            ).length;
+
         return actualItems === requiredItems;
     }
 
-    private isFlagPlaced(board: BoardCellDto[][]): boolean {
-        return board.flat().some((tile) => tile.item?.name.includes('flag'));
+    private isFlagPlaced(board: BoardCell[][]): boolean {
+        return board.flat().some((tile) => tile.item.name.includes('flag'));
     }
 
-    private validateItems(board: BoardCellDto[][]): boolean {
+    private validateItems(board: BoardCell[][]): boolean {
         for (const row of board) {
             for (const cell of row) {
-                if (cell.tile.name.includes('Mur') && !cell.item.name.includes('')) {
+                if (cell.tile === TileTypes.WALL && !cell.item.name.includes('')) {
                     return false;
                 }
             }

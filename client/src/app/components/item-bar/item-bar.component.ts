@@ -1,8 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { DragDropService } from '@app/services/drag-drop.service';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Grid } from '@app/interfaces/gridTile';
-import { GameSizes, ItemCounts } from '@common/constants';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { GameSizes, Grid, ItemCounts, ItemTypes } from '@common/constants';
 
 const startingImagePath = './assets/circles/';
 
@@ -97,6 +96,8 @@ export class ItemBarComponent implements OnInit {
                 this.updateItemStyles(itemCount === 0);
             } else if (itemCount > 0) {
                 this.updateItemStyles(itemCount === 0);
+                const item = document.getElementById('item-7') as HTMLElement;
+                this.dragDropService.setDraggable(item, true);
             }
         });
     }
@@ -132,6 +133,7 @@ export class ItemBarComponent implements OnInit {
             this.dragDropService.setDraggable(target, true);
         }
         if (id && id.includes('tile-')) {
+            this.dragDropService.incrementItemCounter();
             const item = document.getElementById(id);
             item?.parentElement?.removeChild(item);
         }
@@ -143,7 +145,7 @@ export class ItemBarComponent implements OnInit {
 
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
-        if (items[0][0].id.includes('StartingPoint-')) {
+        if (items[0][0].id.includes(ItemTypes.STARTINGPOINT)) {
             switch (this.mapSize) {
                 case GameSizes.SMALL:
                     itemCount = ItemCounts.SMALL_ITEM;

@@ -18,7 +18,7 @@ export class BoardController {
                 response.status(HttpStatus.OK).json(games);
             }
         } catch (error) {
-            this.logger.error('Error fetching games', error.stack);
+            this.logger.error('Erreur lors de la récupération des jeux', error.stack);
             response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
         }
     }
@@ -31,8 +31,8 @@ export class BoardController {
                 response.status(HttpStatus.OK).json(game);
             }
         } catch (error) {
-            this.logger.error(`Error fetching game with ID ${id}`, error.stack);
-            response.status(HttpStatus.NOT_FOUND).send('Game not found');
+            this.logger.error(`Erreur lors de la récupération du jeu: ${id}`, error.stack);
+            response.status(HttpStatus.NOT_FOUND).send('Jeu introuvable');
         }
     }
 
@@ -41,7 +41,7 @@ export class BoardController {
         try {
             return this.boardService.validateAndSaveGame(gameData);
         } catch (error) {
-            this.logger.error('Error validating game map', error.stack);
+            this.logger.error('Erreur lors de la validation de la map', error.stack);
             throw new HttpException('Bad request', HttpStatus.BAD_REQUEST);
         }
     }
@@ -53,8 +53,8 @@ export class BoardController {
             const result = await this.boardService.modifyGame(id, gameData);
             response.status(HttpStatus.OK).json(result);
         } catch (error) {
-            this.logger.error(`Error editing game with ID ${id}`, error.stack);
-            response.status(HttpStatus.NOT_FOUND).send('Game not found');
+            this.logger.error(`Errreur de modification pour le jeu avec ID: ${id}`, error.stack);
+            response.status(HttpStatus.NOT_FOUND).send('Jeu introuvable');
         }
     }
 
@@ -64,8 +64,8 @@ export class BoardController {
             await this.boardService.deleteGameById(id);
             response.status(HttpStatus.NO_CONTENT).send();
         } catch (error) {
-            this.logger.error(`Error deleting game with ID ${id}`, error.stack);
-            response.status(HttpStatus.NOT_FOUND).send('Game not found');
+            this.logger.error(`Erreur lors de la deletion du jeu: ${id}`, error.stack);
+            response.status(HttpStatus.NOT_FOUND).send('Jeu introuvable');
         }
     }
 
@@ -75,7 +75,7 @@ export class BoardController {
             const game = await this.boardService.toggleGameVisibility(id);
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
-            this.logger.error(`Error updating visibility of game with ID ${id}`, error.stack);
+            this.logger.error(`Erreur lors de la modification de la visibilite du jeu: ${id}`, error.stack);
             response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
         }
     }
