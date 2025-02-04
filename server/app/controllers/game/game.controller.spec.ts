@@ -99,10 +99,10 @@ describe('BoardController', () => {
         expect(result).toEqual([]);
     });
 
-    it('validateGameMap() should return BAD_REQUEST when the game is not validated', async () => {
-        boardService.validateAndSaveGame.rejects(new Error('Bad request'));
+    it('validateGameMap() should return BAD_REQUEST if validation fails', async () => {
+        jest.spyOn(boardService, 'validateAndSaveGame').mockResolvedValue(['Validation failed']);
 
-        await expect(controller.validateGameMap(new Game())).rejects.toThrow(new HttpException('Bad request', HttpStatus.BAD_REQUEST));
+        await expect(controller.validateGameMap(GAME_DATA)).rejects.toThrowError(new HttpException('Bad request', HttpStatus.BAD_REQUEST));
     });
 
     it('editingGame() should succeed if service able to modify the game', async () => {
