@@ -1,13 +1,12 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
-import { GridGame } from '@app/classes/grid';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { BoardCell, Grid } from '@common/interfaces';
-import html2canvas from 'html2canvas';
-import { MatTooltip } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
+import { GridGame } from '@app/classes/grid';
 import { GridVerifier } from '@app/classes/gridVerifier';
-import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes } from '@common/constants';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { BoardCell, GameSizes, Grid, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes } from '@common/constants';
+import html2canvas from 'html2canvas';
 
 @Component({
     selector: 'app-game-grid',
@@ -17,7 +16,7 @@ import { GameSizes, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes } from '@common/co
     imports: [NgStyle, NgOptimizedImage, MatTooltip],
 })
 export class GameGridComponent implements OnInit {
-    @Input() clickedObject: string = TileTypes.DEFAULT;
+    @Input() clickedObject: TileTypes = TileTypes.DEFAULT;
     @Output() visibilityChange = new EventEmitter<boolean>();
     id: string;
     isDragging: boolean = false;
@@ -143,8 +142,8 @@ export class GameGridComponent implements OnInit {
             return;
         }
         if (rowIndex !== undefined && colIndex !== undefined) {
-            const existingItemId = this.grid[rowIndex][colIndex].item;
-            if (this.grid[rowIndex][colIndex].item.includes('item')) {
+            const existingItemId = this.grid[rowIndex][colIndex].item.name;
+            if (this.grid[rowIndex][colIndex].item.name.includes('item')) {
                 const existingItem = document.getElementById(existingItemId);
                 if (existingItem) {
                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
@@ -170,13 +169,13 @@ export class GameGridComponent implements OnInit {
         this.grid = this.createNewGrid(this.game.grid);
     }
 
-    createNewGrid(grid: GridTile[][]): GridTile[][] {
+    createNewGrid(grid: BoardCell[][]): BoardCell[][] {
         this.dragDropService.setItemCounter(this.selectedGridSize);
         for (const row of grid) {
             for (const tile of row) {
-                if (tile.item !== '') {
+                if (tile.item.name !== '') {
                     setTimeout(() => {
-                        const item = document.getElementById(tile.item);
+                        const item = document.getElementById(tile.item.name);
                         if (item) {
                             this.dragDropService.setDraggable(item, false);
                             if (/\d/.test(item.id)) {
@@ -189,8 +188,8 @@ export class GameGridComponent implements OnInit {
         }
         return grid.map((row) =>
             row.map((tile) => ({
-                tile:  tile.tile ,
-                item: tile.item ,
+                tile: tile.tile,
+                item: tile.item,
             })),
         );
     }
@@ -201,7 +200,7 @@ export class GameGridComponent implements OnInit {
         for (let rowIndex = 0; rowIndex < this.grid.length; rowIndex++) {
             const row = this.grid[rowIndex];
             for (let colIndex = 0; colIndex < row.length; colIndex++) {
-                const tile = row[colIndex].item;
+                const tile = row[colIndex].item.name;
                 this.updateTile(rowIndex, colIndex);
                 if (tile.includes('item')) {
                     this.updateItem(rowIndex, colIndex);
@@ -225,7 +224,7 @@ export class GameGridComponent implements OnInit {
                         this.dragDropService.incrementItemCounter();
                     }
                 } else {
-                    this.grid[rowIndex][colIndex].item = id;
+                    this.grid[rowIndex][colIndex].item.name = id;
                     return;
                 }
             } else {
@@ -244,13 +243,13 @@ export class GameGridComponent implements OnInit {
                 cell = this.clickedObject;
             }
         } else {
-            cell = TileTypes.DEFAULT;
+            cell = TileTypes.DEFAULT; 
         }
 
         this.grid[rowIndex][colIndex].tile = cell;
     }
 
-    toggleDoor(cell: string) {
+    toggleDoor(cell: TileTypes) {
         if (cell !== TileTypes.DOOR && this.clickedObject === TileTypes.DOOR && !this.isMoving) {
             return TileTypes.DOOR;
         } else if (cell === TileTypes.DOOR && !this.isMoving) {
@@ -299,7 +298,7 @@ export class GameGridComponent implements OnInit {
     }
 
     async saveGrid() {
-        const wrongGrid: GridTile[][] = this.game.grid;
+        const wrongGrid: BoardCell[][] = this.game.grid;
         this.game.grid = this.createNewGrid(this.grid);
         if (GridVerifier.validateGameMapFromFrontend(this.game)) {
             this.showError(GridVerifier.validateGameMapFromFrontend(this.game));

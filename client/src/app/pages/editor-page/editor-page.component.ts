@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
 import { DescriptionComponent } from '@app/components/description/description.component';
+import { GameGridComponent } from '@app/components/game-grid/game-grid.component';
+import { ItemBarComponent } from '@app/components/item-bar/item-bar.component';
+import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
 import { TileTypes } from '@common/constants';
-
 @Component({
     selector: 'app-game-page',
     templateUrl: './editor-page.component.html',
@@ -10,10 +12,10 @@ import { TileTypes } from '@common/constants';
     standalone: true,
 })
 export class EditorPageComponent {
-    clickedObject: string = TileTypes.DEFAULT;
+    clickedObject: TileTypes = TileTypes.DEFAULT;
     isSaving: boolean = false;
 
-    onItemClick(item: TileType) {
+    onItemClick(item: TileTypes) {
         this.clickedObject = item;
     }
 

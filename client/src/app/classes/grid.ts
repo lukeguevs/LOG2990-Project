@@ -1,6 +1,4 @@
-import { TileType } from '@common/enum';
-import { BoardCell } from '@common/interfaces';
-import { GameSizes, TileTypes } from '@common/constants';
+import { BoardCell, GameSizes, TileTypes } from '@common/constants';
 
 export class GridGame {
     grid: BoardCell[][];
@@ -29,10 +27,8 @@ export class GridGame {
     private initializeGrid(): BoardCell[][] {
         return Array.from({ length: this.size }, () =>
             Array.from({ length: this.size }, () => ({
-                tile: TileType.BASE,
-                item: '',
-                tile: { name: TileTypes.DEFAULT },
-                item: { name: '', description: '' },
+                tile: TileTypes.DEFAULT ,
+                item: {name:'', description: ''},
             })),
         );
     }

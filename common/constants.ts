@@ -19,6 +19,49 @@ export enum TileTypes {
     DEFAULT = 'TuileDeBase',
 }
 
+export type Game = {
+    _id: string;
+    name: string;
+    description: string;
+    gameMode: string;
+    isHidden: boolean;
+    gridSize: number;
+    imagePayload: string;
+    lastModified: string;
+};
+
+export interface BoardCell {
+    tile: TileTypes;
+    item: {name: string, description: string};
+
+}
+
+export interface Grid {
+    _id: string;
+    name: string;
+    description: string;
+    gameMode: string;
+    isHidden: boolean;
+    gridSize: string;
+    imagePayload: string;
+    board: BoardCell[][];
+    lastModified: string;
+}
+
+
+export interface Grid {
+    _id: string;
+    name: string;
+    description: string;
+    gameMode: string;
+    isHidden: boolean;
+    gridSize: string;
+    imagePayload: string;
+    board: BoardCell[][];
+    lastModified: string;
+}
+
+
 export const TILE_IMAGES = new Map<string, string>([
     [TileTypes.WATER, './assets/images/WaterTile.png'],
     [TileTypes.ICE, './assets/images/IceTile.png'],
@@ -30,7 +73,7 @@ export const TILE_IMAGES = new Map<string, string>([
 
 export const TILES = Object.values(TileTypes);
 
-export const PRELOAD_TILES = ['TuileDeBase', 'PorteOuverte'];
+export const PRELOAD_TILES = [TileTypes.DEFAULT, TileTypes.OPENED_DOOR];
 
 export const TILE_DESCRIPTIONS = new Map<string, string>([
     [TileTypes.WATER, "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],

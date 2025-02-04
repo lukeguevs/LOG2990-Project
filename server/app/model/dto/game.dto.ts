@@ -1,4 +1,4 @@
-import { BoardCell } from '@common/interfaces';
+import { BoardCell } from '@common/constants';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 

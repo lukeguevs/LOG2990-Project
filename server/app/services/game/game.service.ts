@@ -1,7 +1,6 @@
 import { Game, GameDocument } from '@app/model/database/game';
 import { GameDto } from '@app/model/dto/game.dto';
-import { TileType } from '@common/enum';
-import { BoardCell } from '@common/interfaces';
+import { BoardCell, TileTypes } from '@common/constants';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -98,7 +97,7 @@ export class BoardService {
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
                 const tile = board[row]?.[col]?.tile;
-                if (tile === TileType.DOOR || tile === TileType.ODOOR) {
+                if (tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR) {
                     const isValidDoor = this.isDoorValid(board, row, col);
                     if (!isValidDoor) {
                         errors.push(`Placement de porte invalide a ligne ${row + 1}, colonne ${col + 1}.`);
@@ -181,17 +180,17 @@ export class BoardService {
     }
 
     private isDoorValid(board: BoardCell[][], row: number, col: number): boolean {
-        const terrain = [TileType.BASE, TileType.ICE, TileType.WATER];
+        const terrain = [TileTypes.DEFAULT, TileTypes.ICE, TileTypes.WATER];
 
         const horizontalValid =
-            board[row]?.[col - 1]?.tile === TileType.WALL &&
-            board[row]?.[col + 1]?.tile === TileType.WALL &&
+            board[row]?.[col - 1]?.tile === TileTypes.WALL &&
+            board[row]?.[col + 1]?.tile === TileTypes.WALL &&
             terrain.includes(board[row - 1]?.[col]?.tile) &&
             terrain.includes(board[row + 1]?.[col]?.tile);
 
         const verticalValid =
-            board[row - 1]?.[col]?.tile === TileType.WALL &&
-            board[row + 1]?.[col]?.tile === TileType.WALL &&
+            board[row - 1]?.[col]?.tile === TileTypes.WALL &&
+            board[row + 1]?.[col]?.tile === TileTypes.WALL &&
             terrain.includes(board[row]?.[col - 1]?.tile) &&
             terrain.includes(board[row]?.[col + 1]?.tile);
 
@@ -201,7 +200,7 @@ export class BoardService {
     private areTerrainsAccessible(board: BoardCell[][]): boolean {
         const rows = board.length;
         const cols = board[0].length;
-        const validTerrains = new Set([TileType.ICE, TileType.WATER, TileType.BASE, TileType.DOOR, TileType.ODOOR]);
+        const validTerrains = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
 
         const dfs = (x: number, y: number, visitedCells: Set<string>) => {
             visitedCells.add(`${x},${y}`);
@@ -235,7 +234,7 @@ export class BoardService {
         const terrainSet = new Set<string>();
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
-                const itemName = board[i][j]?.item;
+                const itemName = board[i][j]?.item.name;
                 const tileName = board[i][j]?.tile;
                 if (itemName.includes('StartingPoint')) {
                     startX = i;
@@ -265,7 +264,7 @@ export class BoardService {
 
     private calculateTerrainPercentage(board: BoardCell[][]): number {
         const oneHundred = 100;
-        const terrain = [TileType.ICE, TileType.WATER, TileType.BASE, TileType.DOOR, TileType.ODOOR];
+        const terrain = [TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR];
         const totalTiles = board.length * board[0].length;
         const terrainTiles = board.flat().filter((tile) => terrain.includes(tile.tile)).length;
         return (terrainTiles / totalTiles) * oneHundred;
@@ -273,7 +272,7 @@ export class BoardService {
 
     private allStartingPointsPlaced(game: GameDto): boolean {
         const requiredStartingPoints = gridSizeItems.get(game.gridSize.toString());
-        const actualStartingPoints = game.board.flat().filter((tile) => tile.item.includes('StartingPoint')).length;
+        const actualStartingPoints = game.board.flat().filter((tile) => tile.item.name.includes('StartingPoint')).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
@@ -283,20 +282,20 @@ export class BoardService {
         const actualItems = game.board
             .flat()
             .filter(
-                (tile) => tile.item && tile.item !== '' && !tile.item.includes('StartingPoint') && !tile.item.includes('flag'),
+                (tile) => tile.item.name && tile.item.name !== '' && !tile.item.name.includes('StartingPoint') && !tile.item.name.includes('flag'),
             ).length;
 
         return actualItems === requiredItems;
     }
 
     private isFlagPlaced(board: BoardCell[][]): boolean {
-        return board.flat().some((tile) => tile.item.includes('flag'));
+        return board.flat().some((tile) => tile.item.name.includes('flag'));
     }
 
     private validateItems(board: BoardCell[][]): boolean {
         for (const row of board) {
             for (const cell of row) {
-                if (cell.tile === TileType.WALL && !cell.item.includes('')) {
+                if (cell.tile === TileTypes.WALL && !cell.item.name.includes('')) {
                     return false;
                 }
             }

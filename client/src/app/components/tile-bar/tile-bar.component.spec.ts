@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { TileTypes } from '@common/constants';
 
 describe('TileBarComponent', () => {
     let component: TileBarComponent;
@@ -25,14 +26,14 @@ describe('TileBarComponent', () => {
 
     it('should emit clicked event when a tile is clicked', () => {
         spyOn(component.clicked, 'emit');
-        const testTile = 'Water';
+        const testTile = TileTypes.WATER;
 
         component.onClick(testTile);
         expect(component.clicked.emit).toHaveBeenCalledWith(testTile);
     });
 
     it('should toggle the currentTileDescription on click', () => {
-        const testTile = 'Ice';
+        const testTile = TileTypes.ICE;
 
         component.onClick(testTile);
         expect(component.currentTileDescription).toBe(testTile);

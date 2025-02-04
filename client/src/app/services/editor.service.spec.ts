@@ -1,9 +1,9 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EditorService } from './editor.service';
+import { Grid } from '@common/constants';
 import { environment } from 'src/environments/environment';
-import { Grid } from '@app/interfaces/gridTile';
+import { EditorService } from './editor.service';
 
 describe('EditorService', () => {
     let httpMock: HttpTestingController;

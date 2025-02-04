@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
 import { DescriptionComponent } from './description.component';
 import { of } from 'rxjs';
-import { Grid } from '@app/interfaces/gridTile';
+import { Grid } from '@common/constants';
 
 describe('DescriptionComponent', () => {
     let component: DescriptionComponent;

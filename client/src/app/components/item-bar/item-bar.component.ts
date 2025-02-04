@@ -1,9 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { MatTooltip } from '@angular/material/tooltip';
-import { Grid } from '@app/interfaces/gridTile';
-import { GameSizes, ItemCounts } from '@common/constants';
+import { GameSizes, Grid, ItemCounts } from '@common/constants';
 
 const startingImagePath = './assets/circles/';
 

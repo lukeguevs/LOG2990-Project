@@ -1,4 +1,3 @@
-import { TileType } from "./enum";
 
 export const gameData = {
     name: 'test',

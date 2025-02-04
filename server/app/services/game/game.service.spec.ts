@@ -1,9 +1,8 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
 import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
-import { TileType } from '@common/enum';
+import { BoardCell, TileTypes } from '@common/constants';
 import { FAKE_ID, SMALL_GRID_SIZE } from '@common/game.data.mock';
-import { BoardCell } from '@common/interfaces';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
@@ -116,7 +115,7 @@ describe('BoardServiceEndToEnd', () => {
 
     it('validateAndSaveGame should succeed if flag is placed in CTF mode', async () => {
         const game = getValidFakeGame('CTF');
-        addTileToGame(game, '0', '4', TileType.BASE, 'flag');
+        addTileToGame(game, '0', '4', TileTypes.DEFAULT, 'flag');
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
@@ -127,33 +126,33 @@ describe('BoardServiceEndToEnd', () => {
 
     it('validateAndSaveGame should fail if door is placed on edge of map', async () => {
         const game = getValidFakeGame('Classic');
-        addTileToGame(game, '0', '4', TileType.DOOR);
+        addTileToGame(game, '0', '4', TileTypes.DOOR);
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if door is not placed the right way', async () => {
         const game = getValidFakeGame('Classic');
-        addTileToGame(game, '1', '4', TileType.DOOR);
-        addTileToGame(game, '0', '4', TileType.WALL);
-        addTileToGame(game, '2', '4',TileType.ICE);
+        addTileToGame(game, '1', '4', TileTypes.DOOR);
+        addTileToGame(game, '0', '4', TileTypes.WALL);
+        addTileToGame(game, '2', '4',TileTypes.ICE);
 
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should succeed if door is placed the right way', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '1', '4', TileType.DOOR);
-        game = addTileToGame(game, '0', '4', TileType.WALL);
-        game = addTileToGame(game, '2', '4', TileType.WALL);
+        game = addTileToGame(game, '1', '4', TileTypes.DOOR);
+        game = addTileToGame(game, '0', '4', TileTypes.WALL);
+        game = addTileToGame(game, '2', '4', TileTypes.WALL);
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if not all the terrains are available', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '5', TileType.ICE);
-        game = addTileToGame(game, '0', '4', TileType.WALL);
-        game = addTileToGame(game, '0', '6', TileType.WALL);
-        game = addTileToGame(game, '1', '5', TileType.WALL);
+        game = addTileToGame(game, '0', '5', TileTypes.ICE);
+        game = addTileToGame(game, '0', '4', TileTypes.WALL);
+        game = addTileToGame(game, '0', '6', TileTypes.WALL);
+        game = addTileToGame(game, '1', '5', TileTypes.WALL);
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
@@ -167,7 +166,7 @@ describe('BoardServiceEndToEnd', () => {
         for (let row = 0; row < SMALL_GRID_SIZE; row++) {
             for (let col = 0; col < SMALL_GRID_SIZE; col++) {
                 if (count >= murTilesNeeded) break;
-                game = addTileToGame(game, row.toString(), col.toString(), TileType.WALL);
+                game = addTileToGame(game, row.toString(), col.toString(), TileTypes.WALL);
                 count++;
             }
             if (count >= murTilesNeeded) break;
@@ -177,31 +176,31 @@ describe('BoardServiceEndToEnd', () => {
 
     it('validateAndSaveGame should fail if not all items have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '2', TileType.ICE, '');
+        game = addTileToGame(game, '0', '2', TileTypes.ICE, '');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if too many items have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '4', TileType.ICE, 'sword');
+        game = addTileToGame(game, '0', '4', TileTypes.ICE, 'sword');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if too many StartingPoints have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '4', TileType.ICE, 'StartingPoint');
+        game = addTileToGame(game, '0', '4', TileTypes.ICE, 'StartingPoint');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if not all StartingPoints have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '0',TileType.ICE, '');
+        game = addTileToGame(game, '0', '0',TileTypes.ICE, '');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if item is placed on a Wall Tile', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '5', TileType.WALL, 'sword');
+        game = addTileToGame(game, '0', '5', TileTypes.WALL, 'sword');
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
@@ -221,14 +220,14 @@ describe('BoardServiceEndToEnd', () => {
 
     it('modifyGame should fail if a game is updated with a non-valid game', async () => {
         const game = getValidFakeGame('Classic');
-        const updatedGame = addTileToGame(game, '0', '0', TileType.ICE, '');
+        const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, '');
         const savedGame = await boardModel.create(game);
         await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toBeTruthy();
     });
 
     it('modifyGame should fail if a non-existant game is updated with a valid game', async () => {
         const game = getValidFakeGame('Classic');
-        const updatedGame = addTileToGame(game, '0', '0', TileType.ICE, '');
+        const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, '');
         await expect(service.modifyGame(FAKE_ID, updatedGame)).rejects.toBeTruthy();
     });
 
@@ -243,14 +242,14 @@ describe('BoardServiceEndToEnd', () => {
         const gridSize = 10;
         const board: BoardCell[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
-                tile: TileType.BASE,
-                item: '',
+                tile: TileTypes.DEFAULT,
+                item: {name:'',description:''},
             })),
         );
-        board[0][0].item = 'StartingPoint';
-        board[0][1].item = 'StartingPoint';
-        board[0][2].item = 'Sword';
-        board[0][3].item = 'Potion';
+        board[0][0].item.name = 'StartingPoint';
+        board[0][1].item.name = 'StartingPoint';
+        board[0][2].item.name = 'Sword';
+        board[0][3].item.name = 'Potion';
 
         return {
             name: getRandomString(),
@@ -264,7 +263,7 @@ describe('BoardServiceEndToEnd', () => {
         };
     };
 
-    const addTileToGame = (game: GameDto, row: string, col: string, tileName: TileType, itemName?: string): GameDto => {
+    const addTileToGame = (game: GameDto, row: string, col: string, tileName: TileTypes, itemName?: string): GameDto => {
         const rowNumber = Number(row);
         const colNumber = Number(col);
         if (!game || !game.board) {
@@ -277,7 +276,7 @@ describe('BoardServiceEndToEnd', () => {
 
         game.board[rowNumber][colNumber] = {
             tile: tileName,
-            ...(itemName ? { item:  itemName  } : { item: '' }),
+            ...(itemName ? { item: { name: itemName, description:''}  } : { item: { name: '', description:''}}),
         };
 
         return game;

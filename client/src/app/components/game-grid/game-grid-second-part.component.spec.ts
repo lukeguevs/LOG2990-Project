@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GameGridComponent } from './game-grid.component';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { TileTypes, GameSizes } from '@common/constants';
 import { GridGame } from '@app/classes/grid';
+import { DragDropService } from '@app/services/drag-drop.service';
+import { GameSizes, TileTypes } from '@common/constants';
+import { GameGridComponent } from './game-grid.component';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
@@ -91,8 +91,8 @@ describe('GameGridComponent', () => {
     });
 
     it('should return the tile content for a given row and column index', () => {
-        component.grid[0][0].tile.name = 'testTile';
-        expect(component.getTileContent(0, 0)).toBe('testTile');
+        component.grid[0][0].tile = TileTypes.DEFAULT;
+        expect(component.getTileContent(0, 0)).toBe(TileTypes.DEFAULT);
     });
 
     it('should return the item description for a given row and column index', () => {
