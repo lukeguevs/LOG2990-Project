@@ -3,7 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { GridGame } from '@app/classes/grid';
 import { GridVerifier } from '@app/classes/gridVerifier';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { BoardCell, GameSizes, Grid, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
+import { BoardCell, GameSizes, Grid, TileTypes } from '@common/constants';
 import { GameGridComponent } from './game-grid.component';
 
 describe('GameGridComponent', () => {

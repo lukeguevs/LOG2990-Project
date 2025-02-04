@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DragDropService } from './drag-drop.service';
 import { ItemCounts, GameSizes } from '@common/constants';
-import { GridTile } from '@app/interfaces/gridTile';
 
 describe('DragDropService', () => {
     let service: DragDropService;

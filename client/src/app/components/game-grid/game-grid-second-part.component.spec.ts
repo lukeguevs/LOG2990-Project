@@ -3,7 +3,6 @@ import { GameGridComponent } from './game-grid.component';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { TileTypes, GameSizes, NON_TERRAIN_TILES } from '@common/constants';
 import { GridGame } from '@app/classes/grid';
-import { GridTile } from '@app/interfaces/gridTile';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
@@ -124,7 +123,7 @@ describe('GameGridComponent', () => {
     describe('Drag and drop operations', () => {
         it('should update tile on mouse move when dragging', () => {
             component.isDragging = true;
-            component.grid = [[{ tile: { name: 'default' }, item: { name: 'item-1', description: 'item-1' } }]];
+            component.grid = [[{ tile: TileTypes.DEFAULT, item: { name: 'item-1', description: 'item-1' } }]];
             const updateTileSpy = spyOn(component, 'updateTile');
             const mockEvent = new MouseEvent('mousemove', { cancelable: true });
             Object.defineProperty(mockEvent, 'target', {
@@ -245,12 +244,12 @@ function createMockDragEvent(data: string): DragEvent {
 function setupGridForDrop(component: GameGridComponent) {
     component.grid = [
         [
-            { tile: { name: 'default' }, item: { name: '', description: '' } },
-            { tile: { name: 'default' }, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
         ],
         [
-            { tile: { name: 'default' }, item: { name: '', description: '' } },
-            { tile: { name: 'default' }, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
         ],
     ];
     component.draggedItemCoords = [0, 0];

@@ -1,6 +1,5 @@
 import { BoardCell, GRID_SIZE_ITEMS, TileTypes, ItemTypes } from '@common/constants';
 import { GridGame } from './grid';
-import { GridTile } from '@app/interfaces/gridTile';
 
 const FIFTY = 50;
 const HUNDRED = 100;
@@ -129,7 +128,7 @@ export class GridVerifier {
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
                 const itemName = game.grid[i][j]?.item?.name as TileTypes;
-                const tileName = game.grid[i][j]?.tile?.name as TileTypes;
+                const tileName = game.grid[i][j]?.tile as TileTypes;
                 if (itemName.includes(ItemTypes.STARTINGPOINT)) {
                     startX = i;
                     startY = j;

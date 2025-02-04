@@ -65,11 +65,11 @@ describe('GridVerifier', () => {
         });
 
         it('should return an error if door has walls incorrectly placed', () => {
-            game.grid[1][1].tile.name = TileTypes.DOOR;
-            game.grid[1][0].tile.name = TileTypes.WALL;
-            game.grid[1][2].tile.name = TileTypes.WALL;
-            game.grid[0][1].tile.name = TileTypes.WALL;
-            game.grid[2][1].tile.name = TileTypes.WALL;
+            game.grid[1][1].tile = TileTypes.DOOR;
+            game.grid[1][0].tile = TileTypes.WALL;
+            game.grid[1][2].tile = TileTypes.WALL;
+            game.grid[0][1].tile = TileTypes.WALL;
+            game.grid[2][1].tile = TileTypes.WALL;
 
             const errors = GridVerifier.validateGameMapFromFrontend(game);
             expect(errors).toContain('Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe');
