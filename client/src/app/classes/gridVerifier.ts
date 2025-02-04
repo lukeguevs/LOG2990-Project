@@ -174,7 +174,7 @@ export class GridVerifier {
     private static validateItems(board: BoardCell[][]): boolean {
         for (const row of board) {
             for (const cell of row) {
-                if (cell.tile === TileTypes.WALL && cell.item) {
+                if (cell.tile === TileTypes.WALL && cell.item.name) {
                     return false;
                 }
             }
