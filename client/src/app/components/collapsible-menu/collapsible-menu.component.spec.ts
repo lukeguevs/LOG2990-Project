@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Game, GameSizes } from '@common/constants';
 import { CollapsibleMenuComponent } from './collapsible-menu.component';
@@ -118,7 +118,7 @@ describe('CollapsibleMenuComponent', () => {
             component.isMenuOpen = true;
 
             const menuElement = { nativeElement: { style: { height: '' } } };
-            component.menu = menuElement as unknown;
+            component.menu = menuElement as ElementRef<any>;
             component.updateMenuHeight();
 
             const cardHeight = 18;
@@ -128,7 +128,7 @@ describe('CollapsibleMenuComponent', () => {
 
         it('should set menu height to 0 when menu is closed', () => {
             const menuElement = { nativeElement: { style: { height: '' } } };
-            component.menu = menuElement as unknown;
+            component.menu = menuElement as ElementRef<any>;
             component.isMenuOpen = false;
 
             component.updateMenuHeight();
