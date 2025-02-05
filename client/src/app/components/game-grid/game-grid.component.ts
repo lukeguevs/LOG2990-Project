@@ -18,7 +18,6 @@ export class GameGridComponent implements OnInit {
     @Output() visibilityChange = new EventEmitter<boolean>();
     id: string;
     grid: BoardCell[][] = [];
-    isTooltipVisible: boolean = false;
 
     constructor(
         private errorMessage: MatSnackBar,
@@ -98,6 +97,10 @@ export class GameGridComponent implements OnInit {
 
     getSize(): number {
         return this.gridService.size;
+    }
+
+    getIsTooltipVisible(): boolean {
+        return this.gridService.isTooltipVisible;
     }
 
     async saveGrid() {

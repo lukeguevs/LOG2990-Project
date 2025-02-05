@@ -29,7 +29,7 @@ export class TileBarComponent implements OnInit {
             if (isDragging) {
                 this.currentTileDescription = '';
             }
-            this.gridService.clickedObject = TileTypes.DEFAULT;
+            this.gridService.clickedTile = TileTypes.DEFAULT;
         });
     }
 
@@ -40,10 +40,10 @@ export class TileBarComponent implements OnInit {
     onClick(tile: TileTypes) {
         if (this.currentTileDescription !== tile) {
             this.currentTileDescription = tile;
-            this.gridService.clickedObject = tile;
+            this.gridService.clickedTile = tile;
         } else {
             this.currentTileDescription = '';
-            this.gridService.clickedObject = TileTypes.DEFAULT;
+            this.gridService.clickedTile = TileTypes.DEFAULT;
         }
     }
 }

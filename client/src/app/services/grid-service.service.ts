@@ -21,7 +21,7 @@ export class GridService {
     isMoving: boolean = false;
     isTooltipVisible: boolean = false;
 
-    clickedObject: TileTypes = TileTypes.ICE;
+    clickedTile: TileTypes = TileTypes.ICE;
 
     private gridSubject: BehaviorSubject<BoardCell[][]>;
 
@@ -86,7 +86,7 @@ export class GridService {
     onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
         const eventTarget = event.target as HTMLElement;
         if (eventTarget.closest('.center-content')) {
-            if (event.button === 0 && this.clickedObject !== TileTypes.DEFAULT) {
+            if (event.button === 0 && this.clickedTile !== TileTypes.DEFAULT) {
                 this.isDragging = true;
                 this.isDeleting = false;
             } else if (event.button === 2) {
@@ -215,7 +215,7 @@ export class GridService {
     }
 
     toggleDoor(cell: TileTypes) {
-        if (cell !== TileTypes.DOOR && this.clickedObject === TileTypes.DOOR && !this.isMoving) {
+        if (cell !== TileTypes.DOOR && this.clickedTile === TileTypes.DOOR && !this.isMoving) {
             return TileTypes.DOOR;
         } else if (cell === TileTypes.DOOR && !this.isMoving) {
             return TileTypes.OPENED_DOOR;
@@ -252,7 +252,7 @@ export class GridService {
 
     getItemDescription(rowIndex: number, colIndex: number): string {
         const grid = this.gridSubject.getValue();
-        if (this.clickedObject !== TileTypes.DEFAULT) return '';
+        if (this.clickedTile !== TileTypes.DEFAULT) return '';
         return grid[rowIndex][colIndex].item.description;
     }
 
@@ -266,10 +266,10 @@ export class GridService {
             let cell = grid[rowIndex][colIndex].tile;
 
             if (!this.isDeleting) {
-                if (this.clickedObject === TileTypes.DOOR && !this.isMoving) {
+                if (this.clickedTile === TileTypes.DOOR && !this.isMoving) {
                     cell = this.toggleDoor(cell);
-                } else if (this.clickedObject) {
-                    cell = this.clickedObject;
+                } else if (this.clickedTile) {
+                    cell = this.clickedTile;
                 }
             } else {
                 cell = TileTypes.DEFAULT;
@@ -329,7 +329,7 @@ export class GridService {
     }
 
     getCursorStyle(): string {
-        if (this.clickedObject !== TileTypes.DEFAULT) {
+        if (this.clickedTile !== TileTypes.DEFAULT) {
             return 'default';
         } else {
             return 'grab';
@@ -348,7 +348,7 @@ export class GridService {
                         }
                         return grid;
                     }
-                    if (NON_TERRAIN_TILES.includes(this.clickedObject as TileTypes)) {
+                    if (NON_TERRAIN_TILES.includes(this.clickedTile as TileTypes)) {
                         this.dragDropService.setDraggable(existingItem, true);
                         if (grid[+rowIndex][+colIndex]) {
                             this.dragDropService.incrementItemCounter();
@@ -357,7 +357,7 @@ export class GridService {
                         }
                     }
 
-                    if (NON_TERRAIN_TILES.includes(this.clickedObject as TileTypes) || this.clickedObject !== TileTypes.DEFAULT) {
+                    if (NON_TERRAIN_TILES.includes(this.clickedTile as TileTypes) || this.clickedTile !== TileTypes.DEFAULT) {
                         this.updateTile(rowIndex, colIndex);
                     }
                     return grid;
