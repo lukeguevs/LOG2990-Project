@@ -38,8 +38,8 @@ export class ItemBarComponent implements OnInit {
                     label: 'Attributs',
                     items: [
                         [
-                            { id: 'item-1', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 1' },
-                            { id: 'item-2', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 2' },
+                            { id: 'item-1', image: `${startingImagePath}1.png`, tooltip: 'Item 1' },
+                            { id: 'item-2', image: `${startingImagePath}2.png`, tooltip: 'Item 2' },
                         ],
                     ],
                 },
@@ -47,8 +47,8 @@ export class ItemBarComponent implements OnInit {
                     label: 'Conditionnel',
                     items: [
                         [
-                            { id: 'item-3', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 3' },
-                            { id: 'item-4', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 4' },
+                            { id: 'item-3', image: `${startingImagePath}3.png`, tooltip: 'Item 3' },
+                            { id: 'item-4', image: `${startingImagePath}4.png`, tooltip: 'Item 4' },
                         ],
                     ],
                 },
@@ -56,14 +56,14 @@ export class ItemBarComponent implements OnInit {
                     label: 'Fonctionnement',
                     items: [
                         [
-                            { id: 'item-5', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 5' },
-                            { id: 'item-6', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item 6' },
+                            { id: 'item-5', image: `${startingImagePath}5.png`, tooltip: 'Item 5' },
+                            { id: 'item-6', image: `${startingImagePath}6.png`, tooltip: 'Item 6' },
                         ],
                     ],
                 },
                 {
                     label: 'Item Aléatoire',
-                    items: [[{ id: 'item-7', image: `${startingImagePath}randomIcon.png`, tooltip: 'Item Aléatoire' }]],
+                    items: [[{ id: 'item-7', image: `${startingImagePath}7.png`, tooltip: 'Item Aléatoire' }]],
                 },
                 {
                     label: 'Drapeau',

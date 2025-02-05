@@ -78,11 +78,11 @@ describe('GameGridComponent', () => {
     describe('getItemImage', () => {
         it('should return correct image paths for different item types', () => {
             const testCases = [
-                { input: 'item-test', expected: './assets/circles/test.png' },
-                { input: 'tile-example', expected: './assets/circles/example.png' },
+                { input: 'item-2', expected: './assets/circles/2.png' },
+                { input: 'item-flag', expected: './assets/circles/flag.png' },
                 { input: 'StartingPoint-start', expected: './assets/circles/start.png' },
-                { input: 'item-123', expected: './assets/circles/randomIcon.png' },
-                { input: 'normalItem', expected: './assets/circles/normalItem.png' },
+                { input: 'item-1', expected: './assets/circles/1.png' },
+                { input: 'item-7A', expected: './assets/circles/7.png' },
             ];
 
             testCases.forEach(({ input, expected }) => {

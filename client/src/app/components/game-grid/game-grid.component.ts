@@ -287,8 +287,8 @@ export class GameGridComponent implements OnInit {
         item = item.replace('item-', '');
         item = item.replace('tile-', '');
         item = item.replace('StartingPoint-', '');
-        if (item.match(/[1234567890]/)) {
-            return './assets/circles/randomIcon.png';
+        if (item.includes('7')) {
+            item = '7';
         }
         return `./assets/circles/${item}.png`;
     }
