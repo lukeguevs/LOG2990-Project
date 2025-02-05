@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-const BASE_STATS = 4;
-const UPGRADED_STATS = 6;
-const BOOST = 2;
+export const BASE_STATS = 4;
+export const UPGRADED_STATS = 6;
+export const BOOST = 2;
 
 @Component({
     selector: 'app-stats-page',

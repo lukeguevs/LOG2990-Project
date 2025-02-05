@@ -142,14 +142,12 @@ export class BoardService {
     async modifyGame(gameId: string, updatedData: GameDto): Promise<string[]> {
         const errors: string[] = [];
 
-        // Validate game data
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
         if (validationErrors.length > 0) {
             throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
         }
 
         try {
-            // Attempt to find and update the game
             const existingGame = await this.gameModel.findOneAndUpdate(
                 { _id: gameId },
                 {
