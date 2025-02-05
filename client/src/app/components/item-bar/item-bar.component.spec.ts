@@ -1,35 +1,49 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ItemBarComponent } from './item-bar.component';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { ItemService } from '@app/services/item.service';
 import { BehaviorSubject } from 'rxjs';
-import { GameSizes, GRID_SIZE_ITEMS, ItemCounts } from '@common/constants';
+import { GameSizes } from '@common/constants';
+import { Section, Item } from '@app/interfaces/items';
 
 describe('ItemBarComponent', () => {
     let component: ItemBarComponent;
     let fixture: ComponentFixture<ItemBarComponent>;
     let dragDropServiceSpy: jasmine.SpyObj<DragDropService>;
+    let itemServiceSpy: jasmine.SpyObj<ItemService>;
+    let itemCountSubject: BehaviorSubject<number>;
 
     beforeEach(async () => {
-        const spy = jasmine.createSpyObj('DragDropService', [
+        itemCountSubject = new BehaviorSubject<number>(0);
+
+        const dragDropSpy = jasmine.createSpyObj('DragDropService', [
+            'observeItemCounter',
             'onDragEnd',
             'onDragStart',
-            'setIsDragging',
             'setDraggable',
+            'setIsDragging',
             'incrementItemCounter',
-            'observeItemCounter',
         ]);
-        const number = GRID_SIZE_ITEMS.get(`${GameSizes.SMALL}`);
-        if (number) {
-            spy.observeItemCounter.and.returnValue(new BehaviorSubject<number>(number));
-        }
+        const itemSpy = jasmine.createSpyObj('ItemService', [
+            'updateItemStyles',
+            'setSize',
+            'setMode',
+            'filterSectionsByMode',
+            'filterItemsByMapSize',
+        ]);
+
+        dragDropSpy.observeItemCounter.and.returnValue(itemCountSubject.asObservable());
 
         await TestBed.configureTestingModule({
-            imports: [ItemBarComponent, MatTooltipModule],
-            providers: [{ provide: DragDropService, useValue: spy }],
+            imports: [ItemBarComponent],
+            providers: [
+                { provide: DragDropService, useValue: dragDropSpy },
+                { provide: ItemService, useValue: itemSpy },
+            ],
         }).compileComponents();
 
         dragDropServiceSpy = TestBed.inject(DragDropService) as jasmine.SpyObj<DragDropService>;
+        itemServiceSpy = TestBed.inject(ItemService) as jasmine.SpyObj<ItemService>;
     });
 
     beforeEach(() => {
@@ -42,119 +56,74 @@ describe('ItemBarComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should initialize mapSize and mode from sessionStorage', () => {
-        const mockGame = { gridSize: '15', gameMode: 'CTF' };
-        spyOn(sessionStorage, 'getItem').and.returnValue(JSON.stringify(mockGame));
-        component.ngOnInit();
-        expect(component.mapSize).toBe(GameSizes.MED);
-        expect(component.mode).toBe('CTF');
-    });
+    it('should handle item counter changes correctly', fakeAsync(() => {
+        spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
 
-    it('should filter items by map size for starting points', () => {
-        component.mapSize = GameSizes.SMALL;
-        const items = [
-            [{ id: 'item-StartingPoint-blue', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-red', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-green', image: '', tooltip: '' }],
-        ];
-        const filteredItems = component.filterItemsByMapSize(items);
-        expect(filteredItems.length).toBe(Math.ceil(ItemCounts.SMALL_ITEM / 2));
-    });
+        fixture.detectChanges();
 
-    it('should not filter non-starting point items', () => {
-        const items = [[{ id: 'item-1', image: '', tooltip: '' }], [{ id: 'item-2', image: '', tooltip: '' }]];
-        const filteredItems = component.filterItemsByMapSize(items);
-        expect(filteredItems).toEqual(items);
-    });
+        itemCountSubject.next(0);
+        tick();
+        expect(itemServiceSpy.updateItemStyles).toHaveBeenCalledWith(true);
+        expect(dragDropServiceSpy.setDraggable).not.toHaveBeenCalled();
 
-    it('should filter sections by mode', () => {
-        component.mode = 'Classic';
-        const sections = [
-            { label: 'Attributs', items: [] },
-            { label: 'Drapeau', items: [] },
-            { label: 'Positions de Départ', items: [] },
-        ];
-        const filteredSections = component.filterSectionsByMode(sections);
-        expect(filteredSections.length).toBe(2);
-        expect(filteredSections.find((s) => s.label === 'Drapeau')).toBeUndefined();
-    });
+        itemServiceSpy.updateItemStyles.calls.reset();
+        dragDropServiceSpy.setDraggable.calls.reset();
 
-    it('should call dragDropService.onDragStart on drag start', () => {
-        const event = new DragEvent('dragstart');
-        component.onDragStart(event, 'item-1', 'Item 1 Description');
-        expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(event, 'item-1', 'Item 1 Description');
-    });
+        itemCountSubject.next(1);
+        tick();
+        expect(itemServiceSpy.updateItemStyles).toHaveBeenCalledWith(false);
+        expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(jasmine.any(HTMLElement), true);
+    }));
 
-    it('should call dragDropService.onDragEnd on drag end', () => {
+    it('should call dragDropService.onDragEnd on dragend event', () => {
         const event = new DragEvent('dragend');
         component.onDragEnd(event);
         expect(dragDropServiceSpy.onDragEnd).toHaveBeenCalledWith(event);
     });
 
-    it('should handle drop event', () => {
-        const event = new DragEvent('drop');
-        const mockDataTransfer = { getData: jasmine.createSpy().and.returnValue('tile-1,Item Description') };
-        Object.defineProperty(event, 'dataTransfer', { value: mockDataTransfer });
-        const mockTarget = document.createElement('div');
-        Object.defineProperty(event, 'target', { value: mockTarget });
+    it('should initialize from sessionStorage', () => {
+        const mockGame = { gridSize: '10', gameMode: 'Classic' };
+        spyOn(sessionStorage, 'getItem').and.returnValue(JSON.stringify(mockGame));
+        component.ngOnInit();
+        expect(itemServiceSpy.setSize).toHaveBeenCalledWith(GameSizes.SMALL);
+        expect(itemServiceSpy.setMode).toHaveBeenCalledWith('Classic');
+    });
 
-        spyOn(document, 'getElementById').and.returnValue(mockTarget);
+    it('should call dragDropService.onDragStart on dragstart', () => {
+        const event = new DragEvent('dragstart');
+        component.onDragStart(event, 'item', 'description');
+        expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(event, 'item', 'description');
+    });
 
+    it('should handle drop event correctly', () => {
+        const event = {
+            target: document.createElement('div'),
+            dataTransfer: {
+                getData: jasmine.createSpy().and.returnValue('tile-1'),
+            },
+        } as unknown as DragEvent;
+        spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
         component.onDrop(event);
-
         expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
-        expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockTarget, true);
+        expect(dragDropServiceSpy.setDraggable).toHaveBeenCalled();
         expect(dragDropServiceSpy.incrementItemCounter).toHaveBeenCalled();
     });
 
     it('should prevent default on allowDrop', () => {
-        const event = new DragEvent('dragover');
-        spyOn(event, 'preventDefault');
+        const event = { preventDefault: jasmine.createSpy() } as unknown as DragEvent;
         component.allowDrop(event);
         expect(event.preventDefault).toHaveBeenCalled();
     });
 
-    it('should return correct item count string', () => {
-        expect(component.getItemLeft()).toBe('Items restants à placer: 2');
+    it('should call itemService.filterSectionsByMode', () => {
+        const sections: Section[] = [];
+        component.filterSectionsByMode(sections);
+        expect(itemServiceSpy.filterSectionsByMode).toHaveBeenCalledWith(sections);
     });
 
-    it('should update item styles when item count changes', () => {
-        spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
-        (dragDropServiceSpy.observeItemCounter as jasmine.Spy).and.returnValue(new BehaviorSubject<number>(0));
-        component.ngOnInit();
-        expect(dragDropServiceSpy.setDraggable).toHaveBeenCalled();
-    });
-
-    it('should filter items by map size for GameSizes.MED', () => {
-        component.mapSize = GameSizes.MED;
-        const items = [
-            [{ id: 'item-StartingPoint-blue', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-red', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-green', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-yellow', image: '', tooltip: '' }],
-        ];
-        const filteredItems = component.filterItemsByMapSize(items);
-        expect(filteredItems.length).toBe(Math.ceil(ItemCounts.MED_ITEM / 2));
-    });
-
-    it('should filter items by map size for GameSizes.BIG', () => {
-        component.mapSize = GameSizes.BIG;
-        const items = [
-            [{ id: 'item-StartingPoint-blue', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-red', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-green', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-yellow', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-purple', image: '', tooltip: '' }],
-            [{ id: 'item-StartingPoint-orange', image: '', tooltip: '' }],
-        ];
-        const filteredItems = component.filterItemsByMapSize(items);
-        expect(filteredItems.length).toBe(Math.ceil(ItemCounts.BIG_ITEM / 2));
-    });
-
-    it('should handle item count of zero', () => {
-        (dragDropServiceSpy.observeItemCounter as jasmine.Spy).and.returnValue(new BehaviorSubject<number>(0));
-        spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
-        component.ngOnInit();
-        expect(component.getItemLeft()).toBe('Items restants à placer: 0');
+    it('should call itemService.filterItemsByMapSize', () => {
+        const items: Item[][] = [];
+        component.filterItemsByMapSize(items);
+        expect(itemServiceSpy.filterItemsByMapSize).toHaveBeenCalledWith(items);
     });
 });

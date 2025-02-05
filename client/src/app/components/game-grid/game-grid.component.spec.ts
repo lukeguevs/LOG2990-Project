@@ -1,8 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { GameGridComponent } from './game-grid.component';
 import { GridService } from '@app/services/grid-service.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
+import { NgOptimizedImage } from '@angular/common';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { GridVerifier } from '@app/classes/gridVerifier';
+import { Html2CanvasWrapper } from '@app/interfaces/html2canvas-wrapper.spec';
 import { GameSizes } from '@common/constants';
 
 describe('GameGridComponent', () => {
@@ -27,6 +31,7 @@ describe('GameGridComponent', () => {
             'getItemDescription',
             'getId',
             'createNewGrid',
+            'showError',
         ]);
         gridServiceSpyObj.grid$ = of([]);
         gridServiceSpyObj.size = 10;
@@ -37,7 +42,7 @@ describe('GameGridComponent', () => {
         const snackBarSpyObj = jasmine.createSpyObj('MatSnackBar', ['open']);
 
         await TestBed.configureTestingModule({
-            declarations: [GameGridComponent],
+            imports: [GameGridComponent, NgOptimizedImage, MatTooltipModule],
             providers: [
                 { provide: GridService, useValue: gridServiceSpyObj },
                 { provide: MatSnackBar, useValue: snackBarSpyObj },
@@ -134,5 +139,109 @@ describe('GameGridComponent', () => {
 
     it('should get isTooltipVisible from GridService', () => {
         expect(component.getIsTooltipVisible()).toBe(false);
+    });
+
+    it('should show error message using MatSnackBar', () => {
+        const errorMessage = 'Test error message';
+        const snackBarSpy = TestBed.inject(MatSnackBar) as jasmine.SpyObj<MatSnackBar>;
+
+        component.showError(errorMessage);
+
+        expect(snackBarSpy.open).toHaveBeenCalledWith(errorMessage, 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
+    });
+
+    describe('saveGrid', () => {
+        let validateSpy: jasmine.Spy;
+        let takeScreenshotSpy: jasmine.Spy;
+        let showErrorSpy: jasmine.Spy;
+
+        beforeEach(() => {
+            validateSpy = spyOn(GridVerifier, 'validateGameMapFromFrontend');
+            showErrorSpy = spyOn(component, 'showError');
+            takeScreenshotSpy = spyOn(component, 'takeScreenshot').and.resolveTo();
+            spyOn(component.visibilityChange, 'emit');
+        });
+
+        it('should show error and not save if grid is invalid', fakeAsync(() => {
+            const errorMessage = 'Invalid grid';
+            validateSpy.and.returnValue(errorMessage);
+            const wrongGrid = [[]];
+            gridServiceSpy.game.grid = wrongGrid;
+            gridServiceSpy.createNewGrid.and.returnValue([[]]);
+
+            component.saveGrid();
+            tick();
+
+            expect(showErrorSpy).toHaveBeenCalledWith(errorMessage);
+            expect(gridServiceSpy.game.grid).toEqual(wrongGrid);
+            expect(takeScreenshotSpy).not.toHaveBeenCalled();
+            expect(component.visibilityChange.emit).not.toHaveBeenCalled();
+        }));
+
+        it('should save grid and take screenshot if grid is valid', fakeAsync(() => {
+            validateSpy.and.returnValue(null);
+            const newGrid = [[]];
+            gridServiceSpy.createNewGrid.and.returnValue(newGrid);
+
+            component.saveGrid();
+            tick();
+
+            expect(gridServiceSpy.objectGrid.board).toEqual(component.grid);
+            expect(takeScreenshotSpy).toHaveBeenCalled();
+            expect(component.visibilityChange.emit).toHaveBeenCalledWith(true);
+        }));
+    });
+    describe('takeScreenshot', () => {
+        let querySelectorSpy: jasmine.Spy;
+        let html2canvasSpy: jasmine.Spy;
+        let setItemSpy: jasmine.Spy;
+        let alertSpy: jasmine.Spy;
+
+        beforeEach(() => {
+            querySelectorSpy = spyOn(document, 'querySelector');
+            // @ts-ignore
+            html2canvasSpy = spyOn(Html2CanvasWrapper, 'html2canvas').and.resolveTo({
+                toDataURL: jasmine.createSpy().and.returnValue('data:image/png;base64,mockImageData'),
+            } as unknown);
+            setItemSpy = spyOn(sessionStorage, 'setItem');
+            alertSpy = spyOn(window, 'alert');
+        });
+
+        it('should take screenshot successfully', fakeAsync(() => {
+            querySelectorSpy.and.returnValue({} as Element);
+
+            component.takeScreenshot();
+            tick();
+
+            expect(querySelectorSpy).toHaveBeenCalledWith('.grid');
+        }));
+
+        it('should not take screenshot if grid element is not found', fakeAsync(() => {
+            querySelectorSpy.and.returnValue(null);
+
+            component.takeScreenshot();
+            tick();
+
+            expect(querySelectorSpy).toHaveBeenCalledWith('.grid');
+            expect(setItemSpy).not.toHaveBeenCalled();
+            expect(alertSpy).not.toHaveBeenCalled();
+        }));
+
+        it('should alert on error', fakeAsync(() => {
+            querySelectorSpy.and.returnValue({} as Element);
+            const error = new Error('Element is not attached to a Document');
+            html2canvasSpy.and.rejectWith(error);
+
+            component.takeScreenshot();
+            tick();
+
+            expect(querySelectorSpy).toHaveBeenCalledWith('.grid');
+            expect(setItemSpy).not.toHaveBeenCalled();
+            expect(alertSpy).toHaveBeenCalledWith(error);
+        }));
     });
 });
