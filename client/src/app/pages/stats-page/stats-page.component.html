@@ -1,1 +1,54 @@
-<p>stats-page works!</p>
+<div class="stats-container">
+    <!-- Vie Bar -->
+    <div class="stats-bar">
+      <label class="stat-label">Vie</label>
+      <div class="bar-container">
+        <div 
+          *ngFor="let i of [1,2,3,4,5,6]; let idx = index"
+          class="bar-square" 
+          [ngClass]="{'filled-vie': idx < vie, 'empty': idx >= vie}"
+          (click)="toggleVie(idx)">
+        </div>
+      </div>
+    </div>
+  
+    <!-- Speed Bar -->
+    <div class="stats-bar">
+      <label class="stat-label">Speed</label>
+      <div class="bar-container">
+        <div 
+          *ngFor="let i of [1,2,3,4,5,6]; let idx = index"
+          class="bar-square" 
+          [ngClass]="{'filled-speed': idx < speed, 'empty': idx >= speed}"
+          (click)="toggleSpeed(idx)">
+        </div>
+      </div>
+    </div>
+  
+    <!-- Attack Bar -->
+    <div class="stats-bar">
+      <label class="stat-label">Attaque</label>
+      <div class="bar-container">
+        <div 
+          *ngFor="let i of [1,2,3,4,5,6]; let idx = index"
+          class="bar-square" 
+          [ngClass]="{'filled-attack': idx < attack, 'empty': idx >= attack}"
+          (click)="toggleAttack(idx)">
+        </div>
+      </div>
+    </div>
+  
+    <!-- Defense Bar -->
+    <div class="stats-bar">
+      <label class="stat-label">Défense</label>
+      <div class="bar-container">
+        <div 
+          *ngFor="let i of [1,2,3,4,5,6]; let idx = index"
+          class="bar-square" 
+          [ngClass]="{'filled-defense': idx < defense, 'empty': idx >= defense}"
+          (click)="toggleDefense(idx)">
+        </div>
+      </div>
+    </div>
+  </div>
+  

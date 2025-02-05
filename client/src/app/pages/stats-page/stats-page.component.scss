@@ -1,0 +1,60 @@
+
+.stats-container {
+    text-align: left;
+    max-width: 300px;
+    margin: auto;
+    background-color: black;
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.stats-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.stat-label {
+    width: 60px; /* Fixed width for alignment */
+    font-weight: bold;
+}
+
+.bar-container {
+    display: flex;
+    gap: 5px;
+}
+
+.bar-square {
+    width: 25px;
+    height: 25px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+/* Vie Colors */
+.filled-vie {
+    background-color: red;
+}
+
+.filled-speed {
+    background-color: blue;
+}
+
+.empty {
+    background-color: gray;
+}
+
+.filled-attack {
+    background-color: red; /* Color for attack */
+  }
+  
+  .filled-defense {
+    background-color: blue; /* Color for defense */
+  }
+  
+  .empty {
+    background-color: lightgray; /* Color for empty squares */
+  }
+  
