@@ -42,6 +42,13 @@ export type Player = {
     name: string;
 };
 
+export type Avatar={
+    name: string;
+    icon:string;
+    animation:string;
+    image:string;
+}
+
 export interface BoardCell {
     tile: TileTypes;
     item: {name: string, description: string};
@@ -90,7 +97,6 @@ export const GRID_SIZE_ITEMS = new Map<string, number>([
     ['15', 4],
     ['20', 6],
 ]);
-
 
 export const GAME_DATA = {
     name: 'test',
