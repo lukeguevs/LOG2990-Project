@@ -15,14 +15,18 @@ export class PlayerNameSelectionComponent {
     username: string = '';
     constructor(private router: Router) {}
 
-    validateUsername(): void {
+    validateUsername(): boolean {
         if (this.username.trim()) {
-            this.isVisible = false;
-            this.router.navigate(['/loading']);
+            return true;
         }
+        return false;
     }
 
     xButtonClick() {
         this.isVisible = false;
+    }
+    validateButtonClick() {
+        this.isVisible = false;
+        this.router.navigate(['/loading']);
     }
 }

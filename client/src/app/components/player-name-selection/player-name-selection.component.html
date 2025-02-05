@@ -5,7 +5,8 @@
             <h2 class=" title">Entrez votre pseudo pour la partie</h2>
             <form (ngSubmit)="validateUsername()">
                 <input type="text" [(ngModel)]="username" name="username" placeholder="Votre pseudo" required maxlength="20"/>
-                <button type="submit" class = "validate-button">Valider</button>
+                @if(validateUsername()){<button type="submit" (click)= "validateButtonClick()" class = "validate-button">Valider</button>}
+                @else{<button class = "desactived-button">Valider</button>}
             </form>
         </div>
     </div>}
