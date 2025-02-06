@@ -243,16 +243,6 @@ describe('BoardServiceEndToEnd', () => {
         await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toBeTruthy();
     });
 
-    // it('modifyGame should fail if a non-existent game is updated with a valid game', async () => {
-    //     const game = getValidFakeGame('Classic');
-    //     const savedGame = await boardModel.create(game);
-    //     jest.spyOn(service.gameModel, 'findOneAndUpdate').mockResolvedValue(null);
-
-    //     await expect(service.modifyGame(savedGame._id, savedGame)).rejects.toThrowError(
-    //         new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR),
-    //     );
-    // });
-
     it('should set lastModified when creating a new game', async () => {
         const game = getValidFakeGame('Classic');
         const savedGame = await boardModel.create(game);

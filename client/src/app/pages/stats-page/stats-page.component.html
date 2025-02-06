@@ -1,0 +1,77 @@
+<div class="main-container">
+    <h2 class="page-title">Choisissez vos Stats</h2>
+    <div class="image-container">
+        <img [src]="characterImage" alt="Character Image" class="character-image" />
+    </div>
+    <img src="assets/arrow.png" alt="Retour" class="arrow" routerLink="/character-selection" />
+    <button class="validate-btn" [disabled]="!isValid" (click)="validateStats()">Valider</button>
+
+
+    <div class="stats-container">
+        <div class="stats-bar">
+            <label class="stat-label">Vie</label>
+            <div class="bar-container">
+              @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                <div 
+                  class="bar-square" 
+                  [ngClass]="{ 'filled-life': i - 1 < life, 'empty': i - 1 >= life }" 
+                  (click)="toggleStatLS('life')">
+                </div>
+              } 
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <label class="stat-label">Rapidité</label>
+            <div class="bar-container">
+              @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                <div 
+                  class="bar-square" 
+                  [ngClass]="{ 'filled-speed': i - 1 < speed, 'empty': i - 1 >= speed }" 
+                  (click)="toggleStatLS('speed')">
+                </div>
+              } 
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stats-bar">
+                <label class="stat-label">Attaque</label>
+                <div class="bar-container">
+                  @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                    <div 
+                      class="bar-square" 
+                      [ngClass]="{ 'filled-attack': i - 1 < attack, 'empty': i - 1 >= attack }" 
+                      (click)="toggleStatAD('attack')">
+                    </div>
+                  } 
+                </div>
+            </div>
+            @if(attack >= 4){
+            <div class="dice-container">
+              @for(i of diceArray(attack);track $index){ <img [src]="getDiceFace(i)" class="dice-image" />}
+            </div>
+          }
+        </div>
+
+        <div class="stats-row">
+            <div class="stats-bar">
+                <label class="stat-label">Défense</label>
+                <div class="bar-container">
+                  @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                    <div 
+                      class="bar-square" 
+                      [ngClass]="{ 'filled-defense': i - 1 < defense, 'empty': i - 1 >= defense }" 
+                      (click)="toggleStatAD('defense')">
+                    </div>
+                  }   
+                </div>
+            </div>
+            @if(attack >= 4){
+            <div class="dice-container">
+                @for(i of diceArray(defense);track $index){ <img [src]="getDiceFace(i)" class="dice-image" />}
+            </div>
+            }
+        </div>
+    </div>
+</div>
