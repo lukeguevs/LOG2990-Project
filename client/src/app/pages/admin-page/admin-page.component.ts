@@ -6,7 +6,7 @@ import { GameCardComponent } from '@app/components/game-card/game-card.component
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@common/constants';
 
-const FORMAT_CHARACTERS = 19; 
+const FORMAT_CHARACTERS = 19;
 
 @Component({
     selector: 'app-admin-page',
