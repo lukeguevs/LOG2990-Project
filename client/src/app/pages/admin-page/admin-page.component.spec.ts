@@ -1,10 +1,9 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@common/constants';
 import { of, throwError } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
-import { Router } from '@angular/router';
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
