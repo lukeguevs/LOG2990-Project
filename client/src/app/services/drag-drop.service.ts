@@ -6,11 +6,9 @@ import { ItemCounts, GameSizes, BoardCell } from '@common/constants';
     providedIn: 'root',
 })
 export class DragDropService {
-    private isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-    private itemCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
-
-    // eslint-disable-next-line @typescript-eslint/member-ordering
+    isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
     isDragging$ = this.isDragging.asObservable();
+    private itemCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
     getIsDragging() {
         return this.isDragging.value;

@@ -4,6 +4,7 @@ import { DragDropService } from '@app/services/drag-drop.service';
 import { Grid } from '@common/constants';
 import { ItemService } from '@app/services/item.service';
 import { groupedItems, Item, Section } from '@app/interfaces/items';
+import { GridService } from '@app/services/grid-service.service';
 
 @Component({
     selector: 'app-item-bar',
@@ -17,6 +18,7 @@ export class ItemBarComponent implements OnInit {
     constructor(
         private dragDropService: DragDropService,
         private itemService: ItemService,
+        private gridService: GridService,
     ) {
         this.dragDropService.observeItemCounter().subscribe((itemCount) => {
             if (itemCount === 0) {
@@ -58,12 +60,14 @@ export class ItemBarComponent implements OnInit {
         if (id) {
             let item;
             if (id.includes('tile-')) {
-                this.dragDropService.incrementItemCounter();
                 item = document.getElementById(id);
                 item?.parentElement?.removeChild(item);
                 id = id.replace('tile-', '');
                 item = document.getElementById(id);
                 if (item) this.dragDropService.setDraggable(item, true);
+                this.gridService.isDeleting = true;
+                this.gridService.isMoving = false;
+                this.gridService.updateItem(this.gridService.draggedItemCoords[0], this.gridService.draggedItemCoords[1]);
             } else {
                 item = document.getElementById(id);
                 if (item) this.dragDropService.setDraggable(item, true);

@@ -124,6 +124,54 @@ export class GridService {
         }
     }
 
+    allowDrop(event: DragEvent) {
+        const target = event.target as HTMLElement;
+        const tile = target.parentElement;
+        if (NON_TERRAIN_TILES.includes(target.id as TileTypes) || (tile && tile.childElementCount > 1)) {
+            return;
+        }
+        event.preventDefault();
+    }
+
+    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string, itemDescription: string): void {
+        this.dragDropService.onDragStart(event, item, itemDescription);
+        this.draggedItemCoords = [rowIndex, colIndex];
+        this.isTooltipVisible = true;
+    }
+
+    onDrop(event: DragEvent) {
+        this.dragDropService.setIsDragging(false);
+        let item = event.dataTransfer?.getData('text')?.split(',')[0];
+        const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];
+        let target = event.target as HTMLElement;
+        if (item && itemDescription && target.parentElement?.classList.contains('tile')) {
+            target = target.parentElement as HTMLElement;
+            const rowIndex = target?.getAttribute('data-row');
+            const colIndex = target?.getAttribute('data-col');
+            if (rowIndex && colIndex) {
+                this.grid$
+                    .pipe(
+                        take(1),
+                        map((grid) => {
+                            if (item) item = this.dragDropService.giveItemId(item, grid);
+                            const newGrid = [...grid];
+                            if (item) newGrid[+rowIndex][+colIndex].item.name = item.replace('tile-', '');
+                            newGrid[+rowIndex][+colIndex].item.description = itemDescription;
+                            if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
+                                newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
+                                newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.description = '';
+                            }
+                            return newGrid;
+                        }),
+                    )
+                    .subscribe((updatedGrid) => {
+                        this.gridSubject.next(updatedGrid);
+                    });
+            }
+        }
+        this.isTooltipVisible = false;
+    }
+
     createNewGrid(grid: BoardCell[][]): BoardCell[][] {
         this.dragDropService.setItemCounter(this.size);
         for (const row of grid) {
@@ -281,55 +329,6 @@ export class GridService {
             grid[rowIndex][colIndex].tile = cell;
             this.gridSubject.next(grid);
         });
-    }
-
-    allowDrop(event: DragEvent) {
-        const target = event.target as HTMLElement;
-        const tile = target.parentElement;
-        if (NON_TERRAIN_TILES.includes(target.id as TileTypes) || (tile && tile.childElementCount > 1)) {
-            return;
-        }
-        event.preventDefault();
-    }
-
-    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string, itemDescription: string): void {
-        this.dragDropService.onDragStart(event, item, itemDescription);
-        this.draggedItemCoords = [rowIndex, colIndex];
-        this.isTooltipVisible = true;
-    }
-
-    onDrop(event: DragEvent) {
-        this.dragDropService.setIsDragging(false);
-        let item = event.dataTransfer?.getData('text')?.split(',')[0];
-        const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];
-        let target = event.target as HTMLElement;
-        if (item && itemDescription && target.parentElement?.classList.contains('tile')) {
-            target = target.parentElement as HTMLElement;
-            const rowIndex = target?.getAttribute('data-row');
-            const colIndex = target?.getAttribute('data-col');
-            if (rowIndex && colIndex) {
-                this.grid$
-                    .pipe(
-                        take(1),
-                        map((grid) => {
-                            if (item) item = this.dragDropService.giveItemId(item, grid);
-                            const newGrid = [...grid];
-                            if (item) newGrid[+rowIndex][+colIndex].item.name = item.replace('tile-', '');
-                            newGrid[+rowIndex][+colIndex].item.description = itemDescription;
-                            if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
-                                newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
-                                newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.description = '';
-                            }
-                            this.gridSubject.next(newGrid);
-                            return newGrid;
-                        }),
-                    )
-                    .subscribe((updatedGrid) => {
-                        this.gridSubject.next(updatedGrid);
-                    });
-            }
-        }
-        this.isTooltipVisible = false;
     }
 
     getCursorStyle(): string {
