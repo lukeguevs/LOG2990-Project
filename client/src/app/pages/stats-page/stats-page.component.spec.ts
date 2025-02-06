@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter, Router } from '@angular/router';
 import { BASE_STATS, StatsPageComponent, UPGRADED_STATS } from './stats-page.component';
 
 describe('StatsPageComponent', () => {
@@ -10,7 +9,8 @@ describe('StatsPageComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [StatsPageComponent, RouterTestingModule],
+            imports: [StatsPageComponent],
+            providers: [provideRouter([])],
         }).compileComponents();
 
         fixture = TestBed.createComponent(StatsPageComponent);
