@@ -121,7 +121,7 @@ describe('CollapsibleMenuComponent', () => {
             component.menu = menuElement as ElementRef<unknown>;
             component.updateMenuHeight();
 
-            const cardHeight = 18;
+            const cardHeight = 17.75;
             const expectedHeight = Math.max(component.games.length * cardHeight, cardHeight);
             expect(menuElement.nativeElement.style.height).toBe(`${expectedHeight}vmin`);
         });

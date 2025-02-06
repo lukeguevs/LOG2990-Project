@@ -1,11 +1,11 @@
 <div class="game-card">
-    <div class="map-image" [matTooltip]="description" matTooltipClass="custom-tooltip">
-        <img [src]="'data:image/png;base64,' + imagePayload" />
+    <div class="map-image" [matTooltip]="game.description" matTooltipClass="custom-tooltip">
+        <img [src]="'data:image/png;base64,' + game.imagePayload" />
     </div>
     <div class="game-details">
-        <h2>{{ name }}</h2>
-        <p id="map-size">{{ gridSize }}x{{ gridSize }}</p>
-        <p id="last-modified">{{ lastModified }}</p>
+        <h2>{{ game.name }}</h2>
+        <p id="map-size">{{ game.gridSize }}x{{ game.gridSize }}</p>
+        <p id="last-modified">{{ game.lastModified }}</p>
     </div>
     <div class="game-actions">
         <button (click)="onEdit()">
@@ -14,7 +14,7 @@
     </div>
     <div class="game-actions">
         <button (click)="onHide()">
-            <img [src]="isHidden ? 'assets/visibility-private.png' : 'assets/visibility-public.png'" [alt]="isHidden ? 'Show' : 'Hide'" />
+            <img [src]="game.isHidden ? 'assets/visibility-private.png' : 'assets/visibility-public.png'" [alt]="game.isHidden ? 'Show' : 'Hide'" />
         </button>
     </div>
     <div class="game-actions">

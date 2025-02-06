@@ -14,6 +14,17 @@ describe('GameCardComponent', () => {
 
         fixture = TestBed.createComponent(GameCardComponent);
         component = fixture.componentInstance;
+
+        component.game = {
+            _id: '1',
+            name: 'Test Game',
+            description: 'Test Description',
+            gameMode: 'Classic',
+            isHidden: false,
+            gridSize: GameSizes.BIG,
+            imagePayload: 'base64ImageData',
+            lastModified: '2025-02-04',
+        };
     });
 
     it('should create', () => {
@@ -22,23 +33,23 @@ describe('GameCardComponent', () => {
 
     describe('Input Properties', () => {
         it('should correctly bind input properties', () => {
-            component.imagePayload = 'base64ImageData';
-            component.name = 'Test Game';
-            component.gridSize = GameSizes.BIG;
-            component.gameMode = 'Classic';
-            component.lastModified = '2025-02-04';
-            component.isHidden = false;
-            component.description = 'Test Description';
+            component.game.imagePayload = 'base64ImageData';
+            component.game.name = 'Test Game';
+            component.game.gridSize = GameSizes.BIG;
+            component.game.gameMode = 'Classic';
+            component.game.lastModified = '2025-02-04';
+            component.game.isHidden = false;
+            component.game.description = 'Test Description';
 
             fixture.detectChanges();
 
-            expect(component.imagePayload).toBe('base64ImageData');
-            expect(component.name).toBe('Test Game');
-            expect(component.gridSize).toBe(GameSizes.BIG);
-            expect(component.gameMode).toBe('Classic');
-            expect(component.lastModified).toBe('2025-02-04');
-            expect(component.isHidden).toBeFalse();
-            expect(component.description).toBe('Test Description');
+            expect(component.game.imagePayload).toBe('base64ImageData');
+            expect(component.game.name).toBe('Test Game');
+            expect(component.game.gridSize).toBe(GameSizes.BIG);
+            expect(component.game.gameMode).toBe('Classic');
+            expect(component.game.lastModified).toBe('2025-02-04');
+            expect(component.game.isHidden).toBeFalse();
+            expect(component.game.description).toBe('Test Description');
         });
     });
 
@@ -53,16 +64,16 @@ describe('GameCardComponent', () => {
     describe('onHide', () => {
         it('should toggle isHidden and emit hide event', () => {
             spyOn(component.hide, 'emit');
-            component.isHidden = false;
+            component.game.isHidden = false;
 
             component.onHide();
 
-            expect(component.isHidden).toBeTrue();
+            expect(component.game.isHidden).toBeTrue();
             expect(component.hide.emit).toHaveBeenCalled();
 
             component.onHide();
 
-            expect(component.isHidden).toBeFalse();
+            expect(component.game.isHidden).toBeFalse();
             expect(component.hide.emit).toHaveBeenCalledTimes(2);
         });
     });
