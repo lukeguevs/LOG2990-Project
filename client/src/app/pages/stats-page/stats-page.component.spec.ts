@@ -46,15 +46,30 @@ describe('StatsPageComponent', () => {
         expect(component.canValidate()).toBeFalse();
     });
 
-    it('should show an error message when trying to validate with incorrect stats', () => {
-        component.validateStats();
-        expect(component.errorMessage).toBe('Vous devez attribuer des points à au moins une statistique dans Vie/Rapidité et Attaque/Défense.');
+    it('should disable the validate button when stats are invalid', () => {
+        component.life = BASE_STATS;
+        component.speed = BASE_STATS;
+        component.attack = BASE_STATS;
+        component.defense = BASE_STATS;
+        fixture.detectChanges();
+        const button = fixture.nativeElement.querySelector('.validate-btn');
+        expect(button.disabled).toBeTrue();
+    });
+
+    it('should enable the validate button when stats are valid', () => {
+        component.life = UPGRADED_STATS;
+        component.attack = UPGRADED_STATS;
+        component.isValid = true;
+        fixture.detectChanges();
+        const button = fixture.nativeElement.querySelector('.validate-btn');
+        expect(button.disabled).toBeFalse();
     });
 
     it('should navigate to /loading on successful validation', () => {
         spyOn(router, 'navigate');
         component.life = UPGRADED_STATS;
         component.attack = UPGRADED_STATS;
+        component.isValid = true;
         component.validateStats();
         expect(router.navigate).toHaveBeenCalledWith(['/loading']);
     });

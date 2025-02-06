@@ -37,39 +37,38 @@ export class StatsPageComponent {
     }
 
     validateStats() {
-      if (this.isValid) {
-          this.router.navigate(['/loading']);
-      }
-  }
-  
+        if (this.isValid) {
+            this.router.navigate(['/loading']);
+        }
+    }
+
     toggleStatLS(statType: 'life' | 'speed') {
-      const currentStat = this[statType];
-      const oppositeStat = statType === 'life' ? 'speed' : 'life';
-  
-      if (currentStat < UPGRADED_STATS) {
-          this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
-  
-          if (this[statType] === UPGRADED_STATS) {
-              this[oppositeStat] = BASE_STATS;
-          }
-      }
-  
-      this.isValid = this.canValidate(); 
-  }
-  
-  toggleStatAD(statType: 'attack' | 'defense') {
-      const currentStat = this[statType];
-      const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
-  
-      if (currentStat < UPGRADED_STATS) {
-          this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
-  
-          if (this[statType] === UPGRADED_STATS) {
-              this[oppositeStat] = BASE_STATS;
-          }
-      }
-  
-      this.isValid = this.canValidate(); 
-  }
-  
+        const currentStat = this[statType];
+        const oppositeStat = statType === 'life' ? 'speed' : 'life';
+
+        if (currentStat < UPGRADED_STATS) {
+            this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
+
+            if (this[statType] === UPGRADED_STATS) {
+                this[oppositeStat] = BASE_STATS;
+            }
+        }
+
+        this.isValid = this.canValidate();
+    }
+
+    toggleStatAD(statType: 'attack' | 'defense') {
+        const currentStat = this[statType];
+        const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
+
+        if (currentStat < UPGRADED_STATS) {
+            this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
+
+            if (this[statType] === UPGRADED_STATS) {
+                this[oppositeStat] = BASE_STATS;
+            }
+        }
+
+        this.isValid = this.canValidate();
+    }
 }
