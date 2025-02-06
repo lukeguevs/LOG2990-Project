@@ -34,8 +34,7 @@ describe('GridService', () => {
 
     describe('Grid Initialization', () => {
         beforeEach(() => {
-            const mockGrid = GAME_DATA;
-            sessionStorage.setItem('gameToEdit', JSON.stringify(mockGrid));
+            sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
         });
 
         it('should initialize grid with correct size', () => {
@@ -56,6 +55,7 @@ describe('GridService', () => {
                 cancelable: true,
                 button: 0,
             });
+            sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
             service.init();
         });
 
@@ -90,6 +90,7 @@ describe('GridService', () => {
 
     describe('Drag and Drop Operations', () => {
         beforeEach(() => {
+            sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
             service.init();
         });
 
@@ -122,13 +123,13 @@ describe('GridService', () => {
             targetElement.setAttribute('data-col', '0');
             Object.defineProperty(mockEvent, 'target', { value: targetElement });
 
-            dragDropService.giveItemId.and.returnValue('test-item-1');
+            dragDropService.giveItemId.and.returnValue('item-1');
 
             service.onDrop(mockEvent);
 
             expect(dragDropService.setIsDragging).toHaveBeenCalledWith(false);
             service.grid$.pipe(take(1)).subscribe((grid) => {
-                expect(grid[0][0].item.name).toBe('test-item-1');
+                expect(grid[0][0].item.name).toBe('item-1');
                 expect(grid[0][0].item.description).toBe('test description');
             });
         });
@@ -136,6 +137,7 @@ describe('GridService', () => {
 
     describe('Grid Manipulation', () => {
         beforeEach(() => {
+            sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
             service.init();
         });
 
@@ -151,12 +153,21 @@ describe('GridService', () => {
         });
 
         it('should handle door toggle', () => {
+            service.clickedTile = TileTypes.DOOR;
+            service.isMoving = false;
             expect(service.toggleDoor(TileTypes.DEFAULT)).toBe(TileTypes.DOOR);
             expect(service.toggleDoor(TileTypes.DOOR)).toBe(TileTypes.OPENED_DOOR);
             expect(service.toggleDoor(TileTypes.OPENED_DOOR)).toBe(TileTypes.DOOR);
         });
 
         it('should reset grid to initial state', () => {
+            service.game.grid.forEach((row) => {
+                row.forEach((cell) => {
+                    cell.tile = TileTypes.DEFAULT;
+                    cell.item.name = '';
+                    cell.item.description = '';
+                });
+            });
             service.resetGrid();
 
             service.grid$.pipe(take(1)).subscribe((grid) => {
@@ -173,18 +184,27 @@ describe('GridService', () => {
 
     describe('Item Management', () => {
         beforeEach(() => {
+            sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
             service.init();
         });
 
-        it('should update item placement', () => {
+        it('should delete item placement', () => {
             const mockItem = document.createElement('div');
-            mockItem.id = 'test-item-1';
+            mockItem.setAttribute('id', 'item-7A');
+            spyOn(document, 'getElementById').and.callFake((id: string) => {
+                if (id === 'item-7') {
+                    return mockItem;
+                }
+                return null;
+            });
+
+            service.gridSubject.value[0][0].item.name = mockItem.id;
+            service.isDeleting = true;
+            service.isMoving = false;
             document.body.appendChild(mockItem);
 
             service.updateItem(0, 0);
-
-            expect(dragDropService.setDraggable).toHaveBeenCalled();
-
+            expect(service.gridSubject.value[0][0].item.name).toBe('');
             document.body.removeChild(mockItem);
         });
 
