@@ -11,10 +11,10 @@ describe('GameCardComponent', () => {
         await TestBed.configureTestingModule({
             imports: [GameCardComponent, MatTooltipModule],
         }).compileComponents();
-    
+
         fixture = TestBed.createComponent(GameCardComponent);
         component = fixture.componentInstance;
-    
+
         component.game = {
             _id: '1',
             name: 'Test Game',
