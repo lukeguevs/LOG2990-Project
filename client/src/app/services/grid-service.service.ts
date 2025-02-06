@@ -23,7 +23,7 @@ export class GridService {
 
     clickedTile: TileTypes = TileTypes.ICE;
 
-    private gridSubject: BehaviorSubject<BoardCell[][]>;
+    gridSubject: BehaviorSubject<BoardCell[][]>;
 
     constructor(private dragDropService: DragDropService) {
         this.gridSubject = new BehaviorSubject<BoardCell[][]>([]);
@@ -339,7 +339,7 @@ export class GridService {
         }
     }
 
-    private handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
+    handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
         this.grid$
             .pipe(
                 take(1),

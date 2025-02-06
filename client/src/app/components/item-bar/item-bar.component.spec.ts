@@ -5,12 +5,14 @@ import { ItemService } from '@app/services/item.service';
 import { BehaviorSubject } from 'rxjs';
 import { GameSizes } from '@common/constants';
 import { Section, Item } from '@app/interfaces/items';
+import { GridService } from '@app/services/grid-service.service';
 
 describe('ItemBarComponent', () => {
     let component: ItemBarComponent;
     let fixture: ComponentFixture<ItemBarComponent>;
     let dragDropServiceSpy: jasmine.SpyObj<DragDropService>;
     let itemServiceSpy: jasmine.SpyObj<ItemService>;
+    let gridServiceSpy: jasmine.SpyObj<GridService>;
     let itemCountSubject: BehaviorSubject<number>;
 
     beforeEach(async () => {
@@ -31,6 +33,10 @@ describe('ItemBarComponent', () => {
             'filterSectionsByMode',
             'filterItemsByMapSize',
         ]);
+        const gridSpy = jasmine.createSpyObj('GridService', ['updateItem']);
+        gridSpy.isDeleting = false;
+        gridSpy.isMoving = false;
+        gridSpy.draggedItemCoords = [0, 0];
 
         dragDropSpy.observeItemCounter.and.returnValue(itemCountSubject.asObservable());
 
@@ -39,11 +45,13 @@ describe('ItemBarComponent', () => {
             providers: [
                 { provide: DragDropService, useValue: dragDropSpy },
                 { provide: ItemService, useValue: itemSpy },
+                { provide: GridService, useValue: gridSpy },
             ],
         }).compileComponents();
 
         dragDropServiceSpy = TestBed.inject(DragDropService) as jasmine.SpyObj<DragDropService>;
         itemServiceSpy = TestBed.inject(ItemService) as jasmine.SpyObj<ItemService>;
+        gridServiceSpy = TestBed.inject(GridService) as jasmine.SpyObj<GridService>;
     });
 
     beforeEach(() => {
@@ -95,18 +103,65 @@ describe('ItemBarComponent', () => {
         expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(event, 'item', 'description');
     });
 
-    it('should handle drop event correctly', () => {
-        const event = {
-            target: document.createElement('div'),
-            dataTransfer: {
-                getData: jasmine.createSpy().and.returnValue('tile-1'),
-            },
-        } as unknown as DragEvent;
-        spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
-        component.onDrop(event);
-        expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
-        expect(dragDropServiceSpy.setDraggable).toHaveBeenCalled();
-        expect(dragDropServiceSpy.incrementItemCounter).toHaveBeenCalled();
+    describe('onDrop', () => {
+        it('should handle drop event for tile item correctly', () => {
+            const mockElement = document.createElement('div');
+            const mockParent = document.createElement('div');
+            mockParent.appendChild(mockElement);
+            mockElement.id = 'tile-1';
+            const event = {
+                dataTransfer: {
+                    getData: jasmine.createSpy().and.returnValue('tile-1'),
+                },
+            } as unknown as DragEvent;
+
+            spyOn(document, 'getElementById').and.returnValue(mockElement);
+            if (mockElement.parentElement) spyOn(mockElement.parentElement, 'removeChild');
+
+            component.onDrop(event);
+
+            expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
+            expect(document.getElementById).toHaveBeenCalledWith('tile-1');
+            expect(mockElement.parentElement?.removeChild).toHaveBeenCalledWith(mockElement);
+            expect(document.getElementById).toHaveBeenCalledWith('1');
+            expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockElement, true);
+            expect(gridServiceSpy.isDeleting).toBe(true);
+            expect(gridServiceSpy.isMoving).toBe(false);
+            expect(gridServiceSpy.updateItem).toHaveBeenCalled();
+        });
+
+        it('should handle drop event for non-tile item correctly', () => {
+            const mockElement = document.createElement('div');
+            mockElement.id = 'item-1';
+            const event = {
+                dataTransfer: {
+                    getData: jasmine.createSpy().and.returnValue('item-1'),
+                },
+            } as unknown as DragEvent;
+
+            spyOn(document, 'getElementById').and.returnValue(mockElement);
+
+            component.onDrop(event);
+
+            expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
+            expect(document.getElementById).toHaveBeenCalledWith('item-1');
+            expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockElement, true);
+            expect(dragDropServiceSpy.incrementItemCounter).toHaveBeenCalled();
+        });
+
+        it('should do nothing if no id is provided', () => {
+            const event = {
+                dataTransfer: {
+                    getData: jasmine.createSpy().and.returnValue(null),
+                },
+            } as unknown as DragEvent;
+
+            component.onDrop(event);
+
+            expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
+            expect(dragDropServiceSpy.setDraggable).not.toHaveBeenCalled();
+            expect(dragDropServiceSpy.incrementItemCounter).not.toHaveBeenCalled();
+        });
     });
 
     it('should prevent default on allowDrop', () => {
