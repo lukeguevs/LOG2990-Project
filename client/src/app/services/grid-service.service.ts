@@ -145,7 +145,7 @@ export class GridService {
         const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];
         let target = event.target as HTMLElement;
         if (item && itemDescription && target.parentElement?.classList.contains('tile')) {
-            console.log(1);
+            console.log(1); //:(
             target = target.parentElement as HTMLElement;
             const rowIndex = target?.getAttribute('data-row');
             const colIndex = target?.getAttribute('data-col');
