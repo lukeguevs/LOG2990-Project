@@ -9,7 +9,6 @@ import { CharacterSelectionPageComponent } from '@app/pages/character-selection-
 import { EditorCreatorPageComponent } from '@app/pages/editor-creator-page/editor-creator-page.component';
 import { EditorPageComponent } from '@app/pages/editor-page/editor-page.component';
 import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-creation-page.component';
-import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { StatsPageComponent } from '@app/pages/stats-page/stats-page.component';
@@ -26,7 +25,6 @@ const routes: Routes = [
     { path: 'character-selection', component: CharacterSelectionPageComponent },
     { path: 'loading', component: LoadingPageComponent },
     { path: 'admin', component: AdminPageComponent },
-    { path: 'game', component: GamePageComponent },
     { path: 'settings-editor', component: EditorCreatorPageComponent },
     { path: 'map-editor', component: EditorPageComponent },
     {path: 'stats', component: StatsPageComponent},

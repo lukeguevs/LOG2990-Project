@@ -1,5 +1,5 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
-import { GameDto } from '@app/model/dto/game.dto';
+import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/game/game.service';
 import { BoardCell, FAKE_ID, SMALL_GRID_SIZE, TileTypes } from '@common/constants';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
@@ -261,7 +261,7 @@ describe('BoardServiceEndToEnd', () => {
         expect(saveMock).toHaveBeenCalled();
     });
 
-    const getValidFakeGame = (gameMode: string): GameDto => {
+    const getValidFakeGame = (gameMode: string): CreateGameDto => {
         const gridSize = 10;
         const board: BoardCell[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
@@ -286,7 +286,7 @@ describe('BoardServiceEndToEnd', () => {
         };
     };
 
-    const addTileToGame = (game: GameDto, row: string, col: string, tileName: TileTypes, itemName?: string): GameDto => {
+    const addTileToGame = (game: CreateGameDto, row: string, col: string, tileName: TileTypes, itemName?: string): CreateGameDto => {
         const rowNumber = Number(row);
         const colNumber = Number(col);
         if (!game || !game.board) {

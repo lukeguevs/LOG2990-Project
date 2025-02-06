@@ -1,7 +1,6 @@
-import { Game } from '@app/model/database/game';
-import { GameDto } from '@app/model/dto/game.dto';
+import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/game/game.service';
-import { Body, Controller, Delete, Get, HttpException, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
 import { Response } from 'express';
 
 @Controller('game')
@@ -37,7 +36,7 @@ export class BoardController {
     }
 
     @Post()
-    async validateGameMap(@Body() gameData: Game): Promise<string[]> {
+    async validateGameMap(@Body() gameData: CreateGameDto, @Res() response: Response): Promise<void> {
         try {
             const errors = await this.boardService.validateAndSaveGame(gameData);
             if (errors.length > 0) {
@@ -45,15 +44,15 @@ export class BoardController {
                 throw new Error('Validation errors found');
             }
 
-            return errors;
+            response.status(HttpStatus.CREATED).json(errors);
         } catch (error) {
             this.logger.error('Erreur lors de la validation de la map', error.stack);
-            throw new HttpException('Bad request', HttpStatus.BAD_REQUEST);
+            response.status(HttpStatus.BAD_REQUEST).send('Jeu non conforme');
         }
     }
 
     @Patch(':id')
-    async editingGame(@Body() gameData: GameDto, @Param('id') id: string, @Res() response: Response): Promise<void> {
+    async editingGame(@Body() gameData: CreateGameDto, @Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
             this.logger.log(`Editing game with ID: ${id}`);
             const result = await this.boardService.modifyGame(id, gameData);
