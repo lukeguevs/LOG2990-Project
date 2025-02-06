@@ -4,7 +4,7 @@
         <img [src]="characterImage" alt="Character Image" class="character-image" />
     </div>
     <img src="assets/arrow.png" alt="Retour" class="arrow" routerLink="/character-selection" />
-    <button class="validate-btn" [disabled]="!canValidate()" (click)="validateStats()">Valider</button>
+    <button class="validate-btn" [disabled]="!isValid" (click)="validateStats()">Valider</button>
 
 
     <div class="stats-container">

@@ -13,7 +13,8 @@ export const BOOST = 2;
     styleUrl: './stats-page.component.scss',
 })
 export class StatsPageComponent {
-    @Input() characterImage: string = 'assets/Avatar_GIF/Amber.gif';
+    @Input() characterImage: string = 'assets/Avatar_GIF/Inferno.gif';
+    isValid: boolean = false;
     life: number = BASE_STATS;
     speed: number = BASE_STATS;
     attack: number = BASE_STATS;
@@ -36,35 +37,39 @@ export class StatsPageComponent {
     }
 
     validateStats() {
-        if (!this.canValidate()) {
-            this.errorMessage = 'Vous devez attribuer des points à au moins une statistique dans Vie/Rapidité et Attaque/Défense.';
-        } else {
-            this.errorMessage = '';
-            this.router.navigate(['/loading']);
-        }
-    }
+      if (this.isValid) {
+          this.router.navigate(['/loading']);
+      }
+  }
+  
     toggleStatLS(statType: 'life' | 'speed') {
-        const currentStat = this[statType];
-        const oppositeStat = statType === 'life' ? 'speed' : 'life';
-        if (currentStat < UPGRADED_STATS) {
-            this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
-
-            if (this[statType] === UPGRADED_STATS) {
-                this[oppositeStat] = BASE_STATS;
-            }
-        }
-    }
-
-    toggleStatAD(statType: 'attack' | 'defense') {
-        const currentStat = this[statType];
-        const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
-
-        if (currentStat < UPGRADED_STATS) {
-            this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
-
-            if (this[statType] === UPGRADED_STATS) {
-                this[oppositeStat] = BASE_STATS;
-            }
-        }
-    }
+      const currentStat = this[statType];
+      const oppositeStat = statType === 'life' ? 'speed' : 'life';
+  
+      if (currentStat < UPGRADED_STATS) {
+          this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
+  
+          if (this[statType] === UPGRADED_STATS) {
+              this[oppositeStat] = BASE_STATS;
+          }
+      }
+  
+      this.isValid = this.canValidate(); 
+  }
+  
+  toggleStatAD(statType: 'attack' | 'defense') {
+      const currentStat = this[statType];
+      const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
+  
+      if (currentStat < UPGRADED_STATS) {
+          this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
+  
+          if (this[statType] === UPGRADED_STATS) {
+              this[oppositeStat] = BASE_STATS;
+          }
+      }
+  
+      this.isValid = this.canValidate(); 
+  }
+  
 }
