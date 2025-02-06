@@ -54,25 +54,29 @@ export class ItemBarComponent implements OnInit {
 
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
-        const target = event.target as HTMLElement;
-        const id = event.dataTransfer?.getData('text')?.split(',')[0];
-        if (target) {
-            this.dragDropService.setDraggable(target, true);
-        }
-        if (id && id.includes('tile-')) {
-            this.dragDropService.incrementItemCounter();
-            const item = document.getElementById(id);
-            item?.parentElement?.removeChild(item);
+        let id = event.dataTransfer?.getData('text')?.split(',')[0];
+        if (id) {
+            let item;
+            if (id.includes('tile-')) {
+                this.dragDropService.incrementItemCounter();
+                item = document.getElementById(id);
+                item?.parentElement?.removeChild(item);
+                id = id.replace('tile-', '');
+                item = document.getElementById(id);
+                if (item) this.dragDropService.setDraggable(item, true);
+            } else {
+                item = document.getElementById(id);
+                if (item) this.dragDropService.setDraggable(item, true);
+                this.dragDropService.incrementItemCounter();
+            }
         }
     }
-
     allowDrop(event: DragEvent) {
         event.preventDefault();
     }
     filterSectionsByMode(sections: Section[]): Section[] {
         return this.itemService.filterSectionsByMode(sections);
     }
-
     filterItemsByMapSize(items: Item[][]): Item[][] {
         return this.itemService.filterItemsByMapSize(items);
     }

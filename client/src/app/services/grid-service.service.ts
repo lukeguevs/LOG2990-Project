@@ -108,6 +108,7 @@ export class GridService {
                                 } else existingItem = document.getElementById(existingItemId);
                                 if (existingItem) {
                                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
+                                    this.gridSubject.next(grid);
                                     return;
                                 }
                             }
@@ -204,9 +205,11 @@ export class GridService {
                         }
                     } else {
                         grid[rowIndex][colIndex].item.name = id;
+                        this.gridSubject.next(grid);
                         return;
                     }
                 } else {
+                    this.gridSubject.next(grid);
                     return;
                 }
             }
@@ -317,6 +320,7 @@ export class GridService {
                                 newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
                                 newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.description = '';
                             }
+                            this.gridSubject.next(newGrid);
                             return newGrid;
                         }),
                     )
