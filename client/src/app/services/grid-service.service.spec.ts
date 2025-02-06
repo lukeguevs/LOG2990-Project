@@ -117,11 +117,15 @@ describe('GridService', () => {
             mockDataTransfer.setData('text', 'test-item,test description');
             Object.defineProperty(mockEvent, 'dataTransfer', { value: mockDataTransfer });
 
+            const targetParent = document.createElement('div');
+            targetParent.className = 'tile';
             const targetElement = document.createElement('div');
-            targetElement.className = 'tile';
-            targetElement.setAttribute('data-row', '0');
-            targetElement.setAttribute('data-col', '0');
+            targetParent.setAttribute('data-row', '0');
+            targetParent.setAttribute('data-col', '0');
+            targetParent.appendChild(targetElement);
             Object.defineProperty(mockEvent, 'target', { value: targetElement });
+
+            spyOn(service['gridSubject'], 'next');
 
             dragDropService.giveItemId.and.returnValue('item-1');
 
