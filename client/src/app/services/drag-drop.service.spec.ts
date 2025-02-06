@@ -143,10 +143,22 @@ describe('DragDropService', () => {
             expect(mockTarget.draggable).toBeTrue();
             expect(mockTarget.style.cursor).toBe('grab');
         });
+
+        it('should decrement itemCounter if dragged item ID contains a number', () => {
+            const mockTarget = document.createElement('div');
+            mockTarget.id = 'item123';
+            const mockEvent = new DragEvent('dragend');
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
+        
+            const initialCount = service['itemCounter'].value;
+            service.onDragEnd(mockEvent);
+        
+            expect(service['itemCounter'].value).toBe(initialCount - 1);
+        });
     });
 
     describe('giveItemId', () => {
-        it('should handle item-7 with multiple instances and suffix overflow', () => {
+        it('should handle item-7 with multiple instances', () => {
             const grid: BoardCell[][] = [
                 [{ tile: TileTypes.DEFAULT, item: { name: 'item-7A', description: '' } }],
                 [{ tile: TileTypes.DEFAULT, item: { name: 'item-7B', description: '' } }],
@@ -154,6 +166,16 @@ describe('DragDropService', () => {
 
             expect(service.giveItemId('item-1', grid)).toBe('item-1');
             expect(service.giveItemId('item-7', grid)).toBe('item-7C');
+        });
+
+        it('should handle suffix overflow', () => {
+            const grid: BoardCell[][] = [
+                [...Array(26)].map((_, i) => ({
+                    tile: TileTypes.DEFAULT,
+                    item: { name: `item-7${String.fromCharCode(65 + i)}`, description: '' },
+                })),
+            ];
+            expect(service.giveItemId('item-7', grid)).toBe('item-7A1');
         });
     });
 });
