@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
+import { Game } from '@common/constants';
 
 @Component({
     selector: 'app-game-card',
@@ -9,13 +10,7 @@ import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
     imports: [MatTooltip, MatTooltipModule],
 })
 export class GameCardComponent {
-    @Input() imagePayload: string;
-    @Input() name: string;
-    @Input() gridSize: number;
-    @Input() gameMode: string;
-    @Input() lastModified: string;
-    @Input() isHidden: boolean;
-    @Input() description: string;
+    @Input() game: Game;
 
     @Output() edit = new EventEmitter<void>();
     @Output() hide = new EventEmitter<void>();
@@ -26,7 +21,7 @@ export class GameCardComponent {
     }
 
     onHide() {
-        this.isHidden = !this.isHidden;
+        this.game.isHidden = !this.game.isHidden;
         this.hide.emit();
     }
 

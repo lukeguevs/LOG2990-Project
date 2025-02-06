@@ -22,8 +22,18 @@ export class AdminPageComponent implements OnInit {
         private router: Router,
     ) {}
 
-    filteredGames(mode: string) {
-        return this.games.filter((game) => game.gameMode === mode);
+    filteredGames(mode: string): Game[] {
+        return this.games
+            .filter((game) => game.gameMode === mode)
+    }
+
+    formatGame(game: Game): Game {
+        return {
+            ...game,
+            lastModified: game.lastModified
+                ? game.lastModified.replace("T", " ").slice(0, 19)
+                : "N/A"
+        };
     }
 
     ngOnInit(): void {
