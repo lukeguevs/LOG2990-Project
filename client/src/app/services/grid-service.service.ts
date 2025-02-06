@@ -253,10 +253,6 @@ export class GridService {
                         if (/\d/.test(item.id)) {
                             this.dragDropService.incrementItemCounter();
                         }
-                    } else {
-                        grid[rowIndex][colIndex].item.name = id;
-                        this.gridSubject.next(grid);
-                        return;
                     }
                 } else {
                     this.gridSubject.next(grid);
@@ -317,7 +313,6 @@ export class GridService {
     updateTile(rowIndex: number, colIndex: number) {
         this.grid$.pipe(take(1)).subscribe((grid) => {
             let cell = grid[rowIndex][colIndex].tile;
-
             if (!this.isDeleting) {
                 if (this.clickedTile === TileTypes.DOOR && !this.isMoving) {
                     cell = this.toggleDoor(cell);
@@ -347,10 +342,6 @@ export class GridService {
                 take(1),
                 map((grid) => {
                     if (this.isDeleting) {
-                        if (!grid[+rowIndex][+colIndex].item) {
-                            this.updateTile(rowIndex, colIndex);
-                            return grid;
-                        }
                         return grid;
                     }
                     if (NON_TERRAIN_TILES.includes(this.clickedTile as TileTypes)) {
@@ -361,7 +352,6 @@ export class GridService {
                             grid[+rowIndex][+colIndex].item.description = '';
                         }
                     }
-
                     if (NON_TERRAIN_TILES.includes(this.clickedTile as TileTypes) || this.clickedTile !== TileTypes.DEFAULT) {
                         this.updateTile(rowIndex, colIndex);
                     }
