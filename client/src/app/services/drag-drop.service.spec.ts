@@ -149,10 +149,10 @@ describe('DragDropService', () => {
             mockTarget.id = 'item123';
             const mockEvent = new DragEvent('dragend');
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-        
+
             const initialCount = service['itemCounter'].value;
             service.onDragEnd(mockEvent);
-        
+
             expect(service['itemCounter'].value).toBe(initialCount - 1);
         });
     });

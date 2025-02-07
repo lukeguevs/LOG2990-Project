@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { NgOptimizedImage } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GridVerifier } from '@app/classes/gridVerifier';
-import { Html2CanvasWrapper } from '@app/interfaces/html2canvas-wrapper.spec';
+import { Html2CanvasWrapper } from '@app/interfaces/wrappers.spec';
 import { GameSizes } from '@common/constants';
 
 describe('GameGridComponent', () => {

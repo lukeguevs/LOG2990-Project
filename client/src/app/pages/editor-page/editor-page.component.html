@@ -14,7 +14,7 @@
         @if (!isSaving) {
         <app-game-grid (visibilityChange)="toggleIsSaving($event)"> </app-game-grid>
         } @if (isSaving) {
-        <app-description></app-description>
+        <app-description (visibilityChange)="toggleIsSaving($event)"></app-description>
         }
     </div>
     <div class="right-bar">
