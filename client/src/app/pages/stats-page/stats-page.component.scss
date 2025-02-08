@@ -1,5 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
+html, body {
+    height: 100%;
+    margin: 0; 
+}
+
+
 .page-title {
     font-family: 'Press Start 2P', sans-serif;
     font-size: 18px;
@@ -28,12 +34,6 @@
     transition: background 0.3s;
 }
 
-.error-message {
-    color: red;
-    font-weight: bold;
-    margin-top: 10px;
-}
-  
 .validate-btn:disabled {
     opacity: 0.7;  
     cursor: not-allowed;  
@@ -60,9 +60,14 @@
 .main-container {
     display: flex;
     flex-direction: column;
-    align-items: center; 
-    justify-content: center; 
-    height: 100vh; 
+    align-items: center;
+    height: 100%;
+    max-height: 93%;
+    justify-content: center;
+    background-image: url('/assets/gif_stats.gif');
+    background-size: cover;        
+    background-position: center;   
+    background-repeat: no-repeat;  
 }
 
 .container {
@@ -96,8 +101,11 @@
     align-items: flex-start;  
     justify-content: center;
     gap: 5px; 
-    width: 100%;
-    max-width: 300px; 
+    width: 80%;
+    max-width: 340px; 
+    background-color: rgb(155, 144, 69); 
+    max-height: 300px;
+    border-radius: 10px;
 }
 
 .stat-label {
@@ -115,6 +123,7 @@
     border: 2px solid #fff;
     cursor: pointer;
     transition: background 0.2s;
+    border-radius: 8px;
 }
 
 .stats-row {
@@ -128,15 +137,26 @@
 
 .stats-bar {
     display: flex;
-    align-items: center;
-    justify-content: center; 
-    flex-grow: 1; 
+    align-items: center; 
+    gap: 5px; 
+    justify-content: center;
+    
 }
 
+.info-icon {
+    width: 32px;  
+    height: 32px;
+    cursor: pointer; 
+    margin-right: 5px; 
+}
+
+
 .bar-container {
+    margin-left: 10px; 
     display: flex;
     gap: 2px;
 }
+
 
 .dice-container {
     display: flex;
@@ -148,7 +168,48 @@
     height: 30px;
 }
 
+.stat-label {
+    font-family: 'Press Start 2P', sans-serif;
+    font-size: 10px;
+    position: relative;
+    color: white;
+    font-weight: bold;
+    width: 80px; 
+    text-align: right;
+    margin-right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-align: left;
+    white-space: nowrap;
+}
 
+.icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip {
+    font-family: 'Press Start 2P', sans-serif;
+    position: absolute;
+    left: 50%;
+    bottom: 125%; 
+    transform: translateX(-50%);
+    background: rgba(139, 69, 19, 0.8);
+    color: white;
+    font-size: 8px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+
+.icon-wrapper:hover .tooltip {
+    opacity: 1;
+    visibility: visible;
+}
 
 .filled-life { background: green; }
 .filled-speed { background: orange; }
