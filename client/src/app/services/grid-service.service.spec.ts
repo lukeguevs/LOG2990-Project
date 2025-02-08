@@ -141,7 +141,7 @@ describe('GridService', () => {
         it('should handle drop event', () => {
             const mockEvent = new DragEvent('drop');
             const mockDataTransfer = new DataTransfer();
-            mockDataTransfer.setData('text', 'test-item,test description');
+            mockDataTransfer.setData('text', 'tile-item-1,test description');
             Object.defineProperty(mockEvent, 'dataTransfer', { value: mockDataTransfer });
 
             const targetParent = document.createElement('div');
@@ -154,7 +154,7 @@ describe('GridService', () => {
 
             spyOn(service['gridSubject'], 'next');
 
-            dragDropService.giveItemId.and.returnValue(ItemId.Item1);
+            dragDropService.giveItemId.and.returnValue('tile-' + ItemId.Item1);
 
             service.onDrop(mockEvent);
 
