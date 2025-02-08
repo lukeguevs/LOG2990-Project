@@ -272,7 +272,7 @@ describe('GridService', () => {
 
         it('should return item image', () => {
             service.gridSubject.value[0][0].item.name = ItemId.Item7 + 'A';
-            expect(service.getItemImage(0, 0)).toBe('./assets/circles/7.png');
+            expect(service.getItemImage(0, 0)).toBe('./assets/items/7.png');
         });
 
         it('should return item description', () => {
