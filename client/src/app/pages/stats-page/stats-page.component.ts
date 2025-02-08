@@ -13,7 +13,7 @@ export const BOOST = 2;
     styleUrl: './stats-page.component.scss',
 })
 export class StatsPageComponent {
-    @Input() characterImage: string = 'assets/Avatar_GIF/Inferno.gif';
+    @Input() characterImage: string = 'assets/Avatar_GIF/Ronin.gif';
     isValid: boolean = false;
     life: number = BASE_STATS;
     speed: number = BASE_STATS;

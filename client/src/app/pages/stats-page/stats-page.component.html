@@ -1,15 +1,24 @@
 <div class="main-container">
+
+    
+    <img src="assets/arrow.png" alt="Retour" class="arrow" routerLink="/character-selection" />
+    <button class="validate-btn" [disabled]="!isValid" (click)="validateStats()">Valider</button>
     <h2 class="page-title">Choisissez vos Stats</h2>
     <div class="image-container">
         <img [src]="characterImage" alt="Character Image" class="character-image" />
+        <img src="assets/big_pedestal.png" alt="Pedestal Image" class="pedestal" />
     </div>
-    <img src="assets/arrow.png" alt="Retour" class="arrow" routerLink="/character-selection" />
-    <button class="validate-btn" [disabled]="!isValid" (click)="validateStats()">Valider</button>
-
 
     <div class="stats-container">
+     
         <div class="stats-bar">
-            <label class="stat-label">Vie</label>
+          <div class="icon-wrapper">
+            <img src="assets/info_icon.png" alt="Info" class="info-icon">
+            <span class="tooltip">Détermine votre quantité de points de vie</span>
+          </div>
+          <label class="stat-label">
+            Vie
+        </label>
             <div class="bar-container">
               @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div 
@@ -22,7 +31,13 @@
         </div>
 
         <div class="stats-bar">
-            <label class="stat-label">Rapidité</label>
+          <div class="icon-wrapper">
+            <img src="assets/info_icon.png" alt="Info" class="info-icon">
+            <span class="tooltip">Définit l'ordre des tours et les points de mouvement par tour.</span>
+          </div>
+          <label class="stat-label">
+            Rapidité
+        </label>        
             <div class="bar-container">
               @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div 
@@ -36,7 +51,15 @@
 
         <div class="stats-row">
             <div class="stats-bar">
-                <label class="stat-label">Attaque</label>
+              <div class="icon-wrapper">
+                <img src="assets/info_icon.png" alt="Info" class="info-icon">
+                <span class="tooltip">Définit la puissance de vos attaques</span>
+              </div>
+              <label class="stat-label">
+                Attaque
+                
+            </label>
+            
                 <div class="bar-container">
                   @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                     <div 
@@ -56,7 +79,14 @@
 
         <div class="stats-row">
             <div class="stats-bar">
-                <label class="stat-label">Défense</label>
+              <div class="icon-wrapper">
+                <img src="assets/info_icon.png" alt="Info" class="info-icon">
+                <span class="tooltip">Réduit les dégâts reçus.</span>
+              </div>
+              <label class="stat-label">
+                Défense
+              </label>
+            
                 <div class="bar-container">
                   @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                     <div 
