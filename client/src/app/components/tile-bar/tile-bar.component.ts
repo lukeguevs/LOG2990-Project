@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES, TileTypes } from '@common/constants';
+import { GridService } from '@app/services/grid-service.service';
 
 @Component({
     selector: 'app-tile-bar',
@@ -12,22 +13,23 @@ import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES, TileTypes } from 
     imports: [CommonModule, MatTooltip, MatTooltipModule],
 })
 export class TileBarComponent implements OnInit {
-    @Output() clicked = new EventEmitter<TileTypes>();
-
     currentTileDescription = '';
 
     readonly tiles = TILES.filter((tile) => !PRELOAD_TILES.includes(tile));
     readonly preloadTiles = PRELOAD_TILES;
     readonly tileDescriptions = TILE_DESCRIPTIONS;
 
-    constructor(private dragDropService: DragDropService) {}
+    constructor(
+        private dragDropService: DragDropService,
+        private gridService: GridService,
+    ) {}
 
     ngOnInit() {
         this.dragDropService.isDragging$.subscribe((isDragging) => {
             if (isDragging) {
                 this.currentTileDescription = '';
             }
-            this.clicked.emit(TileTypes.DEFAULT);
+            this.gridService.clickedTile = TileTypes.DEFAULT;
         });
     }
 
@@ -38,10 +40,10 @@ export class TileBarComponent implements OnInit {
     onClick(tile: TileTypes) {
         if (this.currentTileDescription !== tile) {
             this.currentTileDescription = tile;
-            this.clicked.emit(tile);
+            this.gridService.clickedTile = tile;
         } else {
             this.currentTileDescription = '';
-            this.clicked.emit(TileTypes.DEFAULT);
+            this.gridService.clickedTile = TileTypes.DEFAULT;
         }
     }
 }

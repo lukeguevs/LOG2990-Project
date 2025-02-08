@@ -67,8 +67,8 @@ body {
     background-color: black;
     background-image: url('./assets/mainBG.png');
     background-size: contain;
-    background-repeat: no-repeat; 
-    background-position: center; 
+    background-repeat: no-repeat;
+    background-position: center;
     background-attachment: fixed;
 }
 body {
@@ -121,8 +121,7 @@ input {
 .tool-container {
     width: 15vw;
     height: 100vh;
-    background-color: slategrey;
-    border-left: 0.5vmin solid black;
+    background-color: #004653;
     padding-inline: 2vmin;
 
     display: flex;
@@ -137,7 +136,7 @@ input {
 
 .title-container {
     top: 0;
-    background-color: slategrey;
+    background-color: #004653;
     padding-bottom: 10pt;
     position: sticky;
     z-index: 10;

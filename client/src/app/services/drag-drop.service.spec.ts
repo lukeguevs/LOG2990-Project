@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DragDropService } from './drag-drop.service';
 import { ItemCounts, GameSizes, BoardCell, TileTypes } from '@common/constants';
+import { ItemId } from '@app/interfaces/items';
 
 describe('DragDropService', () => {
     let service: DragDropService;
@@ -86,7 +87,7 @@ describe('DragDropService', () => {
             const mockEvent = new DragEvent('dragstart');
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
             service.onDragStart(mockEvent, 'testItem', 'testItem');
-            expect(mockTarget.style.opacity).toBe('0.25');
+            expect(mockTarget.style.opacity).toBe('0.4');
             expect(mockTarget.draggable).toBeFalse();
         });
     });
@@ -143,17 +144,41 @@ describe('DragDropService', () => {
             expect(mockTarget.draggable).toBeTrue();
             expect(mockTarget.style.cursor).toBe('grab');
         });
+
+        it('should decrement itemCounter if dragged item ID contains a number', () => {
+            const mockTarget = document.createElement('div');
+            mockTarget.id = ItemId.Item1;
+            const mockEvent = new DragEvent('dragend');
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
+
+            const initialCount = service['itemCounter'].value;
+            service.onDragEnd(mockEvent);
+
+            expect(service['itemCounter'].value).toBe(initialCount - 1);
+        });
     });
 
     describe('giveItemId', () => {
-        it('should handle item-7 with multiple instances and suffix overflow', () => {
+        it('should handle item-7 with multiple instances', () => {
             const grid: BoardCell[][] = [
-                [{ tile: TileTypes.DEFAULT, item: { name: 'item-7A', description: '' } }],
-                [{ tile: TileTypes.DEFAULT, item: { name: 'item-7B', description: '' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.Item7 + 'A', description: '' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.Item7 + 'B', description: '' } }],
             ];
 
-            expect(service.giveItemId('item-1', grid)).toBe('item-1');
-            expect(service.giveItemId('item-7', grid)).toBe('item-7C');
+            expect(service.giveItemId(ItemId.Item1, grid)).toBe(ItemId.Item1);
+            expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'C');
+        });
+
+        it('should handle suffix overflow', () => {
+            const ALPHABET_LENGTH = 26;
+            const LETTER_VALUE = 65;
+            const grid: BoardCell[][] = [
+                [...Array(ALPHABET_LENGTH)].map((_, i) => ({
+                    tile: TileTypes.DEFAULT,
+                    item: { name: `${ItemId.Item7}${String.fromCharCode(LETTER_VALUE + i)}`, description: '' },
+                })),
+            ];
+            expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'A1');
         });
     });
 });

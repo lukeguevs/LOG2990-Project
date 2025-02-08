@@ -1,6 +1,6 @@
 import { Game, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { BoardCell, TileTypes } from '@common/constants';
+import { BoardCell, TileTypes, ItemTypes } from '@common/constants';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -239,7 +239,7 @@ export class BoardService {
             for (let j = 0; j < cols; j++) {
                 const itemName = board[i][j]?.item.name;
                 const tileName = board[i][j]?.tile;
-                if (itemName.includes('StartingPoint')) {
+                if (itemName.includes(ItemTypes.STARTING_POINT)) {
                     startX = i;
                     startY = j;
                 }
@@ -275,7 +275,7 @@ export class BoardService {
 
     private allStartingPointsPlaced(game: CreateGameDto): boolean {
         const requiredStartingPoints = gridSizeItems.get(game.gridSize.toString());
-        const actualStartingPoints = game.board.flat().filter((tile) => tile.item.name.includes('StartingPoint')).length;
+        const actualStartingPoints = game.board.flat().filter((tile) => tile.item.name.includes(ItemTypes.STARTING_POINT)).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
@@ -285,14 +285,18 @@ export class BoardService {
         const actualItems = game.board
             .flat()
             .filter(
-                (tile) => tile.item.name && tile.item.name !== '' && !tile.item.name.includes('StartingPoint') && !tile.item.name.includes('flag'),
+                (tile) =>
+                    tile.item.name &&
+                    tile.item.name !== '' &&
+                    !tile.item.name.includes(ItemTypes.STARTING_POINT) &&
+                    !tile.item.name.includes(ItemTypes.FLAG),
             ).length;
 
         return actualItems === requiredItems;
     }
 
     private isFlagPlaced(board: BoardCell[][]): boolean {
-        return board.flat().some((tile) => tile.item.name.includes('flag'));
+        return board.flat().some((tile) => tile.item.name.includes(ItemTypes.FLAG));
     }
 
     private validateItems(board: BoardCell[][]): boolean {

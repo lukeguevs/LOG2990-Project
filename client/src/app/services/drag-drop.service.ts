@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ItemCounts, GameSizes, BoardCell } from '@common/constants';
+import { ItemId } from '@app/interfaces/items';
 
 @Injectable({
     providedIn: 'root',
 })
 export class DragDropService {
-    private isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-    private itemCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
-
-    // eslint-disable-next-line @typescript-eslint/member-ordering
+    isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
     isDragging$ = this.isDragging.asObservable();
+    private itemCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
     getIsDragging() {
         return this.isDragging.value;
@@ -89,14 +88,14 @@ export class DragDropService {
             draggedItem.draggable = true;
             draggedItem.style.cursor = 'grab';
         } else {
-            draggedItem.style.opacity = '0.25';
+            draggedItem.style.opacity = '0.40';
             draggedItem.draggable = false;
             draggedItem.style.cursor = 'default';
         }
     }
 
     giveItemId(id: string, grid: BoardCell[][]) {
-        if (id === 'item-7') {
+        if (id === ItemId.Item7) {
             const items: string[] = [];
             for (const row of grid) {
                 for (const tile of row) {

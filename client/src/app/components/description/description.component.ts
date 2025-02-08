@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
     styleUrl: './description.component.scss',
 })
 export class DescriptionComponent implements OnInit {
+    @Output() visibilityChange = new EventEmitter<boolean>();
     gameObject: Grid;
 
     constructor(
@@ -32,7 +33,7 @@ export class DescriptionComponent implements OnInit {
         if (event) {
             const input = event.target as HTMLElement;
             input.style.color = 'black';
-            input.style.border = '5pt solid black';
+            input.style.border = '5pt solid cornflowerblue';
         }
     }
 
@@ -64,11 +65,11 @@ export class DescriptionComponent implements OnInit {
                     if (error.error instanceof Array) {
                         const errors: string[] = [];
                         error.error.forEach((message) => errors.push(message + '\n'));
-                        alert(errors);
+                        alert(errors.join(''));
                     } else {
                         alert(`Error: ${error.status} ${error.statusText}`);
                     }
-                    window.location.reload();
+                    this.visibilityChange.emit(false);
                 }
             }
         } else {

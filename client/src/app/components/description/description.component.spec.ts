@@ -3,8 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
 import { DescriptionComponent } from './description.component';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Grid } from '@common/constants';
+import { HttpErrorResponse } from '@angular/common/http';
+import { httpMessage } from '@common/httpMessage';
 
 describe('DescriptionComponent', () => {
     let component: DescriptionComponent;
@@ -54,7 +56,7 @@ describe('DescriptionComponent', () => {
         } as unknown as Event;
         component.reset(mockEvent);
         expect((mockEvent.target as HTMLElement).style.color).toBe('black');
-        expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid black');
+        expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid cornflowerblue');
     });
 
     it('should remove extra spaces', () => {
@@ -108,5 +110,32 @@ describe('DescriptionComponent', () => {
 
         document.body.removeChild(descriptionEl);
         document.body.removeChild(nameEl);
+    });
+
+    it('should handle non-array HTTP error on submit', async () => {
+        component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
+        const errorResponse = new HttpErrorResponse({
+            status: httpMessage.INTERNAL_SERVER_ERROR,
+            statusText: 'Internal Server Error',
+        });
+        editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
+        spyOn(window, 'alert');
+
+        await component.onSubmit();
+        expect(window.alert).toHaveBeenCalledWith('Error: 500 Internal Server Error');
+    });
+
+    it('should handle array HTTP error on submit', async () => {
+        component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
+        const errorResponse = new HttpErrorResponse({
+            error: ['Error message 1', 'Error message 2'],
+            status: 400,
+            statusText: 'Bad Request',
+        });
+        editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
+        spyOn(window, 'alert');
+
+        await component.onSubmit();
+        expect(window.alert).toHaveBeenCalledWith('Error message 1\nError message 2\n');
     });
 });
