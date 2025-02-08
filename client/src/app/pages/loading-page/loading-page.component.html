@@ -13,13 +13,15 @@
             ({{ players.length }}/{{ maxPlayers }})</span>
         </h3>
         <div class="player-grid">
-            <div *ngFor="let player of players" class="player-card-container">
+            @for (player of players; track player) {
+            <div class="player-card-container">
                 <app-player-card
                     [imageAvatar]="player.imageAvatar"
                     [name]="player.name"
                     (kick)="onKick(player)"
                 ></app-player-card>
             </div>
+            }
         </div>
     </div>       
 

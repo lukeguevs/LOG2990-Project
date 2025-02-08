@@ -1,6 +1,6 @@
 import { Game, GameDocument } from '@app/model/database/game';
-import { GameDto } from '@app/model/dto/game.dto';
-import { BoardCell, ItemTypes, TileTypes } from '@common/constants';
+import { CreateGameDto } from '@app/model/dto/create-game.dto';
+import { BoardCell, TileTypes, ItemTypes } from '@common/constants';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -26,7 +26,7 @@ export class BoardService {
         this.logger.log('BoardService initialise.');
     }
 
-    async getAllGames(): Promise<GameDto[]> {
+    async getAllGames(): Promise<CreateGameDto[]> {
         const games = await this.gameModel.find();
         if (!games || games.length === 0) {
             throw new HttpException('Aucun jeu trouve', HttpStatus.NOT_FOUND);
@@ -34,7 +34,7 @@ export class BoardService {
         return games;
     }
 
-    async getGameById(id: string): Promise<GameDto> {
+    async getGameById(id: string): Promise<CreateGameDto> {
         const game = await this.gameModel.findById(id);
         if (!game) {
             this.logger.warn(`Jeu avec ID ${id} pas trouve`);
@@ -55,7 +55,7 @@ export class BoardService {
         this.logger.log(`Jeu avec ID ${id} a ete supprime`);
     }
 
-    async toggleGameVisibility(id: string): Promise<GameDto> {
+    async toggleGameVisibility(id: string): Promise<CreateGameDto> {
         const game = await this.gameModel.findById(id);
 
         if (!game) {
@@ -68,7 +68,7 @@ export class BoardService {
         return game;
     }
 
-    async validateAndSaveGame(gameData: GameDto): Promise<string[]> {
+    async validateAndSaveGame(gameData: CreateGameDto): Promise<string[]> {
         const errors: string[] = await this.validateGameMapFromFrontend(gameData);
 
         if (errors.length === 0) {
@@ -88,7 +88,7 @@ export class BoardService {
         }
         return errors;
     }
-    async validateGameMapFromFrontend(gameData: GameDto): Promise<string[]> {
+    async validateGameMapFromFrontend(gameData: CreateGameDto): Promise<string[]> {
         const errors: string[] = [];
         const board = gameData.board;
         const rows = gameData.gridSize;
@@ -139,17 +139,15 @@ export class BoardService {
         return errors;
     }
 
-    async modifyGame(gameId: string, updatedData: GameDto): Promise<string[]> {
+    async modifyGame(gameId: string, updatedData: CreateGameDto): Promise<string[]> {
         const errors: string[] = [];
 
-        // Validate game data
         const validationErrors = await this.validateGameMapFromFrontend(updatedData);
         if (validationErrors.length > 0) {
             throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
         }
 
         try {
-            // Attempt to find and update the game
             const existingGame = await this.gameModel.findOneAndUpdate(
                 { _id: gameId },
                 {
@@ -275,13 +273,13 @@ export class BoardService {
         return (terrainTiles / totalTiles) * oneHundred;
     }
 
-    private allStartingPointsPlaced(game: GameDto): boolean {
+    private allStartingPointsPlaced(game: CreateGameDto): boolean {
         const requiredStartingPoints = gridSizeItems.get(game.gridSize.toString());
         const actualStartingPoints = game.board.flat().filter((tile) => tile.item.name.includes(ItemTypes.STARTING_POINT)).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
-    private correctNumberOfItemsPlaced(game: GameDto): boolean {
+    private correctNumberOfItemsPlaced(game: CreateGameDto): boolean {
         const requiredItems = gridSizeItems.get(game.gridSize.toString());
 
         const actualItems = game.board

@@ -118,17 +118,17 @@ describe('CollapsibleMenuComponent', () => {
             component.isMenuOpen = true;
 
             const menuElement = { nativeElement: { style: { height: '' } } };
-            component.menu = menuElement as ElementRef<any>;
+            component.menu = menuElement as ElementRef<unknown>;
             component.updateMenuHeight();
 
-            const cardHeight = 18;
+            const cardHeight = 17.75;
             const expectedHeight = Math.max(component.games.length * cardHeight, cardHeight);
             expect(menuElement.nativeElement.style.height).toBe(`${expectedHeight}vmin`);
         });
 
         it('should set menu height to 0 when menu is closed', () => {
             const menuElement = { nativeElement: { style: { height: '' } } };
-            component.menu = menuElement as ElementRef<any>;
+            component.menu = menuElement as ElementRef<unknown>;
             component.isMenuOpen = false;
 
             component.updateMenuHeight();

@@ -1,5 +1,5 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
-import { GameDto } from '@app/model/dto/game.dto';
+import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/game/game.service';
 import { BoardCell, FAKE_ID, ItemTypes, SMALL_GRID_SIZE, TileTypes } from '@common/constants';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
@@ -243,16 +243,6 @@ describe('BoardServiceEndToEnd', () => {
         await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toBeTruthy();
     });
 
-    // it('modifyGame should fail if a non-existent game is updated with a valid game', async () => {
-    //     const game = getValidFakeGame('Classic');
-    //     const savedGame = await boardModel.create(game);
-    //     jest.spyOn(service.gameModel, 'findOneAndUpdate').mockResolvedValue(null);
-
-    //     await expect(service.modifyGame(savedGame._id, savedGame)).rejects.toThrowError(
-    //         new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR),
-    //     );
-    // });
-
     it('should set lastModified when creating a new game', async () => {
         const game = getValidFakeGame('Classic');
         const savedGame = await boardModel.create(game);
@@ -271,7 +261,7 @@ describe('BoardServiceEndToEnd', () => {
         expect(saveMock).toHaveBeenCalled();
     });
 
-    const getValidFakeGame = (gameMode: string): GameDto => {
+    const getValidFakeGame = (gameMode: string): CreateGameDto => {
         const gridSize = 10;
         const board: BoardCell[][] = Array.from({ length: gridSize }, () =>
             Array.from({ length: gridSize }, () => ({
@@ -296,7 +286,7 @@ describe('BoardServiceEndToEnd', () => {
         };
     };
 
-    const addTileToGame = (game: GameDto, row: string, col: string, tileName: TileTypes, itemName?: string): GameDto => {
+    const addTileToGame = (game: CreateGameDto, row: string, col: string, tileName: TileTypes, itemName?: string): CreateGameDto => {
         const rowNumber = Number(row);
         const colNumber = Number(col);
         if (!game || !game.board) {

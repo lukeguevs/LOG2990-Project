@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { Game } from '@common/constants';
 
-const CARD_HEIGHT = 18;
+const CARD_HEIGHT = 17.75;
 
 @Component({
     selector: 'app-collapsible-menu',
