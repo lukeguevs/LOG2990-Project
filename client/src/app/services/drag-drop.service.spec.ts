@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DragDropService } from './drag-drop.service';
 import { ItemCounts, GameSizes, BoardCell, TileTypes } from '@common/constants';
+import { ItemId } from '@app/interfaces/items';
 
 describe('DragDropService', () => {
     let service: DragDropService;
@@ -146,7 +147,7 @@ describe('DragDropService', () => {
 
         it('should decrement itemCounter if dragged item ID contains a number', () => {
             const mockTarget = document.createElement('div');
-            mockTarget.id = 'item123';
+            mockTarget.id = ItemId.Item1;
             const mockEvent = new DragEvent('dragend');
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
 
@@ -160,12 +161,12 @@ describe('DragDropService', () => {
     describe('giveItemId', () => {
         it('should handle item-7 with multiple instances', () => {
             const grid: BoardCell[][] = [
-                [{ tile: TileTypes.DEFAULT, item: { name: 'item-7A', description: '' } }],
-                [{ tile: TileTypes.DEFAULT, item: { name: 'item-7B', description: '' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.Item7 + 'A', description: '' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.Item7 + 'B', description: '' } }],
             ];
 
-            expect(service.giveItemId('item-1', grid)).toBe('item-1');
-            expect(service.giveItemId('item-7', grid)).toBe('item-7C');
+            expect(service.giveItemId(ItemId.Item1, grid)).toBe(ItemId.Item1);
+            expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'C');
         });
 
         it('should handle suffix overflow', () => {
@@ -174,10 +175,10 @@ describe('DragDropService', () => {
             const grid: BoardCell[][] = [
                 [...Array(ALPHABET_LENGTH)].map((_, i) => ({
                     tile: TileTypes.DEFAULT,
-                    item: { name: `item-7${String.fromCharCode(LETTER_VALUE + i)}`, description: '' },
+                    item: { name: `${ItemId.Item7}${String.fromCharCode(LETTER_VALUE + i)}`, description: '' },
                 })),
             ];
-            expect(service.giveItemId('item-7', grid)).toBe('item-7A1');
+            expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'A1');
         });
     });
 });

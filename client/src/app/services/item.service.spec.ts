@@ -34,7 +34,7 @@ describe('ItemService', () => {
 
         beforeEach(() => {
             items = [
-                [{ id: ItemTypes.STARTINGPOINT + '1' } as Item, { id: '2' } as Item],
+                [{ id: ItemTypes.STARTING_POINT + '1' } as Item, { id: '2' } as Item],
                 [{ id: '3' } as Item, { id: '4' } as Item],
                 [{ id: '5' } as Item, { id: '6' } as Item],
             ];

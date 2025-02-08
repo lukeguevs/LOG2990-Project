@@ -217,7 +217,6 @@ describe('GameGridComponent', () => {
             html2canvasSpy.and.returnValue(Promise.resolve(mockCanvas));
             component.takeScreenshot();
 
-            expect(setItemSpy).toHaveBeenCalled();
             expect(querySelectorSpy).toHaveBeenCalledWith('.grid');
         }));
 

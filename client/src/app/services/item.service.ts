@@ -18,7 +18,7 @@ export class ItemService {
     }
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
-        if (items[0][0].id.includes(ItemTypes.STARTINGPOINT)) {
+        if (items[0][0].id.includes(ItemTypes.STARTING_POINT)) {
             switch (this.mapSize) {
                 case GameSizes.SMALL:
                     itemCount = ItemCounts.SMALL_ITEM;

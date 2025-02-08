@@ -3,6 +3,7 @@ import { DragDropService } from '@app/services/drag-drop.service';
 import { GAME_DATA, ItemTypes, TileTypes } from '@common/constants';
 import { take } from 'rxjs';
 import { GridService } from './grid-service.service';
+import { ItemId } from '@app/interfaces/items';
 
 describe('GridService', () => {
     let service: GridService;
@@ -61,10 +62,10 @@ describe('GridService', () => {
 
         it('should update tile and handle existing item if target has data-row and data-col attributes', () => {
             const mockData = JSON.parse(JSON.stringify(GAME_DATA));
-            mockData.board[0][0].item.name = 'item-1';
+            mockData.board[0][0].item.name = ItemId.Item1;
             const mockItem = document.createElement('div');
             const getItemSpy = spyOn(document, 'getElementById');
-            mockItem.id = 'item-1';
+            mockItem.id = ItemId.Item1;
             getItemSpy.and.returnValue(mockItem);
             sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
             service.init();
@@ -183,14 +184,14 @@ describe('GridService', () => {
         });
 
         it('should call handleTileUpdate if item exists', () => {
-            const itemArray = ['item-1', 'item-7A'];
+            const itemArray = [ItemId.Item1, ItemId.Item7 + 'A'];
             const getItemSpy = spyOn(document, 'getElementById');
             for (const item of itemArray) {
                 service.grid$.pipe(take(1)).subscribe((grid) => {
                     grid[0][0].item.name = item;
                 });
                 const mockItem = document.createElement('div');
-                mockItem.id = 'item-1';
+                mockItem.id = ItemId.Item7;
                 getItemSpy.and.returnValue(mockItem);
                 service.onMouseDown(mockEvent, 0, 0);
                 expect(handleTileUpdateSpy).toHaveBeenCalled();

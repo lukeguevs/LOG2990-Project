@@ -6,6 +6,7 @@ import { DescriptionComponent } from './description.component';
 import { of, throwError } from 'rxjs';
 import { Grid } from '@common/constants';
 import { HttpErrorResponse } from '@angular/common/http';
+import { httpMessage } from '@common/httpMessage';
 
 describe('DescriptionComponent', () => {
     let component: DescriptionComponent;
@@ -114,7 +115,7 @@ describe('DescriptionComponent', () => {
     it('should handle non-array HTTP error on submit', async () => {
         component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
         const errorResponse = new HttpErrorResponse({
-            status: 500,
+            status: httpMessage.INTERNAL_SERVER_ERROR,
             statusText: 'Internal Server Error',
         });
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));

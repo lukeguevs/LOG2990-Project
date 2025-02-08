@@ -3,7 +3,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { Grid } from '@common/constants';
 import { ItemService } from '@app/services/item.service';
-import { groupedItems, Item, Section } from '@app/interfaces/items';
+import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
 import { GridService } from '@app/services/grid-service.service';
 
 @Component({
@@ -25,7 +25,7 @@ export class ItemBarComponent implements OnInit {
                 this.itemService.updateItemStyles(itemCount === 0);
             } else if (itemCount > 0) {
                 this.itemService.updateItemStyles(itemCount === 0);
-                const item = document.getElementById('item-7') as HTMLElement;
+                const item = document.getElementById(ItemId.Item7) as HTMLElement;
                 this.dragDropService.setDraggable(item, true);
             }
         });

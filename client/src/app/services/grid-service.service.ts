@@ -3,6 +3,7 @@ import { BoardCell, Grid, ItemTypes, NON_TERRAIN_TILES, TILE_IMAGES, TileTypes }
 import { DragDropService } from '@app/services/drag-drop.service';
 import { GridGame } from '@app/classes/grid';
 import { BehaviorSubject, map, Observable, take, tap } from 'rxjs';
+import { ItemId, itemImageMap } from '@app/interfaces/items';
 
 @Injectable({
     providedIn: 'root',
@@ -103,8 +104,8 @@ export class GridService {
                             const existingItemId = grid[rowIndex][colIndex].item.name;
                             if (grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
                                 let existingItem;
-                                if (grid[rowIndex][colIndex].item.name.includes('item-7')) {
-                                    existingItem = document.getElementById('item-7');
+                                if (grid[rowIndex][colIndex].item.name.includes(ItemId.Item7)) {
+                                    existingItem = document.getElementById(ItemId.Item7);
                                 } else existingItem = document.getElementById(existingItemId);
                                 if (existingItem) {
                                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
@@ -181,8 +182,8 @@ export class GridService {
                 if (tile.item.name !== '') {
                     setTimeout(() => {
                         let item;
-                        if (tile.item.name.includes('item-7')) {
-                            item = document.getElementById('item-7');
+                        if (tile.item.name.includes(ItemId.Item7)) {
+                            item = document.getElementById(ItemId.Item7);
                         } else item = document.getElementById(tile.item.name);
                         if (item) {
                             this.dragDropService.setDraggable(item, false);
@@ -240,8 +241,8 @@ export class GridService {
     updateItem(rowIndex: number, colIndex: number) {
         this.grid$.pipe(take(1)).subscribe((grid) => {
             let id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
-            if (id.includes('item-7')) {
-                id = 'item-7';
+            if (id.includes(ItemId.Item7)) {
+                id = ItemId.Item7;
             }
             if (id) {
                 const item = document.getElementById(id);
@@ -280,13 +281,10 @@ export class GridService {
 
     getItemImage(rowIndex: number, colIndex: number): string {
         let item = this.getItem(rowIndex, colIndex);
-        item = item.replace('item-', '');
-        item = item.replace('tile-', '');
-        item = item.replace('StartingPoint-', '');
-        if (item.includes('7')) {
-            item = '7';
+        if (item.includes('item-7')) {
+            item = 'item-7';
         }
-        return `./assets/circles/${item}.png`;
+        return itemImageMap[item as ItemId];
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {

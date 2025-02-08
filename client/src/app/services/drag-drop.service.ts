@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ItemCounts, GameSizes, BoardCell } from '@common/constants';
+import { ItemId } from '@app/interfaces/items';
 
 @Injectable({
     providedIn: 'root',
@@ -94,7 +95,7 @@ export class DragDropService {
     }
 
     giveItemId(id: string, grid: BoardCell[][]) {
-        if (id === 'item-7') {
+        if (id === ItemId.Item7) {
             const items: string[] = [];
             for (const row of grid) {
                 for (const tile of row) {

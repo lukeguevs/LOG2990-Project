@@ -1,7 +1,7 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
 import { GameDto } from '@app/model/dto/game.dto';
 import { BoardService } from '@app/services/game/game.service';
-import { BoardCell, FAKE_ID, SMALL_GRID_SIZE, TileTypes } from '@common/constants';
+import { BoardCell, FAKE_ID, ItemTypes, SMALL_GRID_SIZE, TileTypes } from '@common/constants';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
@@ -188,7 +188,7 @@ describe('BoardServiceEndToEnd', () => {
 
     it('validateAndSaveGame should fail if too many StartingPoints have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '4', TileTypes.ICE, 'StartingPoint');
+        game = addTileToGame(game, '0', '4', TileTypes.ICE, ItemTypes.STARTING_POINT);
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
@@ -279,8 +279,8 @@ describe('BoardServiceEndToEnd', () => {
                 item: { name: '', description: '' },
             })),
         );
-        board[0][0].item.name = 'StartingPoint';
-        board[0][1].item.name = 'StartingPoint';
+        board[0][0].item.name = ItemTypes.STARTING_POINT;
+        board[0][1].item.name = ItemTypes.STARTING_POINT;
         board[0][2].item.name = 'Sword';
         board[0][3].item.name = 'Potion';
 
