@@ -10,21 +10,23 @@ import { Router } from '@angular/router';
     styleUrl: './player-name-selection.component.scss',
 })
 export class PlayerNameSelectionComponent {
-    constructor(private router: Router) {}
-    BG: string = 'assets/creationCardsBG.png';
-    // xButton: string = 'assets/xButton.png';
+    backGround: string = 'assets/creationCardsBG.png';
     isVisible: boolean = true;
     username: string = '';
+    constructor(private router: Router) {}
 
-    validateUsername(): void {
+    validateUsername(): boolean {
         if (this.username.trim()) {
-            this.isVisible = false;
-            console.log('Pseudo validé :', this.username);
-            this.router.navigate(['/loading']);
+            return true;
         }
+        return false;
     }
 
     xButtonClick() {
         this.isVisible = false;
+    }
+    validateButtonClick() {
+        this.isVisible = false;
+        this.router.navigate(['/loading']);
     }
 }

@@ -84,7 +84,7 @@ export class GridVerifier {
 
     private static allStartingPointsPlaced(game: GridGame): boolean {
         const requiredStartingPoints = GRID_SIZE_ITEMS.get(game.size.toString());
-        const actualStartingPoints = game.grid.flat().filter((tile) => tile.item?.name.includes(ItemTypes.STARTINGPOINT)).length;
+        const actualStartingPoints = game.grid.flat().filter((tile) => tile.item?.name.includes(ItemTypes.STARTING_POINT)).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
@@ -129,7 +129,7 @@ export class GridVerifier {
             for (let j = 0; j < cols; j++) {
                 const itemName = game.grid[i][j]?.item?.name as TileTypes;
                 const tileName = game.grid[i][j]?.tile as TileTypes;
-                if (itemName.includes(ItemTypes.STARTINGPOINT)) {
+                if (itemName.includes(ItemTypes.STARTING_POINT)) {
                     startX = i;
                     startY = j;
                 }
@@ -164,7 +164,7 @@ export class GridVerifier {
         const actualItems = game.grid
             .flat()
             .filter(
-                (tile) => tile.item.name && !tile.item?.name.includes(ItemTypes.STARTINGPOINT) && !tile.item?.name.includes(ItemTypes.FLAG),
+                (tile) => tile.item.name && !tile.item?.name.includes(ItemTypes.STARTING_POINT) && !tile.item?.name.includes(ItemTypes.FLAG),
             ).length;
         return actualItems === requiredItems;
     }

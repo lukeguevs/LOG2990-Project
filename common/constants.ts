@@ -20,10 +20,9 @@ export enum TileTypes {
 }
 
 export enum ItemTypes {
-    STARTINGPOINT = 'StartingPoint',
+    STARTING_POINT = 'StartingPoint',
     FLAG = 'flag',
     ITEM = 'item',
-    RANDOMITEM = 'randomitem'
 }
 
 export type Game = {

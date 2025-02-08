@@ -1,8 +1,5 @@
 .tool-container {
     left: 0;
-    margin-bottom: 5vmin;
-    border-width: 1vmin;
-    border-color: black;
 }
 
 .tile-container {
@@ -10,10 +7,10 @@
     gap: 4vmin;
     align-items: center;
     margin-top: 1vmin;
-    border: 0.4vmin solid #111970;
+    border: 0.4vmin solid black;
     padding: 0.4vmin;
     box-sizing: border-box;
-    background-color: #f9f9f9;
+    background-color: #404040;
     border-radius: 2vmin;
     width: 12vmin;
     height: 12vmin;
@@ -24,11 +21,11 @@
 
 .tile-icon {
     cursor: pointer;
-    border: 0.2vmin solid #111970;
+    border: 0.2vmin solid black;
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color: white;
+    background-color: #404040;
     transition:
         transform 0.2s,
         background-color 0.2s;

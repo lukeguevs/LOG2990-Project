@@ -2,7 +2,7 @@ import { BoardCell } from '@common/constants';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 
-export class GameDto {
+export class CreateGameDto {
     @ApiProperty()
     @IsString()
     name: string;

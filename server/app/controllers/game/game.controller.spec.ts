@@ -1,7 +1,7 @@
 import { Game } from '@app/model/database/game';
 import { BoardService } from '@app/services/game/game.service';
 import { GAME_DATA, validGameId } from '@common/constants';
-import { HttpException, HttpStatus } from '@nestjs/common';
+import { HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
@@ -93,16 +93,27 @@ describe('BoardController', () => {
     });
 
     it('validateGameMap() should succeed if service is able to validate and add the game', async () => {
-        boardService.validateAndSaveGame.resolves([]);
+        jest.spyOn(boardService, 'validateAndSaveGame').mockResolvedValue([]);
 
-        const result = await controller.validateGameMap(GAME_DATA);
-        expect(result).toEqual([]);
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            send: jest.fn(),
+        } as unknown as Response;
+
+        await controller.validateGameMap(GAME_DATA, res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.CREATED);
     });
 
     it('validateGameMap() should return BAD_REQUEST if validation fails', async () => {
         jest.spyOn(boardService, 'validateAndSaveGame').mockResolvedValue(['Validation failed']);
 
-        await expect(controller.validateGameMap(GAME_DATA)).rejects.toThrowError(new HttpException('Bad request', HttpStatus.BAD_REQUEST));
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            send: jest.fn(),
+        } as unknown as Response;
+        await controller.validateGameMap(GAME_DATA, res);
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
     });
 
     it('editingGame() should succeed if service able to modify the game', async () => {

@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@common/constants';
 import { of, throwError } from 'rxjs';
@@ -10,9 +10,12 @@ describe('AdminPageComponent', () => {
     let fixture: ComponentFixture<AdminPageComponent>;
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
     let mockGames: Game[];
+    let routerSpy: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
         const adminServiceMock = jasmine.createSpyObj('AdminService', ['getAllGames', 'getGameById', 'updateVisibility', 'deleteGame']);
+
+        routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
         mockGames = [
             { _id: '1', name: 'Game 1', gameMode: 'Classic', gridSize: 10, isHidden: false, imagePayload: '', description: '', lastModified: '' },
@@ -34,6 +37,7 @@ describe('AdminPageComponent', () => {
             providers: [
                 { provide: AdminService, useValue: adminServiceMock },
                 { provide: ActivatedRoute, useValue: activatedRouteMock },
+                { provide: Router, useValue: routerSpy },
             ],
         }).compileComponents();
 
@@ -75,15 +79,18 @@ describe('AdminPageComponent', () => {
     });
 
     describe('onEditGame', () => {
-        it('should store the game in sessionStorage when editing', () => {
+        it('should store the game in sessionStorage when editing', fakeAsync(() => {
             adminServiceSpy.getGameById.and.returnValue(of(mockGames[0]));
 
             spyOn(sessionStorage, 'setItem');
+
             component.onEditGame('1');
+            tick();
 
             expect(adminServiceSpy.getGameById).toHaveBeenCalledWith('1');
             expect(sessionStorage.setItem).toHaveBeenCalledWith('gameToEdit', JSON.stringify(mockGames[0]));
-        });
+            expect(routerSpy.navigate).toHaveBeenCalledWith(['/map-editor']);
+        }));
     });
 
     describe('onHideGame', () => {
