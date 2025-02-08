@@ -87,7 +87,7 @@ export class DragDropService {
             draggedItem.draggable = true;
             draggedItem.style.cursor = 'grab';
         } else {
-            draggedItem.style.opacity = '0.25';
+            draggedItem.style.opacity = '0.40';
             draggedItem.draggable = false;
             draggedItem.style.cursor = 'default';
         }

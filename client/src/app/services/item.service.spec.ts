@@ -126,7 +126,7 @@ describe('ItemService', () => {
         });
 
         it('should not change draggable state if faded', () => {
-            mockElement.style.opacity = '0.25';
+            mockElement.style.opacity = '0.4';
             service.updateItemStyles(false);
             expect(mockElement.setAttribute).not.toHaveBeenCalled();
         });

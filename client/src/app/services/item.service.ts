@@ -55,7 +55,7 @@ export class ItemService {
                             if (makeUndraggable) {
                                 element.setAttribute('draggable', 'false');
                                 element.style.cursor = 'default';
-                            } else if (!(element.style.opacity === '0.25')) {
+                            } else if (!(element.style.opacity === '0.4')) {
                                 element.setAttribute('draggable', 'true');
                                 element.style.cursor = 'grab';
                             }

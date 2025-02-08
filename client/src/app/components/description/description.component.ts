@@ -33,7 +33,7 @@ export class DescriptionComponent implements OnInit {
         if (event) {
             const input = event.target as HTMLElement;
             input.style.color = 'black';
-            input.style.border = '5pt solid black';
+            input.style.border = '5pt solid cornflowerblue';
         }
     }
 

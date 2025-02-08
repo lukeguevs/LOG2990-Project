@@ -55,7 +55,7 @@ describe('DescriptionComponent', () => {
         } as unknown as Event;
         component.reset(mockEvent);
         expect((mockEvent.target as HTMLElement).style.color).toBe('black');
-        expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid black');
+        expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid cornflowerblue');
     });
 
     it('should remove extra spaces', () => {

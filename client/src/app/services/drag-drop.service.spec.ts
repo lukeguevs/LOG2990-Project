@@ -86,7 +86,7 @@ describe('DragDropService', () => {
             const mockEvent = new DragEvent('dragstart');
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
             service.onDragStart(mockEvent, 'testItem', 'testItem');
-            expect(mockTarget.style.opacity).toBe('0.25');
+            expect(mockTarget.style.opacity).toBe('0.4');
             expect(mockTarget.draggable).toBeFalse();
         });
     });
