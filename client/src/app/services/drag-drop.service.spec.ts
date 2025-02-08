@@ -169,10 +169,12 @@ describe('DragDropService', () => {
         });
 
         it('should handle suffix overflow', () => {
+            const ALPHABET_LENGTH = 26;
+            const LETTER_VALUE = 65;
             const grid: BoardCell[][] = [
-                [...Array(26)].map((_, i) => ({
+                [...Array(ALPHABET_LENGTH)].map((_, i) => ({
                     tile: TileTypes.DEFAULT,
-                    item: { name: `item-7${String.fromCharCode(65 + i)}`, description: '' },
+                    item: { name: `item-7${String.fromCharCode(LETTER_VALUE + i)}`, description: '' },
                 })),
             ];
             expect(service.giveItemId('item-7', grid)).toBe('item-7A1');

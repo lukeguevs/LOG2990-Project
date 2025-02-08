@@ -48,7 +48,8 @@ describe('GridService', () => {
 
                 sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
                 service.init();
-                jasmine.clock().tick(20);
+                const TIMEOUT_WAIT = 20;
+                jasmine.clock().tick(TIMEOUT_WAIT);
                 service.grid$.pipe(take(1)).subscribe((grid) => {
                     expect(grid.length).toBe(GAME_DATA.gridSize);
                     expect(grid[0].length).toBe(GAME_DATA.gridSize);
@@ -114,10 +115,10 @@ describe('GridService', () => {
 
     describe('Drag and Drop Operations', () => {
         beforeEach(() => {
-            service.draggedItemCoords = [0,1];
-            service.gridSubject.value[0][1].item.name = 'item-5'
+            service.draggedItemCoords = [0, 1];
+            service.gridSubject.value[0][1].item.name = 'item-5';
             service.gridSubject.value[0][1].item.description = 'desc';
-        })
+        });
 
         it('should handle drag start', () => {
             const mockEvent = new DragEvent('dragstart');
@@ -305,7 +306,7 @@ describe('GridService', () => {
             service.isDeleting = false;
             service.clickedTile = TileTypes.ICE;
             const updateTileSpy = spyOn(service, 'updateTile');
-            service.handleTileUpdate(mockItem,0, 0);
+            service.handleTileUpdate(mockItem, 0, 0);
             expect(updateTileSpy).toHaveBeenCalled();
         });
         it('should return the same grid', () => {

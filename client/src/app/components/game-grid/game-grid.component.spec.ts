@@ -213,10 +213,11 @@ describe('GameGridComponent', () => {
 
         it('should take screenshot successfully', fakeAsync(() => {
             querySelectorSpy.and.returnValue({} as Element);
-
+            const mockCanvas = jasmine.createSpyObj('HTMLCanvasElement', ['getContext', 'toDataURL']);
+            html2canvasSpy.and.returnValue(Promise.resolve(mockCanvas));
             component.takeScreenshot();
-            tick();
 
+            expect(setItemSpy).toHaveBeenCalled();
             expect(querySelectorSpy).toHaveBeenCalledWith('.grid');
         }));
 

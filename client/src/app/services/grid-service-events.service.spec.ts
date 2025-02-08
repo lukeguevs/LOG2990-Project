@@ -61,7 +61,7 @@ describe('GridService', () => {
 
         it('should update tile and handle existing item if target has data-row and data-col attributes', () => {
             const mockData = JSON.parse(JSON.stringify(GAME_DATA));
-            mockData.board[0][0].item.name = 'item-1'
+            mockData.board[0][0].item.name = 'item-1';
             const mockItem = document.createElement('div');
             const getItemSpy = spyOn(document, 'getElementById');
             mockItem.id = 'item-1';
@@ -69,7 +69,7 @@ describe('GridService', () => {
             sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
             service.init();
             service.isDragging = true;
-            let mockParent = document.createElement('div');
+            const mockParent = document.createElement('div');
             mockParent.classList.add('tile');
             mockParent.setAttribute('data-row', '0');
             mockParent.setAttribute('data-col', '0');
@@ -77,7 +77,7 @@ describe('GridService', () => {
             const mockTarget = document.createElement('div');
             mockParent.appendChild(mockTarget);
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-            let updateTileSpy = spyOn(service, 'updateTile');
+            const updateTileSpy = spyOn(service, 'updateTile');
             spyOn(service, 'handleTileUpdate');
 
             service.onMouseMove(mockEvent);
@@ -87,8 +87,7 @@ describe('GridService', () => {
     });
 
     describe('onDragEnd', () => {
-        let mockEvent: DragEvent
-        let dragDropServiceSpy: jasmine.SpyObj<DragDropService>;
+        let mockEvent: DragEvent;
         beforeEach(() => {
             mockEvent = new DragEvent('dragend');
             dragDropServiceSpy = jasmine.createSpyObj('DragDropService', ['onDragEnd']);
@@ -118,7 +117,6 @@ describe('GridService', () => {
         });
 
         it('should call updateItem if conditions are met', () => {
-
             service.onMouseUp(mockEvent, 1, 1);
 
             expect(updateItemSpy).toHaveBeenCalledWith(1, 1);
@@ -186,13 +184,13 @@ describe('GridService', () => {
 
         it('should call handleTileUpdate if item exists', () => {
             const itemArray = ['item-1', 'item-7A'];
-            const getItemSpy = spyOn(document, 'getElementById')
+            const getItemSpy = spyOn(document, 'getElementById');
             for (const item of itemArray) {
                 service.grid$.pipe(take(1)).subscribe((grid) => {
                     grid[0][0].item.name = item;
                 });
                 const mockItem = document.createElement('div');
-                mockItem.id = 'item-1'
+                mockItem.id = 'item-1';
                 getItemSpy.and.returnValue(mockItem);
                 service.onMouseDown(mockEvent, 0, 0);
                 expect(handleTileUpdateSpy).toHaveBeenCalled();
@@ -202,9 +200,9 @@ describe('GridService', () => {
     });
 
     describe('allowDrop', () => {
-        let mockEvent: DragEvent
-        let mockTarget: HTMLElement
-        let preventDefaultSpy: jasmine.Spy
+        let mockEvent: DragEvent;
+        let mockTarget: HTMLElement;
+        let preventDefaultSpy: jasmine.Spy;
         beforeEach(() => {
             mockEvent = new DragEvent('dragover');
             mockTarget = document.createElement('div');
@@ -239,28 +237,28 @@ describe('GridService', () => {
         beforeEach(() => {
             mockEvent = new DragEvent('dragstart');
             service.onDragStart(mockEvent, 0, 0, ItemTypes.ITEM, ItemTypes.ITEM);
-        })
+        });
         it('should set isToolVisible to true', () => {
             expect(service.isTooltipVisible).toBeTrue();
         });
 
         it('should change draggedItemCoords', () => {
-            expect(service.draggedItemCoords).toEqual([0,0]);
+            expect(service.draggedItemCoords).toEqual([0, 0]);
         });
 
         it('should call dragDropService', () => {
             expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(mockEvent, ItemTypes.ITEM, ItemTypes.ITEM);
-        })
+        });
     });
 
     describe('onContextMenu', () => {
         it('should call preventDefault', () => {
             const mockEvent = {
-                preventDefault: jasmine.createSpy('preventDefault')
+                preventDefault: jasmine.createSpy('preventDefault'),
             } as unknown as MouseEvent;
 
             service.onContextMenu(mockEvent);
             expect(mockEvent.preventDefault).toHaveBeenCalled();
-        })
-    })
+        });
+    });
 });
