@@ -286,14 +286,17 @@ export class BoardService {
             .flat()
             .filter(
                 (tile) =>
-                    tile.item.name && tile.item.name !== '' && !tile.item.name.includes(ItemTypes.STARTING_POINT) && !tile.item.name.includes('flag'),
+                    tile.item.name &&
+                    tile.item.name !== '' &&
+                    !tile.item.name.includes(ItemTypes.STARTING_POINT) &&
+                    !tile.item.name.includes(ItemTypes.FLAG),
             ).length;
 
         return actualItems === requiredItems;
     }
 
     private isFlagPlaced(board: BoardCell[][]): boolean {
-        return board.flat().some((tile) => tile.item.name.includes('flag'));
+        return board.flat().some((tile) => tile.item.name.includes(ItemTypes.FLAG));
     }
 
     private validateItems(board: BoardCell[][]): boolean {
