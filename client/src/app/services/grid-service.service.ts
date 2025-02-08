@@ -156,14 +156,16 @@ export class GridService {
                         map((grid) => {
                             if (item) item = this.dragDropService.giveItemId(item, grid);
                             const newGrid = [...grid];
-                            if (item) newGrid[+rowIndex][+colIndex].item.name = item.replace('tile-', '');
-                            newGrid[+rowIndex][+colIndex].item.description = itemDescription;
-                            if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
-                                if (newGrid[this.draggedItemCoords[0]]?.[this.draggedItemCoords[1]]) {
-                                    newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
-                                    newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.description = '';
+                            if (item && item.includes('tile-')) {
+                                if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
+                                    if (newGrid[this.draggedItemCoords[0]]?.[this.draggedItemCoords[1]]) {
+                                        newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
+                                        newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.description = '';
+                                    }
                                 }
                             }
+                            if (item) newGrid[+rowIndex][+colIndex].item.name = item.replace('tile-', '');
+                            newGrid[+rowIndex][+colIndex].item.description = itemDescription;
                             return newGrid;
                         }),
                     )
