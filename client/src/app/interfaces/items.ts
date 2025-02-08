@@ -13,7 +13,7 @@ export interface GroupedItem {
     sections: Section[];
 }
 
-const startingImagePath = './assets/circles/';
+const startingImagePath = './assets/items/';
 
 export enum ItemId {
     Item1 = 'item-1',
