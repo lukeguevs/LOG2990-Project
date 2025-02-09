@@ -1,0 +1,111 @@
+.stats-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;  
+    justify-content: center;
+    gap: 1vmin; 
+    width: 80%;
+    width: 47.4vmin; 
+    background-color: rgb(155, 144, 69); 
+    height: 22vmin;
+    border-radius: 1.5vmin;
+}
+
+.bar-square {
+    width: 3.5vmin;
+    height: 3.5vmin;
+    border: 0.3vmin solid #fff;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-radius: 1vmin;
+}
+
+.stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: column;
+    width: 100%;
+    max-width: 48vmin;
+    gap: 1.5vmin; 
+}
+
+.stats-bar {
+    display: flex;
+    align-items: center; 
+    gap: 1vmin; 
+    justify-content: center;
+}
+
+.info-icon {
+    width: 4vmin;  
+    height: 4vmin;
+    cursor: pointer; 
+    margin-right: 1vmin; 
+}
+
+.bar-container {
+    margin-left: 1.5vmin; 
+    display: flex;
+    gap: 0.5vmin;
+}
+
+.dice-container {
+    display: flex;
+    position: relative;
+    left: 0.5vmin;
+    gap: 1vmin;
+}
+
+.dice-image {
+    width: 4vmin;
+    height: 4vmin;
+}
+
+.stat-label {
+    font-family: 'Press Start 2P', sans-serif;
+    font-size: 1.5vmin;
+    position: relative;
+    color: white;
+    font-weight: bold;
+    width: 10vmin; 
+    text-align: right;
+    margin-right: 1.5vmin;
+    display: flex;
+    align-items: center;
+    gap: 1vmin;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.icon-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip {
+    font-family: 'Press Start 2P', sans-serif;
+    position: absolute;
+    left: 50%;
+    bottom: -2vmin; 
+    transform: translateX(-50%);
+    background: rgba(139, 69, 19, 0.8);
+    color: white;
+    font-size: 1.2vmin;
+    padding: 0.8vmin 1vmin;
+    border-radius: 0.8vmin;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+
+.icon-wrapper:hover .tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+.filled-life { background: green; }
+.filled-speed { background: orange; }
+.filled-attack { background: red; }
+.filled-defense { background: blue; }
+.empty { background: #444; } 

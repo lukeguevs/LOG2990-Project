@@ -5,7 +5,6 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { Routes, provideRouter, withHashLocation } from '@angular/router';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
-import { CharacterSelectionPageComponent } from '@app/pages/character-selection-page/character-selection-page.component';
 import { EditorCreatorPageComponent } from '@app/pages/editor-creator-page/editor-creator-page.component';
 import { EditorPageComponent } from '@app/pages/editor-page/editor-page.component';
 import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-creation-page.component';
@@ -22,7 +21,6 @@ const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
     { path: 'home', component: MainPageComponent },
     { path: 'game-creation', component: GameCreationPageComponent },
-    { path: 'character-selection', component: CharacterSelectionPageComponent },
     { path: 'loading', component: LoadingPageComponent },
     { path: 'admin', component: AdminPageComponent },
     { path: 'settings-editor', component: EditorCreatorPageComponent },

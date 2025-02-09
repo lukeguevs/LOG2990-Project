@@ -185,6 +185,6 @@ describe('CardsComponent', () => {
     it('Should redirect to character selection page if the game exists', () => {
         component.onCardClick();
         expect(adminServiceSpy.getGameById).toHaveBeenCalled();
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['/character-selection']);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/stats']);
     });
 });
