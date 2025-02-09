@@ -179,7 +179,18 @@ describe('GridService', () => {
                 expect(grid[0][0].tile).toBe(TileTypes.ICE);
             });
         });
-
+        it('should delete the Item', () => {
+            service.grid$.pipe(take(1)).subscribe((grid) => {
+                grid[0][0].item.name = ItemId.Item5;
+            });
+            const mockItem = document.createElement('div');
+            mockItem.id = ItemId.Item5;
+            service.draggedItemCoords = [0, 0];
+            service.dropDeleteItem();
+            service.grid$.pipe(take(1)).subscribe((grid) => {
+                expect(grid[0][0].item.name).toBe('');
+            });
+        });
         it('should handle door toggle', () => {
             service.clickedTile = TileTypes.DOOR;
             service.isMoving = false;

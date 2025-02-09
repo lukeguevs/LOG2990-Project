@@ -65,9 +65,7 @@ export class ItemBarComponent implements OnInit {
                 id = id.replace('tile-', '');
                 item = document.getElementById(id);
                 if (item) this.dragDropService.setDraggable(item, true);
-                this.gridService.isDeleting = true;
-                this.gridService.isMoving = false;
-                this.gridService.updateItem(this.gridService.draggedItemCoords[0], this.gridService.draggedItemCoords[1]);
+                this.gridService.dropDeleteItem();
             } else {
                 item = document.getElementById(id);
                 if (item) this.dragDropService.setDraggable(item, true);

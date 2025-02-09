@@ -33,10 +33,7 @@ describe('ItemBarComponent', () => {
             'filterSectionsByMode',
             'filterItemsByMapSize',
         ]);
-        const gridSpy = jasmine.createSpyObj('GridService', ['updateItem']);
-        gridSpy.isDeleting = false;
-        gridSpy.isMoving = false;
-        gridSpy.draggedItemCoords = [0, 0];
+        const gridSpy = jasmine.createSpyObj('GridService', ['dropDeleteItem']);
 
         dragDropSpy.observeItemCounter.and.returnValue(itemCountSubject.asObservable());
 
@@ -125,9 +122,7 @@ describe('ItemBarComponent', () => {
             expect(mockElement.parentElement?.removeChild).toHaveBeenCalledWith(mockElement);
             expect(document.getElementById).toHaveBeenCalledWith('1');
             expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockElement, true);
-            expect(gridServiceSpy.isDeleting).toBe(true);
-            expect(gridServiceSpy.isMoving).toBe(false);
-            expect(gridServiceSpy.updateItem).toHaveBeenCalled();
+            expect(gridServiceSpy.dropDeleteItem).toHaveBeenCalled();
         });
 
         it('should handle drop event for non-tile item correctly', () => {

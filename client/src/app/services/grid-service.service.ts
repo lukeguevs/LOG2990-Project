@@ -25,7 +25,7 @@ export class GridService {
 
     constructor(private dragDropService: DragDropService) {
         this._gridSubject = new BehaviorSubject<BoardCell[][]>([]);
-        this.grid$ = this.gridSubject.asObservable();
+        this.grid$ = this._gridSubject.asObservable();
     }
     get game(): GridGame {
         return this._game;
@@ -148,7 +148,7 @@ export class GridService {
                                 } else existingItem = document.getElementById(existingItemId);
                                 if (existingItem) {
                                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
-                                    this.gridSubject.next(grid);
+                                    this._gridSubject.next(grid);
                                     return;
                                 }
                             }
@@ -209,7 +209,7 @@ export class GridService {
                         }),
                     )
                     .subscribe((updatedGrid) => {
-                        this.gridSubject.next(updatedGrid);
+                        this._gridSubject.next(updatedGrid);
                     });
             }
         }
@@ -255,7 +255,7 @@ export class GridService {
             }
         }
         const newGrid = this.createNewGrid(this._game.grid);
-        this.gridSubject.next(newGrid);
+        this._gridSubject.next(newGrid);
     }
 
     resetGrid() {
@@ -273,7 +273,7 @@ export class GridService {
                 }
             }
             const newGrid = this.createNewGrid(this.game.grid);
-            this.gridSubject.next(newGrid);
+            this._gridSubject.next(newGrid);
         });
         this._isDeleting = false;
     }
@@ -296,12 +296,19 @@ export class GridService {
                         }
                     }
                 } else {
-                    this.gridSubject.next(grid);
+                    this._gridSubject.next(grid);
                     return;
                 }
             }
-            this.gridSubject.next(grid);
+            this._gridSubject.next(grid);
         });
+    }
+
+    dropDeleteItem() {
+        this._isDeleting = true;
+        this._isMoving = false;
+        this.updateItem(this._draggedItemCoords[0], this._draggedItemCoords[1]);
+        this._isDeleting = false;
     }
 
     toggleDoor(cell: TileTypes) {
@@ -316,7 +323,7 @@ export class GridService {
     }
 
     getItem(rowIndex: number, colIndex: number): string {
-        const grid = this.gridSubject.getValue();
+        const grid = this._gridSubject.getValue();
         return grid[rowIndex][colIndex].item.name;
     }
 
@@ -334,7 +341,7 @@ export class GridService {
             }
 
             grid[rowIndex][colIndex].tile = cell;
-            this.gridSubject.next(grid);
+            this._gridSubject.next(grid);
         });
     }
 
@@ -361,7 +368,7 @@ export class GridService {
                 }),
             )
             .subscribe((updatedGrid) => {
-                this.gridSubject.next(updatedGrid);
+                this._gridSubject.next(updatedGrid);
             });
     }
 }
