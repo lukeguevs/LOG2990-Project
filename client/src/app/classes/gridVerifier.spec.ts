@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GridGame } from '@app/classes/grid';
-import { GameSizes, ItemTypes, TileTypes } from '@common/constants';
 import { GridVerifier } from '@app/classes/gridVerifier';
+import { GameSizes, ItemTypes, TileTypes } from '@common/constants';
 
 describe('GridVerifier', () => {
     let game: GridGame;
@@ -14,8 +14,8 @@ describe('GridVerifier', () => {
 
         game.grid[0][0].item.name = ItemTypes.STARTING_POINT;
         game.grid[0][1].item.name = ItemTypes.STARTING_POINT;
-        game.grid[0][2].item.name = 'item';
-        game.grid[0][3].item.name = 'item';
+        game.grid[0][2].item.name = ItemTypes.ITEM;
+        game.grid[0][3].item.name = ItemTypes.ITEM;
     });
 
     describe('validateGameMapFromFrontend', () => {
@@ -42,6 +42,11 @@ describe('GridVerifier', () => {
             expect(errors).toContain('Pas tous les items ont été placés.');
         });
 
+        it('should return an error if the tiles are not valid in door placement validation', () => {
+            const errors = GridVerifier['isDoorValid'](game.grid, game.grid.length + 1, game.grid.length + 1);
+            expect(errors).toContain('Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe');
+        });
+
         it('should return an error if not all starting points are placed', () => {
             game.grid[0][1].item.name = '';
 
@@ -64,16 +69,23 @@ describe('GridVerifier', () => {
             expect(errors).toContain('Les items ne peuvent pas être placés sur des tuiles de mur');
         });
 
-        it('should return an error if door has walls incorrectly placed', () => {
-            game.grid[1][1].tile = TileTypes.DOOR;
-            game.grid[1][0].tile = TileTypes.WALL;
-            game.grid[1][2].tile = TileTypes.WALL;
-            game.grid[0][1].tile = TileTypes.WALL;
-            game.grid[2][1].tile = TileTypes.WALL;
+        describe('areDoorsValid', () => {
 
-            const errors = GridVerifier.validateGameMapFromFrontend(game);
-            expect(errors).toContain('Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe');
-        });
+            it('should validate a horizontally valid door', () => {
+                game.grid[1][1].tile = TileTypes.DOOR;
+                game.grid[1][0].tile = TileTypes.WALL;
+                game.grid[1][2].tile = TileTypes.WALL;
+                expect(GridVerifier['areDoorsValid'](game)).toBeTrue();
+            })
+
+            it('should valide a vertically valid door', () => {
+                game.grid[1][1].tile = TileTypes.DOOR;
+                game.grid[0][1].tile = TileTypes.WALL;
+                game.grid[2][1].tile = TileTypes.WALL;
+                expect(GridVerifier['areDoorsValid'](game)).toBeTrue();
+            })
+
+        })
 
         it('should return an error if door is on the edge of the board', () => {
             game.grid[0][0].tile = TileTypes.DOOR;
