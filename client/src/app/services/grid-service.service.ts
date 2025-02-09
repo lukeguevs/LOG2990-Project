@@ -257,7 +257,6 @@ export class GridService {
         const newGrid = this.createNewGrid(this._game.grid);
         this._gridSubject.next(newGrid);
     }
-
     resetGrid() {
         this._isDeleting = true;
         this._isMoving = false;
@@ -277,8 +276,17 @@ export class GridService {
         });
         this._isDeleting = false;
     }
-
-    updateItem(rowIndex: number, colIndex: number) {
+    getItem(rowIndex: number, colIndex: number): string {
+        const grid = this._gridSubject.getValue();
+        return grid[rowIndex][colIndex].item.name;
+    }
+    dropDeleteItem() {
+        this._isDeleting = true;
+        this._isMoving = false;
+        this.updateItem(this._draggedItemCoords[0], this._draggedItemCoords[1]);
+        this._isDeleting = false;
+    }
+    private updateItem(rowIndex: number, colIndex: number) {
         this.grid$.pipe(take(1)).subscribe((grid) => {
             let id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
             if (id.includes(ItemId.Item7)) {
@@ -304,14 +312,7 @@ export class GridService {
         });
     }
 
-    dropDeleteItem() {
-        this._isDeleting = true;
-        this._isMoving = false;
-        this.updateItem(this._draggedItemCoords[0], this._draggedItemCoords[1]);
-        this._isDeleting = false;
-    }
-
-    toggleDoor(cell: TileTypes) {
+    private toggleDoor(cell: TileTypes) {
         if (cell !== TileTypes.DOOR && this._clickedTile === TileTypes.DOOR && !this._isMoving) {
             return TileTypes.DOOR;
         } else if (cell === TileTypes.DOOR && !this._isMoving) {
@@ -322,12 +323,7 @@ export class GridService {
         return cell;
     }
 
-    getItem(rowIndex: number, colIndex: number): string {
-        const grid = this._gridSubject.getValue();
-        return grid[rowIndex][colIndex].item.name;
-    }
-
-    updateTile(rowIndex: number, colIndex: number) {
+    private updateTile(rowIndex: number, colIndex: number) {
         this.grid$.pipe(take(1)).subscribe((grid) => {
             let cell = grid[rowIndex][colIndex].tile;
             if (!this._isDeleting) {
@@ -345,7 +341,7 @@ export class GridService {
         });
     }
 
-    handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
+    private handleTileUpdate(existingItem: HTMLElement, rowIndex: number, colIndex: number) {
         this.grid$
             .pipe(
                 take(1),
