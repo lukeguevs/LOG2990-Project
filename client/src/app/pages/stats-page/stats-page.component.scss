@@ -1,235 +1,122 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
 html, body {
     height: 100%;
-    margin: 0; 
+    margin: 0;
 }
-
 
 .page-title {
     font-family: 'Press Start 2P', sans-serif;
-    font-size: 18px;
+    font-size: 4vmin;
     color: white; 
     text-align: center;
-    margin-top: 10px;
-    margin-bottom: 10px;
+    margin-top: 6vmin;
+    margin-bottom: 1vmin;
     text-transform: uppercase;
     letter-spacing: 2px;
     font-weight: bold;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);}
+
+.main-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 94%;
+    background-image: url('/assets/gif_stats.gif');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.arrow {
+    position: absolute;
+    top: 7vmin;
+    left: 3vmin;
+    width: 8vmin;
+    height: auto;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.arrow:hover {
+    transform: scale(1.1);
 }
 
 .validate-btn {
     font-family: 'Press Start 2P', sans-serif;
-    position: fixed;
-    bottom: 32px;
-    right: 20px;
+    position: absolute;
+    bottom: 3vmin;
+    right: 4vmin;
     background-color: #007bff88;
     color: white;
-    font-size: 16px;
-    padding: 10px 20px;
+    font-size: 3vmin;
+    padding: 2vmin 4vmin;
     border: none;
-    border-radius: 5px;
+    border-radius: 2vmin;
     cursor: pointer;
     transition: background 0.3s;
 }
 
 .validate-btn:disabled {
-    opacity: 0.7;  
-    cursor: not-allowed;  
+    opacity: 0.7;
+    cursor: not-allowed;
 }
 
 .validate-btn:not(:disabled):hover {
     background-color: #0056b3;
 }
 
-.arrow {
-    position: fixed;
-    top: 40px;
-    left: 15px;
-    width: 45px;  
-    height: auto;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.pedestal {
-    position: absolute;
-    bottom: -25px; 
-    left: 50%;
-    transform: translateX(-50%); 
-    width: 260px; 
-    height: auto; 
-    z-index: 1; 
-}
-
-.arrow:hover {
-    transform: scale(1.2); 
-}
-
-.main-container {
+.content {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    height: 100%;
-    max-height: 92%;
-    justify-content: center;
-    background-image: url('/assets/gif_stats.gif');
-    background-size: cover;        
-    background-position: center;   
-    background-repeat: no-repeat;  
+    width: 90vmin;
+    margin-top: 5vmin;
 }
-
-
-.image-container {
-    width: 300px; 
-    height: 300px; 
-    position: relative; 
-    top: 49.5vmin;
-  }
-  
-  .character-image {
-    position: relative;
-    z-index: 2;
-    bottom: 6vmin;
-    right: 4vmin;
-    width: 30vmin; 
-    height: 30vmin;; 
-    object-fit: cover; 
-  }
-  
-
-.stats-container {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;  
-    justify-content: center;
-    gap: 5px; 
-    width: 80%;
-    max-width: 340px; 
-    background-color: rgb(155, 144, 69); 
-    max-height: 300px;
-    border-radius: 10px;
-}
-
-.stat-label {
-    color: white;
-    font-weight: bold;
-    width: 80px; 
-    text-align: right;
-    margin-right: 10px;
-}
-
-
-.bar-square {
-    width: 25px;
-    height: 25px;
-    border: 2px solid #fff;
-    cursor: pointer;
-    transition: background 0.2s;
-    border-radius: 8px;
-}
-
-.stats-row {
-    display: flex;
-    align-items: center;
-    justify-content: column;
-    width: 100%;
-    max-width: 400px;
-    gap: 10px; 
-}
-
-.stats-bar {
-    display: flex;
-    align-items: center; 
-    gap: 5px; 
-    justify-content: center;
-    
-}
-
-.info-icon {
-    width: 32px;  
-    height: 32px;
-    cursor: pointer; 
-    margin-right: 5px; 
-}
-
-
-.bar-container {
-    margin-left: 10px; 
-    display: flex;
-    gap: 2px;
-}
-
-
-.dice-container {
-    display: flex;
-    gap: 5px;
-}
-
-.dice-image {
-    width: 30px;
-    height: 30px;
-}
-
-.stat-label {
-    font-family: 'Press Start 2P', sans-serif;
-    font-size: 10px;
-    position: relative;
-    color: white;
-    font-weight: bold;
-    width: 80px; 
-    text-align: right;
-    margin-right: 10px;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    text-align: left;
-    white-space: nowrap;
-}
-
-.icon-wrapper {
-    position: relative;
-    display: inline-block;
-}
-
-.tooltip {
-    font-family: 'Press Start 2P', sans-serif;
-    position: absolute;
-    left: 50%;
-    bottom: 125%; 
-    transform: translateX(-50%);
-    background: rgba(139, 69, 19, 0.8);
-    color: white;
-    font-size: 8px;
-    padding: 5px 8px;
-    border-radius: 5px;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s, visibility 0.2s;
-}
-
-.icon-wrapper:hover .tooltip {
-    opacity: 1;
-    visibility: visible;
-}
-
-.filled-life { background: green; }
-.filled-speed { background: orange; }
-.filled-attack { background: red; }
-.filled-defense { background: blue; }
-.empty { background: #444; } 
 
 .avatars-container {
     display: grid;
     grid-template-columns: repeat(2, 1fr); 
-    gap: 2vmin; 
-    align-items: center;
-    justify-content: flex-start; 
-    width: fit-content; 
-    margin-left: 0vmin; 
+    gap: 2vmin;
     position: relative;
-    left: -50vmin;
+    left: 20vmin;
+    bottom: 10vmin;
+    margin-left: 3vmin;
+    justify-self: flex-start; 
+    text-align: left;
+    margin-right: auto;
+}
 
+
+.image-container {
+    position: relative;
+    top: 10vmin;
+    width: 40vmin;
+    height: 40vmin;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.character-image {
+    position: absolute;
+    width: 60vmin;
+    z-index: 2; 
+}
+
+.pedestal {
+    position: absolute;
+    bottom: -25vmin;
+    z-index: 1;
+}
+
+
+.stats-container {
+    width: 47.4vmin;
+    height: 26vmin;
+    background-color: rgb(155, 144, 69);
+    border-radius: 2vmin;
+    margin-top: 5vmin;
+    position: relative;
+    bottom: 20vmin;
 }

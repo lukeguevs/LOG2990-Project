@@ -69,7 +69,7 @@ export class CardsComponent implements OnInit {
                     alert("Le jeu n'est plus visible.");
                     this.gameUpdated.emit();
                 } else {
-                    this.router.navigate(['/character-selection']);
+                    this.router.navigate(['/stats']);
                 }
             },
             error: (err) => {
