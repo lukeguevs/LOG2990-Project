@@ -2,12 +2,13 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { GameGridComponent } from './game-grid.component';
 import { GridService } from '@app/services/grid-service.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { of } from 'rxjs';
 import { NgOptimizedImage } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GridVerifier } from '@app/classes/gridVerifier';
 import { Html2CanvasWrapper } from '@app/interfaces/wrappers.spec';
-import { GameSizes } from '@common/constants';
+import { GAME_DATA, GameSizes, TileTypes } from '@common/constants';
+import { ItemId } from '@app/interfaces/items';
+import { BehaviorSubject } from 'rxjs';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
@@ -15,29 +16,23 @@ describe('GameGridComponent', () => {
     let gridServiceSpy: jasmine.SpyObj<GridService>;
 
     beforeEach(async () => {
-        const gridServiceSpyObj = jasmine.createSpyObj('GridService', [
-            'init',
-            'getCursorStyle',
-            'onDrop',
-            'allowDrop',
-            'onDragStart',
-            'onMouseUp',
-            'onMouseDown',
-            'resetGrid',
-            'getImage',
-            'getTileContent',
-            'getItem',
-            'getItemImage',
-            'getItemDescription',
-            'getId',
-            'createNewGrid',
-            'showError',
-        ]);
-        gridServiceSpyObj.grid$ = of([]);
-        gridServiceSpyObj.size = 10;
-        gridServiceSpyObj.isTooltipVisible = false;
-        gridServiceSpyObj.game = { grid: [] };
-        gridServiceSpyObj.objectGrid = { board: [] };
+        const gridServiceSpyObj = jasmine.createSpyObj(
+            'GridService',
+            ['init', 'onDrop', 'allowDrop', 'onDragStart', 'onMouseUp', 'onMouseDown', 'resetGrid', 'getItem', 'createNewGrid'],
+            {
+                grid$: new BehaviorSubject(GAME_DATA.board),
+                gridSubject: new BehaviorSubject(GAME_DATA.board),
+                clickedTile: TileTypes.DEFAULT,
+                objectGrid: { gridSize: '10' },
+                game: { grid: GAME_DATA.board },
+                isTooltipVisible: false,
+            },
+        );
+        const grid = gridServiceSpyObj.gridSubject.value;
+        grid[0][0].item.name = ItemId.Item7 + 'A';
+        grid[0][0].item.description = 'desc';
+        grid[0][0].tile = TileTypes.ICE;
+        gridServiceSpyObj.gridSubject.next(grid);
 
         const snackBarSpyObj = jasmine.createSpyObj('MatSnackBar', ['open']);
 
@@ -65,12 +60,7 @@ describe('GameGridComponent', () => {
     it('should initialize grid on ngOnInit', () => {
         component.ngOnInit();
         expect(gridServiceSpy.init).toHaveBeenCalled();
-        expect(component.grid).toEqual([]);
-    });
-
-    it('should get cursor style from GridService', () => {
-        gridServiceSpy.getCursorStyle.and.returnValue('default');
-        expect(component.getCursorStyle()).toBe('default');
+        expect(component.grid).toEqual(GAME_DATA.board);
     });
 
     it('should call GridService methods on drag and drop events', () => {
@@ -99,38 +89,8 @@ describe('GameGridComponent', () => {
         expect(gridServiceSpy.resetGrid).toHaveBeenCalled();
     });
 
-    it('should get image from GridService', () => {
-        gridServiceSpy.getImage.and.returnValue('image.png');
-        expect(component.getImage(0, 0)).toBe('image.png');
-    });
-
-    it('should get tile content from GridService', () => {
-        gridServiceSpy.getTileContent.and.returnValue('content');
-        expect(component.getTileContent(0, 0)).toBe('content');
-    });
-
-    it('should get item from GridService', () => {
-        gridServiceSpy.getItem.and.returnValue('item');
-        expect(component.getItem(0, 0)).toBe('item');
-    });
-
-    it('should get item image from GridService', () => {
-        gridServiceSpy.getItemImage.and.returnValue('item.png');
-        expect(component.getItemImage(0, 0)).toBe('item.png');
-    });
-
-    it('should get item description from GridService', () => {
-        gridServiceSpy.getItemDescription.and.returnValue('description');
-        expect(component.getItemDescription(0, 0)).toBe('description');
-    });
-
     it('should get tile size', () => {
         expect(component.getTileSize()).toBe('calc(70vmin / 10)');
-    });
-
-    it('should get id from GridService', () => {
-        gridServiceSpy.getId.and.returnValue('id');
-        expect(component.getId(0, 0)).toBe('id');
     });
 
     it('should get size from GridService', () => {
@@ -195,6 +155,7 @@ describe('GameGridComponent', () => {
             expect(component.visibilityChange.emit).toHaveBeenCalledWith(true);
         }));
     });
+
     describe('takeScreenshot', () => {
         let querySelectorSpy: jasmine.Spy;
         let html2canvasSpy: jasmine.Spy;
@@ -206,16 +167,15 @@ describe('GameGridComponent', () => {
             // @ts-ignore
             html2canvasSpy = spyOn(Html2CanvasWrapper, 'html2canvas').and.resolveTo({
                 toDataURL: jasmine.createSpy().and.returnValue('data:image/png;base64,mockImageData'),
-            } as unknown);
+            } as unknown as HTMLCanvasElement);
             setItemSpy = spyOn(sessionStorage, 'setItem');
             alertSpy = spyOn(window, 'alert');
         });
 
         it('should take screenshot successfully', fakeAsync(() => {
             querySelectorSpy.and.returnValue({} as Element);
-            const mockCanvas = jasmine.createSpyObj('HTMLCanvasElement', ['getContext', 'toDataURL']);
-            html2canvasSpy.and.returnValue(Promise.resolve(mockCanvas));
             component.takeScreenshot();
+            tick();
 
             expect(querySelectorSpy).toHaveBeenCalledWith('.grid');
         }));
@@ -243,5 +203,39 @@ describe('GameGridComponent', () => {
             expect(setItemSpy).not.toHaveBeenCalled();
             expect(alertSpy).toHaveBeenCalledWith(error);
         }));
+    });
+
+    describe('Getters', () => {
+        it('should return tile image', () => {
+            expect(component.getImage(0, 0)).toBe('./assets/images/IceTile.png');
+        });
+        it('should return item image', () => {
+            gridServiceSpy.getItem.and.returnValue(ItemId.Item7 + 'A');
+            expect(component.getItemImage(0, 0)).toBe('./assets/circles/7.png');
+        });
+        it('should return item description', () => {
+            expect(component.getItemDescription(0, 0)).toBe('desc');
+            Object.defineProperty(gridServiceSpy, 'clickedTile', {
+                get: () => {
+                    return TileTypes.ICE;
+                },
+            });
+            expect(component.getItemDescription(0, 0)).toBe('');
+        });
+        it('should return item ID', () => {
+            gridServiceSpy.getItem.and.returnValue('tile-' + ItemId.Item7);
+            expect(component.getId(0, 0)).toBe('tile-' + ItemId.Item7);
+            gridServiceSpy.getItem.and.returnValue(ItemId.Item7);
+            expect(component.getId(0, 0)).toBe('tile-' + ItemId.Item7);
+        });
+        it('should get cursor style', () => {
+            expect(component.getCursorStyle()).toBe('grab');
+            Object.defineProperty(gridServiceSpy, 'clickedTile', {
+                get: () => {
+                    return TileTypes.ICE;
+                },
+            });
+            expect(component.getCursorStyle()).toBe('default');
+        });
     });
 });

@@ -13,21 +13,25 @@ import { GridService } from '@app/services/grid-service.service';
     imports: [CommonModule, MatTooltip, MatTooltipModule],
 })
 export class TileBarComponent implements OnInit {
-    currentTileDescription = '';
-
     readonly tiles = TILES.filter((tile) => !PRELOAD_TILES.includes(tile));
     readonly preloadTiles = PRELOAD_TILES;
     readonly tileDescriptions = TILE_DESCRIPTIONS;
+    protected _currentTileDescription = '';
 
     constructor(
         private dragDropService: DragDropService,
         private gridService: GridService,
     ) {}
-
+    get currentTileDescription() {
+        return this._currentTileDescription;
+    }
+    set currentTileDescription(value: string) {
+        this._currentTileDescription = value;
+    }
     ngOnInit() {
         this.dragDropService.isDragging$.subscribe((isDragging) => {
             if (isDragging) {
-                this.currentTileDescription = '';
+                this._currentTileDescription = '';
             }
             this.gridService.clickedTile = TileTypes.DEFAULT;
         });
@@ -38,11 +42,11 @@ export class TileBarComponent implements OnInit {
     }
 
     onClick(tile: TileTypes) {
-        if (this.currentTileDescription !== tile) {
-            this.currentTileDescription = tile;
+        if (this._currentTileDescription !== tile) {
+            this._currentTileDescription = tile;
             this.gridService.clickedTile = tile;
         } else {
-            this.currentTileDescription = '';
+            this._currentTileDescription = '';
             this.gridService.clickedTile = TileTypes.DEFAULT;
         }
     }

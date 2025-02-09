@@ -93,8 +93,8 @@ describe('ItemBarComponent', () => {
         const mockGame = { gridSize: '10', gameMode: 'Classic' };
         spyOn(sessionStorage, 'getItem').and.returnValue(JSON.stringify(mockGame));
         component.ngOnInit();
-        expect(itemServiceSpy.setSize).toHaveBeenCalledWith(GameSizes.SMALL);
-        expect(itemServiceSpy.setMode).toHaveBeenCalledWith('Classic');
+        expect(itemServiceSpy.mapSize).toBe(GameSizes.SMALL);
+        expect(itemServiceSpy.mode).toBe('Classic');
     });
 
     it('should call dragDropService.onDragStart on dragstart', () => {

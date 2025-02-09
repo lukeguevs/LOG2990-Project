@@ -255,41 +255,7 @@ describe('GridService', () => {
                 expect(service.gridSubject.value[0][0].item.name).toBe(ItemId.Item7 + 'A');
             });
         });
-
-        it('should get correct cursor style', () => {
-            service.clickedTile = TileTypes.DEFAULT;
-            expect(service.getCursorStyle()).toBe('grab');
-
-            service.clickedTile = TileTypes.ICE;
-            expect(service.getCursorStyle()).toBe('default');
-        });
     });
-
-    describe('Getters', () => {
-        it('should return tile image', () => {
-            expect(service.getImage(0, 0)).toBe('./assets/images/GroundTile.png');
-        });
-
-        it('should return item image', () => {
-            service.gridSubject.value[0][0].item.name = ItemId.Item7 + 'A';
-            expect(service.getItemImage(0, 0)).toBe('./assets/circles/7.png');
-        });
-
-        it('should return item description', () => {
-            service.gridSubject.value[0][0].item.description = 'desc';
-            expect(service.getItemDescription(0, 0)).toBe('');
-            service.clickedTile = TileTypes.DEFAULT;
-            expect(service.getItemDescription(0, 0)).toBe('desc');
-        });
-
-        it('should return item ID', () => {
-            service.gridSubject.value[0][0].item.name = 'tile-' + ItemId.Item7;
-            expect(service.getId(0, 0)).toBe('tile-' + ItemId.Item7);
-            service.gridSubject.value[0][0].item.name = ItemId.Item7;
-            expect(service.getId(0, 0)).toBe('tile-' + ItemId.Item7);
-        });
-    });
-
     describe('handle Tile Update', () => {
         let mockItem: HTMLElement;
         beforeEach(() => {
@@ -314,7 +280,7 @@ describe('GridService', () => {
             service.isDeleting = true;
             service.handleTileUpdate(mockItem, 0, 0);
             service.gridSubject.value[0][0].tile = TileTypes.DOOR;
-            expect(service.getTileContent(0, 0)).toBe(TileTypes.DOOR);
+            expect(service.gridSubject.value[0][0].tile).toBe(TileTypes.DOOR);
         });
         it('should put back the item if a Non-Terrain tile is put under', () => {
             service.isDeleting = false;

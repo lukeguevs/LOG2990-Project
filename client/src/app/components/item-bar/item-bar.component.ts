@@ -40,8 +40,8 @@ export class ItemBarComponent implements OnInit {
         const game = sessionStorage.getItem('gameToEdit');
         if (game && game !== 'undefined') {
             const gameObject = JSON.parse(game) as Grid;
-            this.itemService.setSize(+gameObject.gridSize);
-            this.itemService.setMode(gameObject.gameMode);
+            this.itemService.mapSize = +gameObject.gridSize;
+            this.itemService.mode = gameObject.gameMode;
         }
     }
 
