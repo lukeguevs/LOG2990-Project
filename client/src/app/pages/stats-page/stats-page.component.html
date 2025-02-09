@@ -1,19 +1,27 @@
-
 <div class="main-container">
-  
     <img src="assets/arrow.png" alt="Retour" class="arrow" routerLink="/game-creation" />
     <button class="validate-btn" [disabled]="!isValid" (click)="validateStats()">Valider</button>
     <h2 class="page-title">Choisissez vos Stats</h2>
     <div class="image-container">
         <img [src]="selectedAvatar.animation" alt="Character Image" class="character-image" />
-        <app-player-name-selection>  </app-player-name-selection>  
+        <app-player-name-selection
+            class="username"
+            [isVisible]="showUsernameInput"
+            (isVisibleChange)="onUsernameVisibilityChange($event)"
+        ></app-player-name-selection
+        >>
+
         <img src="assets/big_pedestal.png" alt="Pedestal Image" class="pedestal" />
     </div>
-  
-    <div class="avatars-container">@for (avatar of avatars; track $index){<app-avatar-icon [avatar]="avatar" [isSelected]="selectedAvatar === avatar"
-      (selected)="onAvatarSelected(avatar)"></app-avatar-icon>}</div>
 
-    <app-character-stats class="stats-container">
-    </app-character-stats>
+    <div class="avatars-container">
+        @for (avatar of avatars; track $index){<app-avatar-icon
+            [avatar]="avatar"
+            [isSelected]="selectedAvatar === avatar"
+            (selected)="onAvatarSelected(avatar)"
+        ></app-avatar-icon
+        >}
     </div>
- 
+
+    <app-character-stats class="stats-container" (isValidChange)="onIsValidChange($event)"></app-character-stats>
+</div>

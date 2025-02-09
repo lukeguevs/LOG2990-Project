@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
-import { StatsPageComponent} from './stats-page.component';
+import { provideRouter } from '@angular/router';
+import { StatsPageComponent } from './stats-page.component';
 
 describe('StatsPageComponent', () => {
     let component: StatsPageComponent;
     let fixture: ComponentFixture<StatsPageComponent>;
-    let router: Router;
+    // let router: Router;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -15,12 +15,11 @@ describe('StatsPageComponent', () => {
 
         fixture = TestBed.createComponent(StatsPageComponent);
         component = fixture.componentInstance;
-        router = TestBed.inject(Router);
+        // router = TestBed.inject(Router);
         fixture.detectChanges();
     });
 
     it('should create', () => {
         expect(component).toBeTruthy();
     });
-
 });

@@ -4,6 +4,8 @@ export enum ItemCounts {
     BIG_ITEM = 6,
 }
 
+export const DICE_ARRAY = [1, 2, 3, 4, 5, 6];
+
 export enum GameSizes {
     SMALL = 10,
     MED = 15,

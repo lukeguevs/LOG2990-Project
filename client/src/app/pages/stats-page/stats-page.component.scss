@@ -46,7 +46,7 @@ html, body {
     position: absolute;
     bottom: 3vmin;
     right: 4vmin;
-    background-color: #007bff88;
+    background-color: #0056b3;
     color: white;
     font-size: 3vmin;
     padding: 2vmin 4vmin;
@@ -62,7 +62,8 @@ html, body {
 }
 
 .validate-btn:not(:disabled):hover {
-    background-color: #0056b3;
+    
+    background-color: #007bff88;
 }
 
 .content {
@@ -134,4 +135,8 @@ html, body {
     0 -4px 0 4px #6f5028,
     4px 4px 0 4px #7f5b2e,
     -4px -4px 0 4px #7f5b2e;
+}
+
+.username{
+    z-index: 3;
 }
