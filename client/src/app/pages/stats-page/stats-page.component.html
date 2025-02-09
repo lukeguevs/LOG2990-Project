@@ -1,4 +1,4 @@
-<!-- <app-player-name-selection>  </app-player-name-selection> -->
+
 <div class="main-container">
   
     <img src="assets/arrow.png" alt="Retour" class="arrow" routerLink="/game-creation" />
@@ -6,7 +6,7 @@
     <h2 class="page-title">Choisissez vos Stats</h2>
     <div class="image-container">
         <img [src]="selectedAvatar.animation" alt="Character Image" class="character-image" />
-       
+        <app-player-name-selection>  </app-player-name-selection>  
         <img src="assets/big_pedestal.png" alt="Pedestal Image" class="pedestal" />
     </div>
   
@@ -16,3 +16,4 @@
     <app-character-stats class="stats-container">
     </app-character-stats>
     </div>
+ 

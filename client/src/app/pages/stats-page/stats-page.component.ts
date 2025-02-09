@@ -4,10 +4,10 @@ import { Router, RouterLink } from '@angular/router';
 import { Avatar, avatars } from '@common/avatar';
 import {AvatarIconComponent} from '@app/components/avatar-icon/avatar-icon.component';
 import {CharacterStatsComponent} from '@app/components/character-stats/character-stats.component';
-//import { PlayerNameSelectionComponent } from '@app/components/player-name-selection/player-name-selection.component';
+import { PlayerNameSelectionComponent } from '@app/components/player-name-selection/player-name-selection.component';
 @Component({
     selector: 'app-stats-page',
-    imports: [CommonModule, RouterLink, AvatarIconComponent, CharacterStatsComponent],
+    imports: [CommonModule, RouterLink, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
     standalone: true,
     templateUrl: './stats-page.component.html',
     styleUrl: './stats-page.component.scss',
