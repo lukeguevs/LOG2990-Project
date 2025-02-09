@@ -1,19 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { Avatar, avatars } from '@common/avatar';
+import {AvatarIconComponent} from '@app/components/avatar-icon/avatar-icon.component';
 export const BASE_STATS = 4;
 export const UPGRADED_STATS = 6;
 export const BOOST = 2;
 
 @Component({
     selector: 'app-stats-page',
-    imports: [CommonModule, RouterLink],
+    imports: [CommonModule, RouterLink, AvatarIconComponent],
     standalone: true,
     templateUrl: './stats-page.component.html',
     styleUrl: './stats-page.component.scss',
 })
 export class StatsPageComponent {
-    @Input() characterImage: string = 'assets/Avatar_GIF/Ronin.gif';
+    @Input() selectedAvatar:Avatar = avatars[0];
+    avatars: Avatar[] = avatars;
     isValid: boolean = false;
     life: number = BASE_STATS;
     speed: number = BASE_STATS;
@@ -70,5 +73,9 @@ export class StatsPageComponent {
         }
 
         this.isValid = this.canValidate();
+    }
+
+    onAvatarSelected(avatar: Avatar) {
+        this.selectedAvatar = avatar; 
     }
 }

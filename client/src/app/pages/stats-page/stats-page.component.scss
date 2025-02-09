@@ -22,7 +22,7 @@ html, body {
 .validate-btn {
     font-family: 'Press Start 2P', sans-serif;
     position: fixed;
-    bottom: 20px;
+    bottom: 32px;
     right: 20px;
     background-color: #007bff88;
     color: white;
@@ -80,25 +80,21 @@ html, body {
     background-repeat: no-repeat;  
 }
 
-.container {
-    display: flex;
-    flex-direction: column;
-    align-items: center; 
-    justify-content: center;
-    height: 100vh; 
-    overflow: hidden; 
-}
 
 .image-container {
     width: 300px; 
     height: 300px; 
-    overflow: hidden; 
     position: relative; 
+    top: 49.5vmin;
   }
   
   .character-image {
-    width: 100%; 
-    height: auto; 
+    position: relative;
+    z-index: 2;
+    bottom: 6vmin;
+    right: 4vmin;
+    width: 30vmin; 
+    height: 30vmin;; 
     object-fit: cover; 
   }
   
@@ -224,3 +220,16 @@ html, body {
 .filled-attack { background: red; }
 .filled-defense { background: blue; }
 .empty { background: #444; } 
+
+.avatars-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 2vmin; 
+    align-items: center;
+    justify-content: flex-start; 
+    width: fit-content; 
+    margin-left: 0vmin; 
+    position: relative;
+    left: -50vmin;
+
+}

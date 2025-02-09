@@ -41,12 +41,6 @@ export type Player = {
     name: string;
 };
 
-export type Avatar={
-    name: string;
-    icon:string;
-    animation:string;
-    image:string;
-}
 
 export interface BoardCell {
     tile: TileTypes;
