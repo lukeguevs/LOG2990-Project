@@ -78,12 +78,21 @@ html, body {
     grid-template-columns: repeat(2, 1fr); 
     gap: 2vmin;
     position: relative;
-    left: 20vmin;
-    bottom: 10vmin;
+    left: 28vmin;
+    bottom: 1vmin;
     margin-left: 3vmin;
-    justify-self: flex-start; 
-    text-align: left;
     margin-right: auto;
+    background-color: rgb(155, 144, 69);
+    padding: 2vmin;
+    border-radius: 1vmin; 
+    box-shadow:
+    0 0 0 4px #4d3a1e, 
+    4px 0 0 4px #5e4523,
+    -4px 0 0 4px #5e4523,
+    0 4px 0 4px #6f5028,
+    0 -4px 0 4px #6f5028,
+    4px 4px 0 4px #7f5b2e,
+    -4px -4px 0 4px #7f5b2e;
 }
 
 
@@ -102,21 +111,27 @@ html, body {
     position: absolute;
     width: 60vmin;
     z-index: 2; 
+    top:-20vmin;
 }
 
 .pedestal {
     position: absolute;
-    bottom: -25vmin;
+    width:45.5vmin;
+    top:29.4vmin;
     z-index: 1;
 }
 
 
 .stats-container {
-    width: 47.4vmin;
-    height: 26vmin;
-    background-color: rgb(155, 144, 69);
-    border-radius: 2vmin;
-    margin-top: 5vmin;
     position: relative;
-    bottom: 20vmin;
+    bottom:8vmin;
+    border-radius: 1.5vmin; 
+    box-shadow:
+    0 0 0 4px #4d3a1e, 
+    4px 0 0 4px #5e4523,
+    -4px 0 0 4px #5e4523,
+    0 4px 0 4px #6f5028,
+    0 -4px 0 4px #6f5028,
+    4px 4px 0 4px #7f5b2e,
+    -4px -4px 0 4px #7f5b2e;
 }

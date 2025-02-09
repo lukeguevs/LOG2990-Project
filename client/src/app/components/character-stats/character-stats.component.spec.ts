@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BASE_STATS, UPGRADED_STATS } from '@app/pages/stats-page/stats-page.component';
+//import { BASE_STATS, UPGRADED_STATS } from '@app/pages/stats-page/stats-page.component';
 import { CharacterStatsComponent } from './character-stats.component';
 
 describe('CharacterStatsComponent', () => {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 })
 export class PlayerNameSelectionComponent {
     backGround: string = 'assets/creationCardsBG.png';
-    isVisible: boolean = true;
+    @Input() isVisible: boolean = false;
     username: string = '';
     constructor(private router: Router) {}
 
