@@ -4,6 +4,8 @@ export enum ItemCounts {
     BIG_ITEM = 6,
 }
 
+export const DICE_ARRAY = [1, 2, 3, 4, 5, 6];
+
 export enum GameSizes {
     SMALL = 10,
     MED = 15,
@@ -40,6 +42,7 @@ export type Player = {
     imageAvatar: string;
     name: string;
 };
+
 
 export interface BoardCell {
     tile: TileTypes;
@@ -89,7 +92,6 @@ export const GRID_SIZE_ITEMS = new Map<string, number>([
     ['15', 4],
     ['20', 6],
 ]);
-
 
 export const GAME_DATA = {
     name: 'test',
