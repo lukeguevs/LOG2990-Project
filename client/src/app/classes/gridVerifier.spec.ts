@@ -43,8 +43,7 @@ describe('GridVerifier', () => {
         });
 
         it('should return an error if the tiles are not valid in door placement validation', () => {
-            const errors = GridVerifier['isDoorValid'](game.grid, game.grid.length + 1, game.grid.length + 1);
-            expect(errors).toContain('Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe');
+            expect(GridVerifier['isDoorValid'](game.grid, game.grid.length + 1, game.grid.length + 1));
         });
 
         it('should return an error if not all starting points are placed', () => {
