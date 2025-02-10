@@ -58,12 +58,12 @@ export class ItemBarComponent implements OnInit {
     }
 
     getItemLeft() {
-        const itemCount: number = this.dragDropService.observeItemCounter().getValue();
+        const itemCount: number = this.dragDropService.observeItemCounter().value;
         return `${itemCount}`;
     }
 
     getStartLeft() {
-        const startCount: number = this.dragDropService.observeStartCounter().getValue();
+        const startCount: number = this.dragDropService.observeStartCounter().value;
         return `${startCount}`;
     }
 

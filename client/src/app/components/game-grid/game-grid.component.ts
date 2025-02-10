@@ -91,6 +91,8 @@ export class GameGridComponent implements OnInit {
         let item = this.getItem(rowIndex, colIndex);
         if (item.includes('item-7')) {
             item = 'item-7';
+        } else if (item.includes(ItemId.ItemStartingPointRed)) {
+            item = ItemId.ItemStartingPointRed;
         }
         return itemImageMap[item as ItemId];
     }
