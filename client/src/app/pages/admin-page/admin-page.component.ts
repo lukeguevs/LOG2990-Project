@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
@@ -6,6 +7,7 @@ import { GameCardComponent } from '@app/components/game-card/game-card.component
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@common/constants';
 
+const REFRESH_INTERVAL = 10000;
 const FORMAT_CHARACTERS = 19;
 
 @Component({
@@ -38,6 +40,7 @@ export class AdminPageComponent implements OnInit {
     ngOnInit(): void {
         this.fetchGames();
         sessionStorage.clear();
+        setInterval(() => this.fetchGames(), REFRESH_INTERVAL);
     }
 
     fetchGames(): void {

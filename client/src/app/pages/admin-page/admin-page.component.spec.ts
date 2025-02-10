@@ -156,12 +156,14 @@ describe('AdminPageComponent', () => {
     });
 
     describe('onDeleteGame', () => {
-        it('should delete a game from the list', () => {
+        it('should delete a game and refresh the game list', () => {
+            spyOn(component, 'fetchGames');
             adminServiceSpy.deleteGame.and.returnValue(of(undefined));
+
             component.onDeleteGame('2');
+
             expect(adminServiceSpy.deleteGame).toHaveBeenCalledWith('2');
-            expect(component.games.length).toBe(2);
-            expect(component.games.find((game) => game._id === '2')).toBeUndefined();
+            expect(component.fetchGames).toHaveBeenCalled();
         });
         it('should set an error message if deleting a game fails', () => {
             const errorMessage = 'Deletion failed';
