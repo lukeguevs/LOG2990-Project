@@ -27,7 +27,9 @@ describe('GridService', () => {
 
         service = TestBed.inject(GridService);
         dragDropService = TestBed.inject(DragDropService) as jasmine.SpyObj<DragDropService>;
-        sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
+        const mockData = GAME_DATA;
+        mockData.board[0][0].item.name = ItemId.ItemStartingPointRed;
+        sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
         service['init']();
     });
 
