@@ -138,34 +138,34 @@ describe('GridService', () => {
             expect(service.isTooltipVisible).toBe(false);
         });
 
-        // it('should handle drop event', () => {
-        //     const mockEvent = new DragEvent('drop');
-        //     const mockDataTransfer = new DataTransfer();
-        //     mockDataTransfer.setData('text', 'tile-item-1,test description');
-        //     Object.defineProperty(mockEvent, 'dataTransfer', { value: mockDataTransfer });
+        it('should handle drop event', () => {
+            const mockEvent = new DragEvent('drop');
+            const mockDataTransfer = new DataTransfer();
+            mockDataTransfer.setData('text', 'tile-item-1,test description');
+            Object.defineProperty(mockEvent, 'dataTransfer', { value: mockDataTransfer });
 
-        //     const targetParent = document.createElement('div');
-        //     targetParent.className = 'tile';
-        //     const targetElement = document.createElement('div');
-        //     targetParent.setAttribute('data-row', '0');
-        //     targetParent.setAttribute('data-col', '0');
-        //     targetParent.appendChild(targetElement);
-        //     Object.defineProperty(mockEvent, 'target', { value: targetElement });
+            const targetParent = document.createElement('div');
+            targetParent.className = 'tile';
+            const targetElement = document.createElement('div');
+            targetParent.setAttribute('data-row', '0');
+            targetParent.setAttribute('data-col', '0');
+            targetParent.appendChild(targetElement);
+            Object.defineProperty(mockEvent, 'target', { value: targetElement });
 
-        //     spyOn(service['gridSubject'], 'next');
+            spyOn(service['gridSubject'], 'next');
 
-        //     dragDropService.giveItemId.and.returnValue('tile-' + ItemId.Item1);
+            dragDropService.giveItemId.and.returnValue('tile-' + ItemId.Item1);
 
-        //     service.onDrop(mockEvent);
+            service.onDrop(mockEvent);
 
-        //     expect(dragDropService.setIsDragging).toHaveBeenCalledWith(false);
-        //     service.grid$.pipe(take(1)).subscribe((grid) => {
-        //         expect(grid[0][0].item.name).toBe(ItemId.Item1);
-        //         expect(grid[0][0].item.description).toBe('test description');
-        //         expect(grid[1][1].item.name).toBe('');
-        //         expect(grid[1][1].item.description).toBe('');
-        //     });
-        // });
+            expect(dragDropService.setIsDragging).toHaveBeenCalledWith(false);
+            service.grid$.pipe(take(1)).subscribe((grid) => {
+                expect(grid[0][0].item.name).toBe(ItemId.Item1);
+                expect(grid[0][0].item.description).toBe('test description');
+                expect(grid[1][1].item.name).toBe('');
+                expect(grid[1][1].item.description).toBe('');
+            });
+        });
     });
 
     describe('Grid Manipulation', () => {
