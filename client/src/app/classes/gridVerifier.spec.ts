@@ -69,22 +69,20 @@ describe('GridVerifier', () => {
         });
 
         describe('areDoorsValid', () => {
-
             it('should validate a horizontally valid door', () => {
                 game.grid[1][1].tile = TileTypes.DOOR;
                 game.grid[1][0].tile = TileTypes.WALL;
                 game.grid[1][2].tile = TileTypes.WALL;
                 expect(GridVerifier['areDoorsValid'](game)).toBeTrue();
-            })
+            });
 
             it('should valide a vertically valid door', () => {
                 game.grid[1][1].tile = TileTypes.DOOR;
                 game.grid[0][1].tile = TileTypes.WALL;
                 game.grid[2][1].tile = TileTypes.WALL;
                 expect(GridVerifier['areDoorsValid'](game)).toBeTrue();
-            })
-
-        })
+            });
+        });
 
         it('should return an error if door is on the edge of the board', () => {
             game.grid[0][0].tile = TileTypes.DOOR;
