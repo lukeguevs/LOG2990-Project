@@ -11,6 +11,7 @@ fdescribe('AdminPageComponent', () => {
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
     let mockGames: Game[];
     let routerSpy: jasmine.SpyObj<Router>;
+    let mockGame: Game;
 
     beforeEach(async () => {
         const adminServiceMock = jasmine.createSpyObj('AdminService', ['getAllGames', 'getGameById', 'updateVisibility', 'deleteGame']);
@@ -22,6 +23,16 @@ fdescribe('AdminPageComponent', () => {
             { _id: '2', name: 'Game 2', gameMode: 'CTF', gridSize: 15, isHidden: false, imagePayload: '', description: '', lastModified: '' },
             { _id: '3', name: 'Game 3', gameMode: 'Classic', gridSize: 20, isHidden: true, imagePayload: '', description: '', lastModified: '' },
         ];
+        mockGame = {
+            _id: '1',
+            name: 'Test Game',
+            gameMode: 'Classic',
+            gridSize: 10,
+            isHidden: false,
+            imagePayload: '',
+            description: '',
+            lastModified: '2024-02-09T12:34:56Z', // Typical timestamp
+        };
 
         adminServiceMock.getAllGames.and.returnValue(of([]));
 
@@ -164,6 +175,18 @@ fdescribe('AdminPageComponent', () => {
                 expect(component.errorMessage).toBe('Error deleting game:' + errorMessage);
                 expect(component.games.length).toBe(mockGames.length);
             }
+        });
+    });
+    describe('formatGame', () => {
+        it('should format lastModified correctly when valid', () => {
+            const formattedGame = component.formatGame(mockGame);
+            expect(formattedGame.lastModified).toBe('2024-02-09 12:34:56');
+        });
+
+        it('should return N/A if lastModified is null or undefined', () => {
+            mockGame.lastModified = null as unknown as string;
+            const formattedGame = component.formatGame(mockGame);
+            expect(formattedGame.lastModified).toBe('N/A');
         });
     });
 });
