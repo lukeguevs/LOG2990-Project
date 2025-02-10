@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
