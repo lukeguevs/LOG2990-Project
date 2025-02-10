@@ -5,7 +5,7 @@ import { Game } from '@common/constants';
 import { of, throwError } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
 
-fdescribe('AdminPageComponent', () => {
+describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let fixture: ComponentFixture<AdminPageComponent>;
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
