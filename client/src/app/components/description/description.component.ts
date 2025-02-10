@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
 import { Grid } from '@common/constants';
 import { firstValueFrom } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
     selector: 'app-description',
@@ -18,6 +19,7 @@ export class DescriptionComponent implements OnInit {
     private _gameObject: Grid;
 
     constructor(
+        private errorMessage: MatSnackBar,
         private router: Router,
         private editorService: EditorService,
     ) {}
@@ -28,6 +30,15 @@ export class DescriptionComponent implements OnInit {
     set gameObject(gameObject: Grid) {
         this._gameObject = gameObject;
     }
+
+    showError(message: string) {
+        this.errorMessage.open(message, 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
+    }
+
 
     ngOnInit() {
         const game = sessionStorage.getItem('gameToEdit');
@@ -87,12 +98,12 @@ export class DescriptionComponent implements OnInit {
                     if (error.error instanceof Array) {
                         const errors: string[] = [];
                         error.error.forEach((message) => errors.push(message + '\n'));
-                        alert(errors.join(''));
+                        this.showError(errors.join(''));
                         this.visibilityChange.emit(false);
                     } else if (error.error === 'Jeu non conforme') {
-                        alert("Erreur d'enregistrement : nom déjà utilisé");
+                        this.showError("Erreur d'enregistrement : nom déjà utilisé");
                     } else {
-                        alert("Erreur avec l'enregistrement, essayez plus tard");
+                        this.showError("Erreur avec l'enregistrement, essayez plus tard");
                     }
                 }
             }
