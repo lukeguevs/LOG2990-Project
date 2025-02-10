@@ -15,12 +15,19 @@ import { firstValueFrom } from 'rxjs';
 })
 export class DescriptionComponent implements OnInit {
     @Output() visibilityChange = new EventEmitter<boolean>();
-    gameObject: Grid;
+    private _gameObject: Grid;
 
     constructor(
         private router: Router,
         private editorService: EditorService,
     ) {}
+
+    get gameObject() {
+        return this._gameObject;
+    }
+    set gameObject(gameObject: Grid) {
+        this._gameObject = gameObject;
+    }
 
     ngOnInit() {
         const game = sessionStorage.getItem('gameToEdit');

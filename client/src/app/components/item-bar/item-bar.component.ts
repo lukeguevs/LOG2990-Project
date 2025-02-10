@@ -48,8 +48,8 @@ export class ItemBarComponent implements OnInit {
         const game = sessionStorage.getItem('gameToEdit');
         if (game && game !== 'undefined') {
             const gameObject = JSON.parse(game) as Grid;
-            this.itemService.setSize(+gameObject.gridSize);
-            this.itemService.setMode(gameObject.gameMode);
+            this.itemService.mapSize = +gameObject.gridSize;
+            this.itemService.mode = gameObject.gameMode;
         }
     }
 
@@ -78,9 +78,7 @@ export class ItemBarComponent implements OnInit {
                 id = id.replace('tile-', '');
                 item = document.getElementById(id);
                 if (item) this.dragDropService.setDraggable(item, true);
-                this.gridService.isDeleting = true;
-                this.gridService.isMoving = false;
-                this.gridService.updateItem(this.gridService.draggedItemCoords[0], this.gridService.draggedItemCoords[1]);
+                this.gridService.dropDeleteItem();
             } else {
                 item = document.getElementById(id);
                 if (item) {
