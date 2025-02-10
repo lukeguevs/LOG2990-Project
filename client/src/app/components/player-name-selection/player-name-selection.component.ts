@@ -15,7 +15,7 @@ export class PlayerNameSelectionComponent {
     backGround: string = 'assets/creationCardsBG.png';
     username: string = '';
     constructor(private router: Router) {}
-    
+
     validateUsername(): boolean {
         if (this.username.trim()) {
             return true;
