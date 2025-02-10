@@ -19,6 +19,8 @@ describe('GridService', () => {
             'incrementItemCounter',
             'decrementItemCounter',
             'giveItemId',
+            'incrementObject',
+            'decrementObject',
         ]);
 
         TestBed.configureTestingModule({

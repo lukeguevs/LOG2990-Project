@@ -19,6 +19,8 @@ describe('GridService', () => {
             'onDragStart',
             'setIsDragging',
             'giveItemId',
+            'incrementObject',
+            'decrementObject',
         ]);
 
         TestBed.configureTestingModule({
