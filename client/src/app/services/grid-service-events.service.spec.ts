@@ -68,7 +68,7 @@ describe('GridService', () => {
             mockItem.id = ItemId.Item1;
             getItemSpy.and.returnValue(mockItem);
             sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
-            service['init']()
+            service['init']();
             service.isDragging = true;
             const mockParent = document.createElement('div');
             mockParent.classList.add('tile');
@@ -78,14 +78,14 @@ describe('GridService', () => {
             const mockTarget = document.createElement('div');
             mockParent.appendChild(mockTarget);
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-            //@ts-ignore
+            // @ts-ignore
             const updateTileSpy = spyOn(service, 'updateTile');
-            //@ts-ignore
+            // @ts-ignore
             spyOn(service, 'handleTileUpdate');
 
             service.onMouseMove(mockEvent);
             expect(updateTileSpy).toHaveBeenCalled();
-                expect(service['handleTileUpdate']).toHaveBeenCalled();
+            expect(service['handleTileUpdate']).toHaveBeenCalled();
         });
     });
 
@@ -113,7 +113,7 @@ describe('GridService', () => {
 
         beforeEach(() => {
             mockEvent = new MouseEvent('mouseup', { button: 2 });
-            //@ts-ignore
+            // @ts-ignore
             updateItemSpy = spyOn(service, 'updateItem');
             service.isDeleting = true;
             service.isMoving = false;
@@ -155,7 +155,7 @@ describe('GridService', () => {
         let handleTileUpdateSpy: jasmine.Spy;
         beforeEach(() => {
             mockEvent = new MouseEvent('mousedown', { button: 0 });
-            //@ts-ignore
+            // @ts-ignore
             handleTileUpdateSpy = spyOn(service, 'handleTileUpdate');
             const centerContent = document.createElement('div');
             centerContent.className = 'center-content';
@@ -163,7 +163,7 @@ describe('GridService', () => {
             centerContent.setAttribute('data-col', '0');
             Object.defineProperty(mockEvent, 'target', { value: centerContent });
             sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
-            service['init']()
+            service['init']();
         });
 
         it('should set isDeleting and isDragging to true and isDeleting to false if a tile is clicked on grid', () => {

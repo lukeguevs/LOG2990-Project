@@ -1,4 +1,4 @@
-import {  TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { GAME_DATA, TileTypes } from '@common/constants';
 import { take } from 'rxjs/operators';
@@ -168,10 +168,17 @@ describe('GridService', () => {
         // });
     });
 
-
     describe('Grid Manipulation', () => {
-        const mockItem = document.createElement('div');
-        mockItem.id = ItemId.Item5;
+        beforeEach(() => {
+            const mockItem = document.createElement('div');
+            mockItem.id = ItemId.Item5;
+            spyOn(document, 'getElementById').and.callFake((id: string) => {
+                if (id === ItemId.Item5) {
+                    return mockItem;
+                }
+                return null;
+            });
+        });
 
         it('should update tile type', () => {
             service.clickedTile = TileTypes.ICE;
@@ -187,10 +194,9 @@ describe('GridService', () => {
             service.grid$.pipe(take(1)).subscribe((grid) => {
                 grid[0][0].item.name = ItemId.Item5;
             });
-            //console.log(service.gridSubject.getValue()[0][0].item.name);
             service.draggedItemCoords = [0, 0];
             service.dropDeleteItem();
-            
+
             service.grid$.pipe(take(1)).subscribe((grid) => {
                 expect(grid[0][0].item.name).toBe('');
             });
@@ -208,7 +214,7 @@ describe('GridService', () => {
 
         it('should call door toggle when dealing with doors', () => {
             service.clickedTile = TileTypes.DOOR;
-            //@ts-ignore
+            // @ts-ignore
             spyOn(service, 'toggleDoor');
             service['updateTile'](0, 0);
 
@@ -289,7 +295,7 @@ describe('GridService', () => {
         it('should call update tile if the clicked tile is not default', () => {
             service.isDeleting = false;
             service.clickedTile = TileTypes.ICE;
-            //@ts-ignore
+            // @ts-ignore
             const updateTileSpy = spyOn(service, 'updateTile');
             service['handleTileUpdate'](mockItem, 0, 0);
             expect(updateTileSpy).toHaveBeenCalled();

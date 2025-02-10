@@ -197,9 +197,9 @@ export class GridService {
                             const newGrid = [...grid];
                             if (item && item.includes('tile-')) {
                                 if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
-                                    if (newGrid[this.draggedItemCoords[0]]?.[this.draggedItemCoords[1]]) {
-                                        newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.name = '';
-                                        newGrid[this.draggedItemCoords[0]][this.draggedItemCoords[1]].item.description = '';
+                                    if (newGrid[this._draggedItemCoords[0]]?.[this._draggedItemCoords[1]]) {
+                                        newGrid[this._draggedItemCoords[0]][this._draggedItemCoords[1]].item.name = '';
+                                        newGrid[this._draggedItemCoords[0]][this._draggedItemCoords[1]].item.description = '';
                                     }
                                 }
                             }
