@@ -211,7 +211,11 @@ describe('GameGridComponent', () => {
         });
         it('should return item image', () => {
             gridServiceSpy.getItem.and.returnValue(ItemId.Item7 + 'A');
-            expect(component.getItemImage(0, 0)).toBe('./assets/circles/7.png');
+            expect(component.getItemImage(0, 0)).toBe('./assets/items/7.png');
+        });
+        it('should return start image', () => {
+            gridServiceSpy.getItem.and.returnValue(ItemId.ItemStartingPointRed + 'A');
+            expect(component.getItemImage(0, 0)).toBe('./assets/items/red.png');
         });
         it('should return item description', () => {
             expect(component.getItemDescription(0, 0)).toBe('desc');

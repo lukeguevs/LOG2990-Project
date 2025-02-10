@@ -42,6 +42,30 @@ describe('DragDropService', () => {
         expect(service.getIsDragging()).toBeTrue();
     });
 
+    it('should increment startCounter', () => {
+        service.setItemCounter(GameSizes.BIG);
+        service.incrementStartCounter();
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BIG_ITEM + 1);
+        service.setItemCounter(GameSizes.MED);
+        service.incrementStartCounter();
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MED_ITEM + 1);
+        service.setItemCounter(GameSizes.SMALL);
+        service.incrementStartCounter();
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.SMALL_ITEM + 1);
+    });
+
+    it('should decrement startCounter', () => {
+        service.setItemCounter(GameSizes.BIG);
+        service.decrementStartCounter();
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BIG_ITEM - 1);
+        service.setItemCounter(GameSizes.MED);
+        service.decrementStartCounter();
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MED_ITEM - 1);
+        service.setItemCounter(GameSizes.SMALL);
+        service.decrementStartCounter();
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.SMALL_ITEM - 1);
+    });
+
     it('should increment itemCounter', () => {
         service.setItemCounter(GameSizes.BIG);
         service.incrementItemCounter();
@@ -145,7 +169,7 @@ describe('DragDropService', () => {
             expect(mockTarget.style.cursor).toBe('grab');
         });
 
-        it('should decrement itemCounter if dragged item ID contains a number', () => {
+        it('should decrement itemCounter if dragged element is Item', () => {
             const mockTarget = document.createElement('div');
             mockTarget.id = ItemId.Item1;
             const mockEvent = new DragEvent('dragend');
@@ -155,6 +179,17 @@ describe('DragDropService', () => {
             service.onDragEnd(mockEvent);
 
             expect(service['itemCounter'].value).toBe(initialCount - 1);
+        });
+        it('should decrement startCounter if dragged element is StartPoint', () => {
+            const mockTarget = document.createElement('div');
+            mockTarget.id = ItemId.ItemStartingPointRed;
+            const mockEvent = new DragEvent('dragend');
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
+
+            const initialCount = service['startCounter'].value;
+            service.onDragEnd(mockEvent);
+
+            expect(service['startCounter'].value).toBe(initialCount - 1);
         });
     });
 
@@ -179,6 +214,73 @@ describe('DragDropService', () => {
                 })),
             ];
             expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'A1');
+        });
+    });
+    describe('incrementObject', () => {
+        it('should increment start counter for starting point item', () => {
+            const mockElement = document.createElement('div');
+            mockElement.id = ItemId.ItemStartingPointRed;
+            spyOn(service, 'incrementStartCounter');
+
+            service.incrementObject(mockElement);
+
+            expect(service.incrementStartCounter).toHaveBeenCalled();
+        });
+
+        it('should increment item counter for numbered item', () => {
+            const mockElement = document.createElement('div');
+            mockElement.id = 'item1';
+            spyOn(service, 'incrementItemCounter');
+
+            service.incrementObject(mockElement);
+
+            expect(service.incrementItemCounter).toHaveBeenCalled();
+        });
+
+        it('should not increment any counter for other items', () => {
+            const mockElement = document.createElement('div');
+            mockElement.id = 'someOtherItem';
+            spyOn(service, 'incrementStartCounter');
+            spyOn(service, 'incrementItemCounter');
+
+            service.incrementObject(mockElement);
+
+            expect(service.incrementStartCounter).not.toHaveBeenCalled();
+            expect(service.incrementItemCounter).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('decrementObject', () => {
+        it('should decrement start counter for starting point item', () => {
+            const mockElement = document.createElement('div');
+            mockElement.id = ItemId.ItemStartingPointRed;
+            spyOn(service, 'decrementStartCounter');
+
+            service.decrementObject(mockElement);
+
+            expect(service.decrementStartCounter).toHaveBeenCalled();
+        });
+
+        it('should decrement item counter for numbered item', () => {
+            const mockElement = document.createElement('div');
+            mockElement.id = 'item1';
+            spyOn(service, 'decrementItemCounter');
+
+            service.decrementObject(mockElement);
+
+            expect(service.decrementItemCounter).toHaveBeenCalled();
+        });
+
+        it('should not decrement any counter for other items', () => {
+            const mockElement = document.createElement('div');
+            mockElement.id = 'someOtherItem';
+            spyOn(service, 'decrementStartCounter');
+            spyOn(service, 'decrementItemCounter');
+
+            service.decrementObject(mockElement);
+
+            expect(service.decrementStartCounter).not.toHaveBeenCalled();
+            expect(service.decrementItemCounter).not.toHaveBeenCalled();
         });
     });
 });

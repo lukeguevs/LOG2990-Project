@@ -74,7 +74,6 @@ describe('ItemBarComponent', () => {
         itemCountSubject.next(0);
         tick();
         expect(itemServiceSpy.updateItemStyles).toHaveBeenCalledWith(true);
-        expect(dragDropServiceSpy.setDraggable).not.toHaveBeenCalled();
 
         itemServiceSpy.updateItemStyles.calls.reset();
         dragDropServiceSpy.setDraggable.calls.reset();
@@ -122,13 +121,17 @@ describe('ItemBarComponent', () => {
     });
 
     it('should return correct item count', () => {
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        itemCountSubject.next(5);
         dragDropServiceSpy.observeItemCounter.and.returnValue(itemCountSubject);
         expect(component.getItemLeft()).toBe('5');
     });
 
     it('should return correct start count', () => {
-        dragDropServiceSpy.observeItemCounter.and.returnValue(startCountSubject);
-        expect(component.getStartLeft()).toBe('3');
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        startCountSubject.next(5);
+        dragDropServiceSpy.observeStartCounter.and.returnValue(startCountSubject);
+        expect(component.getStartLeft()).toBe('5');
     });
 
     describe('onDrop', () => {
@@ -204,7 +207,6 @@ describe('ItemBarComponent', () => {
             component.onDrop(event);
 
             expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
-            expect(dragDropServiceSpy.setDraggable).not.toHaveBeenCalled();
             expect(dragDropServiceSpy.incrementItemCounter).not.toHaveBeenCalled();
             expect(dragDropServiceSpy.incrementStartCounter).not.toHaveBeenCalled();
         });

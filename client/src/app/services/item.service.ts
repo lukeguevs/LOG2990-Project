@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { GameSizes, ItemCounts, ItemTypes } from '@common/constants';
-import { groupedItems, Item, Section } from '@app/interfaces/items';
+import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
 
 @Injectable({
     providedIn: 'root',
@@ -47,6 +47,14 @@ export class ItemService {
             return sections.filter((section) => section.label !== 'Drapeau');
         }
         return sections;
+    }
+    getItemId(id: string) {
+        if (id.includes(ItemId.Item7)) {
+            return ItemId.Item7;
+        } else if (id.includes(ItemId.ItemStartingPointRed)) {
+            return ItemId.ItemStartingPointRed;
+        }
+        return id;
     }
     updateItemStyles(makeUndraggable: boolean): void {
         groupedItems[0].sections.forEach((section) => {

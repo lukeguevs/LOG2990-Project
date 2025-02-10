@@ -16,8 +16,6 @@ describe('GridService', () => {
             'setIsDragging',
             'setItemCounter',
             'setDraggable',
-            'incrementItemCounter',
-            'decrementItemCounter',
             'giveItemId',
             'incrementObject',
             'decrementObject',
@@ -29,7 +27,9 @@ describe('GridService', () => {
 
         service = TestBed.inject(GridService);
         dragDropService = TestBed.inject(DragDropService) as jasmine.SpyObj<DragDropService>;
-        sessionStorage.setItem('gameToEdit', JSON.stringify(GAME_DATA));
+        const mockData = GAME_DATA;
+        mockData.board[0][0].item.name = ItemId.ItemStartingPointRed;
+        sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
         service['init']();
     });
 
@@ -57,7 +57,7 @@ describe('GridService', () => {
                     expect(grid.length).toBe(GAME_DATA.gridSize);
                     expect(grid[0].length).toBe(GAME_DATA.gridSize);
                     expect(dragDropService.setDraggable).toHaveBeenCalled();
-                    expect(dragDropService.decrementItemCounter).toHaveBeenCalled();
+                    expect(dragDropService.decrementObject).toHaveBeenCalled();
                 });
             }
             jasmine.clock().uninstall();
@@ -290,7 +290,7 @@ describe('GridService', () => {
             service['handleTileUpdate'](mockItem, 0, 0);
 
             expect(dragDropService.setDraggable).toHaveBeenCalled();
-            expect(dragDropService.incrementItemCounter).toHaveBeenCalled();
+            expect(dragDropService.incrementObject).toHaveBeenCalled();
             expect(service.gridSubject.value[0][0].item.name).toBe('');
             expect(service.gridSubject.value[0][0].item.description).toBe('');
         });
