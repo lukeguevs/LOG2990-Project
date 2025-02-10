@@ -120,12 +120,14 @@ html, body {
     width:45.5vmin;
     top:29.4vmin;
     z-index: 1;
+    overflow: hidden;
 }
 
 
 .stats-container {
     position: relative;
     bottom:8vmin;
+    z-index: 3;
     border-radius: 1.5vmin; 
     box-shadow:
     0 0 0 4px #4d3a1e, 
@@ -138,5 +140,5 @@ html, body {
 }
 
 .username{
-    z-index: 3;
+    z-index: 4;
 }
