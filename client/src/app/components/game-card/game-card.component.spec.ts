@@ -64,16 +64,9 @@ describe('GameCardComponent', () => {
     describe('onHide', () => {
         it('should toggle isHidden and emit hide event', () => {
             spyOn(component.hide, 'emit');
-            component.game.isHidden = false;
-
             component.onHide();
-
-            expect(component.game.isHidden).toBeTrue();
             expect(component.hide.emit).toHaveBeenCalled();
-
             component.onHide();
-
-            expect(component.game.isHidden).toBeFalse();
             expect(component.hide.emit).toHaveBeenCalledTimes(2);
         });
     });

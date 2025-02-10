@@ -21,7 +21,6 @@ export class GameCardComponent {
     }
 
     onHide() {
-        this.game.isHidden = !this.game.isHidden;
         this.hide.emit();
     }
 
