@@ -114,18 +114,26 @@ describe('AdminPageComponent', () => {
     });
 
     describe('onDeleteGame', () => {
-        it('should delete a game from the list', () => {
+        it('should delete a game and refresh the game list', () => {
+            spyOn(component, 'fetchGames');
             adminServiceSpy.deleteGame.and.returnValue(of(undefined));
+
             component.onDeleteGame('2');
+
             expect(adminServiceSpy.deleteGame).toHaveBeenCalledWith('2');
-            expect(component.games.length).toBe(2);
-            expect(component.games.find((game) => game._id === '2')).toBeUndefined();
+            expect(component.fetchGames).toHaveBeenCalled();
         });
+
         it('should handle error if game deletion fails', () => {
-            adminServiceSpy.deleteGame.and.returnValue(of(undefined));
+            spyOn(component, 'fetchGames');
+            const errorResponse = { status: 404, message: 'Game not found' };
+            adminServiceSpy.deleteGame.and.returnValue(throwError(() => errorResponse));
+
             component.onDeleteGame('nonexistent-id');
-            expect(adminServiceSpy.deleteGame).not.toHaveBeenCalled();
-            expect(component.games.length).toBe(mockGames.length);
+
+            expect(adminServiceSpy.deleteGame).toHaveBeenCalledWith('nonexistent-id');
+            expect(component.errorMessage).toBe('Game already deleted!');
+            expect(component.fetchGames).toHaveBeenCalled();
         });
     });
 });
