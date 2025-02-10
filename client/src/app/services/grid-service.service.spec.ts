@@ -201,7 +201,6 @@ describe('GridService', () => {
                 expect(grid[0][0].item.name).toBe('');
             });
         });
-
         it('should handle door toggle', () => {
             service.clickedTile = TileTypes.DOOR;
             service.isMoving = false;
@@ -247,38 +246,6 @@ describe('GridService', () => {
             });
         });
     });
-
-    // describe('Item Management', () => {
-    //     describe('updateItem', () => {
-    //         beforeEach(() => {
-    //             const mockItem = document.createElement('div');
-    //             mockItem.setAttribute('id', ItemId.Item7 + 'A');
-    //             spyOn(document, 'getElementById').and.callFake((id: string) => {
-    //                 if (id === ItemId.Item7) {
-    //                     return mockItem;
-    //                 }
-    //                 return null;
-    //             });
-    //             document.body.appendChild(mockItem);
-    //         });
-    //         it('should delete item placement', () => {
-    //             service.gridSubject.value[0][0].item.name = ItemId.Item7 + 'A';
-    //             service.isDeleting = true;
-    //             service.isMoving = false;
-
-    //             service['updateItem'](0, 0);
-    //             expect(service.gridSubject.value[0][0].item.name).toBe('');
-    //         });
-
-    //         it('should not change anything if not deleting', () => {
-    //             service.gridSubject.value[0][0].item.name = ItemId.Item7 + 'A';
-    //             service.isDeleting = false;
-
-    //             service['updateItem'](0, 0);
-    //             expect(service.gridSubject.value[0][0].item.name).toBe(ItemId.Item7 + 'A');
-    //         });
-    //     });
-    // });
     describe('handle Tile Update', () => {
         let mockItem: HTMLElement;
         beforeEach(() => {
@@ -299,6 +266,13 @@ describe('GridService', () => {
             const updateTileSpy = spyOn(service, 'updateTile');
             service['handleTileUpdate'](mockItem, 0, 0);
             expect(updateTileSpy).toHaveBeenCalled();
+        });
+        it('should not delete the Item', () => {
+            // @ts-ignore
+            service.gridSubject.value[0][0].item.name = ItemId.Item7;
+            service.isDeleting = false;
+            service['updateItem'](0, 0);
+            expect(service.gridSubject.value[0][0].item.name).toBe(ItemId.Item7);
         });
         it('should return the same grid', () => {
             service.isDeleting = true;
