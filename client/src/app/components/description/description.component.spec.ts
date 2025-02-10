@@ -125,6 +125,19 @@ describe('DescriptionComponent', () => {
         expect(window.alert).toHaveBeenCalledWith('Error: 500 Internal Server Error');
     });
 
+    it('should handle name already used error on submit', async () => {
+        component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
+        const errorResponse = new HttpErrorResponse({
+            status: httpMessage.INTERNAL_SERVER_ERROR,
+            error: 'Jeu non conforme',
+        });
+        editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
+        spyOn(window, 'alert');
+
+        await component.onSubmit();
+        expect(window.alert).toHaveBeenCalledWith("Erreur d'enregistrement : nom déjà utilisé");
+    });
+
     it('should handle array HTTP error on submit', async () => {
         component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
         const errorResponse = new HttpErrorResponse({
