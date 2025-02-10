@@ -117,20 +117,20 @@ describe('AdminPageComponent', () => {
         it('should delete a game and refresh the game list', () => {
             spyOn(component, 'fetchGames');
             adminServiceSpy.deleteGame.and.returnValue(of(undefined));
-    
+
             component.onDeleteGame('2');
-    
+
             expect(adminServiceSpy.deleteGame).toHaveBeenCalledWith('2');
             expect(component.fetchGames).toHaveBeenCalled();
         });
-    
+
         it('should handle error if game deletion fails', () => {
             spyOn(component, 'fetchGames');
             const errorResponse = { status: 404, message: 'Game not found' };
             adminServiceSpy.deleteGame.and.returnValue(throwError(() => errorResponse));
-    
+
             component.onDeleteGame('nonexistent-id');
-    
+
             expect(adminServiceSpy.deleteGame).toHaveBeenCalledWith('nonexistent-id');
             expect(component.errorMessage).toBe('Game already deleted!');
             expect(component.fetchGames).toHaveBeenCalled();

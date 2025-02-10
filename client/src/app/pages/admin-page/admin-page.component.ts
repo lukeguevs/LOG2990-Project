@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
@@ -88,11 +89,10 @@ export class AdminPageComponent implements OnInit {
                 this.fetchGames();
             },
             error: (err) => {
-                if (err.status === 404) {
+                if (err.status === HttpStatusCode.NotFound) {
                     this.errorMessage = 'Game already deleted!';
                     this.fetchGames();
-                }
-                else this.errorMessage = 'Error deleting game:' + err;
+                } else this.errorMessage = 'Error deleting game:' + err;
             },
         });
     }
