@@ -4,6 +4,7 @@ import { DragDropService } from '@app/services/drag-drop.service';
 import { GridGame } from '@app/classes/grid';
 import { BehaviorSubject, map, Observable, take, tap } from 'rxjs';
 import { ItemId } from '@app/interfaces/items';
+import { ItemService } from '@app/services/item.service';
 
 @Injectable({
     providedIn: 'root',
@@ -23,7 +24,10 @@ export class GridService {
 
     private readonly _gridSubject: BehaviorSubject<BoardCell[][]>;
 
-    constructor(private dragDropService: DragDropService) {
+    constructor(
+        private dragDropService: DragDropService,
+        private itemService: ItemService,
+    ) {
         this._gridSubject = new BehaviorSubject<BoardCell[][]>([]);
         this.grid$ = this._gridSubject.asObservable();
     }
@@ -85,7 +89,7 @@ export class GridService {
                         .pipe(
                             take(1),
                             tap((grid) => {
-                                const existingItemId = grid[+rowIndex][+colIndex].item.name;
+                                const existingItemId = this.itemService.getItemId(grid[+rowIndex][+colIndex].item.name);
                                 if (grid[+rowIndex][+colIndex].item.name.includes(ItemTypes.ITEM)) {
                                     const existingItem = document.getElementById(existingItemId);
                                     if (existingItem) {
@@ -142,10 +146,7 @@ export class GridService {
                         tap((grid) => {
                             const existingItemId = grid[rowIndex][colIndex].item.name;
                             if (grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
-                                let existingItem;
-                                if (grid[rowIndex][colIndex].item.name.includes(ItemId.Item7)) {
-                                    existingItem = document.getElementById(ItemId.Item7);
-                                } else existingItem = document.getElementById(existingItemId);
+                                const existingItem = this.getElement(existingItemId);
                                 if (existingItem) {
                                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
                                     this._gridSubject.next(grid);
@@ -216,10 +217,10 @@ export class GridService {
         this._isTooltipVisible = false;
     }
 
-    getElement(grid: BoardCell[][], id: string, rowIndex: number, colIndex: number) {
-        if (grid[rowIndex][colIndex].item.name.includes(ItemId.ItemStartingPointRed)) {
+    getElement(id: string) {
+        if (id.includes(ItemId.ItemStartingPointRed)) {
             return document.getElementById(ItemId.ItemStartingPointRed);
-        } else if (grid[rowIndex][colIndex].item.name.includes(ItemId.Item7)) {
+        } else if (id.includes(ItemId.Item7)) {
             return document.getElementById(ItemId.Item7);
         } else return document.getElementById(id);
     }
@@ -230,10 +231,7 @@ export class GridService {
             for (const tile of row) {
                 if (tile.item.name !== '') {
                     setTimeout(() => {
-                        let item;
-                        if (tile.item.name.includes(ItemId.Item7)) {
-                            item = document.getElementById(ItemId.Item7);
-                        } else item = document.getElementById(tile.item.name);
+                        const item = this.getElement(tile.item.name);
                         if (item) {
                             this.dragDropService.setDraggable(item, false);
                             this.dragDropService.decrementObject(item);
@@ -295,11 +293,7 @@ export class GridService {
     private updateItem(rowIndex: number, colIndex: number) {
         this.grid$.pipe(take(1)).subscribe((grid) => {
             let id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
-            if (id.includes(ItemId.Item7)) {
-                id = ItemId.Item7;
-            } else if (id.includes(ItemTypes.STARTING_POINT)) {
-                id = ItemId.ItemStartingPointRed;
-            }
+            id = this.itemService.getItemId(id) as string;
             if (id) {
                 const item = document.getElementById(id);
                 if (this._isDeleting) {

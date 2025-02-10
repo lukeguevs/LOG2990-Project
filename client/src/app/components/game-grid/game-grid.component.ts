@@ -7,6 +7,7 @@ import { BoardCell, TILE_IMAGES, TileTypes } from '@common/constants';
 import html2canvas from 'html2canvas';
 import { GridService } from '@app/services/grid-service.service';
 import { ItemId, itemImageMap } from '@app/interfaces/items';
+import { ItemService } from '@app/services/item.service';
 
 @Component({
     selector: 'app-game-grid',
@@ -22,6 +23,7 @@ export class GameGridComponent implements OnInit {
     constructor(
         private errorMessage: MatSnackBar,
         private gridService: GridService,
+        private itemService: ItemService,
     ) {}
 
     get grid() {
@@ -89,11 +91,7 @@ export class GameGridComponent implements OnInit {
 
     getItemImage(rowIndex: number, colIndex: number): string {
         let item = this.getItem(rowIndex, colIndex);
-        if (item.includes('item-7')) {
-            item = 'item-7';
-        } else if (item.includes(ItemId.ItemStartingPointRed)) {
-            item = ItemId.ItemStartingPointRed;
-        }
+        item = this.itemService.getItemId(item) as string;
         return itemImageMap[item as ItemId];
     }
 
