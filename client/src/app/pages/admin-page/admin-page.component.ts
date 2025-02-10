@@ -91,6 +91,7 @@ export class AdminPageComponent implements OnInit {
             this.adminService.deleteGame(gameToDelete._id).subscribe({
                 next: () => {
                     this.games.splice(gameToDeleteIndex, 1);
+                    this.fetchGames();
                 },
                 error: (err) => {
                     this.errorMessage = 'Error deleting game:' + err.message;
