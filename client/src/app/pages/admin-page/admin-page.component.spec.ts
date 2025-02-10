@@ -31,7 +31,7 @@ describe('AdminPageComponent', () => {
             isHidden: false,
             imagePayload: '',
             description: '',
-            lastModified: '2024-02-09T12:34:56Z', // Typical timestamp
+            lastModified: '2024-02-09T12:34:56Z',
         };
 
         adminServiceMock.getAllGames.and.returnValue(of([]));
