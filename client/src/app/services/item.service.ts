@@ -12,7 +12,6 @@ export class ItemService {
     setSize(size: number) {
         this.mapSize = size;
     }
-
     setMode(mode: string) {
         this.mode = mode;
     }
@@ -37,14 +36,12 @@ export class ItemService {
         }
         return items.slice(0, Math.ceil(itemCount / 2)).map((row) => row.slice(0, 2));
     }
-
     filterSectionsByMode(sections: Section[]): Section[] {
         if (this.mode === 'Classic') {
             return sections.filter((section) => section.label !== 'Drapeau');
         }
         return sections;
     }
-
     updateItemStyles(makeUndraggable: boolean): void {
         groupedItems[0].sections.forEach((section) => {
             section.items.forEach((row) => {

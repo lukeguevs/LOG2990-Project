@@ -1,7 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { Grid } from '@common/constants';
+import { Grid, ItemTypes } from '@common/constants';
 import { ItemService } from '@app/services/item.service';
 import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
 import { GridService } from '@app/services/grid-service.service';
@@ -29,6 +29,14 @@ export class ItemBarComponent implements OnInit {
                 this.dragDropService.setDraggable(item, true);
             }
         });
+        this.dragDropService.observeStartCounter().subscribe((startCount) => {
+            const item = document.getElementById(ItemId.ItemStartingPointRed) as HTMLElement;
+            if (startCount === 0) {
+                this.dragDropService.setDraggable(item, false);
+            } else if (startCount > 0) {
+                this.dragDropService.setDraggable(item, true);
+            }
+        });
     }
 
     @HostListener('document:dragend', ['$event'])
@@ -51,7 +59,12 @@ export class ItemBarComponent implements OnInit {
 
     getItemLeft() {
         const itemCount: number = this.dragDropService.observeItemCounter().value;
-        return `Items restants à placer: ${itemCount}`;
+        return `${itemCount}`;
+    }
+
+    getStartLeft() {
+        const startCount: number = this.dragDropService.observeStartCounter().value;
+        return `${startCount}`;
     }
 
     onDrop(event: DragEvent) {
@@ -70,8 +83,14 @@ export class ItemBarComponent implements OnInit {
                 this.gridService.updateItem(this.gridService.draggedItemCoords[0], this.gridService.draggedItemCoords[1]);
             } else {
                 item = document.getElementById(id);
-                if (item) this.dragDropService.setDraggable(item, true);
-                this.dragDropService.incrementItemCounter();
+                if (item) {
+                    this.dragDropService.setDraggable(item, true);
+                    if (item.id.includes(ItemTypes.ITEM)) {
+                        this.dragDropService.incrementItemCounter();
+                    } else if (item.id.includes(ItemTypes.STARTING_POINT)) {
+                        this.dragDropService.incrementStartCounter();
+                    }
+                }
             }
         }
     }

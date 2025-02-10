@@ -47,11 +47,9 @@ export class GridService {
                             take(1),
                             tap((grid) => {
                                 const existingItemId = grid[+rowIndex][+colIndex].item.name;
-                                if (grid[+rowIndex][+colIndex].item.name.includes(ItemTypes.ITEM)) {
-                                    const existingItem = document.getElementById(existingItemId);
-                                    if (existingItem) {
-                                        this.handleTileUpdate(existingItem, +rowIndex, +colIndex);
-                                    }
+                                const existingItem = this.getElement(grid, existingItemId, +rowIndex, +colIndex);
+                                if (existingItem) {
+                                    this.handleTileUpdate(existingItem, +rowIndex, +colIndex);
                                 }
                                 this.updateTile(+rowIndex, +colIndex);
                             }),
@@ -103,10 +101,7 @@ export class GridService {
                         tap((grid) => {
                             const existingItemId = grid[rowIndex][colIndex].item.name;
                             if (grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
-                                let existingItem;
-                                if (grid[rowIndex][colIndex].item.name.includes(ItemId.Item7)) {
-                                    existingItem = document.getElementById(ItemId.Item7);
-                                } else existingItem = document.getElementById(existingItemId);
+                                const existingItem = this.getElement(grid, existingItemId, rowIndex, colIndex);
                                 if (existingItem) {
                                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
                                     this.gridSubject.next(grid);
@@ -177,6 +172,14 @@ export class GridService {
         this.isTooltipVisible = false;
     }
 
+    getElement(grid: BoardCell[][], id: string, rowIndex: number, colIndex: number) {
+        if (grid[rowIndex][colIndex].item.name.includes(ItemId.ItemStartingPointRed)) {
+            return document.getElementById(ItemId.ItemStartingPointRed);
+        } else if (grid[rowIndex][colIndex].item.name.includes(ItemId.Item7)) {
+            return document.getElementById(ItemId.Item7);
+        } else return document.getElementById(id);
+    }
+
     createNewGrid(grid: BoardCell[][]): BoardCell[][] {
         this.dragDropService.setItemCounter(this.size);
         for (const row of grid) {
@@ -189,9 +192,7 @@ export class GridService {
                         } else item = document.getElementById(tile.item.name);
                         if (item) {
                             this.dragDropService.setDraggable(item, false);
-                            if (/\d/.test(item.id)) {
-                                this.dragDropService.decrementItemCounter();
-                            }
+                            this.dragDropService.decrementObject(item);
                         }
                     }, 0);
                 }
@@ -245,6 +246,8 @@ export class GridService {
             let id: string = this.getItem(rowIndex, colIndex)?.replace('tile-', '');
             if (id.includes(ItemId.Item7)) {
                 id = ItemId.Item7;
+            } else if (id.includes(ItemTypes.STARTING_POINT)) {
+                id = ItemId.ItemStartingPointRed;
             }
             if (id) {
                 const item = document.getElementById(id);
@@ -253,9 +256,7 @@ export class GridService {
                         this.dragDropService.setDraggable(item, true);
                         grid[rowIndex][colIndex].item.name = '';
                         grid[rowIndex][colIndex].item.description = '';
-                        if (/\d/.test(item.id)) {
-                            this.dragDropService.incrementItemCounter();
-                        }
+                        this.dragDropService.incrementObject(item);
                     }
                 } else {
                     this.gridSubject.next(grid);
@@ -283,8 +284,10 @@ export class GridService {
 
     getItemImage(rowIndex: number, colIndex: number): string {
         let item = this.getItem(rowIndex, colIndex);
-        if (item.includes('item-7')) {
-            item = 'item-7';
+        if (item.includes(ItemId.Item7)) {
+            item = ItemId.Item7;
+        } else if (item.includes(ItemTypes.STARTING_POINT)) {
+            item = ItemId.ItemStartingPointRed;
         }
         return itemImageMap[item as ItemId];
     }
@@ -347,7 +350,7 @@ export class GridService {
                     if (NON_TERRAIN_TILES.includes(this.clickedTile as TileTypes)) {
                         this.dragDropService.setDraggable(existingItem, true);
                         if (grid[+rowIndex][+colIndex]) {
-                            this.dragDropService.incrementItemCounter();
+                            this.dragDropService.incrementObject(existingItem);
                             grid[+rowIndex][+colIndex].item.name = '';
                             grid[+rowIndex][+colIndex].item.description = '';
                         }

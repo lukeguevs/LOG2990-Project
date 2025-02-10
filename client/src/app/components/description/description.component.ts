@@ -36,28 +36,43 @@ export class DescriptionComponent implements OnInit {
             input.style.border = '5pt solid cornflowerblue';
         }
     }
-
+    setColor() {
+        if (!this.gameObject.description) {
+            const description = document.getElementById('description');
+            if (description) {
+                description.style.color = 'red';
+                description.style.border = '5pt solid red';
+            }
+        }
+        if (!this.gameObject.name) {
+            const name = document.getElementById('name');
+            if (name) {
+                name.style.color = 'red';
+                name.style.border = '5pt solid red';
+            }
+        }
+    }
     removeExtraSpaces(input: string): string {
         return input.replace(/\s{2,}/g, ' ').trim();
+    }
+    async validate() {
+        this.gameObject.name = this.removeExtraSpaces(this.gameObject.name as string);
+        this.gameObject.description = this.removeExtraSpaces(this.gameObject.description as string);
+        if (!(this.gameObject.name && /\S/.test(this.gameObject.name)) || !(this.gameObject.description && /\S/.test(this.gameObject.description))) {
+            alert('Le nom et la description doivent contenir des caractères visibles');
+            return;
+        }
+        if (this.gameObject._id) {
+            await firstValueFrom(this.editorService.updateGame(this.gameObject));
+        } else {
+            await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
+        }
     }
 
     async onSubmit() {
         if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
             try {
-                this.gameObject.name = this.removeExtraSpaces(this.gameObject.name as string);
-                this.gameObject.description = this.removeExtraSpaces(this.gameObject.description as string);
-                if (
-                    !(this.gameObject.name && /\S/.test(this.gameObject.name)) ||
-                    !(this.gameObject.description && /\S/.test(this.gameObject.description))
-                ) {
-                    alert('Le nom et la description doivent contenir des caractères visibles');
-                    return;
-                }
-                if (this.gameObject._id) {
-                    await firstValueFrom(this.editorService.updateGame(this.gameObject));
-                } else {
-                    await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
-                }
+                await this.validate();
                 await this.router.navigate(['/admin']);
                 sessionStorage.clear();
             } catch (error) {
@@ -66,27 +81,16 @@ export class DescriptionComponent implements OnInit {
                         const errors: string[] = [];
                         error.error.forEach((message) => errors.push(message + '\n'));
                         alert(errors.join(''));
+                        this.visibilityChange.emit(false);
+                    } else if (error.error === 'Jeu non conforme') {
+                        alert("Erreur d'enregistrement : nom déjà utilisé");
                     } else {
-                        alert(`Error: ${error.status} ${error.statusText}`);
+                        alert("Erreur avec l'enregistrement, essayez plus tard");
                     }
-                    this.visibilityChange.emit(false);
                 }
             }
         } else {
-            if (!this.gameObject.description) {
-                const description = document.getElementById('description');
-                if (description) {
-                    description.style.color = 'red';
-                    description.style.border = '5pt solid red';
-                }
-            }
-            if (!this.gameObject.name) {
-                const name = document.getElementById('name');
-                if (name) {
-                    name.style.color = 'red';
-                    name.style.border = '5pt solid red';
-                }
-            }
+            this.setColor();
         }
     }
 }

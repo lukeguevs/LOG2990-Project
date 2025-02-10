@@ -10,6 +10,7 @@ export class DragDropService {
     isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
     isDragging$ = this.isDragging.asObservable();
     private itemCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+    private startCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
     getIsDragging() {
         return this.isDragging.value;
@@ -18,17 +19,38 @@ export class DragDropService {
     setIsDragging(isDragging: boolean): void {
         this.isDragging.next(isDragging);
     }
-
     incrementItemCounter(): void {
         this.itemCounter.next(this.itemCounter.value + 1);
     }
-
     decrementItemCounter(): void {
         this.itemCounter.next(this.itemCounter.value - 1);
     }
-
+    incrementStartCounter(): void {
+        this.startCounter.next(this.startCounter.value + 1);
+    }
+    decrementStartCounter(): void {
+        this.startCounter.next(this.startCounter.value - 1);
+    }
+    incrementObject(item: HTMLElement): void {
+        if (item.id.includes(ItemId.ItemStartingPointRed)) {
+            this.incrementStartCounter();
+        } else if (/\d/.test(item.id)) {
+            this.incrementItemCounter();
+        }
+    }
+    decrementObject(item: HTMLElement) {
+        if (item.id.includes(ItemId.ItemStartingPointRed)) {
+            this.decrementStartCounter();
+        } else if (/\d/.test(item.id)) {
+            this.decrementItemCounter();
+        }
+    }
     observeItemCounter(): BehaviorSubject<number> {
         return this.itemCounter;
+    }
+
+    observeStartCounter(): BehaviorSubject<number> {
+        return this.startCounter;
     }
 
     setItemCounter(value: number): void {
@@ -46,6 +68,7 @@ export class DragDropService {
             default:
                 itemCount = ItemCounts.MED_ITEM;
         }
+        this.startCounter.next(itemCount);
         this.itemCounter.next(itemCount);
     }
 
@@ -69,6 +92,8 @@ export class DragDropService {
             }
         } else if (/\d/.test(draggedItem.id)) {
             this.itemCounter.next(this.itemCounter.value - 1);
+        } else if (draggedItem.id.includes(ItemId.ItemStartingPointRed)) {
+            this.startCounter.next(this.startCounter.value - 1);
         }
         this.setIsDragging(false);
         event.preventDefault();
@@ -95,7 +120,7 @@ export class DragDropService {
     }
 
     giveItemId(id: string, grid: BoardCell[][]) {
-        if (id === ItemId.Item7) {
+        if (id === ItemId.Item7 || id === ItemId.ItemStartingPointRed) {
             const items: string[] = [];
             for (const row of grid) {
                 for (const tile of row) {

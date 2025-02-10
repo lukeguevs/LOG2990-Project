@@ -26,6 +26,7 @@
 }
 
 .item-icon {
+    position: relative;
     border: 2pt solid black;
     border-radius: 5pt;
     display: flex;
@@ -58,4 +59,14 @@
     margin-bottom: 1pt;
     font-size: 7pt;
     font-weight: normal;
+}
+
+.count {
+    display: block !important;
+    color: darkred !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 1vmin !important;
+    font-size: 1vmin !important;
+    background-color: rgba(0, 0, 0, 0) !important;
 }
