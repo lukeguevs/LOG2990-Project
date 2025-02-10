@@ -232,7 +232,7 @@ describe('GridService', () => {
             service.grid$.pipe(take(1)).subscribe((grid) => {
                 grid[0][0].tile = TileTypes.ICE;
                 grid[0][1].tile = TileTypes.OPENED_DOOR;
-                grid[0][0].item.name = ItemId.Item1;
+                grid[0][0].item.name = ItemId.Item7;
             });
             service['resetGrid']();
 

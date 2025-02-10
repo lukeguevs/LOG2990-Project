@@ -62,10 +62,10 @@ describe('GridService', () => {
 
         it('should update tile and handle existing item if target has data-row and data-col attributes', () => {
             const mockData = JSON.parse(JSON.stringify(GAME_DATA));
-            mockData.board[0][0].item.name = ItemId.Item1;
+            mockData.board[0][0].item.name = ItemId.Item7;
             const mockItem = document.createElement('div');
             const getItemSpy = spyOn(document, 'getElementById');
-            mockItem.id = ItemId.Item1;
+            mockItem.id = ItemId.Item7;
             getItemSpy.and.returnValue(mockItem);
             sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
             service['init']();
