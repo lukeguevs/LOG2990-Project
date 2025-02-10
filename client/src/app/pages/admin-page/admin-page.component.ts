@@ -60,7 +60,7 @@ export class AdminPageComponent implements OnInit {
                     this.router.navigate(['/map-editor']);
                 },
                 error: (err) => {
-                    this.errorMessage = 'Error trying to edit game: ' + err;
+                    this.errorMessage = 'Error trying to edit game: ' + err.message;
                 },
             });
         }
@@ -91,7 +91,7 @@ export class AdminPageComponent implements OnInit {
                     this.games.splice(gameToDeleteIndex, 1);
                 },
                 error: (err) => {
-                    this.errorMessage = 'Error deleting game:' + err;
+                    this.errorMessage = 'Error deleting game:' + err.message;
                 },
             });
         }

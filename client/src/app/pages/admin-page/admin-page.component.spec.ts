@@ -5,7 +5,7 @@ import { Game } from '@common/constants';
 import { of, throwError } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
 
-describe('AdminPageComponent', () => {
+fdescribe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let fixture: ComponentFixture<AdminPageComponent>;
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
@@ -73,23 +73,41 @@ describe('AdminPageComponent', () => {
 
     describe('filteredGames', () => {
         it('should filter games by mode', () => {
-            const result = component.filteredGames('Classic');
-            expect(result).toEqual([component.games[0], component.games[2]]);
+            const resultClassic = component.filteredGames('Classic');
+            expect(resultClassic).toEqual([component.games[0], component.games[2]]);
+            const resultCTF = component.filteredGames('CTF');
+            expect(resultCTF).toEqual([component.games[1]]);
         });
     });
 
     describe('onEditGame', () => {
         it('should store the game in sessionStorage when editing', fakeAsync(() => {
-            adminServiceSpy.getGameById.and.returnValue(of(mockGames[0]));
-
             spyOn(sessionStorage, 'setItem');
 
-            component.onEditGame('1');
-            tick();
+            for (let i = 0; i < mockGames.length; i++) {
+                adminServiceSpy.getGameById.and.returnValue(of(mockGames[i]));
 
-            expect(adminServiceSpy.getGameById).toHaveBeenCalledWith('1');
-            expect(sessionStorage.setItem).toHaveBeenCalledWith('gameToEdit', JSON.stringify(mockGames[0]));
-            expect(routerSpy.navigate).toHaveBeenCalledWith(['/map-editor']);
+                component.onEditGame(`${i + 1}`);
+                tick();
+
+                expect(adminServiceSpy.getGameById).toHaveBeenCalledWith(`${i + 1}`);
+                expect(sessionStorage.setItem).toHaveBeenCalledWith('gameToEdit', JSON.stringify(mockGames[i]));
+                expect(routerSpy.navigate).toHaveBeenCalledWith(['/map-editor']);
+            }
+        }));
+        it('should set an error message if editing a game fails', fakeAsync(() => {
+            const errorMessage = 'Failed to fetch game';
+
+            for (let i = 0; i < mockGames.length; i++) {
+                adminServiceSpy.getGameById.and.returnValue(throwError(() => new Error(errorMessage)));
+
+                component.onEditGame(`${i + 1}`);
+                tick();
+
+                expect(adminServiceSpy.getGameById).toHaveBeenCalledWith(`${i + 1}`);
+                expect(component.errorMessage).toBe('Error trying to edit game: ' + errorMessage);
+                expect(routerSpy.navigate).not.toHaveBeenCalled();
+            }
         }));
     });
 
@@ -111,6 +129,19 @@ describe('AdminPageComponent', () => {
             component.onHideGame('invalid-id');
             expect(adminServiceSpy.updateVisibility).not.toHaveBeenCalled();
         });
+
+        it('should set an error message if updating game visibility fails', () => {
+            const errorMessage = 'Visibility update failed';
+
+            for (let i = 0; i < mockGames.length; i++) {
+                adminServiceSpy.updateVisibility.and.returnValue(throwError(() => new Error(errorMessage)));
+
+                component.onHideGame(`${i + 1}`);
+
+                expect(adminServiceSpy.updateVisibility).toHaveBeenCalledWith(`${i + 1}`);
+                expect(component.errorMessage).toBe('Error updating game visibility: ' + errorMessage);
+            }
+        });
     });
 
     describe('onDeleteGame', () => {
@@ -121,11 +152,18 @@ describe('AdminPageComponent', () => {
             expect(component.games.length).toBe(2);
             expect(component.games.find((game) => game._id === '2')).toBeUndefined();
         });
-        it('should handle error if game deletion fails', () => {
-            adminServiceSpy.deleteGame.and.returnValue(of(undefined));
-            component.onDeleteGame('nonexistent-id');
-            expect(adminServiceSpy.deleteGame).not.toHaveBeenCalled();
-            expect(component.games.length).toBe(mockGames.length);
+        it('should set an error message if deleting a game fails', () => {
+            const errorMessage = 'Deletion failed';
+
+            for (let i = 0; i < mockGames.length; i++) {
+                adminServiceSpy.deleteGame.and.returnValue(throwError(() => new Error(errorMessage)));
+
+                component.onDeleteGame(`${i + 1}`);
+
+                expect(adminServiceSpy.deleteGame).toHaveBeenCalledWith(`${i + 1}`);
+                expect(component.errorMessage).toBe('Error deleting game:' + errorMessage);
+                expect(component.games.length).toBe(mockGames.length);
+            }
         });
     });
 });
