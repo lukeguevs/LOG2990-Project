@@ -16,8 +16,6 @@ describe('GridService', () => {
             'setIsDragging',
             'setItemCounter',
             'setDraggable',
-            'incrementItemCounter',
-            'decrementItemCounter',
             'giveItemId',
             'incrementObject',
             'decrementObject',
@@ -57,7 +55,7 @@ describe('GridService', () => {
                     expect(grid.length).toBe(GAME_DATA.gridSize);
                     expect(grid[0].length).toBe(GAME_DATA.gridSize);
                     expect(dragDropService.setDraggable).toHaveBeenCalled();
-                    expect(dragDropService.decrementItemCounter).toHaveBeenCalled();
+                    expect(dragDropService.decrementObject).toHaveBeenCalled();
                 });
             }
             jasmine.clock().uninstall();
@@ -290,7 +288,7 @@ describe('GridService', () => {
             service['handleTileUpdate'](mockItem, 0, 0);
 
             expect(dragDropService.setDraggable).toHaveBeenCalled();
-            expect(dragDropService.incrementItemCounter).toHaveBeenCalled();
+            expect(dragDropService.incrementObject).toHaveBeenCalled();
             expect(service.gridSubject.value[0][0].item.name).toBe('');
             expect(service.gridSubject.value[0][0].item.description).toBe('');
         });
