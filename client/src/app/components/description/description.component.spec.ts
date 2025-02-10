@@ -122,7 +122,7 @@ describe('DescriptionComponent', () => {
         spyOn(window, 'alert');
 
         await component.onSubmit();
-        expect(window.alert).toHaveBeenCalledWith('Error: 500 Internal Server Error');
+        expect(window.alert).toHaveBeenCalledWith("Erreur avec l'enregistrement, essayez plus tard");
     });
 
     it('should handle name already used error on submit', async () => {

@@ -4,7 +4,7 @@ import { DragDropService } from '@app/services/drag-drop.service';
 import { ItemService } from '@app/services/item.service';
 import { BehaviorSubject } from 'rxjs';
 import { GameSizes } from '@common/constants';
-import { Section, Item } from '@app/interfaces/items';
+import { Section, Item, ItemId } from '@app/interfaces/items';
 import { GridService } from '@app/services/grid-service.service';
 
 describe('ItemBarComponent', () => {
@@ -14,17 +14,21 @@ describe('ItemBarComponent', () => {
     let itemServiceSpy: jasmine.SpyObj<ItemService>;
     let gridServiceSpy: jasmine.SpyObj<GridService>;
     let itemCountSubject: BehaviorSubject<number>;
+    let startCountSubject: BehaviorSubject<number>;
 
     beforeEach(async () => {
         itemCountSubject = new BehaviorSubject<number>(0);
+        startCountSubject = new BehaviorSubject<number>(0);
 
         const dragDropSpy = jasmine.createSpyObj('DragDropService', [
             'observeItemCounter',
+            'observeStartCounter',
             'onDragEnd',
             'onDragStart',
             'setDraggable',
             'setIsDragging',
             'incrementItemCounter',
+            'incrementStartCounter',
         ]);
         const itemSpy = jasmine.createSpyObj('ItemService', [
             'updateItemStyles',
@@ -36,6 +40,7 @@ describe('ItemBarComponent', () => {
         const gridSpy = jasmine.createSpyObj('GridService', ['dropDeleteItem']);
 
         dragDropSpy.observeItemCounter.and.returnValue(itemCountSubject.asObservable());
+        dragDropSpy.observeStartCounter.and.returnValue(startCountSubject.asObservable());
 
         await TestBed.configureTestingModule({
             imports: [ItemBarComponent],
@@ -80,6 +85,22 @@ describe('ItemBarComponent', () => {
         expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(jasmine.any(HTMLElement), true);
     }));
 
+    it('should handle start counter changes correctly', fakeAsync(() => {
+        spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
+
+        fixture.detectChanges();
+
+        startCountSubject.next(0);
+        tick();
+        expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(jasmine.any(HTMLElement), false);
+
+        dragDropServiceSpy.setDraggable.calls.reset();
+
+        startCountSubject.next(1);
+        tick();
+        expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(jasmine.any(HTMLElement), true);
+    }));
+
     it('should call dragDropService.onDragEnd on dragend event', () => {
         const event = new DragEvent('dragend');
         component.onDragEnd(event);
@@ -98,6 +119,16 @@ describe('ItemBarComponent', () => {
         const event = new DragEvent('dragstart');
         component.onDragStart(event, 'item', 'description');
         expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(event, 'item', 'description');
+    });
+
+    it('should return correct item count', () => {
+        dragDropServiceSpy.observeItemCounter.and.returnValue(itemCountSubject);
+        expect(component.getItemLeft()).toBe('5');
+    });
+
+    it('should return correct start count', () => {
+        dragDropServiceSpy.observeItemCounter.and.returnValue(startCountSubject);
+        expect(component.getStartLeft()).toBe('3');
     });
 
     describe('onDrop', () => {
@@ -144,6 +175,25 @@ describe('ItemBarComponent', () => {
             expect(dragDropServiceSpy.incrementItemCounter).toHaveBeenCalled();
         });
 
+        it('should handle drop event for starting point item correctly', () => {
+            const mockElement = document.createElement('div');
+            mockElement.id = ItemId.ItemStartingPointRed;
+            const event = {
+                dataTransfer: {
+                    getData: jasmine.createSpy().and.returnValue(ItemId.ItemStartingPointRed),
+                },
+            } as unknown as DragEvent;
+
+            spyOn(document, 'getElementById').and.returnValue(mockElement);
+
+            component.onDrop(event);
+
+            expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
+            expect(document.getElementById).toHaveBeenCalledWith(ItemId.ItemStartingPointRed);
+            expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockElement, true);
+            expect(dragDropServiceSpy.incrementStartCounter).toHaveBeenCalled();
+        });
+
         it('should do nothing if no id is provided', () => {
             const event = {
                 dataTransfer: {
@@ -156,6 +206,7 @@ describe('ItemBarComponent', () => {
             expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
             expect(dragDropServiceSpy.setDraggable).not.toHaveBeenCalled();
             expect(dragDropServiceSpy.incrementItemCounter).not.toHaveBeenCalled();
+            expect(dragDropServiceSpy.incrementStartCounter).not.toHaveBeenCalled();
         });
     });
 

@@ -58,12 +58,12 @@ export class ItemBarComponent implements OnInit {
     }
 
     getItemLeft() {
-        const itemCount: number = this.dragDropService.observeItemCounter().value;
+        const itemCount: number = this.dragDropService.observeItemCounter().getValue();
         return `${itemCount}`;
     }
 
     getStartLeft() {
-        const startCount: number = this.dragDropService.observeStartCounter().value;
+        const startCount: number = this.dragDropService.observeStartCounter().getValue();
         return `${startCount}`;
     }
 
@@ -83,7 +83,7 @@ export class ItemBarComponent implements OnInit {
                 item = document.getElementById(id);
                 if (item) {
                     this.dragDropService.setDraggable(item, true);
-                    if (item.id.includes(ItemTypes.ITEM)) {
+                    if (/\d/.test(item.id)) {
                         this.dragDropService.incrementItemCounter();
                     } else if (item.id.includes(ItemTypes.STARTING_POINT)) {
                         this.dragDropService.incrementStartCounter();
