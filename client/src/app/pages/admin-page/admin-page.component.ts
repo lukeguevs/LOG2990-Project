@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import { HttpStatusCode } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
@@ -63,7 +62,7 @@ export class AdminPageComponent implements OnInit {
                     this.router.navigate(['/map-editor']);
                 },
                 error: (err) => {
-                    this.errorMessage = 'Error trying to edit game: ' + err;
+                    this.errorMessage = 'Error trying to edit game: ' + err.message;
                 },
             });
         }
@@ -84,16 +83,20 @@ export class AdminPageComponent implements OnInit {
     }
 
     onDeleteGame(id: string): void {
-        this.adminService.deleteGame(id).subscribe({
-            next: () => {
-                this.fetchGames();
-            },
-            error: (err) => {
-                if (err.status === HttpStatusCode.NotFound) {
-                    this.errorMessage = 'Game already deleted!';
+        const gameToDelete = this.games.find((game) => game._id === id);
+        const gameToDeleteIndex = this.games.findIndex((game) => game._id === id);
+        if (gameToDelete) {
+            this.filteredGames(gameToDelete.gameMode).splice(gameToDeleteIndex, 1);
+
+            this.adminService.deleteGame(gameToDelete._id).subscribe({
+                next: () => {
+                    this.games.splice(gameToDeleteIndex, 1);
                     this.fetchGames();
-                } else this.errorMessage = 'Error deleting game:' + err;
-            },
-        });
+                },
+                error: (err) => {
+                    this.errorMessage = 'Error deleting game:' + err.message;
+                },
+            });
+        }
     }
 }
