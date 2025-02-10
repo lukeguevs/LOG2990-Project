@@ -4,6 +4,8 @@ html, body {
 }
 
 .page-title {
+    position: relative;
+    bottom:3vmin;
     font-family: 'Press Start 2P', sans-serif;
     font-size: 4vmin;
     color: white; 
@@ -87,13 +89,10 @@ html, body {
     padding: 2vmin;
     border-radius: 1vmin; 
     box-shadow:
-    0 0 0 4px #4d3a1e, 
-    4px 0 0 4px #5e4523,
-    -4px 0 0 4px #5e4523,
-    0 4px 0 4px #6f5028,
-    0 -4px 0 4px #6f5028,
-    4px 4px 0 4px #7f5b2e,
-    -4px -4px 0 4px #7f5b2e;
+    0 0 0 0.3vmin #4d3a1e, 
+    0 0 0 0.5vmin #5e4523,
+    0 0 0 0.7vmin #6f5028,
+    0 0 0 0.9vmin #7f5b2e;
 }
 
 
@@ -130,13 +129,10 @@ html, body {
     z-index: 3;
     border-radius: 1.5vmin; 
     box-shadow:
-    0 0 0 4px #4d3a1e, 
-    4px 0 0 4px #5e4523,
-    -4px 0 0 4px #5e4523,
-    0 4px 0 4px #6f5028,
-    0 -4px 0 4px #6f5028,
-    4px 4px 0 4px #7f5b2e,
-    -4px -4px 0 4px #7f5b2e;
+    0 0 0 0.3vmin #4d3a1e, 
+    0 0 0 0.5vmin #5e4523,
+    0 0 0 0.7vmin #6f5028,
+    0 0 0 0.9vmin #7f5b2e;
 }
 
 .username{
