@@ -213,7 +213,7 @@ describe('GameGridComponent', () => {
 
     describe('Getters', () => {
         it('should return tile image', () => {
-            expect(component.getImage(0, 0)).toBe('./assets/images/IceTile.png');
+            expect(component.getImage(0, 0)).toBe('./assets/images/ice_tile.png');
         });
         it('should return item image', () => {
             gridServiceSpy.getItem.and.returnValue(ItemId.Item7 + 'A');

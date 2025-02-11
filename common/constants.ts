@@ -36,12 +36,12 @@ export enum ItemTypes {
 
 
 export const TILE_IMAGES = new Map<string, string>([
-    [TileTypes.WATER, './assets/images/WaterTile.png'],
-    [TileTypes.ICE, './assets/images/IceTile.png'],
-    [TileTypes.WALL, './assets/images/WallTile.png'],
-    [TileTypes.OPENED_DOOR, './assets/images/OpenedDoor.png'],
-    [TileTypes.DOOR, './assets/images/ClosedDoor.png'],
-    [TileTypes.DEFAULT, './assets/images/GroundTile.png'],
+    [TileTypes.WATER, './assets/images/water_tile.png'],
+    [TileTypes.ICE, './assets/images/ice_tile.png'],
+    [TileTypes.WALL, './assets/images/wall_tile.png'],
+    [TileTypes.OPENED_DOOR, './assets/images/opened_door.png'],
+    [TileTypes.DOOR, './assets/images/closed_door.png'],
+    [TileTypes.DEFAULT, './assets/images/ground_tile.png'],
 ]);
 
 export const TILES = Object.values(TileTypes);
