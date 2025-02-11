@@ -9,6 +9,7 @@ export const BOOST = 2;
     imports: [CommonModule],
     templateUrl: './character-stats.component.html',
     styleUrls: ['./character-stats.component.scss'],
+    standalone: true,
 })
 export class CharacterStatsComponent {
     @Output() isValidChange = new EventEmitter<boolean>();
