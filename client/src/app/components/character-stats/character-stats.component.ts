@@ -20,7 +20,6 @@ export class CharacterStatsComponent {
     defense: number = BASE_STATS;
     max: number = UPGRADED_STATS;
 
-
     canValidate(): boolean {
         return (this.life === this.max || this.speed === this.max) && (this.attack === this.max || this.defense === this.max);
     }
