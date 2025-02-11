@@ -43,7 +43,7 @@ describe('GridVerifier', () => {
         });
 
         it('should return an error if the tiles are not valid in door placement validation', () => {
-            expect(GridVerifier['isDoorValid'](game.grid, game.grid.length + 1, game.grid.length + 1));
+            expect(GridVerifier['isDoorValid'](game.grid, game.grid.length + 1, game.grid.length + 1)).toBe(false);
         });
 
         it('should return an error if not all starting points are placed', () => {
