@@ -18,7 +18,7 @@ describe('DescriptionComponent', () => {
 
     beforeEach(async () => {
         const routerSpyObj = jasmine.createSpyObj('Router', ['navigate']);
-        const editorServiceSpyObj = jasmine.createSpyObj('EditorService', ['updateGame', 'validateAndAddMap']);
+        const editorServiceSpyObj = jasmine.createSpyObj('EditorService', ['updateGame', 'validateAndAddMap', 'back']);
 
         await TestBed.configureTestingModule({
             imports: [FormsModule, DescriptionComponent],
@@ -163,5 +163,10 @@ describe('DescriptionComponent', () => {
             panelClass: ['error-snackbar'],
             verticalPosition: 'top',
         });
+    });
+    it('should go back to map editor on back click', () => {
+        spyOn(component.visibilityChange, 'emit');
+        component.back();
+        expect(component.visibilityChange.emit).toHaveBeenCalledWith(false);
     });
 });
