@@ -1,15 +1,15 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { GameGridComponent } from './game-grid.component';
-import { GridService } from '@app/services/grid-service.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { NgOptimizedImage } from '@angular/common';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { GridVerifier } from '@app/classes/gridVerifier';
+import { GridVerifier } from '@app/classes/gridverifier';
+import { ItemId } from '@app/interfaces/items';
 import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
+import { GridService } from '@app/services/grid-service.service';
 import { GameSizes, TileTypes } from '@common/constants';
 import { GAME_DATA } from '@common/constants.spec';
-import { ItemId } from '@app/interfaces/items';
 import { BehaviorSubject } from 'rxjs';
+import { GameGridComponent } from './game-grid.component';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
