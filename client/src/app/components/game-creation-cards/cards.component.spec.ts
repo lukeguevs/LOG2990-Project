@@ -4,8 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
 import { GameSizes, Players } from '@common/constants';
-import { GAME_DATA_2 } from '@common/constants.spec';
-import { HttpMessage } from '@common/HttpMessage';
+import { GAME_ARRAY_1 } from '@common/constants.spec';
+import { HttpMessage } from '@common/httpMessage';
 import { Game } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { CardsComponent } from './cards.component';
@@ -16,7 +16,7 @@ describe('CardsComponent', () => {
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
     let routerSpy: jasmine.SpyObj<Router>;
 
-    const mockGames: Game[] = GAME_DATA_2;
+    const mockGames: Game[] = GAME_ARRAY_1;
 
     beforeEach(async () => {
         adminServiceSpy = jasmine.createSpyObj('AdminService', ['getGameById']);

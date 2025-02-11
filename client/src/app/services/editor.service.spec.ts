@@ -1,7 +1,7 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Grid } from '@common/constants';
+import { Grid } from '@common/interfaces';
 import { environment } from 'src/environments/environment';
 import { EditorService } from './editor.service';
 

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { Game } from '@common/constants';
-import { HttpMessage } from '@common/HttpMessage';
+import { Game } from '@common/interfaces';
+import { HttpMessage } from '@common/httpMessage';
 import { of, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AdminService } from './admin-service';

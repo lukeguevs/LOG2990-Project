@@ -2,8 +2,8 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
-import { HttpMessage } from '@common/HttpMessage';
 import { GameSizes, Players } from '@common/constants';
+import { HttpMessage } from '@common/httpMessage';
 import { Game } from '@common/interfaces';
 
 @Component({

@@ -4,8 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
+import { HttpMessage } from '@common/httpMessage';
 import { Grid } from '@common/interfaces';
-import { HttpMessage } from '@common/HttpMessage';
 import { of, throwError } from 'rxjs';
 import { DescriptionComponent } from './description.component';
 

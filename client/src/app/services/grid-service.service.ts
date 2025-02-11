@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BoardCell, Grid, ItemTypes, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
+import { ItemTypes, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
+import { BoardCell, Grid } from '@common/interfaces';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { GridGame } from '@app/classes/grid';
 import { BehaviorSubject, map, Observable, take, tap } from 'rxjs';

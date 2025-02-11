@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Game } from '@common/interfaces';
 import { Observable } from 'rxjs';
-import { Game } from '@common/constants';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
