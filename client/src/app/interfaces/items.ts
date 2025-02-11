@@ -24,12 +24,7 @@ export enum ItemId {
     Item6 = 'item-6',
     Item7 = 'item-7',
     ItemFlag = 'item-flag',
-    ItemStartingPointBlue = 'item-StartingPoint-blue',
     ItemStartingPointRed = 'item-StartingPoint-red',
-    ItemStartingPointGreen = 'item-StartingPoint-green',
-    ItemStartingPointLightBlue = 'item-StartingPoint-lightBlue',
-    ItemStartingPointYellow = 'item-StartingPoint-yellow',
-    ItemStartingPointPurple = 'item-StartingPoint-purple',
 }
 
 export const itemImageMap: Record<ItemId, string> = {
@@ -41,12 +36,7 @@ export const itemImageMap: Record<ItemId, string> = {
     [ItemId.Item6]: `${startingImagePath}6.png`,
     [ItemId.Item7]: `${startingImagePath}7.png`,
     [ItemId.ItemFlag]: `${startingImagePath}flag.png`,
-    [ItemId.ItemStartingPointBlue]: `${startingImagePath}blue.png`,
     [ItemId.ItemStartingPointRed]: `${startingImagePath}red.png`,
-    [ItemId.ItemStartingPointGreen]: `${startingImagePath}green.png`,
-    [ItemId.ItemStartingPointLightBlue]: `${startingImagePath}lightBlue.png`,
-    [ItemId.ItemStartingPointYellow]: `${startingImagePath}yellow.png`,
-    [ItemId.ItemStartingPointPurple]: `${startingImagePath}purple.png`,
 };
 
 export const groupedItems: GroupedItem[] = [
@@ -89,20 +79,7 @@ export const groupedItems: GroupedItem[] = [
             },
             {
                 label: 'Positions de Départ',
-                items: [
-                    [
-                        { id: ItemId.ItemStartingPointBlue, image: itemImageMap[ItemId.ItemStartingPointBlue], tooltip: 'Départ Joueur 1' },
-                        { id: ItemId.ItemStartingPointRed, image: itemImageMap[ItemId.ItemStartingPointRed], tooltip: 'Départ Joueur 2' },
-                    ],
-                    [
-                        { id: ItemId.ItemStartingPointGreen, image: itemImageMap[ItemId.ItemStartingPointGreen], tooltip: 'Départ Joueur 3' },
-                        { id: ItemId.ItemStartingPointLightBlue, image: itemImageMap[ItemId.ItemStartingPointLightBlue], tooltip: 'Départ Joueur 4' },
-                    ],
-                    [
-                        { id: ItemId.ItemStartingPointYellow, image: itemImageMap[ItemId.ItemStartingPointYellow], tooltip: 'Départ Joueur 5' },
-                        { id: ItemId.ItemStartingPointPurple, image: itemImageMap[ItemId.ItemStartingPointPurple], tooltip: 'Départ Joueur 6' },
-                    ],
-                ],
+                items: [[{ id: ItemId.ItemStartingPointRed, image: itemImageMap[ItemId.ItemStartingPointRed], tooltip: 'Départ Joueur' }]],
             },
         ],
     },

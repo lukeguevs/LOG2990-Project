@@ -1,25 +1,30 @@
 import { Injectable } from '@angular/core';
 import { GameSizes, ItemCounts, ItemTypes } from '@common/constants';
-import { groupedItems, Item, Section } from '@app/interfaces/items';
+import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
 
 @Injectable({
     providedIn: 'root',
 })
 export class ItemService {
-    mode: string;
-    mapSize: number;
+    private _mode: string;
+    private _mapSize: number;
 
-    setSize(size: number) {
-        this.mapSize = size;
+    get mapSize(): number {
+        return this._mapSize;
     }
-
-    setMode(mode: string) {
-        this.mode = mode;
+    get mode(): string {
+        return this._mode;
+    }
+    set mapSize(size: number) {
+        this._mapSize = size;
+    }
+    set mode(mode: string) {
+        this._mode = mode;
     }
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
         if (items[0][0].id.includes(ItemTypes.STARTING_POINT)) {
-            switch (this.mapSize) {
+            switch (this._mapSize) {
                 case GameSizes.SMALL:
                     itemCount = ItemCounts.SMALL_ITEM;
                     break;
@@ -37,14 +42,20 @@ export class ItemService {
         }
         return items.slice(0, Math.ceil(itemCount / 2)).map((row) => row.slice(0, 2));
     }
-
     filterSectionsByMode(sections: Section[]): Section[] {
-        if (this.mode === 'Classic') {
+        if (this._mode === 'Classic') {
             return sections.filter((section) => section.label !== 'Drapeau');
         }
         return sections;
     }
-
+    getItemId(id: string) {
+        if (id.includes(ItemId.Item7)) {
+            return ItemId.Item7;
+        } else if (id.includes(ItemId.ItemStartingPointRed)) {
+            return ItemId.ItemStartingPointRed;
+        }
+        return id;
+    }
     updateItemStyles(makeUndraggable: boolean): void {
         groupedItems[0].sections.forEach((section) => {
             section.items.forEach((row) => {
