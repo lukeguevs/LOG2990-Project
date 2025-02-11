@@ -1,7 +1,7 @@
     <div class="player-card">
         <div class="player-details game-text">
             <p class="avatar-name">{{ player.avatar.name }}</p>
-            <img class="avatar" src="assets/Avatar_PNG/{{ player.avatar.name }}.png" alt="Avatar" />
+            <img class="avatar" src="assets/Avatar_PNG/{{ player.avatar.name }}.png" alt="Avatar" draggable="false"/>
             <h3 class="player-name">{{ player.name }}</h3>
         </div>
         @if (!player.isHost) {

@@ -83,7 +83,7 @@
 .confirmation-prompt {
     position: absolute;
     width: 150px;
-    top: 0;
+    top: 20px;
     right: 0%;
     margin-left: 10px;
     background-color: rgba(0, 0, 0, 0.7);
@@ -92,7 +92,9 @@
     border-radius: 5px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
     z-index: 9999;
-    display: block;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .confirmation-prompt button {
@@ -102,9 +104,14 @@
     padding: 5px;
     color: white;
     border-radius: 3px;
-    margin-right: 10px;
+    margin-right: 5px;
+    width: 45%; 
 }
 
 .confirmation-prompt button:hover {
     background-color: #ff3f3f;
+}
+
+.game-text {
+    font-size: 13px;
 }

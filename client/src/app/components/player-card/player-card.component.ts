@@ -14,7 +14,7 @@ export class PlayerCardComponent {
     isConfirmationVisible: boolean = false;
 
     showConfirmation() {
-        this.isConfirmationVisible = true;
+        this.isConfirmationVisible = !this.isConfirmationVisible;
     }
 
     onConfirmKick() {
