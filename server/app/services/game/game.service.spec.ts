@@ -2,7 +2,6 @@ import { Game, GameDocument, gameSchema } from '@app/model/database/game';
 import { BoardService } from '@app/services/game/game.service';
 import { GameSizes, ItemTypes, TileTypes } from '@common/constants';
 import { FAKE_ID } from '@common/constants.spec';
-import { BoardCell } from '@common/interfaces';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
