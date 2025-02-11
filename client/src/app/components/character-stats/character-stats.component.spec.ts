@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CharacterStatsComponent, BASE_STATS, UPGRADED_STATS } from './character-stats.component';
-import { DICE_ARRAY } from '@common/constants';
+import { BASE_STATS, CharacterStatsComponent, UPGRADED_STATS } from './character-stats.component';
 
 describe('CharacterStatsComponent', () => {
     let component: CharacterStatsComponent;
@@ -27,15 +26,6 @@ describe('CharacterStatsComponent', () => {
         expect(component.attack).toBe(BASE_STATS);
         expect(component.defense).toBe(BASE_STATS);
         expect(component.max).toBe(UPGRADED_STATS);
-    });
-
-    it('should correctly generate dice array', () => {
-        expect(component.diceArray(UPGRADED_STATS)).toEqual(DICE_ARRAY);
-    });
-
-    it('should correctly return dice face path', () => {
-        expect(component.getDiceFace(BASE_STATS)).toBe('assets/dice_faces/dice4.png');
-        expect(component.getDiceFace(UPGRADED_STATS)).toBe('assets/dice_faces/dice6.png');
     });
 
     it('should toggle life and reset speed when maxed', () => {

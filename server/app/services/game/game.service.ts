@@ -186,17 +186,14 @@ export class BoardService {
     private isDoorValid(board: BoardCell[][], row: number, col: number): boolean {
         const terrain = [TileTypes.DEFAULT, TileTypes.ICE, TileTypes.WATER];
 
-        const horizontalValid =
-            board[row]?.[col - 1]?.tile === TileTypes.WALL &&
-            board[row]?.[col + 1]?.tile === TileTypes.WALL &&
-            terrain.includes(board[row - 1]?.[col]?.tile) &&
-            terrain.includes(board[row + 1]?.[col]?.tile);
+        const tileUp = (board[row - 1] as BoardCell[])[col].tile as TileTypes;
+        const tileDown = (board[row + 1] as BoardCell[])[col].tile as TileTypes;
+        const tileLeft = (board[row] as BoardCell[])[col - 1].tile as TileTypes;
+        const tileRight = (board[row] as BoardCell[])[col + 1].tile as TileTypes;
 
-        const verticalValid =
-            board[row - 1]?.[col]?.tile === TileTypes.WALL &&
-            board[row + 1]?.[col]?.tile === TileTypes.WALL &&
-            terrain.includes(board[row]?.[col - 1]?.tile) &&
-            terrain.includes(board[row]?.[col + 1]?.tile);
+        const horizontalValid = tileLeft === TileTypes.WALL && tileRight === TileTypes.WALL && terrain.includes(tileUp) && terrain.includes(tileDown);
+
+        const verticalValid = tileUp === TileTypes.WALL && tileDown === TileTypes.WALL && terrain.includes(tileLeft) && terrain.includes(tileRight);
 
         return horizontalValid || verticalValid;
     }
@@ -224,7 +221,7 @@ export class BoardService {
                     newX < rows &&
                     newY >= 0 &&
                     newY < cols &&
-                    validTerrains.has(board[newX][newY]?.tile) &&
+                    validTerrains.has(board[newX][newY].tile) &&
                     !visitedCells.has(`${newX},${newY}`)
                 ) {
                     dfs(newX, newY, visited);
@@ -238,8 +235,8 @@ export class BoardService {
         const terrainSet = new Set<string>();
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
-                const itemName = board[i][j]?.item.name;
-                const tileName = board[i][j]?.tile;
+                const itemName = board[i][j].item.name;
+                const tileName = board[i][j].tile;
                 if (itemName.includes(ItemTypes.STARTING_POINT)) {
                     startX = i;
                     startY = j;
