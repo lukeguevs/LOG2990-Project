@@ -32,7 +32,7 @@ export class Game {
     imagePayload: string;
 
     @ApiProperty()
-    @Prop({ default: () => new Date().toISOString() })
+    @Prop({ default: new Date().toISOString() })
     lastModified?: string;
 
     @ApiProperty()
