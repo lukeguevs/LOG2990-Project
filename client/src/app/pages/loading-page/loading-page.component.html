@@ -35,7 +35,7 @@
     <div class="actions">
         <button class="button add-player"
             (click)="addVirtualPlayer()"
-            [disabled]="players.length >= maxPlayers"
+            [disabled]="players.length <= maxPlayers"
         >Ajouter joueur virtuel</button>
         <button class="button start-game"
             (click)="startGame()"
