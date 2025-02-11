@@ -10,7 +10,7 @@ import { httpMessage } from '@common/httpMessage';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 describe('DescriptionComponent', () => {
-    let snackBarSpy: jasmine.Spy
+    let snackBarSpy: jasmine.Spy;
     let component: DescriptionComponent;
     let fixture: ComponentFixture<DescriptionComponent>;
     let routerSpy: jasmine.SpyObj<Router>;
@@ -125,7 +125,7 @@ describe('DescriptionComponent', () => {
 
         await component.onSubmit();
         expect(snackBarSpy).toHaveBeenCalledWith("Erreur avec l'enregistrement, essayez plus tard", 'Close', {
-            duration: 3000, 
+            duration: 3000,
             panelClass: ['error-snackbar'],
             verticalPosition: 'top',
         });
@@ -140,12 +140,12 @@ describe('DescriptionComponent', () => {
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
 
         await component.onSubmit();
-       
-       expect(snackBarSpy).toHaveBeenCalledWith("Erreur d'enregistrement : nom déjà utilisé", 'Close', {
-        duration: 3000, 
-        panelClass: ['error-snackbar'],
-        verticalPosition: 'top',
-    });
+
+        expect(snackBarSpy).toHaveBeenCalledWith("Erreur d'enregistrement : nom déjà utilisé", 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
     });
 
     it('should handle array HTTP error on submit', async () => {
@@ -156,13 +156,12 @@ describe('DescriptionComponent', () => {
             statusText: 'Bad Request',
         });
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
-        
 
         await component.onSubmit();
         expect(snackBarSpy).toHaveBeenCalledWith('Error message 1\nError message 2\n', 'Close', {
-        duration: 3000, 
-        panelClass: ['error-snackbar'],
-        verticalPosition: 'top',
-    });
+            duration: 3000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
     });
 });

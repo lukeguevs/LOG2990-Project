@@ -39,7 +39,6 @@ export class DescriptionComponent implements OnInit {
         });
     }
 
-
     ngOnInit() {
         const game = sessionStorage.getItem('gameToEdit');
         if (game && game !== 'undefined') {
