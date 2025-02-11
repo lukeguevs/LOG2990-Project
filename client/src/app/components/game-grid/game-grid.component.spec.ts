@@ -2,7 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { GridVerifier } from '@app/classes/gridverifier';
+import { GridVerifier } from '@app/classes/grid-verifier';
 import { ItemId } from '@app/interfaces/items';
 import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
 import { GridService } from '@app/services/grid-service.service';
