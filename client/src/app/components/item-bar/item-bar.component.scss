@@ -40,6 +40,7 @@
         background-color 0.2s;
     width: 40%;
     img {
+        z-index: 2;
         cursor: grab;
         max-width: 80%;
         max-height: 80%;
@@ -68,5 +69,6 @@
     bottom: 0 !important;
     left: 1.5vmin !important;
     font-size: 1.5vmin !important;
+    z-index: 1;
     background-color: rgba(0, 0, 0, 0) !important;
 }
