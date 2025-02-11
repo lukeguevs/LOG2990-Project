@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
+import { avatars } from '@common/avatar';
 import { Player } from '@common/constants';
 
 const CODE_MIN = 1000;
@@ -42,7 +43,7 @@ export class LoadingPageComponent implements OnInit {
 
     addVirtualPlayer(): void {
         if (this.players.length < PLAYER_MAX) {
-            this.players.push({ imageAvatar: '', name: 'Joueur virtuel ' + (this.players.length + 1) });
+            this.players.push({ avatar: avatars[0], name: 'Joueur virtuel ' + (this.players.length + 1), isHost: false });
             this.checkLoadingState();
         }
     }

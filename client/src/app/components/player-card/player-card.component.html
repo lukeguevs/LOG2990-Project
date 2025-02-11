@@ -1,11 +1,19 @@
-<div class="player-card">
-    <div class="player-details game-text">
-        <img src="assets/logo.png"/>
-        <p>{{ name }}</p>
+    <div class="player-card">
+        <div class="player-details game-text">
+            <p class="avatar-name">{{ player.avatar.name }}</p>
+            <img class="avatar" src="assets/Avatar_PNG/{{ player.avatar.name }}.png" alt="Avatar" />
+            <h3 class="player-name">{{ player.name }}</h3>
+        </div>
+        @if (!player.isHost) {
+        <div class="player-actions">
+            <button (click)="showConfirmation()"> 
+                <img src="assets/kick.png" alt="Kick Player" />
+            </button>
+            @if (isConfirmationVisible) {
+            <div class="confirmation-prompt game-text">
+                <p>Voulez-vous vraiment retirer ce joueur?</p>
+                <button class="game-text" (click)="onConfirmKick()">Oui</button>
+                <button class="game-text" (click)="onCancelKick()">Non</button>
+            </div>}
+        </div>}
     </div>
-    <div class="player-actions">
-        <button (click)="onKick()">
-            <img src="assets/kick.png" alt="Delete" />
-        </button>
-    </div>
-</div>
