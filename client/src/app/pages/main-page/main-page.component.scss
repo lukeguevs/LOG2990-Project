@@ -5,6 +5,7 @@ body {
 }
 
 .container {
+    background-image: url('/assets/gif_stats.gif');
     min-height: 100vh;
     height: auto;
     background-color: black;
@@ -20,7 +21,6 @@ body {
 .logo {
     width: 60vmin;
     display: flex;
-    background: black;
     background-size: contain;
     margin-bottom: 2vmin;
 }
