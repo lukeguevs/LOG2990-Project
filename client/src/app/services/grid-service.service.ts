@@ -135,9 +135,8 @@ export class GridService {
                     .pipe(
                         take(1),
                         tap((grid) => {
-                            const existingItemId = grid[rowIndex][colIndex].item.name;
                             if (grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
-                                const existingItem = this.getElement(existingItemId);
+                                const existingItem = this.getElement(grid[rowIndex][colIndex].item.name);
                                 if (existingItem) {
                                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
                                     this._gridSubject.next(grid);
@@ -259,13 +258,13 @@ export class GridService {
         this._isDeleting = false;
     }
     getItem(rowIndex: number, colIndex: number): string {
-        const grid = this._gridSubject.getValue();
-        return grid[rowIndex][colIndex].item.name;
+        return this._gridSubject.getValue()[rowIndex][colIndex].item.name;
     }
     dropDeleteItem() {
         this._isDeleting = true;
         this._isMoving = false;
         this.updateItem(this._draggedItemCoords[0], this._draggedItemCoords[1]);
+        this._isDeleting = false;
     }
     private updateItem(rowIndex: number, colIndex: number) {
         this.grid$.pipe(take(1)).subscribe((grid) => {
