@@ -18,7 +18,7 @@ describe('DescriptionComponent', () => {
 
     beforeEach(async () => {
         const routerSpyObj = jasmine.createSpyObj('Router', ['navigate']);
-        const editorServiceSpyObj = jasmine.createSpyObj('EditorService', ['updateGame', 'validateAndAddMap', 'back']);
+        const editorServiceSpyObj = jasmine.createSpyObj('EditorService', ['showError', 'updateGame', 'validateAndAddMap', 'back']);
 
         await TestBed.configureTestingModule({
             imports: [FormsModule, DescriptionComponent],
@@ -70,9 +70,9 @@ describe('DescriptionComponent', () => {
 
     it('should not let name and description be empty on submit', async () => {
         component.gameObject = { name: ' ', description: ' ' } as Grid;
-        spyOn(window, 'alert');
+        spyOn(component, 'showError');
         await component.onSubmit();
-        expect(window.alert).toHaveBeenCalledWith('Le nom et la description doivent contenir des caractères visibles');
+        expect(component.showError).toHaveBeenCalledWith('Le nom et la description doivent contenir des caractères visibles');
     });
 
     it('should add new game on submit', async () => {
