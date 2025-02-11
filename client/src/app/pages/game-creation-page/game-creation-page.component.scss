@@ -12,16 +12,18 @@ html, body {
 .page-content {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     align-items: center;
     padding: 2rem;
 }
 
 .cards-section {
     display: grid;
+    align-items: center;
     grid-template-columns: repeat(3, 1fr); 
     gap: 1rem;
     width: 100%;
-    max-width: 1200px;
+    max-width: 400vmin;
     padding: 1rem;
     box-sizing: border-box;
     height: 100%; 
@@ -33,15 +35,15 @@ html, body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: 0.2vmin solid #ccc;
+    border-radius: 2vmin;
+    box-shadow: 0 1vmin 2vmin rgba(0, 0, 0, 0.1);
     padding: 20px;
     background-color: #fff;
     transition: transform 0.3s ease;
     width: 100%;
-    max-width: 300px;
-    height: 400px;
+    max-width: 100vmin;
+    height: 100vmin;
 }
 
 .card:hover {
@@ -50,16 +52,16 @@ html, body {
 
 .card-image {
     max-width: 100%;
-    max-height: 200px;
+    max-height: 60vmin;
     object-fit: cover;
-    border-radius: 4px;
-    margin-bottom: 10px;
+    border-radius: 1vmin;
+    margin-bottom: 2vmin;
 }
 
 .card-title {
     font-size: 1.5rem;
     font-weight: bold;
-    margin-bottom: 10px;
+    margin-bottom: 2vmin;
     text-align: center;
 }
 
@@ -77,15 +79,16 @@ html, body {
     height: 100%;
     text-align: center;
     background-color: #000116;
+    justify-self: center;
 }
 
 .no-games h2,
 .no-games p {
     background-color: rgba(0, 0, 0, 0.5);
     color: white;
-    padding: 10px 15px;
-    border-radius: 8px;
-    margin: 10px 0;
+    padding: 1vmin 1.5vmin;
+    border-radius: 1vmin;
+    margin: 1vmin 0;
     font-family: 'Press Start 2P', sans-serif;
 }
 
