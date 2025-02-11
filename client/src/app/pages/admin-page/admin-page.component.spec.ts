@@ -54,9 +54,12 @@ describe('AdminPageComponent', () => {
 
         fixture = TestBed.createComponent(AdminPageComponent);
         component = fixture.componentInstance;
-        adminServiceSpy = TestBed.inject(AdminService) as jasmine.SpyObj<AdminService>;
         fixture.detectChanges();
-        
+        adminServiceSpy = TestBed.inject(AdminService) as jasmine.SpyObj<AdminService>;
+        adminServiceSpy.fixHour.and.callFake((date: string | null | undefined) => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            return date ? date.replace('T', ' ').slice(0, 19) : 'N/A';
+        });
 
         component.games = mockGames;
     });

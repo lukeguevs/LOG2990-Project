@@ -75,4 +75,28 @@ describe('AdminService', () => {
             expect(httpClientSpy.delete).toHaveBeenCalledWith(`${apiUrl}2`);
         });
     });
+
+    describe('fixHour', () => {
+        it('should return "N/A" for null or undefined input', () => {
+            expect(service.fixHour(undefined)).toBe('N/A');
+        });
+
+        it('should correctly adjust the hour and format the date', () => {
+            const inputDate = '2023-05-15T10:30:00.000Z';
+            const expectedOutput = '2023-05-15 05:30:00';
+            expect(service.fixHour(inputDate)).toBe(expectedOutput);
+        });
+
+        it('should handle date rollover when subtracting hours', () => {
+            const inputDate = '2023-05-15T02:30:00.000Z';
+            const expectedOutput = '2023-05-14 21:30:00';
+            expect(service.fixHour(inputDate)).toBe(expectedOutput);
+        });
+
+        it('should truncate milliseconds', () => {
+            const inputDate = '2023-05-15T10:30:00.123Z';
+            const expectedOutput = '2023-05-15 05:30:00';
+            expect(service.fixHour(inputDate)).toBe(expectedOutput);
+        });
+    });
 });
