@@ -1,6 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+body {
+    background-color: #000116;
+}
+
 .container {
+    background-image: url('/assets/gif_stats.gif');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
     min-height: 100vh;
     height: auto;
+    background-color: black;
 }
 
 .justified {
@@ -10,15 +21,29 @@
     align-items: center;
 }
 
-.button {
-    margin-top: 10px;
-    text-align: center;
+.logo {
+    width: 60vmin;
+    display: flex;
+    background-size: contain;
+    margin-bottom: 2vmin;
+}
+
+.mainPageButton{
+    width: 45vmin;
+    height: 2vmin;
+    font-size: 1vmin;
+    margin-bottom: 1vmin;
+    margin-top: 1vmin;
+
 }
 
 .team-name {
-    margin-top: 0.25em;
-    margin-bottom: 0.25em;
-    color: green;
+    margin-top: 1vmin;
+    margin-bottom: 1vmin;
+    font-family: 'Press Start 2P', sans-serif;
+    color: #ffa500;
+    font-size: 1vmin;
+    align-items: center;
 }
 
 .header-item {
@@ -30,15 +55,26 @@
     text-align: center;
 }
 
-.footer-item p :nth-child(even) {
-    color: orange;
-}
-.footer-item p :nth-child(odd) {
-    color: blue;
+.footer-item p {
+    font-family: 'Press Start 2P', sans-serif;
+    color: #ffa500;
 }
 
 .server-message {
     justify-content: center;
     width: 20%;
     min-width: min-content;
+}
+
+.noHover{
+    background-color: white;
+    color:rgb(173, 173, 173);
+    border: 0.5vmin solid #0056b3;
+    cursor: not-allowed;
+}
+
+.noHover:hover{
+    background-color: white;
+    color:rgb(173, 173, 173);
+    border: 0.5vmin solid #0056b3;
 }

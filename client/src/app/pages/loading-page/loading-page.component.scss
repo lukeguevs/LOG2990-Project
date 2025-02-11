@@ -1,0 +1,105 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Arial', sans-serif;
+    gap: 20px;
+    position: relative;
+}
+
+.access-code {
+    margin-top: 50px;
+    font-size: 30px;
+}
+
+.loading-container {
+    margin-top: 80px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+    visibility: visible;
+}
+
+.loading-container.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.below-min-players {
+    color: red;
+}
+
+.above-min-players {
+    color: green;
+}
+
+.player-list {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #3a3f47;
+    height: 220px;
+    width: 800px;
+}
+
+.player-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    justify-content: center;
+    align-items: start;
+}
+
+.player-card-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+button:disabled {
+    color: black;
+    background-color: white;
+    border: 2px solid #0056b3;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.chat {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #3a3f47;
+    max-height: 200px;
+    overflow-y: auto;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 300px;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+}
+
+.loading-container {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.loading-text {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    color: #ffffff;
+}

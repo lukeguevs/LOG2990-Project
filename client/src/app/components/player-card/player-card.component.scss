@@ -1,0 +1,58 @@
+.player-card {
+    display: flex;
+    align-items: center;
+    color: black;
+    background-color: aliceblue;
+    border-radius: 8px;
+    padding: 5px;
+    gap: 15px;
+    height: 30px;
+    width: 360px;
+    text-align: center;
+}
+
+.player-details {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.player-details img {
+    height: 30px;
+    width: 30px
+}
+
+.player-details p {
+    margin: 5px 0;
+    font-size: 14px;
+    color: #000000;
+}
+
+.player-actions {
+    border: 20px;
+    border-color: black;
+}
+
+.player-actions button {
+    background-color: transparent;
+    border: 20px black;
+    border-radius: 100%;
+    font-size: 30px;
+    margin: 0 5px;
+    transition: transform 0.2s;
+}
+
+button img {
+    width: 20px;
+    height: 20px;
+}
+
+.player-actions button:hover {
+    cursor: pointer;
+    transform: scale(1.1);
+}
+
+.player-actions button:active {
+    transform: scale(1);
+}

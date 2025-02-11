@@ -1,0 +1,67 @@
+export enum ItemCounts {
+    SMALL_ITEM = 2,
+    MED_ITEM = 4,
+    BIG_ITEM = 6,
+}
+
+export enum Players{
+    SMALL_MAP = 2,
+    MED_MAP = 4,
+    BIG_MAP = 6,
+}
+
+export const DICE_ARRAY = [1, 2, 3, 4, 5, 6];
+
+export enum GameSizes {
+    SMALL = 10,
+    MED = 15,
+    BIG = 20,
+}
+
+export enum TileTypes {
+    ICE = 'Glace',
+    WATER = 'Eau',
+    DOOR = 'Porte',
+    WALL = 'Mur',
+    OPENED_DOOR = 'PorteOuverte',
+    DEFAULT = 'TuileDeBase',
+}
+
+export enum ItemTypes {
+    STARTING_POINT = 'StartingPoint',
+    FLAG = 'flag',
+    ITEM = 'item',
+}
+
+
+
+export const TILE_IMAGES = new Map<string, string>([
+    [TileTypes.WATER, './assets/images/water_tile.png'],
+    [TileTypes.ICE, './assets/images/ice_tile.png'],
+    [TileTypes.WALL, './assets/images/wall_tile.png'],
+    [TileTypes.OPENED_DOOR, './assets/images/opened_door.png'],
+    [TileTypes.DOOR, './assets/images/closed_door.png'],
+    [TileTypes.DEFAULT, './assets/images/ground_tile.png'],
+]);
+
+export const TILES = Object.values(TileTypes);
+
+export const PRELOAD_TILES = [TileTypes.DEFAULT, TileTypes.OPENED_DOOR];
+
+export const TILE_DESCRIPTIONS = new Map<string, string>([
+    [TileTypes.WATER, "Tuile d'eau, ralenti beaucoup le mouvement. Appuyer pour sélectionner."],
+    [TileTypes.ICE, "Tuile de glace, n'affecte pas le mouvement. Appuyer pour sélectionner."],
+    [TileTypes.DOOR, 'Permet de bloquer ou permettre le chemin.  Appuyer pour sélectionner.\n ' +
+        "Si la porte est sélectionnée, cliquer sur une autre porte pour l'ouvrir."],
+    [TileTypes.WALL, 'Bloque le chemin des joueurs.  Appuyer pour sélectionner.'],
+]);
+
+export const NON_TERRAIN_TILES = [TileTypes.DOOR, TileTypes.OPENED_DOOR, TileTypes.WALL];
+
+
+export const GRID_SIZE_ITEMS = new Map<string, number>([
+    ['10', 2],
+    ['15', 4],
+    ['20', 6],
+]);
+

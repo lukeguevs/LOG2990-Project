@@ -1,0 +1,44 @@
+<div class="container">
+    <div class="access-code game-text">Code d'accès: <span>{{ accessCode }}</span></div>
+    
+    <div [class.hidden]="!isLoading" class="loading-container">
+        <div class="loading-text game-text">En attente de joueurs{{ loadingDots }}</div>
+    </div>
+
+    <div class="player-list">
+        <h3> Players
+            <span [ngClass]="{
+            'below-min-players': players.length < minPlayers,
+            'above-min-players': players.length >= minPlayers}">
+            ({{ players.length }}/{{ maxPlayers }})</span>
+        </h3>
+        <div class="player-grid">
+            @for (player of players; track $index) {
+            <div class="player-card-container">
+                <app-player-card
+                    [imageAvatar]="player.imageAvatar"
+                    [name]="player.name"
+                    (kick)="onKick(player)"
+                ></app-player-card>
+            </div>
+            }
+        </div>
+    </div>       
+
+    <div class="chat">
+        <h3>Chat:</h3>
+        <div class="chat-box">
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="button add-player"
+            (click)="addVirtualPlayer()"
+            [disabled]="players.length <= maxPlayers"
+        >Ajouter joueur virtuel</button>
+        <button class="button start-game"
+            (click)="startGame()"
+            [disabled]="players.length < minPlayers"
+        >Commencer partie</button>
+    </div>
+</div>

@@ -1,7 +1,6 @@
 // Custom Theming for Angular Material
 // For more information: https://material.angular.io/guide/theming
 @use '@angular/material' as mat;
-@use './app/pages/material-page/material-page.component.theme' as material-page;
 // Plus imports for other components in your app.
 
 // Include the common styles for Angular Material. We include this here so that you only
@@ -23,11 +22,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
 @include mat.all-component-themes($indigo-pink-theme);
-@include material-page.theme($indigo-pink-theme);
-
-.indigo-pink-theme {
-    // Nothing to do. This is the default theme
-}
 
 .deeppurple-amber-theme {
     $deeppurple-amber-theme: mat.m2-define-light-theme(
@@ -39,7 +33,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
         )
     );
     @include mat.all-component-colors($deeppurple-amber-theme);
-    @include material-page.theme($deeppurple-amber-theme);
 }
 
 .pink-bluegrey-theme {
@@ -52,7 +45,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
         )
     );
     @include mat.all-component-colors($pink-bluegrey-theme);
-    @include material-page.theme($pink-bluegrey-theme);
 }
 
 .purple-green-theme {
@@ -65,7 +57,6 @@ $indigo-pink-theme: mat.m2-define-light-theme(
         )
     );
     @include mat.all-component-colors($purple-green-theme);
-    @include material-page.theme($purple-green-theme);
 }
 
 /* You can add global styles to this file, and also import other style files */
@@ -73,8 +64,142 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 html,
 body {
     height: 100%;
+    background-color: black;
+    background-image: url('assets/main_bg.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-attachment: fixed;
 }
 body {
     margin: 0;
     font-family: Roboto, 'Helvetica Neue', sans-serif;
+    user-select: none;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+.game-text {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 3vmin;
+    text-align: center;
+    color: white;
+    margin: 0.5vmin;
+    padding: 0.5vmin;
+    display: flex;
+    justify-content: center;
+
+}
+
+input {
+    font-family: 'Press Start 2P', cursive;
+}
+
+.button {
+    margin-top: 2vmin;
+    margin-bottom: 1vmin;
+    width: 60vmin;
+    text-align: center;
+    background-color: white;
+    border: 0.5vmin solid #0056b3;
+    border-radius: 5vmin;
+    padding: 3vmin;
+    font-family: 'Press Start 2P', sans-serif;
+    transition-duration: 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 10vmin;
+}
+
+.button:hover {
+    cursor: pointer;
+    background-color: #0056b3;
+    border: 0.5vmin solid white;
+    color: white;
+}
+
+.tool-container {
+    width: 15vw;
+    height: 100vh;
+    background-color: #004653;
+    padding-inline: 2vmin;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    position: absolute;
+    overflow-y: auto;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.title-container {
+    top: 0;
+    background-color: #004653;
+    padding-bottom: 10pt;
+    position: sticky;
+    z-index: 10;
+    border-bottom: 2pt solid black;
+    display: flex;
+}
+
+.bar-title {
+    font-size: 2vmin;
+    line-height: 1.5;
+    padding-top: 8pt;
+    color: white;
+    text-align: center;
+}
+
+.custom-tooltip {
+    background-color: #f5deb3 !important;
+    color: #000000 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    font-size: 2vmin !important;
+    padding: 1vmin 1vmin !important;
+    border: 0.5vmin solid #a0522d !important;
+    border-radius: 1vmin !important;
+    box-shadow: 0.5vmin  0.5vmin 2pt rgba(0, 0, 0, 0.2) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    display: flex;
+}
+.settings-tooltip{
+    background-color: #000000 !important;
+    color: #ffa500 !important;
+    font-family: 'Press Start 2P', sans-serif!important;
+    font-size: 1.5vmin !important;
+    border-radius: 1vmin !important;
+    padding: 1vmin 1vmin;
+    box-shadow: none !important;
+    position: relative !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+
+.label {
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin-top: 8pt;
+    margin-bottom: 1pt;
+    font-size: 8pt;
+    font-weight: normal;
+}
+
+.error-snackbar {
+    background-color: #ff0000 !important;
+    color: #000000 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    font-size: 12pt !important;
+    padding: 6pt 10pt !important;
+    border: 2pt solid #ff0000 !important;
+    border-radius: 4pt !important;
+    box-shadow: 2pt 2pt 5pt rgba(0, 0, 0, 0.2) !important;
+    position: relative;
+    white-space: pre-line;
 }
