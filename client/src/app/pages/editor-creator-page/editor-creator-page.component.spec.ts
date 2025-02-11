@@ -1,40 +1,27 @@
-// import { HttpResponse } from '@angular/common/http';
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { provideHttpClientTesting } from '@angular/common/http/testing';
-// import { CommunicationService } from '@app/services/communication.service';
-// import { of } from 'rxjs';
-// import SpyObj = jasmine.SpyObj;
-// import { EditorCreatorPageComponent } from '@app/pages/editor-creator-page/editor-creator-page.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { EditorCreatorPageComponent } from './editor-creator-page.component';
+import { MapSettingsComponent } from '@app/components/map-settings/map-settings.component';
 
-// describe('EditorCreatorPageComponent', () => {
-//     let component: EditorCreatorPageComponent;
-//     let fixture: ComponentFixture<EditorCreatorPageComponent>;
-//     let communicationServiceSpy: SpyObj<CommunicationService>;
+describe('EditorCreatorPageComponent', () => {
+    let component: EditorCreatorPageComponent;
+    let fixture: ComponentFixture<EditorCreatorPageComponent>;
 
-//     beforeEach(async () => {
-//         communicationServiceSpy = jasmine.createSpyObj('CommunicationService', ['basicGet', 'basicPost']);
-//         communicationServiceSpy.basicGet.and.returnValue(of({ title: '', body: '' }));
-//         communicationServiceSpy.basicPost.and.returnValue(of(new HttpResponse<string>({ status: 201, statusText: 'Created' })));
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [EditorCreatorPageComponent, MapSettingsComponent],
+        }).compileComponents();
 
-//         await TestBed.configureTestingModule({
-//             imports: [EditorCreatorPageComponent],
-//             providers: [
-//                 {
-//                     provide: CommunicationService,
-//                     useValue: communicationServiceSpy,
-//                 },
-//                 provideHttpClientTesting(),
-//             ],
-//         }).compileComponents();
-//     });
+        fixture = TestBed.createComponent(EditorCreatorPageComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-//     beforeEach(() => {
-//         fixture = TestBed.createComponent(EditorCreatorPageComponent);
-//         component = fixture.componentInstance;
-//         fixture.detectChanges();
-//     });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-//     it('should create', () => {
-//         expect(component).toBeTruthy();
-//     });
-// });
+    it('should import MapSettingsComponent', () => {
+        const mapSettingsElement = fixture.nativeElement.querySelector('app-map-settings');
+        expect(mapSettingsElement).toBeTruthy();
+    });
+});

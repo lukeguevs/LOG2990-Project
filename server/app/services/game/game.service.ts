@@ -1,6 +1,7 @@
 import { Game, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { BoardCell, ItemTypes, TileTypes } from '@common/constants';
+import { TileTypes, ItemTypes } from '@common/constants';
+import { BoardCell } from '@common/interfaces';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';

@@ -5,8 +5,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { NgOptimizedImage } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GridVerifier } from '@app/classes/gridVerifier';
-import { Html2CanvasWrapper } from '@app/interfaces/wrappers.spec';
-import { GAME_DATA, GameSizes, TileTypes } from '@common/constants';
+import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
+import { GameSizes, TileTypes } from '@common/constants';
+import { GAME_DATA } from '@common/constants.spec';
 import { ItemId } from '@app/interfaces/items';
 import { BehaviorSubject } from 'rxjs';
 
@@ -164,7 +165,6 @@ describe('GameGridComponent', () => {
 
         beforeEach(() => {
             querySelectorSpy = spyOn(document, 'querySelector');
-            // @ts-ignore
             html2canvasSpy = spyOn(Html2CanvasWrapper, 'html2canvas').and.resolveTo({
                 toDataURL: jasmine.createSpy().and.returnValue('data:image/png;base64,mockImageData'),
             } as unknown as HTMLCanvasElement);
@@ -178,6 +178,12 @@ describe('GameGridComponent', () => {
             tick();
 
             expect(querySelectorSpy).toHaveBeenCalledWith('.grid');
+            expect(html2canvasSpy).toHaveBeenCalledWith({} as Element, {
+                useCORS: true,
+                scale: 1,
+            });
+            expect(setItemSpy).toHaveBeenCalledWith('gameToEdit', jasmine.any(String));
+            expect(gridServiceSpy.objectGrid.imagePayload).toBe('mockImageData');
         }));
 
         it('should not take screenshot if grid element is not found', fakeAsync(() => {

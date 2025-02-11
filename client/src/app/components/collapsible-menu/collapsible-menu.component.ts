@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
-import { Game } from '@common/constants';
+import { Game } from '@common/interfaces';
 
 const CARD_HEIGHT = 17.75;
 

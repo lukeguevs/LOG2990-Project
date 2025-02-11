@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
-import { Game } from '@common/constants';
+import { Game } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
 
@@ -14,7 +14,7 @@ describe('AdminPageComponent', () => {
     let mockGame: Game;
 
     beforeEach(async () => {
-        const adminServiceMock = jasmine.createSpyObj('AdminService', ['getAllGames', 'getGameById', 'updateVisibility', 'deleteGame']);
+        const adminServiceMock = jasmine.createSpyObj('AdminService', ['getAllGames', 'getGameById', 'updateVisibility', 'deleteGame', 'fixHour']);
 
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
@@ -56,6 +56,10 @@ describe('AdminPageComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
         adminServiceSpy = TestBed.inject(AdminService) as jasmine.SpyObj<AdminService>;
+        adminServiceSpy.fixHour.and.callFake((date: string | null | undefined) => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            return date ? date.replace('T', ' ').slice(0, 19) : 'N/A';
+        });
 
         component.games = mockGames;
     });

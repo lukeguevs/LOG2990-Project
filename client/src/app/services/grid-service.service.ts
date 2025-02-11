@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BoardCell, Grid, ItemTypes, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
+import { ItemTypes, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
+import { BoardCell, Grid } from '@common/interfaces';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { GridGame } from '@app/classes/grid';
 import { BehaviorSubject, map, Observable, take, tap } from 'rxjs';
@@ -134,9 +135,8 @@ export class GridService {
                     .pipe(
                         take(1),
                         tap((grid) => {
-                            const existingItemId = grid[rowIndex][colIndex].item.name;
                             if (grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
-                                const existingItem = this.getElement(existingItemId);
+                                const existingItem = this.getElement(grid[rowIndex][colIndex].item.name);
                                 if (existingItem) {
                                     this.handleTileUpdate(existingItem, rowIndex, colIndex);
                                     this._gridSubject.next(grid);
@@ -258,8 +258,7 @@ export class GridService {
         this._isDeleting = false;
     }
     getItem(rowIndex: number, colIndex: number): string {
-        const grid = this._gridSubject.getValue();
-        return grid[rowIndex][colIndex].item.name;
+        return this._gridSubject.getValue()[rowIndex][colIndex].item.name;
     }
     dropDeleteItem() {
         this._isDeleting = true;

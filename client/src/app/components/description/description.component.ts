@@ -3,7 +3,7 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
-import { Grid } from '@common/constants';
+import { Grid } from '@common/interfaces';
 import { firstValueFrom } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -72,12 +72,15 @@ export class DescriptionComponent implements OnInit {
     removeExtraSpaces(input: string): string {
         return input.replace(/\s{2,}/g, ' ').trim();
     }
+    back() {
+        this.visibilityChange.emit(false);
+    }
     async validate() {
         this.gameObject.name = this.removeExtraSpaces(this.gameObject.name as string);
         this.gameObject.description = this.removeExtraSpaces(this.gameObject.description as string);
         if (!(this.gameObject.name && /\S/.test(this.gameObject.name)) || !(this.gameObject.description && /\S/.test(this.gameObject.description))) {
-            alert('Le nom et la description doivent contenir des caractères visibles');
-            return;
+            this.showError('Le nom et la description doivent contenir des caractères visibles');
+            throw new Error();
         }
         if (this.gameObject._id) {
             await firstValueFrom(this.editorService.updateGame(this.gameObject));

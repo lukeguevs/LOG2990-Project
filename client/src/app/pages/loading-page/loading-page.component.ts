@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { Player } from '@common/constants';
+import { Player } from '@common/interfaces';
 
 const CODE_MIN = 1000;
 const CODE_MAX = 9000;
