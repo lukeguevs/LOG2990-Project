@@ -4,6 +4,9 @@ import { Game } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
+const FORMAT_CHARACTERS = 19;
+const HOUR_CHANGE = 5;
+
 @Injectable({
     providedIn: 'root',
 })
@@ -27,4 +30,17 @@ export class AdminService {
     deleteGame(id: string): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}${id}`);
     }
+    fixHour(date: string): string {
+        
+        if (!date) return "N/A";
+        
+        const dateObj = new Date(date);
+
+        dateObj.setHours(dateObj.getHours() - HOUR_CHANGE);
+        
+        const formattedDate = dateObj.toISOString().replace('T', ' ').slice(0, FORMAT_CHARACTERS);
+
+        return formattedDate;
+    }
+
 }

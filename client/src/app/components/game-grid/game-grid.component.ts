@@ -5,7 +5,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { GridVerifier } from '@app/classes/gridVerifier';
 import { TILE_IMAGES, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
-import html2canvas from 'html2canvas';
+import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
 import { GridService } from '@app/services/grid-service.service';
 import { ItemId, itemImageMap } from '@app/interfaces/items';
 import { ItemService } from '@app/services/item.service';
@@ -136,7 +136,7 @@ export class GameGridComponent implements OnInit {
         const grid = document.querySelector('.grid');
         if (grid) {
             try {
-                const canvas = await html2canvas(grid as HTMLElement, {
+                const canvas = await Html2CanvasWrapper.html2canvas(grid as HTMLElement, {
                     useCORS: true,
                     scale: 1,
                 });
