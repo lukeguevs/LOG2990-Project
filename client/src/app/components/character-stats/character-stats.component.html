@@ -59,11 +59,14 @@
               } 
             </div>
         </div>
-        @if(attack >= 4){
-        <div class="dice-container">
-          @for(i of diceArray(attack);track $index){ <img [src]="getDiceFace(i)" class="dice-image" />}
-        </div>
-      }
+        @if(attack == 4){
+          <div class="dice-container">
+               <img src="assets/4_face.png" class="dice-4" />
+          </div>
+          }@else{
+            <img src="assets/6_face.png" class="dice-6" />
+          }
+      
     </div>
 
     <div class="stats-row">
@@ -86,10 +89,12 @@
               }   
             </div>
         </div>
-        @if(attack >= 4){
+        @if(defense == 4){
         <div class="dice-container">
-            @for(i of diceArray(defense);track $index){ <img [src]="getDiceFace(i)" class="dice-image" />}
+             <img src="assets/4_face.png" class="dice-4" />
         </div>
+        }@else{
+          <img src="assets/6_face.png" class="dice-6" />
         }
     </div>
 </div>

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 export const BASE_STATS = 4;
 export const UPGRADED_STATS = 6;
 export const BOOST = 2;
@@ -20,13 +20,6 @@ export class CharacterStatsComponent {
     defense: number = BASE_STATS;
     max: number = UPGRADED_STATS;
 
-    diceArray(statValue: number): number[] {
-        return Array.from({ length: statValue }, (_, i) => i + 1);
-    }
-
-    getDiceFace(face: number): string {
-        return `assets/dice_faces/dice${face}.png`;
-    }
 
     canValidate(): boolean {
         return (this.life === this.max || this.speed === this.max) && (this.attack === this.max || this.defense === this.max);

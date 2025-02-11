@@ -56,9 +56,16 @@
     gap: 1vmin;
 }
 
-.dice-image {
-    width: 4vmin;
-    height: 4vmin;
+.dice-4 {
+    width: 5vmin;
+    height: 5vmin;
+}
+
+.dice-6 {
+    width: 5vmin;
+    height: 5vmin;
+    position: relative;
+    left: 2vmin;
 }
 
 .stat-label {
