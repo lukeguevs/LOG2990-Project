@@ -2,9 +2,6 @@
     <div class="title-container">
         <p class="game-text bar-title">Outil à Objets</p>
     </div>
-    <div>
-        <label class="game-text label" style='color: darkred'>{{ getItemLeft() }}</label>
-    </div>
     @for (group of groupedItems; track group) {
     <ng-container>
         @for (section of filterSectionsByMode(group.sections); track section) {
@@ -26,6 +23,12 @@
                         [matTooltip]="item.tooltip"
                         matTooltipClass="custom-tooltip"
                     />
+                    @if (section.label === 'Item Aléatoire') {
+                        <p class="game-text label count">{{ getItemLeft() }}</p>
+                    }
+                    @if (section.label === 'Positions de Départ') {
+                        <p class="game-text label count">{{ getStartLeft() }}</p>
+                    }
                 </div>
                 }
             </div>

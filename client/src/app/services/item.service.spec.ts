@@ -17,14 +17,14 @@ describe('ItemService', () => {
 
     describe('setSize', () => {
         it('should set the mapSize', () => {
-            service.setSize(GameSizes.SMALL);
+            service.mapSize = GameSizes.SMALL;
             expect(service.mapSize).toBe(GameSizes.SMALL);
         });
     });
 
     describe('setMode', () => {
         it('should set the mode', () => {
-            service.setMode('Classic');
+            service.mode = 'Classic';
             expect(service.mode).toBe('Classic');
         });
     });
@@ -46,28 +46,28 @@ describe('ItemService', () => {
         });
 
         it('should filter items for SMALL map size', () => {
-            service.setSize(GameSizes.SMALL);
+            service.mapSize = GameSizes.SMALL;
             const result = service.filterItemsByMapSize(items);
             expect(result.length).toBe(Math.ceil(ItemCounts.SMALL_ITEM / 2));
             expect(result[0].length).toBe(2);
         });
 
         it('should filter items for MED map size', () => {
-            service.setSize(GameSizes.MED);
+            service.mapSize = GameSizes.MED;
             const result = service.filterItemsByMapSize(items);
             expect(result.length).toBe(Math.ceil(ItemCounts.MED_ITEM / 2));
             expect(result[0].length).toBe(2);
         });
 
         it('should filter items for BIG map size', () => {
-            service.setSize(GameSizes.BIG);
+            service.mapSize = GameSizes.BIG;
             const result = service.filterItemsByMapSize(items);
             expect(result.length).toBe(Math.ceil(ItemCounts.BIG_ITEM / 2));
             expect(result[0].length).toBe(2);
         });
 
         it('should filter items for Random map size', () => {
-            service.setSize(GameSizes.SMALL + 1);
+            service.mapSize = GameSizes.SMALL + 1;
             const result = service.filterItemsByMapSize(items);
             expect(result.length).toBe(Math.ceil(ItemCounts.SMALL_ITEM / 2));
             expect(result[0].length).toBe(2);
@@ -82,14 +82,14 @@ describe('ItemService', () => {
         });
 
         it('should filter out "Drapeau" section in Classic mode', () => {
-            service.setMode('Classic');
+            service.mode = 'Classic';
             const result = service.filterSectionsByMode(sections);
             expect(result.length).toBe(1);
             expect(result[0].label).toBe('Other');
         });
 
         it('should return all sections in non-Classic mode', () => {
-            service.setMode('Non-Classic');
+            service.mode = 'CTF';
             const result = service.filterSectionsByMode(sections);
             expect(result).toEqual(sections);
         });

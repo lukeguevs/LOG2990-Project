@@ -3,9 +3,11 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { GridVerifier } from '@app/classes/gridVerifier';
-import { BoardCell } from '@common/constants';
+import { BoardCell, TILE_IMAGES, TileTypes } from '@common/constants';
 import html2canvas from 'html2canvas';
 import { GridService } from '@app/services/grid-service.service';
+import { ItemId, itemImageMap } from '@app/interfaces/items';
+import { ItemService } from '@app/services/item.service';
 
 @Component({
     selector: 'app-game-grid',
@@ -16,18 +18,25 @@ import { GridService } from '@app/services/grid-service.service';
 })
 export class GameGridComponent implements OnInit {
     @Output() visibilityChange = new EventEmitter<boolean>();
-    id: string;
-    grid: BoardCell[][] = [];
+    private _grid: BoardCell[][] = [];
 
     constructor(
         private errorMessage: MatSnackBar,
         private gridService: GridService,
+        private itemService: ItemService,
     ) {}
 
-    getCursorStyle(): string {
-        return this.gridService.getCursorStyle();
+    get grid() {
+        return this._grid;
     }
 
+    getCursorStyle(): string {
+        if (this.gridService.clickedTile !== TileTypes.DEFAULT) {
+            return 'default';
+        } else {
+            return 'grab';
+        }
+    }
     showError(message: string) {
         this.errorMessage.open(message, 'Close', {
             duration: 3000,
@@ -59,7 +68,7 @@ export class GameGridComponent implements OnInit {
     ngOnInit() {
         this.gridService.init();
         this.gridService.grid$.subscribe((updatedGrid) => {
-            this.grid = updatedGrid;
+            this._grid = updatedGrid;
         });
     }
 
@@ -68,11 +77,12 @@ export class GameGridComponent implements OnInit {
     }
 
     getImage(rowIndex: number, colIndex: number): string {
-        return this.gridService.getImage(rowIndex, colIndex);
+        return TILE_IMAGES.get(this.getTileContent(rowIndex, colIndex)) as string;
     }
 
     getTileContent(rowIndex: number, colIndex: number): string {
-        return this.gridService.getTileContent(rowIndex, colIndex);
+        const grid = this.gridService.gridSubject.getValue();
+        return grid[rowIndex][colIndex].tile;
     }
 
     getItem(rowIndex: number, colIndex: number) {
@@ -80,23 +90,28 @@ export class GameGridComponent implements OnInit {
     }
 
     getItemImage(rowIndex: number, colIndex: number): string {
-        return this.gridService.getItemImage(rowIndex, colIndex);
+        let item = this.getItem(rowIndex, colIndex);
+        item = this.itemService.getItemId(item) as string;
+        return itemImageMap[item as ItemId];
     }
 
-    getItemDescription(rowIndex: number, colIndex: number) {
-        return this.gridService.getItemDescription(rowIndex, colIndex);
+    getItemDescription(rowIndex: number, colIndex: number): string {
+        const grid = this.gridService.gridSubject.value;
+        if (this.gridService.clickedTile !== TileTypes.DEFAULT) return '';
+        return grid[rowIndex][colIndex].item.description;
     }
 
     getTileSize(): string {
-        return `calc(70vmin / ${this.gridService.size})`;
+        return `calc(70vmin / ${+this.gridService.objectGrid.gridSize})`;
     }
 
     getId(rowIndex: number, colIndex: number): string {
-        return this.gridService.getId(rowIndex, colIndex);
+        const item = this.gridService.getItem(rowIndex, colIndex);
+        return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 
     getSize(): number {
-        return this.gridService.size;
+        return +this.gridService.objectGrid.gridSize;
     }
 
     getIsTooltipVisible(): boolean {

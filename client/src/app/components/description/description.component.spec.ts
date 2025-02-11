@@ -7,8 +7,10 @@ import { of, throwError } from 'rxjs';
 import { Grid } from '@common/constants';
 import { HttpErrorResponse } from '@angular/common/http';
 import { httpMessage } from '@common/httpMessage';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 describe('DescriptionComponent', () => {
+    let snackBarSpy: jasmine.Spy;
     let component: DescriptionComponent;
     let fixture: ComponentFixture<DescriptionComponent>;
     let routerSpy: jasmine.SpyObj<Router>;
@@ -34,6 +36,7 @@ describe('DescriptionComponent', () => {
         fixture = TestBed.createComponent(DescriptionComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+        snackBarSpy = spyOn(TestBed.inject(MatSnackBar), 'open');
     });
 
     it('should create', () => {
@@ -119,10 +122,30 @@ describe('DescriptionComponent', () => {
             statusText: 'Internal Server Error',
         });
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
-        spyOn(window, 'alert');
 
         await component.onSubmit();
-        expect(window.alert).toHaveBeenCalledWith('Error: 500 Internal Server Error');
+        expect(snackBarSpy).toHaveBeenCalledWith("Erreur avec l'enregistrement, essayez plus tard", 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
+    });
+
+    it('should handle name already used error on submit', async () => {
+        component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
+        const errorResponse = new HttpErrorResponse({
+            status: httpMessage.INTERNAL_SERVER_ERROR,
+            error: 'Jeu non conforme',
+        });
+        editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
+
+        await component.onSubmit();
+
+        expect(snackBarSpy).toHaveBeenCalledWith("Erreur d'enregistrement : nom déjà utilisé", 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
     });
 
     it('should handle array HTTP error on submit', async () => {
@@ -133,9 +156,12 @@ describe('DescriptionComponent', () => {
             statusText: 'Bad Request',
         });
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
-        spyOn(window, 'alert');
 
         await component.onSubmit();
-        expect(window.alert).toHaveBeenCalledWith('Error message 1\nError message 2\n');
+        expect(snackBarSpy).toHaveBeenCalledWith('Error message 1\nError message 2\n', 'Close', {
+            duration: 3000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
     });
 });

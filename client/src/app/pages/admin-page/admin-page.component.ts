@@ -6,7 +6,6 @@ import { GameCardComponent } from '@app/components/game-card/game-card.component
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@common/constants';
 
-const REFRESH_INTERVAL = 10000;
 const FORMAT_CHARACTERS = 19;
 
 @Component({
@@ -39,7 +38,6 @@ export class AdminPageComponent implements OnInit {
     ngOnInit(): void {
         this.fetchGames();
         sessionStorage.clear();
-        setInterval(() => this.fetchGames(), REFRESH_INTERVAL);
     }
 
     fetchGames(): void {
@@ -71,10 +69,8 @@ export class AdminPageComponent implements OnInit {
     onHideGame(id: string): void {
         const gameToHide = this.games.find((game) => game._id === id);
         if (gameToHide) {
+            gameToHide.isHidden = !gameToHide.isHidden;
             this.adminService.updateVisibility(id).subscribe({
-                next: () => {
-                    gameToHide.isHidden = !gameToHide.isHidden;
-                },
                 error: (err) => {
                     this.errorMessage = 'Error updating game visibility: ' + err.message;
                 },
@@ -86,15 +82,12 @@ export class AdminPageComponent implements OnInit {
         const gameToDelete = this.games.find((game) => game._id === id);
         const gameToDeleteIndex = this.games.findIndex((game) => game._id === id);
         if (gameToDelete) {
-            this.filteredGames(gameToDelete.gameMode).splice(gameToDeleteIndex, 1);
+            this.games.splice(gameToDeleteIndex, 1);
 
             this.adminService.deleteGame(gameToDelete._id).subscribe({
-                next: () => {
-                    this.games.splice(gameToDeleteIndex, 1);
-                    this.fetchGames();
-                },
                 error: (err) => {
                     this.errorMessage = 'Error deleting game:' + err.message;
+                    this.fetchGames();
                 },
             });
         }
