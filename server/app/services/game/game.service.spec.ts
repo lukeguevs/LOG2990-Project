@@ -261,6 +261,13 @@ describe('BoardServiceEndToEnd', () => {
         expect(saveMock).toHaveBeenCalled();
     });
 
+    it('should throw HttpException when database update fails', async () => {
+        const game = getValidFakeGame('Classic');
+        await expect(service.modifyGame(FAKE_ID,game)).rejects.toThrow(
+            new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR),
+        );
+    });
+
     const getValidFakeGame = (gameMode: string): CreateGameDto => {
         const gridSize = 10;
         const board: BoardCell[][] = Array.from({ length: gridSize }, () =>
