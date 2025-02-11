@@ -3,7 +3,7 @@ import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameSizes } from '@common/constants';
 import { CollapsibleMenuComponent } from './collapsible-menu.component';
-import { Game} from '@common/interfaces';
+import { Game } from '@common/interfaces';
 
 describe('CollapsibleMenuComponent', () => {
     let component: CollapsibleMenuComponent;

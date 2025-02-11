@@ -266,7 +266,6 @@ export class GridService {
         this._isDeleting = true;
         this._isMoving = false;
         this.updateItem(this._draggedItemCoords[0], this._draggedItemCoords[1]);
-        this._isDeleting = false;
     }
     private updateItem(rowIndex: number, colIndex: number) {
         this.grid$.pipe(take(1)).subscribe((grid) => {

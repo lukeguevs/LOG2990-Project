@@ -1,6 +1,6 @@
 import { GRID_SIZE_ITEMS, TileTypes, ItemTypes } from '@common/constants';
 import { GridGame } from './grid';
-import { BoardCell} from '@common/interfaces';
+import { BoardCell } from '@common/interfaces';
 
 const FIFTY = 50;
 const HUNDRED = 100;

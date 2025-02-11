@@ -1,5 +1,5 @@
 import { GameSizes, TileTypes } from '@common/constants';
-import { BoardCell} from '@common/interfaces';
+import { BoardCell } from '@common/interfaces';
 
 export class GridGame {
     grid: BoardCell[][];
