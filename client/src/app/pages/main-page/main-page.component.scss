@@ -6,6 +6,9 @@ body {
 
 .container {
     background-image: url('/assets/gif_stats.gif');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
     min-height: 100vh;
     height: auto;
     background-color: black;
