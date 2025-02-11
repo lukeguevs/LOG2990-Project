@@ -1,7 +1,8 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/game/game.service';
-import { FAKE_ID, ItemTypes, SMALL_GRID_SIZE, TileTypes } from '@common/constants';
+import { GameSizes, ItemTypes, TileTypes } from '@common/constants';
+import { FAKE_ID } from '@common/constants.spec';
 import { BoardCell } from '@common/interfaces';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
@@ -160,12 +161,12 @@ describe('BoardServiceEndToEnd', () => {
     it('validateAndSaveGame should fail if less than 50% of the map are terrain tiles', async () => {
         let game = getValidFakeGame('Classic');
 
-        const totalTiles = SMALL_GRID_SIZE * SMALL_GRID_SIZE;
+        const totalTiles = GameSizes.SMALL * GameSizes.SMALL;
         const murTilesNeeded = Math.ceil(totalTiles * TILE_PERCENTAGE);
 
         let count = 0;
-        for (let row = 0; row < SMALL_GRID_SIZE; row++) {
-            for (let col = 0; col < SMALL_GRID_SIZE; col++) {
+        for (let row = 0; row < GameSizes.SMALL; row++) {
+            for (let col = 0; col < GameSizes.SMALL; col++) {
                 if (count >= murTilesNeeded) break;
                 game = addTileToGame(game, row.toString(), col.toString(), TileTypes.WALL);
                 count++;

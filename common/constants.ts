@@ -65,6 +65,3 @@ export const GRID_SIZE_ITEMS = new Map<string, number>([
     ['20', 6],
 ]);
 
-export const validGameId = '123';
-export const SMALL_GRID_SIZE = 10;
-export const FAKE_ID = '123';

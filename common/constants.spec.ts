@@ -1,6 +1,9 @@
 import { TileTypes } from './constants';
 import { Game } from './interfaces';
 
+export const validGameId = '123';
+export const FAKE_ID = '123';
+
 export const GAME_DATA = {
     name: 'test',
     description: 'test',

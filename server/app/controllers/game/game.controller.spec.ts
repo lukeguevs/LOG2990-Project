@@ -1,6 +1,6 @@
 import { Game } from '@app/model/database/game';
 import { BoardService } from '@app/services/game/game.service';
-import { GAME_DATA, validGameId } from '@common/constants';
+import { GAME_DATA, validGameId  } from '@common/constants.spec';
 import { HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
