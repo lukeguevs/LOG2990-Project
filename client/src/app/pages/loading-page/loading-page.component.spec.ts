@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { Player } from '@common/constants';
+import { Player } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
 
 describe('LoadingPageComponent', () => {
