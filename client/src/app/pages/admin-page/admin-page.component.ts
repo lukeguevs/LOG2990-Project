@@ -6,8 +6,6 @@ import { GameCardComponent } from '@app/components/game-card/game-card.component
 import { AdminService } from '@app/services/admin-service';
 import { Game } from '@common/constants';
 
-const FORMAT_CHARACTERS = 19;
-
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
@@ -31,7 +29,7 @@ export class AdminPageComponent implements OnInit {
     formatGame(game: Game): Game {
         return {
             ...game,
-            lastModified: game.lastModified ? game.lastModified.replace('T', ' ').slice(0, FORMAT_CHARACTERS) : 'N/A',
+            lastModified: this.adminService.fixHour(game.lastModified),
         };
     }
 
