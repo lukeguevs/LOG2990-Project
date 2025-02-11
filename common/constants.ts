@@ -1,3 +1,5 @@
+import { Avatar } from "./avatar";
+
 export enum ItemCounts {
     SMALL_ITEM = 2,
     MED_ITEM = 4,
@@ -39,8 +41,9 @@ export type Game = {
 };
 
 export type Player = {
-    imageAvatar: string;
+    avatar: Avatar;
     name: string;
+    isHost: boolean;
 };
 
 
