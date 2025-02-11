@@ -13,7 +13,7 @@
             ({{ players.length }}/{{ maxPlayers }})</span>
         </h3>
         <div class="player-grid">
-            @for (player of players; track player) {
+            @for (player of players; track $index) {
             <div class="player-card-container">
                 <app-player-card
                     [imageAvatar]="player.imageAvatar"
