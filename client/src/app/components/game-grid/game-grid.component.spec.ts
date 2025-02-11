@@ -6,7 +6,8 @@ import { NgOptimizedImage } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GridVerifier } from '@app/classes/gridVerifier';
 import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
-import { GAME_DATA, GameSizes, TileTypes } from '@common/constants';
+import { GameSizes, TileTypes } from '@common/constants';
+import { GAME_DATA } from '@common/constants.spec';
 import { ItemId } from '@app/interfaces/items';
 import { BehaviorSubject } from 'rxjs';
 

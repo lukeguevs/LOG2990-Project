@@ -1,7 +1,8 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { Grid, ItemTypes } from '@common/constants';
+import { ItemTypes } from '@common/constants';
+import { Grid } from '@common/interfaces';
 import { ItemService } from '@app/services/item.service';
 import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
 import { GridService } from '@app/services/grid-service.service';

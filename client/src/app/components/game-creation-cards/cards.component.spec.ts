@@ -1,20 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { EventEmitter } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Game } from '@common/constants';
+import { Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
+import { GameSizes, Players } from '@common/constants';
+import { GAME_ARRAY_1 } from '@common/constants.spec';
+import { HttpMessage } from '@common/httpMessage';
+import { Game } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { CardsComponent } from './cards.component';
-import { Router } from '@angular/router';
-
-const NOT_FOUND = 404;
-const INTERNAL_SERVER_ERROR = 500;
-const SMALL_GRID_SIZE = 10;
-const MEDIUM_GRID_SIZE = 15;
-const LARGE_GRID_SIZE = 20;
-const N_PLAYERS_SMALL_GRID = 2;
-const N_PLAYERS_MEDIUM_GRID = 4;
-const N_PLAYERS_LARGE_GRID = 6;
 
 describe('CardsComponent', () => {
     let component: CardsComponent;
@@ -22,48 +16,7 @@ describe('CardsComponent', () => {
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
     let routerSpy: jasmine.SpyObj<Router>;
 
-    const mockGames: Game[] = [
-        {
-            _id: '1',
-            name: 'Battle Arena',
-            description: 'A fast-paced multiplayer battle game.',
-            gameMode: 'CTF',
-            isHidden: false,
-            gridSize: 20,
-            imagePayload: '',
-            lastModified: '2025-01-28T10:00:00Z',
-        },
-        {
-            _id: '2',
-            name: 'Classique',
-            description: 'Find the hidden treasures before your opponents!',
-            gameMode: 'CTF',
-            isHidden: true,
-            gridSize: 15,
-            imagePayload: '',
-            lastModified: '2025-01-27T15:30:00Z',
-        },
-        {
-            _id: '3',
-            name: 'Classique',
-            description: 'Navigate through complex mazes and escape!',
-            gameMode: 'Classique',
-            isHidden: false,
-            gridSize: 10,
-            imagePayload: '',
-            lastModified: '2025-01-26T08:45:00Z',
-        },
-        {
-            _id: '4',
-            name: 'Space Invaders',
-            description: 'Defend the galaxy from waves of alien invaders.',
-            gameMode: 'CTF',
-            isHidden: false,
-            gridSize: 20,
-            imagePayload: '',
-            lastModified: '2025-01-25T14:20:00Z',
-        },
-    ];
+    const mockGames: Game[] = GAME_ARRAY_1;
 
     beforeEach(async () => {
         adminServiceSpy = jasmine.createSpyObj('AdminService', ['getGameById']);
@@ -117,23 +70,23 @@ describe('CardsComponent', () => {
     });
 
     it('getMaxPlayers should return 2 if gridSize is small', () => {
-        const result = component.getMaxPlayers(SMALL_GRID_SIZE);
-        expect(result).toBe(N_PLAYERS_SMALL_GRID);
+        const result = component.getMaxPlayers(GameSizes.SMALL);
+        expect(result).toBe(Players.SMALL_MAP);
     });
 
     it('getMaxPlayers should return 4 if gridSize is medium', () => {
-        const result = component.getMaxPlayers(MEDIUM_GRID_SIZE);
-        expect(result).toBe(N_PLAYERS_MEDIUM_GRID);
+        const result = component.getMaxPlayers(GameSizes.MED);
+        expect(result).toBe(Players.MED_MAP);
     });
 
     it('getMaxPlayers should return 6 if gridSize is large', () => {
-        const result = component.getMaxPlayers(LARGE_GRID_SIZE);
-        expect(result).toBe(N_PLAYERS_LARGE_GRID);
+        const result = component.getMaxPlayers(GameSizes.BIG);
+        expect(result).toBe(Players.BIG_MAP);
     });
 
     it('getMaxPlayers should return 2 on default', () => {
-        const result = component.getMaxPlayers(SMALL_GRID_SIZE + LARGE_GRID_SIZE);
-        expect(result).toBe(N_PLAYERS_SMALL_GRID);
+        const result = component.getMaxPlayers(GameSizes.SMALL + GameSizes.BIG);
+        expect(result).toBe(Players.SMALL_MAP);
     });
 
     it('should call onCardClick when card is clicked', () => {
@@ -146,7 +99,7 @@ describe('CardsComponent', () => {
 
     it('onClick should indicate the user that the game doesn t exist and reload page if getGameById return NOT_FOUND', () => {
         const errorResponse = new HttpErrorResponse({
-            status: NOT_FOUND,
+            status: HttpMessage.NOT_FOUND,
             statusText: 'game not found',
         });
 
@@ -161,7 +114,7 @@ describe('CardsComponent', () => {
 
     it('onClick should call an alert for any other error', () => {
         const errorResponse = new HttpErrorResponse({
-            status: INTERNAL_SERVER_ERROR,
+            status: HttpMessage.INTERNAL_SERVER_ERROR,
         });
 
         adminServiceSpy.getGameById.and.returnValue(throwError(() => errorResponse));

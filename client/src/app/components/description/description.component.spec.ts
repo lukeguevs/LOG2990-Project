@@ -1,13 +1,13 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
-import { DescriptionComponent } from './description.component';
+import { HttpMessage } from '@common/httpMessage';
+import { Grid } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
-import { Grid } from '@common/constants';
-import { HttpErrorResponse } from '@angular/common/http';
-import { httpMessage } from '@common/httpMessage';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { DescriptionComponent } from './description.component';
 
 describe('DescriptionComponent', () => {
     let snackBarSpy: jasmine.Spy;
@@ -118,7 +118,7 @@ describe('DescriptionComponent', () => {
     it('should handle non-array HTTP error on submit', async () => {
         component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
         const errorResponse = new HttpErrorResponse({
-            status: httpMessage.INTERNAL_SERVER_ERROR,
+            status: HttpMessage.INTERNAL_SERVER_ERROR,
             statusText: 'Internal Server Error',
         });
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
@@ -134,7 +134,7 @@ describe('DescriptionComponent', () => {
     it('should handle name already used error on submit', async () => {
         component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
         const errorResponse = new HttpErrorResponse({
-            status: httpMessage.INTERNAL_SERVER_ERROR,
+            status: HttpMessage.INTERNAL_SERVER_ERROR,
             error: 'Jeu non conforme',
         });
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));

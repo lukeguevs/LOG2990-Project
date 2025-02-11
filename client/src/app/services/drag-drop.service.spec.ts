@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DragDropService } from './drag-drop.service';
-import { ItemCounts, GameSizes, BoardCell, TileTypes } from '@common/constants';
+import { ItemCounts, GameSizes, TileTypes } from '@common/constants';
+import { BoardCell } from '@common/interfaces';
 import { ItemId } from '@app/interfaces/items';
 
 describe('DragDropService', () => {

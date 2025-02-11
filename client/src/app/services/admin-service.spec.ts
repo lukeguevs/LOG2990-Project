@@ -1,10 +1,10 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { Game } from '@common/interfaces';
+import { HttpMessage } from '@common/httpMessage';
 import { of, throwError } from 'rxjs';
-import { AdminService } from './admin-service';
-import { Game } from '@common/constants';
-import { httpMessage } from '@common/httpMessage';
 import { environment } from 'src/environments/environment';
+import { AdminService } from './admin-service';
 
 describe('AdminService', () => {
     let service: AdminService;
@@ -42,10 +42,10 @@ describe('AdminService', () => {
         });
 
         it('should handle errors', () => {
-            httpClientSpy.get.and.returnValue(throwError(() => ({ status: httpMessage.INTERNAL_SERVER_ERROR })));
+            httpClientSpy.get.and.returnValue(throwError(() => ({ status: HttpMessage.INTERNAL_SERVER_ERROR })));
             service.getAllGames().subscribe({
                 next: () => fail('Expected an error, but got a success response'),
-                error: (error) => expect(error.status).toBe(httpMessage.INTERNAL_SERVER_ERROR),
+                error: (error) => expect(error.status).toBe(HttpMessage.INTERNAL_SERVER_ERROR),
             });
         });
     });

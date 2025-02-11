@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
 import { GameCardComponent } from '@app/components/game-card/game-card.component';
 import { AdminService } from '@app/services/admin-service';
-import { Game } from '@common/constants';
+import { Game } from '@common/interfaces';
 
 @Component({
     selector: 'app-admin-page',

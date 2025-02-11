@@ -1,59 +1,18 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AdminService } from '@app/services/admin-service';
+import { GAME_ARRAY_1 } from '@common/constants.spec';
+import { HttpMessage } from '@common/httpMessage';
+import { Game } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { GameCreationPageComponent } from './game-creation-page.component';
-import { AdminService } from '@app/services/admin-service';
-import { Game } from '@common/constants';
-
-const NOT_FOUND = 404;
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;
     let fixture: ComponentFixture<GameCreationPageComponent>;
     let adminServiceSpy: jasmine.SpyObj<AdminService>;
 
-    const mockGames: Game[] = [
-        {
-            _id: '1',
-            name: 'Battle Arena',
-            description: 'A fast-paced multiplayer battle game.',
-            gameMode: 'CTF',
-            isHidden: false,
-            gridSize: 20,
-            imagePayload: '',
-            lastModified: '2025-01-28T10:00:00Z',
-        },
-        {
-            _id: '2',
-            name: 'Classique',
-            description: 'Find the hidden treasures before your opponents!',
-            gameMode: 'Adventure',
-            isHidden: true,
-            gridSize: 15,
-            imagePayload: '',
-            lastModified: '2025-01-27T15:30:00Z',
-        },
-        {
-            _id: '3',
-            name: 'Classique',
-            description: 'Navigate through complex mazes and escape!',
-            gameMode: 'Puzzle',
-            isHidden: false,
-            gridSize: 10,
-            imagePayload: '',
-            lastModified: '2025-01-26T08:45:00Z',
-        },
-        {
-            _id: '4',
-            name: 'Space Invaders',
-            description: 'Defend the galaxy from waves of alien invaders.',
-            gameMode: 'CTF',
-            isHidden: false,
-            gridSize: 20,
-            imagePayload: '',
-            lastModified: '2025-01-25T14:20:00Z',
-        },
-    ];
+    const mockGames: Game[] = GAME_ARRAY_1;
 
     beforeEach(async () => {
         adminServiceSpy = jasmine.createSpyObj('AdminService', ['getAllGames']);
@@ -91,7 +50,7 @@ describe('GameCreationPageComponent', () => {
 
     it('should set cards to an empty array when getAllGames fails', () => {
         const errorResponse = new HttpErrorResponse({
-            status: NOT_FOUND,
+            status: HttpMessage.NOT_FOUND,
             statusText: 'games not found',
         });
 

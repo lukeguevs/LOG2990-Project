@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { ItemCounts, GameSizes, BoardCell } from '@common/constants';
+import { ItemCounts, GameSizes } from '@common/constants';
+import { BoardCell } from '@common/interfaces';
 import { ItemId } from '@app/interfaces/items';
 
 @Injectable({

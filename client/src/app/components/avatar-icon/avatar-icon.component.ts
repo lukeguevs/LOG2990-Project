@@ -1,5 +1,5 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { Avatar, avatars } from '@common/avatar';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Avatar, AVATARS } from '@common/avatar';
 
 @Component({
     selector: 'app-avatar-icon',
@@ -9,7 +9,7 @@ import { Avatar, avatars } from '@common/avatar';
     styleUrl: './avatar-icon.component.scss',
 })
 export class AvatarIconComponent {
-    @Input() avatar: Avatar = avatars[0];
+    @Input() avatar: Avatar = AVATARS[0];
     @Input() isAvailable: boolean = true;
     @Input() isSelected: boolean = false;
 
