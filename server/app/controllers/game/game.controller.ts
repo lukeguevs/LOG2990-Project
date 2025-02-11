@@ -58,7 +58,7 @@ export class BoardController {
             const result = await this.boardService.modifyGame(id, gameData);
             response.status(HttpStatus.OK).json(result);
         } catch (error) {
-            this.logger.error(`Errreur de modification pour le jeu avec ID: ${id}`, error.stack);
+            this.logger.error(`Erreur de modification pour le jeu avec ID: ${id}`, error.stack);
             response.status(HttpStatus.NOT_FOUND).send('Jeu introuvable');
         }
     }
