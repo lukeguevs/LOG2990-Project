@@ -1,5 +1,6 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { BoardCell, ItemTypes, TileTypes } from '@common/constants';
+import { ItemTypes, TileTypes } from '@common/constants';
+import { BoardCell } from '@common/interfaces';
 
 export const getValidFakeGame = (gameMode: string): CreateGameDto => {
     const gridSize = 10;
