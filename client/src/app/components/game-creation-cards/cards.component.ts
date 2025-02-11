@@ -2,15 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
-import { Game } from '@common/constants';
-
-const NOT_FOUND = 404;
-const SMALL_GRID_SIZE = 10;
-const MEDIUM_GRID_SIZE = 15;
-const LARGE_GRID_SIZE = 20;
-const N_PLAYERS_SMALL_GRID = 2;
-const N_PLAYERS_MEDIUM_GRID = 4;
-const N_PLAYERS_LARGE_GRID = 6;
+import { HttpMessage } from '@common/HttpMessage';
+import { GameSizes, Players } from '@common/constants';
+import { Game } from '@common/interfaces';
 
 @Component({
     selector: 'app-cards',
@@ -52,14 +46,14 @@ export class CardsComponent implements OnInit {
 
     getMaxPlayers(size: number): number {
         switch (size) {
-            case SMALL_GRID_SIZE:
-                return N_PLAYERS_SMALL_GRID;
-            case MEDIUM_GRID_SIZE:
-                return N_PLAYERS_MEDIUM_GRID;
-            case LARGE_GRID_SIZE:
-                return N_PLAYERS_LARGE_GRID;
+            case GameSizes.SMALL:
+                return Players.SMALL_MAP;
+            case GameSizes.MED:
+                return Players.MED_MAP;
+            case GameSizes.BIG:
+                return Players.BIG_MAP;
             default:
-                return N_PLAYERS_SMALL_GRID;
+                return Players.SMALL_MAP;
         }
     }
     onCardClick(): void {
@@ -73,7 +67,7 @@ export class CardsComponent implements OnInit {
                 }
             },
             error: (err) => {
-                if (err.status === NOT_FOUND) {
+                if (err.status === HttpMessage.NOT_FOUND) {
                     alert("Le jeu n'existe plus.");
                     this.gameUpdated.emit();
                 } else {

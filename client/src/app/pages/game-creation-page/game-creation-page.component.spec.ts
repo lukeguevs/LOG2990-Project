@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { GameCreationPageComponent } from './game-creation-page.component';
 import { AdminService } from '@app/services/admin-service';
-import { Game } from '@common/constants';
+import { Game } from '@common/interfaces';
 
 const NOT_FOUND = 404;
 

@@ -1,4 +1,4 @@
-export enum httpMessage {
+export enum HttpMessage {
     CONTINUE = 100,
     SWITCHING_PROTOCOLS = 101,
 
