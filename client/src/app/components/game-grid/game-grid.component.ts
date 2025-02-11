@@ -2,13 +2,13 @@ import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { GridVerifier } from '@app/classes/gridVerifier';
-import { TILE_IMAGES, TileTypes } from '@common/constants';
-import { BoardCell } from '@common/interfaces';
+import { GridVerifier } from '@app/classes/grid-verifier';
+import { ItemId, itemImageMap } from '@app/interfaces/items';
 import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
 import { GridService } from '@app/services/grid-service.service';
-import { ItemId, itemImageMap } from '@app/interfaces/items';
 import { ItemService } from '@app/services/item.service';
+import { TILE_IMAGES, TileTypes } from '@common/constants';
+import { BoardCell } from '@common/interfaces';
 
 @Component({
     selector: 'app-game-grid',
