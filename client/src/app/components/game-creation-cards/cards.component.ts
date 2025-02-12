@@ -5,6 +5,8 @@ import { AdminService } from '@app/services/admin-service';
 import { GameSizes, Players } from '@common/constants';
 import { HttpMessage } from '@common/httpMessage';
 import { Game } from '@common/interfaces';
+import { SocketService } from '@app/services/socket.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-cards',
@@ -22,15 +24,30 @@ export class CardsComponent implements OnInit {
     playersIcon: string = 'assets/players.png';
     cardBG: string = 'assets/creation_cards_bg.png';
     cardImageTest: string = 'assets/map_test.png';
+    private connectionSubscription: Subscription;
 
     constructor(
         private adminService: AdminService,
         private router: Router,
+        private socketService: SocketService
     ) {}
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
         this.maxPlayers = this.getMaxPlayers(this.gameData.gridSize);
+        this.connectionSubscription = this.socketService.isConnected().subscribe(
+            connected => {
+                if (!connected) {
+                    this.socketService.connect();
+                }
+            }
+        );
+    }
+    ngOnDestroy(): void {
+        if (this.connectionSubscription) {
+            this.connectionSubscription.unsubscribe();
+        }
+        this.socketService.off('codeValidation');
     }
 
     getGameModeImage(gameMode: string): string {
@@ -63,7 +80,15 @@ export class CardsComponent implements OnInit {
                     alert("Le jeu n'est plus visible.");
                     this.gameUpdated.emit();
                 } else {
-                    this.router.navigate(['/stats']);
+                    this.socketService.createGame(game._id).then((response) =>  {
+                        console.log('createGame response received:', response);
+                        if (response.roomId) {
+                            this.router.navigate(['/stats', response.roomId]);
+                        } else {
+                            console.error('Invalid response:', response);
+                            alert('Failed to create game: Invalid response from server')
+                        }
+                    });
                 }
             },
             error: (err) => {

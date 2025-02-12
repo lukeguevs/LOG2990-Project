@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { SocketService } from '@app/services/socket.service';
 import { FormsModule } from '@angular/forms';
-import { environment } from 'src/environments/environment';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-join-page',
@@ -13,38 +13,59 @@ import { environment } from 'src/environments/environment';
         FormsModule,
     ],
 })
-export class JoinPageComponent {
+export class JoinPageComponent implements OnInit, OnDestroy {
     roomCode: string = '';
-    roomCodeInvalid: boolean = false;
+    errorMessage: string = '';
+    private connectionSubscription: Subscription;
 
     constructor(
         private router: Router,
         private socketService: SocketService,
-    ) {
-        this.socketService.connect(environment.serverUrl + 'game-room');
+    ) {}
+
+    ngOnInit() {
+        this.connectionSubscription = this.socketService.isConnected().subscribe(
+            (connected) => {
+                if (connected) {
+                    this.setupSocketListeners();
+                }
+            }
+        );
+    }
+
+    ngOnDestroy() {
+        if (this.connectionSubscription) {
+            this.connectionSubscription.unsubscribe();
+        }
+        this.socketService.off('codeValidation');
+    }
+
+    private setupSocketListeners() {
+        this.socketService.on('codeValidation', this.handleCodeValidation);
+    }
+
+    private handleCodeValidation = (response: { success: boolean, message?: string }) => {
+        if (response.success) {
+            this.router.navigate([`/stats/${this.roomCode}`]);
+        } else {
+            this.errorMessage = response.message || 'Invalid room code';
+        }
     }
 
     isValidCode(): boolean {
-        console.log(environment.serverUrl.replace('/api', '') + '/game-room');
         return /^\d{4}$/.test(this.roomCode);
     }
 
     onSubmit() {
+        this.errorMessage = '';
         if (this.isValidCode()) {
-            this.socketService.sendMessage({ action: 'joinGame', code: this.roomCode });
-
-            this.socketService.onMessage().subscribe((data) => {
-                if (typeof data === 'string') {
-                    const response = JSON.parse(data);
-                    if (response.success) {
-                        this.router.navigate(['/stats']);
-                    } else {
-                        this.roomCodeInvalid = true;
-                    }
-                }
-            });
+            this.socketService.sendMessage('joinGame', { code: this.roomCode })
+                .catch(error => {
+                    console.error('Failed to send joinGame message:', error);
+                    this.errorMessage = 'Failed to join game. Please try again.';
+                });
         } else {
-            this.roomCodeInvalid = true;
+            this.errorMessage = 'Please enter a valid 4-digit code';
         }
     }
 }

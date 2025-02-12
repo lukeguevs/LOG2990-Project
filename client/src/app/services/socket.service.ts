@@ -1,52 +1,94 @@
 import { Injectable } from '@angular/core';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { io, Socket } from 'socket.io-client';
+import { environment } from '../../environments/environment';
 
 @Injectable({
     providedIn: 'root',
 })
 export class SocketService {
-    private socket: WebSocket;
-    private messageSubject: Subject<unknown> = new Subject<unknown>();
+    private socket: Socket;
+    private connectionStatus = new BehaviorSubject<boolean>(false);
 
-    connect(url: string) {
-        this.socket = new WebSocket(url);
+    constructor() {
+        this.socket = io(environment.serverUrl.replace('api',''), {
+            transports: ['websocket'],
+            autoConnect: false,
+        });
 
-        // Listen for incoming messages
-        this.socket.onmessage = (event) => {
-            this.messageSubject.next(event.data);
-        };
-
-        // Handle connection opening
-        this.socket.onopen = () => {
-            console.log('WebSocket connection established');
-        };
-
-        // Handle connection closing
-        this.socket.onclose = () => {
-            console.log('WebSocket connection closed');
-        };
-
-        // Handle connection errors
-        this.socket.onerror = (error) => {
-            console.error('WebSocket error', error);
-        };
+        this.setupSocketListeners();
     }
 
-    sendMessage(message: unknown) {
-        if (this.socket.readyState === WebSocket.OPEN) {
-            this.socket.send(JSON.stringify(message));
-        } else {
-            console.error('WebSocket is not open');
+    private setupSocketListeners() {
+        this.socket.on('connect', () => {
+            console.log('Socket.IO connection established');
+            this.connectionStatus.next(true);
+        });
+
+        this.socket.on('disconnect', () => {
+            console.log('Socket.IO connection closed');
+            this.connectionStatus.next(false);
+        });
+
+        this.socket.on('connect_error', (error) => {
+            console.error('Socket.IO connection error', error);
+            this.connectionStatus.next(false);
+        });
+    }
+
+    connect() {
+        if (!this.socket.connected) {
+            this.socket.connect();
         }
-    }
-
-    onMessage() {
-        return this.messageSubject.asObservable();
     }
 
     disconnect() {
-        if (this.socket) {
-            this.socket.close();
+        if (this.socket.connected) {
+            this.socket.disconnect();
         }
+    }
+
+    isConnected(): Observable<boolean> {
+        return this.connectionStatus.asObservable();
+    }
+
+    sendMessage(event: string, message: unknown): Promise<any> {
+        return new Promise((resolve, reject) => {
+            if (!this.socket.connected) {
+                reject(new Error('Socket is not connected'));
+                return;
+            }
+
+            this.socket.emit(event, message, (response: any) => {
+                if (response && response.success) {
+                    resolve(response);
+                } else {
+                    reject(new Error(response ? response.message : 'Unknown error'));
+                }
+            });
+        });
+    }
+    createGame(gameId: string): Promise<any> {
+    return new Promise((resolve, reject) => {
+        console.log(`Attempting to create game with ID: ${gameId}`);
+        this.socket.emit('createGame', { gameId: gameId });
+
+        this.socket.once('createGameResponse', (response: any) => {
+            console.log('Received createGameResponse:', response);
+            if (response && response.success) {
+                resolve(response);
+            } else {
+                reject(new Error(response ? response.message : 'Failed to create game'));
+            }
+        });
+    });
+}
+
+    on(event: string, callback: (data: any) => void) {
+        this.socket.on(event, callback);
+    }
+
+    off(event: string, callback?: (data: any) => void) {
+        this.socket.off(event, callback);
     }
 }

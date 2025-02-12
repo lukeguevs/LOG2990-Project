@@ -4,7 +4,7 @@ import { BoardService } from '@app/services/game/game.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { GameRoomController } from './controllers/game-room.controller';
+import { GameRoomGateway } from './gateways/game-room.gateway';
 
 @Module({
     imports: [
@@ -21,7 +21,7 @@ import { GameRoomController } from './controllers/game-room.controller';
         }),
         MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
     ],
-    controllers: [BoardController, GameRoomController],
-    providers: [BoardService, Logger],
+    controllers: [BoardController],
+    providers: [BoardService, Logger, GameRoomGateway],
 })
 export class AppModule {}

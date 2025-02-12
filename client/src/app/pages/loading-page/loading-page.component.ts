@@ -2,9 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { Player } from '@common/interfaces';
+import { SocketService } from '@app/services/socket.service';
+import { ActivatedRoute } from '@angular/router';
 
-const CODE_MIN = 1000;
-const CODE_MAX = 9000;
+// const CODE_MIN = 1000;
+// const CODE_MAX = 9000;
 const PLAYER_MIN = 2;
 const PLAYER_MAX = 6;
 const LOADING_DOTS_INTERVAL = 500;
@@ -15,29 +17,33 @@ const N_LOADING_DOTS = 3;
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
     imports: [CommonModule, PlayerCardComponent],
+    standalone: true,
 })
 export class LoadingPageComponent implements OnInit {
-    accessCode: string = Math.floor(CODE_MIN + Math.random() * CODE_MAX).toString();
+    accessCode: string;
     isLoading: boolean = true;
     loadingDots: string = '';
     players: Player[] = [];
     minPlayers: number = PLAYER_MIN;
     maxPlayers: number = PLAYER_MAX;
 
-    constructor() {
+    constructor(private socketService: SocketService, private route: ActivatedRoute) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
         }, LOADING_DOTS_INTERVAL);
     }
 
     ngOnInit() {
-        this.checkLoadingState();
+        this.socketService.on('AvatarUpdate', (data: { selectedAvatars: string[], players: string[] }) => {
+            this.checkLoadingState();
+        });
+        this.route.paramMap.subscribe(params => {
+            this.accessCode = params.get('id') as string;
+        });
     }
 
     checkLoadingState() {
-        if (this.players.length === PLAYER_MAX) {
-            this.isLoading = false;
-        } else this.isLoading = true;
+        this.isLoading = this.players.length !== PLAYER_MAX;
     }
 
     addVirtualPlayer(): void {
