@@ -20,7 +20,7 @@ export class CardsComponent implements OnInit {
     gameModeImage: string;
     maxPlayers: number;
     playersIcon: string = 'assets/players.png';
-    cardBG: string = 'assets/creation_cards_bg.png';
+    cardBackGround: string = 'assets/creation_cards_back_ground.png';
     cardImageTest: string = 'assets/map_test.png';
 
     constructor(

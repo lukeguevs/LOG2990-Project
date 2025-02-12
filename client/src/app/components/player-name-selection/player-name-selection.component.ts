@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 export class PlayerNameSelectionComponent {
     @Input() isVisible: boolean = true;
     @Output() isVisibleChange = new EventEmitter<boolean>();
-    backGround: string = 'assets/creation_cards_bg.png';
+    backGround: string = 'assets/creation_cards_back_ground.png';
     username: string = '';
     constructor(private router: Router) {}
 
