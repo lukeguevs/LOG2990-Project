@@ -10,9 +10,6 @@
                    maxlength="4"
                    placeholder="Code à 4 chiffres">
         </div>
-        <div *ngIf="roomCodeInvalid" style="color: red;">
-            Le code doit contenir exactement 4 chiffres.
-        </div>
         <button class='button' type="submit" [disabled]="!isValidCode()">Rejoindre la salle</button>
     </form>
 </div>

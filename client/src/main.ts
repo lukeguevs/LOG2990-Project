@@ -13,6 +13,7 @@ import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { StatsPageComponent } from '@app/pages/stats-page/stats-page.component';
 import { environment } from './environments/environment';
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
+import { SocketModule } from '@app/modules/socket.module';
 
 if (environment.production) {
     enableProdMode();
@@ -32,5 +33,5 @@ const routes: Routes = [
 ];
 
 bootstrapApplication(AppComponent, {
-    providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideAnimations()],
+    providers: [provideHttpClient(), provideRouter(routes, withHashLocation()), provideAnimations(), SocketModule],
 });
