@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Avatar, AVATARS } from '@common/avatar';
+import { SocketService } from '@app/services/socket.service';
 
 @Component({
     selector: 'app-avatar-icon',
@@ -15,7 +16,11 @@ export class AvatarIconComponent {
 
     @Output() selected = new EventEmitter<void>();
 
+    constructor(private socketService: SocketService) {
+    }
+
     onSelect(): void {
+        this.socketService.avatar = this.avatar;
         this.selected.emit();
     }
 }

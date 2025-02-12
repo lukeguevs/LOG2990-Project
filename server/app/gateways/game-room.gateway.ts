@@ -12,12 +12,13 @@ enum GameRoomEvents {
 
 interface RoomData {
     mapId: string;
-    players: string[];
+    players: Player[];
     selectedAvatars: Set<string>;
 }
 interface Player {
     id: string;
     name: string;
+    avatar?: string;
 }
 
 @WebSocketGateway({ cors: true })
@@ -29,15 +30,17 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     constructor(private readonly logger: Logger) {}
 
     @SubscribeMessage(GameRoomEvents.CreateGame)
-    handleCreateGame(client: Socket, payload: { gameId: string }, callback: (response: any) => void) {
-    console.log('Received createGame event with payload:', payload);
+    handleCreateGame(client: Socket, payload: { gameId: string }) {
         try {
             const roomId = this.generateUniqueRoomId();
-            this.rooms.set(roomId, { players: [client.id], selectedAvatars: new Set(), mapId: payload.gameId });
+            this.rooms.set(roomId, {
+                players: [{ id: client.id, name: '' }],
+                selectedAvatars: new Set(),
+                mapId: payload.gameId
+            });
             client.join(roomId);
             this.logger.log(`New room created: ${roomId} for game ${payload.gameId} by client ${client.id}`);
             const response = { success: true, message: 'Room created successfully', roomId: roomId };
-            console.log('Sending createGame response:', response);
             client.emit('createGameResponse', response);
         } catch (error) {
             console.error('Error in handleCreateGame:', error);
@@ -45,8 +48,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             client.emit('createGameResponse', errorResponse);
         }
     }
-
-
 
     private generateUniqueRoomId(): string {
         let roomId: string;
@@ -65,17 +66,17 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
 
         const room = this.rooms.get(payload.code);
 
-        if (room.players.includes(client.id)) {
+        const existingPlayer = room.players.find(player => player.id === client.id);
+        if (existingPlayer) {
             this.logger.log(`Client ${client.id} rejoined room ${payload.code}`);
             client.join(payload.code);
             client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'Rejoined the room' });
         } else if (room.players.length >= 6) {
             client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'Room is full' });
         } else {
-            room.players.push(client.id);
+            room.players.push({ id: client.id, name: '' });
             client.join(payload.code);
             this.logger.log(`Client ${client.id} joined existing room ${payload.code}`);
-            this.logger.log(this.rooms.get(payload.code).players);
             client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'Joined the room' });
         }
         this.server.to(payload.code).emit(GameRoomEvents.AvatarUpdate, {
@@ -85,27 +86,47 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
 
+
     @SubscribeMessage(GameRoomEvents.SelectAvatar)
-    handleSelectAvatar(client: Socket, payload: { avatarId: string, roomCode: string }): void {
+    handleSelectAvatar(client: Socket, payload: { avatarId: string, roomCode: string, playerName: string }): void {
+        console.log('Received selectAvatar event:', payload);
         const room = this.rooms.get(payload.roomCode);
         if (!room) {
-            client.emit(GameRoomEvents.AvatarUpdate, { error: 'Invalid room code' });
+            console.log('Room not found:', payload.roomCode);
+            client.emit('selectAvatarResponse', { success: false, message: 'Invalid room code' });
             return;
         }
+        console.log('Room found:', payload.roomCode);
 
         const isAvailable = this.checkAvatarAvailability(payload.avatarId, room);
+        console.log('Avatar availability:', isAvailable);
 
         if (isAvailable) {
             room.selectedAvatars.add(payload.avatarId);
-            this.server.to(payload.roomCode).emit(GameRoomEvents.AvatarUpdate, {
-                avatarId: payload.avatarId,
-                available: false,
-                selectedAvatars: Array.from(room.selectedAvatars)
-            });
+            const player = room.players.find(p => p.id === client.id);
+            if (player) {
+                player.name = payload.playerName;
+                player.avatar = payload.avatarId;
+                console.log('Player updated:', player);
+                this.logger.log(room.players);
+                client.emit('selectAvatarResponse', { success: true, message: 'Avatar selected successfully' });
+                this.server.to(payload.roomCode).emit(GameRoomEvents.AvatarUpdate, {
+                    avatarId: payload.avatarId,
+                    available: false,
+                    selectedAvatars: Array.from(room.selectedAvatars),
+                    players: room.players
+                });
+            } else {
+                console.log('Player not found in room');
+                client.emit('selectAvatarResponse', { success: false, message: 'Player not found in room' });
+            }
         } else {
-            client.emit(GameRoomEvents.AvatarUpdate, { error: 'Avatar not available' });
+            console.log('Avatar not available:', payload.avatarId);
+            client.emit('selectAvatarResponse', { success: false, message: 'Avatar not available' });
         }
     }
+
+
 
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');
@@ -125,15 +146,17 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     private removeClientFromRooms(client: Socket) {
+        // @ts-ignore
         for (const [code, room] of this.rooms.entries()) {
-            const index = room.players.indexOf(client.id);
+            const index = room.players.findIndex(player => player.id === client.id);
             if (index !== -1) {
-                room.players.splice(index, 1);
+                const removedPlayer = room.players.splice(index, 1)[0];
+                if (removedPlayer.avatar) {
+                    room.selectedAvatars.delete(removedPlayer.avatar);
+                }
                 if (room.players.length === 0) {
                     this.rooms.delete(code);
                 }
-                // You might want to also remove the avatar selected by this client
-                // This would require keeping track of which client selected which avatar
             }
         }
     }
