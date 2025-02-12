@@ -12,6 +12,7 @@ import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.compo
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { StatsPageComponent } from '@app/pages/stats-page/stats-page.component';
 import { environment } from './environments/environment';
+import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 
 if (environment.production) {
     enableProdMode();
@@ -25,7 +26,8 @@ const routes: Routes = [
     { path: 'admin', component: AdminPageComponent },
     { path: 'settings-editor', component: EditorCreatorPageComponent },
     { path: 'map-editor', component: EditorPageComponent },
-    {path: 'stats', component: StatsPageComponent},
+    { path: 'stats', component: StatsPageComponent },
+    { path: 'join', component: JoinPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 

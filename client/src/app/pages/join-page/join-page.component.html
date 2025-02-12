@@ -1,0 +1,18 @@
+<div class="container">
+    <p style="color:red">Entrez le code de la salle</p>
+    <form (ngSubmit)="onSubmit()">
+        <div>
+            <input type="text"
+                   name="roomCode"
+                   [(ngModel)]="roomCode"
+                   required
+                   pattern="[0-9]{4}"
+                   maxlength="4"
+                   placeholder="Code à 4 chiffres">
+        </div>
+        <div *ngIf="roomCodeInvalid" style="color: red;">
+            Le code doit contenir exactement 4 chiffres.
+        </div>
+        <button class='button' type="submit" [disabled]="!isValidCode()">Rejoindre la salle</button>
+    </form>
+</div>
