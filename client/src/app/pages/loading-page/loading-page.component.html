@@ -1,6 +1,6 @@
 <div class="container">
     <div class="access-code game-text">Code d'accès: <span>{{ accessCode }}</span></div>
-    
+
     <div [class.hidden]="!isLoading" class="loading-container">
         <div class="loading-text game-text">En attente de joueurs{{ loadingDots }}</div>
     </div>
@@ -23,7 +23,7 @@
             </div>
             }
         </div>
-    </div>       
+    </div>
 
     <div class="chat">
         <h3>Chat:</h3>
@@ -38,7 +38,6 @@
         >Ajouter joueur virtuel</button>
         <button class="button start-game"
             (click)="startGame()"
-            [disabled]="players.length < minPlayers"
         >Commencer partie</button>
     </div>
 </div>
