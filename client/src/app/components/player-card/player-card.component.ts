@@ -1,4 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Player } from '@common/interfaces';
+import { AVATARS } from '@common/avatar';
 
 @Component({
     selector: 'app-player-card',
@@ -7,12 +9,23 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
     standalone: true,
 })
 export class PlayerCardComponent {
-    @Input() imageAvatar: string;
-    @Input() name: string;
-
+    @Input() player: Player;
     @Output() kick = new EventEmitter<void>();
 
-    onKick() {
+    isConfirmationVisible: boolean = false;
+
+    showConfirmation() {
+        this.isConfirmationVisible = !this.isConfirmationVisible;
+    }
+    onConfirmKick() {
         this.kick.emit();
+        this.isConfirmationVisible = false;
+    }
+    onCancelKick() {
+        this.isConfirmationVisible = false;
+    }
+    getIcon() {
+        const matchingAvatar = AVATARS.find((avatar) => avatar.name === this.player.avatar);
+        return matchingAvatar ? matchingAvatar.image : undefined;
     }
 }

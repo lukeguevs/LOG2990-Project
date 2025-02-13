@@ -20,6 +20,7 @@ const N_LOADING_DOTS = 3;
 })
 export class LoadingPageComponent implements OnInit {
     accessCode: string;
+    isLocked: boolean = false;
     isLoading: boolean = true;
     loadingDots: string = '';
     players: Player[] = [];
@@ -37,33 +38,42 @@ export class LoadingPageComponent implements OnInit {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
         }, LOADING_DOTS_INTERVAL);
     }
-
+    get gridColumns(): string {
+        return `repeat(${Math.max(this.minPlayers, Math.ceil(this.maxPlayers / 2))}, 1fr)`;
+    }
     ngOnInit() {
         this.route.paramMap.subscribe((params) => {
             this.accessCode = params.get('id') as string;
         });
         this.setupRoomUpdateListener();
     }
-
     checkLoadingState() {
-        this.isLoading = this.players.length !== PLAYER_MAX;
+        if (this.players.length === PLAYER_MAX) {
+            this.isLoading = false;
+            this.isLocked = true;
+        } else this.isLoading = true;
     }
-
     addVirtualPlayer(): void {
         if (this.players.length < PLAYER_MAX) {
             this.players.push({ id: (this.players.length + 1).toString(), name: 'Player' + (this.players.length + 1).toString(), host: false });
             this.checkLoadingState();
         }
     }
-
     startGame(): void {
         alert(this.players);
     }
 
     onKick(player: Player): void {
+        alert(1);
         const playerToKickIndex = this.players.findIndex((p: Player) => p.id === player.id);
         if (playerToKickIndex !== -1 && this.players[playerToKickIndex].name) {
             this.playerService.kickPlayer(this.players[playerToKickIndex].name);
+        }
+    }
+    onLock() {
+        if (this.players.length < this.maxPlayers) {
+            this.isLocked = !this.isLocked;
+            // this.socket.emit('toggleLock', { accessCode, isLocked: this.isLocked });
         }
     }
     private setupRoomUpdateListener() {

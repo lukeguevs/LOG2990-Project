@@ -30,10 +30,10 @@ describe('PlayerCardComponent', () => {
     });
 
     it('should display player avatar correctly', () => {
-        component.imageAvatar = 'assets/logo.png';
+        component.avatar.name = 'Archer';
         fixture.detectChanges();
         const imgElement = fixture.nativeElement.querySelector('.player-details img');
-        expect(imgElement.src).toContain('assets/logo.png');
+        expect(imgElement.src).toContain('assets/Avatar_PNG/Archer.png');
     });
 
     it('should emit kick event when the button is clicked', () => {
