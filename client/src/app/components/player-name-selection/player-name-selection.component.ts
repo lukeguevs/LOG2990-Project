@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute} from '@angular/router';
-import { SocketService } from '@app/services/socket.service';
+import { ActivatedRoute } from '@angular/router';
+import { PlayerService } from '@app/services/player.service';
 
 @Component({
     selector: 'app-player-name-selection',
@@ -16,10 +16,13 @@ export class PlayerNameSelectionComponent implements OnInit {
     backGround: string = 'assets/creation_cards_bg.png';
     username: string = '';
     id: string = '';
-    constructor(private router: Router, private route: ActivatedRoute, private socketService: SocketService) {}
+    constructor(
+        private route: ActivatedRoute,
+        private playerService: PlayerService,
+    ) {}
 
     ngOnInit() {
-        this.route.paramMap.subscribe(params => {
+        this.route.paramMap.subscribe((params) => {
             this.id = params.get('id') as string;
         });
     }
@@ -38,16 +41,7 @@ export class PlayerNameSelectionComponent implements OnInit {
     validateButtonClick() {
         this.isVisible = false;
         this.isVisibleChange.emit(this.isVisible);
-        this.socketService.selectAvatar( {
-                avatarId: this.socketService.avatar.name,
-                roomCode: this.id,
-                playerName: this.username
-            }).then(() => {
-                this.isVisible = false;
-                this.isVisibleChange.emit(this.isVisible);
-                this.router.navigate([`/loading/${this.id}`]);
-            }).catch(error => {
-                console.error('Failed to select avatar:', error);
-            });
+        this.playerService.player.name = this.username;
+        this.playerService.selectAvatar(this.id);
     }
 }

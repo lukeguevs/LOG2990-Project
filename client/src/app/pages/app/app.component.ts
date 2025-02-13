@@ -11,10 +11,13 @@ import { SocketService } from '@app/services/socket.service';
     imports: [RouterOutlet, HeaderComponent],
     standalone: true,
 })
-export class AppComponent implements OnInit{
+export class AppComponent implements OnInit {
     showHeader = true;
     excludedRoutes = ['/home'];
-    constructor(private router: Router, private socketService: SocketService) {
+    constructor(
+        private router: Router,
+        private socketService: SocketService,
+    ) {
         this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
             this.showHeader = !this.excludedRoutes.includes(this.router.url);
         });

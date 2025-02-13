@@ -1,12 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, OnDestroy } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
 import { GameSizes, Players } from '@common/constants';
 import { HttpMessage } from '@common/httpMessage';
 import { Game } from '@common/interfaces';
 import { SocketService } from '@app/services/socket.service';
 import { Subscription } from 'rxjs';
+import { PlayerService } from '@app/services/player.service';
 
 @Component({
     selector: 'app-cards',
@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs';
     templateUrl: './cards.component.html',
     styleUrl: './cards.component.scss',
 })
-export class CardsComponent implements OnInit {
+export class CardsComponent implements OnInit, OnDestroy {
     @Input() gameData!: Game;
     @Output() gameUpdated = new EventEmitter<void>();
 
@@ -28,20 +28,18 @@ export class CardsComponent implements OnInit {
 
     constructor(
         private adminService: AdminService,
-        private router: Router,
-        private socketService: SocketService
+        private playerService: PlayerService,
+        private socketService: SocketService,
     ) {}
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
         this.maxPlayers = this.getMaxPlayers(this.gameData.gridSize);
-        this.connectionSubscription = this.socketService.isConnected().subscribe(
-            connected => {
-                if (!connected) {
-                    this.socketService.connect();
-                }
+        this.connectionSubscription = this.socketService.isConnected().subscribe((connected) => {
+            if (!connected) {
+                this.socketService.connect();
             }
-        );
+        });
     }
     ngOnDestroy(): void {
         if (this.connectionSubscription) {
@@ -80,15 +78,7 @@ export class CardsComponent implements OnInit {
                     alert("Le jeu n'est plus visible.");
                     this.gameUpdated.emit();
                 } else {
-                    this.socketService.createGame(game._id).then((response) =>  {
-                        console.log('createGame response received:', response);
-                        if (response.roomId) {
-                            this.router.navigate(['/stats', response.roomId]);
-                        } else {
-                            console.error('Invalid response:', response);
-                            alert('Failed to create game: Invalid response from server')
-                        }
-                    });
+                    this.playerService.createGame(game._id)
                 }
             },
             error: (err) => {

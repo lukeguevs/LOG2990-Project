@@ -2,18 +2,16 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../environments/environment';
-import { Avatar, AVATARS } from '@common/avatar';
 
 @Injectable({
     providedIn: 'root',
 })
 export class SocketService {
-    avatar: Avatar = AVATARS[0];
     private socket: Socket;
     private connectionStatus = new BehaviorSubject<boolean>(false);
 
     constructor() {
-        this.socket = io(environment.serverUrl.replace('api',''), {
+        this.socket = io(environment.serverUrl.replace('api', ''), {
             transports: ['websocket'],
             autoConnect: false,
         });
@@ -54,58 +52,64 @@ export class SocketService {
         return this.connectionStatus.asObservable();
     }
 
-    sendMessage(event: string, message: unknown): Promise<any> {
+    async sendMessage(event: string, message: unknown): Promise<unknown> {
         return new Promise((resolve, reject) => {
             if (!this.socket.connected) {
                 reject(new Error('Socket is not connected'));
                 return;
             }
 
-            this.socket.emit(event, message, (response: any) => {
+            this.socket.emit(event, message, (response: unknown) => {
+                // @ts-ignore
                 if (response && response.success) {
                     resolve(response);
                 } else {
+                    // @ts-ignore
                     reject(new Error(response ? response.message : 'Unknown error'));
                 }
             });
         });
     }
-    selectAvatar(playerData: unknown): Promise<any> {
+    async selectAvatar(playerData: unknown): Promise<unknown> {
         return new Promise((resolve, reject) => {
             if (!this.socket.connected) {
                 this.connect();
             }
             console.log('Emitting selectAvatar event:', playerData);
             this.socket.emit('selectAvatar', playerData);
-            this.socket.once('selectAvatarResponse', (response: any) => {
+            this.socket.once('selectAvatarResponse', (response: unknown) => {
                 console.log('Received selectAvatarResponse:', response);
+                // @ts-ignore
                 if (response && response.success) {
                     resolve(response);
                 } else {
+                    // @ts-ignore
                     reject(new Error(response ? response.message : 'Failed to select avatar'));
                 }
             });
         });
     }
-    createGame(gameId: string): Promise<any> {
-    return new Promise((resolve, reject) => {
-        this.socket.emit('createGame', { gameId: gameId });
+    async createGame(gameId: string): Promise<unknown> {
+        return new Promise((resolve, reject) => {
+            this.socket.emit('createGame', { gameId });
 
-        this.socket.once('createGameResponse', (response: any) => {
-            if (response && response.success) {
-                resolve(response);
-            } else {
-                reject(new Error(response ? response.message : 'Failed to create game'));
-            }
+            this.socket.once('createGameResponse', (response: unknown) => {
+                // @ts-ignore
+                if (response && response.success) {
+                    resolve(response);
+                } else {
+                    // @ts-ignore
+                    reject(new Error(response ? response.message : 'Failed to create game'));
+                }
+            });
         });
-    });
-}
+    }
 
-    on(event: string, callback: (data: any) => void) {
+    on(event: string, callback: (data: unknown) => void) {
         this.socket.on(event, callback);
     }
 
-    off(event: string, callback?: (data: any) => void) {
+    off(event: string, callback?: (data: unknown) => void) {
         this.socket.off(event, callback);
     }
 }

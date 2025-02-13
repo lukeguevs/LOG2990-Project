@@ -5,8 +5,6 @@ import { Player } from '@common/interfaces';
 import { SocketService } from '@app/services/socket.service';
 import { ActivatedRoute } from '@angular/router';
 
-// const CODE_MIN = 1000;
-// const CODE_MAX = 9000;
 const PLAYER_MIN = 2;
 const PLAYER_MAX = 6;
 const LOADING_DOTS_INTERVAL = 500;
@@ -27,17 +25,21 @@ export class LoadingPageComponent implements OnInit {
     minPlayers: number = PLAYER_MIN;
     maxPlayers: number = PLAYER_MAX;
 
-    constructor(private socketService: SocketService, private route: ActivatedRoute) {
+    constructor(
+        private socketService: SocketService,
+        private route: ActivatedRoute,
+    ) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
         }, LOADING_DOTS_INTERVAL);
     }
 
     ngOnInit() {
-        this.socketService.on('AvatarUpdate', (data: { selectedAvatars: string[], players: string[] }) => {
+        // @ts-ignore
+        this.socketService.on('AvatarUpdate', (data: { selectedAvatars: string[]; players: string[] }) => {
             this.checkLoadingState();
         });
-        this.route.paramMap.subscribe(params => {
+        this.route.paramMap.subscribe((params) => {
             this.accessCode = params.get('id') as string;
         });
     }
