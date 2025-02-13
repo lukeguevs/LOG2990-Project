@@ -5,6 +5,7 @@ import { Player } from '@common/interfaces';
 import { SocketService } from '@app/services/socket.service';
 import { ActivatedRoute } from '@angular/router';
 import { AVATARS } from '@common/avatar';
+import { PlayerService } from '@app/services/player.service';
 const PLAYER_MIN = 2;
 const PLAYER_MAX = 6;
 const LOADING_DOTS_INTERVAL = 500;
@@ -29,6 +30,7 @@ export class LoadingPageComponent implements OnInit {
 
     constructor(
         private socketService: SocketService,
+        private playerService: PlayerService,
         private route: ActivatedRoute,
     ) {
         setInterval(() => {
@@ -58,13 +60,12 @@ export class LoadingPageComponent implements OnInit {
         alert(this.players);
     }
 
-    onKick(player: unknown): void {
-        const playerToKickIndex = this.players.findIndex((p) => p === player);
-
-        if (playerToKickIndex !== -1) {
-            this.players.splice(playerToKickIndex, 1);
+    onKick(player: Player): void {
+        const playerToKickIndex = this.players.findIndex((p: Player) => p.id === player.id);
+        alert(this.players[playerToKickIndex].name);
+        if (playerToKickIndex !== -1 && this.players[playerToKickIndex].name) {
+            this.playerService.kickPlayer(this.players[playerToKickIndex].name);
         }
-        this.checkLoadingState();
     }
     private setupRoomUpdateListener() {
         this.socketService.on('roomUpdateResponse', (data: unknown) => {

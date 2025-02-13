@@ -25,12 +25,6 @@ export class SocketService {
         }
     }
 
-    disconnect() {
-        if (this.socket.connected) {
-            this.socket.disconnect();
-        }
-    }
-
     isConnected(): Observable<boolean> {
         return this.connectionStatus.asObservable();
     }
@@ -43,6 +37,9 @@ export class SocketService {
         this.socket.off(event, callback);
     }
 
+    kickPlayer(player: string, roomCode: string) {
+        this.socket.emit('kickPlayer', { player, roomCode });
+    }
     async requestAvatarUpdate(roomCode: string): Promise<{ selectedAvatars: string[] }> {
         return new Promise((resolve) => {
             if (!this.socket.connected) {

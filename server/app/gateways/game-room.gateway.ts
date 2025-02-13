@@ -14,6 +14,7 @@ enum GameRoomEvents {
     CreateGameResponse = 'createGameResponse',
     SelectAvatarResponse = 'selectAvatarResponse',
     RoomUpdate = 'roomUpdateResponse',
+    KickPlayer = 'kickPlayer',
 }
 
 interface RoomData {
@@ -121,11 +122,37 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
-    handleAvatarUpdate(client: Socket, payload: { roomCode: string }) {
+    handleAvatarUpdate(payload: { roomCode: string }) {
         const room = this.rooms.get(payload.roomCode);
         this.server.to(payload.roomCode).emit(GameRoomEvents.AvatarUpdate, {
             selectedAvatars: Array.from(room.selectedAvatars),
         });
+    }
+
+    @SubscribeMessage(GameRoomEvents.KickPlayer)
+    handleKickPlayer(client: Socket, payload: { player: string; roomCode: string }) {
+        const room = this.rooms.get(payload.roomCode);
+        if (room) {
+            const playerIndex = room.players.findIndex((p) => p.name === payload.player);
+            if (playerIndex !== -1) {
+                const kickedPlayer = room.players[playerIndex];
+                room.players.splice(playerIndex, 1);
+
+                if (kickedPlayer.avatar) {
+                    room.selectedAvatars.delete(kickedPlayer.avatar);
+                }
+
+                const playerSocket = this.server.sockets.sockets.get(kickedPlayer.id);
+                if (playerSocket) {
+                    playerSocket.leave(payload.roomCode);
+                    playerSocket.emit('kickedFromRoom', { message: 'Vous avez été retiré de la partie' });
+                }
+                this.broadcastRoomUpdate(payload.roomCode);
+                this.broadcastAvatarUpdate(payload.roomCode);
+
+                this.logger.log(`Player ${kickedPlayer.id} kicked from room ${payload.roomCode}`);
+            }
+        }
     }
 
     afterInit() {
@@ -159,6 +186,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                     this.rooms.delete(code);
                 } else {
                     this.broadcastRoomUpdate(code);
+                    this.broadcastAvatarUpdate(code);
                 }
             }
         }

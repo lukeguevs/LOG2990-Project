@@ -30,7 +30,9 @@ export class PlayerService {
     constructor(
         private socketService: SocketService,
         private router: Router,
-    ) {}
+    ) {
+        this.setupListeners();
+    }
     selectAvatar(): void {
         this.socketService
             .selectAvatar({
@@ -55,6 +57,9 @@ export class PlayerService {
             alert('erreur lors de la mise a jour des avatars');
         }
     }
+    kickPlayer(player: string) {
+        this.socketService.kickPlayer(player, this.roomId);
+    }
     createGame(gameId: string): void {
         this.socketService.createGame(gameId).then((response) => {
             // @ts-ignore
@@ -71,5 +76,27 @@ export class PlayerService {
         this.socketService.sendMessage('joinGame', { code: roomCode }).catch((error) => {
             alert(error.message);
         });
+    }
+    private setupListeners() {
+        this.socketService.isConnected().subscribe((isConnected) => {
+            if (!isConnected) {
+                this.reset();
+                this.router.navigate(['/home']).then(() => alert('Vous avez perdu connection à la partie'));
+            }
+        });
+        // @ts-ignore
+        this.socketService.on('kickedFromRoom', (data: { message: string }) => {
+            this.reset();
+            this.router.navigate(['/home']).then(() => alert(data.message));
+        });
+    }
+    private reset() {
+        this.roomId = '';
+        this.player = {
+            name: '',
+            id: '',
+            avatar: AVATARS[0].name,
+            stats: undefined,
+        };
     }
 }
