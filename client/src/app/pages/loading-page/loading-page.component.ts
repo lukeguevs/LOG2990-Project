@@ -4,7 +4,6 @@ import { PlayerCardComponent } from '@app/components/player-card/player-card.com
 import { Player } from '@common/interfaces';
 import { SocketService } from '@app/services/socket.service';
 import { ActivatedRoute } from '@angular/router';
-
 const PLAYER_MIN = 2;
 const PLAYER_MAX = 6;
 const LOADING_DOTS_INTERVAL = 500;
@@ -35,13 +34,10 @@ export class LoadingPageComponent implements OnInit {
     }
 
     ngOnInit() {
-        // @ts-ignore
-        this.socketService.on('AvatarUpdate', (data: { selectedAvatars: string[]; players: string[] }) => {
-            this.checkLoadingState();
-        });
         this.route.paramMap.subscribe((params) => {
             this.accessCode = params.get('id') as string;
         });
+        this.setupRoomUpdateListener();
     }
 
     checkLoadingState() {
@@ -50,13 +46,13 @@ export class LoadingPageComponent implements OnInit {
 
     addVirtualPlayer(): void {
         if (this.players.length < PLAYER_MAX) {
-            this.players.push({ imageAvatar: '', name: 'Joueur virtuel ' + (this.players.length + 1) });
+            this.players.push({ id: (this.players.length + 1).toString(), host: false });
             this.checkLoadingState();
         }
     }
 
     startGame(): void {
-        alert('Partie commencée');
+        alert(this.players);
     }
 
     onKick(player: unknown): void {
@@ -66,5 +62,14 @@ export class LoadingPageComponent implements OnInit {
             this.players.splice(playerToKickIndex, 1);
         }
         this.checkLoadingState();
+    }
+    private setupRoomUpdateListener() {
+        this.socketService.on('roomUpdateResponse', (data: unknown) => {
+            const updateData = data as { players: Player[] };
+            if (updateData && Array.isArray(updateData.players)) {
+                this.players = updateData.players;
+                this.checkLoadingState();
+            }
+        });
     }
 }

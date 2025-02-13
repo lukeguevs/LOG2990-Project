@@ -3,6 +3,7 @@ import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessa
 import { Server, Socket } from 'socket.io';
 import { BoardService } from '@app/services/game/game.service';
 import { MAX_PLAYER, MIN_PLAYER } from '@common/constants';
+import { Player } from '@common/interfaces';
 
 enum GameRoomEvents {
     JoinGame = 'joinGame',
@@ -21,19 +22,6 @@ interface RoomData {
     playerMin?: number;
     players: Player[];
     selectedAvatars: Set<string>;
-}
-interface Stats {
-    life: number;
-    speed: number;
-    attack: number;
-    defense: number;
-}
-interface Player {
-    id: string;
-    host: boolean;
-    name?: string;
-    avatar?: string;
-    stats?: Stats;
 }
 
 const ROOM_MIN = 1000;

@@ -23,7 +23,7 @@ export class StatsPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.playerService.updateAvatars().then(() => {
-            this.selectedAvatar = AVATARS.find(avatar => this.isAvailable(avatar)) || AVATARS[0];
+            this.selectedAvatar = AVATARS.find((avatar) => this.isAvailable(avatar)) || AVATARS[0];
             this.playerService.player.avatar = this.selectedAvatar.name;
         });
     }

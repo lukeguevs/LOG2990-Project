@@ -19,20 +19,6 @@ export class SocketService {
         this.setupSocketListeners();
     }
 
-    private setupSocketListeners() {
-        this.socket.on('connect', () => {
-            this.connectionStatus.next(true);
-        });
-
-        this.socket.on('disconnect', () => {
-            this.connectionStatus.next(false);
-        });
-
-        this.socket.on('connect_error', (error) => {
-            this.connectionStatus.next(false);
-        });
-    }
-
     connect() {
         if (!this.socket.connected) {
             this.socket.connect();
@@ -55,6 +41,19 @@ export class SocketService {
 
     off(event: string, callback?: (data: unknown) => void) {
         this.socket.off(event, callback);
+    }
+
+    async requestAvatarUpdate(roomCode: string): Promise<{ selectedAvatars: string[] }> {
+        return new Promise((resolve) => {
+            if (!this.socket.connected) {
+                this.connect();
+            }
+            this.socket.emit('avatarUpdate', { roomCode });
+
+            this.socket.once('avatarUpdate', (response: { selectedAvatars: string[] }) => {
+                resolve(response);
+            });
+        });
     }
 
     async sendMessage(event: string, message: unknown): Promise<unknown> {
@@ -80,10 +79,8 @@ export class SocketService {
             if (!this.socket.connected) {
                 this.connect();
             }
-            console.log('Emitting selectAvatar event:', playerData);
             this.socket.emit('selectAvatar', playerData);
             this.socket.once('selectAvatarResponse', (response: unknown) => {
-                console.log('Received selectAvatarResponse:', response);
                 // @ts-ignore
                 if (response && response.success) {
                     resolve(response);
@@ -109,21 +106,17 @@ export class SocketService {
             });
         });
     }
-    requestAvatarUpdate(roomCode: string): Promise<{ selectedAvatars: string[] }> {
-        return new Promise((resolve) => {
-            if (!this.socket.connected) {
-                this.connect();
-            }
+    private setupSocketListeners() {
+        this.socket.on('connect', () => {
+            this.connectionStatus.next(true);
+        });
 
-            console.log('Requesting avatar update for room:', roomCode);
-            this.socket.emit('avatarUpdate', { roomCode: roomCode });
+        this.socket.on('disconnect', () => {
+            this.connectionStatus.next(false);
+        });
 
-            this.socket.once('avatarUpdate', (response: { selectedAvatars: string[] }) => {
-                resolve(response);
-            });
+        this.socket.on('connect_error', () => {
+            this.connectionStatus.next(false);
         });
     }
-
-
-
 }

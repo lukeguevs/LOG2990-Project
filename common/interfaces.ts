@@ -11,11 +11,19 @@ export type Game = {
     lastModified: string;
 };
 
-export type Player = {
-    imageAvatar: string;
-    name: string;
-};
-
+export interface Stats {
+    life: number;
+    speed: number;
+    attack: number;
+    defense: number;
+}
+export interface Player {
+    id: string;
+    host: boolean;
+    name?: string;
+    avatar?: string;
+    stats?: Stats;
+}
 
 export interface BoardCell {
     tile: TileTypes;
