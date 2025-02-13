@@ -62,7 +62,6 @@ export class LoadingPageComponent implements OnInit {
 
     onKick(player: Player): void {
         const playerToKickIndex = this.players.findIndex((p: Player) => p.id === player.id);
-        alert(this.players[playerToKickIndex].name);
         if (playerToKickIndex !== -1 && this.players[playerToKickIndex].name) {
             this.playerService.kickPlayer(this.players[playerToKickIndex].name);
         }

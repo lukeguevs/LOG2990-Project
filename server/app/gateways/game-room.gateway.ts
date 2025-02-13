@@ -26,7 +26,7 @@ interface RoomData {
 }
 
 const ROOM_MIN = 1000;
-const ROOM_MULTIPLIER = 1000;
+const ROOM_MULTIPLIER = 9000;
 
 @WebSocketGateway({ cors: true })
 @Injectable()
