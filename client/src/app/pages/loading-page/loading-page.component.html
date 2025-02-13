@@ -2,20 +2,32 @@
     <div class="access-code game-text">Code d'accès: <span>{{ accessCode }}</span></div>
     
     <div [class.hidden]="!isLoading" class="loading-container">
-        <div class="loading-text game-text">En attente de joueurs{{ loadingDots }}</div>
+        <div class="loading-text game-text">
+            En attente de joueurs<span class="loading-dots">{{ loadingDots }}</span>
+        </div>
     </div>
 
-    <h3> Players
-        <span [ngClass]="{
-        'below-min-players': players.length < minPlayers,
-        'above-min-players': players.length >= minPlayers}">
-        ({{ players.length }}/{{ maxPlayers }})</span>
-    </h3>
-    <div class="player-grid">
+    <div class="lobby">
+        <h3 class="game-text">Players
+            <span [ngClass]="{
+            'below-min-players': players.length < minPlayers,
+            'above-min-players': players.length >= minPlayers}">
+            ({{ players.length }}/{{ maxPlayers }})</span>
+        </h3>
+        <button (click)="onLock()" [ngClass]="{
+            'locked': isLocked, 
+            'unlocked': !isLocked,
+            'disabled': players.length == maxPlayers}"
+            [disabled]="players.length == maxPlayers">
+            <img [src]="isLocked ? 'assets/waiting_view/lock.png' : 'assets/waiting_view/unlock.png'" alt="Lock Icon" draggable="false">
+        </button>
+             
+    </div>
+    <div class="player-grid" [style.gridTemplateColumns]="gridColumns">
         @for (player of players; track player) {
             <div class="player-card-wrapper">
                 @if (player == players[0]) {
-                    <div class="crown-icon">👑</div>
+                    <img class="crown-icon" src='assets/waiting_view/crown.png' draggable="false">
                 }
                 <app-player-card class="player-card-container"
                     [player]="player"

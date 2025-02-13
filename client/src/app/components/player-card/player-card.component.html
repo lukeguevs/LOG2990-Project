@@ -1,7 +1,7 @@
     <div class="player-card">
         <div class="player-details game-text">
             <p class="avatar-name">{{ player.avatar.name }}</p>
-            <img class="avatar" src="assets/Avatar_PNG/{{ player.avatar.name }}.png" alt="Avatar" draggable="false"/>
+            <img class="avatar" src="assets/Avatar_GIF/{{ player.avatar.name }}.gif" alt="Avatar" draggable="false"/>
             <h3 class="player-name">{{ player.name }}</h3>
         </div>
         @if (!player.isHost) {
@@ -12,8 +12,10 @@
             @if (isConfirmationVisible) {
             <div class="confirmation-prompt game-text">
                 <p>Voulez-vous vraiment retirer ce joueur?</p>
-                <button class="game-text" (click)="onConfirmKick()">Oui</button>
-                <button class="game-text" (click)="onCancelKick()">Non</button>
+                <div class="confirmation-prompt-buttons">
+                    <button class="game-text" (click)="onConfirmKick()">Oui</button>
+                    <button class="game-text" (click)="onCancelKick()">Non</button>
+                </div>
             </div>}
         </div>}
     </div>
