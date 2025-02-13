@@ -66,13 +66,14 @@ describe('LoadingPageComponent', () => {
     });
 
     it('should not add a player if max limit is reached', () => {
-        component.players = Array(component.maxPlayers).fill({ imageAvatar: '', name: 'Test' });
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        component.players = Array(component.maxPlayers).fill({ id: (Math.random() * 1000).toString(), name: 'Test', host: false });
         component.addVirtualPlayer();
         expect(component.players.length).toBe(component.maxPlayers);
     });
 
     it('should remove a player when kicked', () => {
-        const player: Player = { imageAvatar: '', name: 'Test Player' };
+        const player: Player = { id: '1', host: true, name: 'Test Player' };
         component.players = [player];
         component.onKick(player);
         expect(component.players.length).toBe(0);
