@@ -103,6 +103,15 @@ export class SocketService {
             });
         });
     }
+    async toggleLock(roomCode: string): Promise<boolean> {
+        return new Promise((resolve) => {
+            this.socket.emit('toggleLock', { roomCode });
+
+            this.socket.once('lockUpdate', (response: { isLocked: boolean }) => {
+                resolve(response.isLocked);
+            });
+        });
+    }
     private setupSocketListeners() {
         this.socket.on('connect', () => {
             this.connectionStatus.next(true);

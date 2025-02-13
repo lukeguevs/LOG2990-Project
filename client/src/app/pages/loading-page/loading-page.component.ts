@@ -68,10 +68,10 @@ export class LoadingPageComponent implements OnInit {
             this.playerService.kickPlayer(this.players[playerToKickIndex].name);
         }
     }
-    onLock() {
+    async onLock() {
         if (this.players.length < this.maxPlayers) {
             this.isLocked = !this.isLocked;
-            // this.socket.emit('toggleLock', { accessCode, isLocked: this.isLocked });
+            this.isLocked = await this.playerService.toggleLock();
         }
     }
     private setupRoomUpdateListener() {
