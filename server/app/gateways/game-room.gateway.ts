@@ -30,7 +30,8 @@ const ROOM_MULTIPLIER = 1000;
 @WebSocketGateway({ cors: true })
 @Injectable()
 export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
-    @WebSocketServer() private server: Server;
+    @WebSocketServer()
+    private server: Server;
     private rooms: Map<string, RoomData> = new Map();
 
     constructor(
@@ -110,6 +111,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 this.logger.log('Current Players: ', room.players);
                 client.emit(GameRoomEvents.SelectAvatarResponse, { success: true, id: player.id });
                 this.broadcastRoomUpdate(payload.roomCode);
+                this.broadcastAvatarUpdate(payload.roomCode);
             } else {
                 client.emit(GameRoomEvents.SelectAvatarResponse, { success: false, message: "Vous n'êtes pas dans cette partie" });
             }
@@ -184,6 +186,14 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         if (room) {
             this.server.to(roomCode).emit(GameRoomEvents.RoomUpdate, {
                 players: room.players,
+            });
+        }
+    }
+    private broadcastAvatarUpdate(roomCode: string) {
+        const room = this.rooms.get(roomCode);
+        if (room) {
+            this.server.to(roomCode).emit(GameRoomEvents.AvatarUpdate, {
+                selectedAvatars: Array.from(room.selectedAvatars),
             });
         }
     }

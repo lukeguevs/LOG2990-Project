@@ -4,6 +4,7 @@ import { PlayerCardComponent } from '@app/components/player-card/player-card.com
 import { Player } from '@common/interfaces';
 import { SocketService } from '@app/services/socket.service';
 import { ActivatedRoute } from '@angular/router';
+import { AVATARS } from '@common/avatar';
 const PLAYER_MIN = 2;
 const PLAYER_MAX = 6;
 const LOADING_DOTS_INTERVAL = 500;
@@ -23,6 +24,8 @@ export class LoadingPageComponent implements OnInit {
     players: Player[] = [];
     minPlayers: number = PLAYER_MIN;
     maxPlayers: number = PLAYER_MAX;
+
+    protected readonly avatars = AVATARS;
 
     constructor(
         private socketService: SocketService,
@@ -46,7 +49,7 @@ export class LoadingPageComponent implements OnInit {
 
     addVirtualPlayer(): void {
         if (this.players.length < PLAYER_MAX) {
-            this.players.push({ id: (this.players.length + 1).toString(), host: false });
+            this.players.push({ id: (this.players.length + 1).toString(), name: 'Player' + (this.players.length + 1).toString(), host: false });
             this.checkLoadingState();
         }
     }

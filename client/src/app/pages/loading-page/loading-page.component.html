@@ -16,8 +16,8 @@
             @for (player of players; track $index) {
             <div class="player-card-container">
                 <app-player-card
-                    [imageAvatar]="player.imageAvatar"
-                    [name]="player.name"
+                    [imageAvatar]="avatars[2].icon"
+                    [name]="player.name!"
                     (kick)="onKick(player)"
                 ></app-player-card>
             </div>

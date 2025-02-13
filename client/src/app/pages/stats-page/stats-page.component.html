@@ -8,21 +8,20 @@
             class="username"
             [isVisible]="showUsernameInput"
             (isVisibleChange)="onUsernameVisibilityChange($event)"
-        ></app-player-name-selection
-        >
+        ></app-player-name-selection>
 
         <img draggable='false' src="assets/pedestal.png" alt="Pedestal Image" class="pedestal" />
     </div>
 
     <div class="avatars-container">
-        @for (avatar of avatars; track $index){
+        @for (avatar of avatars; track avatar.name) {
             <app-avatar-icon
-            [avatar]="avatar"
-            [isSelected]="selectedAvatar === avatar"
-            [isAvailable]="isAvailable(avatar)"
-            (selected)="onAvatarSelected(avatar)"
-        ></app-avatar-icon
-        >}
+                [avatar]="avatar"
+                [isSelected]="selectedAvatar.name === avatar.name"
+                [isAvailable]="avatar.isAvailable"
+                (selected)="onAvatarSelected(avatar)"
+            ></app-avatar-icon>
+        }
     </div>
 
     <app-character-stats class="stats-container" (isValidChange)="onIsValidChange($event)"></app-character-stats>

@@ -3,6 +3,7 @@ import { SocketService } from '@app/services/socket.service';
 import { Stats } from '@app/components/character-stats/character-stats.component';
 import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
 
 interface Player {
     name?: string;
@@ -24,6 +25,7 @@ export class PlayerService {
 
     roomId: string;
     selectedAvatars: string[] = [];
+    selectedAvatarsSubject: Subject<string[]>;
 
     constructor(
         private socketService: SocketService,
@@ -50,7 +52,7 @@ export class PlayerService {
             // @ts-ignore
             this.selectedAvatars = response.selectedAvatars;
         } catch (error) {
-            console.error('Failed to update avatars:', error);
+            alert('erreur lors de la mise a jour des avatars');
         }
     }
     createGame(gameId: string): void {
