@@ -78,7 +78,7 @@ export class CardsComponent implements OnInit, OnDestroy {
                     alert("Le jeu n'est plus visible.");
                     this.gameUpdated.emit();
                 } else {
-                    this.playerService.createGame(game._id)
+                    this.playerService.createGame(game._id);
                 }
             },
             error: (err) => {

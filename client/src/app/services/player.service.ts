@@ -27,20 +27,17 @@ export class PlayerService {
     constructor(
         private socketService: SocketService,
         private router: Router,
-    ) {
-        this.player.name = '';
-        this.player.id = '';
-        this.player.avatar = AVATARS[0].name;
-    }
-
-    selectAvatar(roomId: string): void {
+    ) {}
+    selectAvatar(): void {
         this.socketService
             .selectAvatar({
                 player: this.player,
-                roomCode: roomId,
+                roomCode: this.roomId,
             })
-            .then(() => {
-                this.router.navigate([`/loading/${roomId}`]);
+            .then((response) => {
+                // @ts-ignore
+                this.player.id = response.id;
+                this.router.navigate([`/loading/${this.roomId}`]);
             })
             .catch((error) => {
                 alert(error.message);
@@ -48,15 +45,15 @@ export class PlayerService {
     }
     createGame(gameId: string): void {
         this.socketService.createGame(gameId).then((response) => {
-                        // @ts-ignore
-                        if (response.roomId) {
-                            // @ts-ignore
-                            this.roomId = response.roomId;
-                            this.router.navigate(['/stats', this.roomId]);
-                        } else {
-                            alert('Erreur de création de la partie');
-                        }
-                    });
+            // @ts-ignore
+            if (response.roomId) {
+                // @ts-ignore
+                this.roomId = response.roomId;
+                this.router.navigate(['/stats', this.roomId]);
+            } else {
+                alert('Erreur de création de la partie');
+            }
+        });
     }
     joinGame(roomCode: string)  {
         this.socketService.sendMessage('joinGame', { code: roomCode }).catch((error) => {

@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import * as events from 'node:events';
+import { BoardService } from '@app/services/game/game.service';
+import { MAX_PLAYER } from '@common/constants';
 
 enum GameRoomEvents {
     JoinGame = 'joinGame',
@@ -36,14 +37,17 @@ interface Player {
 @Injectable()
 export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
     @WebSocketServer() private server: Server;
+    playerMax:number;
     private rooms: Map<string, RoomData> = new Map();
 
-    constructor(private readonly logger: Logger) {}
+    constructor(private readonly logger: Logger, private gameService: BoardService) {}
 
     @SubscribeMessage(GameRoomEvents.CreateGame)
-    handleCreateGame(client: Socket, payload: { gameId: string }) {
+    async handleCreateGame(client: Socket, payload: { gameId: string }) {
         try {
-            const roomId = this.generateUniqueRoomId();
+            this.playerMax = MAX_PLAYER.get((await this.gameService.getGameById(payload.gameId)).gridSize);
+
+            const roomId =  this.generateUniqueRoomId();
             this.rooms.set(roomId, {
                 players: [{ id: client.id, host: true }],
                 selectedAvatars: new Set(),
@@ -83,7 +87,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
         this.server.to(payload.code).emit(GameRoomEvents.AvatarUpdate, {
             selectedAvatars: Array.from(room.selectedAvatars),
-            players: room.players
         });
     }
 
@@ -106,12 +109,12 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 player.avatar = payload.player.avatar;
                 player.stats = payload.player.stats;
                 this.logger.log('Current Players: ', room.players);
-                client.emit(GameRoomEvents.SelectAvatarResponse, { success: true, message: 'Avatar selected successfully' });
+                client.emit(GameRoomEvents.SelectAvatarResponse, { success: true, id: player.id });
                 this.server.to(payload.roomCode).emit(GameRoomEvents.AvatarUpdate, {
                     avatarId: payload.player.avatar,
                     available: false,
                     selectedAvatars: Array.from(room.selectedAvatars),
-                    players: room.players
+                    players: room.players,
                 });
             } else {
                 client.emit(GameRoomEvents.SelectAvatarResponse, { success: false, message: 'Vous n\'êtes pas dans cette partie'});

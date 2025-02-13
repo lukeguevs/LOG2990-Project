@@ -21,17 +21,14 @@ export class SocketService {
 
     private setupSocketListeners() {
         this.socket.on('connect', () => {
-            console.log('Socket.IO connection established');
             this.connectionStatus.next(true);
         });
 
         this.socket.on('disconnect', () => {
-            console.log('Socket.IO connection closed');
             this.connectionStatus.next(false);
         });
 
         this.socket.on('connect_error', (error) => {
-            console.error('Socket.IO connection error', error);
             this.connectionStatus.next(false);
         });
     }

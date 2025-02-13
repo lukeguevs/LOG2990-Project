@@ -42,6 +42,6 @@ export class PlayerNameSelectionComponent implements OnInit {
         this.isVisible = false;
         this.isVisibleChange.emit(this.isVisible);
         this.playerService.player.name = this.username;
-        this.playerService.selectAvatar(this.id);
+        this.playerService.selectAvatar();
     }
 }

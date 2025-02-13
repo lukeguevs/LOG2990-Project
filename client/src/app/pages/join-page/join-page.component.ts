@@ -37,6 +37,15 @@ export class JoinPageComponent implements OnInit, OnDestroy {
         this.socketService.off('codeValidation');
     }
 
+    isValidCode(): boolean {
+        return /^\d{4}$/.test(this.roomCode);
+    }
+
+    onSubmit() {
+        if (this.isValidCode()) {
+            this.playerService.joinGame(this.roomCode);
+        }
+    }
     private setupSocketListeners() {
         // @ts-ignore
         this.socketService.on('codeValidation', this.handleCodeValidation);
@@ -50,14 +59,4 @@ export class JoinPageComponent implements OnInit, OnDestroy {
             alert(response.message);
         }
     };
-
-    isValidCode(): boolean {
-        return /^\d{4}$/.test(this.roomCode);
-    }
-
-    onSubmit() {
-        if (this.isValidCode()) {
-            this.playerService.joinGame(this.roomCode);
-        }
-    }
 }
