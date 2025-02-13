@@ -17,7 +17,6 @@ export class AvatarIconComponent {
     @Output() selected = new EventEmitter<void>();
 
     constructor(private playerService: PlayerService) {}
-
     onSelect(): void {
         this.playerService.player.avatar = this.avatar.name;
         this.selected.emit();

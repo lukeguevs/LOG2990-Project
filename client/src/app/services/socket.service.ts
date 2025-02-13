@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
-import { environment } from '../../environments/environment';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
     providedIn: 'root',
@@ -47,6 +47,14 @@ export class SocketService {
 
     isConnected(): Observable<boolean> {
         return this.connectionStatus.asObservable();
+    }
+
+    on(event: string, callback: (data: unknown) => void) {
+        this.socket.on(event, callback);
+    }
+
+    off(event: string, callback?: (data: unknown) => void) {
+        this.socket.off(event, callback);
     }
 
     async sendMessage(event: string, message: unknown): Promise<unknown> {
@@ -101,12 +109,21 @@ export class SocketService {
             });
         });
     }
+    requestAvatarUpdate(roomCode: string): Promise<{ selectedAvatars: string[] }> {
+        return new Promise((resolve) => {
+            if (!this.socket.connected) {
+                this.connect();
+            }
 
-    on(event: string, callback: (data: unknown) => void) {
-        this.socket.on(event, callback);
+            console.log('Requesting avatar update for room:', roomCode);
+            this.socket.emit('avatarUpdate', { roomCode: roomCode });
+
+            this.socket.once('avatarUpdate', (response: { selectedAvatars: string[] }) => {
+                resolve(response);
+            });
+        });
     }
 
-    off(event: string, callback?: (data: unknown) => void) {
-        this.socket.off(event, callback);
-    }
+
+
 }

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { BoardService } from '@app/services/game/game.service';
-import { MAX_PLAYER } from '@common/constants';
+import { MAX_PLAYER, MIN_PLAYER } from '@common/constants';
 
 enum GameRoomEvents {
     JoinGame = 'joinGame',
@@ -37,7 +37,8 @@ interface Player {
 @Injectable()
 export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit {
     @WebSocketServer() private server: Server;
-    playerMax:number;
+    playerMax: number;
+    playerMin: number;
     private rooms: Map<string, RoomData> = new Map();
 
     constructor(private readonly logger: Logger, private gameService: BoardService) {}
@@ -45,7 +46,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     @SubscribeMessage(GameRoomEvents.CreateGame)
     async handleCreateGame(client: Socket, payload: { gameId: string }) {
         try {
-            this.playerMax = MAX_PLAYER.get((await this.gameService.getGameById(payload.gameId)).gridSize);
+            const size = (await this.gameService.getGameById(payload.gameId)).gridSize;
+            this.playerMax = MAX_PLAYER.get(size);
+            this.playerMin = MIN_PLAYER.get(size);
 
             const roomId =  this.generateUniqueRoomId();
             this.rooms.set(roomId, {
@@ -110,12 +113,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 player.stats = payload.player.stats;
                 this.logger.log('Current Players: ', room.players);
                 client.emit(GameRoomEvents.SelectAvatarResponse, { success: true, id: player.id });
-                this.server.to(payload.roomCode).emit(GameRoomEvents.AvatarUpdate, {
-                    avatarId: payload.player.avatar,
-                    available: false,
-                    selectedAvatars: Array.from(room.selectedAvatars),
-                    players: room.players,
-                });
             } else {
                 client.emit(GameRoomEvents.SelectAvatarResponse, { success: false, message: 'Vous n\'êtes pas dans cette partie'});
             }
@@ -124,7 +121,13 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
     }
 
-
+    @SubscribeMessage(GameRoomEvents.AvatarUpdate)
+    handleAvatarUpdate(client: Socket, payload: {roomCode: string}) {
+        const room = this.rooms.get(payload.roomCode);
+        client.emit(GameRoomEvents.AvatarUpdate,{
+            selectedAvatars: Array.from(room.selectedAvatars),
+        });
+    }
 
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');

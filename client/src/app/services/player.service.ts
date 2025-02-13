@@ -23,6 +23,7 @@ export class PlayerService {
     };
 
     roomId: string;
+    selectedAvatars: string[] = [];
 
     constructor(
         private socketService: SocketService,
@@ -43,6 +44,15 @@ export class PlayerService {
                 alert(error.message);
             });
     }
+    async updateAvatars() {
+        try {
+            const response = await this.socketService.requestAvatarUpdate(this.roomId);
+            // @ts-ignore
+            this.selectedAvatars = response.selectedAvatars;
+        } catch (error) {
+            console.error('Failed to update avatars:', error);
+        }
+    }
     createGame(gameId: string): void {
         this.socketService.createGame(gameId).then((response) => {
             // @ts-ignore
@@ -55,9 +65,9 @@ export class PlayerService {
             }
         });
     }
-    joinGame(roomCode: string)  {
+    joinGame(roomCode: string) {
         this.socketService.sendMessage('joinGame', { code: roomCode }).catch((error) => {
-                alert(error.message);
-            });
+            alert(error.message);
+        });
     }
 }

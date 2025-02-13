@@ -15,9 +15,11 @@
     </div>
 
     <div class="avatars-container">
-        @for (avatar of avatars; track $index){<app-avatar-icon
+        @for (avatar of avatars; track $index){
+            <app-avatar-icon
             [avatar]="avatar"
             [isSelected]="selectedAvatar === avatar"
+            [isAvailable]="isAvailable(avatar)"
             (selected)="onAvatarSelected(avatar)"
         ></app-avatar-icon
         >}
