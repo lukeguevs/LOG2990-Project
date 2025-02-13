@@ -4,6 +4,10 @@ import { PlayerCardComponent } from '@app/components/player-card/player-card.com
 import { avatars } from '@common/avatar';
 import { Player } from '@common/constants';
 import { ChangeDetectorRef } from '@angular/core';
+import { io } from 'socket.io-client';
+
+const SOCKET_URL = 'http://localhost:3000'; // Remplace par ton URL backend
+
 
 const CODE_MIN = 1000;
 const CODE_MAX = 9000;
@@ -27,6 +31,7 @@ export class LoadingPageComponent implements OnInit {
     minPlayers: number = PLAYER_MIN;
     maxPlayers: number = PLAYER_MAX;
     nAvatar: number = 0;
+    socket = io(SOCKET_URL);
 
     constructor(private cdr: ChangeDetectorRef) {
         setInterval(() => {
@@ -35,9 +40,29 @@ export class LoadingPageComponent implements OnInit {
     }    
 
     ngOnInit() {
+        // this.socket.emit('joinRoom', { accessCode });
+    
+        // this.socket.on('updatePlayers', (players: Player[]) => {
+        //     this.players = players;
+        //     this.setHostForFirstPlayer();
+        //     this.checkLoadingState();
+        // });
+    
+        // this.socket.on('playerKicked', (data) => {
+        //     if (data.kickedPlayer === this.currentPlayerId) {
+        //         alert('Vous avez été exclu de la salle.');
+        //         // Redirige vers la page d'accueil
+        //     }
+        // });
+    
+        // this.socket.on('lockStateChanged', (isLocked: boolean) => {
+        //     this.isLocked = isLocked;
+        // });
+    
         this.checkLoadingState();
         this.setHostForFirstPlayer();
     }
+    
 
     setHostForFirstPlayer() {
         this.players[0].isHost = true;
@@ -56,7 +81,15 @@ export class LoadingPageComponent implements OnInit {
 
     addVirtualPlayer(): void {
         if (this.players.length < PLAYER_MAX) {
-            this.players.push({ avatar: avatars[this.nAvatar++], name: 'Joueur virtuel ' + (this.players.length + 1), isHost: false });
+            if (this.nAvatar == 12) this.nAvatar = 0;
+            const newPlayer = { 
+                id: Math.random().toString(),
+                avatar: avatars[this.nAvatar++], 
+                name: 'Joueur virtuel ' + (this.players.length + 1), 
+                isHost: false 
+            };
+            this.players.push(newPlayer);
+            //this.socket.emit('addPlayer', { accessCode, player: newPlayer });
             this.checkLoadingState();
             this.setHostForFirstPlayer();
         }
@@ -69,14 +102,17 @@ export class LoadingPageComponent implements OnInit {
     onLock() {
         if (this.players.length < this.maxPlayers) {
             this.isLocked = !this.isLocked;
+            //this.socket.emit('toggleLock', { accessCode, isLocked: this.isLocked });
         }
     }
 
     onKick(player: unknown): void {
+        const playerToKick = this.players.find((p) => p === player);
         const playerToKickIndex = this.players.findIndex((p) => p === player);
 
-        if (playerToKickIndex !== -1) {
+        if (playerToKick) {
             this.players.splice(playerToKickIndex, 1);
+            //this.socket.emit('kickPlayer', { accessCode, playerId: playerToKick.id });
         }
         this.checkLoadingState();
     }
