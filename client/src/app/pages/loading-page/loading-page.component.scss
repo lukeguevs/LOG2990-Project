@@ -33,7 +33,7 @@
 }
 
 .lobby button.locked {
-    background-color: red;
+    background-color: red;  
 }
 
 .lobby button.unlocked {
@@ -119,8 +119,8 @@
 
 .crown-icon {
     position: absolute;
-    height: 40px;
-    top: -8px;
+    height: 35px;
+    top: -13px;
     left: 50%;
     transform: translateX(-50%);
     font-size: 28px;

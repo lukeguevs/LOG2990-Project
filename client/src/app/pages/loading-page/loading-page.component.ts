@@ -7,8 +7,8 @@ import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Player, RoomData } from '@common/interfaces';
 
-const PLAYER_MIN = 2;
-const PLAYER_MAX = 6;
+const MAX_PLAYERS = 6;
+const MAX_N_COLUMNS = 3;
 const LOADING_DOTS_INTERVAL = 500;
 const N_LOADING_DOTS = 3;
 
@@ -25,8 +25,8 @@ export class LoadingPageComponent implements OnInit {
     isLoading: boolean = true;
     loadingDots: string = '';
     players: Player[] = [];
-    minPlayers: number = PLAYER_MIN;
-    maxPlayers: number = PLAYER_MAX;
+    minPlayers: number;
+    maxPlayers: number;
 
     protected readonly avatars = AVATARS;
 
@@ -40,8 +40,10 @@ export class LoadingPageComponent implements OnInit {
         }, LOADING_DOTS_INTERVAL);
     }
     get gridColumns(): string {
-        return `repeat(${Math.max(this.minPlayers, Math.ceil(this.maxPlayers / 2))}, 1fr)`;
-    }
+        if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) { 
+            return `repeat(${this.players.length}, 1fr)`;
+        } else return `repeat(MAX_N_COLUMNS, 1fr)`;
+    }    
     ngOnInit() {
         this.route.paramMap.subscribe((params) => {
             this.accessCode = params.get('id') as string;
@@ -49,13 +51,13 @@ export class LoadingPageComponent implements OnInit {
         this.setupRoomUpdateListener();
     }
     checkLoadingState() {
-        if (this.players.length === PLAYER_MAX) {
+        if (this.players.length >= this.maxPlayers) {
             this.isLoading = false;
             this.isLocked = true;
         } else this.isLoading = true;
     }
     addVirtualPlayer(): void {
-        if (this.players.length < PLAYER_MAX) {
+        if (this.players.length < this.maxPlayers) {
             this.players.push({ id: (this.players.length + 1).toString(), name: 'Player' + (this.players.length + 1).toString(), host: false });
             this.checkLoadingState();
         }
@@ -73,7 +75,9 @@ export class LoadingPageComponent implements OnInit {
         return this.playerService.player.host;
     }
     async onLock() {
-        if (this.players.length < this.maxPlayers) {
+        if (this.players.length == this.maxPlayers) {
+            this.isLocked = true;
+        } else {
             this.isLocked = await this.playerService.toggleLock();
         }
     }
@@ -85,6 +89,8 @@ export class LoadingPageComponent implements OnInit {
                 this.maxPlayers = updateData.playerMax;
                 this.minPlayers = updateData.playerMin;
                 this.checkLoadingState();
+                this.isLocked = updateData.isLocked || updateData.players.length >= updateData.playerMax;
+                this.isLoading = updateData.players.length < this.maxPlayers;
             }
         });
     }

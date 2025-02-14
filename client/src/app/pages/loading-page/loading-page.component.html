@@ -17,9 +17,8 @@
         @if (isHost()) {
         <button (click)="onLock()" [ngClass]="{
             'locked': isLocked,
-            'unlocked': !isLocked,
-            'disabled': players.length === maxPlayers}"
-            [disabled]="players.length === maxPlayers">
+            'unlocked': !isLocked}"
+            [disabled]="players.length >= maxPlayers">
             <img [src]="isLocked ? 'assets/waiting_view/lock.png' : 'assets/waiting_view/unlock.png'" alt="Lock Icon" draggable="false">
         </button>}
 
@@ -32,7 +31,7 @@
                 }
                 <app-player-card class="player-card-container"
                     [player]="player"
-                    (kick)="onKick(player)">
+                    (kick)="onKick($event)">
                 </app-player-card>
             </div>
         }

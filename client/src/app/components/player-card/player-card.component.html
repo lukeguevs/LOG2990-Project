@@ -1,7 +1,9 @@
 <div class="player-card" [ngClass]="{'highlight-player': isCurrentUser()}">
     <div class="player-details game-text">
+        @if (player.name) {
         <p class="avatar-name">{{ player.avatar }}</p>
         <img class="avatar" [src]="getIcon()" alt="Avatar" draggable="false"/>
+        }
         <h3 class="player-name">{{ player.name || 'Joueur en train de se connecter' }}</h3>
     </div>
     @if (isHost() && !player.host) {
@@ -13,7 +15,7 @@
         <div class="confirmation-prompt game-text">
             <p>Voulez-vous vraiment retirer ce joueur?</p>
             <div class="confirmation-prompt-buttons">
-                <button class="game-text" (click)="onConfirmKick()">Oui</button>
+                <button class="game-text" (click)="onConfirmKick(player)">Oui</button>
                 <button class="game-text" (click)="onCancelKick()">Non</button>
             </div>
         </div>}
