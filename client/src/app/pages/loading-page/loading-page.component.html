@@ -43,14 +43,28 @@
         </div>
     </div>
     @if (isHost()) {
-    <div class="actions">
+    <div class="right-actions">
         <button class="button add-player"
             (click)="addVirtualPlayer()"
             [disabled]="players.length >= maxPlayers"
         >Ajouter joueur virtuel</button>
+        @if (isVirtualPlayerTypeVisible) {
+            <div class="type-prompt game-text">
+                <p>Choisissez un type du joueur virtuel</p>
+                <div class="type-prompt-buttons">
+                    <button class="aggressive-button game-text" (click)="onChooseVirtualPlayerType('Aggressif')">Aggressif</button>
+                    <button class="defensive-button game-text" (click)="onChooseVirtualPlayerType('Défensif')">Défensif</button>
+                </div>
+            </div>}
+    </div>}
+    <div class="left-actions">
+        @if (isHost()) {
         <button class="button start-game"
                 (click)="startGame()"
-                [disabled]="players.length < minPlayers"
-        >Commencer partie</button>
-    </div>}
+                [disabled]="players.length < minPlayers || !isLocked"
+        >Commencer partie</button>}
+        <button class="button leave-game"
+                (click)="leaveGame()"
+        >Quitter partie</button>
+    </div>
 </div>

@@ -131,11 +131,13 @@
 }
 
 
-.actions button {
-    width: 100%;
+.right-actions button,
+.left-actions button {
+    width: 50vmin;
 }
 
-.actions button:disabled {
+.right-actions button:disabled,
+.left-actions button:disabled {
     color: black;
     background-color: white;
     border: 2px solid #0056b3;
@@ -156,7 +158,7 @@
     width: 300px;
 }
 
-.actions {
+.right-actions {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -164,4 +166,72 @@
     top: 500px;
     left: 20px;
     width: 400px;
+}
+
+.left-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: absolute;
+    top: 500px;
+    right: 20px;
+    width: 400px;
+}
+
+.type-prompt {
+    position: absolute;
+    width: 45vmin;
+    top: 90px;
+    left: 1vmin;
+    background-color: rgba(255, 255, 255, 0.771);
+    color: black;
+    padding: 10px;
+    border-radius: 5px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 13px;
+}
+
+.type-prompt-buttons {
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
+    width: 14vmin;
+}
+
+.aggressive-button {
+    margin-top: 5px;
+    background-color: red;
+    border: none;
+    padding: 5px;
+    color: white;
+    border-radius: 3px;
+    margin-right: 5px;
+    width: 100%;
+    font-size: 13px;
+    transition: transform 0.2s;
+}
+
+.defensive-button {
+    margin-top: 5px;
+    background-color: blue;
+    border: none;
+    padding: 5px;
+    color: white;
+    border-radius: 3px;
+    margin-right: 5px;
+    width: 100%;
+    font-size: 13px;
+    transition: transform 0.2s;
+}
+
+.type-prompt-buttons button:hover {
+    transform: scale(1.07);
+}
+
+.type-prompt-buttons button:active {
+    transform: scale(1);
 }

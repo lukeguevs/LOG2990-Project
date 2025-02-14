@@ -27,6 +27,7 @@ export class LoadingPageComponent implements OnInit {
     players: Player[] = [];
     minPlayers: number;
     maxPlayers: number;
+    isVirtualPlayerTypeVisible: boolean;
 
     protected readonly avatars = AVATARS;
 
@@ -57,13 +58,21 @@ export class LoadingPageComponent implements OnInit {
         } else this.isLoading = true;
     }
     addVirtualPlayer(): void {
+        this.isVirtualPlayerTypeVisible = !this.isVirtualPlayerTypeVisible;
+    }
+    onChooseVirtualPlayerType(type: string): void {
         if (this.players.length < this.maxPlayers) {
             this.players.push({ id: (this.players.length + 1).toString(), name: 'Player' + (this.players.length + 1).toString(), host: false });
+            console.log(`added VP of type ${type}`);
             this.checkLoadingState();
         }
+        this.isVirtualPlayerTypeVisible = false;
     }
     startGame(): void {
         alert(this.players);
+    }
+    leaveGame(): void {
+        alert('leaving game');
     }
     onKick(player: Player): void {
         const playerToKickIndex = this.players.findIndex((p: Player) => p.id === player.id);
