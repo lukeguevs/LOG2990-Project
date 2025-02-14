@@ -139,6 +139,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     handleKickPlayer(payload: { player: string; roomCode: string }) {
         const room = this.rooms.get(payload.roomCode);
         if (room) {
+            this.logger.log(room);
             const playerIndex = room.players.findIndex((p) => p.name === payload.player);
             if (playerIndex !== -1) {
                 const kickedPlayer = room.players[playerIndex];

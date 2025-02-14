@@ -50,7 +50,8 @@
             [disabled]="players.length >= maxPlayers"
         >Ajouter joueur virtuel</button>
         <button class="button start-game"
-            (click)="startGame()"
+                (click)="startGame()"
+                [disabled]="players.length < minPlayers"
         >Commencer partie</button>
     </div>}
 </div>
