@@ -128,7 +128,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
-    handleAvatarUpdate(payload: { roomCode: string }) {
+    handleAvatarUpdate(client: Socket, payload: { roomCode: string }) {
         const room = this.rooms.get(payload.roomCode);
         this.server.to(payload.roomCode).emit(GameRoomEvents.AvatarUpdate, {
             selectedAvatars: Array.from(room.selectedAvatars),
@@ -140,7 +140,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const room = this.rooms.get(payload.roomCode);
         if (room) {
             this.logger.log(room);
-            const playerIndex = room.players.findIndex((p) => p.name === payload.player);
+            const playerIndex = room.players.findIndex((p) => p.id === payload.player);
             if (playerIndex !== -1) {
                 const kickedPlayer = room.players[playerIndex];
                 room.players.splice(playerIndex, 1);
