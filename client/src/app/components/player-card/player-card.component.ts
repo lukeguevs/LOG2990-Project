@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Player } from '@common/interfaces';
 import { AVATARS } from '@common/avatar';
 import { CommonModule } from '@angular/common';
+import { PlayerService } from '@app/services/player.service';
 
 @Component({
     selector: 'app-player-card',
@@ -16,6 +17,8 @@ export class PlayerCardComponent {
 
     isConfirmationVisible: boolean = false;
 
+    constructor(private playerService: PlayerService) {}
+
     showConfirmation() {
         this.isConfirmationVisible = !this.isConfirmationVisible;
     }
@@ -29,5 +32,11 @@ export class PlayerCardComponent {
     getIcon() {
         const matchingAvatar = AVATARS.find((avatar) => avatar.name === this.player.avatar);
         return matchingAvatar ? matchingAvatar.image : undefined;
+    }
+    isHost() {
+        return this.playerService.player.host;
+    }
+    isCurrentUser() {
+        return this.player.name === this.playerService.player.name;
     }
 }

@@ -1,10 +1,10 @@
-<div class="player-card" [ngClass]="{'highlight-player': isCurrentUser(player)}">
+<div class="player-card" [ngClass]="{'highlight-player': isCurrentUser()}">
     <div class="player-details game-text">
         <p class="avatar-name">{{ player.avatar }}</p>
         <img class="avatar" [src]="getIcon()" alt="Avatar" draggable="false"/>
         <h3 class="player-name">{{ player.name || 'Joueur en train de se connecter' }}</h3>
     </div>
-    @if (isPlayerHost && !player.host) {
+    @if (isHost() && !player.host) {
     <div class="player-actions">
         <button (click)="showConfirmation()">
             <img src="assets/kick.png" alt="Kick Player" />

@@ -5,8 +5,7 @@ import { PlayerCardComponent } from '@app/components/player-card/player-card.com
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
-import { Player } from '@common/interfaces';
-import { RoomData } from '@common/interfaces';
+import { Player, RoomData } from '@common/interfaces';
 
 const PLAYER_MIN = 2;
 const PLAYER_MAX = 6;
@@ -21,7 +20,7 @@ const N_LOADING_DOTS = 3;
     standalone: true,
 })
 export class LoadingPageComponent implements OnInit {
-    roomData: RoomData
+    roomData: RoomData;
     accessCode: string;
     isLocked: boolean = false;
     isLoading: boolean = true;
@@ -75,7 +74,7 @@ export class LoadingPageComponent implements OnInit {
             this.playerService.kickPlayer(this.players[playerToKickIndex].name);
         }
     }
-    isHost(){
+    isHost() {
         return this.playerService.player.host;
     }
     async onLock() {
