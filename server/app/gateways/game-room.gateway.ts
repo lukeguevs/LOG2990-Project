@@ -90,6 +90,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         } else {
             room.players.push({ id: client.id, host: false });
             client.join(payload.code);
+            if (room.players.length === room['playerMax']) {
+                room.isLocked = true;
+            }
             this.logger.log(`Client ${client.id} joined existing room ${payload.code}`);
             this.broadcastRoomUpdate(payload.code);
             client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'joint la partie' });
@@ -154,6 +157,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                     playerSocket.leave(payload.roomCode);
                     playerSocket.emit('kickedFromRoom', { message: 'Vous avez été retiré de la partie' });
                 }
+                room.isLocked = false;
                 this.broadcastRoomUpdate(payload.roomCode);
                 this.broadcastAvatarUpdate(payload.roomCode);
 
@@ -229,6 +233,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 players: room.players,
                 playerMin: room.playerMin,
                 playerMax: room.playerMax,
+                isLocked: room.isLocked,
             });
         }
     }

@@ -31,7 +31,7 @@ export interface RoomData {
     playerMin: number;
     players: Player[];
     selectedAvatars?: Set<string>;
-    isLocked?: boolean;
+    isLocked: boolean;
 }
 
 export interface BoardCell {

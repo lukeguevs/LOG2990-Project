@@ -88,6 +88,7 @@ export class LoadingPageComponent implements OnInit {
                 this.players = updateData.players;
                 this.maxPlayers = updateData.playerMax;
                 this.minPlayers = updateData.playerMin;
+                this.isLocked = updateData.isLocked;
                 this.checkLoadingState();
                 this.isLocked = updateData.isLocked || updateData.players.length >= updateData.playerMax;
                 this.isLoading = updateData.players.length < this.maxPlayers;
