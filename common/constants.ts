@@ -71,9 +71,5 @@ export const MAX_PLAYER = new Map<number, number>([
     [20, 6],
 ]);
 
-export const MIN_PLAYER = new Map<number, number>([
-    [10, 2],
-    [15, 4],
-    [20, 6],
-]);
+export const MIN_PLAYER = 2;
 

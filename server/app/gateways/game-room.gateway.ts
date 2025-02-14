@@ -56,7 +56,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 isLocked: false,
             });
             this.rooms.get(roomId)['playerMax'] = MAX_PLAYER.get(size);
-            this.rooms.get(roomId)['playerMin'] = MIN_PLAYER.get(size);
+            this.rooms.get(roomId)['playerMin'] = MIN_PLAYER;
             client.join(roomId);
             this.logger.log(`New room created: ${roomId} for game ${payload.gameId} by client ${client.id}`);
             const response = { success: true, message: 'Room created successfully', roomId };
