@@ -20,7 +20,6 @@ const N_LOADING_DOTS = 3;
     standalone: true,
 })
 export class LoadingPageComponent implements OnInit {
-    roomData: RoomData;
     accessCode: string;
     isLocked: boolean = false;
     isLoading: boolean = true;
@@ -46,10 +45,6 @@ export class LoadingPageComponent implements OnInit {
     ngOnInit() {
         this.route.paramMap.subscribe((params) => {
             this.accessCode = params.get('id') as string;
-        });
-        this.socketService.on('roomUpdateResponse', (data: unknown) => {
-            this.roomData = data as RoomData;
-            this.players = this.roomData.players;
         });
         this.setupRoomUpdateListener();
     }
@@ -84,9 +79,11 @@ export class LoadingPageComponent implements OnInit {
     }
     private setupRoomUpdateListener() {
         this.socketService.on('roomUpdateResponse', (data: unknown) => {
-            const updateData = data as { players: Player[] };
+            const updateData = data as RoomData;
             if (updateData && Array.isArray(updateData.players)) {
                 this.players = updateData.players;
+                this.maxPlayers = updateData.playerMax;
+                this.minPlayers = updateData.playerMin;
                 this.checkLoadingState();
             }
         });

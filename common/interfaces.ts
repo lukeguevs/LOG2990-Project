@@ -26,11 +26,11 @@ export interface Player {
 }
 
 export interface RoomData {
-    mapId: string;
-    playerMax?: number;
-    playerMin?: number;
+    mapId?: string;
+    playerMax: number;
+    playerMin: number;
     players: Player[];
-    selectedAvatars: Set<string>;
+    selectedAvatars?: Set<string>;
     isLocked?: boolean;
 }
 

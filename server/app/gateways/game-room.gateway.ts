@@ -136,7 +136,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     @SubscribeMessage(GameRoomEvents.KickPlayer)
-    handleKickPlayer(client: Socket, payload: { player: string; roomCode: string }) {
+    handleKickPlayer(payload: { player: string; roomCode: string }) {
         const room = this.rooms.get(payload.roomCode);
         if (room) {
             const playerIndex = room.players.findIndex((p) => p.name === payload.player);
@@ -169,7 +169,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             client.emit(GameRoomEvents.LockUpdate, { isLocked: room.isLocked });
         }
     }
-
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');
     }
@@ -227,6 +226,8 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         if (room) {
             this.server.to(roomCode).emit(GameRoomEvents.RoomUpdate, {
                 players: room.players,
+                playerMin: room.playerMin,
+                playerMax: room.playerMax,
             });
         }
     }
