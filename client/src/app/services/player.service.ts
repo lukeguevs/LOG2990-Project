@@ -77,6 +77,9 @@ export class PlayerService {
             alert(error.message);
         });
     }
+    async toggleLock() {
+        return await this.socketService.toggleLock(this.roomId);
+    }
     private setupListeners() {
         this.socketService.isConnected().subscribe((isConnected) => {
             if (!isConnected) {

@@ -15,10 +15,13 @@ enum GameRoomEvents {
     SelectAvatarResponse = 'selectAvatarResponse',
     RoomUpdate = 'roomUpdateResponse',
     KickPlayer = 'kickPlayer',
+    ToggleLock = 'toggleLock',
+    LockUpdate = 'lockUpdate',
 }
 
 interface RoomData {
     mapId: string;
+    isLocked: boolean;
     playerMax?: number;
     playerMin?: number;
     players: Player[];
@@ -50,6 +53,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 players: [{ id: client.id, host: true }],
                 selectedAvatars: new Set(),
                 mapId: payload.gameId,
+                isLocked: false,
             });
             this.rooms.get(roomId)['playerMax'] = MAX_PLAYER.get(size);
             this.rooms.get(roomId)['playerMin'] = MIN_PLAYER.get(size);
@@ -81,6 +85,8 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'rejoint la partie' });
         } else if (room.players.length >= room['playerMax']) {
             client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'la partie est pleine' });
+        } else if (room.isLocked) {
+            client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'la partie est verrouillée' });
         } else {
             room.players.push({ id: client.id, host: false });
             client.join(payload.code);
@@ -152,6 +158,15 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
 
                 this.logger.log(`Player ${kickedPlayer.id} kicked from room ${payload.roomCode}`);
             }
+        }
+    }
+
+    @SubscribeMessage(GameRoomEvents.ToggleLock)
+    handleToggleLock(client: Socket, payload: { roomCode: string }) {
+        const room = this.rooms.get(payload.roomCode);
+        if (room) {
+            room.isLocked = !room.isLocked;
+            client.emit(GameRoomEvents.LockUpdate, { isLocked: room.isLocked });
         }
     }
 
