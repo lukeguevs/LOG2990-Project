@@ -1,21 +1,21 @@
-    <div class="player-card">
-        <div class="player-details game-text">
-            <p class="avatar-name">{{ player.avatar }}</p>
-            <img class="avatar" [src]="getIcon()" alt="Avatar" draggable="false"/>
-            <h3 class="player-name">{{ player.name || 'Joueur en train de se connecter' }}</h3>
-        </div>
-        @if (!player.host) {
-        <div class="player-actions">
-            <button (click)="showConfirmation()">
-                <img src="assets/kick.png" alt="Kick Player" />
-            </button>
-            @if (isConfirmationVisible) {
-            <div class="confirmation-prompt game-text">
-                <p>Voulez-vous vraiment retirer ce joueur?</p>
-                <div class="confirmation-prompt-buttons">
-                    <button class="game-text" (click)="onConfirmKick()">Oui</button>
-                    <button class="game-text" (click)="onCancelKick()">Non</button>
-                </div>
-            </div>}
-        </div>}
+<div class="player-card" [ngClass]="{'highlight-player': isCurrentUser(player)}">
+    <div class="player-details game-text">
+        <p class="avatar-name">{{ player.avatar }}</p>
+        <img class="avatar" [src]="getIcon()" alt="Avatar" draggable="false"/>
+        <h3 class="player-name">{{ player.name || 'Joueur en train de se connecter' }}</h3>
     </div>
+    @if (isPlayerHost && !player.host) {
+    <div class="player-actions">
+        <button (click)="showConfirmation()">
+            <img src="assets/kick.png" alt="Kick Player" />
+        </button>
+        @if (isConfirmationVisible) {
+        <div class="confirmation-prompt game-text">
+            <p>Voulez-vous vraiment retirer ce joueur?</p>
+            <div class="confirmation-prompt-buttons">
+                <button class="game-text" (click)="onConfirmKick()">Oui</button>
+                <button class="game-text" (click)="onCancelKick()">Non</button>
+            </div>
+        </div>}
+    </div>}
+</div>
