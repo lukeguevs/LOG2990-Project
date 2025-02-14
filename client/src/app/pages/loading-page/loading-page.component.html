@@ -14,23 +14,26 @@
             'above-min-players': players.length >= minPlayers}">
             ({{ players.length }}/{{ maxPlayers }})</span>
         </h3>
+        @if (isPlayerHost) {
         <button (click)="onLock()" [ngClass]="{
             'locked': isLocked,
             'unlocked': !isLocked,
             'disabled': players.length === maxPlayers}"
             [disabled]="players.length === maxPlayers">
             <img [src]="isLocked ? 'assets/waiting_view/lock.png' : 'assets/waiting_view/unlock.png'" alt="Lock Icon" draggable="false">
-        </button>
+        </button>}
 
     </div>
     <div class="player-grid" [style.gridTemplateColumns]="gridColumns">
         @for (player of players; track player) {
             <div class="player-card-wrapper">
-                @if (player === players[0]) {
+                @if (player.host) {
                     <img class="crown-icon" src='assets/waiting_view/crown.png' draggable="false" alt="">
                 }
                 <app-player-card class="player-card-container"
                     [player]="player"
+                    [isPlayerHost]="isPlayerHost"
+                    [socketId]="socketId"
                     (kick)="onKick(player)">
                 </app-player-card>
             </div>
@@ -42,7 +45,7 @@
         <div class="chat-box">
         </div>
     </div>
-
+    @if (isPlayerHost) {
     <div class="actions">
         <button class="button add-player"
             (click)="addVirtualPlayer()"
@@ -51,5 +54,5 @@
         <button class="button start-game"
             (click)="startGame()"
         >Commencer partie</button>
-    </div>
+    </div>}
 </div>

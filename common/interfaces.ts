@@ -25,6 +25,15 @@ export interface Player {
     stats?: Stats;
 }
 
+export interface RoomData {
+    mapId: string;
+    playerMax?: number;
+    playerMin?: number;
+    players: Player[];
+    selectedAvatars: Set<string>;
+    isLocked?: boolean;
+}
+
 export interface BoardCell {
     tile: TileTypes;
     item: {name: string, description: string};

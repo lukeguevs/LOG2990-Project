@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { Player } from '@common/interfaces';
-import { SocketService } from '@app/services/socket.service';
 import { ActivatedRoute } from '@angular/router';
-import { AVATARS } from '@common/avatar';
+import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { PlayerService } from '@app/services/player.service';
+import { SocketService } from '@app/services/socket.service';
+import { AVATARS } from '@common/avatar';
+import { Player } from '@common/interfaces';
+import { RoomData } from '@common/interfaces';
+
 const PLAYER_MIN = 2;
 const PLAYER_MAX = 6;
 const LOADING_DOTS_INTERVAL = 500;
@@ -19,9 +21,12 @@ const N_LOADING_DOTS = 3;
     standalone: true,
 })
 export class LoadingPageComponent implements OnInit {
+    roomData: RoomData 
     accessCode: string;
     isLocked: boolean = false;
     isLoading: boolean = true;
+    isPlayerHost: boolean;
+    socketId: string | undefined = this.socketService.getSocketId();
     loadingDots: string = '';
     players: Player[] = [];
     minPlayers: number = PLAYER_MIN;
@@ -44,6 +49,13 @@ export class LoadingPageComponent implements OnInit {
     ngOnInit() {
         this.route.paramMap.subscribe((params) => {
             this.accessCode = params.get('id') as string;
+        });
+        this.socketService.on('roomUpdateResponse', (data: unknown) => {
+            const roomData = data as RoomData;
+            this.roomData = roomData;
+            this.players = this.roomData.players;
+            const currentPlayer = this.players.find(player => player.id === this.socketId);
+            this.isPlayerHost = currentPlayer ? currentPlayer.host : false;
         });
         this.setupRoomUpdateListener();
     }
@@ -73,7 +85,6 @@ export class LoadingPageComponent implements OnInit {
     onLock() {
         if (this.players.length < this.maxPlayers) {
             this.isLocked = !this.isLocked;
-            // this.socket.emit('toggleLock', { accessCode, isLocked: this.isLocked });
         }
     }
     private setupRoomUpdateListener() {
