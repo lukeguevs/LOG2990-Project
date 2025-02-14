@@ -18,14 +18,6 @@ export class SocketService {
 
         this.setupSocketListeners();
     }
-
-    getSocketId(): string | undefined {
-        if (this.socket) {
-            return this.socket.id;
-        }
-        return undefined;
-    }
-
     connect() {
         if (!this.socket.connected) {
             this.socket.connect();

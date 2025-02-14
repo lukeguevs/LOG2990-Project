@@ -199,7 +199,8 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                     room.selectedAvatars.delete(removedPlayer.avatar);
                 }
                 this.logger.log('Removed player, updated list: ', room.players);
-                if (room.players.length === 0) {
+                if (room.players.length === 0 || removedPlayer.host) {
+                    this.server.to(code).emit('kickedFromRoom', { message: "L'hôte a quitté la partie" });
                     this.rooms.delete(code);
                 } else {
                     this.broadcastRoomUpdate(code);
