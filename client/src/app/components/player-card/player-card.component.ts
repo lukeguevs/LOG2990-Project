@@ -12,8 +12,6 @@ import { CommonModule } from '@angular/common';
 })
 export class PlayerCardComponent {
     @Input() player: Player;
-    @Input() isPlayerHost: boolean;
-    @Input() socketId: string | undefined;
     @Output() kick = new EventEmitter<void>();
 
     isConfirmationVisible: boolean = false;
@@ -31,8 +29,5 @@ export class PlayerCardComponent {
     getIcon() {
         const matchingAvatar = AVATARS.find((avatar) => avatar.name === this.player.avatar);
         return matchingAvatar ? matchingAvatar.image : undefined;
-    }
-    isCurrentUser(player: Player): boolean {
-        return player.id === this.socketId;
     }
 }

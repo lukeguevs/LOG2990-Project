@@ -14,7 +14,7 @@
             'above-min-players': players.length >= minPlayers}">
             ({{ players.length }}/{{ maxPlayers }})</span>
         </h3>
-        @if (isPlayerHost) {
+        @if (isHost()) {
         <button (click)="onLock()" [ngClass]="{
             'locked': isLocked,
             'unlocked': !isLocked,
@@ -32,8 +32,6 @@
                 }
                 <app-player-card class="player-card-container"
                     [player]="player"
-                    [isPlayerHost]="isPlayerHost"
-                    [socketId]="socketId"
                     (kick)="onKick(player)">
                 </app-player-card>
             </div>
@@ -45,7 +43,7 @@
         <div class="chat-box">
         </div>
     </div>
-    @if (isPlayerHost) {
+    @if (isHost()) {
     <div class="actions">
         <button class="button add-player"
             (click)="addVirtualPlayer()"

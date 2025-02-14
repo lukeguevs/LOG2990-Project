@@ -182,11 +182,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         this.logger.log(`Client disconnected: ${client.id}`);
         this.removeClientFromRooms(client);
     }
-
     private checkAvatarAvailability(avatarId: string, room: RoomData): boolean {
         return !room.selectedAvatars.has(avatarId);
     }
-
     private removeClientFromRooms(client: Socket) {
         // @ts-ignore
         for (const [code, room] of this.rooms.entries()) {

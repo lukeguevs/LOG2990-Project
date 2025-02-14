@@ -21,12 +21,10 @@ const N_LOADING_DOTS = 3;
     standalone: true,
 })
 export class LoadingPageComponent implements OnInit {
-    roomData: RoomData 
+    roomData: RoomData
     accessCode: string;
     isLocked: boolean = false;
     isLoading: boolean = true;
-    isPlayerHost: boolean;
-    socketId: string | undefined = this.socketService.getSocketId();
     loadingDots: string = '';
     players: Player[] = [];
     minPlayers: number = PLAYER_MIN;
@@ -51,11 +49,8 @@ export class LoadingPageComponent implements OnInit {
             this.accessCode = params.get('id') as string;
         });
         this.socketService.on('roomUpdateResponse', (data: unknown) => {
-            const roomData = data as RoomData;
-            this.roomData = roomData;
+            this.roomData = data as RoomData;
             this.players = this.roomData.players;
-            const currentPlayer = this.players.find(player => player.id === this.socketId);
-            this.isPlayerHost = currentPlayer ? currentPlayer.host : false;
         });
         this.setupRoomUpdateListener();
     }
@@ -80,9 +75,11 @@ export class LoadingPageComponent implements OnInit {
             this.playerService.kickPlayer(this.players[playerToKickIndex].name);
         }
     }
+    isHost(){
+        return this.playerService.player.host;
+    }
     async onLock() {
         if (this.players.length < this.maxPlayers) {
-            this.isLocked = !this.isLocked;
             this.isLocked = await this.playerService.toggleLock();
         }
     }
