@@ -13,7 +13,7 @@ import { PlayerService } from '@app/services/player.service';
 })
 export class PlayerCardComponent {
     @Input() player: Player;
-    @Output() kick = new EventEmitter<Player>();
+    @Output() kick = new EventEmitter<void>();
 
     isConfirmationVisible: boolean = false;
 
@@ -22,8 +22,8 @@ export class PlayerCardComponent {
     showConfirmation() {
         this.isConfirmationVisible = !this.isConfirmationVisible;
     }
-    onConfirmKick(player: Player) {
-        this.kick.emit(player);
+    onConfirmKick() {
+        this.kick.emit();
         this.isConfirmationVisible = false;
     }
     onCancelKick() {

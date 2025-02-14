@@ -40,10 +40,10 @@ export class LoadingPageComponent implements OnInit {
         }, LOADING_DOTS_INTERVAL);
     }
     get gridColumns(): string {
-        if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) { 
+        if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
-        } else return `repeat(MAX_N_COLUMNS, 1fr)`;
-    }    
+        } else return 'repeat(MAX_N_COLUMNS, 1fr)';
+    }
     ngOnInit() {
         this.route.paramMap.subscribe((params) => {
             this.accessCode = params.get('id') as string;
@@ -75,11 +75,7 @@ export class LoadingPageComponent implements OnInit {
         return this.playerService.player.host;
     }
     async onLock() {
-        if (this.players.length == this.maxPlayers) {
-            this.isLocked = true;
-        } else {
-            this.isLocked = await this.playerService.toggleLock();
-        }
+        this.isLocked = await this.playerService.toggleLock();
     }
     private setupRoomUpdateListener() {
         this.socketService.on('roomUpdateResponse', (data: unknown) => {
@@ -89,9 +85,8 @@ export class LoadingPageComponent implements OnInit {
                 this.maxPlayers = updateData.playerMax;
                 this.minPlayers = updateData.playerMin;
                 this.isLocked = updateData.isLocked;
-                this.checkLoadingState();
-                this.isLocked = updateData.isLocked || updateData.players.length >= updateData.playerMax;
                 this.isLoading = updateData.players.length < this.maxPlayers;
+                this.checkLoadingState();
             }
         });
     }
