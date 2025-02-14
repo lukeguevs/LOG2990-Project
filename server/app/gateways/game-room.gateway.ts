@@ -136,7 +136,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     @SubscribeMessage(GameRoomEvents.KickPlayer)
-    handleKickPlayer(payload: { player: string; roomCode: string }) {
+    handleKickPlayer(client: Socket, payload: { player: string; roomCode: string }) {
         const room = this.rooms.get(payload.roomCode);
         if (room) {
             this.logger.log(room);
