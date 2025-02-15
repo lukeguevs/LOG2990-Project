@@ -42,7 +42,7 @@ export class LoadingPageComponent implements OnInit {
     get gridColumns(): string {
         if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
-        } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;;
+        } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
     }
 
     ngOnInit() {
