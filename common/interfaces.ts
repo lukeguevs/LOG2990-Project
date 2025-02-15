@@ -23,6 +23,12 @@ export interface Player {
     name?: string;
     avatar?: string;
     stats?: Stats;
+    type?: VirtualPlayerTypes;
+}
+
+export enum VirtualPlayerTypes {
+    DEFENSIVE = 'Défensif',
+    AGRESSIVE = 'Aggressif',
 }
 
 export interface RoomData {

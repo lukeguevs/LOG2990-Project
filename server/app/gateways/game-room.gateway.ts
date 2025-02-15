@@ -3,7 +3,8 @@ import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessa
 import { Server, Socket } from 'socket.io';
 import { BoardService } from '@app/services/game/game.service';
 import { MAX_PLAYER, MIN_PLAYER } from '@common/constants';
-import { Player } from '@common/interfaces';
+import { Player, Stats, VirtualPlayerTypes } from '@common/interfaces';
+import { AVATARS } from '@common/avatar';
 
 enum GameRoomEvents {
     JoinGame = 'joinGame',
@@ -17,6 +18,7 @@ enum GameRoomEvents {
     KickPlayer = 'kickPlayer',
     ToggleLock = 'toggleLock',
     LockUpdate = 'lockUpdate',
+    AddVirtualPlayer = 'addVirtualPlayer',
 }
 
 interface RoomData {
@@ -171,6 +173,27 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             client.emit(GameRoomEvents.LockUpdate, { isLocked: room.isLocked });
         }
     }
+    @SubscribeMessage(GameRoomEvents.AddVirtualPlayer)
+    handleAddVirtualPlayer(client: Socket, payload: { roomCode: string; type: VirtualPlayerTypes }) {
+        const room = this.rooms.get(payload.roomCode);
+        const virtualPlayerName = this.generateUniqueVirtualPlayerName(room);
+        const virtualPlayer: Player = {
+            id: `virtual-${Date.now()}`,
+            host: false,
+            name: virtualPlayerName,
+            avatar: this.getRandomAvailableAvatar(room),
+            type: payload.type,
+            stats: this.generateRandomStats(),
+        };
+        room.players.push(virtualPlayer);
+        if (virtualPlayer.avatar) {
+            room.selectedAvatars.add(virtualPlayer.avatar);
+        }
+        this.broadcastRoomUpdate(payload.roomCode);
+        this.broadcastAvatarUpdate(payload.roomCode);
+
+        this.logger.log(`Virtual player ${virtualPlayer.name} added to room ${payload.roomCode}`);
+    }
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');
     }
@@ -183,6 +206,38 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         this.logger.log(`Client disconnected: ${client.id}`);
         this.removeClientFromRooms(client);
     }
+    private generateUniqueVirtualPlayerName(room: RoomData): string {
+        const baseName = 'VirtualPlayer';
+        let suffix = 1;
+        let name = `${baseName}${suffix}`;
+
+        while (room.players.some((player) => player.name === name)) {
+            suffix++;
+            name = `${baseName}${suffix}`;
+        }
+
+        return name;
+    }
+
+    private getRandomAvailableAvatar(room: RoomData): string | undefined {
+        const allAvatars = AVATARS.map((avatar) => avatar.name);
+        const availableAvatars = allAvatars.filter((avatar) => !room.selectedAvatars.has(avatar));
+
+        if (availableAvatars.length === 0) return undefined;
+
+        const randomIndex = Math.floor(Math.random() * availableAvatars.length);
+        return availableAvatars[randomIndex];
+    }
+
+    private generateRandomStats(): Stats {
+        return {
+            life: 4,
+            speed: 6,
+            attack: 4,
+            defense: 6,
+        };
+    }
+
     private checkAvatarAvailability(avatarId: string, room: RoomData): boolean {
         return !room.selectedAvatars.has(avatarId);
     }

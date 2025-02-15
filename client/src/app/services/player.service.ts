@@ -3,7 +3,7 @@ import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { Player } from '@common/interfaces';
+import { Player, VirtualPlayerTypes } from '@common/interfaces';
 
 @Injectable({
     providedIn: 'root',
@@ -73,6 +73,9 @@ export class PlayerService {
     }
     quitGame() {
         this.socketService.disconnect();
+    }
+    addVirtualPlayer(type: VirtualPlayerTypes) {
+        this.socketService.addVirtualPlayer(this.roomId, type);
     }
     async toggleLock() {
         return await this.socketService.toggleLock(this.roomId);

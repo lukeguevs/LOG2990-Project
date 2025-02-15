@@ -4,7 +4,7 @@ import { PlayerCardComponent } from '@app/components/player-card/player-card.com
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
-import { Player, RoomData } from '@common/interfaces';
+import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
 
 const MAX_PLAYERS = 6;
 const MAX_N_COLUMNS = 3;
@@ -59,7 +59,7 @@ export class LoadingPageComponent implements OnInit {
     onChooseVirtualPlayerType(type: string): void {
         if (this.players.length < this.maxPlayers) {
             // change to add VP
-            alert(type);
+            this.playerService.addVirtualPlayer(type as VirtualPlayerTypes);
             this.checkLoadingState();
         }
         this.isVirtualPlayerTypeVisible = false;

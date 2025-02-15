@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
+import { VirtualPlayerTypes } from '@common/interfaces';
 
 @Injectable({
     providedIn: 'root',
@@ -104,6 +105,9 @@ export class SocketService {
                 }
             });
         });
+    }
+    addVirtualPlayer(roomCode: string, type: VirtualPlayerTypes) {
+        this.socket.emit('addVirtualPlayer', { roomCode, type });
     }
     async toggleLock(roomCode: string): Promise<boolean> {
         return new Promise((resolve) => {
