@@ -9,7 +9,7 @@
     @if (isHost() && !player.host) {
     <div class="player-actions">
         <button (click)="showConfirmation()">
-            <img src="assets/kick.png" alt="Kick Player" />
+            <img src="assets/kick.png" alt="Kick Player" draggable="false"/>
         </button>
         @if (isConfirmationVisible) {
         <div class="confirmation-prompt game-text">
