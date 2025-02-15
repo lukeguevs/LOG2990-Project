@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { BoardService } from '@app/services/game/game.service';
-import { MAX_PLAYER, MIN_PLAYER } from '@common/constants';
+import { BASE_STAT, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
 import { Player, Stats, VirtualPlayerTypes } from '@common/interfaces';
 import { AVATARS } from '@common/avatar';
 
@@ -197,6 +197,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         this.broadcastAvatarUpdate(payload.roomCode);
 
         this.logger.log(`Virtual player ${virtualPlayer.name} added to room ${payload.roomCode}`);
+        this.logger.log('Current Players: ', room.players);
     }
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');
@@ -227,11 +228,14 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     private generateRandomStats(): Stats {
+        const halfPercentage = 0.5;
+        const isLifeFour = Math.random() < halfPercentage;
+        const isAttackFour = Math.random() < halfPercentage;
         return {
-            life: 4,
-            speed: 6,
-            attack: 4,
-            defense: 6,
+            life: isLifeFour ? BASE_STAT : MAX_STAT,
+            speed: isLifeFour ? MAX_STAT : BASE_STAT,
+            attack: isAttackFour ? BASE_STAT : MAX_STAT,
+            defense: isAttackFour ? MAX_STAT : BASE_STAT,
         };
     }
 

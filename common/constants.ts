@@ -73,3 +73,5 @@ export const MAX_PLAYER = new Map<number, number>([
 
 export const MIN_PLAYER = 2;
 
+export const BASE_STAT = 4;
+export const MAX_STAT = 6;
