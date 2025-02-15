@@ -42,12 +42,10 @@ export class PlayerService {
             });
     }
     updateAvatars() {
-        this.socketService.sendMessage('avatarUpdate', this.roomId).catch((error) => {
-            alert(error);
-        });
+        this.socketService.sendMessage('avatarUpdate', this.roomId);
     }
     kickPlayer(player: string) {
-        this.socketService.sendMessage('kickPlayer', { player, roomId: this.roomId }).then();
+        this.socketService.sendMessage('kickPlayer', { player, roomId: this.roomId });
     }
     createGame(gameId: string): void {
         this.socketService
@@ -66,18 +64,16 @@ export class PlayerService {
             });
     }
     joinGame(roomId: string) {
-        this.socketService.sendMessage('joinGame', { roomId }).catch((error) => {
-            alert(error.message);
-        });
+        this.socketService.sendMessage('joinGame', { roomId });
     }
     quitGame() {
         this.socketService.disconnect();
     }
     addVirtualPlayer(type: VirtualPlayerTypes) {
-        this.socketService.sendMessage('addVirtualPlayer', { roomId: this.roomId, type }).then();
+        this.socketService.sendMessage('addVirtualPlayer', { roomId: this.roomId, type });
     }
     toggleLock() {
-        this.socketService.sendMessage('toggleLock', { roomId: this.roomId }).then();
+        this.socketService.sendMessage('toggleLock', { roomId: this.roomId });
     }
     private setupListeners() {
         this.socketService.isConnected().subscribe((isConnected) => {

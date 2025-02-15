@@ -75,8 +75,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             client.join(payload.roomId);
             this.broadcastRoomUpdate(payload.roomId);
             client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'rejoint la partie' });
-        } else if (room.players.length >= room['playerMax']) {
-            client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'la partie est pleine' });
         } else if (room.isLocked) {
             client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'la partie est verrouillée' });
         } else {

@@ -36,25 +36,17 @@ export class SocketService {
     off(event: string, callback?: (data: unknown) => void) {
         this.socket.off(event, callback);
     }
-    async sendMessage(event: string, message: unknown): Promise<unknown> {
+    sendMessage(event: string, message: unknown): void {
+        if (!this.socket.connected) {
+            this.socket.connect();
+        }
+        this.socket.emit(event, message);
+    }
+    async sendMessageAndWait(event: string, message: unknown): Promise<unknown> {
         return new Promise((resolve, reject) => {
             if (!this.socket.connected) {
                 this.socket.connect();
             }
-
-            this.socket.emit(event, message, (response: unknown) => {
-                // @ts-ignore
-                if (response && response.success) {
-                    resolve(response);
-                } else {
-                    // @ts-ignore
-                    reject(new Error(response ? response.message : 'Unknown error'));
-                }
-            });
-        });
-    }
-    async sendMessageAndWait(event: string, message: unknown): Promise<unknown> {
-        return new Promise((resolve, reject) => {
             this.socket.emit(event, message);
 
             this.socket.once(event, (response: unknown) => {
