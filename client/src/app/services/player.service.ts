@@ -79,7 +79,7 @@ export class PlayerService {
         this.socketService.isConnected().subscribe((isConnected) => {
             if (!isConnected) {
                 this.reset();
-                this.router.navigate(['/home']).then(() => alert('Vous avez perdu connection à la partie'));
+                this.router.navigate(['/home']).then(() => alert('Vous avez quitté la partie'));
             }
         });
         // @ts-ignore

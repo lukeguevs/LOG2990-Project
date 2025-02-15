@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
@@ -20,7 +19,6 @@ const N_LOADING_DOTS = 3;
     standalone: true,
 })
 export class LoadingPageComponent implements OnInit {
-    accessCode: string;
     isLocked: boolean = false;
     isLoading: boolean = true;
     loadingDots: string = '';
@@ -34,7 +32,6 @@ export class LoadingPageComponent implements OnInit {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
-        private route: ActivatedRoute,
     ) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
@@ -46,9 +43,6 @@ export class LoadingPageComponent implements OnInit {
         } else return 'repeat(MAX_N_COLUMNS, 1fr)';
     }
     ngOnInit() {
-        this.route.paramMap.subscribe((params) => {
-            this.accessCode = params.get('id') as string;
-        });
         this.setupRoomUpdateListener();
     }
     checkLoadingState() {
@@ -62,6 +56,7 @@ export class LoadingPageComponent implements OnInit {
     }
     onChooseVirtualPlayerType(type: string): void {
         if (this.players.length < this.maxPlayers) {
+            // change to add VP
             this.players.push({ id: (this.players.length + 1).toString(), name: 'Player' + (this.players.length + 1).toString(), host: false });
             console.log(`added VP of type ${type}`);
             this.checkLoadingState();
@@ -72,7 +67,7 @@ export class LoadingPageComponent implements OnInit {
         alert(this.players);
     }
     leaveGame(): void {
-        alert('leaving game');
+        this.socketService.disconnect();
     }
     onKick(player: Player): void {
         const playerToKickIndex = this.players.findIndex((p: Player) => p.id === player.id);
@@ -82,6 +77,9 @@ export class LoadingPageComponent implements OnInit {
     }
     isHost() {
         return this.playerService.player.host;
+    }
+    getRoomId() {
+        return this.playerService.roomId;
     }
     async onLock() {
         this.isLocked = await this.playerService.toggleLock();

@@ -23,6 +23,9 @@ export class SocketService {
             this.socket.connect();
         }
     }
+    disconnect() {
+        this.socket.disconnect();
+    }
 
     isConnected(): Observable<boolean> {
         return this.connectionStatus.asObservable();

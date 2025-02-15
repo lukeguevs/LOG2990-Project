@@ -1,5 +1,5 @@
 <div class="container">
-    <div class="access-code game-text">Code d'accès: <span>{{ accessCode }}</span></div>
+    <div class="access-code game-text">Code d'accès: <span>{{ getRoomId() }}</span></div>
 
     <div [class.hidden]="!isLoading" class="loading-container">
         <div class="loading-text game-text">

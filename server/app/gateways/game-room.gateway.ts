@@ -129,7 +129,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             client.emit(GameRoomEvents.SelectAvatarResponse, { success: false, message: "L'avatar est déjà pris!" });
         }
     }
-
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
     handleAvatarUpdate(client: Socket, payload: { roomCode: string }) {
         const room = this.rooms.get(payload.roomCode);
@@ -137,7 +136,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             selectedAvatars: Array.from(room.selectedAvatars),
         });
     }
-
     @SubscribeMessage(GameRoomEvents.KickPlayer)
     handleKickPlayer(client: Socket, payload: { player: string; roomCode: string }) {
         const room = this.rooms.get(payload.roomCode);
@@ -165,7 +163,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             }
         }
     }
-
     @SubscribeMessage(GameRoomEvents.ToggleLock)
     handleToggleLock(client: Socket, payload: { roomCode: string }) {
         const room = this.rooms.get(payload.roomCode);
