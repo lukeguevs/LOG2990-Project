@@ -86,7 +86,7 @@ export class SocketService {
                     resolve(response);
                 } else {
                     // @ts-ignore
-                    reject(new Error(response ? response.message : 'Failed to select avatar'));
+                    reject(new Error(response.message));
                 }
             });
         });

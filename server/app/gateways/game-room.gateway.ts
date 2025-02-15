@@ -122,7 +122,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 player.avatar = payload.player.avatar;
                 player.stats = payload.player.stats;
                 this.logger.log('Current Players: ', room.players);
-                client.emit(GameRoomEvents.SelectAvatarResponse, { success: true, id: player.id });
+                client.emit(GameRoomEvents.SelectAvatarResponse, { success: true, id: player.id, name: player.name });
                 this.broadcastRoomUpdate(payload.roomCode);
                 this.broadcastAvatarUpdate(payload.roomCode);
             } else {

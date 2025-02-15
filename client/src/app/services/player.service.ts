@@ -35,6 +35,8 @@ export class PlayerService {
             .then((response) => {
                 // @ts-ignore
                 this.player.id = response.id;
+                // @ts-ignore
+                this.player.name = response.name;
                 this.router.navigate([`/loading/${this.roomId}`]);
             })
             .catch((error) => {
