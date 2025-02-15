@@ -49,10 +49,7 @@ export class LoadingPageComponent implements OnInit {
     }
 
     checkLoadingState() {
-        if (this.players.length >= this.maxPlayers) {
-            this.isLoading = false;
-            this.isLocked = true;
-        } else this.isLoading = true;
+        this.isLoading = this.players.length < this.maxPlayers;
     }
 
     addVirtualPlayer(): void {
@@ -103,7 +100,6 @@ export class LoadingPageComponent implements OnInit {
                 this.maxPlayers = updateData.playerMax;
                 this.minPlayers = updateData.playerMin;
                 this.isLocked = updateData.isLocked;
-                this.isLoading = updateData.players.length < this.maxPlayers;
                 this.checkLoadingState();
             }
         });
