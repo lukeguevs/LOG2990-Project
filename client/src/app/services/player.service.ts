@@ -71,6 +71,9 @@ export class PlayerService {
             alert(error.message);
         });
     }
+    quitGame() {
+        this.socketService.disconnect();
+    }
     async toggleLock() {
         return await this.socketService.toggleLock(this.roomId);
     }
