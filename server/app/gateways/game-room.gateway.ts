@@ -39,6 +39,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     @WebSocketServer()
     private server: Server;
     private rooms: Map<string, RoomData> = new Map();
+    private virtualPlayerNames = ['Nicolas', 'Maxime', 'Victor', 'Lucas', 'Olivier', 'Simon', 'Pedro'];
 
     constructor(
         private readonly logger: Logger,
@@ -207,16 +208,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         this.removeClientFromRooms(client);
     }
     private generateUniqueVirtualPlayerName(room: RoomData): string {
-        const baseName = 'VirtualPlayer';
-        let suffix = 1;
-        let name = `${baseName}${suffix}`;
-
-        while (room.players.some((player) => player.name === name)) {
-            suffix++;
-            name = `${baseName}${suffix}`;
-        }
-
-        return name;
+        const randomIndex = Math.floor(Math.random() * this.virtualPlayerNames.length);
+        const randomName = this.virtualPlayerNames[randomIndex];
+        return this.generateUniqueName(randomName, room);
     }
 
     private getRandomAvailableAvatar(room: RoomData): string | undefined {
