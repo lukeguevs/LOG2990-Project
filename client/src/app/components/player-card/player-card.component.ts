@@ -34,7 +34,7 @@ export class PlayerCardComponent {
         return matchingAvatar ? matchingAvatar.image : undefined;
     }
     isHost() {
-        return this.playerService.player.host;
+        return this.playerService.player.isHost;
     }
     isCurrentUser() {
         return this.player.name === this.playerService.player.name;

@@ -19,7 +19,7 @@ export interface Stats {
 }
 export interface Player {
     id: string;
-    host: boolean;
+    isHost: boolean;
     name?: string;
     avatar?: string;
     stats?: Stats;

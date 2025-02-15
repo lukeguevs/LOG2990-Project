@@ -26,7 +26,7 @@
     <div class="player-grid" [style.gridTemplateColumns]="gridColumns">
         @for (player of players; track player) {
             <div class="player-card-wrapper">
-                @if (player.host) {
+                @if (player.isHost) {
                     <img class="crown-icon" src='assets/waiting_view/crown.png' draggable="false" alt="">
                 }
                 <app-player-card class="player-card-container"
