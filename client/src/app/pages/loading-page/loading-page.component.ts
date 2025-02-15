@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
@@ -32,6 +32,7 @@ export class LoadingPageComponent implements OnInit {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
+        private cdr: ChangeDetectorRef,
     ) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
@@ -41,7 +42,7 @@ export class LoadingPageComponent implements OnInit {
     get gridColumns(): string {
         if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
-        } else return 'repeat(MAX_N_COLUMNS, 1fr)';
+        } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;;
     }
 
     ngOnInit() {
@@ -101,6 +102,7 @@ export class LoadingPageComponent implements OnInit {
                 this.minPlayers = updateData.playerMin;
                 this.isLocked = updateData.isLocked;
                 this.checkLoadingState();
+                this.cdr.detectChanges();
             }
         });
     }
