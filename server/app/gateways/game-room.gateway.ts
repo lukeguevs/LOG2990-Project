@@ -190,6 +190,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         if (virtualPlayer.avatar) {
             room.selectedAvatars.add(virtualPlayer.avatar);
         }
+        if (room.players.length === room['playerMax']) {
+            room.isLocked = true;
+        }
         this.broadcastRoomUpdate(payload.roomCode);
         this.broadcastAvatarUpdate(payload.roomCode);
 
