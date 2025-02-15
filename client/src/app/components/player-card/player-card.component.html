@@ -4,7 +4,7 @@
         <p class="avatar-name">{{ player.avatar }}</p>
         <img class="avatar" [src]="getIcon()" alt="Avatar" draggable="false"/>
         }
-        <h3 class="player-name">{{ player.name || 'Joueur en train de se connecter' }}</h3>
+        <h3 class="player-name">{{ player.name }}</h3>
     </div>
     @if (isHost() && !player.host) {
     <div class="player-actions">
