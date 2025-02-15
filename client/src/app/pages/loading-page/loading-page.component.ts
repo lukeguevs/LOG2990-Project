@@ -73,7 +73,7 @@ export class LoadingPageComponent implements OnInit {
     }
 
     leaveGame(): void {
-        this.socketService.disconnect();
+        this.playerService.quitGame();
     }
 
     onKick(player: Player): void {
