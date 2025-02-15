@@ -32,12 +32,6 @@ export class StatsPageComponent implements OnInit {
             this.selectedAvatar = AVATARS.find((avatar) => this.isAvailable(avatar)) || AVATARS[0];
             this.playerService.player.avatar = this.selectedAvatar.name;
         });
-        this.playerService.selectedAvatarsSubject.subscribe((selectedAvatarArray) => {
-            alert(1);
-            this.avatars.forEach((avatar) => {
-                avatar.isAvailable = !selectedAvatarArray.includes(avatar.name);
-            });
-        });
     }
 
     onIsValidChange(isValid: boolean) {

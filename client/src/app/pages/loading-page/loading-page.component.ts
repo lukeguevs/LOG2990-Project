@@ -37,53 +37,64 @@ export class LoadingPageComponent implements OnInit {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
         }, LOADING_DOTS_INTERVAL);
     }
+
     get gridColumns(): string {
         if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
         } else return 'repeat(MAX_N_COLUMNS, 1fr)';
     }
+
     ngOnInit() {
         this.setupRoomUpdateListener();
     }
+
     checkLoadingState() {
         if (this.players.length >= this.maxPlayers) {
             this.isLoading = false;
             this.isLocked = true;
         } else this.isLoading = true;
     }
+
     addVirtualPlayer(): void {
         this.isVirtualPlayerTypeVisible = !this.isVirtualPlayerTypeVisible;
     }
+
     onChooseVirtualPlayerType(type: string): void {
         if (this.players.length < this.maxPlayers) {
             // change to add VP
-            this.players.push({ id: (this.players.length + 1).toString(), name: 'Player' + (this.players.length + 1).toString(), host: false });
-            console.log(`added VP of type ${type}`);
+            alert(type);
             this.checkLoadingState();
         }
         this.isVirtualPlayerTypeVisible = false;
     }
+
     startGame(): void {
         alert(this.players);
     }
+
     leaveGame(): void {
         this.socketService.disconnect();
     }
+
     onKick(player: Player): void {
         const playerToKickIndex = this.players.findIndex((p: Player) => p.id === player.id);
         if (playerToKickIndex !== -1) {
             this.playerService.kickPlayer(this.players[playerToKickIndex].id);
         }
     }
+
     isHost() {
         return this.playerService.player.host;
     }
+
     getRoomId() {
         return this.playerService.roomId;
     }
+
     async onLock() {
         this.isLocked = await this.playerService.toggleLock();
     }
+
     private setupRoomUpdateListener() {
         this.socketService.on('roomUpdateResponse', (data: unknown) => {
             const updateData = data as RoomData;

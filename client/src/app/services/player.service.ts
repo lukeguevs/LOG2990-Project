@@ -3,7 +3,7 @@ import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { Player, RoomData } from '@common/interfaces';
+import { Player } from '@common/interfaces';
 
 @Injectable({
     providedIn: 'root',
@@ -16,7 +16,6 @@ export class PlayerService {
         stats: undefined,
         host: false,
     };
-    roomData: RoomData;
     roomId: string;
     selectedAvatars: string[] = [];
     selectedAvatarsSubject: Subject<string[]>;
