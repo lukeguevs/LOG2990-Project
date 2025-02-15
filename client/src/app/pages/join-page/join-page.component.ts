@@ -54,7 +54,7 @@ export class JoinPageComponent implements OnInit, OnDestroy {
     private handleCodeValidation = (response: { success: boolean; message?: string }) => {
         if (response.success) {
             this.playerService.roomId = this.roomCode;
-            this.router.navigate([`/stats/${this.roomCode}`]);
+            this.router.navigate([`/stats/${this.roomCode}`]).then();
         } else {
             alert(response.message);
         }

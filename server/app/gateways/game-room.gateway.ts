@@ -3,7 +3,7 @@ import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessa
 import { Server, Socket } from 'socket.io';
 import { BoardService } from '@app/services/game/game.service';
 import { BASE_STAT, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
-import { Player, Stats, VirtualPlayerTypes } from '@common/interfaces';
+import { Player, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
 import { AVATARS } from '@common/avatar';
 
 enum GameRoomEvents {
@@ -12,22 +12,10 @@ enum GameRoomEvents {
     CodeValidation = 'codeValidation',
     SelectAvatar = 'selectAvatar',
     AvatarUpdate = 'avatarUpdate',
-    CreateGameResponse = 'createGameResponse',
-    SelectAvatarResponse = 'selectAvatarResponse',
     RoomUpdate = 'roomUpdateResponse',
     KickPlayer = 'kickPlayer',
     ToggleLock = 'toggleLock',
-    LockUpdate = 'lockUpdate',
     AddVirtualPlayer = 'addVirtualPlayer',
-}
-
-interface RoomData {
-    mapId: string;
-    isLocked: boolean;
-    playerMax?: number;
-    playerMin?: number;
-    players: Player[];
-    selectedAvatars: Set<string>;
 }
 
 const ROOM_MIN = 1000;
@@ -49,42 +37,43 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     @SubscribeMessage(GameRoomEvents.CreateGame)
     async handleCreateGame(client: Socket, payload: { gameId: string }) {
         try {
+            this.logger.log(payload.gameId);
             const size = (await this.gameService.getGameById(payload.gameId)).gridSize;
 
             const roomId = this.generateUniqueRoomId();
             this.rooms.set(roomId, {
                 players: [{ id: client.id, host: true }],
-                selectedAvatars: new Set(),
+                selectedAvatars: [],
                 mapId: payload.gameId,
+                playerMax: MAX_PLAYER.get(size),
+                playerMin: MIN_PLAYER,
                 isLocked: false,
             });
-            this.rooms.get(roomId)['playerMax'] = MAX_PLAYER.get(size);
-            this.rooms.get(roomId)['playerMin'] = MIN_PLAYER;
             client.join(roomId);
             this.logger.log(`New room created: ${roomId} for game ${payload.gameId} by client ${client.id}`);
             const response = { success: true, message: 'Room created successfully', roomId };
             this.broadcastRoomUpdate(roomId);
-            client.emit(GameRoomEvents.CreateGameResponse, response);
+            client.emit(GameRoomEvents.CreateGame, response);
         } catch (error) {
             const errorResponse = { success: false, message: 'Failed to create room' };
-            client.emit(GameRoomEvents.CreateGameResponse, errorResponse);
+            client.emit(GameRoomEvents.CreateGame, errorResponse);
         }
     }
 
     @SubscribeMessage(GameRoomEvents.JoinGame)
-    handleJoinGame(client: Socket, payload: { code: string }): void {
-        if (!this.rooms.has(payload.code)) {
+    handleJoinGame(client: Socket, payload: { roomId: string }): void {
+        if (!this.rooms.has(payload.roomId)) {
             client.emit(GameRoomEvents.CodeValidation, { success: false, message: "La partie n'existe pas" });
             return;
         }
 
-        const room = this.rooms.get(payload.code);
+        const room = this.rooms.get(payload.roomId);
 
         const existingPlayer = room.players.find((player) => player.id === client.id);
         if (existingPlayer) {
-            this.logger.log(`Client ${client.id} rejoined room ${payload.code}`);
-            client.join(payload.code);
-            this.broadcastRoomUpdate(payload.code);
+            this.logger.log(`Client ${client.id} rejoined room ${payload.roomId}`);
+            client.join(payload.roomId);
+            this.broadcastRoomUpdate(payload.roomId);
             client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'rejoint la partie' });
         } else if (room.players.length >= room['playerMax']) {
             client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'la partie est pleine' });
@@ -92,56 +81,57 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'la partie est verrouillée' });
         } else {
             room.players.push({ id: client.id, host: false });
-            client.join(payload.code);
+            client.join(payload.roomId);
             if (room.players.length === room['playerMax']) {
                 room.isLocked = true;
             }
-            this.logger.log(`Client ${client.id} joined existing room ${payload.code}`);
-            this.broadcastRoomUpdate(payload.code);
+            this.logger.log(`Client ${client.id} joined existing room ${payload.roomId}`);
+            this.broadcastRoomUpdate(payload.roomId);
             client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'joint la partie' });
         }
-        this.server.to(payload.code).emit(GameRoomEvents.AvatarUpdate, {
+        this.server.to(payload.roomId).emit(GameRoomEvents.AvatarUpdate, {
             selectedAvatars: Array.from(room.selectedAvatars),
         });
     }
 
     @SubscribeMessage(GameRoomEvents.SelectAvatar)
-    handleSelectAvatar(client: Socket, payload: { roomCode: string; player: Player }): void {
-        const room = this.rooms.get(payload.roomCode);
+    handleSelectAvatar(client: Socket, payload: { roomId: string; player: Player }): void {
+        const room = this.rooms.get(payload.roomId);
         if (!room) {
-            client.emit(GameRoomEvents.SelectAvatarResponse, { success: false, message: 'Le code est invalide!' });
+            client.emit(GameRoomEvents.SelectAvatar, { success: false, message: 'Le code est invalide!' });
             return;
         }
         const isAvailable = this.checkAvatarAvailability(payload.player.avatar, room);
 
         if (isAvailable) {
-            room.selectedAvatars.add(payload.player.avatar);
+            room.selectedAvatars.push(payload.player.avatar);
             const player = room.players.find((playerToFind) => playerToFind.id === client.id);
             if (player) {
                 player.name = this.generateUniqueName(payload.player.name, room);
                 player.avatar = payload.player.avatar;
                 player.stats = payload.player.stats;
                 this.logger.log('Current Players: ', room.players);
-                client.emit(GameRoomEvents.SelectAvatarResponse, { success: true, id: player.id, name: player.name });
-                this.broadcastRoomUpdate(payload.roomCode);
-                this.broadcastAvatarUpdate(payload.roomCode);
+                client.emit(GameRoomEvents.SelectAvatar, { success: true, id: player.id, name: player.name });
+                this.broadcastRoomUpdate(payload.roomId);
+                this.broadcastAvatarUpdate(payload.roomId);
             } else {
-                client.emit(GameRoomEvents.SelectAvatarResponse, { success: false, message: "Vous n'êtes pas dans cette partie" });
+                client.emit(GameRoomEvents.SelectAvatar, { success: false, message: "Vous n'êtes pas dans cette partie" });
             }
         } else {
-            client.emit(GameRoomEvents.SelectAvatarResponse, { success: false, message: "L'avatar est déjà pris!" });
+            client.emit(GameRoomEvents.SelectAvatar, { success: false, message: "L'avatar est déjà pris!" });
         }
     }
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
-    handleAvatarUpdate(client: Socket, payload: { roomCode: string }) {
-        const room = this.rooms.get(payload.roomCode);
-        this.server.to(payload.roomCode).emit(GameRoomEvents.AvatarUpdate, {
-            selectedAvatars: Array.from(room.selectedAvatars),
-        });
+    handleAvatarUpdate(client: Socket, payload: { roomId: string }) {
+        const room = this.rooms.get(payload.roomId);
+        if (room) {
+            const selectedAvatars = room.selectedAvatars;
+            this.server.to(payload.roomId).emit(GameRoomEvents.AvatarUpdate, { selectedAvatars });
+        }
     }
     @SubscribeMessage(GameRoomEvents.KickPlayer)
-    handleKickPlayer(client: Socket, payload: { player: string; roomCode: string }) {
-        const room = this.rooms.get(payload.roomCode);
+    handleKickPlayer(client: Socket, payload: { player: string; roomId: string }) {
+        const room = this.rooms.get(payload.roomId);
         if (room) {
             this.logger.log(room);
             const playerIndex = room.players.findIndex((p) => p.id === payload.player);
@@ -150,33 +140,36 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 room.players.splice(playerIndex, 1);
 
                 if (kickedPlayer.avatar) {
-                    room.selectedAvatars.delete(kickedPlayer.avatar);
+                    const avatarIndex = room.selectedAvatars.indexOf(kickedPlayer.avatar);
+                    if (avatarIndex !== -1) {
+                        room.selectedAvatars.splice(avatarIndex, 1);
+                    }
                 }
 
                 const playerSocket = this.server.sockets.sockets.get(kickedPlayer.id);
                 if (playerSocket) {
-                    playerSocket.leave(payload.roomCode);
+                    playerSocket.leave(payload.roomId);
                     playerSocket.emit('kickedFromRoom', { message: 'Vous avez été retiré de la partie' });
                 }
                 room.isLocked = false;
-                this.broadcastRoomUpdate(payload.roomCode);
-                this.broadcastAvatarUpdate(payload.roomCode);
+                this.broadcastRoomUpdate(payload.roomId);
+                this.broadcastAvatarUpdate(payload.roomId);
 
-                this.logger.log(`Player ${kickedPlayer.id} kicked from room ${payload.roomCode}`);
+                this.logger.log(`Player ${kickedPlayer.id} kicked from room ${payload.roomId}`);
             }
         }
     }
     @SubscribeMessage(GameRoomEvents.ToggleLock)
-    handleToggleLock(client: Socket, payload: { roomCode: string }) {
-        const room = this.rooms.get(payload.roomCode);
+    handleToggleLock(client: Socket, payload: { roomId: string }) {
+        const room = this.rooms.get(payload.roomId);
         if (room) {
             room.isLocked = !room.isLocked;
-            client.emit(GameRoomEvents.LockUpdate, { isLocked: room.isLocked });
+            client.emit(GameRoomEvents.ToggleLock, { isLocked: room.isLocked });
         }
     }
     @SubscribeMessage(GameRoomEvents.AddVirtualPlayer)
-    handleAddVirtualPlayer(client: Socket, payload: { roomCode: string; type: VirtualPlayerTypes }) {
-        const room = this.rooms.get(payload.roomCode);
+    handleAddVirtualPlayer(client: Socket, payload: { roomId: string; type: VirtualPlayerTypes }) {
+        const room = this.rooms.get(payload.roomId);
         const virtualPlayerName = this.generateUniqueVirtualPlayerName(room);
         const virtualPlayer: Player = {
             id: `virtual-${Date.now()}`,
@@ -188,15 +181,15 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         };
         room.players.push(virtualPlayer);
         if (virtualPlayer.avatar) {
-            room.selectedAvatars.add(virtualPlayer.avatar);
+            room.selectedAvatars.push(virtualPlayer.avatar);
         }
         if (room.players.length === room['playerMax']) {
             room.isLocked = true;
         }
-        this.broadcastRoomUpdate(payload.roomCode);
-        this.broadcastAvatarUpdate(payload.roomCode);
+        this.broadcastRoomUpdate(payload.roomId);
+        this.broadcastAvatarUpdate(payload.roomId);
 
-        this.logger.log(`Virtual player ${virtualPlayer.name} added to room ${payload.roomCode}`);
+        this.logger.log(`Virtual player ${virtualPlayer.name} added to room ${payload.roomId}`);
         this.logger.log('Current Players: ', room.players);
     }
     afterInit() {
@@ -219,7 +212,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
 
     private getRandomAvailableAvatar(room: RoomData): string | undefined {
         const allAvatars = AVATARS.map((avatar) => avatar.name);
-        const availableAvatars = allAvatars.filter((avatar) => !room.selectedAvatars.has(avatar));
+        const availableAvatars = allAvatars.filter((avatar) => !room.selectedAvatars.includes(avatar));
 
         if (availableAvatars.length === 0) return undefined;
 
@@ -240,7 +233,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     private checkAvatarAvailability(avatarId: string, room: RoomData): boolean {
-        return !room.selectedAvatars.has(avatarId);
+        return !room.selectedAvatars.includes(avatarId);
     }
     private removeClientFromRooms(client: Socket) {
         // @ts-ignore
@@ -249,7 +242,10 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             if (index !== -1) {
                 const removedPlayer = room.players.splice(index, 1)[0];
                 if (removedPlayer.avatar) {
-                    room.selectedAvatars.delete(removedPlayer.avatar);
+                    const avatarIndex = room.selectedAvatars.indexOf(removedPlayer.avatar);
+                    if (avatarIndex !== -1) {
+                        room.selectedAvatars.splice(avatarIndex, 1);
+                    }
                 }
                 this.logger.log('Removed player, updated list: ', room.players);
                 if (room.players.length === 0 || removedPlayer.host) {
@@ -280,10 +276,10 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         } while (this.rooms.has(roomId));
         return roomId;
     }
-    private broadcastRoomUpdate(roomCode: string) {
-        const room = this.rooms.get(roomCode);
+    private broadcastRoomUpdate(roomId: string) {
+        const room = this.rooms.get(roomId);
         if (room) {
-            this.server.to(roomCode).emit(GameRoomEvents.RoomUpdate, {
+            this.server.to(roomId).emit(GameRoomEvents.RoomUpdate, {
                 players: room.players,
                 playerMin: room.playerMin,
                 playerMax: room.playerMax,
@@ -291,10 +287,10 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             });
         }
     }
-    private broadcastAvatarUpdate(roomCode: string) {
-        const room = this.rooms.get(roomCode);
+    private broadcastAvatarUpdate(roomId: string) {
+        const room = this.rooms.get(roomId);
         if (room) {
-            this.server.to(roomCode).emit(GameRoomEvents.AvatarUpdate, {
+            this.server.to(roomId).emit(GameRoomEvents.AvatarUpdate, {
                 selectedAvatars: Array.from(room.selectedAvatars),
             });
         }

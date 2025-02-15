@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
@@ -32,7 +32,6 @@ export class LoadingPageComponent implements OnInit {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
-        private cdr: ChangeDetectorRef,
     ) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
@@ -89,20 +88,25 @@ export class LoadingPageComponent implements OnInit {
         return this.playerService.roomId;
     }
 
-    async onLock() {
-        this.isLocked = await this.playerService.toggleLock();
+    onLock() {
+        this.playerService.toggleLock();
     }
 
     private setupRoomUpdateListener() {
         this.socketService.on('roomUpdateResponse', (data: unknown) => {
-            const updateData = data as RoomData;
-            if (updateData && Array.isArray(updateData.players)) {
-                this.players = updateData.players;
-                this.maxPlayers = updateData.playerMax;
-                this.minPlayers = updateData.playerMin;
-                this.isLocked = updateData.isLocked;
+            const updatedData = data as RoomData;
+            if (updatedData && Array.isArray(updatedData.players)) {
+                this.players = updatedData.players;
+                this.maxPlayers = updatedData.playerMax;
+                this.minPlayers = updatedData.playerMin;
+                this.isLocked = updatedData.isLocked;
                 this.checkLoadingState();
-                this.cdr.detectChanges();
+            }
+        });
+        this.socketService.on('toggleLock', (data: unknown) => {
+            const updatedData = data as { isLocked: boolean };
+            if (updatedData) {
+                this.isLocked = updatedData.isLocked;
             }
         });
     }

@@ -36,7 +36,7 @@ export interface RoomData {
     playerMax: number;
     playerMin: number;
     players: Player[];
-    selectedAvatars?: Set<string>;
+    selectedAvatars: string[];
     isLocked: boolean;
 }
 

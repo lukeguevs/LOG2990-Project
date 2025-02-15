@@ -29,10 +29,9 @@ export class StatsPageComponent implements OnInit {
     ngOnInit(): void {
         if (this.playerService.player.name === '') {
             this.setupRoomUpdateListener();
-            this.playerService.updateAvatars().then(() => {
-                this.selectedAvatar = AVATARS.find((avatar) => this.isAvailable(avatar)) || AVATARS[0];
-                this.playerService.player.avatar = this.selectedAvatar.name;
-            });
+            this.playerService.updateAvatars();
+            this.selectedAvatar = AVATARS.find((avatar) => this.isAvailable(avatar)) || AVATARS[0];
+            this.playerService.player.avatar = this.selectedAvatar.name;
         } else {
             this.playerService.quitGame();
         }

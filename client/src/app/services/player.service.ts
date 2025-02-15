@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
 import { Player, VirtualPlayerTypes } from '@common/interfaces';
 
 @Injectable({
@@ -18,7 +17,6 @@ export class PlayerService {
     };
     roomId: string;
     selectedAvatars: string[] = [];
-    selectedAvatarsSubject: Subject<string[]>;
 
     constructor(
         private socketService: SocketService,
@@ -28,48 +26,47 @@ export class PlayerService {
     }
     selectAvatar(): void {
         this.socketService
-            .selectAvatar({
+            .sendMessageAndWait('selectAvatar', {
                 player: this.player,
-                roomCode: this.roomId,
+                roomId: this.roomId,
             })
             .then((response) => {
                 // @ts-ignore
                 this.player.id = response.id;
                 // @ts-ignore
                 this.player.name = response.name;
-                this.router.navigate([`/loading/${this.roomId}`]);
+                this.router.navigate(['/loading/', this.roomId]).then();
             })
             .catch((error) => {
                 alert(error.message);
             });
     }
-    async updateAvatars() {
-        try {
-            const response = await this.socketService.requestAvatarUpdate(this.roomId);
-            // @ts-ignore
-            this.selectedAvatars = response.selectedAvatars;
-        } catch (error) {
-            alert('erreur lors de la mise a jour des avatars');
-        }
-    }
-    kickPlayer(player: string) {
-        this.socketService.kickPlayer(player, this.roomId);
-    }
-    createGame(gameId: string): void {
-        this.socketService.createGame(gameId).then((response) => {
-            // @ts-ignore
-            if (response.roomId) {
-                // @ts-ignore
-                this.roomId = response.roomId;
-                this.player.host = true;
-                this.router.navigate(['/stats', this.roomId]);
-            } else {
-                alert('Erreur de création de la partie');
-            }
+    updateAvatars() {
+        this.socketService.sendMessage('avatarUpdate', this.roomId).catch((error) => {
+            alert(error);
         });
     }
-    joinGame(roomCode: string) {
-        this.socketService.sendMessage('joinGame', { code: roomCode }).catch((error) => {
+    kickPlayer(player: string) {
+        this.socketService.sendMessage('kickPlayer', { player, roomId: this.roomId }).then();
+    }
+    createGame(gameId: string): void {
+        this.socketService
+            .sendMessageAndWait('createGame', { gameId })
+            .then((response) => {
+                // @ts-ignore
+                if (response.roomId) {
+                    // @ts-ignore
+                    this.roomId = response.roomId;
+                    this.player.host = true;
+                    this.router.navigate(['/stats/', this.roomId]).then();
+                }
+            })
+            .catch((error) => {
+                alert(error.message);
+            });
+    }
+    joinGame(roomId: string) {
+        this.socketService.sendMessage('joinGame', { roomId }).catch((error) => {
             alert(error.message);
         });
     }
@@ -77,10 +74,10 @@ export class PlayerService {
         this.socketService.disconnect();
     }
     addVirtualPlayer(type: VirtualPlayerTypes) {
-        this.socketService.addVirtualPlayer(this.roomId, type);
+        this.socketService.sendMessage('addVirtualPlayer', { roomId: this.roomId, type }).then();
     }
-    async toggleLock() {
-        return await this.socketService.toggleLock(this.roomId);
+    toggleLock() {
+        this.socketService.sendMessage('toggleLock', { roomId: this.roomId }).then();
     }
     private setupListeners() {
         this.socketService.isConnected().subscribe((isConnected) => {
@@ -89,10 +86,10 @@ export class PlayerService {
                 this.router.navigate(['/home']).then(() => alert('Vous avez quitté la partie'));
             }
         });
-        // @ts-ignore
-        this.socketService.on('kickedFromRoom', (data: { message: string }) => {
+        this.socketService.on('kickedFromRoom', (data) => {
             this.reset();
-            this.router.navigate(['/home']).then(() => alert(data.message));
+            const updatedData = data as { message: string };
+            if (updatedData && updatedData.message) this.router.navigate(['/home']).then(() => alert(updatedData.message));
         });
     }
     private reset() {
