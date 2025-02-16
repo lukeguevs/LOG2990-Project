@@ -101,14 +101,15 @@ export class LoadingPageComponent implements OnInit {
                 this.minPlayers = updatedData.playerMin;
                 this.isLocked = updatedData.isLocked;
                 this.checkLoadingState();
-                setTimeout(() => this.checkLoadingState(), 0);
+                //setTimeout(() => this.checkLoadingState(), 0);
             }
         });
         this.socketService.on('toggleLock', (data: unknown) => {
             const updatedData = data as { isLocked: boolean };
             if (updatedData) {
                 this.isLocked = updatedData.isLocked;
-                setTimeout(() => this.checkLoadingState(), 0);
+                this.checkLoadingState();
+                //setTimeout(() => this.checkLoadingState(), 0);
             }
         });
     }
