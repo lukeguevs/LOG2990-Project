@@ -5,18 +5,7 @@ import { BoardService } from '@app/services/game/game.service';
 import { BASE_STAT, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
 import { Player, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
 import { AVATARS } from '@common/avatar';
-
-enum GameRoomEvents {
-    JoinGame = 'joinGame',
-    CreateGame = 'createGame',
-    CodeValidation = 'codeValidation',
-    SelectAvatar = 'selectAvatar',
-    AvatarUpdate = 'avatarUpdate',
-    RoomUpdate = 'roomUpdateResponse',
-    KickPlayer = 'kickPlayer',
-    ToggleLock = 'toggleLock',
-    AddVirtualPlayer = 'addVirtualPlayer',
-}
+import { GameRoomEvents } from '@common/gateway-events';
 
 const ROOM_MIN = 1000;
 const ROOM_MULTIPLIER = 9000;
@@ -152,7 +141,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 const playerSocket = this.server.sockets.sockets.get(kickedPlayer.id);
                 if (playerSocket) {
                     playerSocket.leave(payload.roomId);
-                    playerSocket.emit('kickedFromRoom', { message: 'Vous avez été retiré de la partie' });
+                    playerSocket.emit(GameRoomEvents.KickUpdate, { message: 'Vous avez été retiré de la partie' });
                 }
                 room.isLocked = false;
                 this.broadcastRoomUpdate(payload.roomId);
@@ -253,7 +242,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 }
                 this.logger.log('Removed player, updated list: ', room.players);
                 if (room.players.length === 0 || removedPlayer.isHost) {
-                    this.server.to(code).emit('kickedFromRoom', { message: "L'hôte a quitté la partie" });
+                    this.server.to(code).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
                     this.rooms.delete(code);
                 } else {
                     this.broadcastRoomUpdate(code);

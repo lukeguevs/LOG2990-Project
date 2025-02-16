@@ -3,6 +3,7 @@ import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
 import { Player, VirtualPlayerTypes } from '@common/interfaces';
+import { GameRoomEvents } from '@common/gateway-events';
 
 @Injectable({
     providedIn: 'root',
@@ -26,7 +27,7 @@ export class PlayerService {
     }
     selectAvatar(): void {
         this.socketService
-            .sendMessageAndWait('selectAvatar', {
+            .sendMessageAndWait(GameRoomEvents.SelectAvatar, {
                 player: this.player,
                 roomId: this.roomId,
             })
@@ -42,14 +43,14 @@ export class PlayerService {
             });
     }
     updateAvatars() {
-        this.socketService.sendMessage('avatarUpdate', this.roomId);
+        this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, this.roomId);
     }
     kickPlayer(player: string) {
-        this.socketService.sendMessage('kickPlayer', { player, roomId: this.roomId });
+        this.socketService.sendMessage(GameRoomEvents.KickPlayer, { player, roomId: this.roomId });
     }
     createGame(gameId: string): void {
         this.socketService
-            .sendMessageAndWait('createGame', { gameId })
+            .sendMessageAndWait(GameRoomEvents.CreateGame, { gameId })
             .then((response) => {
                 // @ts-ignore
                 if (response.roomId) {
@@ -64,16 +65,16 @@ export class PlayerService {
             });
     }
     joinGame(roomId: string) {
-        this.socketService.sendMessage('joinGame', { roomId });
+        this.socketService.sendMessage(GameRoomEvents.JoinGame, { roomId });
     }
     quitGame() {
         this.socketService.disconnect();
     }
     addVirtualPlayer(type: VirtualPlayerTypes) {
-        this.socketService.sendMessage('addVirtualPlayer', { roomId: this.roomId, type });
+        this.socketService.sendMessage(GameRoomEvents.AddVirtualPlayer, { roomId: this.roomId, type });
     }
     toggleLock() {
-        this.socketService.sendMessage('toggleLock', { roomId: this.roomId });
+        this.socketService.sendMessage(GameRoomEvents.ToggleLock, { roomId: this.roomId });
     }
     private setupListeners() {
         this.socketService.isConnected().subscribe((isConnected) => {
@@ -82,7 +83,7 @@ export class PlayerService {
                 this.router.navigate(['/home']).then(() => alert('Vous avez quitté la partie'));
             }
         });
-        this.socketService.on('kickedFromRoom', (data) => {
+        this.socketService.on(GameRoomEvents.KickUpdate, (data) => {
             this.reset();
             const updatedData = data as { message: string };
             if (updatedData && updatedData.message) this.router.navigate(['/home']).then(() => alert(updatedData.message));

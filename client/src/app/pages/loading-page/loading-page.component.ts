@@ -49,7 +49,7 @@ export class LoadingPageComponent implements OnInit {
     }
 
     checkLoadingState() {
-        this.isLoading = ((this.players.length < this.maxPlayers) && !this.isLocked);
+        this.isLoading = this.players.length < this.maxPlayers && !this.isLocked;
     }
 
     addVirtualPlayer(): void {
