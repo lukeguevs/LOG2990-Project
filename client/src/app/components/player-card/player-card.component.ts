@@ -3,6 +3,7 @@ import { Player } from '@common/interfaces';
 import { AVATARS } from '@common/avatar';
 import { CommonModule } from '@angular/common';
 import { PlayerService } from '@app/services/player.service';
+import { VirtualPlayerTypes } from '@common/interfaces';
 
 @Component({
     selector: 'app-player-card',
@@ -14,6 +15,8 @@ import { PlayerService } from '@app/services/player.service';
 export class PlayerCardComponent {
     @Input() player: Player;
     @Output() kick = new EventEmitter<void>();
+
+    VirtualPlayerTypes = VirtualPlayerTypes;
 
     isConfirmationVisible: boolean = false;
 

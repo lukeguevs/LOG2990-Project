@@ -117,20 +117,6 @@
     align-items: center;
 }
 
-.crown-icon {
-    position: absolute;
-    height: 35px;
-    top: -13px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 28px;
-    color: gold;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-    z-index: 10;
-    pointer-events: none;
-}
-
-
 .right-actions button,
 .left-actions button {
     width: 50vmin;

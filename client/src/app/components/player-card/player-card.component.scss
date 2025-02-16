@@ -24,6 +24,30 @@
         0 0 0 1vmin #faff68;
 }
 
+.player-icon {
+    position: absolute;
+    height: 35px;
+    top: -5.5%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 40%;
+    font-size: 28px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.bot-aggressive {
+    height: 3vmin;
+    background-color: rgba(255, 0, 0, 0.661);
+    padding: 5px;
+}
+
+.bot-defensive {
+    height: 3vmin;
+    background-color: rgba(0, 0, 255, 0.661);
+    padding: 5px;
+}
+
 .player-details {
     display: flex;
     flex-direction: column;

@@ -1,4 +1,11 @@
 <div class="player-card" [ngClass]="{'highlight-player': isCurrentUser()}">
+    <img class="player-icon 
+    {{ player.type === VirtualPlayerTypes.AGRESSIVE ? 'bot-aggressive' : 
+       player.type === VirtualPlayerTypes.DEFENSIVE ? 'bot-defensive' : '' }}" 
+     src="assets/waiting_view/{{ player.type ? 'bot' : (player.host ? 'crown' : 'player') }}.png" 
+     draggable="false" 
+     alt="">
+
     <div class="player-details game-text">
         @if (player.name) {
         <p class="avatar-name">{{ player.avatar }}</p>

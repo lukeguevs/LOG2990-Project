@@ -49,7 +49,7 @@ export class LoadingPageComponent implements OnInit {
     }
 
     checkLoadingState() {
-        this.isLoading = this.players.length < this.maxPlayers;
+        this.isLoading = ((this.players.length < this.maxPlayers) && !this.isLocked);
     }
 
     addVirtualPlayer(): void {
@@ -107,6 +107,7 @@ export class LoadingPageComponent implements OnInit {
             const updatedData = data as { isLocked: boolean };
             if (updatedData) {
                 this.isLocked = updatedData.isLocked;
+                this.checkLoadingState();
             }
         });
     }
