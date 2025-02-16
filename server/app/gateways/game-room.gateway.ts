@@ -48,7 +48,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 playerMax: MAX_PLAYER.get(size),
                 playerMin: MIN_PLAYER,
                 isLocked: false,
-                joiningList: [{ id: client.id, host: true }],
+                joiningList: [{ id: client.id, isHost: true }],
             });
             client.join(roomId);
             this.logger.log(`New room created: ${roomId} for game ${payload.gameId} by client ${client.id}`);
@@ -72,7 +72,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         if (room.isLocked) {
             client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'la partie est verrouillée' });
         } else {
-            room.joiningList.push({ id: client.id, host: false });
+            room.joiningList.push({ id: client.id, isHost: false });
             client.join(payload.roomId);
             this.logger.log(`Client ${client.id} joined existing room ${payload.roomId}`);
             client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'joint la partie' });
@@ -176,7 +176,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const virtualPlayerName = this.generateUniqueVirtualPlayerName(room);
         const virtualPlayer: Player = {
             id: `virtual-${Date.now()}`,
-            host: false,
+            isHost: false,
             name: virtualPlayerName,
             avatar: this.getRandomAvailableAvatar(room),
             type: payload.type,
@@ -251,7 +251,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                     }
                 }
                 this.logger.log('Removed player, updated list: ', room.players);
-                if (room.players.length === 0 || removedPlayer.host) {
+                if (room.players.length === 0 || removedPlayer.isHost) {
                     this.server.to(code).emit('kickedFromRoom', { message: "L'hôte a quitté la partie" });
                     this.rooms.delete(code);
                 } else {
