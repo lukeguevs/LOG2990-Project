@@ -2,7 +2,7 @@
     <img class="player-icon 
     {{ player.type === VirtualPlayerTypes.AGRESSIVE ? 'bot-aggressive' : 
        player.type === VirtualPlayerTypes.DEFENSIVE ? 'bot-defensive' : '' }}" 
-     src="assets/waiting_view/{{ player.type ? 'bot' : (player.host ? 'crown' : 'player') }}.png" 
+     src="assets/waiting_view/{{ player.type ? 'bot' : (player.isHost ? 'crown' : 'player') }}.png" 
      draggable="false" 
      alt="">
 

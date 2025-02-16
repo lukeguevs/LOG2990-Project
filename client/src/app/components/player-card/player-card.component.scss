@@ -5,7 +5,7 @@
     align-items: center;
     justify-content: center;
     width: 175px;
-    height: 200px;
+    height: 26vmin;
     background: linear-gradient(to bottom, #2a6edb, #1a4a99);
     border-radius: 8px;
     padding: 10px;
@@ -27,7 +27,7 @@
 .player-icon {
     position: absolute;
     height: 35px;
-    top: -5.5%;
+    top: -4.5%;
     left: 50%;
     transform: translateX(-50%);
     border-radius: 40%;

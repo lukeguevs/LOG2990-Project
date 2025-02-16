@@ -90,6 +90,7 @@ export class LoadingPageComponent implements OnInit {
 
     onLock() {
         this.playerService.toggleLock();
+        this.checkLoadingState();
     }
 
     private setupRoomUpdateListener() {
