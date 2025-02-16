@@ -15,6 +15,7 @@
         0 0 0 0.5vmin #0066cc,
         0 0 0 1vmin #0099ff,
         0 0 0 1vmin #33afff;
+    overflow: hidden;
 }
 
 .highlight-player {
@@ -27,13 +28,14 @@
 .player-icon {
     position: absolute;
     height: 35px;
-    top: -4.5%;
+    top: -2%;
     left: 50%;
     transform: translateX(-50%);
     border-radius: 40%;
     font-size: 28px;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
     pointer-events: none;
+    object-fit: cover;
 }
 
 .bot-aggressive {

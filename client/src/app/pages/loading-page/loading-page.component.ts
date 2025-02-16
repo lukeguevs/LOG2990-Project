@@ -90,7 +90,6 @@ export class LoadingPageComponent implements OnInit {
 
     onLock() {
         this.playerService.toggleLock();
-        this.checkLoadingState();
     }
 
     private setupRoomUpdateListener() {
@@ -102,13 +101,14 @@ export class LoadingPageComponent implements OnInit {
                 this.minPlayers = updatedData.playerMin;
                 this.isLocked = updatedData.isLocked;
                 this.checkLoadingState();
+                setTimeout(() => this.checkLoadingState(), 0);
             }
         });
         this.socketService.on('toggleLock', (data: unknown) => {
             const updatedData = data as { isLocked: boolean };
             if (updatedData) {
                 this.isLocked = updatedData.isLocked;
-                this.checkLoadingState();
+                setTimeout(() => this.checkLoadingState(), 0);
             }
         });
     }

@@ -167,9 +167,10 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const room = this.rooms.get(payload.roomId);
         if (room) {
             room.isLocked = !room.isLocked;
-            client.emit(GameRoomEvents.ToggleLock, { isLocked: room.isLocked });
+            this.server.to(payload.roomId).emit(GameRoomEvents.ToggleLock, { isLocked: room.isLocked });
         }
     }
+
     @SubscribeMessage(GameRoomEvents.AddVirtualPlayer)
     handleAddVirtualPlayer(client: Socket, payload: { roomId: string; type: VirtualPlayerTypes }) {
         const room = this.rooms.get(payload.roomId);
