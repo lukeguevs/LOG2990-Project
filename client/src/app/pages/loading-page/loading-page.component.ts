@@ -101,7 +101,6 @@ export class LoadingPageComponent implements OnInit {
                 this.minPlayers = updatedData.playerMin;
                 this.isLocked = updatedData.isLocked;
                 this.checkLoadingState();
-                //setTimeout(() => this.checkLoadingState(), 0);
             }
         });
         this.socketService.on('toggleLock', (data: unknown) => {
@@ -109,7 +108,6 @@ export class LoadingPageComponent implements OnInit {
             if (updatedData) {
                 this.isLocked = updatedData.isLocked;
                 this.checkLoadingState();
-                //setTimeout(() => this.checkLoadingState(), 0);
             }
         });
     }
