@@ -5,7 +5,7 @@
     align-items: center;
     justify-content: center;
     width: 175px;
-    height: 26vmin;
+    height: 210px;
     background: linear-gradient(to bottom, #2a6edb, #1a4a99);
     border-radius: 8px;
     padding: 10px;
@@ -76,7 +76,7 @@
 
 .player-name {
     position: absolute;
-    bottom: 5px;
+    bottom: -5%;
     background: rgba(0, 0, 0, 0.4);
     color: white;
     padding: 5px 10px;
