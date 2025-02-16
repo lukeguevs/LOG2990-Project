@@ -13,7 +13,7 @@
         }
         <h3 class="player-name">{{ player.name }}</h3>
     </div>
-    @if (isHost() && !player.host) {
+    @if (isHost() && !player.isHost) {
     <div class="player-actions">
         <button (click)="showConfirmation()">
             <img src="assets/kick.png" alt="Kick Player" draggable="false"/>

@@ -13,7 +13,7 @@ export class PlayerService {
         id: '',
         avatar: AVATARS[0].name,
         stats: undefined,
-        host: false,
+        isHost: false,
     };
     roomId: string;
     selectedAvatars: string[] = [];
@@ -55,7 +55,7 @@ export class PlayerService {
                 if (response.roomId) {
                     // @ts-ignore
                     this.roomId = response.roomId;
-                    this.player.host = true;
+                    this.player.isHost = true;
                     this.router.navigate(['/stats/', this.roomId]).then();
                 }
             })
@@ -93,7 +93,7 @@ export class PlayerService {
         this.player = {
             name: '',
             id: '',
-            host: false,
+            isHost: false,
             avatar: AVATARS[0].name,
             stats: undefined,
         };

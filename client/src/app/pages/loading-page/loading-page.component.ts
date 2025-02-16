@@ -81,7 +81,7 @@ export class LoadingPageComponent implements OnInit {
     }
 
     isHost() {
-        return this.playerService.player.host;
+        return this.playerService.player.isHost;
     }
 
     getRoomId() {
