@@ -2,12 +2,13 @@ import { Component } from '@angular/core';
 import { GridService } from '@app/services/grid-service.service';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
+import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameInfoComponent],
+    imports: [ActiveGridComponent, GameInfoComponent, PlayerInfoComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent {

@@ -1,0 +1,32 @@
+.player-info {
+    bottom: 50vmin;
+    position: relative;
+    left: 1vmin;
+    width: 30vmin;
+    height: 12vmin;
+    background-color: #000000;
+    border-radius: 1vmin;
+    padding: 2vmin;
+    box-shadow: 1vmin 1vmin 2vmin rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+    font-size: 0.60vmin;
+    color: white;
+    justify-content: center;
+    font-family: 'Press Start 2P', cursive;
+}
+
+.player-info h1 {
+    align-items: center;
+}
+
+.label {
+    margin-top: 2vmin;
+    min-width: 30vmin;
+    text-align: left;
+    margin-bottom: 1vmin;
+}
+
+.answer {
+    margin-top: 0;
+    text-align: left;
+}
