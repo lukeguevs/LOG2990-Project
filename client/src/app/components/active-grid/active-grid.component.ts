@@ -52,7 +52,7 @@ export class ActiveGridComponent implements OnInit {
     }
 
     getTileSize() {
-        return `calc(70vmin / ${this._grid.gridSize})`;
+        return `calc(90vmin / ${this._grid.gridSize})`;
     }
 
     getSize() {
