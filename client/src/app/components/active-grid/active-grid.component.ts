@@ -1,7 +1,6 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { TILE_IMAGES, TileTypes } from '@common/constants';
-// import { ItemService } from '@app/services/item.service';
 import { Grid } from '@common/interfaces';
 
 @Component({
@@ -58,8 +57,4 @@ export class ActiveGridComponent implements OnInit {
     getSize() {
         return this._grid.gridSize;
     }
-
-    
-
-    
 }

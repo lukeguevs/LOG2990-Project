@@ -1,0 +1,15 @@
+.game-info {
+    position: absolute;
+    left: 5vmin;
+    width: 35vmin;
+    height: 15vmin;
+    background-color: #f0f0f0;
+    border: 0.1vmin solid #333;
+    border-radius: 1vmin;
+    padding: 2vmin;
+    box-shadow: 1vmin 1vmin 2vmin rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+    font-size: 0.75vmin;
+    justify-content: center;
+    font-family: 'Press Start 2P', cursive;
+}
