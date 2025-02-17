@@ -1,0 +1,40 @@
+import { Component } from '@angular/core';
+import { GridService } from '@app/services/grid-service.service';
+import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
+
+@Component({
+    selector: 'app-active-game-page',
+    templateUrl: './active-game-page.component.html',
+    styleUrls: ['./active-game-page.component.scss'],
+    imports: [ActiveGridComponent ],
+    standalone: true,
+})
+export class ActiveGamePageComponent {
+    isSaving: boolean = false;
+
+    constructor(private gridService: GridService) {}
+
+    onMouseMove(event: MouseEvent) {
+        this.gridService.onMouseMove(event);
+    }
+
+    onDragEnd(event: DragEvent) {
+        this.gridService.onDragEnd(event);
+    }
+
+    onContextMenu(event: MouseEvent) {
+        this.gridService.onContextMenu(event);
+    }
+
+    onMouseUp(event: MouseEvent) {
+        this.gridService.onMouseUp(event);
+    }
+
+    onMouseDown(event: MouseEvent) {
+        this.gridService.onMouseDown(event);
+    }
+
+    toggleIsSaving(newValue: boolean) {
+        this.isSaving = newValue;
+    }
+}
