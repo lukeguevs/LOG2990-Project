@@ -41,10 +41,15 @@ export interface RoomData {
     isLocked: boolean;
 }
 
+export type Position = {
+    x: number;
+    y: number
+}
 export interface BoardCell {
     tile: TileTypes;
     item: {name: string, description: string};
-
+    position?: Position;
+    player?: Player; 
 }
 
 export interface Grid {
