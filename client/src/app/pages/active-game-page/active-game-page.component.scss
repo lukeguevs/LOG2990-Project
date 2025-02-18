@@ -1,19 +1,29 @@
-.page-container {
+.game-layout {
     display: grid;
-    grid-template-columns: 1fr 5fr 1fr;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: 20vmin 1fr 15vmin;
+    gap: 2vmin;
     height: 100vh;
-    gap: 20pt;
+    box-sizing: border-box;
 }
 
-.left-bar,
-.right-bar {
-    height: 100%;
-}
-
-.center-content {
+.side-panel {
     display: flex;
     flex-direction: column;
+    gap: 40vmin;
+}
+
+.main-grid {
+    display: flex;
     justify-content: center;
     align-items: center;
+    height: fit-content;
+    bottom: 1vmin;
+}
+
+.chat-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2vmin;
+    position: relative;
 }
