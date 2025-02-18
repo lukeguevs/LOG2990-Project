@@ -3,7 +3,7 @@ import { GridService } from '@app/services/grid-service.service';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
-import { GameChatComponent } from '@app/game-chat/game-chat.component';
+import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
