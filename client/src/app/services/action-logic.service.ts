@@ -1,43 +1,42 @@
 import { Injectable } from '@angular/core';
+import { Player } from '@common/interfaces';
 import { Observable } from 'rxjs';
-import { io, Socket } from 'socket.io-client';
+import { SocketService } from './socket.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class GameLogicService {
-  private socket: Socket;
+export class ActionLogicService {
+  constructor(private socketService: SocketService) {}
 
-  constructor() {
-    this.socket = io('http://localhost:3000');
+  sendPlayerAction(action: string, player: Player) {
+    this.socketService.sendMessage('playerAction', { 
+        playerId: player.id, 
+        position: player.position,
+        action
+    });
   }
 
-  sendPlayerAction(playerId: string, action: string, targetPosition?: { x: number; y: number }) {
-    this.socket.emit('playerAction', { playerId, action, targetPosition });
+  sendCombatAction(player: Player, action: 'attack' | 'escape') {
+    this.socketService.sendMessage('combatAction', { playerId: player.id, action });
   }
-
-  sendCombatAction(playerId: string, action: 'attack' | 'escape') {
-    this.socket.emit('combatAction', { playerId, action });
-  }
-
 
   onGameUpdate(): Observable<any> {
     return new Observable(observer => {
-      this.socket.on('gameUpdate', (data) => {
-        observer.next(data);
-      });
-
-      return () => this.socket.off('gameUpdate');
+      const callback = (data: any) => observer.next(data);
+      this.socketService.on('gameUpdate', callback);
+      
+      return () => this.socketService.off('gameUpdate', callback);
     });
   }
 
   onCombatUpdate(): Observable<any> {
     return new Observable(observer => {
-      this.socket.on('combatUpdate', (data) => {
-        observer.next(data);
-      });
-
-      return () => this.socket.off('combatUpdate');
+      const callback = (data: any) => observer.next(data);
+      this.socketService.on('combatUpdate', callback);
+      
+      return () => this.socketService.off('combatUpdate', callback);
     });
   }
+
 }
