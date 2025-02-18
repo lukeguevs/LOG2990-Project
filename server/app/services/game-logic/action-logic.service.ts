@@ -1,52 +1,21 @@
+import { GameState, Player, } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-
+import { GameRoomService } from '../game-room/game-room.service';
 const ESCAPE_PERCENTAGE = 0.3;
-
-interface Stats {
-    life: number;
-    speed: number;
-    attack: number;
-    defense: number;
-}
-
-export interface Player {
-    id: string;
-    host: boolean;
-    name?: string;
-    avatar?: string;
-    stats?: Stats;
-    victories: number;
-    position: { x: number; y: number };
-}
-
-interface Door {
-    state: 'open' | 'closed';
-    position: { x: number; y: number };
-}
-
-interface Combat {
-  attacker: string;
-  defender: string;
-  turn: string;
-  escapeAttempts: { [playerId: string]: number }; 
-  initialStats: { 
-      attacker: { life: number };
-      defender: { life: number };
-  };
-}
-
-
-interface GameState {
-  players: Player[];
-  activePlayerId: string;
-  doors: Door[];
-  combat?: Combat;
-}
 
 
 @Injectable()
 export class GameService {
     private gameState: GameState = { players: [], activePlayerId: '', doors: [] };
+    private gameRoom: GameRoomService;
+    public roomId: string;
+
+    getPlayers(roomId: string){
+        const rooms = this.gameRoom.rooms;
+        const roomData = rooms.get(roomId);
+        this.gameState.players = roomData.players;
+        this.roomId = roomId;
+    }
 
     processPlayerAction(playerId: string, action: string, targetPosition?: { x: number; y: number }) {
         if (this.gameState.activePlayerId !== playerId) return { error: 'Not your turn' };
