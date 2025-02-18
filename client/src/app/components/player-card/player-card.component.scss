@@ -4,11 +4,11 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 175px;
-    height: 205px;
+    width: 21vmin;
+    height: 26vmin;
     background: linear-gradient(to bottom, #2a6edb, #1a4a99);
-    border-radius: 8px;
-    padding: 10px;
+    border-radius: 0.8vmin;
+    padding: 1vmin;
     text-align: center;
     color: white;
     box-shadow:
@@ -27,13 +27,11 @@
 
 .player-icon {
     position: absolute;
-    height: 35px;
-    top: -2%;
+    height: 4vmin;
+    top: 0%;
     left: 50%;
     transform: translateX(-50%);
     border-radius: 40%;
-    font-size: 28px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
     pointer-events: none;
     object-fit: cover;
 }
@@ -41,13 +39,13 @@
 .bot-agressive {
     height: 3vmin;
     background-color: rgba(255, 0, 0, 0.661);
-    padding: 5px;
+    padding: 0.5vmin;
 }
 
 .bot-defensive {
     height: 3vmin;
     background-color: rgba(0, 0, 255, 0.661);
-    padding: 5px;
+    padding: 0.5vmin;
 }
 
 .player-details {
@@ -60,17 +58,18 @@
 
 .avatar-name {
     background: rgba(0, 0, 0, 0.6);
-    padding: 2px 5px;
-    border-radius: 5px;
-    font-size: 12px;
+    margin-top: 3vmin;
+    padding: 0.2vmin 0.5vmin;
+    border-radius: 0.5vmin;
+    font-size: 1.5vmin;
     font-weight: bold;
-    margin-bottom: -15px;
+    margin-bottom: -3vmin;
     z-index: 2;
 }
 
 .avatar {
-    height: 200px;
-    margin-top: -10px;
+    height: 23vmin;
+    margin-top: 1vmin;
     object-fit: contain;
 }
 
@@ -79,19 +78,19 @@
     bottom: -5%;
     background: rgba(0, 0, 0, 0.4);
     color: white;
-    padding: 5px 10px;
-    font-size: 14px;
+    padding: 0.5vmin 1vmin;
+    font-size: 1.7vmin;
     font-weight: bold;
     text-align: center;
     z-index: 3;
     width: 80%;
-    border-radius: 5px;
+    border-radius: 0.5vmin;
 }
 
 .player-actions {
     position: absolute;
-    top: 5px;
-    right: 5px;
+    top: 0.5vmin;
+    right: 0.5vmin;
     display: flex;
     flex-direction: column;
 }
@@ -105,7 +104,7 @@
 }
 
 .player-actions button img {
-    height: 24px;
+    height: 2.4vmin;
 }
 
 .player-actions button:hover {
@@ -118,15 +117,15 @@
 
 .confirmation-prompt {
     position: absolute;
-    width: 150px;
-    top: 20px;
+    width: 19vmin;
+    top: 2vmin;
     right: 0;
-    margin-left: 10px;
+    margin-left: 1vmin;
     background-color: rgba(0, 0, 0, 0.7);
     color: white;
-    padding: 10px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    padding: 1vmin;
+    border-radius: 0.5vmin;
+    box-shadow: 0 0 1vmin rgba(0, 0, 0, 0.3);
     z-index: 9999;
     display: flex;
     flex-direction: column;
@@ -139,13 +138,13 @@
 }
 
 .confirmation-prompt button {
-    margin-top: 5px;
+    margin-top: 0.5vmin;
     background-color: #ff5f5f;
     border: none;
-    padding: 5px;
+    padding: 0.5vmin;
     color: white;
-    border-radius: 3px;
-    margin-right: 5px;
+    border-radius: 0.3vmin;
+    margin-right: 0.5vmin;
     width: 100%;
 }
 
@@ -154,5 +153,5 @@
 }
 
 .game-text {
-    font-size: 13px;
+    font-size: 1.5vmin;
 }
