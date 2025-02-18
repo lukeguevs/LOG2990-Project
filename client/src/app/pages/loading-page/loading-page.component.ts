@@ -6,6 +6,7 @@ import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
 import { LockResponse } from '@app/interfaces/socket-responses';
+import { GameRoomEvents } from '@common/gateway-events';
 
 const MAX_PLAYERS = 6;
 const MAX_N_COLUMNS = 3;
@@ -60,7 +61,6 @@ export class LoadingPageComponent implements OnInit {
 
     onChooseVirtualPlayerType(type: string): void {
         if (this.players.length < this.maxPlayers) {
-            // change to add VP
             this.playerService.addVirtualPlayer(type as VirtualPlayerTypes);
             this.checkLoadingState();
         }
@@ -95,7 +95,7 @@ export class LoadingPageComponent implements OnInit {
     }
 
     private setupRoomUpdateListener() {
-        this.socketService.on<RoomData>('roomUpdateResponse', (data) => {
+        this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (data) => {
             if (data && Array.isArray(data.players)) {
                 this.players = data.players;
                 this.maxPlayers = data.playerMax;
@@ -104,7 +104,7 @@ export class LoadingPageComponent implements OnInit {
                 this.checkLoadingState();
             }
         });
-        this.socketService.on<LockResponse>('toggleLock', (data) => {
+        this.socketService.on<LockResponse>(GameRoomEvents.ToggleLock, (data) => {
             if (data) {
                 this.isLocked = data.isLocked;
                 this.checkLoadingState();
