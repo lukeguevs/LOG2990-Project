@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'express';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 
 const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);
@@ -11,6 +12,7 @@ const bootstrap = async () => {
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe());
     app.enableCors();
+    app.useWebSocketAdapter(new IoAdapter(app));
 
     const config = new DocumentBuilder()
         .setTitle('Cadriciel Serveur')
