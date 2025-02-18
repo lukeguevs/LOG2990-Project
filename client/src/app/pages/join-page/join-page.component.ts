@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { PlayerService } from '@app/services/player.service';
 import { SocketResponse } from '@app/interfaces/socket-responses';
+import { GameRoomEvents } from '@common/gateway-events';
 
 @Component({
     selector: 'app-join-page',
@@ -35,7 +36,7 @@ export class JoinPageComponent implements OnInit, OnDestroy {
         if (this.connectionSubscription) {
             this.connectionSubscription.unsubscribe();
         }
-        this.socketService.off('codeValidation');
+        this.socketService.off(GameRoomEvents.CodeValidation);
     }
 
     isValidCode(): boolean {
@@ -48,7 +49,7 @@ export class JoinPageComponent implements OnInit, OnDestroy {
         }
     }
     private setupSocketListeners() {
-        this.socketService.on<SocketResponse>('codeValidation', (response) => {
+        this.socketService.on<SocketResponse>(GameRoomEvents.CodeValidation, (response) => {
             if (response.success) {
                 this.playerService.roomId = this.roomCode;
                 this.router.navigate([`/stats/${this.roomCode}`]).then();
