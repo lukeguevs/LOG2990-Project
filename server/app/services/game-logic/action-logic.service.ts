@@ -15,8 +15,8 @@ export interface Player {
     name?: string;
     avatar?: string;
     stats?: Stats;
-    victories: number;
-    position: { x: number; y: number };
+    victories?: number;
+    position?: { x: number; y: number };
 }
 
 interface Door {

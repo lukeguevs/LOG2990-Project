@@ -5,7 +5,7 @@ import { io, Socket } from 'socket.io-client';
 @Injectable({
   providedIn: 'root'
 })
-export class GameService {
+export class GameLogicService {
   private socket: Socket;
 
   constructor() {
