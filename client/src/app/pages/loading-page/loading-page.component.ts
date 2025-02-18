@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
+import { LockResponse } from '@app/interfaces/socket-responses';
+import { ActionLogicService } from '@app/services/action-logic.service';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
-import { LockResponse } from '@app/interfaces/socket-responses';
 
 const MAX_PLAYERS = 6;
 const MAX_N_COLUMNS = 3;
@@ -33,6 +34,7 @@ export class LoadingPageComponent implements OnInit {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
+        private actionLogicService: ActionLogicService,
     ) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
@@ -68,6 +70,8 @@ export class LoadingPageComponent implements OnInit {
 
     startGame(): void {
         alert(this.players);
+        const roomId = this.playerService.roomId; 
+        this.actionLogicService.startGame(roomId);
     }
 
     leaveGame(): void {
