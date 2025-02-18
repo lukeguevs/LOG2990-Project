@@ -37,10 +37,10 @@ export const AVATARS: Avatar[] = [
         image: '/assets/avatar_png/inferno.png',
     },
     {
-        name: 'Pheonix',
-        icon: '/assets/avatar_icon/pheonix_icon.png',
+        name: 'Phoenix',
+        icon: '/assets/avatar_icon/phoenix_icon.png',
         animation: '/assets/avatar_gif/phoenix.gif',
-        image: '/assets/avatar_png/Pheonix.png',
+        image: '/assets/avatar_png/phoenix.png',
     },
     {
         name: 'Rainbow',
