@@ -4,6 +4,7 @@ import { SocketService } from '@app/services/socket.service';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { PlayerService } from '@app/services/player.service';
+import { SocketResponse } from '@app/interfaces/socket-responses';
 
 @Component({
     selector: 'app-join-page',
@@ -47,16 +48,13 @@ export class JoinPageComponent implements OnInit, OnDestroy {
         }
     }
     private setupSocketListeners() {
-        // @ts-ignore
-        this.socketService.on('codeValidation', this.handleCodeValidation);
+        this.socketService.on<SocketResponse>('codeValidation', (response) => {
+            if (response.success) {
+                this.playerService.roomId = this.roomCode;
+                this.router.navigate([`/stats/${this.roomCode}`]).then();
+            } else {
+                alert(response.message);
+            }
+        });
     }
-
-    private handleCodeValidation = (response: { success: boolean; message?: string }) => {
-        if (response.success) {
-            this.playerService.roomId = this.roomCode;
-            this.router.navigate([`/stats/${this.roomCode}`]).then();
-        } else {
-            alert(response.message);
-        }
-    };
 }

@@ -5,6 +5,7 @@ import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
+import { LockResponse } from '@app/interfaces/socket-responses';
 
 const MAX_PLAYERS = 6;
 const MAX_N_COLUMNS = 3;
@@ -94,20 +95,18 @@ export class LoadingPageComponent implements OnInit {
     }
 
     private setupRoomUpdateListener() {
-        this.socketService.on('roomUpdateResponse', (data: unknown) => {
-            const updatedData = data as RoomData;
-            if (updatedData && Array.isArray(updatedData.players)) {
-                this.players = updatedData.players;
-                this.maxPlayers = updatedData.playerMax;
-                this.minPlayers = updatedData.playerMin;
-                this.isLocked = updatedData.isLocked;
+        this.socketService.on<RoomData>('roomUpdateResponse', (data) => {
+            if (data && Array.isArray(data.players)) {
+                this.players = data.players;
+                this.maxPlayers = data.playerMax;
+                this.minPlayers = data.playerMin;
+                this.isLocked = data.isLocked;
                 this.checkLoadingState();
             }
         });
-        this.socketService.on('toggleLock', (data: unknown) => {
-            const updatedData = data as { isLocked: boolean };
-            if (updatedData) {
-                this.isLocked = updatedData.isLocked;
+        this.socketService.on<LockResponse>('toggleLock', (data) => {
+            if (data) {
+                this.isLocked = data.isLocked;
                 this.checkLoadingState();
             }
         });

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
+import { SocketResponse } from '@app/interfaces/socket-responses';
 
 @Injectable({
     providedIn: 'root',
@@ -30,7 +31,7 @@ export class SocketService {
     isConnected(): Observable<boolean> {
         return this.connectionStatus.asObservable();
     }
-    on(event: string, callback: (data: unknown) => void) {
+    on<T>(event: string, callback: (data: T) => void) {
         this.socket.on(event, callback);
     }
     off(event: string, callback?: (data: unknown) => void) {
@@ -42,19 +43,17 @@ export class SocketService {
         }
         this.socket.emit(event, message);
     }
-    async sendMessageAndWait(event: string, message: unknown): Promise<unknown> {
-        return new Promise((resolve, reject) => {
+    async sendMessageAndWait<T extends SocketResponse>(event: string, message: unknown): Promise<T> {
+        return new Promise<T>((resolve, reject) => {
             if (!this.socket.connected) {
                 this.socket.connect();
             }
             this.socket.emit(event, message);
 
-            this.socket.once(event, (response: unknown) => {
-                // @ts-ignore
+            this.socket.once(event, (response: T) => {
                 if (response && response.success) {
                     resolve(response);
                 } else {
-                    // @ts-ignore
                     reject(new Error(response ? response.message : 'Failed to create game'));
                 }
             });
