@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { PlayerService } from '@app/services/player.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-player-name-selection',
@@ -10,21 +11,29 @@ import { PlayerService } from '@app/services/player.service';
     templateUrl: './player-name-selection.component.html',
     styleUrl: './player-name-selection.component.scss',
 })
-export class PlayerNameSelectionComponent implements OnInit {
+export class PlayerNameSelectionComponent implements OnInit, OnDestroy {
     @Input() isVisible: boolean = true;
     @Output() isVisibleChange = new EventEmitter<boolean>();
     backGround: string = 'assets/creation_cards_bg.png';
     username: string = '';
     id: string = '';
+    private paramMapSubscription: Subscription;
+
     constructor(
         private route: ActivatedRoute,
         private playerService: PlayerService,
     ) {}
 
     ngOnInit() {
-        this.route.paramMap.subscribe((params) => {
+        this.paramMapSubscription = this.route.paramMap.subscribe((params) => {
             this.id = params.get('id') as string;
         });
+    }
+
+    ngOnDestroy() {
+        if (this.paramMapSubscription) {
+            this.paramMapSubscription.unsubscribe();
+        }
     }
 
     validateUsername(): boolean {

@@ -23,7 +23,7 @@ describe('LoadingPageComponent', () => {
             roomId: '1234',
         });
 
-        mockSocketService = jasmine.createSpyObj('SocketService', ['on']);
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
 
         await TestBed.configureTestingModule({
             imports: [PlayerCardComponent, LoadingPageComponent],

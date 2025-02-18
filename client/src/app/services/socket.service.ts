@@ -34,7 +34,7 @@ export class SocketService {
     on<T>(event: string, callback: (data: T) => void) {
         this.socket.on(event, callback);
     }
-    off(event: string, callback?: (data: unknown) => void) {
+    off<T>(event: string, callback?: (data: T) => void) {
         this.socket.off(event, callback);
     }
     sendMessage(event: string, message: unknown): void {

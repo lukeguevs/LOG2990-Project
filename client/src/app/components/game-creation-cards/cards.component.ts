@@ -7,6 +7,7 @@ import { Game } from '@common/interfaces';
 import { SocketService } from '@app/services/socket.service';
 import { Subscription } from 'rxjs';
 import { PlayerService } from '@app/services/player.service';
+import { GameRoomEvents } from '@common/gateway-events';
 
 @Component({
     selector: 'app-cards',
@@ -45,7 +46,7 @@ export class CardsComponent implements OnInit, OnDestroy {
         if (this.connectionSubscription) {
             this.connectionSubscription.unsubscribe();
         }
-        this.socketService.off('codeValidation');
+        this.socketService.off(GameRoomEvents.CodeValidation);
     }
 
     getGameModeImage(gameMode: string): string {
