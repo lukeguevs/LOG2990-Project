@@ -9,6 +9,10 @@ import { SocketService } from './socket.service';
 export class ActionLogicService {
   constructor(private socketService: SocketService) {}
 
+  startGame(roomId:string){
+    this.socketService.sendMessage('start', roomId);
+  }
+
   sendPlayerAction(action: string, player: Player) {
     this.socketService.sendMessage('playerAction', { 
         playerId: player.id, 

@@ -1,9 +1,9 @@
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { GameRoomEvents } from '@common/gateway-events';
+import { Player, VirtualPlayerTypes } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { Player, VirtualPlayerTypes } from '@common/interfaces';
-import { GameRoomEvents } from '@common/gateway-events';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
