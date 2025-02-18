@@ -4,6 +4,19 @@ import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
 import { Player, VirtualPlayerTypes } from '@common/interfaces';
 import { GameRoomEvents } from '@common/gateway-events';
+import { SocketResponse } from '@app/interfaces/socket-responses';
+
+interface SelectAvatarResponse {
+    success: boolean;
+    message?: string;
+    id?: string;
+    name?: string;
+}
+interface CreateGameResponse {
+    success: boolean;
+    message?: string;
+    roomId?: string;
+}
 
 @Injectable({
     providedIn: 'root',
@@ -27,16 +40,16 @@ export class PlayerService {
     }
     selectAvatar(): void {
         this.socketService
-            .sendMessageAndWait(GameRoomEvents.SelectAvatar, {
+            .sendMessageAndWait<SelectAvatarResponse>(GameRoomEvents.SelectAvatar, {
                 player: this.player,
                 roomId: this.roomId,
             })
             .then((response) => {
-                // @ts-ignore
-                this.player.id = response.id;
-                // @ts-ignore
-                this.player.name = response.name;
-                this.router.navigate(['/loading/', this.roomId]).then();
+                if (response.success && response.id && response.name) {
+                    this.player.id = response.id;
+                    this.player.name = response.name;
+                    this.router.navigate(['/loading/', this.roomId]).then();
+                }
             })
             .catch((error) => {
                 alert(error.message);
@@ -50,11 +63,9 @@ export class PlayerService {
     }
     createGame(gameId: string): void {
         this.socketService
-            .sendMessageAndWait(GameRoomEvents.CreateGame, { gameId })
+            .sendMessageAndWait<CreateGameResponse>(GameRoomEvents.CreateGame, { gameId })
             .then((response) => {
-                // @ts-ignore
-                if (response.roomId) {
-                    // @ts-ignore
+                if (response.roomId && response.success) {
                     this.roomId = response.roomId;
                     this.player.isHost = true;
                     this.router.navigate(['/stats/', this.roomId]).then();
@@ -83,10 +94,9 @@ export class PlayerService {
                 this.router.navigate(['/home']).then(() => alert('Vous avez quitté la partie'));
             }
         });
-        this.socketService.on(GameRoomEvents.KickUpdate, (data) => {
+        this.socketService.on<SocketResponse>(GameRoomEvents.KickUpdate, (data) => {
             this.reset();
-            const updatedData = data as { message: string };
-            if (updatedData && updatedData.message) this.router.navigate(['/home']).then(() => alert(updatedData.message));
+            if (data.message) this.router.navigate(['/home']).then(() => alert(data.message));
         });
     }
     private reset() {

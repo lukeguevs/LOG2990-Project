@@ -14,7 +14,7 @@ describe('LoadingPageComponent', () => {
     beforeEach(async () => {
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['toggleLock', 'quitGame', 'addVirtualPlayer', 'kickPlayer'], {
             player: { isHost: true },
-            roomId: '1234'
+            roomId: '1234',
         });
 
         mockSocketService = jasmine.createSpyObj('SocketService', ['on']);
@@ -23,7 +23,7 @@ describe('LoadingPageComponent', () => {
             imports: [PlayerCardComponent, LoadingPageComponent],
             providers: [
                 { provide: PlayerService, useValue: mockPlayerService },
-                { provide: SocketService, useValue: mockSocketService }
+                { provide: SocketService, useValue: mockSocketService },
             ],
         }).compileComponents();
     });
@@ -76,7 +76,10 @@ describe('LoadingPageComponent', () => {
             mapId: 'test-map',
             playerMax: 4,
             playerMin: 2,
-            players: [{ id: '1', name: 'Simon' }, { id: '2', name: 'Nicolas' }] as Player[],
+            players: [
+                { id: '1', name: 'Simon' },
+                { id: '2', name: 'Nicolas' },
+            ] as Player[],
             selectedAvatars: ['Archer', 'Cubic'],
             joiningList: [{ id: '3', name: 'Lucas' }] as Player[],
             isLocked: true,

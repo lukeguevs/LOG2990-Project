@@ -11,25 +11,23 @@ describe('PlayerCardComponent', () => {
 
     beforeEach(async () => {
         playerServiceMock = jasmine.createSpyObj('PlayerService', ['player']);
-    
+
         await TestBed.configureTestingModule({
             imports: [PlayerCardComponent],
-            providers: [
-                { provide: PlayerService, useValue: playerServiceMock }
-            ]
+            providers: [{ provide: PlayerService, useValue: playerServiceMock }],
         }).compileComponents();
-        
+
         fixture = TestBed.createComponent(PlayerCardComponent);
         component = fixture.componentInstance;
-    
-        component.player = { 
+
+        component.player = {
             id: '1',
             isHost: true,
             name: 'testPlayer',
             avatar: 'archer',
         } as Player;
         fixture.detectChanges();
-    });    
+    });
 
     it('should create the component', () => {
         expect(component).toBeTruthy();
@@ -50,7 +48,7 @@ describe('PlayerCardComponent', () => {
         const playerCard = fixture.debugElement.query(By.css('.player-card'));
         expect(playerCard.classes['highlight-player']).toBeTrue();
     });
-    
+
     it('should NOT apply "highlight-player" class if the player is NOT the current user', () => {
         playerServiceMock.player = { name: 'CurrentUser' } as Player;
         component.player = { name: 'OtherPlayer' } as Player;
@@ -78,28 +76,28 @@ describe('PlayerCardComponent', () => {
     //     playerServiceMock.player = { isHost: true } as Player;
     //     component.player = { isHost: false } as Player;
     //     fixture.detectChanges();
-    
+
     //     const button = fixture.debugElement.query(By.css('.kick-button'));
     //     expect(button).toBeTruthy();
-    
+
     //     button.triggerEventHandler('click', null);
     //     fixture.detectChanges();
-    
+
     //     const confirmation = fixture.debugElement.query(By.css('.confirmation'));
     //     expect(confirmation).toBeTruthy();
     // });
-    
+
     // it('should NOT display kick button when the player is NOT a host', () => {
     //     playerServiceMock.player = { isHost: false } as Player;
     //     component.player = { isHost: false } as Player;
     //     fixture.detectChanges();
-    
+
     //     const button = fixture.debugElement.query(By.css('.kick-button'));
     //     expect(button).toBeNull();
-    // });        
+    // });
 
     // it('should emit "kick" event when confirming kick', () => {
-    //     component.player = { 
+    //     component.player = {
     //         id: '1',
     //         isHost: true,
     //         name: 'testPlayer',
@@ -108,16 +106,16 @@ describe('PlayerCardComponent', () => {
     //     spyOn(component.kick, 'emit');
     //     component.isConfirmationVisible = true;
     //     fixture.detectChanges();
-        
+
     //     const confirmButton = fixture.debugElement.query(By.css('.confirmation-prompt-buttons button:first-child'));
     //     expect(confirmButton).toBeTruthy();
     //     confirmButton.triggerEventHandler('click', null);
-        
+
     //     expect(component.kick.emit).toHaveBeenCalled();
     // });
-    
+
     // it('should hide confirmation when cancelling kick', () => {
-    //     component.player = { 
+    //     component.player = {
     //         id: '1',
     //         isHost: true,
     //         name: 'testPlayer',
@@ -125,11 +123,11 @@ describe('PlayerCardComponent', () => {
     //     } as Player;
     //     component.isConfirmationVisible = true;
     //     fixture.detectChanges();
-        
+
     //     const cancelButton = fixture.debugElement.query(By.css('.confirmation-prompt-buttons button:last-child'));
     //     expect(cancelButton).toBeTruthy();
     //     cancelButton.triggerEventHandler('click', null);
-        
+
     //     expect(component.isConfirmationVisible).toBeFalse();
     // });
 });
