@@ -1,4 +1,5 @@
-import { GameState, Player, } from '@common/interfaces';
+import { CreateGameDto } from '@app/model/dto/create-game.dto';
+import { GameState, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { GameRoomService } from '../game-room/game-room.service';
 import { BoardService } from '../game/game.service';
@@ -26,8 +27,21 @@ export class GameService {
         return await this.boardService.getGameById(mapId);
     }
 
-    
 
+    async placePlayersRandomly(players: Player[]): Promise<CreateGameDto> {
+        const game = await this.getGame(); 
+        const board = game.board; 
+        this.shuffleArray(this.gameState.players);
+
+        return game;
+    }
+
+    private shuffleArray(array: any[]): void {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]]; 
+        }
+    }
 
     processPlayerAction(playerId: string, action: string, targetPosition?: { x: number; y: number }) {
         if (this.gameState.activePlayerId !== playerId) return { error: 'Not your turn' };
