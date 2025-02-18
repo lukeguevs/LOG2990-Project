@@ -1,56 +1,84 @@
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { PlayerNameSelectionComponent } from './player-name-selection.component';
-// import { Router } from '@angular/router';
-// import { FormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
+import { PlayerService } from '@app/services/player.service';
+import { PlayerNameSelectionComponent } from './player-name-selection.component';
+import { BehaviorSubject } from 'rxjs';
 
-// describe('PlayerNameSelectionComponent', () => {
-//     let component: PlayerNameSelectionComponent;
-//     let fixture: ComponentFixture<PlayerNameSelectionComponent>;
-//     let routerSpy: jasmine.SpyObj<Router>;
+describe('PlayerNameSelectionComponent', () => {
+    let component: PlayerNameSelectionComponent;
+    let fixture: ComponentFixture<PlayerNameSelectionComponent>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
+    let paramMapSubject: BehaviorSubject<ParamMap>;
 
-//     beforeEach(async () => {
-//         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    beforeEach(async () => {
+        mockPlayerService = jasmine.createSpyObj('PlayerService', ['selectAvatar'], {
+            player: { name: '' },
+        });
+        paramMapSubject = new BehaviorSubject(convertToParamMap({ id: '123' }));
 
-//         await TestBed.configureTestingModule({
-//             imports: [FormsModule, PlayerNameSelectionComponent],
-//             providers: [{ provide: Router, useValue: routerSpy }],
-//         }).compileComponents();
+        await TestBed.configureTestingModule({
+            imports: [FormsModule, PlayerNameSelectionComponent],
+            providers: [
+                { provide: PlayerService, useValue: mockPlayerService },
+                {
+                    provide: ActivatedRoute,
+                    useValue: {
+                        paramMap: paramMapSubject.asObservable(),
+                    },
+                },
+            ],
+        }).compileComponents();
 
-//         fixture = TestBed.createComponent(PlayerNameSelectionComponent);
-//         component = fixture.componentInstance;
-//         fixture.detectChanges();
-//     });
+        fixture = TestBed.createComponent(PlayerNameSelectionComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-//     it('should create', () => {
-//         expect(component).toBeTruthy();
-//     });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-//     it('should return true when validateUsername is called with a non-empty username', () => {
-//         component.username = 'testUser';
-//         expect(component.validateUsername()).toBeTrue();
-//     });
+    it('should initialize with default values', () => {
+        expect(component.isVisible).toBeTrue();
+        expect(component.backGround).toBe('assets/creation_cards_bg.png');
+        expect(component.username).toBe('');
+    });
 
-//     it('should return false when validateUsername is called with an empty username', () => {
-//         component.username = ' ';
-//         expect(component.validateUsername()).toBeFalse();
-//     });
+    it('should set id from route params', () => {
+        expect(component.id).toBe('123');
+    });
 
-//     it('should emit isVisibleChange and set isVisible to false when xButtonClick is called', () => {
-//         spyOn(component.isVisibleChange, 'emit');
+    describe('validateUsername', () => {
+        it('should return true for non-empty username', () => {
+            component.username = 'TestUser';
+            expect(component.validateUsername()).toBeTrue();
+        });
 
-//         component.xButtonClick();
+        it('should return false for empty username', () => {
+            component.username = '   ';
+            expect(component.validateUsername()).toBeFalse();
+        });
+    });
 
-//         expect(component.isVisible).toBeFalse();
-//         expect(component.isVisibleChange.emit).toHaveBeenCalledWith(false);
-//     });
+    describe('xButtonClick', () => {
+        it('should set isVisible to false and emit the change', () => {
+            spyOn(component.isVisibleChange, 'emit');
+            component.xButtonClick();
+            expect(component.isVisible).toBeFalse();
+            expect(component.isVisibleChange.emit).toHaveBeenCalledWith(false);
+        });
+    });
 
-//     it('should emit isVisibleChange, set isVisible to false, and navigate when validateButtonClick is called', () => {
-//         spyOn(component.isVisibleChange, 'emit');
-
-//         component.validateButtonClick();
-
-//         expect(component.isVisible).toBeFalse();
-//         expect(component.isVisibleChange.emit).toHaveBeenCalledWith(false);
-//         expect(routerSpy.navigate).toHaveBeenCalledWith(['/loading']);
-//     });
-// });
+    describe('validateButtonClick', () => {
+        it('should set isVisible to false, emit the change, set player name, and call selectAvatar', () => {
+            spyOn(component.isVisibleChange, 'emit');
+            component.username = 'TestUser';
+            component.validateButtonClick();
+            expect(component.isVisible).toBeFalse();
+            expect(component.isVisibleChange.emit).toHaveBeenCalledWith(false);
+            expect(mockPlayerService.player.name).toBe('TestUser');
+            expect(mockPlayerService.selectAvatar).toHaveBeenCalled();
+        });
+    });
+});

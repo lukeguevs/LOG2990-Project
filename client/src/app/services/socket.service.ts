@@ -54,7 +54,7 @@ export class SocketService {
                 if (response && response.success) {
                     resolve(response);
                 } else {
-                    reject(new Error(response ? response.message : 'Failed to create game'));
+                    reject(new Error(response.message));
                 }
             });
         });
