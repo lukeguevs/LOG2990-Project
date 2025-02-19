@@ -1,6 +1,6 @@
-import { GRID_SIZE_ITEMS, TileTypes, ItemTypes } from '@common/constants';
-import { GridGame } from './grid';
+import { GRID_SIZE_ITEMS, ItemTypes, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
+import { GridGame } from './grid';
 
 const FIFTY = 50;
 const HUNDRED = 100;
@@ -35,6 +35,10 @@ export class GridVerifier {
 
         if (!this.areDoorsValid(game)) {
             errors += 'Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
+        }
+
+        if (!this.allStartingPointsPlaced(game)) {
+            errors += 'Pas tous les points de départ ont été placés.\n';
         }
 
         return errors;
@@ -122,26 +126,19 @@ export class GridVerifier {
             }
         };
 
-        let startX = -1;
-        let startY = -1;
+        let startX = 0;
+        let startY = 0;
 
         const terrainSet = new Set<string>();
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
-                const itemName = game.grid[i][j]?.item?.name as TileTypes;
                 const tileName = game.grid[i][j]?.tile as TileTypes;
-                if (itemName.includes(ItemTypes.STARTING_POINT)) {
+                if (validTerrains.has(tileName)) {
+                    terrainSet.add(`${i},${j}`);
                     startX = i;
                     startY = j;
                 }
-                if (validTerrains.has(tileName)) {
-                    terrainSet.add(`${i},${j}`);
-                }
             }
-        }
-
-        if (!this.allStartingPointsPlaced(game)) {
-            error += 'Pas tous les points de départ ont été placés.\n';
         }
 
         if (terrainSet.size === 0) {
@@ -152,7 +149,7 @@ export class GridVerifier {
         dfs(startX, startY, visited);
 
         for (const tile of terrainSet) {
-            if (!visited.has(tile) && this.allStartingPointsPlaced(game)) {
+            if (!visited.has(tile)) {
                 error += 'Pas toutes les tuiles sont accessibles.\n';
                 return error;
             }

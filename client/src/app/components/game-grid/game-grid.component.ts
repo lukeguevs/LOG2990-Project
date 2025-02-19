@@ -40,7 +40,6 @@ export class GameGridComponent implements OnInit {
     }
     showError(message: string) {
         this.errorMessage.open(message, 'Close', {
-            duration: 3000,
             panelClass: ['error-snackbar'],
             verticalPosition: 'top',
         });
