@@ -65,3 +65,14 @@ export const GRID_SIZE_ITEMS = new Map<string, number>([
     ['20', 6],
 ]);
 
+export const MAX_PLAYER = new Map<number, number>([
+    [10, 2],
+    [15, 4],
+    [20, 6],
+]);
+
+export const MIN_PLAYER = 2;
+
+export const BASE_STAT = 4;
+export const MAX_STAT = 6;
+export const BOOST = 2;

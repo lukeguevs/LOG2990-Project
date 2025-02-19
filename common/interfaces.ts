@@ -11,11 +11,35 @@ export type Game = {
     lastModified: string;
 };
 
-export type Player = {
-    imageAvatar: string;
-    name: string;
-};
+export interface Stats {
+    life: number;
+    speed: number;
+    attack: number;
+    defense: number;
+}
+export interface Player {
+    id: string;
+    isHost: boolean;
+    name?: string;
+    avatar?: string;
+    stats?: Stats;
+    type?: VirtualPlayerTypes;
+}
 
+export enum VirtualPlayerTypes {
+    DEFENSIVE = 'Défensif',
+    AGRESSIVE = 'Aggressif',
+}
+
+export interface RoomData {
+    mapId?: string;
+    playerMax: number;
+    playerMin: number;
+    players: Player[];
+    selectedAvatars: string[];
+    joiningList: Player[];
+    isLocked: boolean;
+}
 
 export interface BoardCell {
     tile: TileTypes;

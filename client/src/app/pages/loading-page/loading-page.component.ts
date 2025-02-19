@@ -1,12 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { Player } from '@common/interfaces';
+import { PlayerService } from '@app/services/player.service';
+import { SocketService } from '@app/services/socket.service';
+import { AVATARS } from '@common/avatar';
+import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
+import { LockResponse, SocketResponse } from '@app/interfaces/socket-responses';
+import { GameRoomEvents } from '@common/gateway-events';
+import { AlertService } from '@app/services/alert.service';
 
-const CODE_MIN = 1000;
-const CODE_MAX = 9000;
-const PLAYER_MIN = 2;
-const PLAYER_MAX = 6;
+const MAX_PLAYERS = 6;
+const MAX_N_COLUMNS = 3;
 const LOADING_DOTS_INTERVAL = 500;
 const N_LOADING_DOTS = 3;
 
@@ -15,48 +19,102 @@ const N_LOADING_DOTS = 3;
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
     imports: [CommonModule, PlayerCardComponent],
+    standalone: true,
 })
-export class LoadingPageComponent implements OnInit {
-    accessCode: string = Math.floor(CODE_MIN + Math.random() * CODE_MAX).toString();
+export class LoadingPageComponent implements OnInit, OnDestroy {
+    isLocked: boolean = false;
     isLoading: boolean = true;
     loadingDots: string = '';
     players: Player[] = [];
-    minPlayers: number = PLAYER_MIN;
-    maxPlayers: number = PLAYER_MAX;
+    minPlayers: number;
+    maxPlayers: number;
+    isVirtualPlayerTypeVisible: boolean;
 
-    constructor() {
+    protected readonly avatars = AVATARS;
+
+    constructor(
+        private socketService: SocketService,
+        private playerService: PlayerService,
+        private alertService: AlertService,
+    ) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
         }, LOADING_DOTS_INTERVAL);
     }
 
+    get gridColumns(): string {
+        if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) {
+            return `repeat(${this.players.length}, 1fr)`;
+        } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
+    }
+
     ngOnInit() {
-        this.checkLoadingState();
+        this.setupRoomUpdateListener();
+    }
+    ngOnDestroy() {
+        this.socketService.off<SocketResponse>(GameRoomEvents.RoomUpdate);
+        this.socketService.off<SocketResponse>(GameRoomEvents.ToggleLock);
     }
 
     checkLoadingState() {
-        if (this.players.length === PLAYER_MAX) {
-            this.isLoading = false;
-        } else this.isLoading = true;
+        this.isLoading = this.players.length < this.maxPlayers && !this.isLocked;
+        if (!this.isLoading) this.isVirtualPlayerTypeVisible = false;
     }
 
     addVirtualPlayer(): void {
-        if (this.players.length < PLAYER_MAX) {
-            this.players.push({ imageAvatar: '', name: 'Joueur virtuel ' + (this.players.length + 1) });
+        this.isVirtualPlayerTypeVisible = !this.isVirtualPlayerTypeVisible;
+    }
+
+    onChooseVirtualPlayerType(type: string): void {
+        if (this.players.length < this.maxPlayers) {
+            this.playerService.addVirtualPlayer(type as VirtualPlayerTypes);
             this.checkLoadingState();
         }
+        this.isVirtualPlayerTypeVisible = false;
     }
 
     startGame(): void {
-        alert('Partie commencée');
+        this.alertService.alert(JSON.stringify(this.players));
     }
 
-    onKick(player: unknown): void {
-        const playerToKickIndex = this.players.findIndex((p) => p === player);
+    leaveGame(): void {
+        this.playerService.quitGame();
+    }
 
+    onKick(player: Player): void {
+        const playerToKickIndex = this.players.findIndex((p: Player) => p.id === player.id);
         if (playerToKickIndex !== -1) {
-            this.players.splice(playerToKickIndex, 1);
+            this.playerService.kickPlayer(this.players[playerToKickIndex].id);
         }
-        this.checkLoadingState();
+    }
+
+    isHost() {
+        return this.playerService.player.isHost;
+    }
+
+    getRoomId() {
+        return this.playerService.roomId;
+    }
+
+    onLock() {
+        this.playerService.toggleLock();
+    }
+
+    private setupRoomUpdateListener() {
+        this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (data) => {
+            if (data && Array.isArray(data.players)) {
+                this.players = data.players;
+                this.maxPlayers = data.playerMax;
+                this.minPlayers = data.playerMin;
+                this.isLocked = data.isLocked;
+                this.checkLoadingState();
+            }
+        });
+        this.socketService.on<LockResponse>(GameRoomEvents.ToggleLock, (data) => {
+            if (data) {
+                this.isLocked = data.isLocked;
+                this.checkLoadingState();
+            }
+        });
     }
 }

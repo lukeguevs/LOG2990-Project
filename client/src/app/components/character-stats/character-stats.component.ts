@@ -1,8 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
-export const BASE_STATS = 4;
-export const UPGRADED_STATS = 6;
-export const BOOST = 2;
+import { PlayerService } from '@app/services/player.service';
+import { BASE_STAT, BOOST, MAX_STAT } from '@common/constants';
+
+export interface Stats {
+    life: number;
+    speed: number;
+    attack: number;
+    defense: number;
+}
 
 @Component({
     selector: 'app-character-stats',
@@ -15,45 +21,42 @@ export class CharacterStatsComponent {
     @Output() isValidChange = new EventEmitter<boolean>();
 
     isValid: boolean = false;
-    life: number = BASE_STATS;
-    speed: number = BASE_STATS;
-    attack: number = BASE_STATS;
-    defense: number = BASE_STATS;
-    max: number = UPGRADED_STATS;
+    stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
+    max: number = MAX_STAT;
+
+    constructor(private playerService: PlayerService) {
+        this.playerService.player.stats = this.stats;
+    }
 
     canValidate(): boolean {
-        return (this.life === this.max || this.speed === this.max) && (this.attack === this.max || this.defense === this.max);
+        return (this.stats.life === this.max || this.stats.speed === this.max) && (this.stats.attack === this.max || this.stats.defense === this.max);
     }
 
     toggleStatLS(statType: 'life' | 'speed') {
-        const currentStat = this[statType];
         const oppositeStat = statType === 'life' ? 'speed' : 'life';
-
-        if (currentStat < UPGRADED_STATS) {
-            this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
-
-            if (this[statType] === UPGRADED_STATS) {
-                this[oppositeStat] = BASE_STATS;
-            }
-        }
-
-        this.isValid = this.canValidate();
-        this.isValidChange.emit(this.isValid);
+        this.boostStat(this.stats[statType], oppositeStat, statType);
+        this.updateValidationAndPlayerService();
     }
 
     toggleStatAD(statType: 'attack' | 'defense') {
-        const currentStat = this[statType];
         const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
+        this.boostStat(this.stats[statType], oppositeStat, statType);
+        this.updateValidationAndPlayerService();
+    }
 
-        if (currentStat < UPGRADED_STATS) {
-            this[statType] = Math.min(UPGRADED_STATS, currentStat + BOOST);
+    private boostStat(currentStat: number, oppositeStat: keyof Stats, statType: keyof Stats) {
+        if (currentStat < MAX_STAT) {
+            this.stats[statType] = Math.min(MAX_STAT, currentStat + BOOST);
 
-            if (this[statType] === UPGRADED_STATS) {
-                this[oppositeStat] = BASE_STATS;
+            if (this.stats[statType] === MAX_STAT) {
+                this.stats[oppositeStat] = BASE_STAT;
             }
         }
+    }
 
+    private updateValidationAndPlayerService() {
         this.isValid = this.canValidate();
         this.isValidChange.emit(this.isValid);
+        this.playerService.player.stats = this.stats;
     }
 }

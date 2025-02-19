@@ -1,10 +1,14 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, OnDestroy } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
 import { GameSizes, Players } from '@common/constants';
 import { HttpMessage } from '@common/httpMessage';
 import { Game } from '@common/interfaces';
+import { SocketService } from '@app/services/socket.service';
+import { Subscription } from 'rxjs';
+import { PlayerService } from '@app/services/player.service';
+import { GameRoomEvents } from '@common/gateway-events';
+import { AlertService } from '@app/services/alert.service';
 
 @Component({
     selector: 'app-cards',
@@ -13,7 +17,7 @@ import { Game } from '@common/interfaces';
     templateUrl: './cards.component.html',
     styleUrl: './cards.component.scss',
 })
-export class CardsComponent implements OnInit {
+export class CardsComponent implements OnInit, OnDestroy {
     @Input() gameData!: Game;
     @Output() gameUpdated = new EventEmitter<void>();
 
@@ -21,16 +25,29 @@ export class CardsComponent implements OnInit {
     maxPlayers: number;
     playersIcon: string = 'assets/players.png';
     cardBackGround: string = 'assets/creation_cards_back_ground.png';
-    cardImageTest: string = 'assets/map_test.png';
+    private connectionSubscription: Subscription;
 
     constructor(
         private adminService: AdminService,
-        private router: Router,
+        private playerService: PlayerService,
+        private socketService: SocketService,
+        private alertService: AlertService,
     ) {}
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
         this.maxPlayers = this.getMaxPlayers(this.gameData.gridSize);
+        this.connectionSubscription = this.socketService.isConnected().subscribe((connected) => {
+            if (!connected) {
+                this.socketService.connect();
+            }
+        });
+    }
+    ngOnDestroy(): void {
+        if (this.connectionSubscription) {
+            this.connectionSubscription.unsubscribe();
+        }
+        this.socketService.off(GameRoomEvents.CodeValidation);
     }
 
     getGameModeImage(gameMode: string): string {
@@ -60,18 +77,18 @@ export class CardsComponent implements OnInit {
         this.adminService.getGameById(this.gameData._id).subscribe({
             next: (game) => {
                 if (game.isHidden) {
-                    alert("Le jeu n'est plus visible.");
+                    this.alertService.alert("Le jeu n'est plus visible.");
                     this.gameUpdated.emit();
                 } else {
-                    this.router.navigate(['/stats']);
+                    this.playerService.createGame(game._id);
                 }
             },
             error: (err) => {
                 if (err.status === HttpMessage.NOT_FOUND) {
-                    alert("Le jeu n'existe plus.");
+                    this.alertService.alert("Le jeu n'existe plus.");
                     this.gameUpdated.emit();
                 } else {
-                    alert(err);
+                    this.alertService.alert(err);
                 }
             },
         });

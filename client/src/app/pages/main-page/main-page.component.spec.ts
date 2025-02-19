@@ -27,8 +27,7 @@ describe('MainPageComponent', () => {
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(buttons.length).toBe(3);
 
-        expect(buttons[0].attributes['ng-reflect-router-link']).toBe('/game');
-        expect(buttons[0].attributes['disabled']).toBe('true');
+        expect(buttons[0].attributes['ng-reflect-router-link']).toBe('/join');
         expect(buttons[0].nativeElement.textContent).toContain('Joindre une partie');
 
         expect(buttons[1].attributes['ng-reflect-router-link']).toBe('/game-creation');
