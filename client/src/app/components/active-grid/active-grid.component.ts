@@ -32,16 +32,16 @@ export class ActiveGridComponent implements OnInit {
     }
 
     ngOnInit() {
-        
         const size = parseInt(this._grid.gridSize, 10);
 
-        this._grid.board = Array.from({ length: size }, () =>
-            Array.from({ length: size }, () => ({
-                tile: TileTypes.DEFAULT,
-                item: {
-                    name: '',
-                    description: '',
-                },
+        this._grid.board = Array.from({ length: size }, (_, y) =>
+            Array.from({ length: size }, (_, x) => ({
+              tile: TileTypes.DEFAULT,
+              item: {
+                name: '',
+                description: '',
+              },
+              position: { x, y },
             }))
         );
     }

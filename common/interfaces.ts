@@ -1,4 +1,4 @@
-import {TileTypes} from './constants'
+import { TileTypes } from './constants';
 
 export type Game = {
     _id: string;
@@ -24,6 +24,31 @@ export interface Player {
     avatar?: string;
     stats?: Stats;
     type?: VirtualPlayerTypes;
+    victories?: number;
+    position?: { x: number; y: number };
+}
+
+export interface Door {
+    state: 'open' | 'closed';
+    position: { x: number; y: number };
+}
+
+export interface Combat {
+  attacker: string;
+  defender: string;
+  turn: string;
+  escapeAttempts: { [playerId: string]: number }; 
+  initialStats: { 
+      attacker: { life: number };
+      defender: { life: number };
+  };
+}
+
+export interface GameState {
+  players: Player[];
+  activePlayerId: string;
+  doors: Door[];
+  combat?: Combat;
 }
 
 export enum VirtualPlayerTypes {
@@ -41,10 +66,15 @@ export interface RoomData {
     isLocked: boolean;
 }
 
+export type Position = {
+    x: number;
+    y: number
+}
 export interface BoardCell {
     tile: TileTypes;
     item: {name: string, description: string};
-
+    position?: Position;
+    player?: Player; 
 }
 
 export interface Grid {
