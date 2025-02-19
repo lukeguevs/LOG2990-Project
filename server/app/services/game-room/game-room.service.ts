@@ -6,8 +6,7 @@ import { BoardService } from '@app/services/game/game.service';
 import { Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
 
-const ROOM_MIN = 1000;
-const ROOM_MULTIPLIER = 9000;
+const DIGIT_MULTIPLIER = 10;
 
 @Injectable()
 export class GameRoomService {
@@ -137,7 +136,7 @@ export class GameRoomService {
     private generateUniqueRoomId(): string {
         let roomId: string;
         do {
-            roomId = Math.floor(ROOM_MIN + Math.random() * ROOM_MULTIPLIER).toString();
+            roomId = Array.from({ length: 4 }, () => Math.floor(Math.random() * DIGIT_MULTIPLIER)).join('');
         } while (this._rooms.has(roomId));
         return roomId;
     }
