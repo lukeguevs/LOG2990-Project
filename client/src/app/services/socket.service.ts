@@ -12,7 +12,7 @@ export class SocketService {
     private connectionStatus = new BehaviorSubject<boolean>(false);
 
     constructor() {
-        this.socket = io(environment.serverUrl.replace('api', ''), {
+        this.socket = io(environment.socketUrl, {
             transports: ['websocket'],
             autoConnect: false,
         });
