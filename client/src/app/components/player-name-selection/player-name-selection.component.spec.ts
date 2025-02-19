@@ -41,7 +41,7 @@ describe('PlayerNameSelectionComponent', () => {
 
     it('should initialize with default values', () => {
         expect(component.isVisible).toBeTrue();
-        expect(component.backGround).toBe('assets/creation_cards_bg.png');
+        expect(component.backGround).toBe('assets/creation_cards_back_ground.png');
         expect(component.username).toBe('');
     });
 
