@@ -7,6 +7,7 @@ import { of, throwError } from 'rxjs';
 import { Game } from '@common/interfaces';
 import { GameSizes, Players } from '@common/constants';
 import { HttpMessage } from '@common/httpMessage';
+import { AlertService } from '@app/services/alert.service';
 
 describe('CardsComponent', () => {
     let component: CardsComponent;
@@ -14,6 +15,7 @@ describe('CardsComponent', () => {
     let mockAdminService: jasmine.SpyObj<AdminService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
+    let mockAlertService: jasmine.SpyObj<AlertService>;
 
     beforeEach(async () => {
         spyOn(window, 'alert').and.callFake(() => {
@@ -22,6 +24,7 @@ describe('CardsComponent', () => {
         mockAdminService = jasmine.createSpyObj('AdminService', ['getGameById']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['createGame']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['isConnected', 'connect', 'off']);
+        mockAlertService = jasmine.createSpyObj('AlertService', ['alert']);
 
         await TestBed.configureTestingModule({
             imports: [CardsComponent],
@@ -29,6 +32,7 @@ describe('CardsComponent', () => {
                 { provide: AdminService, useValue: mockAdminService },
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
+                { provide: AlertService, useValue: mockAlertService },
             ],
         }).compileComponents();
 
@@ -83,7 +87,7 @@ describe('CardsComponent', () => {
         mockAdminService.getGameById.and.returnValue(of({ isHidden: true } as Game));
         spyOn(component.gameUpdated, 'emit');
         component.onCardClick();
-        expect(window.alert).toHaveBeenCalledWith("Le jeu n'est plus visible.");
+        expect(mockAlertService.alert).toHaveBeenCalledWith("Le jeu n'est plus visible.");
         expect(component.gameUpdated.emit).toHaveBeenCalled();
     });
 
@@ -91,13 +95,13 @@ describe('CardsComponent', () => {
         mockAdminService.getGameById.and.returnValue(throwError(() => ({ status: HttpMessage.NOT_FOUND })));
         spyOn(component.gameUpdated, 'emit');
         component.onCardClick();
-        expect(window.alert).toHaveBeenCalledWith("Le jeu n'existe plus.");
+        expect(mockAlertService.alert).toHaveBeenCalledWith("Le jeu n'existe plus.");
         expect(component.gameUpdated.emit).toHaveBeenCalled();
     });
 
     it('should handle other errors', () => {
         mockAdminService.getGameById.and.returnValue(throwError(() => 'Some error'));
         component.onCardClick();
-        expect(window.alert).toHaveBeenCalledWith('Some error');
+        expect(mockAlertService.alert).toHaveBeenCalledWith('Some error');
     });
 });

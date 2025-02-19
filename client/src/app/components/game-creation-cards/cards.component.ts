@@ -8,6 +8,7 @@ import { SocketService } from '@app/services/socket.service';
 import { Subscription } from 'rxjs';
 import { PlayerService } from '@app/services/player.service';
 import { GameRoomEvents } from '@common/gateway-events';
+import { AlertService } from '@app/services/alert.service';
 
 @Component({
     selector: 'app-cards',
@@ -24,13 +25,13 @@ export class CardsComponent implements OnInit, OnDestroy {
     maxPlayers: number;
     playersIcon: string = 'assets/players.png';
     cardBG: string = 'assets/creation_cards_bg.png';
-    cardImageTest: string = 'assets/map_test.png';
     private connectionSubscription: Subscription;
 
     constructor(
         private adminService: AdminService,
         private playerService: PlayerService,
         private socketService: SocketService,
+        private alertService: AlertService,
     ) {}
 
     ngOnInit(): void {
@@ -76,7 +77,7 @@ export class CardsComponent implements OnInit, OnDestroy {
         this.adminService.getGameById(this.gameData._id).subscribe({
             next: (game) => {
                 if (game.isHidden) {
-                    alert("Le jeu n'est plus visible.");
+                    this.alertService.alert("Le jeu n'est plus visible.");
                     this.gameUpdated.emit();
                 } else {
                     this.playerService.createGame(game._id);
@@ -84,10 +85,10 @@ export class CardsComponent implements OnInit, OnDestroy {
             },
             error: (err) => {
                 if (err.status === HttpMessage.NOT_FOUND) {
-                    alert("Le jeu n'existe plus.");
+                    this.alertService.alert("Le jeu n'existe plus.");
                     this.gameUpdated.emit();
                 } else {
-                    alert(err);
+                    this.alertService.alert(err);
                 }
             },
         });

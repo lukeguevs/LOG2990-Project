@@ -7,6 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { GameRoomEvents } from '@common/gateway-events';
 import { SocketResponse } from '@app/interfaces/socket-responses';
+import { AlertService } from '@app/services/alert.service';
 
 describe('JoinPageComponent', () => {
     let component: JoinPageComponent;
@@ -14,11 +15,13 @@ describe('JoinPageComponent', () => {
     let mockRouter: jasmine.SpyObj<Router>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
+    let mockAlertService: jasmine.SpyObj<AlertService>;
 
     beforeEach(async () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['isConnected', 'on', 'off']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['joinGame']);
+        mockAlertService = jasmine.createSpyObj('AlertService', ['alert']);
 
         await TestBed.configureTestingModule({
             imports: [FormsModule, JoinPageComponent],
@@ -26,6 +29,7 @@ describe('JoinPageComponent', () => {
                 { provide: Router, useValue: mockRouter },
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: PlayerService, useValue: mockPlayerService },
+                { provide: AlertService, useValue: mockAlertService },
             ],
         }).compileComponents();
 
@@ -105,11 +109,10 @@ describe('JoinPageComponent', () => {
             }
         });
 
-        spyOn(window, 'alert');
         component['setupSocketListeners']();
         tick();
 
-        expect(window.alert).toHaveBeenCalledWith('Invalid code');
+        expect(mockAlertService.alert).toHaveBeenCalledWith('Invalid code');
         expect(mockRouter.navigate).not.toHaveBeenCalled();
     }));
 });

@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { PlayerService } from '@app/services/player.service';
 import { SocketResponse } from '@app/interfaces/socket-responses';
 import { GameRoomEvents } from '@common/gateway-events';
+import { AlertService } from '@app/services/alert.service';
 
 @Component({
     selector: 'app-join-page',
@@ -22,6 +23,7 @@ export class JoinPageComponent implements OnInit, OnDestroy {
         private router: Router,
         private socketService: SocketService,
         private playerService: PlayerService,
+        private alertService: AlertService,
     ) {}
 
     ngOnInit() {
@@ -54,7 +56,7 @@ export class JoinPageComponent implements OnInit, OnDestroy {
                 this.playerService.roomId = this.roomCode;
                 this.router.navigate([`/stats/${this.roomCode}`]).then();
             } else {
-                alert(response.message);
+                this.alertService.alert(response.message as string);
             }
         });
     }

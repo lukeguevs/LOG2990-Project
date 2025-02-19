@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { Player, VirtualPlayerTypes } from '@common/interfaces';
 import { GameRoomEvents } from '@common/gateway-events';
 import { SocketResponse } from '@app/interfaces/socket-responses';
+import { AlertService } from '@app/services/alert.service';
 
 interface SelectAvatarResponse {
     success: boolean;
@@ -35,6 +36,7 @@ export class PlayerService {
     constructor(
         private socketService: SocketService,
         private router: Router,
+        private alertService: AlertService,
     ) {
         this.setupListeners();
     }
@@ -52,7 +54,7 @@ export class PlayerService {
                 }
             })
             .catch((error) => {
-                alert(error.message);
+                this.alertService.alert(error.message);
             });
     }
     updateAvatars() {
@@ -72,7 +74,7 @@ export class PlayerService {
                 }
             })
             .catch((error) => {
-                alert(error.message);
+                this.alertService.alert(error.message);
             });
     }
     joinGame(roomId: string) {
@@ -90,13 +92,15 @@ export class PlayerService {
     private setupListeners() {
         this.socketService.isConnected().subscribe((isConnected) => {
             if (!isConnected) {
-                this.reset();
-                this.router.navigate(['/home']).then(() => alert('Vous avez quitté la partie'));
+                if (this.roomId !== '') {
+                    this.reset();
+                    this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitté la partie'));
+                }
             }
         });
         this.socketService.on<SocketResponse>(GameRoomEvents.KickUpdate, (data) => {
             this.reset();
-            if (data.message) this.router.navigate(['/home']).then(() => alert(data.message));
+            if (data.message) this.router.navigate(['/home']).then(() => this.alertService.alert(data.message as string));
         });
     }
     private reset() {

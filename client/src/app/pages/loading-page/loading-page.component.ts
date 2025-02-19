@@ -7,6 +7,7 @@ import { AVATARS } from '@common/avatar';
 import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
 import { LockResponse, SocketResponse } from '@app/interfaces/socket-responses';
 import { GameRoomEvents } from '@common/gateway-events';
+import { AlertService } from '@app/services/alert.service';
 
 const MAX_PLAYERS = 6;
 const MAX_N_COLUMNS = 3;
@@ -34,6 +35,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
+        private alertService: AlertService,
     ) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
@@ -72,7 +74,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     }
 
     startGame(): void {
-        alert(this.players);
+        this.alertService.alert(JSON.stringify(this.players));
     }
 
     leaveGame(): void {
