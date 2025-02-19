@@ -24,8 +24,8 @@ export class CardsComponent implements OnInit, OnDestroy {
     gameModeImage: string;
     maxPlayers: number;
     playersIcon: string = 'assets/players.png';
-    cardBG: string = 'assets/creation_cards_bg.png';
     private connectionSubscription: Subscription;
+    cardBackGround: string = 'assets/creation_cards_back_ground.png';
 
     constructor(
         private adminService: AdminService,

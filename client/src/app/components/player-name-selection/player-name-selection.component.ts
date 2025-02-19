@@ -14,7 +14,7 @@ import { Subscription } from 'rxjs';
 export class PlayerNameSelectionComponent implements OnInit, OnDestroy {
     @Input() isVisible: boolean = true;
     @Output() isVisibleChange = new EventEmitter<boolean>();
-    backGround: string = 'assets/creation_cards_bg.png';
+    backGround: string = 'assets/creation_cards_back_ground.png';
     username: string = '';
     id: string = '';
     private paramMapSubscription: Subscription;
