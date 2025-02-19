@@ -7,6 +7,7 @@ import { Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
 
 const DIGIT_MULTIPLIER = 10;
+const ID_LENGTH = 4;
 
 @Injectable()
 export class GameRoomService {
@@ -136,7 +137,7 @@ export class GameRoomService {
     private generateUniqueRoomId(): string {
         let roomId: string;
         do {
-            roomId = Array.from({ length: 4 }, () => Math.floor(Math.random() * DIGIT_MULTIPLIER)).join('');
+            roomId = Array.from({ length: ID_LENGTH }, () => Math.floor(Math.random() * DIGIT_MULTIPLIER)).join('');
         } while (this._rooms.has(roomId));
         return roomId;
     }
