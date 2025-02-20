@@ -51,6 +51,6 @@ export class PlayerNameSelectionComponent implements OnInit, OnDestroy {
         this.isVisible = false;
         this.isVisibleChange.emit(this.isVisible);
         this.playerService.player.name = this.username;
-        this.playerService.selectAvatar();
+        this.playerService.validateRoomId(1);
     }
 }

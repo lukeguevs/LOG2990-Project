@@ -49,6 +49,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
+        this.playerService.updateRoom();
         this.setupRoomUpdateListener();
     }
     ngOnDestroy() {

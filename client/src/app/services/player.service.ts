@@ -6,15 +6,13 @@ import { Player, VirtualPlayerTypes } from '@common/interfaces';
 import { GameRoomEvents } from '@common/gateway-events';
 import { SocketResponse } from '@app/interfaces/socket-responses';
 import { AlertService } from '@app/services/alert.service';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { environment } from 'src/environments/environment';
 
 interface SelectAvatarResponse {
-    success: boolean;
-    message?: string;
-    id?: string;
-    name?: string;
+    player: Player;
 }
 interface CreateGameResponse {
-    success: boolean;
     message?: string;
     roomId?: string;
 }
@@ -37,45 +35,63 @@ export class PlayerService {
         private socketService: SocketService,
         private router: Router,
         private alertService: AlertService,
+        private http: HttpClient,
     ) {
         this.setupListeners();
     }
-    selectAvatar(): void {
-        this.socketService
-            .sendMessageAndWait<SelectAvatarResponse>(GameRoomEvents.SelectAvatar, {
-                player: this.player,
-                roomId: this.roomId,
-            })
-            .then((response) => {
-                if (response.success && response.id && response.name) {
-                    this.player.id = response.id;
-                    this.player.name = response.name;
-                    this.router.navigate(['/loading/', this.roomId]).then();
+    validateRoomId(nextPage: number, roomId = this.roomId): void {
+        this.http.get(`${environment.serverUrl}/game-room/validate/${roomId}`).subscribe({
+            next: () => {
+                if (nextPage === 0) {
+                    this.roomId = roomId;
+                    this.joinGame(roomId);
+                    this.router.navigate(['/stats/', roomId]).then();
+                } else {
+                    this.selectAvatar();
                 }
-            })
-            .catch((error) => {
-                this.alertService.alert(error.message);
+            },
+            error: (error: HttpErrorResponse) => {
+                this.alertService.alert(error.error?.message);
+            },
+        });
+    }
+    selectAvatar(): void {
+        this.http
+            .post<SelectAvatarResponse>(`${environment.serverUrl}/game-room/selectAvatar`, { roomId: this.roomId, player: this.player })
+            .subscribe({
+                next: (response) => {
+                    this.player = response.player;
+                    this.updateAvatars();
+                    this.router.navigate(['/loading/', this.roomId]).then();
+                },
+                error: (error: HttpErrorResponse) => {
+                    this.alertService.alert(error.error?.message);
+                },
             });
     }
+    createGame(gameId: string): void {
+        this.http.post<CreateGameResponse>(`${environment.serverUrl}/game-room/create`, { gameId }).subscribe({
+            next: (response) => {
+                if (response.roomId) {
+                    this.roomId = response.roomId;
+                    this.player.isHost = true;
+                    this.joinGame(this.roomId);
+                    this.router.navigate(['/stats/', this.roomId]).then();
+                }
+            },
+            error: (error: HttpErrorResponse) => {
+                this.alertService.alert(error.error?.message);
+            },
+        });
+    }
+    updateRoom() {
+        this.socketService.sendMessage(GameRoomEvents.RoomUpdate, { roomId: this.roomId });
+    }
     updateAvatars() {
-        this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, this.roomId);
+        this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, { roomId: this.roomId });
     }
     kickPlayer(player: string) {
         this.socketService.sendMessage(GameRoomEvents.KickPlayer, { player, roomId: this.roomId });
-    }
-    createGame(gameId: string): void {
-        this.socketService
-            .sendMessageAndWait<CreateGameResponse>(GameRoomEvents.CreateGame, { gameId })
-            .then((response) => {
-                if (response.roomId && response.success) {
-                    this.roomId = response.roomId;
-                    this.player.isHost = true;
-                    this.router.navigate(['/stats/', this.roomId]).then();
-                }
-            })
-            .catch((error) => {
-                this.alertService.alert(error.message);
-            });
     }
     joinGame(roomId: string) {
         this.socketService.sendMessage(GameRoomEvents.JoinGame, { roomId });
@@ -96,6 +112,8 @@ export class PlayerService {
                     this.reset();
                     this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitté la partie'));
                 }
+            } else {
+                this.player.id = this.socketService.getSocketId();
             }
         });
         this.socketService.on<SocketResponse>(GameRoomEvents.KickUpdate, (data) => {
