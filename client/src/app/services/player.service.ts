@@ -16,6 +16,7 @@ interface CreateGameResponse {
     message?: string;
     roomId?: string;
 }
+const baseUrl = `${environment.serverUrl}/game-room`;
 
 @Injectable({
     providedIn: 'root',
@@ -40,7 +41,7 @@ export class PlayerService {
         this.setupListeners();
     }
     validateRoomId(nextPage: number, roomId = this.roomId): void {
-        this.http.get(`${environment.serverUrl}/game-room/validate/${roomId}`).subscribe({
+        this.http.get(`${baseUrl}/validate/${roomId}`).subscribe({
             next: () => {
                 if (nextPage === 0) {
                     this.roomId = roomId;
@@ -56,21 +57,19 @@ export class PlayerService {
         });
     }
     selectAvatar(): void {
-        this.http
-            .post<SelectAvatarResponse>(`${environment.serverUrl}/game-room/selectAvatar`, { roomId: this.roomId, player: this.player })
-            .subscribe({
-                next: (response) => {
-                    this.player = response.player;
-                    this.updateAvatars();
-                    this.router.navigate(['/loading/', this.roomId]).then();
-                },
-                error: (error: HttpErrorResponse) => {
-                    this.alertService.alert(error.error?.message);
-                },
-            });
+        this.http.post<SelectAvatarResponse>(`${baseUrl}/selectAvatar`, { roomId: this.roomId, player: this.player }).subscribe({
+            next: (response) => {
+                this.player = response.player;
+                this.updateAvatars();
+                this.router.navigate(['/loading/', this.roomId]).then();
+            },
+            error: (error: HttpErrorResponse) => {
+                this.alertService.alert(error.error?.message);
+            },
+        });
     }
     createGame(gameId: string): void {
-        this.http.post<CreateGameResponse>(`${environment.serverUrl}/game-room/create`, { gameId }).subscribe({
+        this.http.post<CreateGameResponse>(`${baseUrl}/create`, { gameId }).subscribe({
             next: (response) => {
                 if (response.roomId) {
                     this.roomId = response.roomId;
