@@ -3,8 +3,11 @@
     @for (row of board; track row; let rowIndex = $index) {
     <div class="row">
         @for (tile of row; track tile; let colIndex = $index) {
-        <div [class] = "tile" class="tile" [ngStyle]="{ width: getTileSize(), height: getTileSize() }" [attr.data-row]="rowIndex"
-            [attr.data-col]="colIndex" [class]="tile">
+        <div [class] = "tile" class="tile"
+            [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
+            [attr.data-row]="rowIndex"
+            [attr.data-col]="colIndex" [class]="tile"
+            (click)="onTileClick(rowIndex, colIndex)">
             <img alt="" [ngSrc]="getTileImage(rowIndex, colIndex)" draggable="false" fill/>
         </div>
         }
