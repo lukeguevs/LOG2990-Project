@@ -1,8 +1,8 @@
-import { BoardService } from '@app/services/game/game.service';
-import { AVATARS } from '@common/avatar';
-import { BASE_STAT, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
-import { Player, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
+import { Player, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
+import { AVATARS } from '@common/avatar';
+import { BASE_STAT, MAX_STAT, MIN_PLAYER, MAX_PLAYER } from '@common/constants';
+import { BoardService } from '@app/services/game/game.service';
 import { Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
 
