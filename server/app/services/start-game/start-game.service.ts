@@ -1,28 +1,37 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { ItemTypes } from '@common/constants';
 import { Player } from '@common/interfaces';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { GameService } from '../action-logic/action-logic.service';
 import { GameRoomService } from '../game-room/game-room.service';
 import { BoardService } from '../game/game.service';
 
 @Injectable()
 export class StartGameService {
-    private gameRoom: GameRoomService;
-    private boardService: BoardService;
-    public roomId: string;
-    private gameService: GameService;
+    roomId: string;
     private players: Player[];
-    
-    getPlayers(roomId: string){
+    private playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
+
+    constructor(
+        private gameService: GameService,
+        private gameRoom: GameRoomService,
+        private boardService: BoardService,
+        private logger:Logger,
+    ) {}
+
+    getPlayers() {
+        return this.players;
+    }
+
+    initPlayers(roomId: string) {
         const rooms = this.gameRoom.rooms;
         const roomData = rooms.get(roomId);
         this.players = roomData.players;
-        this.gameService.setPlayers(this.players);
+        this.gameService.initGame(this.players);
         this.roomId = roomId;
     }
 
-    async getGame(){
+    async getGame() {
         const rooms = this.gameRoom.rooms;
         const roomData = rooms.get(this.roomId);
         const mapId = roomData.mapId;
@@ -30,30 +39,40 @@ export class StartGameService {
     }
 
     async placePlayersOnSP(): Promise<CreateGameDto> {
-        const game = await this.getGame(); 
-        const board = game.board; 
-        const shuffledPlayers = this.shuffleArray(this.players); 
-    
-        for (const row of board) {
-            for (const cell of row) {
-                if (cell.item?.name === ItemTypes.STARTING_POINT && shuffledPlayers.length > 0) {
-                    const player = shuffledPlayers.shift(); 
-                    if (player) { 
+        const game = await this.getGame();
+        const board = game.board;
+        const shuffledPlayers = this.shuffleArray(this.players);
+
+        for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
+            const row = board[rowIndex];
+            for (let colIndex = 0; colIndex < row.length; colIndex++) {
+                const cell = row[colIndex];
+                if (cell.item?.name.includes(ItemTypes.STARTING_POINT) && shuffledPlayers.length > 0) {
+                    const player = shuffledPlayers.shift();
+                    if (player) {
                         cell.player = player;
+                        this.playerStartingPoints.set(player.id, { x: rowIndex, y: colIndex });
+                        player.position = { x: rowIndex, y: colIndex };
+                        this.logger.log('Player position:', player.position); 
+                        this.logger.log(`Player name: ${player.name} `);
                     }
                 }
             }
         }
-    
+        
+
         return game;
     }
-    
 
     private shuffleArray<T>(array: Player[]): Player[] {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]]; 
+            [array[i], array[j]] = [array[j], array[i]];
         }
         return array;
+    }
+
+    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
+        return this.playerStartingPoints.get(playerId);
     }
 }
