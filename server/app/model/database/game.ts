@@ -20,7 +20,7 @@ export class Game {
     gameMode: string;
 
     @ApiProperty()
-    @Prop({ default: false })
+    @Prop({ default: true })
     isHidden?: boolean;
 
     @ApiProperty()
