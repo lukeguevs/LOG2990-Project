@@ -1,5 +1,6 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/game/game.service';
+import { StartGameService } from '@app/services/start-game/start-game.service';
 import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
 import { Response } from 'express';
 
@@ -7,7 +8,9 @@ import { Response } from 'express';
 export class BoardController {
     private readonly logger = new Logger(BoardController.name);
 
-    constructor(private readonly boardService: BoardService) {}
+    constructor(private readonly boardService: BoardService,
+        private startGameService: StartGameService,
+    ) {}
 
     @Get()
     async getAllGames(@Res() response: Response): Promise<void> {
@@ -20,6 +23,14 @@ export class BoardController {
             this.logger.error('Erreur lors de la récupération des jeux', error.stack);
             response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
         }
+    }
+
+    @Post('/start')
+    async startGame(@Body('roomId') roomId: string) {
+      this.startGameService.initPlayers(roomId);
+      const map = await this.startGameService.placePlayersOnSP();
+      
+      return map;
     }
 
     @Get(':id')

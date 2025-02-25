@@ -12,7 +12,7 @@ import { InitGameComponent } from "../../components/init-game/init-game.componen
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameInfoComponent, PlayerInfoComponent, GameChatComponent, InitGameComponent],
+    imports: [ActiveGridComponent, GameInfoComponent, PlayerInfoComponent, GameChatComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent {

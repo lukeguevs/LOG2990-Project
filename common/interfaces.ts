@@ -83,7 +83,7 @@ export interface Grid {
     description: string;
     gameMode: string;
     isHidden: boolean;
-    gridSize: string;
+    gridSize: number;
     imagePayload: string;
     board: BoardCell[][];
     lastModified: string;

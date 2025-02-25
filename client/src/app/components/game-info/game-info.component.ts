@@ -1,7 +1,7 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { Grid } from '@common/interfaces';
 import { GameService } from '@app/services/game-service';
+import { Grid } from '@common/interfaces';
 
 @Component({
     selector: 'app-game-info',
@@ -20,7 +20,7 @@ export class GameInfoComponent implements OnInit {
         isHidden: false,
         name: '',
         description: '',
-        gridSize: '10',
+        gridSize: 10,
         imagePayload: '',
         lastModified: '',
     };
