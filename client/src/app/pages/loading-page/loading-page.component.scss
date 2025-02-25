@@ -1,33 +1,36 @@
 .container {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
-    padding: 20px;
+    top: 2vmin;
+    height: 50vmin;
+    padding: 3vmin;
     color: #fff;
     font-family: 'Arial', sans-serif;
-    gap: 5px;
+    gap: 0.6vmin;
     position: relative;
 }
 
 .access-code {
-    margin-top: 50px;
-    font-size: 30px;
+    margin-top: 5vmin;
+    font-size: 3.5vmin;
 }
 
 .lobby {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 1vmin;
 }
 
 .lobby button {
-    height: 40px;
+    height: 5.2vmin;
+    width: 5.2vmin;
     border: none;
     border-radius: 100%;
     cursor: pointer;
-    padding: 5px;
+    padding: 0.5vmin;
     transition: transform 0.2s;
     z-index: 1;
 }
@@ -41,7 +44,7 @@
 }
 
 .lobby button img {
-    width: 30px;
+    width: 4vmin;
 }
 
 .lobby button:disabled {
@@ -75,8 +78,8 @@
 }
 
 .loading-text {
-    margin-top: 20px;
-    font-size: 1.2rem;
+    margin-top: 3.5vmin;
+    font-size: 2vmin;
     color: #ffffff;
     white-space: nowrap;
     position: relative;
@@ -98,8 +101,8 @@
 
 .player-grid {
     display: grid;
-    margin-top: 30px;
-    gap: 30px;
+    margin-top: 3vmin;
+    gap: 3vmin;
     justify-content: center;
     align-items: start;
 }
@@ -117,68 +120,68 @@
     align-items: center;
 }
 
+.right-actions,
+.left-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: absolute;
+    width: 25%;
+}
+
+.right-actions {
+    bottom: -17vmin;
+    left: 3vmin;
+}
+
+.left-actions {
+    bottom: -30vmin;
+    right: 3vmin;
+}
+
 .right-actions button,
 .left-actions button {
-    width: 50vmin;
+    width: 100%;
 }
 
 .right-actions button:disabled,
 .left-actions button:disabled {
     color: black;
     background-color: white;
-    border: 2px solid #0056b3;
+    border: 0.5vmin solid #0056b3;
     opacity: 0.6;
     cursor: not-allowed;
 }
 
 .chat {
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 10px;
+    border: 0.2vmin solid #ccc;
+    border-radius: 0.8vmin;
+    padding: 1vmin;
     background-color: #3a3f47;
-    max-height: 200px;
+    max-height: 200vmin;
     overflow-y: auto;
     position: absolute;
-    top: 20px;
-    left: 20px;
-    width: 300px;
-}
-
-.right-actions {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: absolute;
-    top: 500px;
-    left: 20px;
-    width: 400px;
-}
-
-.left-actions {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: absolute;
-    top: 500px;
-    right: 20px;
-    width: 400px;
+    top: 2vmin;
+    left: 4vmin;
+    width: 36vmin;
+    font-size: 2vmin;
 }
 
 .type-prompt {
     position: absolute;
-    width: 45vmin;
-    top: 90px;
+    width: 87%;
+    top: 11.5vmin;
     left: 1vmin;
     background-color: rgba(255, 255, 255, 0.771);
     color: black;
-    padding: 10px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    padding: 1vmin;
+    border-radius: 0.5vmin;
+    box-shadow: 0 0 1vmin rgba(0, 0, 0, 0.3);
     z-index: 9999;
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 13px;
+    font-size: 1.3vmin;
 }
 
 .type-prompt-buttons {
@@ -189,28 +192,28 @@
 }
 
 .agressive-button {
-    margin-top: 5px;
+    margin-top: 0.5vmin;
     background-color: red;
     border: none;
-    padding: 5px;
+    padding: 0.5vmin;
     color: white;
-    border-radius: 3px;
-    margin-right: 5px;
+    border-radius: 0.3vmin;
+    margin-right: 0.5vmin;
     width: 100%;
-    font-size: 13px;
+    font-size: 1.3vmin;
     transition: transform 0.2s;
 }
 
 .defensive-button {
-    margin-top: 5px;
+    margin-top: 0.5vmin;
     background-color: blue;
     border: none;
-    padding: 5px;
+    padding: 0.5vmin;
     color: white;
-    border-radius: 3px;
-    margin-right: 5px;
+    border-radius: 0.3vmin;
+    margin-right: 0.5vmin;
     width: 100%;
-    font-size: 13px;
+    font-size: 1.3vmin;
     transition: transform 0.2s;
 }
 

@@ -1,6 +1,6 @@
 export interface SocketResponse {
     success: boolean;
-    message?: string;
+    message: string;
 }
 export interface LockResponse {
     isLocked: boolean;

@@ -9,6 +9,7 @@ import { GameRoomGateway } from './gateways/game-room.gateway';
 import { StartGameService } from './services/start-game/start-game.service';
 import { GameService } from './services/action-logic/action-logic.service';
 import { GameGateway } from './gateways/game-logic.gateway';
+import { GameRoomController } from '@app/controllers/game-room/game-room.controller';
 
 @Module({
     imports: [
@@ -25,7 +26,7 @@ import { GameGateway } from './gateways/game-logic.gateway';
         }),
         MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
     ],
-    controllers: [BoardController],
+    controllers: [BoardController, GameRoomController],
     providers: [BoardService, Logger, GameRoomGateway, GameRoomService, StartGameService, GameService, GameGateway],
 })
 export class AppModule {}

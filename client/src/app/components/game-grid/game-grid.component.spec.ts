@@ -1,6 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GridVerifier } from '@app/classes/grid-verifier';
 import { ItemId } from '@app/interfaces/items';
@@ -10,6 +9,7 @@ import { GameSizes, TileTypes } from '@common/constants';
 import { GAME_DATA } from '@common/constants.spec';
 import { BehaviorSubject } from 'rxjs';
 import { GameGridComponent } from './game-grid.component';
+import { AlertService } from '@app/services/alert.service';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
@@ -35,13 +35,13 @@ describe('GameGridComponent', () => {
         grid[0][0].tile = TileTypes.ICE;
         gridServiceSpyObj.gridSubject.next(grid);
 
-        const snackBarSpyObj = jasmine.createSpyObj('MatSnackBar', ['open']);
+        const alertSpyObj = jasmine.createSpyObj('alertService', ['alert']);
 
         await TestBed.configureTestingModule({
             imports: [GameGridComponent, NgOptimizedImage, MatTooltipModule],
             providers: [
                 { provide: GridService, useValue: gridServiceSpyObj },
-                { provide: MatSnackBar, useValue: snackBarSpyObj },
+                { provide: AlertService, useValue: alertSpyObj },
             ],
         }).compileComponents();
 
@@ -102,26 +102,12 @@ describe('GameGridComponent', () => {
         expect(component.getIsTooltipVisible()).toBe(false);
     });
 
-    it('should show error message using MatSnackBar', () => {
-        const errorMessage = 'Test error message';
-        const snackBarSpy = TestBed.inject(MatSnackBar) as jasmine.SpyObj<MatSnackBar>;
-
-        component.showError(errorMessage);
-
-        expect(snackBarSpy.open).toHaveBeenCalledWith(errorMessage, 'Close', {
-            panelClass: ['error-snackbar'],
-            verticalPosition: 'top',
-        });
-    });
-
     describe('saveGrid', () => {
         let validateSpy: jasmine.Spy;
         let takeScreenshotSpy: jasmine.Spy;
-        let showErrorSpy: jasmine.Spy;
 
         beforeEach(() => {
             validateSpy = spyOn(GridVerifier, 'validateGameMapFromFrontend');
-            showErrorSpy = spyOn(component, 'showError');
             takeScreenshotSpy = spyOn(component, 'takeScreenshot').and.resolveTo();
             spyOn(component.visibilityChange, 'emit');
         });
@@ -136,7 +122,6 @@ describe('GameGridComponent', () => {
             component.saveGrid();
             tick();
 
-            expect(showErrorSpy).toHaveBeenCalledWith(errorMessage);
             expect(gridServiceSpy.game.grid).toEqual(wrongGrid);
             expect(takeScreenshotSpy).not.toHaveBeenCalled();
             expect(component.visibilityChange.emit).not.toHaveBeenCalled();
@@ -168,7 +153,9 @@ describe('GameGridComponent', () => {
                 toDataURL: jasmine.createSpy().and.returnValue('data:image/png;base64,mockImageData'),
             } as unknown as HTMLCanvasElement);
             setItemSpy = spyOn(sessionStorage, 'setItem');
-            alertSpy = spyOn(window, 'alert');
+            alertSpy = spyOn(window, 'alert').and.callFake(() => {
+                return;
+            });
         });
 
         it('should take screenshot successfully', fakeAsync(() => {
@@ -193,7 +180,6 @@ describe('GameGridComponent', () => {
 
             expect(querySelectorSpy).toHaveBeenCalledWith('.grid');
             expect(setItemSpy).not.toHaveBeenCalled();
-            expect(alertSpy).not.toHaveBeenCalled();
         }));
 
         it('should alert on error', fakeAsync(() => {

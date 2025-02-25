@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { LockResponse } from '@app/interfaces/socket-responses';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
+import { LockResponse, SocketResponse } from '@app/interfaces/socket-responses';
+import { GameRoomEvents } from '@common/gateway-events';
 
 const MAX_PLAYERS = 6;
 const MAX_N_COLUMNS = 3;
@@ -20,7 +21,7 @@ const N_LOADING_DOTS = 3;
     imports: [CommonModule, PlayerCardComponent],
     standalone: true,
 })
-export class LoadingPageComponent implements OnInit {
+export class LoadingPageComponent implements OnInit, OnDestroy {
     isLocked: boolean = false;
     isLoading: boolean = true;
     loadingDots: string = '';
@@ -48,11 +49,17 @@ export class LoadingPageComponent implements OnInit {
     }
 
     ngOnInit() {
+        this.playerService.updateRoom();
         this.setupRoomUpdateListener();
+    }
+    ngOnDestroy() {
+        this.socketService.off<SocketResponse>(GameRoomEvents.RoomUpdate);
+        this.socketService.off<SocketResponse>(GameRoomEvents.ToggleLock);
     }
 
     checkLoadingState() {
         this.isLoading = this.players.length < this.maxPlayers && !this.isLocked;
+        if (!this.isLoading) this.isVirtualPlayerTypeVisible = false;
     }
 
     addVirtualPlayer(): void {
@@ -61,7 +68,6 @@ export class LoadingPageComponent implements OnInit {
 
     onChooseVirtualPlayerType(type: string): void {
         if (this.players.length < this.maxPlayers) {
-            // change to add VP
             this.playerService.addVirtualPlayer(type as VirtualPlayerTypes);
             this.checkLoadingState();
         }
@@ -97,7 +103,7 @@ export class LoadingPageComponent implements OnInit {
     }
 
     private setupRoomUpdateListener() {
-        this.socketService.on<RoomData>('roomUpdateResponse', (data) => {
+        this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (data) => {
             if (data && Array.isArray(data.players)) {
                 this.players = data.players;
                 this.maxPlayers = data.playerMax;
@@ -106,7 +112,7 @@ export class LoadingPageComponent implements OnInit {
                 this.checkLoadingState();
             }
         });
-        this.socketService.on<LockResponse>('toggleLock', (data) => {
+        this.socketService.on<LockResponse>(GameRoomEvents.ToggleLock, (data) => {
             if (data) {
                 this.isLocked = data.isLocked;
                 this.checkLoadingState();

@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { AvatarIconComponent } from '@app/components/avatar-icon/avatar-icon.component';
 import { CharacterStatsComponent } from '@app/components/character-stats/character-stats.component';
 import { PlayerNameSelectionComponent } from '@app/components/player-name-selection/player-name-selection.component';
@@ -9,7 +8,7 @@ import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 @Component({
     selector: 'app-stats-page',
-    imports: [CommonModule, RouterLink, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
+    imports: [CommonModule, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
     standalone: true,
     templateUrl: './stats-page.component.html',
     styleUrl: './stats-page.component.scss',
