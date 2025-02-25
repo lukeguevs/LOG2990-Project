@@ -8,7 +8,8 @@ import { Response } from 'express';
 export class BoardController {
     private readonly logger = new Logger(BoardController.name);
 
-    constructor(private readonly boardService: BoardService,
+    constructor(
+        private readonly boardService: BoardService,
         private startGameService: StartGameService,
     ) {}
 
@@ -27,10 +28,10 @@ export class BoardController {
 
     @Post('/start')
     async startGame(@Body('roomId') roomId: string) {
-      this.startGameService.initPlayers(roomId);
-      const map = await this.startGameService.placePlayersOnSP();
-      
-      return map;
+        this.startGameService.initPlayers(roomId);
+        const map = await this.startGameService.placePlayersOnSP();
+
+        return map;
     }
 
     @Get(':id')

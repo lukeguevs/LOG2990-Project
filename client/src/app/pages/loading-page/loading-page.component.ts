@@ -75,7 +75,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     }
 
     startGame(): void {
-        this.router.navigate([`/game`]).then();
+        this.router.navigate(['/game']).then();
     }
 
     leaveGame(): void {

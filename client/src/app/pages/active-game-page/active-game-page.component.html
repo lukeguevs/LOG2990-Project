@@ -1,11 +1,9 @@
 <div class="game-layout">
     <div class="side-panel">
-        <app-game-info></app-game-info>
-        <app-player-info></app-player-info>
     </div>
 
     <div class="main-grid">
-        <app-active-grid (onTileClick)="onTileClick($event)"></app-active-grid>
+        <app-active-grid (tileClick)="tileClick($event)"></app-active-grid>
     </div>
 
     <div class="chat-panel">

@@ -1,10 +1,10 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
+import { GameService } from '@app/services/action-logic/action-logic.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { BoardService } from '@app/services/game/game.service';
 import { ItemTypes } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
-import { GameService } from '../action-logic/action-logic.service';
-import { GameRoomService } from '../game-room/game-room.service';
-import { BoardService } from '../game/game.service';
 
 @Injectable()
 export class StartGameService {
@@ -16,7 +16,7 @@ export class StartGameService {
         private gameService: GameService,
         private gameRoom: GameRoomService,
         private boardService: BoardService,
-        private logger:Logger,
+        private logger: Logger,
     ) {}
 
     getPlayers() {
@@ -29,6 +29,10 @@ export class StartGameService {
         this.players = roomData.players;
         this.gameService.initGame(this.players);
         this.roomId = roomId;
+    }
+
+    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
+        return this.playerStartingPoints.get(playerId);
     }
 
     async getGame() {
@@ -53,26 +57,21 @@ export class StartGameService {
                         cell.player = player;
                         this.playerStartingPoints.set(player.id, { x: rowIndex, y: colIndex });
                         player.position = { x: rowIndex, y: colIndex };
-                        this.logger.log('Player position:', player.position); 
+                        this.logger.log('Player position:', player.position);
                         this.logger.log(`Player name: ${player.name} `);
                     }
                 }
             }
         }
-        
 
         return game as Grid;
     }
 
-    private shuffleArray<T>(array: Player[]): Player[] {
+    private shuffleArray<Player>(array: Player[]): Player[] {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [array[i], array[j]] = [array[j], array[i]];
         }
         return array;
-    }
-
-    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
-        return this.playerStartingPoints.get(playerId);
     }
 }

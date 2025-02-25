@@ -1,6 +1,7 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { AlertService } from '@app/services/alert.service';
 import { PlayerService } from '@app/services/player.service';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
@@ -18,7 +19,7 @@ import { environment } from 'src/environments/environment';
 export class ActiveGridComponent implements OnInit {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    @Output() onTileClick = new EventEmitter<{ x: number; y: number }>();
+    @Output() tileClick = new EventEmitter<{ x: number; y: number }>();
 
     private _grid: Grid;
 
@@ -26,6 +27,7 @@ export class ActiveGridComponent implements OnInit {
     constructor(
         private playerService: PlayerService,
         private http: HttpClient,
+        private alertService: AlertService,
     ) {}
 
     get board() {
@@ -35,20 +37,17 @@ export class ActiveGridComponent implements OnInit {
     uploadGame(roomId: string): Observable<Grid> {
         return this.http.post<Grid>(this.apiUrl, { roomId });
     }
-    
+
     ngOnInit() {
         const roomId = this.playerService.roomId;
-    
+
         this.uploadGame(roomId).subscribe({
             next: (mapData) => {
-                console.log('Game started, map received:', mapData);
                 this._grid = mapData;
-                console.log('test:', this._grid);
-                console.log('grideSize:', mapData.gridSize);
             },
             error: (error) => {
-                console.error('Error:', error);
-            }
+                this.alertService.alert(error);
+            },
         });
     }
 
@@ -58,11 +57,11 @@ export class ActiveGridComponent implements OnInit {
 
     getPlayerAvatar(rowIndex: number, colIndex: number): string {
         const player = this._grid.board[rowIndex][colIndex]?.player;
-        
-        if (!player?.avatar) return "";
-        
-        return AVATARS.find(avatar => avatar.name === player.avatar)?.image as string;
-    }    
+
+        if (!player?.avatar) return '';
+
+        return AVATARS.find((avatar) => avatar.name === player.avatar)?.image as string;
+    }
 
     getTileSize() {
         return `calc(90vmin / ${this._grid.gridSize})`;
