@@ -2,11 +2,11 @@ import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { PlayerService } from '@app/services/player.service';
+import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
 import { Grid } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { AVATARS } from '@common/avatar';
 
 @Component({
     selector: 'app-active-grid',
@@ -20,17 +20,8 @@ export class ActiveGridComponent implements OnInit {
     @Output() visibilityChange = new EventEmitter<boolean>();
     @Output() onTileClick = new EventEmitter<{ x: number; y: number }>();
 
-    private _grid: Grid = {
-        _id: '',
-        gameMode: '',
-        board: [],
-        isHidden: false,
-        name: '',
-        description: '',
-        gridSize: 10,
-        imagePayload: '',
-        lastModified: '',
-    };
+    private _grid: Grid;
+
     private readonly apiUrl = environment.serverUrl + '/game/start';
     constructor(
         private playerService: PlayerService,
@@ -60,15 +51,18 @@ export class ActiveGridComponent implements OnInit {
             }
         });
     }
-    
 
     getTileImage(rowIndex: number, colIndex: number) {
         return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
     }
 
-    getPlayerImage(rowIndex: number, colIndex: number) {
-        return AVATARS[0];
-    }
+    getPlayerAvatar(rowIndex: number, colIndex: number): string {
+        const player = this._grid.board[rowIndex][colIndex]?.player;
+        
+        if (!player?.avatar) return "";
+        
+        return AVATARS.find(avatar => avatar.name === player.avatar)?.image as string;
+    }    
 
     getTileSize() {
         return `calc(90vmin / ${this._grid.gridSize})`;

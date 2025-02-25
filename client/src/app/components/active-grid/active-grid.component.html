@@ -9,6 +9,9 @@
             [attr.data-col]="colIndex" [class]="tile"
             (click)="onTileClick.emit({x:rowIndex, y: colIndex})">
             <img alt="" [ngSrc]="getTileImage(rowIndex, colIndex)" draggable="false" fill/>
+            @if (board[rowIndex][colIndex].player) {
+                <img alt="" [ngSrc]="getPlayerAvatar(rowIndex, colIndex)" draggable="false" fill/>
+            }
         </div>
         }
     </div>
