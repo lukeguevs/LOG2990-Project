@@ -2,17 +2,13 @@
     display: grid;
     grid-template-columns: 20vmin 1fr 15vmin;
     gap: 2vmin;
-    height: 100vh;
+    height: 90vmin;
+    width: 100vmin;
     box-sizing: border-box;
 }
 
-.side-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 40vmin;
-}
-
 .main-grid {
+    position: absolute;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -21,11 +17,34 @@
 }
 
 .chat-panel {
-    display: flex;
+    position: absolute;
     left: 10vmin;
     top: 80vmin;
     flex-direction: column;
     align-items: center;
     gap: 2vmin;
     position: absolute;
+}
+
+.turn{
+    position: absolute;
+    left: 25vmin;
+    top: 80vmin;
+}
+.action{
+    position: absolute;
+    left: 2vmin;
+    top: 80vmin;
+}
+
+.active-game{
+    width: 20vmin;
+    height: 10vmin;
+}
+
+.quit{
+    position: absolute;
+    width: 30vmin;
+    top: 80vmin;
+    left: 150vmin;
 }
