@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { PlayerService } from '@app/services/player.service';
 
 @Component({
@@ -8,7 +7,7 @@ import { PlayerService } from '@app/services/player.service';
     standalone: true,
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.scss'],
-    imports: [RouterLink]
+    imports: [RouterLink],
 })
 export class HeaderComponent {
     constructor(
