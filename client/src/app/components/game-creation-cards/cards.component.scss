@@ -13,7 +13,7 @@
     box-shadow:
         0px 0px 0px 0.5vmin #0066cc,
         0px 0px 0px 1vmin #0099ff,
-        0px 0px 0px 1vmin #33afff;
+        0px 0px 0px 1.5vmin #33afff;
     margin-bottom: 6vmin;
     justify-self: center;
     cursor: pointer;
@@ -22,9 +22,9 @@
 .card:hover {
     transform: scale(1.05);
     box-shadow:
-        0px 0px 0px 1vmin #0066cc,
-        0px 0px 0px 2vmin #0099ff,
-        0px 0px 0px 1vmin #33afff;
+        0px 0px 0px 0.6vmin #0066cc,
+        0px 0px 0px 1.2vmin #0099ff,
+        0px 0px 0px 2.1vmin #33afff;
 }
 
 .card img {
