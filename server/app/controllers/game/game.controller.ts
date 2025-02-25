@@ -25,13 +25,12 @@ export class BoardController {
         }
     }
 
-    @Get('/start')
+    @Post('/start')
     async startGame(@Body('roomId') roomId: string) {
       this.startGameService.initPlayers(roomId);
       const map = await this.startGameService.placePlayersOnSP();
       
-      this.logger.log('Map is sent:', map);
-      return { message: 'Game started', map };
+      return map;
     }
 
     @Get(':id')
