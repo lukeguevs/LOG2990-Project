@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { LockResponse } from '@app/interfaces/socket-responses';
 import { ActionLogicService } from '@app/services/action-logic.service';
@@ -35,6 +36,7 @@ export class LoadingPageComponent implements OnInit {
         private socketService: SocketService,
         private playerService: PlayerService,
         private actionLogicService: ActionLogicService,
+        private router: Router,
     ) {
         setInterval(() => {
             this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
@@ -70,8 +72,9 @@ export class LoadingPageComponent implements OnInit {
 
     startGame(): void {
         alert(this.players);
-        const roomId = this.playerService.roomId; 
+        const roomId = this.getRoomId(); 
         this.actionLogicService.startGame(roomId);
+        this.router.navigate([`/game`]).then();
     }
 
     leaveGame(): void {

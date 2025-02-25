@@ -43,4 +43,18 @@ export class ActionLogicService {
     });
   }
 
+  onGameStarted(): Observable<any> {
+    return new Observable(observer => {
+      const callback = (data: any) => {
+        console.log('Game started event received:', data); 
+        observer.next(data);
+      };
+      
+      this.socketService.on('gameStarted', callback);
+      
+      return () => this.socketService.off('gameStarted', callback);
+    });
+  }
+  
+
 }

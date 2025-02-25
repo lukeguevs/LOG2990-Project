@@ -8,17 +8,23 @@ import { BoardService } from '../game/game.service';
 
 @Injectable()
 export class StartGameService {
-    private gameRoom: GameRoomService;
-    private boardService: BoardService;
     public roomId: string;
-    private gameService: GameService;
     private players: Player[];
-    
-    getPlayers(roomId: string){
+    constructor(
+        private gameService: GameService,
+        private gameRoom: GameRoomService,
+        private boardService: BoardService,
+    ) {}
+
+    getPlayers(){
+        return this.players;
+    }    
+
+    initPlayers(roomId: string){
         const rooms = this.gameRoom.rooms;
         const roomData = rooms.get(roomId);
         this.players = roomData.players;
-        this.gameService.setPlayers(this.players);
+        this.gameService.initGame(this.players);
         this.roomId = roomId;
     }
 

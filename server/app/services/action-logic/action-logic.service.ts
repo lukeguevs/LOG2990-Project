@@ -7,7 +7,7 @@ const ESCAPE_PERCENTAGE = 0.3;
 export class GameService {
     private gameState: GameState = { players: [], activePlayerId: '', doors: [] };
    
-    setPlayers(players: Player[]){
+    initGame(players: Player[]){
         this.gameState.players = players;
     }
 
