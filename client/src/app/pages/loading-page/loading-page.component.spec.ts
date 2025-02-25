@@ -18,7 +18,7 @@ describe('LoadingPageComponent', () => {
     let mockSocketService: jasmine.SpyObj<SocketService>;
 
     beforeEach(async () => {
-        mockPlayerService = jasmine.createSpyObj('PlayerService', ['toggleLock', 'quitGame', 'addVirtualPlayer', 'kickPlayer'], {
+        mockPlayerService = jasmine.createSpyObj('PlayerService', ['updateRoom', 'toggleLock', 'quitGame', 'addVirtualPlayer', 'kickPlayer'], {
             player: { isHost: true },
             roomId: '1234',
         });
@@ -101,7 +101,6 @@ describe('LoadingPageComponent', () => {
                 { id: '2', name: 'Nicolas' },
             ] as Player[],
             selectedAvatars: ['Archer', 'Cubic'],
-            joiningList: [{ id: '3', name: 'Lucas' }] as Player[],
             isLocked: true,
         };
 

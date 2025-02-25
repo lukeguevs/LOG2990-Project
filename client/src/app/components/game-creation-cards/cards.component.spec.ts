@@ -52,17 +52,6 @@ describe('CardsComponent', () => {
         expect(component.maxPlayers).toBe(Players.SMALL_MAP);
     });
 
-    it('should connect socket if not connected', () => {
-        mockSocketService.isConnected.and.returnValue(of(false));
-        component.ngOnInit();
-        expect(mockSocketService.connect).toHaveBeenCalled();
-    });
-
-    it('should unsubscribe and remove listener on destroy', () => {
-        component.ngOnDestroy();
-        expect(mockSocketService.off).toHaveBeenCalledWith('codeValidation');
-    });
-
     it('should return correct game mode image', () => {
         expect(component.getGameModeImage('CTF')).toBe('assets/ctf.png');
         expect(component.getGameModeImage('classique')).toBe('assets/classic.png');

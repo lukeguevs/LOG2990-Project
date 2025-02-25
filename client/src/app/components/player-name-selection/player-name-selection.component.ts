@@ -1,8 +1,7 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player.service';
-import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-player-name-selection',
@@ -11,30 +10,16 @@ import { Subscription } from 'rxjs';
     templateUrl: './player-name-selection.component.html',
     styleUrl: './player-name-selection.component.scss',
 })
-export class PlayerNameSelectionComponent implements OnInit, OnDestroy {
+export class PlayerNameSelectionComponent {
     @Input() isVisible: boolean = true;
     @Output() isVisibleChange = new EventEmitter<boolean>();
     backGround: string = 'assets/creation_cards_back_ground.png';
     username: string = '';
-    id: string = '';
-    private paramMapSubscription: Subscription;
 
     constructor(
-        private route: ActivatedRoute,
         private playerService: PlayerService,
+        private router: Router,
     ) {}
-
-    ngOnInit() {
-        this.paramMapSubscription = this.route.paramMap.subscribe((params) => {
-            this.id = params.get('id') as string;
-        });
-    }
-
-    ngOnDestroy() {
-        if (this.paramMapSubscription) {
-            this.paramMapSubscription.unsubscribe();
-        }
-    }
 
     validateUsername(): boolean {
         if (this.username.trim()) {
@@ -47,10 +32,15 @@ export class PlayerNameSelectionComponent implements OnInit, OnDestroy {
         this.isVisible = false;
         this.isVisibleChange.emit(this.isVisible);
     }
-    validateButtonClick() {
+    async validateButtonClick() {
         this.isVisible = false;
         this.isVisibleChange.emit(this.isVisible);
         this.playerService.player.name = this.username;
-        this.playerService.validateRoomId(1);
+        this.playerService.validateRoomId().then((response) => {
+            if (response) {
+                this.playerService.selectAvatar();
+                this.router.navigate(['/stats/', response]).then();
+            }
+        });
     }
 }

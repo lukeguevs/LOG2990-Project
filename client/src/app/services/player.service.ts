@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
@@ -8,6 +8,7 @@ import { SocketResponse } from '@app/interfaces/socket-responses';
 import { AlertService } from '@app/services/alert.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
+import { Subject, takeUntil } from 'rxjs';
 
 interface SelectAvatarResponse {
     player: Player;
@@ -21,7 +22,7 @@ const baseUrl = `${environment.serverUrl}/game-room`;
 @Injectable({
     providedIn: 'root',
 })
-export class PlayerService {
+export class PlayerService implements OnDestroy {
     player: Player = {
         name: '',
         id: '',
@@ -31,6 +32,7 @@ export class PlayerService {
     };
     roomId: string;
     selectedAvatars: string[] = [];
+    private destroy$ = new Subject<void>();
 
     constructor(
         private socketService: SocketService,
@@ -40,20 +42,20 @@ export class PlayerService {
     ) {
         this.setupListeners();
     }
-    validateRoomId(nextPage: number, roomId = this.roomId): void {
-        this.http.get(`${baseUrl}/validate/${roomId}`).subscribe({
-            next: () => {
-                if (nextPage === 0) {
-                    this.roomId = roomId;
-                    this.joinGame(roomId);
-                    this.router.navigate(['/stats/', roomId]).then();
-                } else {
-                    this.selectAvatar();
-                }
-            },
-            error: (error: HttpErrorResponse) => {
-                this.alertService.alert(error.error?.message);
-            },
+    ngOnDestroy() {
+        this.destroy$.next();
+        this.destroy$.complete();
+        this.socketService.off(GameRoomEvents.KickUpdate);
+    }
+    async validateRoomId(roomId = this.roomId): Promise<string> {
+        return new Promise((resolve, reject) => {
+            this.http.get(`${baseUrl}/validate/${roomId}`).subscribe({
+                next: () => resolve(roomId),
+                error: (error: HttpErrorResponse) => {
+                    this.alertService.alert(error.error.message);
+                    reject(error);
+                },
+            });
         });
     }
     selectAvatar(): void {
@@ -105,16 +107,21 @@ export class PlayerService {
         this.socketService.sendMessage(GameRoomEvents.ToggleLock, { roomId: this.roomId });
     }
     private setupListeners() {
-        this.socketService.isConnected().subscribe((isConnected) => {
-            if (!isConnected) {
-                if (this.roomId !== '') {
-                    this.reset();
-                    this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitté la partie'));
+        this.socketService
+            .isConnected()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((isConnected) => {
+                if (!isConnected) {
+                    if (this.roomId) {
+                        this.reset();
+                        this.router.navigate(['/home']).then(() => {
+                            this.alertService.alert('Vous avez quitté la partie');
+                        });
+                    }
+                } else {
+                    this.player.id = this.socketService.getSocketId();
                 }
-            } else {
-                this.player.id = this.socketService.getSocketId();
-            }
-        });
+            });
         this.socketService.on<SocketResponse>(GameRoomEvents.KickUpdate, (data) => {
             this.reset();
             if (data.message) this.router.navigate(['/home']).then(() => this.alertService.alert(data.message as string));

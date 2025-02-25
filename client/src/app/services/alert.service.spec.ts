@@ -1,33 +1,45 @@
 import { TestBed } from '@angular/core/testing';
-import { AlertService } from './alert.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router, NavigationStart } from '@angular/router';
+import { Subject } from 'rxjs';
+import { AlertService } from './alert.service';
 
 describe('AlertService', () => {
     let service: AlertService;
-    let snackBarSpy: jasmine.SpyObj<MatSnackBar>;
+    let snackBarMock: jasmine.SpyObj<MatSnackBar>;
+    let routerMock: jasmine.SpyObj<Router>;
+    let routerEvents: Subject<unknown>;
 
     beforeEach(() => {
-        const spy = jasmine.createSpyObj('MatSnackBar', ['open']);
+        snackBarMock = jasmine.createSpyObj('MatSnackBar', ['open', 'dismiss']);
+        routerEvents = new Subject();
+        routerMock = jasmine.createSpyObj('Router', [], { events: routerEvents.asObservable() });
 
         TestBed.configureTestingModule({
-            providers: [AlertService, { provide: MatSnackBar, useValue: spy }],
+            providers: [AlertService, { provide: MatSnackBar, useValue: snackBarMock }, { provide: Router, useValue: routerMock }],
         });
-
         service = TestBed.inject(AlertService);
-        snackBarSpy = TestBed.inject(MatSnackBar) as jasmine.SpyObj<MatSnackBar>;
     });
 
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should open a snackbar with the correct message and options', () => {
-        const testMessage = 'Test error message';
-        service.alert(testMessage);
-
-        expect(snackBarSpy.open).toHaveBeenCalledWith(testMessage, 'Close', {
+    it('should open snackbar when alert is called', () => {
+        service.alert('Test message');
+        expect(snackBarMock.open).toHaveBeenCalledWith('Test message', 'Fermer', {
             panelClass: ['error-snackbar'],
             verticalPosition: 'top',
         });
+    });
+
+    it('should dismiss snackbar on NavigationStart event', () => {
+        routerEvents.next(new NavigationStart(1, ''));
+        expect(snackBarMock.dismiss).toHaveBeenCalled();
+    });
+
+    it('should not dismiss snackbar on non-NavigationStart events', () => {
+        routerEvents.next({ id: 1, url: '' });
+        expect(snackBarMock.dismiss).not.toHaveBeenCalled();
     });
 });
