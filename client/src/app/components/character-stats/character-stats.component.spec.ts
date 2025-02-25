@@ -1,14 +1,21 @@
-import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BASE_STATS, CharacterStatsComponent, UPGRADED_STATS } from './character-stats.component';
+import { CharacterStatsComponent } from './character-stats.component';
+import { PlayerService } from '@app/services/player.service';
+import { BASE_STAT, BOOST, MAX_STAT } from '@common/constants';
 
 describe('CharacterStatsComponent', () => {
     let component: CharacterStatsComponent;
     let fixture: ComponentFixture<CharacterStatsComponent>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
 
     beforeEach(async () => {
+        mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
+            player: { stats: {} },
+        });
+
         await TestBed.configureTestingModule({
-            imports: [CommonModule, CharacterStatsComponent],
+            imports: [CharacterStatsComponent],
+            providers: [{ provide: PlayerService, useValue: mockPlayerService }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(CharacterStatsComponent);
@@ -20,44 +27,67 @@ describe('CharacterStatsComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should initialize stats correctly', () => {
-        expect(component.life).toBe(BASE_STATS);
-        expect(component.speed).toBe(BASE_STATS);
-        expect(component.attack).toBe(BASE_STATS);
-        expect(component.defense).toBe(BASE_STATS);
-        expect(component.max).toBe(UPGRADED_STATS);
+    it('should initialize stats with BASE_STAT', () => {
+        expect(component.stats).toEqual({
+            life: BASE_STAT,
+            speed: BASE_STAT,
+            attack: BASE_STAT,
+            defense: BASE_STAT,
+        });
     });
 
-    it('should toggle life and reset speed when maxed', () => {
-        component.toggleStatLS('life');
-        expect(component.life).toBe(UPGRADED_STATS);
-        expect(component.speed).toBe(BASE_STATS);
-        component.toggleStatLS('speed');
-        expect(component.speed).toBe(UPGRADED_STATS);
-        expect(component.life).toBe(BASE_STATS);
+    it('should set player stats in constructor', () => {
+        expect(mockPlayerService.player.stats).toEqual(component.stats);
     });
 
-    it('should toggle attack and reset defense when maxed', () => {
-        component.toggleStatAD('attack');
-        expect(component.attack).toBe(UPGRADED_STATS);
-        expect(component.defense).toBe(BASE_STATS);
-        component.toggleStatAD('defense');
-        expect(component.defense).toBe(UPGRADED_STATS);
-        expect(component.attack).toBe(BASE_STATS);
+    describe('canValidate', () => {
+        it('should return true when conditions are met', () => {
+            component.stats = { life: MAX_STAT, speed: BASE_STAT, attack: MAX_STAT, defense: BASE_STAT };
+            expect(component.canValidate()).toBeTrue();
+        });
+
+        it('should return false when conditions are not met', () => {
+            component.stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
+            expect(component.canValidate()).toBeFalse();
+        });
     });
 
-    it('should not exceed max stats', () => {
-        component.toggleStatLS('life');
-        component.toggleStatLS('life');
-        expect(component.life).toBe(UPGRADED_STATS);
+    describe('toggleStatLS', () => {
+        it('should boost life and reset speed', () => {
+            component.toggleStatLS('life');
+            expect(component.stats.life).toBe(BASE_STAT + BOOST);
+            expect(component.stats.speed).toBe(BASE_STAT);
+        });
+
+        it('should boost speed and reset life', () => {
+            component.toggleStatLS('speed');
+            expect(component.stats.speed).toBe(BASE_STAT + BOOST);
+            expect(component.stats.life).toBe(BASE_STAT);
+        });
     });
 
-    it('should not decrease stats below base value', () => {
-        component.toggleStatLS('speed');
-        expect(component.life).toBe(BASE_STATS);
-        expect(component.speed).toBe(UPGRADED_STATS);
+    describe('toggleStatAD', () => {
+        it('should boost attack and reset defense', () => {
+            component.toggleStatAD('attack');
+            expect(component.stats.attack).toBe(BASE_STAT + BOOST);
+            expect(component.stats.defense).toBe(BASE_STAT);
+        });
+
+        it('should boost defense and reset attack', () => {
+            component.toggleStatAD('defense');
+            expect(component.stats.defense).toBe(BASE_STAT + BOOST);
+            expect(component.stats.attack).toBe(BASE_STAT);
+        });
+    });
+
+    it('should emit isValidChange when stats are updated', () => {
+        spyOn(component.isValidChange, 'emit');
         component.toggleStatLS('life');
-        expect(component.life).toBe(UPGRADED_STATS);
-        expect(component.speed).toBe(BASE_STATS);
+        expect(component.isValidChange.emit).toHaveBeenCalled();
+    });
+
+    it('should update player service stats when stats are updated', () => {
+        component.toggleStatLS('life');
+        expect(mockPlayerService.player.stats).toEqual(component.stats);
     });
 });

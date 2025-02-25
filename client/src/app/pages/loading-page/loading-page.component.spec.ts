@@ -1,112 +1,140 @@
-import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { Player } from '@common/interfaces';
+import { LockResponse } from '@app/interfaces/socket-responses';
+import { PlayerService } from '@app/services/player.service';
+import { SocketService } from '@app/services/socket.service';
+import { MAX_PLAYER } from '@common/constants';
+import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
+
+const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
+const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];
+const MAX_PLAYERS_6 = Array.from(MAX_PLAYER.entries())[2][1];
 
 describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;
     let fixture: ComponentFixture<LoadingPageComponent>;
-    const LOADING_DOTS_INTERVAL = 500;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
+    let mockSocketService: jasmine.SpyObj<SocketService>;
 
     beforeEach(async () => {
+        mockPlayerService = jasmine.createSpyObj('PlayerService', ['updateRoom', 'toggleLock', 'quitGame', 'addVirtualPlayer', 'kickPlayer'], {
+            player: { isHost: true },
+            roomId: '1234',
+        });
+
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
+
         await TestBed.configureTestingModule({
-            imports: [LoadingPageComponent, PlayerCardComponent, CommonModule],
+            imports: [PlayerCardComponent, LoadingPageComponent],
+            providers: [
+                { provide: PlayerService, useValue: mockPlayerService },
+                { provide: SocketService, useValue: mockSocketService },
+            ],
         }).compileComponents();
     });
 
     beforeEach(() => {
-        jasmine.clock().install();
         fixture = TestBed.createComponent(LoadingPageComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
     });
 
-    afterEach(() => {
-        jasmine.clock().uninstall();
-    });
-
-    it('should create', () => {
+    it('should create the component', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should generate a random access code', () => {
-        expect(component.accessCode).toBeTruthy();
-        expect(component.accessCode.length).toBeGreaterThan(0);
+    it('should return correct grid columns format', () => {
+        component.players = [{ id: '1' }, { id: '2' }] as Player[];
+        component.maxPlayers = MAX_PLAYERS_6;
+        expect(component.gridColumns).toBe('repeat(2, 1fr)');
+
+        component.players = new Array(component.maxPlayers).fill({}) as Player[];
+        expect(component.gridColumns).toBe('repeat(3, 1fr)');
     });
 
-    it('should initialize with loading state', () => {
-        expect(component.isLoading).toBeTrue();
+    it('should toggle lock state on calling onLock()', () => {
+        component.isLocked = false;
+        component.onLock();
+        expect(mockPlayerService.toggleLock).toHaveBeenCalled();
     });
 
-    it('should increment loadingDots up to N_LOADING_DOTS and reset', () => {
-        expect(component.loadingDots).toBe('');
+    it('should update isLocked and call checkLoadingState() when toggleLock event is received', () => {
+        const lockResponse: LockResponse = { isLocked: true };
+        spyOn(component, 'checkLoadingState');
 
-        jasmine.clock().tick(LOADING_DOTS_INTERVAL);
-        expect(component.loadingDots).toBe('.');
+        mockSocketService.on.calls.all().forEach((call) => {
+            if (call.args[0] === 'toggleLock') {
+                call.args[1](lockResponse);
+            }
+        });
 
-        jasmine.clock().tick(LOADING_DOTS_INTERVAL);
-        expect(component.loadingDots).toBe('..');
-
-        jasmine.clock().tick(LOADING_DOTS_INTERVAL);
-        expect(component.loadingDots).toBe('...');
-
-        jasmine.clock().tick(LOADING_DOTS_INTERVAL);
-        expect(component.loadingDots).toBe('');
-
-        jasmine.clock().tick(LOADING_DOTS_INTERVAL);
-        expect(component.loadingDots).toBe('.');
+        expect(component.isLocked).toBeTrue();
+        expect(component.checkLoadingState).toHaveBeenCalled();
     });
 
-    it('should add a virtual player', () => {
-        component.players = [];
-        component.addVirtualPlayer();
-        expect(component.players.length).toBe(1);
-        expect(component.players[0].name).toContain('Joueur virtuel');
-    });
-
-    it('should not add a player if max limit is reached', () => {
-        component.players = Array(component.maxPlayers).fill({ imageAvatar: '', name: 'Test' });
-        component.addVirtualPlayer();
-        expect(component.players.length).toBe(component.maxPlayers);
-    });
-
-    it('should remove a player when kicked', () => {
-        const player: Player = { imageAvatar: '', name: 'Test Player' };
-        component.players = [player];
-        component.onKick(player);
-        expect(component.players.length).toBe(0);
-    });
-
-    it('should disable start game button when players are below minimum', () => {
-        component.players = [];
-        fixture.detectChanges();
-        const button = fixture.nativeElement.querySelector('.start-game');
-        expect(button.disabled).toBeTrue();
-    });
-
-    it('should enable start game button when players meet the minimum', () => {
-        component.players = Array(component.minPlayers).fill({ imageAvatar: '', name: 'Test' });
-        fixture.detectChanges();
-        const button = fixture.nativeElement.querySelector('.start-game');
-        expect(button.disabled).toBeFalse();
-    });
-
-    it('should set isLoading to true if players are below max', () => {
-        component.players = Array(component.maxPlayers - 1).fill({ imageAvatar: '', name: 'Test' });
+    it('should update isLoading state correctly', () => {
+        component.players = [{ id: '1' }] as Player[];
+        component.maxPlayers = MAX_PLAYERS_4;
+        component.isLocked = false;
         component.checkLoadingState();
         expect(component.isLoading).toBeTrue();
-    });
 
-    it('should set isLoading to false if players reach max', () => {
-        component.players = Array(component.maxPlayers).fill({ imageAvatar: '', name: 'Test' });
+        component.isLocked = true;
         component.checkLoadingState();
         expect(component.isLoading).toBeFalse();
     });
 
-    it('should trigger an alert when startGame is called', () => {
-        spyOn(window, 'alert');
-        component.startGame();
-        expect(window.alert).toHaveBeenCalledWith('Partie commencée');
+    it('should update players list when kicking a player', () => {
+        component.players = [{ id: '1' }, { id: '2' }] as Player[];
+        component.onKick({ id: '1' } as Player);
+        expect(mockPlayerService.kickPlayer).toHaveBeenCalledWith('1');
+    });
+
+    it('should listen to room updates and apply changes', () => {
+        const roomData: RoomData = {
+            mapId: 'test-map',
+            playerMax: MAX_PLAYERS_4,
+            playerMin: MAX_PLAYERS_2,
+            players: [
+                { id: '1', name: 'Simon' },
+                { id: '2', name: 'Nicolas' },
+            ] as Player[],
+            selectedAvatars: ['Archer', 'Cubic'],
+            isLocked: true,
+        };
+
+        mockSocketService.on.and.callFake((event, callback) => {
+            if (event === 'roomUpdateResponse') (callback as (data: RoomData) => void)(roomData);
+        });
+
+        mockSocketService.on.calls.allArgs().forEach(([event, callback]) => {
+            if (event === 'roomUpdateResponse') callback(roomData);
+        });
+
+        expect(component.players.length).toBe(MAX_PLAYERS_2);
+        expect(component.maxPlayers).toBe(MAX_PLAYERS_4);
+        expect(component.minPlayers).toBe(MAX_PLAYERS_2);
+        expect(component.isLocked).toBeTrue();
+    });
+
+    it('should toggle virtual player type selection', () => {
+        expect(component.isVirtualPlayerTypeVisible).toBeFalsy();
+        component.addVirtualPlayer();
+        expect(component.isVirtualPlayerTypeVisible).toBeTruthy();
+        component.addVirtualPlayer();
+        expect(component.isVirtualPlayerTypeVisible).toBeFalsy();
+    });
+
+    it('should add a virtual player when choosing type', () => {
+        component.players = [];
+        component.maxPlayers = MAX_PLAYERS_4;
+        component.onChooseVirtualPlayerType(VirtualPlayerTypes.AGRESSIVE as VirtualPlayerTypes);
+        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.AGRESSIVE);
+    });
+
+    it('should call playerService.quitGame() when leaveGame() is called', () => {
+        component.leaveGame();
+        expect(mockPlayerService.quitGame).toHaveBeenCalled();
     });
 });

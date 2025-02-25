@@ -1,10 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
 import { GameSizes, Players } from '@common/constants';
 import { HttpMessage } from '@common/httpMessage';
 import { Game } from '@common/interfaces';
+import { PlayerService } from '@app/services/player.service';
+import { AlertService } from '@app/services/alert.service';
 
 @Component({
     selector: 'app-cards',
@@ -20,12 +21,12 @@ export class CardsComponent implements OnInit {
     gameModeImage: string;
     maxPlayers: number;
     playersIcon: string = 'assets/players.png';
-    cardBG: string = 'assets/creation_cards_bg.png';
-    cardImageTest: string = 'assets/map_test.png';
+    cardBackGround: string = 'assets/creation_cards_back_ground.png';
 
     constructor(
         private adminService: AdminService,
-        private router: Router,
+        private playerService: PlayerService,
+        private alertService: AlertService,
     ) {}
 
     ngOnInit(): void {
@@ -60,18 +61,18 @@ export class CardsComponent implements OnInit {
         this.adminService.getGameById(this.gameData._id).subscribe({
             next: (game) => {
                 if (game.isHidden) {
-                    alert("Le jeu n'est plus visible.");
+                    this.alertService.alert("Le jeu n'est plus visible.");
                     this.gameUpdated.emit();
                 } else {
-                    this.router.navigate(['/stats']);
+                    this.playerService.createGame(game._id);
                 }
             },
             error: (err) => {
                 if (err.status === HttpMessage.NOT_FOUND) {
-                    alert("Le jeu n'existe plus.");
+                    this.alertService.alert("Le jeu n'existe plus.");
                     this.gameUpdated.emit();
                 } else {
-                    alert(err);
+                    this.alertService.alert(err);
                 }
             },
         });
