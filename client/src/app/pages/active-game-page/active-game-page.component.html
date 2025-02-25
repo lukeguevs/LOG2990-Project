@@ -5,8 +5,7 @@
     </div>
 
     <div class="main-grid">
-        <app-active-grid (tileClick)="onTileClick($event)"></app-active-grid>
-        <app-init-game></app-init-game>
+        <app-active-grid (onTileClick)="onTileClick($event)"></app-active-grid>
     </div>
 
     <div class="chat-panel">

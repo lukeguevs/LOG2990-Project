@@ -7,7 +7,7 @@
             [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
             [attr.data-row]="rowIndex"
             [attr.data-col]="colIndex" [class]="tile"
-            (click)="onTileClick(rowIndex, colIndex)">
+            (click)="onTileClick.emit({x:rowIndex, y: colIndex})">
             <img alt="" [ngSrc]="getTileImage(rowIndex, colIndex)" draggable="false" fill/>
         </div>
         }

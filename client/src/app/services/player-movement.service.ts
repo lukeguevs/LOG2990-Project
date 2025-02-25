@@ -29,7 +29,7 @@ export class PlayerMovementService {
         isHidden: false,
         name: '',
         description: '',
-        gridSize: '10',
+        gridSize: 10,
         imagePayload: '',
         lastModified: '',
     });

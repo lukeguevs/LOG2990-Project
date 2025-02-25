@@ -6,7 +6,6 @@ import { PlayerInfoComponent } from '@app/components/player-info/player-info.com
 import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { Grid } from '@common/interfaces';
-import { InitGameComponent } from "../../components/init-game/init-game.component";
 
 @Component({
     selector: 'app-active-game-page',

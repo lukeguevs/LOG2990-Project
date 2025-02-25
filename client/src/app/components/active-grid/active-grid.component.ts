@@ -7,7 +7,6 @@ import { Grid } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AVATARS } from '@common/avatar';
-import { Player } from '@common/interfaces';
 
 @Component({
     selector: 'app-active-grid',
@@ -19,7 +18,7 @@ import { Player } from '@common/interfaces';
 export class ActiveGridComponent implements OnInit {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    @Output() tileClick = new EventEmitter<{ x: number; y: number }>();
+    @Output() onTileClick = new EventEmitter<{ x: number; y: number }>();
 
     private _grid: Grid = {
         _id: '',
