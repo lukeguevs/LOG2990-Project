@@ -16,10 +16,9 @@ export class GameGateway {
         private readonly logger: Logger,
     ) {}
 
-
     @SubscribeMessage('start')
     handleGameStart(@MessageBody() roomId: string) {
-        this.startGameService.initPlayers(roomId); 
+        this.startGameService.initPlayers(roomId);
         const map = this.startGameService.placePlayersOnSP();
         this.logger.log('map is sent:' + map);
         this.server.to(roomId).emit('gameStarted', map);

@@ -2,12 +2,11 @@ import { GameState, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 const ESCAPE_PERCENTAGE = 0.3;
 
-
 @Injectable()
 export class GameService {
     private gameState: GameState = { players: [], activePlayerId: '', doors: [] };
-   
-    initGame(players: Player[]){
+
+    initGame(players: Player[]) {
         this.gameState.players = players;
     }
 
@@ -93,9 +92,9 @@ export class GameService {
             defender: defenderId,
             turn: firstTurnPlayer,
             initialStats: {
-              attacker: { life: attacker.stats.life },
-              defender: { life: defender.stats.life }
-          },
+                attacker: { life: attacker.stats.life },
+                defender: { life: defender.stats.life },
+            },
             escapeAttempts: this.gameState.combat.escapeAttempts,
         };
 
@@ -154,19 +153,18 @@ export class GameService {
     }
 
     endCombat(winnerId: string | null, loserId: string | null) {
-      if (this.gameState.combat && winnerId && loserId) {
-          const winner = this.gameState.players.find((p) => p.id === winnerId);
-          const loser = this.gameState.players.find((p) => p.id === loserId);
-          
-          if (winner && loser) {
-              const initialAttackerLife = this.gameState.combat.initialStats.attacker.life;
-              const initialDefenderLife = this.gameState.combat.initialStats.defender.life;
-              
-              winner.stats.life = initialAttackerLife;
-              loser.stats.life = initialDefenderLife;
-          }
-      }
-      this.gameState.combat = undefined; 
-  }
-  
+        if (this.gameState.combat && winnerId && loserId) {
+            const winner = this.gameState.players.find((p) => p.id === winnerId);
+            const loser = this.gameState.players.find((p) => p.id === loserId);
+
+            if (winner && loser) {
+                const initialAttackerLife = this.gameState.combat.initialStats.attacker.life;
+                const initialDefenderLife = this.gameState.combat.initialStats.defender.life;
+
+                winner.stats.life = initialAttackerLife;
+                loser.stats.life = initialDefenderLife;
+            }
+        }
+        this.gameState.combat = undefined;
+    }
 }
