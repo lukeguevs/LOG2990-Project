@@ -1,6 +1,6 @@
 import { GameService } from '@app/services/action-logic/action-logic.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
 
@@ -13,16 +13,7 @@ export class GameGateway {
     constructor(
         private gameService: GameService,
         private startGameService: StartGameService,
-        private readonly logger: Logger,
     ) {}
-
-    @SubscribeMessage('start')
-    handleGameStart(@MessageBody() roomId: string) {
-        this.startGameService.initPlayers(roomId);
-        const map = this.startGameService.placePlayersOnSP();
-        this.logger.log('map is sent:' + map);
-        this.server.to(roomId).emit('gameStarted', map);
-    }
 
     @SubscribeMessage('playerAction')
     handlePlayerAction(@MessageBody() data: { playerId: string; action: string }) {
