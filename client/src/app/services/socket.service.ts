@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
-import { SocketResponse } from '@app/interfaces/socket-responses';
 
 @Injectable({
     providedIn: 'root',
@@ -12,7 +11,7 @@ export class SocketService {
     private connectionStatus = new BehaviorSubject<boolean>(false);
 
     constructor() {
-        this.socket = io(environment.serverUrl.replace('api', ''), {
+        this.socket = io(environment.socketUrl, {
             transports: ['websocket'],
             autoConnect: false,
         });
@@ -34,7 +33,7 @@ export class SocketService {
     on<T>(event: string, callback: (data: T) => void) {
         this.socket.on(event, callback);
     }
-    off(event: string, callback?: (data: unknown) => void) {
+    off<T>(event: string, callback?: (data: T) => void) {
         this.socket.off(event, callback);
     }
     sendMessage(event: string, message: unknown): void {
@@ -43,21 +42,8 @@ export class SocketService {
         }
         this.socket.emit(event, message);
     }
-    async sendMessageAndWait<T extends SocketResponse>(event: string, message: unknown): Promise<T> {
-        return new Promise<T>((resolve, reject) => {
-            if (!this.socket.connected) {
-                this.socket.connect();
-            }
-            this.socket.emit(event, message);
-
-            this.socket.once(event, (response: T) => {
-                if (response && response.success) {
-                    resolve(response);
-                } else {
-                    reject(new Error(response ? response.message : 'Failed to create game'));
-                }
-            });
-        });
+    getSocketId(): string {
+        return this.socket.id as string;
     }
     private setupSocketListeners() {
         this.socket.on('connect', () => {

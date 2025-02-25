@@ -1,4 +1,3 @@
-@defer {
 <div class="test">
     <div class="button-container">
         <button class="button reset" (click)="resetGrid()">Réinitialiser la grille</button>
@@ -26,9 +25,8 @@
                     (mouseup)="onMouseUp($event, rowIndex, colIndex)"
                     (mousedown)="onMouseDown($event, rowIndex, colIndex)"
                     (drop)="onDrop($event)"
-                    [ngSrc]="getImage(rowIndex, colIndex)"
+                    [src]="getImage(rowIndex, colIndex)"
                     draggable="false"
-                    fill
                 />
                 @if (getItem(rowIndex, colIndex)) {
                 <img
@@ -54,4 +52,4 @@
         }
     </div>
 </div>
-}
+

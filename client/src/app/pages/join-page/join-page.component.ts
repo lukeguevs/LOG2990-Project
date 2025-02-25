@@ -1,10 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
-import { SocketService } from '@app/services/socket.service';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
 import { PlayerService } from '@app/services/player.service';
-import { SocketResponse } from '@app/interfaces/socket-responses';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-join-page',
@@ -13,48 +10,27 @@ import { SocketResponse } from '@app/interfaces/socket-responses';
     standalone: true,
     imports: [FormsModule],
 })
-export class JoinPageComponent implements OnInit, OnDestroy {
-    roomCode: string = '';
-    private connectionSubscription: Subscription;
+export class JoinPageComponent {
+    roomId: string = '';
 
     constructor(
-        private router: Router,
-        private socketService: SocketService,
         private playerService: PlayerService,
+        private router: Router,
     ) {}
-
-    ngOnInit() {
-        this.connectionSubscription = this.socketService.isConnected().subscribe((connected) => {
-            if (connected) {
-                this.setupSocketListeners();
-            }
-        });
-    }
-
-    ngOnDestroy() {
-        if (this.connectionSubscription) {
-            this.connectionSubscription.unsubscribe();
-        }
-        this.socketService.off('codeValidation');
-    }
-
     isValidCode(): boolean {
-        return /^\d{4}$/.test(this.roomCode);
+        return /^\d{4}$/.test(this.roomId);
     }
 
-    onSubmit() {
+    async onSubmit() {
         if (this.isValidCode()) {
-            this.playerService.joinGame(this.roomCode);
+            this.playerService.validateRoomId(this.roomId).then((response) => {
+                if (response) {
+                    this.playerService.joinGame(response);
+                    this.router.navigate(['/stats/', response]).then(() => {
+                        this.playerService.roomId = this.roomId;
+                    });
+                }
+            });
         }
-    }
-    private setupSocketListeners() {
-        this.socketService.on<SocketResponse>('codeValidation', (response) => {
-            if (response.success) {
-                this.playerService.roomId = this.roomCode;
-                this.router.navigate([`/stats/${this.roomCode}`]).then();
-            } else {
-                alert(response.message);
-            }
-        });
     }
 }

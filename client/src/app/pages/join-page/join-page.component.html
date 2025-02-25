@@ -2,7 +2,7 @@
     <p class="game-text">Entrez le code de la salle</p>
     <form (ngSubmit)="onSubmit()">
         <div class="container">
-            @if (roomCodeInput.invalid && (roomCodeInput.dirty || roomCodeInput.touched) && roomCode.length === 4) {
+            @if (roomCodeInput.invalid && (roomCodeInput.dirty || roomCodeInput.touched) && roomId.length === 4) {
             <div>
                 @if(roomCodeInput.errors?.['pattern']) {
                 <p class="game-text error-text">Veuillez entrer uniquement des chiffres.</p>
@@ -13,7 +13,7 @@
             }
           <input type="text"
                    name="roomCode"
-                   [(ngModel)]="roomCode"
+                   [(ngModel)]="roomId"
                    required
                    pattern="[0-9]{4}"
                    maxlength="4"

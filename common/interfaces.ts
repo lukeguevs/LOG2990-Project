@@ -62,7 +62,6 @@ export interface RoomData {
     playerMin: number;
     players: Player[];
     selectedAvatars: string[];
-    joiningList: Player[];
     isLocked: boolean;
 }
 
@@ -70,6 +69,10 @@ export type Position = {
     x: number;
     y: number
 }
+export interface CreateGameResponse {
+    roomId: string;
+}
+
 export interface BoardCell {
     tile: TileTypes;
     item: {name: string, description: string};

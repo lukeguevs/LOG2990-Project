@@ -1,28 +1,25 @@
-import { BoardService } from '@app/services/game/game.service';
-import { AVATARS } from '@common/avatar';
-import { BASE_STAT, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
+import { Injectable } from '@nestjs/common';
 import { Player, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
-import { Injectable, Logger } from '@nestjs/common';
+import { AVATARS } from '@common/avatar';
+import { BASE_STAT, MAX_STAT, MIN_PLAYER, MAX_PLAYER } from '@common/constants';
+import { BoardService } from '@app/services/game/game.service';
 import { Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
 
-const ROOM_MIN = 1000;
-const ROOM_MULTIPLIER = 9000;
+const DIGIT_MULTIPLIER = 10;
+const ID_LENGTH = 4;
+const HALF_PERCENTAGE = 0.5;
 
 @Injectable()
 export class GameRoomService {
     private _rooms: Map<string, RoomData> = new Map();
     private virtualPlayerNames = ['Nicolas', 'Maxime', 'Victor', 'Lucas', 'Olivier', 'Simon', 'Pedro'];
 
-    constructor(
-        private gameService: BoardService,
-        private readonly logger: Logger,
-    ) {}
+    constructor(private gameService: BoardService) {}
     get rooms() {
         return this._rooms;
     }
-    async createGameRoom(gameId: string, clientId: string): Promise<string> {
-        this.logger.log(clientId);
+    async createGameRoom(gameId: string): Promise<string> {
         const size = (await this.gameService.getGameById(gameId)).gridSize;
         const roomId = this.generateUniqueRoomId();
         this._rooms.set(roomId, {
@@ -32,35 +29,21 @@ export class GameRoomService {
             playerMax: MAX_PLAYER.get(size),
             playerMin: MIN_PLAYER,
             isLocked: false,
-            joiningList: [{ id: clientId, isHost: true }],
         });
         return roomId;
     }
-    joinGameRoom(roomId: string, clientId: string): boolean {
-        const room = this._rooms.get(roomId);
-        if (!room || room.isLocked) return false;
-
-        room.joiningList.push({ id: clientId, isHost: false });
-        return true;
-    }
-    selectAvatar(roomId: string, clientId: string, player: Player) {
+    selectAvatar(roomId: string, player: Player) {
         const room = this._rooms.get(roomId);
         if (room.selectedAvatars.includes(player.avatar)) return false;
         if (!player) return false;
 
         player.name = this.generateUniqueName(player.name, room);
-        player.id = clientId;
         room.selectedAvatars.push(player.avatar);
         room.players.push(player);
 
         if (room.players.length >= room.playerMax) {
             room.isLocked = true;
         }
-        const playerSelectingIndex = room.joiningList.findIndex((playerToFind) => playerToFind.id === clientId);
-        if (playerSelectingIndex !== -1) {
-            room.joiningList.splice(playerSelectingIndex, 1);
-        }
-
         return player;
     }
     kickPlayer(roomId: string, playerId: string): boolean {
@@ -107,6 +90,9 @@ export class GameRoomService {
     hasRoom(roomId: string) {
         return this._rooms.has(roomId);
     }
+    removeRoom(roomId: string) {
+        this._rooms.delete(roomId);
+    }
     removeClientFromRooms(client: Socket) {
         for (const [roomId, room] of this._rooms.entries()) {
             const index = room.players.findIndex((player) => player.id === client.id);
@@ -114,12 +100,6 @@ export class GameRoomService {
                 const removedPlayer = room.players.splice(index, 1)[0];
                 if (removedPlayer.avatar) {
                     const avatarIndex = room.selectedAvatars.indexOf(removedPlayer.avatar);
-                    if (avatarIndex !== -1) {
-                        room.selectedAvatars.splice(avatarIndex, 1);
-                    }
-                }
-                if (removedPlayer) {
-                    const avatarIndex = room.joiningList.indexOf(removedPlayer);
                     if (avatarIndex !== -1) {
                         room.selectedAvatars.splice(avatarIndex, 1);
                     }
@@ -137,7 +117,7 @@ export class GameRoomService {
     private generateUniqueRoomId(): string {
         let roomId: string;
         do {
-            roomId = Math.floor(ROOM_MIN + Math.random() * ROOM_MULTIPLIER).toString();
+            roomId = Array.from({ length: ID_LENGTH }, () => Math.floor(Math.random() * DIGIT_MULTIPLIER)).join('');
         } while (this._rooms.has(roomId));
         return roomId;
     }
@@ -167,9 +147,8 @@ export class GameRoomService {
         return availableAvatars[randomIndex];
     }
     private generateRandomStats(): Stats {
-        const halfPercentage = 0.5;
-        const isLifeFour = Math.random() < halfPercentage;
-        const isAttackFour = Math.random() < halfPercentage;
+        const isLifeFour = Math.random() < HALF_PERCENTAGE;
+        const isAttackFour = Math.random() < HALF_PERCENTAGE;
         return {
             life: isLifeFour ? BASE_STAT : MAX_STAT,
             speed: isLifeFour ? MAX_STAT : BASE_STAT,
