@@ -11,6 +11,7 @@
     align-items: center;
     height: fit-content;
     bottom: 1vmin;
+    left: 50vmin;
 }
 
 .chat-panel {
@@ -23,15 +24,17 @@
     position: absolute;
 }
 
-.turn{
+#finish{
     position: absolute;
     left: 25vmin;
     top: 80vmin;
+    opacity: 0.4;
 }
-.action{
+#action{
     position: absolute;
     left: 2vmin;
     top: 80vmin;
+    opacity: 0.4;
 }
 
 .active-game{
@@ -39,9 +42,12 @@
     height: 10vmin;
 }
 
-.quit{
+#quit{
     position: absolute;
     width: 30vmin;
     top: 80vmin;
     left: 150vmin;
+}
+#quit:hover{
+    background-color: red;
 }
