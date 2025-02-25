@@ -109,7 +109,6 @@ describe('GameGridComponent', () => {
         component.showError(errorMessage);
 
         expect(snackBarSpy.open).toHaveBeenCalledWith(errorMessage, 'Close', {
-            duration: 3000,
             panelClass: ['error-snackbar'],
             verticalPosition: 'top',
         });

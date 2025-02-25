@@ -195,11 +195,12 @@ input {
     background-color: #ff0000 !important;
     color: #000000 !important;
     font-family: 'Courier New', Courier, monospace !important;
-    font-size: 12pt !important;
-    padding: 6pt 10pt !important;
-    border: 2pt solid #ff0000 !important;
-    border-radius: 4pt !important;
-    box-shadow: 2pt 2pt 5pt rgba(0, 0, 0, 0.2) !important;
+    font-size: 2vmin !important;
+    padding: 2vmin 2vmin !important;
+    border: 0.2vmin solid #ff0000 !important;
+    border-radius: 2vmin !important;
+    box-shadow: 0.2vmin 0.2vmin 0.7vmin rgba(0, 0, 0, 0.2) !important;
     position: relative;
     white-space: pre-line;
+    max-width: none !important;
 }
