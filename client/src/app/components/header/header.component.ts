@@ -7,7 +7,6 @@ import { PlayerService } from '@app/services/player.service';
     standalone: true,
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.scss'],
-    imports: [RouterLink]
 })
 export class HeaderComponent {
     constructor(
