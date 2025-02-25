@@ -75,8 +75,7 @@ export class PlayerService implements OnDestroy {
             next: (response) => {
                 if (response.roomId) {
                     this.roomId = response.roomId;
-                    this.player.isHost = true;
-                    this.joinGame(this.roomId);
+                    this.joinGame(this.roomId, true);
                     this.router.navigate(['/stats/', this.roomId]).then();
                 }
             },
@@ -94,8 +93,8 @@ export class PlayerService implements OnDestroy {
     kickPlayer(player: string) {
         this.socketService.sendMessage(GameRoomEvents.KickPlayer, { player, roomId: this.roomId });
     }
-    joinGame(roomId: string) {
-        this.player.isHost = false;
+    joinGame(roomId: string, isHost: boolean) {
+        this.player.isHost = isHost;
         this.roomId = roomId;
         this.socketService.sendMessage(GameRoomEvents.JoinGame, { roomId });
     }
