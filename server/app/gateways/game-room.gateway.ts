@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { Player, VirtualPlayerTypes } from '@common/interfaces';
+import { VirtualPlayerTypes } from '@common/interfaces';
 import { GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 
@@ -15,68 +15,22 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         private readonly logger: Logger,
         private gameRoomService: GameRoomService,
     ) {}
-
-    @SubscribeMessage(GameRoomEvents.CreateGame)
-    async handleCreateGame(client: Socket, payload: { gameId: string }) {
-        try {
-            const roomId = await this.gameRoomService.createGameRoom(payload.gameId, client.id);
-            client.join(roomId);
-            this.logger.log(`New room created: ${roomId} for game ${payload.gameId} by client ${client.id}`);
-            const response = { success: true, message: 'Room created successfully', roomId };
-            client.emit(GameRoomEvents.CreateGame, response);
-        } catch (error) {
-            const errorResponse = { success: false, message: 'Failed to create room' };
-            client.emit(GameRoomEvents.CreateGame, errorResponse);
-        }
-    }
     @SubscribeMessage(GameRoomEvents.JoinGame)
     handleJoinGame(client: Socket, payload: { roomId: string }): void {
         const room = this.gameRoomService.hasRoom(payload.roomId);
-        if (!room) {
-            client.emit(GameRoomEvents.CodeValidation, { success: false, message: "La partie n'existe pas" });
-            return;
-        }
-        const hasJoined = this.gameRoomService.joinGameRoom(payload.roomId, client.id);
-
-        if (!hasJoined) {
-            client.emit(GameRoomEvents.CodeValidation, { success: false, message: 'la partie est verrouillée' });
-        } else {
+        if (room) {
             client.join(payload.roomId);
-            this.logger.log(`Client ${client.id} joined existing room ${payload.roomId}`);
-            client.emit(GameRoomEvents.CodeValidation, { success: true, message: 'joint la partie' });
             this.broadcastAvatarUpdate(payload.roomId);
-        }
-    }
-    @SubscribeMessage(GameRoomEvents.SelectAvatar)
-    handleSelectAvatar(client: Socket, payload: { roomId: string; player: Player }): void {
-        if (!this.gameRoomService.hasRoom(payload.roomId)) {
-            client.emit(GameRoomEvents.SelectAvatar, { success: false, message: "La partie n'existe pas" });
-            return;
-        }
-        const isLocked = this.gameRoomService.isLocked(payload.roomId);
-        if (!isLocked) {
-            const player = this.gameRoomService.selectAvatar(payload.roomId, client.id, payload.player);
-            if (player) {
-                client.emit(GameRoomEvents.SelectAvatar, { success: true, id: player.id, name: player.name });
-                this.broadcastRoomUpdate(payload.roomId);
-                this.broadcastAvatarUpdate(payload.roomId);
-                client.emit(GameRoomEvents.SelectAvatar, {
-                    success: false,
-                    message: "Vous n'êtes pas dans cette partie",
-                });
-            } else {
-                client.emit(GameRoomEvents.SelectAvatar, { success: false, message: "L'avatar est déjà pris!" });
-            }
-        } else {
-            client.emit(GameRoomEvents.SelectAvatar, { success: false, message: 'La partie est verrouillée' });
         }
     }
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
     handleAvatarUpdate(client: Socket, payload: { roomId: string }) {
-        if (this.gameRoomService.hasRoom(payload.roomId)) {
-            const selectedAvatars = this.gameRoomService.getSelectedAvatars(payload.roomId);
-            this.server.to(payload.roomId).emit(GameRoomEvents.AvatarUpdate, { selectedAvatars });
-        }
+        this.broadcastAvatarUpdate(payload.roomId);
+    }
+    @SubscribeMessage(GameRoomEvents.RoomUpdate)
+    handleRoomUpdate(client: Socket, payload: { roomId: string }) {
+        this.logger.log(this.gameRoomService.rooms.get(payload.roomId));
+        this.broadcastRoomUpdate(payload.roomId);
     }
     @SubscribeMessage(GameRoomEvents.KickPlayer)
     handleKickPlayer(client: Socket, payload: { player: string; roomId: string }) {
@@ -120,7 +74,8 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const { isHost, roomId } = this.gameRoomService.removeClientFromRooms(client);
         if (roomId) {
             if (isHost) {
-                this.server.to(roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
+                client.broadcast.emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
+                this.gameRoomService.removeRoom(roomId);
             } else {
                 this.broadcastRoomUpdate(roomId);
                 this.broadcastAvatarUpdate(roomId);

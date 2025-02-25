@@ -2,6 +2,8 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from '@app/pages/app/app.component';
 import { Router, NavigationEnd, Event, NavigationStart } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('AppComponent', () => {
     let component: AppComponent;
@@ -16,9 +18,17 @@ describe('AppComponent', () => {
             url: '/test',
         });
 
+        // @ts-ignore
         await TestBed.configureTestingModule({
             imports: [AppComponent],
-            providers: [{ provide: Router, useValue: router }],
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                {
+                    provide: Router,
+                    useValue: router,
+                },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(AppComponent);

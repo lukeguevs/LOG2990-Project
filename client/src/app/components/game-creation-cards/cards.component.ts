@@ -1,13 +1,10 @@
-import { Component, EventEmitter, Input, OnInit, Output, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AdminService } from '@app/services/admin-service';
 import { GameSizes, Players } from '@common/constants';
 import { HttpMessage } from '@common/httpMessage';
 import { Game } from '@common/interfaces';
-import { SocketService } from '@app/services/socket.service';
-import { Subscription } from 'rxjs';
 import { PlayerService } from '@app/services/player.service';
-import { GameRoomEvents } from '@common/gateway-events';
 import { AlertService } from '@app/services/alert.service';
 
 @Component({
@@ -17,7 +14,7 @@ import { AlertService } from '@app/services/alert.service';
     templateUrl: './cards.component.html',
     styleUrl: './cards.component.scss',
 })
-export class CardsComponent implements OnInit, OnDestroy {
+export class CardsComponent implements OnInit {
     @Input() gameData!: Game;
     @Output() gameUpdated = new EventEmitter<void>();
 
@@ -25,29 +22,16 @@ export class CardsComponent implements OnInit, OnDestroy {
     maxPlayers: number;
     playersIcon: string = 'assets/players.png';
     cardBackGround: string = 'assets/creation_cards_back_ground.png';
-    private connectionSubscription: Subscription;
 
     constructor(
         private adminService: AdminService,
         private playerService: PlayerService,
-        private socketService: SocketService,
         private alertService: AlertService,
     ) {}
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
         this.maxPlayers = this.getMaxPlayers(this.gameData.gridSize);
-        this.connectionSubscription = this.socketService.isConnected().subscribe((connected) => {
-            if (!connected) {
-                this.socketService.connect();
-            }
-        });
-    }
-    ngOnDestroy(): void {
-        if (this.connectionSubscription) {
-            this.connectionSubscription.unsubscribe();
-        }
-        this.socketService.off(GameRoomEvents.CodeValidation);
     }
 
     getGameModeImage(gameMode: string): string {

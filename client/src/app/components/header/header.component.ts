@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { PlayerService } from '@app/services/player.service';
 
 @Component({
     selector: 'app-header',
@@ -6,4 +8,12 @@ import { Component } from '@angular/core';
     templateUrl: './header.component.html',
     styleUrls: ['./header.component.scss'],
 })
-export class HeaderComponent {}
+export class HeaderComponent {
+    constructor(
+        private router: Router,
+        private playerService: PlayerService,
+    ) {}
+    goHome() {
+        this.router.navigate(['/home']).then(() => this.playerService.quitGame());
+    }
+}

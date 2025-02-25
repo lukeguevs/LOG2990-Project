@@ -1,32 +1,31 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
+import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player.service';
 import { PlayerNameSelectionComponent } from './player-name-selection.component';
-import { BehaviorSubject } from 'rxjs';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('PlayerNameSelectionComponent', () => {
     let component: PlayerNameSelectionComponent;
     let fixture: ComponentFixture<PlayerNameSelectionComponent>;
-    let mockPlayerService: jasmine.SpyObj<PlayerService>;
-    let paramMapSubject: BehaviorSubject<ParamMap>;
+    let playerServiceMock: jasmine.SpyObj<PlayerService>;
+    let routerMock: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
-        mockPlayerService = jasmine.createSpyObj('PlayerService', ['selectAvatar'], {
+        playerServiceMock = jasmine.createSpyObj('PlayerService', ['validateRoomId', 'selectAvatar'], {
             player: { name: '' },
+            roomId: '1234',
         });
-        paramMapSubject = new BehaviorSubject(convertToParamMap({ id: '123' }));
+        routerMock = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
             imports: [FormsModule, PlayerNameSelectionComponent],
             providers: [
-                { provide: PlayerService, useValue: mockPlayerService },
-                {
-                    provide: ActivatedRoute,
-                    useValue: {
-                        paramMap: paramMapSubject.asObservable(),
-                    },
-                },
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                { provide: PlayerService, useValue: playerServiceMock },
+                { provide: Router, useValue: routerMock },
             ],
         }).compileComponents();
 
@@ -39,46 +38,49 @@ describe('PlayerNameSelectionComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should initialize with default values', () => {
-        expect(component.isVisible).toBeTrue();
-        expect(component.backGround).toBe('assets/creation_cards_back_ground.png');
-        expect(component.username).toBe('');
+    it('should validate username correctly', () => {
+        component.username = '  ';
+        expect(component.validateUsername()).toBeFalse();
+
+        component.username = 'John';
+        expect(component.validateUsername()).toBeTrue();
     });
 
-    it('should set id from route params', () => {
-        expect(component.id).toBe('123');
+    it('should handle xButtonClick', () => {
+        spyOn(component.isVisibleChange, 'emit');
+        component.xButtonClick();
+        expect(component.isVisible).toBeFalse();
+        expect(component.isVisibleChange.emit).toHaveBeenCalledWith(false);
     });
 
-    describe('validateUsername', () => {
-        it('should return true for non-empty username', () => {
-            component.username = 'TestUser';
-            expect(component.validateUsername()).toBeTrue();
-        });
+    it('should handle validateButtonClick when room is valid', fakeAsync(() => {
+        component.username = 'John';
+        playerServiceMock.validateRoomId.and.resolveTo('1234');
+        playerServiceMock.selectAvatar.and.resolveTo();
+        routerMock.navigate.and.resolveTo(true);
 
-        it('should return false for empty username', () => {
-            component.username = '   ';
-            expect(component.validateUsername()).toBeFalse();
-        });
-    });
+        component.validateButtonClick();
+        tick();
 
-    describe('xButtonClick', () => {
-        it('should set isVisible to false and emit the change', () => {
-            spyOn(component.isVisibleChange, 'emit');
-            component.xButtonClick();
-            expect(component.isVisible).toBeFalse();
-            expect(component.isVisibleChange.emit).toHaveBeenCalledWith(false);
-        });
-    });
+        expect(component.isVisible).toBeFalse();
+        expect(playerServiceMock.player.name).toBe('John');
+        expect(playerServiceMock.validateRoomId).toHaveBeenCalled();
+        expect(playerServiceMock.selectAvatar).toHaveBeenCalled();
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/stats/', '1234']);
+    }));
 
-    describe('validateButtonClick', () => {
-        it('should set isVisible to false, emit the change, set player name, and call selectAvatar', () => {
-            spyOn(component.isVisibleChange, 'emit');
-            component.username = 'TestUser';
-            component.validateButtonClick();
-            expect(component.isVisible).toBeFalse();
-            expect(component.isVisibleChange.emit).toHaveBeenCalledWith(false);
-            expect(mockPlayerService.player.name).toBe('TestUser');
-            expect(mockPlayerService.selectAvatar).toHaveBeenCalled();
-        });
-    });
+    it('should not proceed when room is invalid', fakeAsync(() => {
+        component.username = 'John';
+        playerServiceMock.validateRoomId.and.resolveTo(undefined);
+        spyOn(console, 'error');
+
+        component.validateButtonClick();
+        tick();
+
+        expect(component.isVisible).toBeFalse();
+        expect(playerServiceMock.player.name).toBe('John');
+        expect(playerServiceMock.validateRoomId).toHaveBeenCalled();
+        expect(playerServiceMock.selectAvatar).not.toHaveBeenCalled();
+        expect(routerMock.navigate).not.toHaveBeenCalled();
+    }));
 });

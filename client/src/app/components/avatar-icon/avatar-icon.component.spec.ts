@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AvatarIconComponent } from './avatar-icon.component';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('AvatarIconComponent', () => {
     let component: AvatarIconComponent;
@@ -8,6 +10,7 @@ describe('AvatarIconComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [AvatarIconComponent],
+            providers: [provideHttpClient(), provideHttpClientTesting()],
         }).compileComponents();
 
         fixture = TestBed.createComponent(AvatarIconComponent);
