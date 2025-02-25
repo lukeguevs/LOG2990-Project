@@ -3,7 +3,6 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { LockResponse } from '@app/interfaces/socket-responses';
-import { ActionLogicService } from '@app/services/action-logic.service';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
@@ -35,7 +34,6 @@ export class LoadingPageComponent implements OnInit {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
-        private actionLogicService: ActionLogicService,
         private router: Router,
     ) {
         setInterval(() => {
@@ -72,8 +70,6 @@ export class LoadingPageComponent implements OnInit {
 
     startGame(): void {
         alert(this.players);
-        const roomId = this.getRoomId(); 
-        this.actionLogicService.startGame(roomId);
         this.router.navigate([`/game`]).then();
     }
 

@@ -1,6 +1,6 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { ItemTypes } from '@common/constants';
-import { Player } from '@common/interfaces';
+import { Grid, Player } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { GameService } from '../action-logic/action-logic.service';
 import { GameRoomService } from '../game-room/game-room.service';
@@ -61,7 +61,7 @@ export class StartGameService {
         }
         
 
-        return game;
+        return game as Grid;
     }
 
     private shuffleArray<T>(array: Player[]): Player[] {

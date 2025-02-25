@@ -4,12 +4,11 @@ import { ActiveGridComponent } from '@app/components/active-grid/active-grid.com
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
-import { InitGameComponent } from "../../components/init-game/init-game.component";
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameInfoComponent, PlayerInfoComponent, GameChatComponent, InitGameComponent],
+    imports: [ActiveGridComponent, GameInfoComponent, PlayerInfoComponent, GameChatComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent {
