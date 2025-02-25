@@ -10,7 +10,7 @@ import { BoardService } from '../game/game.service';
 export class StartGameService {
     roomId: string;
     private players: Player[];
-    private playerStartingPoints: Map<string, { row: number; column: number }> = new Map();
+    private playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
 
     constructor(
         private gameService: GameService,
@@ -47,19 +47,19 @@ export class StartGameService {
             const row = board[rowIndex];
             for (let colIndex = 0; colIndex < row.length; colIndex++) {
                 const cell = row[colIndex];
-                if (cell.item?.name === ItemTypes.STARTING_POINT && shuffledPlayers.length > 0) {
+                if (cell.item?.name.includes(ItemTypes.STARTING_POINT) && shuffledPlayers.length > 0) {
                     const player = shuffledPlayers.shift();
                     if (player) {
                         cell.player = player;
-
-                        this.playerStartingPoints.set(player.id, { row: rowIndex, column: colIndex });
-
+                        this.playerStartingPoints.set(player.id, { x: rowIndex, y: colIndex });
                         player.position = { x: rowIndex, y: colIndex };
-                        this.logger.log(player.position);
+                        this.logger.log('Player position:', player.position); 
+                        this.logger.log(`Player name: ${player.name} `);
                     }
                 }
             }
         }
+        
 
         return game;
     }
@@ -72,7 +72,7 @@ export class StartGameService {
         return array;
     }
 
-    getStartingPoint(playerId: string): { row: number; column: number } | undefined {
+    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
         return this.playerStartingPoints.get(playerId);
     }
 }
