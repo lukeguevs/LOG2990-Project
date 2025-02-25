@@ -61,7 +61,7 @@ describe('JoinPageComponent', () => {
         tick();
 
         expect(playerServiceMock.validateRoomId).toHaveBeenCalledWith('1234');
-        expect(playerServiceMock.joinGame).toHaveBeenCalledWith('1234');
+        expect(playerServiceMock.joinGame).toHaveBeenCalledWith('1234', false);
         expect(routerMock.navigate).toHaveBeenCalledWith(['/stats/', '1234']);
 
         // Set the roomId property of the playerServiceMock
