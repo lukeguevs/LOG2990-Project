@@ -26,9 +26,7 @@ export class JoinPageComponent {
             this.playerService.validateRoomId(this.roomId).then((response) => {
                 if (response) {
                     this.playerService.joinGame(response);
-                    this.router.navigate(['/stats/', response]).then(() => {
-                        this.playerService.roomId = this.roomId;
-                    });
+                    this.router.navigate(['/stats/', response]).then();
                 }
             });
         }

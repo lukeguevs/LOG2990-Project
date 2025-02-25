@@ -74,7 +74,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const { isHost, roomId } = this.gameRoomService.removeClientFromRooms(client);
         if (roomId) {
             if (isHost) {
-                client.broadcast.emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
+                client.broadcast.to(roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
                 this.gameRoomService.removeRoom(roomId);
             } else {
                 this.broadcastRoomUpdate(roomId);
