@@ -9,6 +9,7 @@ import { ItemService } from '@app/services/item.service';
 import { TILE_IMAGES, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 import { AlertService } from '@app/services/alert.service';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-game-grid',
@@ -25,6 +26,7 @@ export class GameGridComponent implements OnInit {
         private alertService: AlertService,
         private gridService: GridService,
         private itemService: ItemService,
+        private router: Router,
     ) {}
 
     get grid() {
@@ -73,7 +75,11 @@ export class GameGridComponent implements OnInit {
     }
 
     ngOnInit() {
-        this.gridService.init();
+        try {
+            this.gridService.init();
+        } catch (error) {
+            this.router.navigate(['/admin']);
+        }
         this.gridService.grid$.subscribe((updatedGrid) => {
             this._grid = updatedGrid;
         });
