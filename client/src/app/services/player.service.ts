@@ -30,7 +30,7 @@ export class PlayerService implements OnDestroy {
         stats: undefined,
         isHost: false,
     };
-    roomId: string;
+    roomId: string = '';
     selectedAvatars: string[] = [];
     private destroy$ = new Subject<void>();
 

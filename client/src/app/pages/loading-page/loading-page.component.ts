@@ -49,6 +49,9 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
+        if (this.playerService.roomId === '') {
+            this.router.navigate(['/home']).then(() => this.socketService.disconnect());
+        }
         this.playerService.updateRoom();
         this.setupRoomUpdateListener();
     }

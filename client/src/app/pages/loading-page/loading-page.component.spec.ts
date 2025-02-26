@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { LockResponse } from '@app/interfaces/socket-responses';
 import { PlayerService } from '@app/services/player.service';
@@ -6,6 +6,7 @@ import { SocketService } from '@app/services/socket.service';
 import { MAX_PLAYER } from '@common/constants';
 import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
+import { Router } from '@angular/router';
 
 const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
 const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];
@@ -16,6 +17,7 @@ describe('LoadingPageComponent', () => {
     let fixture: ComponentFixture<LoadingPageComponent>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
+    let mockRouter: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['updateRoom', 'toggleLock', 'quitGame', 'addVirtualPlayer', 'kickPlayer'], {
@@ -23,13 +25,15 @@ describe('LoadingPageComponent', () => {
             roomId: '1234',
         });
 
-        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
-
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
+        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+        mockRouter.navigate.and.returnValue(Promise.resolve(true));
         await TestBed.configureTestingModule({
             imports: [PlayerCardComponent, LoadingPageComponent],
             providers: [
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
+                { provide: Router, useValue: mockRouter },
             ],
         }).compileComponents();
     });
@@ -58,6 +62,14 @@ describe('LoadingPageComponent', () => {
         component.onLock();
         expect(mockPlayerService.toggleLock).toHaveBeenCalled();
     });
+
+    it('should navigate to home and disconnect if roomId is empty on ngOnInit', fakeAsync(() => {
+        Object.defineProperty(mockPlayerService, 'roomId', { get: () => '' });
+        component.ngOnInit();
+        tick();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
+        expect(mockSocketService.disconnect).toHaveBeenCalled();
+    }));
 
     it('should update isLocked and call checkLoadingState() when toggleLock event is received', () => {
         const lockResponse: LockResponse = { isLocked: true };
