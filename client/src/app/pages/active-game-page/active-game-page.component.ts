@@ -20,6 +20,7 @@ export class ActiveGamePageComponent {
     constructor(
         private gridService: GridService,
         private playerMovementService: PlayerMovementService,
+        private playerService: PlayerService,
         private alertService: AlertService,
     ) {}
 

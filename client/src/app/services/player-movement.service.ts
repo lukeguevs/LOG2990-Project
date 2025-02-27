@@ -7,7 +7,6 @@ const TIME_DELAY = 150;
 
 @Injectable({
     providedIn: 'root',
-    providedIn: 'root',
 })
 export class PlayerMovementService {
     gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
