@@ -3,10 +3,26 @@ import { TILE_COST, TileTypes } from '@common/constants';
 import { Grid, Player, Position } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 
+const TIME_DELAY = 150;
+
 @Injectable({
+    providedIn: 'root',
     providedIn: 'root',
 })
 export class PlayerMovementService {
+    gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
+        _id: '',
+        gameMode: '',
+        board: [],
+        isHidden: false,
+        name: '',
+        description: '',
+        gridSize: 10,
+        imagePayload: '',
+        lastModified: '',
+    });
+    grid$ = this.gridSubject$.asObservable();
+
     private player$: BehaviorSubject<Player> = new BehaviorSubject<Player>({
         id: 'default-player',
         isHost: false,
@@ -21,21 +37,6 @@ export class PlayerMovementService {
         victories: 0,
         position: { x: 0, y: 0 },
     });
-
-    private gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
-        _id: '',
-        gameMode: '',
-        board: [],
-        isHidden: false,
-        name: '',
-        description: '',
-        gridSize: 10,
-        imagePayload: '',
-        lastModified: '',
-    });
-    grid$ = this.gridSubject$.asObservable();
-
-    constructor() {}
 
     setGrid(grid: Grid) {
         this.gridSubject$.next(grid);
@@ -53,7 +54,7 @@ export class PlayerMovementService {
         this.updateGridCell(position, player);
     }
 
-    private updateGridCell(position: Position, player: Player | null) {
+    updateGridCell(position: Position, player: Player | null) {
         const grid = this.gridSubject$.getValue();
         const cell = grid.board[position.y][position.x];
 
@@ -77,10 +78,14 @@ export class PlayerMovementService {
         const visited = new Set<string>();
 
         while (queue.length > 0) {
-            const { pos, cost } = queue.shift()!;
+            const item = queue.shift();
+            if (!item) continue;
+            const { pos, cost } = item;
+
             const key = `${pos.x},${pos.y}`;
 
-            if (visited.has(key) || cost > (player.stats?.speed ?? 0)) continue;
+            const speed = player.stats?.speed;
+            if (visited.has(key) || cost > (speed !== undefined ? speed : 0)) continue;
             visited.add(key);
             reachable.push(pos);
 
@@ -104,7 +109,6 @@ export class PlayerMovementService {
 
     findOptimalPath(target: Position): Position[] {
         const player = this.player$.value;
-
         if (!player.position) return [];
 
         const start = player.position;
@@ -112,10 +116,15 @@ export class PlayerMovementService {
         const visited = new Set<string>();
 
         while (queue.length > 0) {
-            const { pos, cost, path } = queue.shift()!;
+            const item = queue.shift();
+            if (!item) continue;
+            const { pos, cost, path } = item;
+
             const key = `${pos.x},${pos.y}`;
 
-            if (visited.has(key) || cost > (player.stats?.speed ?? 0)) continue;
+            const speed = player.stats?.speed;
+            if (visited.has(key) || cost > (speed !== undefined ? speed : 0)) continue;
+
             visited.add(key);
 
             if (pos.x === target.x && pos.y === target.y) return path.slice(1);
@@ -145,28 +154,28 @@ export class PlayerMovementService {
         if (path.length === 0) return;
 
         for (const pos of path) {
-            await this.delay(150);
+            await this.delay(TIME_DELAY);
             this.updatePlayerPosition(pos);
         }
     }
 
-    private isValidMove(x: number, y: number): boolean {
+    isValidMove(x: number, y: number): boolean {
         const grid = this.gridSubject$.getValue();
+        const gridSize = Number(grid.gridSize);
 
-        if (x < 0 || y < 0 || x >= Number(grid.gridSize) || y >= Number(grid.gridSize)) {
-            console.error(`Indices de grille invalides : x=${x}, y=${y}`);
+        if (x < 0 || y < 0 || x >= gridSize || y >= gridSize) {
             return false;
         }
 
-        return grid.board[x][y].tile != TileTypes.WALL && grid.board[x][y].tile != TileTypes.DOOR && !grid.board[x][y].player;
+        return grid.board[x][y].tile !== TileTypes.WALL && grid.board[x][y].tile !== TileTypes.DOOR && !grid.board[x][y].player;
     }
 
-    private getMovementCost(x: number, y: number): number {
+    getMovementCost(x: number, y: number): number {
         const grid = this.gridSubject$.getValue();
-        return (TILE_COST.get(grid?.board[x][y].tile) as number) ?? 1;
+        return TILE_COST.get(grid?.board[x]?.[y]?.tile) ?? 1;
     }
 
-    private updatePlayerPosition(position: Position) {
+    updatePlayerPosition(position: Position) {
         const player = this.player$.value;
         const movementCost = this.getMovementCost(position.x, position.y);
         const newSpeed = Math.max(0, (player.stats?.speed ?? 0) - movementCost);
@@ -183,7 +192,7 @@ export class PlayerMovementService {
         }
     }
 
-    private async delay(ms: number) {
+    async delay(ms: number) {
         return new Promise((resolve) => setTimeout(resolve, ms));
     }
 }

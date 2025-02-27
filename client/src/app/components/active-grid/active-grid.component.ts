@@ -1,7 +1,9 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { AlertService } from '@app/services/alert.service';
 import { PlayerService } from '@app/services/player.service';
+import { AVATARS } from '@common/avatar';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
 import { Grid } from '@common/interfaces';
@@ -18,23 +20,15 @@ import { environment } from 'src/environments/environment';
 export class ActiveGridComponent implements OnInit {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    @Output() onTileClick = new EventEmitter<{ x: number; y: number }>();
+    @Output() tileClick = new EventEmitter<{ x: number; y: number }>();
 
-    private _grid: Grid = {
-        _id: '',
-        gameMode: '',
-        board: [],
-        isHidden: false,
-        name: '',
-        description: '',
-        gridSize: 10,
-        imagePayload: '',
-        lastModified: '',
-    };
+    private _grid: Grid;
+
     private readonly apiUrl = environment.serverUrl + '/game/start';
     constructor(
         private playerService: PlayerService,
         private http: HttpClient,
+        private alertService: AlertService,
     ) {}
 
     get board() {
@@ -45,18 +39,16 @@ export class ActiveGridComponent implements OnInit {
         return this.http.post<Grid>(this.apiUrl, { roomId });
     }
 
+
     ngOnInit() {
         const roomId = this.playerService.roomId;
 
         this.uploadGame(roomId).subscribe({
             next: (mapData) => {
-                console.log('Game started, map received:', mapData);
                 this._grid = mapData;
-                console.log('test:', this._grid);
-                console.log('grideSize:', mapData.gridSize);
             },
             error: (error) => {
-                console.error('Error:', error);
+                this.alertService.alert(error);
             },
         });
     }
@@ -65,8 +57,12 @@ export class ActiveGridComponent implements OnInit {
         return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
     }
 
-    getPlayerImage(rowIndex: number, colIndex: number) {
-        return AVATARS[0];
+    getPlayerAvatar(rowIndex: number, colIndex: number): string {
+        const player = this._grid.board[rowIndex][colIndex]?.player;
+
+        if (!player?.avatar) return '';
+
+        return AVATARS.find((avatar) => avatar.name === player.avatar)?.image as string;
     }
 
     getTileSize() {
