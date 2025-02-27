@@ -47,7 +47,7 @@ export class ActiveGridComponent implements OnInit {
 
     ngOnInit() {
         const roomId = this.playerService.roomId;
-    
+
         this.uploadGame(roomId).subscribe({
             next: (mapData) => {
                 console.log('Game started, map received:', mapData);
@@ -57,7 +57,7 @@ export class ActiveGridComponent implements OnInit {
             },
             error: (error) => {
                 console.error('Error:', error);
-            }
+            },
         });
     }
 

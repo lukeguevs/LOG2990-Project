@@ -14,8 +14,8 @@ export class GameInfoComponent implements OnInit {
     // @Input() gameInfo: Grid;
     // @Input() playerInfo: any; //à changer pour la vraie classe de joueur;
     private _grid: Grid = {
-        _id :'',
-        gameMode :'',
+        _id: '',
+        gameMode: '',
         board: [],
         isHidden: false,
         name: '',
@@ -25,8 +25,7 @@ export class GameInfoComponent implements OnInit {
         lastModified: '',
     };
 
-    constructor( private gameService : GameService
-    ) {}
+    constructor(private gameService: GameService) {}
 
     getService() {
         return this.gameService;
@@ -40,6 +39,5 @@ export class GameInfoComponent implements OnInit {
         return this._grid.board;
     }
 
-    ngOnInit() {
-    }
+    ngOnInit() {}
 }

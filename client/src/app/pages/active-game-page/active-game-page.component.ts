@@ -9,7 +9,7 @@ import { Grid } from '@common/interfaces';
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent,GameChatComponent],
+    imports: [ActiveGridComponent, GameChatComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent {
@@ -28,11 +28,12 @@ export class ActiveGamePageComponent {
         this.playerMovementService.setGrid(grid);
     }
 
-    onTileClick(event: { x: number, y: number }) {
+    onTileClick(event: { x: number; y: number }) {
         const { x, y } = event;
-        console.log('Clic sur la tuile:', x, y);  // Optionnel: pour tester dans la console
-        
-        this.playerMovementService.movePlayer({ x, y })
+        console.log('Clic sur la tuile:', x, y); // Optionnel: pour tester dans la console
+
+        this.playerMovementService
+            .movePlayer({ x, y })
             .then(() => {
                 console.log('Le joueur a été déplacé');
             })
