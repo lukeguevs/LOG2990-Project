@@ -27,12 +27,17 @@ export class BoardController {
     }
 
     @Post('/start')
-    async startGame(@Body('roomId') roomId: string) {
-        this.startGameService.initPlayers(roomId);
-        const map = await this.startGameService.placePlayersOnSP();
-
-        return map;
+    async startGame(@Body('roomId') roomId: string, @Res() response: Response): Promise<void> {
+        try {
+            this.startGameService.initPlayers(roomId);
+            const map = await this.startGameService.placePlayersOnSP();
+            response.status(HttpStatus.OK).json(map);
+        } catch (error) {
+            this.logger.error(`Erreur lors du démarrage du jeu pour la salle: ${roomId}`, error.stack);
+            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du démarrage du jeu');
+        }
     }
+
 
     @Get(':id')
     async getGame(@Param('id') id: string, @Res() response: Response): Promise<void> {
