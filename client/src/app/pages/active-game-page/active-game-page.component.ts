@@ -1,43 +1,24 @@
 import { Component } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
-import { GameInfoComponent } from '@app/components/game-info/game-info.component';
-import { PlayerInfoComponent } from '@app/components/player-info/player-info.component';
-import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
+import { PlayerService } from '@app/services/player.service';
 import { Grid } from '@common/interfaces';
 
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameInfoComponent, PlayerInfoComponent, GameChatComponent],
+    imports: [ActiveGridComponent,GameChatComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent {
     isSaving: boolean = false;
 
-    constructor(private gridService: GridService, private playerMovementService: PlayerMovementService) {}
-    
-    onMouseMove(event: MouseEvent) {
-        this.gridService.onMouseMove(event);
-    }
-
-    onDragEnd(event: DragEvent) {
-        this.gridService.onDragEnd(event);
-    }
-
-    onContextMenu(event: MouseEvent) {
-        this.gridService.onContextMenu(event);
-    }
-
-    onMouseUp(event: MouseEvent) {
-        this.gridService.onMouseUp(event);
-    }
-
-    onMouseDown(event: MouseEvent) {
-        this.gridService.onMouseDown(event);
-    }
+    constructor(
+        private playerMovementService: PlayerMovementService,
+        private playerService: PlayerService,
+    ) {}
 
     toggleIsSaving(newValue: boolean) {
         this.isSaving = newValue;
@@ -58,5 +39,9 @@ export class ActiveGamePageComponent {
             .catch((error) => {
                 console.error('Erreur lors du déplacement :', error);
             });
+    }
+
+    quitGame() {
+        this.playerService.quitGame();
     }
 }

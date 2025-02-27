@@ -26,15 +26,19 @@
 
 #finish{
     position: absolute;
-    left: 25vmin;
-    top: 80vmin;
+    left: 2vmin;
+    top: 85vmin;
     opacity: 0.4;
 }
 #action{
     position: absolute;
-    left: 2vmin;
-    top: 80vmin;
+    left: 25vmin;
+    top: 85vmin;
     opacity: 0.4;
+}
+
+#action:hover{
+    background-color: orange;
 }
 
 .active-game{
@@ -45,7 +49,7 @@
 #quit{
     position: absolute;
     width: 30vmin;
-    top: 80vmin;
+    top: 85vmin;
     left: 150vmin;
 }
 #quit:hover{

@@ -2,11 +2,11 @@ import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { PlayerService } from '@app/services/player.service';
+import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
 import { Grid } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { AVATARS } from '@common/avatar';
 
 @Component({
     selector: 'app-active-grid',
@@ -44,7 +44,7 @@ export class ActiveGridComponent implements OnInit {
     uploadGame(roomId: string): Observable<Grid> {
         return this.http.post<Grid>(this.apiUrl, { roomId });
     }
-    
+
     ngOnInit() {
         const roomId = this.playerService.roomId;
     
@@ -60,7 +60,6 @@ export class ActiveGridComponent implements OnInit {
             }
         });
     }
-    
 
     getTileImage(rowIndex: number, colIndex: number) {
         return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
@@ -71,7 +70,7 @@ export class ActiveGridComponent implements OnInit {
     }
 
     getTileSize() {
-        return `calc(90vmin / ${this._grid.gridSize})`;
+        return `calc(97vmin / ${this._grid.gridSize})`;
     }
 
     getSize() {
