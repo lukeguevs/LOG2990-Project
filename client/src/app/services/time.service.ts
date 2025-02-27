@@ -4,32 +4,35 @@ import { Injectable } from '@angular/core';
     providedIn: 'root',
 })
 export class TimeService {
-    // TODO : Permettre plus qu'une minuterie à la fois
-    private interval: number | undefined;
+    private timers = new Map<string, { interval: number; counter: number }>();
     private readonly tick = 1000;
 
-    private counter = 0;
-    get time() {
-        return this.counter;
-    }
-    private set time(newTime: number) {
-        this.counter = newTime;
-    }
+    startTimer(roomId: string, startValue: number) {
+       
+        if (this.timers.has(roomId)) return;
 
-    startTimer(startValue: number) {
-        if (this.interval) return;
-        this.time = startValue;
-        this.interval = window.setInterval(() => {
-            if (this.time > 0) {
-                this.time--;
+        const timer = { counter: startValue, interval: 0 };
+
+        timer.interval = window.setInterval(() => {
+            if (timer.counter > 0) {
+                timer.counter--;
             } else {
-                this.stopTimer();
+                this.stopTimer(roomId);
             }
         }, this.tick);
+
+        this.timers.set(roomId, timer);
     }
 
-    stopTimer() {
-        clearInterval(this.interval);
-        this.interval = undefined;
+    stopTimer(roomId: string) {
+        const timer = this.timers.get(roomId);
+        if (timer) {
+            clearInterval(timer.interval); 
+            this.timers.delete(roomId); 
+        }
+    }
+
+    getTime(roomId: string): number | undefined {
+        return this.timers.get(roomId)?.counter;
     }
 }
