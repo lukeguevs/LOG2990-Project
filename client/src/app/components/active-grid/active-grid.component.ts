@@ -4,7 +4,6 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { AlertService } from '@app/services/alert.service';
 import { PlayerService } from '@app/services/player.service';
 import { AVATARS } from '@common/avatar';
-import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
 import { Grid } from '@common/interfaces';
 import { Observable } from 'rxjs';
