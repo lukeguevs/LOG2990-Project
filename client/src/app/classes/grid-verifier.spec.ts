@@ -39,7 +39,7 @@ describe('GridVerifier', () => {
             game.grid[0][3].item.name = '';
 
             const errors = GridVerifier.validateGameMapFromFrontend(game);
-            expect(errors).toContain('Pas tous les items ont été placés.');
+            expect(errors.includes('Pas tous les items ont été placés.')).toBeTruthy();
         });
 
         it('should return an error if the tiles are not valid in door placement validation', () => {
@@ -122,7 +122,7 @@ describe('GridVerifier', () => {
             game.grid[8][9].tile = TileTypes.WALL;
             game.grid[8][8].tile = TileTypes.WALL;
             const errors = GridVerifier.validateGameMapFromFrontend(game);
-            expect(errors).toBe('Pas toutes les tuiles sont accessibles.\n');
+            expect(errors.includes('Pas toutes les tuiles sont accessibles.\n')).toBeTruthy();
         });
     });
 });

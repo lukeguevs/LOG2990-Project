@@ -30,7 +30,7 @@ export class PlayerService implements OnDestroy {
         stats: undefined,
         isHost: false,
     };
-    roomId: string;
+    roomId: string = '';
     selectedAvatars: string[] = [];
     private destroy$ = new Subject<void>();
 
@@ -97,6 +97,9 @@ export class PlayerService implements OnDestroy {
         this.player.isHost = isHost;
         this.roomId = roomId;
         this.socketService.sendMessage(GameRoomEvents.JoinGame, { roomId });
+    }
+    startGame() {
+        this.socketService.sendMessage(GameRoomEvents.StartGame, { roomId: this.roomId });
     }
     quitGame() {
         this.socketService.disconnect();
