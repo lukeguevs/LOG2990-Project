@@ -58,6 +58,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     ngOnDestroy() {
         this.socketService.off<SocketResponse>(GameRoomEvents.RoomUpdate);
         this.socketService.off<SocketResponse>(GameRoomEvents.ToggleLock);
+        this.socketService.off(GameRoomEvents.StartGame);
     }
 
     checkLoadingState() {
@@ -78,7 +79,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     }
 
     startGame(): void {
-        this.router.navigate(['/game']).then();
+        this.playerService.startGame();
     }
 
     leaveGame(): void {
@@ -119,6 +120,9 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
                 this.isLocked = data.isLocked;
                 this.checkLoadingState();
             }
+        });
+        this.socketService.on<GameRoomEvents.StartGame>(GameRoomEvents.StartGame, () => {
+            this.router.navigate(['/game']).then();
         });
     }
 }

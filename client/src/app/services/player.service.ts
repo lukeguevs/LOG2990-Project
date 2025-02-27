@@ -98,6 +98,9 @@ export class PlayerService implements OnDestroy {
         this.roomId = roomId;
         this.socketService.sendMessage(GameRoomEvents.JoinGame, { roomId });
     }
+    startGame() {
+        this.socketService.sendMessage(GameRoomEvents.StartGame, { roomId: this.roomId });
+    }
     quitGame() {
         this.socketService.disconnect();
     }

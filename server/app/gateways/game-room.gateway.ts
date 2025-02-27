@@ -63,6 +63,12 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         this.broadcastRoomUpdate(payload.roomId);
         this.broadcastAvatarUpdate(payload.roomId);
     }
+    @SubscribeMessage(GameRoomEvents.StartGame)
+    handleStartGame(client: Socket, payload: { roomId: string }) {
+        if (this.gameRoomService.hasRoom(payload.roomId)) {
+            this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
+        }
+    }
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');
     }
