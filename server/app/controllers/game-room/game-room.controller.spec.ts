@@ -61,6 +61,13 @@ describe('GameRoomController', () => {
     });
 
     describe('validateCode', () => {
+        it('should return successfully for an existing and unlocked room', () => {
+            const roomId = 'room123';
+            gameRoomService.hasRoom.mockReturnValue(true);
+            gameRoomService.isLocked.mockReturnValue(false);
+
+            expect(() => controller.validateCode(roomId)).not.toThrow();
+        });
         it('should throw an exception for a locked room', () => {
             const roomId = 'room123';
             gameRoomService.hasRoom.mockReturnValue(true);
