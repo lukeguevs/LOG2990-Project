@@ -1,5 +1,5 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, OnInit, Output } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { GridVerifier } from '@app/classes/grid-verifier';
 import { ItemId, itemImageMap } from '@app/interfaces/items';
@@ -9,6 +9,7 @@ import { ItemService } from '@app/services/item.service';
 import { TILE_IMAGES, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 import { AlertService } from '@app/services/alert.service';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-game-grid',
@@ -25,10 +26,25 @@ export class GameGridComponent implements OnInit {
         private alertService: AlertService,
         private gridService: GridService,
         private itemService: ItemService,
+        private router: Router,
     ) {}
 
     get grid() {
         return this._grid;
+    }
+
+    @HostListener('document:keydown.enter', ['$event'])
+    async saveGrid() {
+        const wrongGrid: BoardCell[][] = this.gridService.game.grid;
+        this.gridService.game.grid = this.gridService.createNewGrid(this.grid);
+        if (GridVerifier.validateGameMapFromFrontend(this.gridService.game)) {
+            this.alertService.alert(GridVerifier.validateGameMapFromFrontend(this.gridService.game));
+            this.gridService.game.grid = wrongGrid;
+            return;
+        }
+        this.gridService.objectGrid.board = this.grid;
+        await this.takeScreenshot();
+        this.visibilityChange.emit(true);
     }
 
     getCursorStyle(): string {
@@ -59,7 +75,11 @@ export class GameGridComponent implements OnInit {
     }
 
     ngOnInit() {
-        this.gridService.init();
+        try {
+            this.gridService.init();
+        } catch (error) {
+            this.router.navigate(['/admin']);
+        }
         this.gridService.grid$.subscribe((updatedGrid) => {
             this._grid = updatedGrid;
         });
@@ -109,19 +129,6 @@ export class GameGridComponent implements OnInit {
 
     getIsTooltipVisible(): boolean {
         return this.gridService.isTooltipVisible;
-    }
-
-    async saveGrid() {
-        const wrongGrid: BoardCell[][] = this.gridService.game.grid;
-        this.gridService.game.grid = this.gridService.createNewGrid(this.grid);
-        if (GridVerifier.validateGameMapFromFrontend(this.gridService.game)) {
-            this.alertService.alert(GridVerifier.validateGameMapFromFrontend(this.gridService.game));
-            this.gridService.game.grid = wrongGrid;
-            return;
-        }
-        this.gridService.objectGrid.board = this.grid;
-        await this.takeScreenshot();
-        this.visibilityChange.emit(true);
     }
 
     async takeScreenshot() {

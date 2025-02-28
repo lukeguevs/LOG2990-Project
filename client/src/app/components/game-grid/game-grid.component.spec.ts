@@ -10,11 +10,13 @@ import { GAME_DATA } from '@common/constants.spec';
 import { BehaviorSubject } from 'rxjs';
 import { GameGridComponent } from './game-grid.component';
 import { AlertService } from '@app/services/alert.service';
+import { Router } from '@angular/router';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
     let fixture: ComponentFixture<GameGridComponent>;
     let gridServiceSpy: jasmine.SpyObj<GridService>;
+    let routerSpy: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
         const gridServiceSpyObj = jasmine.createSpyObj(
@@ -36,16 +38,19 @@ describe('GameGridComponent', () => {
         gridServiceSpyObj.gridSubject.next(grid);
 
         const alertSpyObj = jasmine.createSpyObj('alertService', ['alert']);
+        const routerSpyObj = jasmine.createSpyObj('router', ['navigate']);
 
         await TestBed.configureTestingModule({
             imports: [GameGridComponent, NgOptimizedImage, MatTooltipModule],
             providers: [
                 { provide: GridService, useValue: gridServiceSpyObj },
                 { provide: AlertService, useValue: alertSpyObj },
+                { provide: Router, useValue: routerSpyObj },
             ],
         }).compileComponents();
 
         gridServiceSpy = TestBed.inject(GridService) as jasmine.SpyObj<GridService>;
+        routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
     });
 
     beforeEach(() => {
@@ -62,6 +67,14 @@ describe('GameGridComponent', () => {
         component.ngOnInit();
         expect(gridServiceSpy.init).toHaveBeenCalled();
         expect(component.grid).toEqual(GAME_DATA.board);
+    });
+
+    it('should go back to admin page if no grid', () => {
+        gridServiceSpy.init.and.throwError(new Error('Grid initialization failed'));
+        component.ngOnInit();
+
+        expect(gridServiceSpy.init).toHaveBeenCalled();
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
     });
 
     it('should call GridService methods on drag and drop events', () => {

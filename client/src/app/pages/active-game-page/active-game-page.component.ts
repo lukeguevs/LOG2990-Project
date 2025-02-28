@@ -4,6 +4,7 @@ import { GameChatComponent } from '@app/components/game-chat/game-chat.component
 import { AlertService } from '@app/services/alert.service';
 import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
+import { PlayerService } from '@app/services/player.service';
 import { Grid } from '@common/interfaces';
 
 @Component({
@@ -19,6 +20,7 @@ export class ActiveGamePageComponent {
     constructor(
         private gridService: GridService,
         private playerMovementService: PlayerMovementService,
+        private playerService: PlayerService,
         private alertService: AlertService,
     ) {}
 
@@ -62,5 +64,9 @@ export class ActiveGamePageComponent {
             .catch((error) => {
                 this.alertService.alert(error);
             });
+    }
+
+    quitGame() {
+        this.playerService.quitGame();
     }
 }
