@@ -5,7 +5,6 @@ import { SocketService } from './socket.service';
 
 @Injectable({
     providedIn: 'root',
-    providedIn: 'root',
 })
 export class ActionLogicService {
     constructor(private socketService: SocketService) {}
@@ -35,14 +34,6 @@ export class ActionLogicService {
         });
     }
 
-    onCombatUpdate(): Observable<unknown> {
-        return new Observable((observer) => {
-            const callback = (data: unknown) => observer.next(data);
-            this.socketService.on('combatUpdate', callback);
-
-            return () => this.socketService.off('combatUpdate', callback);
-        });
-    }
     onCombatUpdate(): Observable<unknown> {
         return new Observable((observer) => {
             const callback = (data: unknown) => observer.next(data);

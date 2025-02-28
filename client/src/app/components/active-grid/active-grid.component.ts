@@ -38,7 +38,6 @@ export class ActiveGridComponent implements OnInit {
         return this.http.post<Grid>(this.apiUrl, { roomId });
     }
 
-
     ngOnInit() {
         const roomId = this.playerService.roomId;
 
