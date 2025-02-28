@@ -7,6 +7,7 @@ import { MAX_PLAYER } from '@common/constants';
 import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
 import { Router } from '@angular/router';
+import { GameRoomEvents } from '@common/gateway-events';
 
 const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
 const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];
@@ -20,10 +21,14 @@ describe('LoadingPageComponent', () => {
     let mockRouter: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
-        mockPlayerService = jasmine.createSpyObj('PlayerService', ['updateRoom', 'toggleLock', 'quitGame', 'addVirtualPlayer', 'kickPlayer'], {
-            player: { isHost: true },
-            roomId: '1234',
-        });
+        mockPlayerService = jasmine.createSpyObj(
+            'PlayerService',
+            ['startGame', 'updateRoom', 'toggleLock', 'quitGame', 'addVirtualPlayer', 'kickPlayer'],
+            {
+                player: { isHost: true },
+                roomId: '1234',
+            },
+        );
 
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -149,4 +154,40 @@ describe('LoadingPageComponent', () => {
         component.leaveGame();
         expect(mockPlayerService.quitGame).toHaveBeenCalled();
     });
+    it('should call playerService.startGame() when startGame() is called', () => {
+        component.startGame();
+        expect(mockPlayerService.startGame).toHaveBeenCalled();
+    });
+    it('should handle startGame event', fakeAsync(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any)['setupRoomUpdateListener']();
+        mockSocketService.on.calls.allArgs().forEach(([event, callback]) => {
+            if (event === GameRoomEvents.StartGame) callback(undefined);
+        });
+        tick();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/game']);
+    }));
+    it('should update loading dots using RxJS interval', fakeAsync(() => {
+        component.ngOnInit();
+
+        expect(component.loadingDots).toBe('');
+
+        const INTERVAL = 500;
+        tick(INTERVAL);
+        fixture.detectChanges();
+        expect(component.loadingDots).toBe('.');
+
+        tick(INTERVAL);
+        fixture.detectChanges();
+        expect(component.loadingDots).toBe('..');
+
+        tick(INTERVAL);
+        fixture.detectChanges();
+        expect(component.loadingDots).toBe('...');
+
+        tick(INTERVAL);
+        fixture.detectChanges();
+        expect(component.loadingDots).toBe('');
+        component.ngOnDestroy();
+    }));
 });

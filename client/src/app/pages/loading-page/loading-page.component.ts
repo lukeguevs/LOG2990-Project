@@ -8,6 +8,7 @@ import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { GameRoomEvents } from '@common/gateway-events';
 import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
+import { interval, Subscription } from 'rxjs';
 
 const MAX_PLAYERS = 6;
 const MAX_N_COLUMNS = 3;
@@ -31,16 +32,12 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     isVirtualPlayerTypeVisible: boolean;
 
     protected readonly avatars = AVATARS;
-
+    private loadingDotsSubscription: Subscription;
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
         private router: Router,
-    ) {
-        setInterval(() => {
-            this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
-        }, LOADING_DOTS_INTERVAL);
-    }
+    ) {}
 
     get gridColumns(): string {
         if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) {
@@ -54,11 +51,15 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
         }
         this.playerService.updateRoom();
         this.setupRoomUpdateListener();
+        this.loadingDotsSubscription = interval(LOADING_DOTS_INTERVAL).subscribe(() => {
+            this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
+        });
     }
     ngOnDestroy() {
         this.socketService.off<SocketResponse>(GameRoomEvents.RoomUpdate);
         this.socketService.off<SocketResponse>(GameRoomEvents.ToggleLock);
         this.socketService.off(GameRoomEvents.StartGame);
+        this.loadingDotsSubscription.unsubscribe();
     }
 
     checkLoadingState() {
