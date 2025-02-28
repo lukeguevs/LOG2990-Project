@@ -38,7 +38,6 @@ export class BoardController {
         }
     }
 
-
     @Get(':id')
     async getGame(@Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
