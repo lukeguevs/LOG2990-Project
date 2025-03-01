@@ -10,7 +10,7 @@
             [ngClass]="{
                 'tile': true,
                 'reachable': getReachableTile({ x:rowIndex, y:colIndex}),
-                'path-highlight': getHighlightedTile({ x:rowIndex, y:colIndex}) || board[rowIndex][colIndex].player,
+                'highlight': getHighlightedTile({ x:rowIndex, y:colIndex}) || board[rowIndex][colIndex].player,
             }"
             (click)="tileClick({x:rowIndex, y: colIndex})"
             (mouseenter)="onTileHovered({ x:rowIndex, y:colIndex})"
