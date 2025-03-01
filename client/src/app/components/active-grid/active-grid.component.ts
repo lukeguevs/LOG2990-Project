@@ -1,6 +1,6 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, OnInit, Output } from '@angular/core';
 import { AlertService } from '@app/services/alert.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
@@ -21,9 +21,9 @@ export class ActiveGridComponent implements OnInit {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
 
-    private _grid: Grid;
     selectedPlayerPosition: Position | null = null;
     selectedPlayer: Player | null = null;
+    private _grid: Grid;
 
     private readonly apiUrl = environment.serverUrl + '/game/start';
     constructor(
@@ -31,7 +31,6 @@ export class ActiveGridComponent implements OnInit {
         private playerMovementService: PlayerMovementService,
         private http: HttpClient,
         private alertService: AlertService,
-        private cdr: ChangeDetectorRef,
         private gridElementRef: ElementRef,
     ) {}
 
@@ -46,7 +45,7 @@ export class ActiveGridComponent implements OnInit {
     ngOnInit() {
         const roomId = this.playerService.roomId;
         this.playerMovementService.reachableTiles = [];
-    
+
         this.uploadGame(roomId).subscribe({
             next: (mapData) => {
                 this._grid = mapData;
@@ -54,7 +53,6 @@ export class ActiveGridComponent implements OnInit {
 
                 this.playerMovementService.gridSubject$.subscribe((updatedGrid) => {
                     this._grid = { ...updatedGrid };
-                    this.cdr.detectChanges();
                 });
             },
             error: (error) => {
@@ -62,33 +60,29 @@ export class ActiveGridComponent implements OnInit {
             },
         });
     }
-    
+
     async tileClick(event: { x: number; y: number }) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
-    
+
         if (cell.player && !this.selectedPlayerPosition) {
             this.selectedPlayer = cell.player;
             this.selectedPlayerPosition = { x, y };
             await this.playerMovementService.getReachableTiles(this.selectedPlayer);
             return;
         }
-    
+
         if (this.selectedPlayerPosition && this.selectedPlayer) {
             this.playerMovementService.reachableTiles = [];
             this.onTileUnhovered();
-            
+
             const playerToMove = this.selectedPlayer;
             this.selectedPlayer = null;
-    
-            try {
-                await this.playerMovementService.movePlayer(playerToMove, { x, y });
-            } catch (error) {
-                console.error(error);
-            }
+
+            await this.playerMovementService.movePlayer(playerToMove, { x, y });
+
             this.selectedPlayerPosition = null;
             this.playerMovementService.highlightedPath = [];
-            this.cdr.detectChanges();
         }
     }
 
@@ -117,14 +111,13 @@ export class ActiveGridComponent implements OnInit {
     getSize() {
         return this._grid.gridSize.toString();
     }
-    
+
     onTileHovered(position: Position) {
         if (!this.selectedPlayer) return;
 
         this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(this.selectedPlayer, position);
-        this.cdr.detectChanges();
     }
-    
+
     onTileUnhovered(event?: MouseEvent) {
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.length === 0) return;
 
@@ -134,28 +127,21 @@ export class ActiveGridComponent implements OnInit {
             const lastTile = this.playerMovementService.highlightedPath[this.playerMovementService.highlightedPath.length - 1];
             this.playerMovementService.highlightedPath = lastTile ? [lastTile] : [];
         }
-    
-        this.cdr.detectChanges();
     }
 
     getReachableTile(position: Position) {
-        return this.playerMovementService.reachableTiles.find(t => t.x === position.x && t.y === position.y);
+        return this.playerMovementService.reachableTiles.find((t) => t.x === position.x && t.y === position.y);
     }
 
     getHighlightedTile(position: Position) {
-        return this.playerMovementService.highlightedPath.find(t => t.x === position.x && t.y === position.y);
+        return this.playerMovementService.highlightedPath.find((t) => t.x === position.x && t.y === position.y);
     }
 
     private isMouseOutsideGrid(event: MouseEvent): boolean {
         const gridElement = this.gridElementRef.nativeElement;
         if (!gridElement) return true;
-    
+
         const rect = gridElement.getBoundingClientRect();
-        return (
-            event.clientX < rect.left ||
-            event.clientX > rect.right ||
-            event.clientY < rect.top ||
-            event.clientY > rect.bottom
-        );
+        return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
     }
 }

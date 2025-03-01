@@ -14,8 +14,7 @@ export class ActiveGamePageComponent {
     isSaving: boolean = false;
 
     constructor(
-        private gridService: GridService,
-        //private alertService: AlertService,
+        private gridService: GridService, // private alertService: AlertService,
     ) {}
 
     onMouseMove(event: MouseEvent) {
