@@ -26,6 +26,7 @@ export interface Player {
     type?: VirtualPlayerTypes;
     victories?: number;
     position?: { x: number; y: number };
+    lastDirection?: 'left' | 'right';
 }
 
 export interface Door {
