@@ -16,7 +16,35 @@
     text-align: center;
     user-select: none;
     z-index: 0;
+    overflow: visible;
+    position: relative;
 }
 .tile:hover {
     border: 0.3vmin solid darkred;
+}
+
+.player-avatar {
+    width: 100% !important;
+    height: 100% !important;
+    transition: transform 0.3s ease-in-out;
+}
+
+.facing-left {
+    transform: rotateY(180deg);
+}
+
+.facing-right {
+    transform: rotateY(0deg);
+}
+
+.selected {
+    border: 0.3vmin solid rgb(246, 255, 0);
+}
+
+.reachable {
+    border: 0.3vmin solid rgb(40, 255, 29);
+}
+
+.path-highlight {
+    border: 0.3vmin solid rgb(255, 0, 0) !important;
 }

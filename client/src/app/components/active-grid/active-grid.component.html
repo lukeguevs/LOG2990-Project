@@ -1,16 +1,29 @@
-<div class="grid" [style.gridTemplateColumns]="'repeat(' + getSize() + ', ' + getTileSize() + ')'"
+<div #gridContainer class="grid" [style.gridTemplateColumns]="'repeat(' + getSize() + ', ' + getTileSize() + ')'"
 >
     @for (row of board; track row; let rowIndex = $index) {
     <div class="row">
         @for (tile of row; track tile; let colIndex = $index) {
-        <div [class] = "tile" class="tile"
+        <div class="tile"
             [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
             [attr.data-row]="rowIndex"
-            [attr.data-col]="colIndex" [class]="tile"
-            (click)="tileClick.emit({x:rowIndex, y: colIndex})">
+            [attr.data-col]="colIndex"
+            [ngClass]="{
+                'tile': true,
+                'reachable': getReachableTile({ x:rowIndex, y:colIndex}),
+                'path-highlight': getHighlightedTile({ x:rowIndex, y:colIndex}) || board[rowIndex][colIndex].player,
+            }"
+            (click)="tileClick({x:rowIndex, y: colIndex})"
+            (mouseenter)="onTileHovered({ x:rowIndex, y:colIndex})"
+            (mouseleave)="onTileUnhovered($event)">
             <img alt="" [ngSrc]="getTileImage(rowIndex, colIndex)" draggable="false" fill/>
             @if (board[rowIndex][colIndex].player) {
-                <img alt="" [ngSrc]="getPlayerAvatar(rowIndex, colIndex)" draggable="false" fill/>
+                <img class="player-avatar" alt=""
+                [ngSrc]="getPlayerAvatar(rowIndex, colIndex)"
+                [ngClass]="{ 
+                    'facing-left': getPlayerLastDirection(rowIndex, colIndex) === 'left', 
+                    'facing-right': getPlayerLastDirection(rowIndex, colIndex) === 'right' 
+                }"
+                draggable="false" fill/>
             }
         </div>
         }
