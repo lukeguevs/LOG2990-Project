@@ -9,6 +9,7 @@ import { BehaviorSubject } from 'rxjs';
 export class PlayerMovementService {
     reachableTiles: Position[] = [];
     highlightedPath: Position[] = [];
+    isMoving: boolean = false;
 
     gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
         _id: '',
@@ -52,6 +53,8 @@ export class PlayerMovementService {
             console.warn("Aucun chemin valide trouvé !");
             return;
         }
+
+        this.isMoving = true;
     
         for (let i = 0; i < path.length; i++) {
             const nextPosition = path[i];
@@ -64,6 +67,8 @@ export class PlayerMovementService {
             if (i > 0) this.updateGridCell(prevPosition, null);
             this.setPlayerPosition(player, nextPosition);
         }
+        
+        this.isMoving = false;
     }    
 
     isValidMove(position: Position): boolean {

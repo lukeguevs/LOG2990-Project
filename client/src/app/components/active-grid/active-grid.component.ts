@@ -127,8 +127,8 @@ export class ActiveGridComponent implements OnInit {
     
     onTileUnhovered(event?: MouseEvent) {
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.length === 0) return;
-    
-        if (event && this.isMouseOutsideGrid(event)) {
+
+        if (event && this.isMouseOutsideGrid(event) && !this.playerMovementService.isMoving) {
             this.playerMovementService.highlightedPath = [];
         } else {
             const lastTile = this.playerMovementService.highlightedPath[this.playerMovementService.highlightedPath.length - 1];
