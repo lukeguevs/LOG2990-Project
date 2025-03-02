@@ -2,6 +2,9 @@ import { Component } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { GridService } from '@app/services/grid-service.service';
+import { PlayerMovementService } from '@app/services/player-movement.service';
+import { PlayerService } from '@app/services/player.service';
+import { Grid } from '@common/interfaces';
 
 @Component({
     selector: 'app-active-game-page',
@@ -14,7 +17,10 @@ export class ActiveGamePageComponent {
     isSaving: boolean = false;
 
     constructor(
-        private gridService: GridService, // private alertService: AlertService,
+        private gridService: GridService,
+        private playerMovementService: PlayerMovementService,
+        private playerService: PlayerService,
+        private alertService: AlertService,
     ) {}
 
     onMouseMove(event: MouseEvent) {
@@ -39,5 +45,27 @@ export class ActiveGamePageComponent {
 
     toggleIsSaving(newValue: boolean) {
         this.isSaving = newValue;
+    }
+
+    onGridInitialized(grid: Grid) {
+        this.playerMovementService.setGrid(grid);
+    }
+
+    tileClick(event: { x: number; y: number }) {
+        const { x, y } = event;
+        // console.log('Clic sur la tuile:', x, y); // Optionnel: pour tester dans la console
+
+        this.playerMovementService
+            .movePlayer({ x, y })
+            .then(() => {
+                this.alertService.alert('Le joueur a été déplacé');
+            })
+            .catch((error) => {
+                this.alertService.alert(error);
+            });
+    }
+
+    quitGame() {
+        this.playerService.quitGame();
     }
 }

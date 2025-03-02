@@ -13,7 +13,7 @@ import { SocketService } from '@app/services/socket.service';
 })
 export class AppComponent implements OnInit {
     showHeader = true;
-    excludedRoutes = ['/home'];
+    excludedRoutes = ['/home', '/game'];
     constructor(
         private router: Router,
         private socketService: SocketService,

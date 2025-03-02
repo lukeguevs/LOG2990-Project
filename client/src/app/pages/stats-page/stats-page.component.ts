@@ -6,6 +6,7 @@ import { PlayerNameSelectionComponent } from '@app/components/player-name-select
 import { Avatar, AVATARS } from '@common/avatar';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
+import { Router } from '@angular/router';
 @Component({
     selector: 'app-stats-page',
     imports: [CommonModule, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
@@ -23,16 +24,17 @@ export class StatsPageComponent implements OnInit {
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
+        private router: Router,
     ) {}
 
     ngOnInit(): void {
-        if (this.playerService.player.name === '') {
+        if (this.playerService.roomId !== '' && this.playerService.player.name === '') {
             this.setupRoomUpdateListener();
             this.playerService.updateAvatars();
             this.selectedAvatar = AVATARS.find((avatar) => this.isAvailable(avatar)) || AVATARS[0];
             this.playerService.player.avatar = this.selectedAvatar.name;
         } else {
-            this.playerService.quitGame();
+            this.router.navigate(['/home']).then(() => this.socketService.disconnect());
         }
     }
 

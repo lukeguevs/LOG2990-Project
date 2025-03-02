@@ -17,28 +17,28 @@ export class GridVerifier {
         }
 
         if (this.calculateTerrainPercentage(grid) < FIFTY) {
-            errors += `Les tuiles de terrain occupent seulement ${this.calculateTerrainPercentage(grid)}% de la carte.
-            \n DOIT ÊTRE >= 50%. \n`;
+            errors += `-Les tuiles de terrain occupent seulement ${Math.floor(this.calculateTerrainPercentage(grid))}% de la carte.
+            DOIT ÊTRE >= 50%. \n`;
         }
 
         if (!this.correctNumberOfItemsPlaced(game)) {
-            errors += 'Pas tous les items ont été placés. \n';
+            errors += '-Pas tous les items ont été placés. \n';
         }
 
         if (game.gameMode === 'CTF' && !this.isFlagPlaced(grid)) {
-            errors += "Le drapeau n'a pas été placé.\n";
+            errors += "-Le drapeau n'a pas été placé.\n";
         }
 
         if (!this.validateItems(grid)) {
-            errors += 'Les items ne peuvent pas être placés sur des tuiles de mur.\n';
+            errors += '-Les items ne peuvent pas être placés sur des tuiles de mur.\n';
         }
 
         if (!this.areDoorsValid(game)) {
-            errors += 'Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
+            errors += '-Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
         }
 
         if (!this.allStartingPointsPlaced(game)) {
-            errors += 'Pas tous les points de départ ont été placés.\n';
+            errors += '-Pas tous les points de départ ont été placés.\n';
         }
 
         return errors;
@@ -142,7 +142,7 @@ export class GridVerifier {
         }
 
         if (terrainSet.size === 0) {
-            error += 'Pas toutes les tuiles sont accessibles.\n';
+            error += '-Pas toutes les tuiles sont accessibles.\n';
         }
 
         const visited = new Set<string>();
@@ -150,7 +150,7 @@ export class GridVerifier {
 
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
-                error += 'Pas toutes les tuiles sont accessibles.\n';
+                error += '-Pas toutes les tuiles sont accessibles.\n';
                 return error;
             }
         }
