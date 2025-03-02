@@ -5,7 +5,7 @@ import { AlertService } from '@app/services/alert.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
 import { AVATARS } from '@common/avatar';
-import { TILE_IMAGES } from '@common/constants';
+import { TILE_IMAGES, TileTypes } from '@common/constants';
 import { Grid, Player, Position } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -94,6 +94,11 @@ export class ActiveGridComponent implements OnInit {
 
             this.playerMovementService.highlightedPath = [];
         }
+
+        if ((cell.tile === TileTypes.DOOR || cell.tile === TileTypes.OPENED_DOOR) && this.isPlayerNextTo({ x, y })) {
+            this.doorInteraction({ x, y });
+            return;
+        }
     }
 
     getTileImage(rowIndex: number, colIndex: number) {
@@ -145,6 +150,28 @@ export class ActiveGridComponent implements OnInit {
 
     getHighlightedTile(position: Position) {
         return this.playerMovementService.highlightedPath.find((t) => t.x === position.x && t.y === position.y);
+    }
+
+    private isPlayerNextTo(position: Position): boolean {
+        const neighbors = [
+            { x: position.x + 1, y: position.y },
+            { x: position.x - 1, y: position.y },
+            { x: position.x, y: position.y + 1 },
+            { x: position.x, y: position.y - 1 },
+        ];
+
+        return neighbors.some(({ x, y }) => {
+            return this._grid.board[x]?.[y]?.player !== undefined;
+        });
+    }
+
+    private doorInteraction(position: Position) {
+        const cell = this._grid.board[position.x][position.y];
+        if (cell.tile === TileTypes.DOOR) {
+            cell.tile = TileTypes.OPENED_DOOR;
+        } else if (cell.tile === TileTypes.OPENED_DOOR) {
+            cell.tile = TileTypes.DOOR;
+        }
     }
 
     private isMouseOutsideGrid(event: MouseEvent): boolean {
