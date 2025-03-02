@@ -73,15 +73,25 @@ export class ActiveGridComponent implements OnInit {
         }
 
         if (this.selectedPlayerPosition && this.selectedPlayer) {
-            this.playerMovementService.reachableTiles = [];
             this.onTileUnhovered();
 
             const playerToMove = this.selectedPlayer;
             this.selectedPlayer = null;
 
+            if (
+                (this.selectedPlayerPosition.x === x && this.selectedPlayerPosition.y === y) ||
+                !this.playerMovementService.reachableTiles.find((t) => t.x === x && t.y === y)
+            ) {
+                this.playerMovementService.reachableTiles = [];
+                this.selectedPlayerPosition = null;
+                return;
+            }
+
+            this.playerMovementService.reachableTiles = [];
+            this.selectedPlayerPosition = null;
+
             await this.playerMovementService.movePlayer(playerToMove, { x, y });
 
-            this.selectedPlayerPosition = null;
             this.playerMovementService.highlightedPath = [];
         }
     }

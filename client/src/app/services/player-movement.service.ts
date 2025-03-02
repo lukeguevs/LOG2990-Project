@@ -25,21 +25,6 @@ export class PlayerMovementService {
         lastModified: '',
     });
 
-    player$: BehaviorSubject<Player> = new BehaviorSubject<Player>({
-        id: '',
-        isHost: false,
-        name: '',
-        avatar: '',
-        stats: {
-            life: 4,
-            speed: 4,
-            attack: 4,
-            defense: 4,
-        },
-        victories: 0,
-        position: { x: 0, y: 0 },
-    });
-
     setGrid(grid: Grid) {
         this.gridSubject$.next(grid);
     }
@@ -53,6 +38,9 @@ export class PlayerMovementService {
     }
 
     async movePlayer(player: Player, newPosition: Position) {
+        this.ensureMaxSpeed(player);
+
+        const grid = this.gridSubject$.getValue();
         const path = this.getShortestPath(player, newPosition);
 
         if (!player || !player.position || path.length === 0) return;
@@ -69,8 +57,10 @@ export class PlayerMovementService {
             await this.delay(MOVEMENT_DELAY);
             if (i > 0) this.updateGridCell(prevPosition, null);
             this.setPlayerPosition(player, nextPosition);
-        }
 
+            if (i > 0) this.decreaseSpeed(player, grid, nextPosition);
+        }
+        this.resetSpeedIfDepleted(player);
         this.isMoving = false;
     }
 
@@ -91,7 +81,6 @@ export class PlayerMovementService {
 
     setPlayerPosition(player: Player, position: Position) {
         const updatedPlayer = { ...player, position };
-        this.player$.next(updatedPlayer);
         this.updateGridCell(position, updatedPlayer);
     }
 
@@ -108,7 +97,7 @@ export class PlayerMovementService {
     }
 
     findPaths(player: Player, target?: Position): { path?: Position[]; reachableTiles: Position[] } {
-        if (!player.position || !player.stats?.speed || player.stats?.speed <= 0) return { reachableTiles: [] };
+        if (!player.position || !player.stats?.speed || player.stats?.speed < 0) return { reachableTiles: [] };
 
         const grid = this.gridSubject$.getValue();
         const maxSpeed = player.stats.speed;
@@ -158,6 +147,26 @@ export class PlayerMovementService {
         return { reachableTiles };
     }
 
+    private ensureMaxSpeed(player: Player) {
+        if (player && player.stats && !player?.stats?.maxSpeed) {
+            player.stats.maxSpeed = player.stats.speed;
+        }
+    }
+
+    private decreaseSpeed(player: Player, grid: Grid, position: Position) {
+        const tile = grid.board[position.x][position.y];
+        const tileCost = TILE_COST.get(tile.tile) ?? 0;
+        if (player.stats?.speed) {
+            player.stats.speed -= tileCost;
+        }
+    }
+
+    private resetSpeedIfDepleted(player: Player) {
+        if (player.stats?.maxSpeed && player.stats?.speed === 0) {
+            player.stats.speed = player.stats.maxSpeed;
+        }
+    }
+
     private getNextTile(
         queue: { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string }[],
     ): { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string } | null {
@@ -190,7 +199,7 @@ export class PlayerMovementService {
             if (!this.isValidMove(neighbor)) continue;
 
             const neighborTile = grid.board[neighbor.x][neighbor.y];
-            const neighborTileCost = TILE_COST.get(neighborTile.tile) ?? 1;
+            const neighborTileCost = TILE_COST.get(neighborTile.tile) ?? 0;
             const newCost = cost + neighborTileCost;
 
             if (newCost > maxSpeed) continue;
