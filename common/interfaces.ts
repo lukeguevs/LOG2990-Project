@@ -16,6 +16,7 @@ export interface Stats {
     speed: number;
     attack: number;
     defense: number;
+    maxSpeed?: number;
 }
 export interface Player {
     id: string;
