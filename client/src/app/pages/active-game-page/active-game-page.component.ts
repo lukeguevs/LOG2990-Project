@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
+import { TimerComponent } from '@app/components/timer/timer.component';
 import { AlertService } from '@app/services/alert.service';
 import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
@@ -10,7 +11,7 @@ import { Grid } from '@common/interfaces';
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent {
