@@ -4,7 +4,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
 import { ItemTypes } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
@@ -16,7 +16,6 @@ export class StartGameService {
         private gameService: GameService,
         private gameRoom: GameRoomService,
         private boardService: BoardService,
-        private logger: Logger,
     ) {}
 
     getPlayers() {
@@ -51,14 +50,13 @@ export class StartGameService {
             const row = board[rowIndex];
             for (let colIndex = 0; colIndex < row.length; colIndex++) {
                 const cell = row[colIndex];
-                if (cell.item?.name.includes(ItemTypes.STARTING_POINT) && shuffledPlayers.length > 0) {
+                const item = cell.item;
+                if (item.name.includes(ItemTypes.STARTING_POINT) && shuffledPlayers.length > 0) {
                     const player = shuffledPlayers.shift();
                     if (player) {
                         cell.player = player;
                         this.playerStartingPoints.set(player.id, { x: rowIndex, y: colIndex });
                         player.position = { x: rowIndex, y: colIndex };
-                        this.logger.log('Player position:', player.position);
-                        this.logger.log(`Player name: ${player.name} `);
                     }
                 }
             }
