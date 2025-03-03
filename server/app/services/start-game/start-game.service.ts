@@ -8,9 +8,9 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
-    public roomId: string;
-    public players: Player[];
-    public playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
+    roomId: string;
+    players: Player[];
+    playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
 
     constructor(
         private gameService: GameService,

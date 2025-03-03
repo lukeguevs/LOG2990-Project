@@ -13,21 +13,21 @@ describe('StartGameService', () => {
 
     beforeEach(async () => {
         gameService = {
-            initGame: jest.fn(), 
+            initGame: jest.fn(),
         } as unknown as GameService;
-    
+
         gameRoom = {
-            rooms: new Map(MOCK_ROOMS), 
+            rooms: new Map(MOCK_ROOMS),
         } as unknown as GameRoomService;
-    
+
         boardService = {
-            getGameById: jest.fn(), 
+            getGameById: jest.fn(),
         } as unknown as BoardService;
 
         Object.defineProperty(gameRoom, 'rooms', {
             get: jest.fn(() => MOCK_ROOMS),
         });
-        
+
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 StartGameService,
@@ -49,14 +49,9 @@ describe('StartGameService', () => {
     });
 
     it('should initialize players correctly', () => {
-        
         service.initPlayers(MOCK_ROOM_ID);
         expect(service.roomId).toBe(MOCK_ROOM_ID);
         expect(service.getPlayers()).toEqual(MOCK_PLAYERS);
-    });
-
-    it('should return undefined if player starting point does not exist', () => {
-        
     });
 
     it('should return the correct starting point for a player', () => {
@@ -78,26 +73,22 @@ describe('StartGameService', () => {
         const game = GAME_DATA;
 
         jest.spyOn(service, 'getGame').mockResolvedValue(game);
-        
+
         await service.placePlayersOnSP();
-        
+
         expect([STARTING_POINT1, STARTING_POINT2]).toContainEqual(MOCK_PLAYERS[0].position);
         expect([STARTING_POINT1, STARTING_POINT2]).toContainEqual(MOCK_PLAYERS[1].position);
-
     });
-
 });
 
 const MOCK_ROOM_ID = 'room123';
 const MOCK_MAP_ID = 'map123';
 const MOCK_PLAYERS = [
-    { id: 'player1', name: 'Player 1', isHost: false, position: {x:0, y:0} },
-    { id: 'player2', name: 'Player 2', isHost: true, position: {x:0, y:0} },
+    { id: 'player1', name: 'Player 1', isHost: false, position: { x: 0, y: 0 } },
+    { id: 'player2', name: 'Player 2', isHost: true, position: { x: 0, y: 0 } },
 ];
 
 const STARTING_POINT1 = { x: 4, y: 1 };
 const STARTING_POINT2 = { x: 9, y: 0 };
 
-const MOCK_ROOMS = new Map([
-    [MOCK_ROOM_ID, { players: MOCK_PLAYERS, mapId: MOCK_MAP_ID }],
-]);
+const MOCK_ROOMS = new Map([[MOCK_ROOM_ID, { players: MOCK_PLAYERS, mapId: MOCK_MAP_ID }]]);

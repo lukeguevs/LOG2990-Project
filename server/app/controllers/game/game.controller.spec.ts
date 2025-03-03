@@ -23,12 +23,11 @@ describe('BoardController', () => {
                 {
                     provide: BoardService,
                     useValue: boardService,
-                    
                 },
                 {
                     provide: StartGameService,
-                    useValue:startGameService,
-                }
+                    useValue: startGameService,
+                },
             ],
         }).compile();
 
@@ -214,7 +213,7 @@ describe('BoardController', () => {
         const game = getValidFakeGame('Classic');
         startGameService.initPlayers.resolves();
         startGameService.placePlayersOnSP.resolves(game);
-    
+
         const res = {} as unknown as Response;
         res.status = (code) => {
             expect(code).toEqual(HttpStatus.OK);
@@ -224,13 +223,13 @@ describe('BoardController', () => {
             expect(map).toEqual(game);
             return res;
         };
-    
+
         await controller.startGame(FAKE_ROOM_ID, res);
     });
-    
+
     it('startGame() should return INTERNAL_SERVER_ERROR if map cannot be retrieved', async () => {
         startGameService.getGame.rejects();
-    
+
         const res = {} as unknown as Response;
         res.status = (code) => {
             expect(code).toEqual(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -240,10 +239,9 @@ describe('BoardController', () => {
             expect(message).toEqual('Erreur lors du démarrage du jeu');
             return res;
         };
-    
+
         await controller.startGame(FAKE_ROOM_ID, res);
     });
 
     const FAKE_ROOM_ID = 'room123';
-    
 });
