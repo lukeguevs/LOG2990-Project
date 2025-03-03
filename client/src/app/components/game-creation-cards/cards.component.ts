@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AdminService } from '@app/services/admin-service';
 import { GameSizes, Players } from '@common/constants';
-import { HttpMessage } from '@common/httpMessage';
+import { HttpMessage } from '@common/http-message';
 import { Game } from '@common/interfaces';
 import { PlayerService } from '@app/services/player.service';
 import { AlertService } from '@app/services/alert.service';

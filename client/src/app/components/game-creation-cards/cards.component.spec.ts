@@ -6,7 +6,7 @@ import { SocketService } from '@app/services/socket.service';
 import { of, throwError } from 'rxjs';
 import { Game } from '@common/interfaces';
 import { GameSizes, Players } from '@common/constants';
-import { HttpMessage } from '@common/httpMessage';
+import { HttpMessage } from '@common/http-message';
 import { AlertService } from '@app/services/alert.service';
 
 describe('CardsComponent', () => {
