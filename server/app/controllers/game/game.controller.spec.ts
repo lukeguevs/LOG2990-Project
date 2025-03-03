@@ -6,10 +6,12 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { BoardController } from './game.controller';
+import { StartGameService } from '@app/services/start-game/start-game.service';
 
 describe('BoardController', () => {
     let controller: BoardController;
     let boardService: SinonStubbedInstance<BoardService>;
+    let startGameService: SinonStubbedInstance<StartGameService>;
 
     beforeEach(async () => {
         boardService = createStubInstance(BoardService);
@@ -19,6 +21,10 @@ describe('BoardController', () => {
                 {
                     provide: BoardService,
                     useValue: boardService,
+                },
+                {
+                    provide: StartGameService,
+                    useValue: startGameService,
                 },
             ],
         }).compile();

@@ -1,42 +1,44 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
 import { HttpMessage } from '@common/httpMessage';
 import { Grid } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { DescriptionComponent } from './description.component';
+import { AlertService } from '@app/services/alert.service';
 
 describe('DescriptionComponent', () => {
-    let snackBarSpy: jasmine.Spy;
     let component: DescriptionComponent;
     let fixture: ComponentFixture<DescriptionComponent>;
     let routerSpy: jasmine.SpyObj<Router>;
     let editorServiceSpy: jasmine.SpyObj<EditorService>;
+    let alertServiceSpy: jasmine.SpyObj<AlertService>;
 
     beforeEach(async () => {
         const routerSpyObj = jasmine.createSpyObj('Router', ['navigate']);
         const editorServiceSpyObj = jasmine.createSpyObj('EditorService', ['showError', 'updateGame', 'validateAndAddMap', 'back']);
+        const alertServiceSpyObj = jasmine.createSpyObj('AlertService', ['alert']);
 
         await TestBed.configureTestingModule({
             imports: [FormsModule, DescriptionComponent],
             providers: [
                 { provide: Router, useValue: routerSpyObj },
                 { provide: EditorService, useValue: editorServiceSpyObj },
+                { provide: AlertService, useValue: alertServiceSpyObj },
             ],
         }).compileComponents();
 
         routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
         editorServiceSpy = TestBed.inject(EditorService) as jasmine.SpyObj<EditorService>;
+        alertServiceSpy = TestBed.inject(AlertService) as jasmine.SpyObj<AlertService>;
     });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(DescriptionComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
-        snackBarSpy = spyOn(TestBed.inject(MatSnackBar), 'open');
     });
 
     it('should create', () => {
@@ -70,9 +72,8 @@ describe('DescriptionComponent', () => {
 
     it('should not let name and description be empty on submit', async () => {
         component.gameObject = { name: ' ', description: ' ' } as Grid;
-        spyOn(component, 'showError');
         await component.onSubmit();
-        expect(component.showError).toHaveBeenCalledWith('Le nom et la description doivent contenir des caractères visibles');
+        expect(alertServiceSpy.alert).toHaveBeenCalledWith('Le nom et la description doivent contenir des caractères visibles');
     });
 
     it('should add new game on submit', async () => {
@@ -124,11 +125,7 @@ describe('DescriptionComponent', () => {
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
 
         await component.onSubmit();
-        expect(snackBarSpy).toHaveBeenCalledWith("Erreur avec l'enregistrement, essayez plus tard", 'Close', {
-            duration: 3000,
-            panelClass: ['error-snackbar'],
-            verticalPosition: 'top',
-        });
+        expect(alertServiceSpy.alert).toHaveBeenCalledWith("Erreur avec l'enregistrement, essayez plus tard");
     });
 
     it('should handle name already used error on submit', async () => {
@@ -141,11 +138,7 @@ describe('DescriptionComponent', () => {
 
         await component.onSubmit();
 
-        expect(snackBarSpy).toHaveBeenCalledWith("Erreur d'enregistrement : nom déjà utilisé", 'Close', {
-            duration: 3000,
-            panelClass: ['error-snackbar'],
-            verticalPosition: 'top',
-        });
+        expect(alertServiceSpy.alert).toHaveBeenCalledWith("Erreur d'enregistrement : nom déjà utilisé");
     });
 
     it('should handle array HTTP error on submit', async () => {
@@ -158,11 +151,7 @@ describe('DescriptionComponent', () => {
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
 
         await component.onSubmit();
-        expect(snackBarSpy).toHaveBeenCalledWith('Error message 1\nError message 2\n', 'Close', {
-            duration: 3000,
-            panelClass: ['error-snackbar'],
-            verticalPosition: 'top',
-        });
+        expect(alertServiceSpy.alert).toHaveBeenCalledWith('Error message 1\nError message 2\n');
     });
     it('should go back to map editor on back click', () => {
         spyOn(component.visibilityChange, 'emit');

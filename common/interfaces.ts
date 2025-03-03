@@ -16,6 +16,7 @@ export interface Stats {
     speed: number;
     attack: number;
     defense: number;
+    maxSpeed?: number;
 }
 export interface Player {
     id: string;
@@ -26,6 +27,7 @@ export interface Player {
     type?: VirtualPlayerTypes;
     victories?: number;
     position?: { x: number; y: number };
+    lastDirection?: 'left' | 'right';
 }
 
 export interface Door {

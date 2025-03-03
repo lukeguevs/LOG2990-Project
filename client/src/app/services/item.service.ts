@@ -64,9 +64,13 @@ export class ItemService {
                         const element = document.getElementById(item.id);
                         if (element) {
                             if (makeUndraggable) {
-                                element.setAttribute('draggable', 'false');
-                                element.style.cursor = 'default';
+                                if (!(element.style.opacity === '0.4')) {
+                                    element.style.opacity = '0.39';
+                                    element.setAttribute('draggable', 'false');
+                                    element.style.cursor = 'default';
+                                }
                             } else if (!(element.style.opacity === '0.4')) {
+                                element.style.opacity = '1';
                                 element.setAttribute('draggable', 'true');
                                 element.style.cursor = 'grab';
                             }
