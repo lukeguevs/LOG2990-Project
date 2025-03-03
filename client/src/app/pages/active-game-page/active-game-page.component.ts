@@ -20,7 +20,6 @@ export class ActiveGamePageComponent {
         private gridService: GridService,
         private playerMovementService: PlayerMovementService,
         private playerService: PlayerService,
-        private alertService: AlertService,
     ) {}
 
     onMouseMove(event: MouseEvent) {
@@ -49,20 +48,6 @@ export class ActiveGamePageComponent {
 
     onGridInitialized(grid: Grid) {
         this.playerMovementService.setGrid(grid);
-    }
-
-    tileClick(event: { x: number; y: number }) {
-        const { x, y } = event;
-        // console.log('Clic sur la tuile:', x, y); // Optionnel: pour tester dans la console
-
-        this.playerMovementService
-            .movePlayer({ x, y })
-            .then(() => {
-                this.alertService.alert('Le joueur a été déplacé');
-            })
-            .catch((error) => {
-                this.alertService.alert(error);
-            });
     }
 
     quitGame() {
