@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
-import { AlertService } from '@app/services/alert.service';
 import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
@@ -21,7 +20,6 @@ export class ActiveGamePageComponent {
         private gridService: GridService,
         private playerMovementService: PlayerMovementService,
         private playerService: PlayerService,
-        private alertService: AlertService,
     ) {}
 
     onMouseMove(event: MouseEvent) {
@@ -50,20 +48,6 @@ export class ActiveGamePageComponent {
 
     onGridInitialized(grid: Grid) {
         this.playerMovementService.setGrid(grid);
-    }
-
-    tileClick(event: { x: number; y: number }) {
-        const { x, y } = event;
-        // console.log('Clic sur la tuile:', x, y); // Optionnel: pour tester dans la console
-
-        this.playerMovementService
-            .movePlayer({ x, y })
-            .then(() => {
-                this.alertService.alert('Le joueur a été déplacé');
-            })
-            .catch((error) => {
-                this.alertService.alert(error);
-            });
     }
 
     quitGame() {
