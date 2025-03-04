@@ -33,7 +33,7 @@ export class DescriptionComponent implements OnInit {
 
     @HostListener('document:keydown.enter', ['$event'])
     async onSubmit() {
-        if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
+        if (this.gameObject.name && this.gameObject.description) {
             try {
                 await this.validate();
                 await this.router.navigate(['/admin']);
