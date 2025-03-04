@@ -39,8 +39,8 @@ export interface Combat {
   attacker: string;
   defender: string;
   turn: string;
-  escapeAttempts: { [playerId: string]: number }; 
-  initialStats: { 
+  escapeAttempts: { [playerId: string]: number };
+  initialStats: {
       attacker: { life: number };
       defender: { life: number };
   };
@@ -74,12 +74,16 @@ export type Position = {
 export interface CreateGameResponse {
     roomId: string;
 }
+export interface ItemCell {
+    name: string;
+    description: string;
+}
 
 export interface BoardCell {
     tile: TileTypes;
-    item: {name: string, description: string};
+    item: ItemCell;
     position?: Position;
-    player?: Player; 
+    player?: Player;
 }
 
 export interface Grid {
