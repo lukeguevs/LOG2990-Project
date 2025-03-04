@@ -71,25 +71,6 @@ export class DescriptionComponent implements OnInit {
             input.style.border = '5pt solid cornflowerblue';
         }
     }
-    setColor() {
-        if (!this.gameObject.description) {
-            const description = document.getElementById('description');
-            if (description) {
-                description.style.color = 'red';
-                description.style.border = '5pt solid red';
-            }
-        }
-        if (!this.gameObject.name) {
-            const name = document.getElementById('name');
-            if (name) {
-                name.style.color = 'red';
-                name.style.border = '5pt solid red';
-            }
-        }
-    }
-    removeExtraSpaces(input: string): string {
-        return input.replace(/\s{2,}/g, ' ').trim();
-    }
     back() {
         this.visibilityChange.emit(false);
     }
@@ -104,6 +85,25 @@ export class DescriptionComponent implements OnInit {
             await firstValueFrom(this.editorService.updateGame(this.gameObject));
         } else {
             await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
+        }
+    }
+    private removeExtraSpaces(input: string): string {
+        return input.replace(/\s{2,}/g, ' ').trim();
+    }
+    private setColor() {
+        if (!this.gameObject.description) {
+            const description = document.getElementById('description');
+            if (description) {
+                description.style.color = 'red';
+                description.style.border = '5pt solid red';
+            }
+        }
+        if (!this.gameObject.name) {
+            const name = document.getElementById('name');
+            if (name) {
+                name.style.color = 'red';
+                name.style.border = '5pt solid red';
+            }
         }
     }
 }

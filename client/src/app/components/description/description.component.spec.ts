@@ -64,12 +64,6 @@ describe('DescriptionComponent', () => {
         expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid cornflowerblue');
     });
 
-    it('should remove extra spaces', () => {
-        const input = 'Test   String';
-        const result = component.removeExtraSpaces(input);
-        expect(result).toBe('Test String');
-    });
-
     it('should not let name and description be empty on submit', async () => {
         component.gameObject = { name: ' ', description: ' ' } as Grid;
         await component.onSubmit();
