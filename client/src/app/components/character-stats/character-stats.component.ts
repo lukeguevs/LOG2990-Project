@@ -29,7 +29,7 @@ export class CharacterStatsComponent {
     }
 
     canValidate(): boolean {
-        return (this.stats.life === this.max || this.stats.speed === this.max) && (this.stats.attack === this.max || this.stats.defense === this.max);
+        return this.isLifeOrSpeedMax() && this.isAttackOrDefenseMax();
     }
 
     toggleStatLifeSpeed(statType: 'life' | 'speed') {
@@ -42,6 +42,14 @@ export class CharacterStatsComponent {
         const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
+    }
+
+    private isLifeOrSpeedMax(): boolean {
+        return [this.stats.life, this.stats.speed].includes(this.max);
+    }
+
+    private isAttackOrDefenseMax(): boolean {
+        return [this.stats.attack, this.stats.defense].includes(this.max);
     }
 
     private boostStat(currentStat: number, oppositeStat: keyof Stats, statType: keyof Stats) {
