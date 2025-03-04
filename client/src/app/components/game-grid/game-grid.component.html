@@ -34,7 +34,7 @@
                     [alt]="getItemImage(rowIndex, colIndex)"
                     class="item-icon"
                     draggable="true"
-                    (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex), getItemDescription(rowIndex, colIndex))"
+                    (dragstart)="onDragStart({event: $event, rowIndex: rowIndex, colIndex: colIndex, item: getId(rowIndex, colIndex), description: getItemDescription(rowIndex, colIndex)})"
                     (mouseup)="onMouseUp($event, rowIndex, colIndex)"
                     (mousedown)="onMouseDown($event, rowIndex, colIndex)"
                     [id]="getId(rowIndex, colIndex)"

@@ -11,6 +11,14 @@ import { BoardCell } from '@common/interfaces';
 import { AlertService } from '@app/services/alert.service';
 import { Router } from '@angular/router';
 
+export interface DragStartEvent {
+    event: DragEvent;
+    rowIndex: number;
+    colIndex: number;
+    item: string;
+    description: string;
+}
+
 @Component({
     selector: 'app-game-grid',
     standalone: true,
@@ -62,8 +70,8 @@ export class GameGridComponent implements OnInit {
         this.gridService.allowDrop(event);
     }
 
-    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string, itemDescription: string): void {
-        this.gridService.onDragStart(event, rowIndex, colIndex, item, itemDescription);
+    onDragStart(dragStartEvent: DragStartEvent): void {
+        this.gridService.onDragStart(dragStartEvent);
     }
 
     onMouseUp(event: MouseEvent, rowIndex?: number, colIndex?: number) {
@@ -99,7 +107,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getItem(rowIndex: number, colIndex: number) {
-        return this.gridService.getItem(rowIndex, colIndex);
+        return this.gridService.getItem({ row: rowIndex, col: colIndex });
     }
 
     getItemImage(rowIndex: number, colIndex: number): string {
@@ -119,7 +127,7 @@ export class GameGridComponent implements OnInit {
     }
 
     getId(rowIndex: number, colIndex: number): string {
-        const item = this.gridService.getItem(rowIndex, colIndex);
+        const item = this.gridService.getItem({ row: rowIndex, col: colIndex });
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 
