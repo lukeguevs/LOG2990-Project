@@ -7,7 +7,7 @@ import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongo
 import { Test } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { Connection, DeleteResult, Model } from 'mongoose';
-import { addTileToGame, getValidFakeGame, TILE_PERCENTAGE } from './consts.service';
+import { addTileToGame, getValidFakeGame, TILE_PERCENTAGE } from '@app/services/game/game-service-constants.spec';
 
 describe('BoardServiceEndToEnd', () => {
     let service: BoardService;
