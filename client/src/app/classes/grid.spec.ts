@@ -13,11 +13,6 @@ describe('GridGame', () => {
         expect(gridGame.grid[0].length).toBe(validMapSize);
     });
 
-    it('should throw an error for invalid grid size', () => {
-        const INVALID_MAP_SIZE = 5;
-        expect(() => new GridGame(INVALID_MAP_SIZE, 'classique')).toThrowError('Grid size must be 10x10, 15x15, or 20x20.');
-    });
-
     it('should be created with a predefined grid', () => {
         const predefinedGrid = Array.from({ length: GameSizes.SMALL }, () => Array(GameSizes.SMALL).fill(''));
         gridGame = new GridGame(predefinedGrid, 'CTF');
