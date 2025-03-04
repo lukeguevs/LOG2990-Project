@@ -10,7 +10,7 @@ import { TILE_IMAGES, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 import { AlertService } from '@app/services/alert.service';
 import { Router } from '@angular/router';
-import { DragStartEvent } from '@app/interfaces/grid-interfaces';
+import { Coords, DragStartEvent } from '@app/interfaces/grid-interfaces';
 
 @Component({
     selector: 'app-game-grid',
@@ -67,12 +67,12 @@ export class GameGridComponent implements OnInit {
         this.gridService.onDragStart(dragStartEvent);
     }
 
-    onMouseUp(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        this.gridService.onMouseUp(event, rowIndex, colIndex);
+    onMouseUp(event: MouseEvent, coords?: Coords) {
+        this.gridService.onMouseUp(event, coords);
     }
 
-    onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        this.gridService.onMouseDown(event, rowIndex, colIndex);
+    onMouseDown(event: MouseEvent,  coords?: Coords) {
+        this.gridService.onMouseDown(event, coords);
     }
 
     ngOnInit() {
@@ -90,37 +90,37 @@ export class GameGridComponent implements OnInit {
         this.gridService.resetGrid();
     }
 
-    getImage(rowIndex: number, colIndex: number): string {
-        return TILE_IMAGES.get(this.getTileContent(rowIndex, colIndex)) as string;
+    getImage(coords: Coords): string {
+        return TILE_IMAGES.get(this.getTileContent(coords)) as string;
     }
 
-    getTileContent(rowIndex: number, colIndex: number): string {
+    getTileContent(coords: Coords): string {
         const grid = this.gridService.gridSubject.getValue();
-        return grid[rowIndex][colIndex].tile;
+        return grid[coords.row][coords.col].tile;
     }
 
-    getItem(rowIndex: number, colIndex: number) {
-        return this.gridService.getItem({ row: rowIndex, col: colIndex });
+    getItem(coords: Coords) {
+        return this.gridService.getItem(coords);
     }
 
-    getItemImage(rowIndex: number, colIndex: number): string {
-        let item = this.getItem(rowIndex, colIndex);
+    getItemImage(coords: Coords): string {
+        let item = this.getItem(coords);
         item = this.itemService.getItemId(item) as string;
         return itemImageMap[item as ItemId];
     }
 
-    getItemDescription(rowIndex: number, colIndex: number): string {
+    getItemDescription(coords: Coords): string {
         const grid = this.gridService.gridSubject.value;
         if (this.gridService.clickedTile !== TileTypes.DEFAULT) return '';
-        return grid[rowIndex][colIndex].item.description;
+        return grid[coords.row][coords.col].item.description;
     }
 
     getTileSize(): string {
         return `calc(70vmin / ${+this.gridService.objectGrid.gridSize})`;
     }
 
-    getId(rowIndex: number, colIndex: number): string {
-        const item = this.gridService.getItem({ row: rowIndex, col: colIndex });
+    getId(coords: Coords): string {
+        const item = this.gridService.getItem(coords);
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 

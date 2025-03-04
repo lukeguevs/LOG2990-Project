@@ -94,7 +94,7 @@ describe('GridService', () => {
             Object.defineProperty(mockEvent, 'target', { value: centerContent });
 
             service.clickedTile = TileTypes.ICE;
-            service.onMouseDown(mockEvent, 0, 0);
+            service.onMouseDown(mockEvent, { row: 0, col: 0});
 
             expect(service.isDragging).toBe(true);
             expect(service.isDeleting).toBe(false);
@@ -110,7 +110,7 @@ describe('GridService', () => {
             });
             Object.defineProperty(rightClickEvent, 'target', { value: centerContent });
 
-            service.onMouseDown(rightClickEvent, 0, 0);
+            service.onMouseDown(rightClickEvent, { row: 0, col: 0});
 
             expect(service.isDragging).toBe(true);
             expect(service.isDeleting).toBe(true);

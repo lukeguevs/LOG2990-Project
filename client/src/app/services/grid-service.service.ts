@@ -105,10 +105,10 @@ export class GridService {
         this.dragDropService.onDragEnd(event);
         this._isTooltipVisible = false;
     }
-    onMouseUp(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        if (colIndex !== undefined && rowIndex !== undefined) {
+    onMouseUp(event: MouseEvent, coords?: Coords) {
+        if (coords) {
             if (this._isDeleting && !this._isMoving && event.button === 2) {
-                this.updateItem({ row: rowIndex, col: colIndex });
+                this.updateItem(coords);
             }
         }
         this._isDeleting = false;
@@ -119,7 +119,7 @@ export class GridService {
     onContextMenu(event: MouseEvent) {
         event.preventDefault();
     }
-    onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
+    onMouseDown(event: MouseEvent, coords?: Coords) {
         const eventTarget = event.target as HTMLElement;
         if (eventTarget.closest('.center-content')) {
             if (event.button === 0 && this._clickedTile !== TileTypes.DEFAULT) {
@@ -131,20 +131,20 @@ export class GridService {
             } else {
                 return;
             }
-            if (rowIndex !== undefined && colIndex !== undefined) {
+            if (coords) {
                 this.grid$
                     .pipe(
                         take(1),
                         tap((grid) => {
-                            if (grid[rowIndex][colIndex].item.name.includes(ItemTypes.ITEM)) {
-                                const existingItem = this.getElement(grid[rowIndex][colIndex].item.name);
+                            if (grid[coords.row][coords.col].item.name.includes(ItemTypes.ITEM)) {
+                                const existingItem = this.getElement(grid[coords.row][coords.col].item.name);
                                 if (existingItem) {
-                                    this.handleTileUpdate(existingItem, { row: rowIndex, col: colIndex });
+                                    this.handleTileUpdate(existingItem, coords);
                                     this._gridSubject.next(grid);
                                     return;
                                 }
                             }
-                            this.updateTile({ row: rowIndex, col: colIndex });
+                            this.updateTile(coords);
                         }),
                     )
                     .subscribe();
