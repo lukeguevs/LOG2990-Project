@@ -14,14 +14,19 @@ import { Stats } from '@common/interfaces';
 export class CharacterStatsComponent {
     @Output() isValidChange = new EventEmitter<boolean>();
 
-    stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
+    private _stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
     private max: number = MAX_STAT;
     private isValid: boolean = false;
 
     constructor(private playerService: PlayerService) {
         this.playerService.player.stats = this.stats;
     }
-
+    get stats(): Stats {
+        return this._stats;
+    }
+    set stats(stats: Stats) {
+        this._stats = stats;
+    }
     canValidate(): boolean {
         return this.isLifeOrSpeedMax() && this.isAttackOrDefenseMax();
     }
