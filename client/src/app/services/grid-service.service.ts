@@ -6,7 +6,7 @@ import { GridGame } from '@app/classes/grid';
 import { BehaviorSubject, map, Observable, take, tap } from 'rxjs';
 import { ItemId } from '@app/interfaces/items';
 import { ItemService } from '@app/services/item.service';
-import { DragStartEvent, Coords } from '@app/interfaces/grid-interfaces';
+import { Coords, DragStartEvent } from '@app/interfaces/grid-interfaces';
 
 @Injectable({
     providedIn: 'root',
@@ -75,13 +75,14 @@ export class GridService {
         if (!this._isDragging) return;
         this._isMoving = true;
         const target = (event.target as HTMLElement).closest('.tile') as HTMLElement;
-        if (target) {
+        if (target && !target.id.includes(ItemTypes.ITEM)) {
             const coords = this.getCoords(target);
             if (coords) {
                 this.grid$
                     .pipe(
                         take(1),
                         tap((grid) => {
+                            event.preventDefault();
                             const existingItemId = this.itemService.getItemId(grid[coords.row][coords.row].item.name);
                             if (grid[coords.row][coords.row].item.name.includes(ItemTypes.ITEM)) {
                                 const existingItem = document.getElementById(existingItemId);
@@ -117,7 +118,8 @@ export class GridService {
     }
     onMouseDown(event: MouseEvent, coords?: Coords) {
         const eventTarget = event.target as HTMLElement;
-        if (eventTarget.closest('.center-content') && this.setBooleans(event.button)) {
+        if (eventTarget.closest('.center-content')) {
+            if (!this.setBooleans(event.button)) return;
             if (coords) {
                 this.grid$
                     .pipe(
@@ -138,9 +140,6 @@ export class GridService {
             }
             event.preventDefault();
         }
-        if (event.button === 2) {
-            event.preventDefault();
-        }
     }
     allowDrop(event: DragEvent) {
         const target = event.target as HTMLElement;
@@ -153,6 +152,7 @@ export class GridService {
     onDragStart(dragStartEvent: DragStartEvent): void {
         this.dragDropService.onDragStart(dragStartEvent.event, dragStartEvent.item, dragStartEvent.description);
         this._draggedItemCoords = [dragStartEvent.coords.row, dragStartEvent.coords.col];
+        this._isDragging = false;
         this._isTooltipVisible = true;
     }
     onDrop(event: DragEvent) {
@@ -168,24 +168,14 @@ export class GridService {
                     .pipe(
                         take(1),
                         map((grid) => {
-                            if (item) item = this.dragDropService.giveItemId(item, grid);
-                            const newGrid = [...grid];
-                            if (item && item.includes('tile-')) {
-                                if (coords.row !== this.draggedItemCoords[0] || coords.col !== this.draggedItemCoords[1]) {
-                                    if (newGrid[this._draggedItemCoords[0]]?.[this._draggedItemCoords[1]]) {
-                                        newGrid[this._draggedItemCoords[0]][this._draggedItemCoords[1]].item.name = '';
-                                        newGrid[this._draggedItemCoords[0]][this._draggedItemCoords[1]].item.description = '';
-                                    }
-                                }
+                            if (item) {
+                                item = this.dragDropService.giveItemId(item, grid);
+                                this.onDropHelper(item, coords, grid);
                             }
-                            if (item) newGrid[coords.row][coords.col].item.name = item.replace('tile-', '');
-                            newGrid[coords.row][coords.col].item.description = itemDescription;
-                            return newGrid;
+                            grid[coords.row][coords.col].item.description = itemDescription;
                         }),
                     )
-                    .subscribe((updatedGrid) => {
-                        this._gridSubject.next(updatedGrid);
-                    });
+                    .subscribe();
             }
         }
         this._isTooltipVisible = false;
@@ -340,8 +330,19 @@ export class GridService {
         return;
     }
     private setBooleans(button: number) {
-        this._isDragging = button === 0 || button === 2;
         this._isDeleting = button === 2;
+        this._isDragging = (button === 0 && this._clickedTile !== TileTypes.DEFAULT) || button === 2;
         return this._isDragging;
+    }
+    private onDropHelper(item: string, coords: Coords, newGrid: BoardCell[][]) {
+        if (item && item.includes('tile-')) {
+            if (coords.row !== this.draggedItemCoords[0] || coords.col !== this.draggedItemCoords[1]) {
+                if (newGrid[this._draggedItemCoords[0]]?.[this._draggedItemCoords[1]]) {
+                    newGrid[this._draggedItemCoords[0]][this._draggedItemCoords[1]].item.name = '';
+                    newGrid[this._draggedItemCoords[0]][this._draggedItemCoords[1]].item.description = '';
+                }
+            }
+        }
+        if (item) newGrid[coords.row][coords.col].item.name = item.replace('tile-', '');
     }
 }
