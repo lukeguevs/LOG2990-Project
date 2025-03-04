@@ -10,14 +10,7 @@ import { TILE_IMAGES, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 import { AlertService } from '@app/services/alert.service';
 import { Router } from '@angular/router';
-
-export interface DragStartEvent {
-    event: DragEvent;
-    rowIndex: number;
-    colIndex: number;
-    item: string;
-    description: string;
-}
+import { DragStartEvent } from '@app/interfaces/grid-interfaces';
 
 @Component({
     selector: 'app-game-grid',

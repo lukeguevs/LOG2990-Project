@@ -126,7 +126,7 @@ describe('GridService', () => {
         it('should call updateItem if conditions are met', () => {
             service.onMouseUp(mockEvent, 1, 1);
 
-            expect(updateItemSpy).toHaveBeenCalledWith(1, 1);
+            expect(updateItemSpy).toHaveBeenCalledWith({ row: 1, col: 1 });
         });
 
         it('should not call updateItem if not deleting or moving', () => {
@@ -241,10 +241,10 @@ describe('GridService', () => {
     });
 
     describe('onDragStart', () => {
-        let mockEvent: DragEvent;
+        const mockEvent = new DragEvent('dragstart');
+        const dragStartEvent = { event: mockEvent, coords: { row: 0, col: 0 }, item: ItemTypes.ITEM, description: ItemTypes.ITEM };
         beforeEach(() => {
-            mockEvent = new DragEvent('dragstart');
-            service.onDragStart(mockEvent, 0, 0, ItemTypes.ITEM, ItemTypes.ITEM);
+            service.onDragStart(dragStartEvent);
         });
         it('should set isToolVisible to true', () => {
             expect(service.isTooltipVisible).toBeTrue();
@@ -255,7 +255,7 @@ describe('GridService', () => {
         });
 
         it('should call dragDropService', () => {
-            expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(mockEvent, ItemTypes.ITEM, ItemTypes.ITEM);
+            expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(dragStartEvent.event, dragStartEvent.item, dragStartEvent.description);
         });
     });
 

@@ -6,8 +6,7 @@ import { GridGame } from '@app/classes/grid';
 import { BehaviorSubject, map, Observable, take, tap } from 'rxjs';
 import { ItemId } from '@app/interfaces/items';
 import { ItemService } from '@app/services/item.service';
-import { Coords } from '@app/interfaces/coords';
-import { DragStartEvent } from '@app/components/game-grid/game-grid.component';
+import { DragStartEvent, Coords } from '@app/interfaces/grid-interfaces';
 
 @Injectable({
     providedIn: 'root',
@@ -166,7 +165,7 @@ export class GridService {
     }
     onDragStart(dragStartEvent: DragStartEvent): void {
         this.dragDropService.onDragStart(dragStartEvent.event, dragStartEvent.item, dragStartEvent.description);
-        this._draggedItemCoords = [dragStartEvent.rowIndex, dragStartEvent.colIndex];
+        this._draggedItemCoords = [dragStartEvent.coords.row, dragStartEvent.coords.col];
         this._isTooltipVisible = true;
     }
     onDrop(event: DragEvent) {

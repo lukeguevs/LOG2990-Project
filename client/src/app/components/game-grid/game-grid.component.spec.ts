@@ -85,8 +85,13 @@ describe('GameGridComponent', () => {
         component.allowDrop(mockEvent);
         expect(gridServiceSpy.allowDrop).toHaveBeenCalledWith(mockEvent);
 
-        component.onDragStart(mockEvent, 0, 0, 'item', 'description');
-        expect(gridServiceSpy.onDragStart).toHaveBeenCalledWith(mockEvent, 0, 0, 'item', 'description');
+        component.onDragStart({ event: mockEvent, coords: { row: 0, col: 0 }, item: 'item', description: 'description' });
+        expect(gridServiceSpy.onDragStart).toHaveBeenCalledWith({
+            event: mockEvent,
+            coords: { row: 0, col: 0 },
+            item: 'item',
+            description: 'description',
+        });
     });
 
     it('should call GridService methods on mouse events', () => {
