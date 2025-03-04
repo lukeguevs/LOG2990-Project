@@ -2,13 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { PlayerService } from '@app/services/player.service';
 import { BASE_STAT, BOOST, MAX_STAT } from '@common/constants';
-
-export interface Stats {
-    life: number;
-    speed: number;
-    attack: number;
-    defense: number;
-}
+import { Stats } from '@common/interfaces';
 
 @Component({
     selector: 'app-character-stats',
