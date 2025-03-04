@@ -22,10 +22,7 @@ export class PlayerNameSelectionComponent {
     ) {}
 
     validateUsername(): boolean {
-        if (this.username.trim()) {
-            return true;
-        }
-        return false;
+        return Boolean(this.username.trim());
     }
 
     xButtonClick() {
