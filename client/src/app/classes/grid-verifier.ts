@@ -2,8 +2,8 @@ import { GRID_SIZE_ITEMS, ItemTypes, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 import { GridGame } from './grid';
 
-const FIFTY = 50;
-const HUNDRED = 100;
+const HALF_PERCENT = 50;
+const FULL_PERCENT = 100;
 export class GridVerifier {
     game: GridGame;
 
@@ -16,7 +16,7 @@ export class GridVerifier {
             errors += this.areTerrainsAccessible(game);
         }
 
-        if (this.calculateTerrainPercentage(grid) < FIFTY) {
+        if (this.calculateTerrainPercentage(grid) < HALF_PERCENT) {
             errors += `-Les tuiles de terrain occupent seulement ${Math.floor(this.calculateTerrainPercentage(grid))}% de la carte.
             DOIT ÊTRE >= 50%. \n`;
         }
@@ -84,7 +84,7 @@ export class GridVerifier {
         const terrainTiles = [TileTypes.WATER, TileTypes.ICE, TileTypes.DEFAULT];
         const totalTiles = grid.length * grid[0].length;
         const totalTerrainTiles = grid.flat().filter((tile) => terrainTiles.includes(tile.tile as TileTypes)).length;
-        return (totalTerrainTiles / totalTiles) * HUNDRED;
+        return (totalTerrainTiles / totalTiles) * FULL_PERCENT;
     }
 
     private static allStartingPointsPlaced(game: GridGame): boolean {
