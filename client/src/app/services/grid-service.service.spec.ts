@@ -268,7 +268,7 @@ describe('GridService', () => {
             service.clickedTile = TileTypes.ICE;
             // @ts-ignore
             const updateTileSpy = spyOn(service, 'updateTile');
-            service['handleTileUpdate'](mockItem, { row: 0, col: 0 });
+            service['handleTileUpdate']({ row: 0, col: 0 }, mockItem);
             expect(updateTileSpy).toHaveBeenCalled();
         });
         it('should not delete the Item', () => {
@@ -280,7 +280,7 @@ describe('GridService', () => {
         });
         it('should return the same grid', () => {
             service.isDeleting = true;
-            service['handleTileUpdate'](mockItem, { row: 0, col: 0 });
+            service['handleTileUpdate']({ row: 0, col: 0 }, mockItem);
             service.gridSubject.value[0][0].tile = TileTypes.DOOR;
             expect(service.gridSubject.value[0][0].tile).toBe(TileTypes.DOOR);
         });
@@ -289,7 +289,7 @@ describe('GridService', () => {
             service.gridSubject.value[0][0].item.name = ItemId.Item7;
             service.gridSubject.value[0][0].item.description = 'desc';
             service.clickedTile = TileTypes.DOOR;
-            service['handleTileUpdate'](mockItem, { row: 0, col: 0 });
+            service['handleTileUpdate']({ row: 0, col: 0 }, mockItem);
 
             expect(dragDropService.setDraggable).toHaveBeenCalled();
             expect(dragDropService.incrementObject).toHaveBeenCalled();

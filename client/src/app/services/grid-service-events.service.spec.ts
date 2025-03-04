@@ -158,8 +158,8 @@ describe('GridService', () => {
         let handleTileUpdateSpy: jasmine.Spy;
         beforeEach(() => {
             mockEvent = new MouseEvent('mousedown', { button: 0 });
-            // @ts-ignore
-            handleTileUpdateSpy = spyOn(service, 'handleTileUpdate');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            handleTileUpdateSpy = spyOn(service as any, 'handleTileUpdate');
             const centerContent = document.createElement('div');
             centerContent.className = 'center-content';
             centerContent.setAttribute('data-row', '0');
@@ -171,7 +171,10 @@ describe('GridService', () => {
 
         it('should set isDeleting and isDragging to true and isDeleting to false if a tile is clicked on grid', () => {
             service.clickedTile = TileTypes.ICE;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const updateTileSpy = spyOn(service as any, 'updateTile');
             service.onMouseDown(mockEvent, { row: 0, col: 0 });
+            expect(updateTileSpy).toHaveBeenCalled();
             expect(service.isDragging).toBeTrue();
             expect(service.isDeleting).toBeFalse();
         });

@@ -84,10 +84,7 @@ export class GridService {
                         tap((grid) => {
                             const existingItemId = this.itemService.getItemId(grid[coords.row][coords.row].item.name);
                             if (grid[coords.row][coords.row].item.name.includes(ItemTypes.ITEM)) {
-                                const existingItem = document.getElementById(existingItemId);
-                                if (existingItem) {
-                                    this.handleTileUpdate(existingItem, coords);
-                                }
+                                this.handleTileUpdate(coords, document.getElementById(existingItemId) as HTMLElement);
                             }
                             this.updateTile(coords);
                             event.preventDefault();
@@ -126,12 +123,9 @@ export class GridService {
                         take(1),
                         tap((grid) => {
                             if (grid[coords.row][coords.col].item.name.includes(ItemTypes.ITEM)) {
-                                const existingItem = this.getElement(grid[coords.row][coords.col].item.name);
-                                if (existingItem) {
-                                    this.handleTileUpdate(existingItem, coords);
-                                    this._gridSubject.next(grid);
-                                    return;
-                                }
+                                this.handleTileUpdate(coords, this.getElement(grid[coords.row][coords.col].item.name) as HTMLElement);
+                                this._gridSubject.next(grid);
+                                return;
                             }
                             this.updateTile(coords);
                         }),
@@ -291,7 +285,8 @@ export class GridService {
             this._gridSubject.next(grid);
         });
     }
-    private handleTileUpdate(existingItem: HTMLElement, coords: Coords) {
+    private handleTileUpdate(coords: Coords, existingItem?: HTMLElement) {
+        if (!existingItem) return;
         this.grid$
             .pipe(
                 take(1),
