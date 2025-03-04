@@ -76,9 +76,11 @@ describe('CollapsibleMenuComponent', () => {
         });
 
         it('should update the menu height when toggleMenu is called', () => {
-            spyOn(component, 'updateMenuHeight');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'updateMenuHeight');
             component.toggleMenu();
-            expect(component.updateMenuHeight).toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((component as any).updateMenuHeight).toHaveBeenCalled();
         });
     });
 
@@ -120,7 +122,8 @@ describe('CollapsibleMenuComponent', () => {
 
             const menuElement = { nativeElement: { style: { height: '' } } };
             component.menu = menuElement as ElementRef<unknown>;
-            component.updateMenuHeight();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (component as any).updateMenuHeight();
 
             const cardHeight = 17.75;
             const expectedHeight = Math.max(component.games.length * cardHeight, cardHeight);
@@ -131,8 +134,8 @@ describe('CollapsibleMenuComponent', () => {
             const menuElement = { nativeElement: { style: { height: '' } } };
             component.menu = menuElement as ElementRef<unknown>;
             component.isMenuOpen = false;
-
-            component.updateMenuHeight();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (component as any).updateMenuHeight();
 
             expect(menuElement.nativeElement.style.height).toBe('0');
         });
@@ -140,7 +143,8 @@ describe('CollapsibleMenuComponent', () => {
 
     describe('ngOnChanges', () => {
         it('should update gameCount and call updateMenuHeight when games input changes', () => {
-            spyOn(component, 'updateMenuHeight');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'updateMenuHeight');
 
             const newGames: Game[] = [
                 {
@@ -177,23 +181,28 @@ describe('CollapsibleMenuComponent', () => {
             });
 
             expect(component.gameCount).toBe(2);
-            expect(component.updateMenuHeight).toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((component as any).updateMenuHeight).toHaveBeenCalled();
         });
     });
 
     describe('ngAfterViewInit', () => {
         it('should call updateMenuHeight after view is initialized', () => {
-            spyOn(component, 'updateMenuHeight');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(component, 'updateMenuHeight');
             component.ngAfterViewInit();
-            expect(component.updateMenuHeight).toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((component as any).updateMenuHeight).toHaveBeenCalled();
         });
     });
 
     describe('ngAfterViewChecked', () => {
         it('should call updateMenuHeight after view is checked', () => {
-            spyOn(component, 'updateMenuHeight');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(component, 'updateMenuHeight');
             component.ngAfterViewChecked();
-            expect(component.updateMenuHeight).toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((component as any).updateMenuHeight).toHaveBeenCalled();
         });
     });
 });

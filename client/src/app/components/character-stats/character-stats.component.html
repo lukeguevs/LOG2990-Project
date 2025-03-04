@@ -13,7 +13,7 @@
             <div
               class="bar-square"
               [ngClass]="{ 'filled-life': i - 1 < stats.life, 'empty': i - 1 >= stats.life }"
-              (click)="toggleStatLS('life')">
+              (click)="toggleStatLifeSpeed('life')">
             </div>
           }
         </div>
@@ -32,7 +32,7 @@
             <div
               class="bar-square"
               [ngClass]="{ 'filled-speed': i - 1 < stats.speed, 'empty': i - 1 >= stats.speed }"
-              (click)="toggleStatLS('speed')">
+              (click)="toggleStatLifeSpeed('speed')">
             </div>
           }
         </div>
@@ -54,7 +54,7 @@
                 <div
                   class="bar-square"
                   [ngClass]="{ 'filled-attack': i - 1 < stats.attack, 'empty': i - 1 >= stats.attack }"
-                  (click)="toggleStatAD('attack')">
+                  (click)="toggleStatAttackDefense('attack')">
                 </div>
               }
             </div>
@@ -84,7 +84,7 @@
                 <div
                   class="bar-square"
                   [ngClass]="{ 'filled-defense': i - 1 < stats.defense, 'empty': i - 1 >= stats.defense }"
-                  (click)="toggleStatAD('defense')">
+                  (click)="toggleStatAttackDefense('defense')">
                 </div>
               }
             </div>
