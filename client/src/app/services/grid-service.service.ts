@@ -117,16 +117,7 @@ export class GridService {
     }
     onMouseDown(event: MouseEvent, coords?: Coords) {
         const eventTarget = event.target as HTMLElement;
-        if (eventTarget.closest('.center-content')) {
-            if (event.button === 0 && this._clickedTile !== TileTypes.DEFAULT) {
-                this._isDragging = true;
-                this._isDeleting = false;
-            } else if (event.button === 2) {
-                this._isDragging = true;
-                this._isDeleting = true;
-            } else {
-                return;
-            }
+        if (eventTarget.closest('.center-content') && this.setBooleans(event.button)) {
             if (coords) {
                 this.grid$
                     .pipe(
@@ -347,5 +338,10 @@ export class GridService {
             return { row: +row, col: +col };
         }
         return;
+    }
+    private setBooleans(button: number) {
+        this._isDragging = button === 0 || button === 2;
+        this._isDeleting = button === 2;
+        return this._isDragging;
     }
 }
