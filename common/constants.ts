@@ -87,6 +87,11 @@ export const MAX_PLAYER = new Map<number, number>([
     [20, 6],
 ]);
 
+export enum GameModes {
+    CTF = 'CTF',
+    CLASSIC = 'Classic',
+}
+
 export const MIN_PLAYER = 2;
 
 export const BASE_STAT = 4;

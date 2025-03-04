@@ -1,12 +1,12 @@
 import { GridGame } from '@app/classes/grid';
-import { GameSizes } from '@common/constants';
+import { GameModes, GameSizes } from '@common/constants';
 
 describe('GridGame', () => {
     let gridGame: GridGame;
 
     it('should be created with valid size', () => {
         const validMapSize = GameSizes.SMALL;
-        gridGame = new GridGame(validMapSize, 'classique');
+        gridGame = new GridGame(validMapSize, GameModes.CLASSIC);
         expect(gridGame).toBeTruthy();
         expect(gridGame.size).toBe(validMapSize);
         expect(gridGame.grid.length).toBe(validMapSize);
@@ -15,7 +15,7 @@ describe('GridGame', () => {
 
     it('should be created with a predefined grid', () => {
         const predefinedGrid = Array.from({ length: GameSizes.SMALL }, () => Array(GameSizes.SMALL).fill(''));
-        gridGame = new GridGame(predefinedGrid, 'CTF');
+        gridGame = new GridGame(predefinedGrid, GameModes.CTF);
         expect(gridGame).toBeTruthy();
         expect(gridGame.size).toBe(predefinedGrid.length);
         expect(gridGame.grid).toEqual(predefinedGrid);
@@ -23,7 +23,7 @@ describe('GridGame', () => {
 
     it('should initialize the grid correctly', () => {
         const SIZE = 15;
-        gridGame = new GridGame(SIZE, 'CTF');
+        gridGame = new GridGame(SIZE, GameModes.CTF);
         const initializedGrid = gridGame['initializeGrid']();
         expect(initializedGrid.length).toBe(SIZE);
         expect(initializedGrid[0].length).toBe(SIZE);

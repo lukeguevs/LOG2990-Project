@@ -1,12 +1,12 @@
-import { GameSizes, TileTypes } from '@common/constants';
+import { GameModes, GameSizes, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 
 export class GridGame {
     grid: BoardCell[][];
-    gameMode: string;
+    gameMode: GameModes;
     size: number;
 
-    constructor(mapSizeOrGrid: GameSizes | BoardCell[][], gameMode: string) {
+    constructor(mapSizeOrGrid: GameSizes | BoardCell[][], gameMode: GameModes) {
         if (Object.values(GameSizes).includes(mapSizeOrGrid as GameSizes)) {
             this.size = mapSizeOrGrid as GameSizes;
             this.grid = this.initializeGrid();

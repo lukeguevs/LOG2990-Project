@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ItemTypes, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
+import { GameModes, ItemTypes, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
 import { BoardCell, Grid } from '@common/interfaces';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { GridGame } from '@app/classes/grid';
@@ -188,7 +188,7 @@ export class GridService {
         const objectGrid = sessionStorage.getItem('gameToEdit');
         if (objectGrid && objectGrid !== 'undefined') {
             this._objectGrid = JSON.parse(objectGrid) as Grid;
-            this._game = new GridGame(this._objectGrid.board ?? +this._objectGrid.gridSize, this._objectGrid.gameMode);
+            this._game = new GridGame(this._objectGrid.board ?? +this._objectGrid.gridSize, this._objectGrid.gameMode as GameModes);
         }
         const newGrid = this.createNewGrid(this._game.grid);
         this._gridSubject.next(newGrid);
