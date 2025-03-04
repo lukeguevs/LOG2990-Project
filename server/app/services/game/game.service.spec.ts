@@ -1,4 +1,5 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
+import { addTileToGame, getValidFakeGame, TILE_PERCENTAGE } from '@app/services/game/game-service-constants';
 import { BoardService } from '@app/services/game/game.service';
 import { GameSizes, ItemTypes, TileTypes } from '@common/constants';
 import { FAKE_ID } from '@common/constants.spec';
@@ -7,13 +8,17 @@ import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongo
 import { Test } from '@nestjs/testing';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { Connection, DeleteResult, Model } from 'mongoose';
-import { addTileToGame, getValidFakeGame, TILE_PERCENTAGE } from '@app/services/game/game-service-constants';
 
 describe('BoardServiceEndToEnd', () => {
     let service: BoardService;
     let boardModel: Model<GameDocument>;
     let mongoServer: MongoMemoryServer;
     let connection: Connection;
+    const mockLogger = {
+        log: jest.fn(),
+        error: jest.fn(),
+        warn: jest.fn(),
+    };
 
     beforeAll(async () => {
         mongoServer = await MongoMemoryServer.create();
@@ -26,7 +31,7 @@ describe('BoardServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
             ],
-            providers: [BoardService, Logger],
+            providers: [BoardService, { provide: Logger, useValue: mockLogger },],
         }).compile();
 
         service = module.get<BoardService>(BoardService);

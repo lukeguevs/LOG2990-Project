@@ -1,9 +1,9 @@
 import { AppModule } from '@app/app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'express';
-import { IoAdapter } from '@nestjs/platform-socket.io';
 
 const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);
@@ -14,6 +14,8 @@ const bootstrap = async () => {
     app.enableCors();
     app.useWebSocketAdapter(new IoAdapter(app));
 
+   
+    
     const config = new DocumentBuilder()
         .setTitle('Cadriciel Serveur')
         .setDescription('Serveur du projet de base pour le cours de LOG2990')

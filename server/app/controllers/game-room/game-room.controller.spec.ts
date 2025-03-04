@@ -1,8 +1,8 @@
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { Player } from '@common/interfaces';
+import { HttpException, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { GameRoomController } from './game-room.controller';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { Logger, HttpException } from '@nestjs/common';
-import { Player } from '@common/interfaces';
 
 describe('GameRoomController', () => {
     let controller: GameRoomController;
@@ -18,9 +18,10 @@ describe('GameRoomController', () => {
         };
 
         const mockLogger = {
-            log: jest.fn(),
-            error: jest.fn(),
+            log: jest.fn().mockReturnValue(undefined),
+            error: jest.fn().mockReturnValue(undefined),
         };
+        
 
         const module: TestingModule = await Test.createTestingModule({
             controllers: [GameRoomController],

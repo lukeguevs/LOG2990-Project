@@ -6,9 +6,10 @@ import { Response } from 'express';
 
 @Controller('game')
 export class BoardController {
-    private readonly logger = new Logger(BoardController.name);
+    
 
     constructor(
+        private readonly logger: Logger,
         private readonly boardService: BoardService,
         private startGameService: StartGameService,
     ) {}
@@ -21,7 +22,7 @@ export class BoardController {
                 response.status(HttpStatus.OK).json(games);
             }
         } catch (error) {
-            this.logger.error('Erreur lors de la récupération des jeux', error.stack);
+            this.logger.error('Erreur lors de la récupération des jeux');
             response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
         }
     }
@@ -33,7 +34,8 @@ export class BoardController {
             const map = await this.startGameService.placePlayersOnSP();
             response.status(HttpStatus.OK).json(map);
         } catch (error) {
-            this.logger.error(`Erreur lors du démarrage du jeu pour la salle: ${roomId}`, error.stack);
+            this.logger.error(`Erreur lors du démarrage du jeu pour la salle: ${roomId}`);
+
             response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du démarrage du jeu');
         }
     }
@@ -46,7 +48,7 @@ export class BoardController {
                 response.status(HttpStatus.OK).json(game);
             }
         } catch (error) {
-            this.logger.error(`Erreur lors de la récupération du jeu: ${id}`, error.stack);
+            this.logger.error(`Erreur lors de la récupération du jeu: ${id}`);
             response.status(HttpStatus.NOT_FOUND).send('Jeu introuvable');
         }
     }
@@ -56,13 +58,13 @@ export class BoardController {
         try {
             const errors = await this.boardService.validateAndSaveGame(gameData);
             if (errors.length > 0) {
-                this.logger.error('Erreur lors de la validation de la map', errors);
+                this.logger.error('Erreur lors de la validation de la map');
                 throw new Error('Validation errors found');
             }
 
             response.status(HttpStatus.CREATED).json(errors);
         } catch (error) {
-            this.logger.error('Erreur lors de la validation de la map', error.stack);
+            this.logger.error('Erreur lors de la validation de la map');
             response.status(HttpStatus.BAD_REQUEST).send('Jeu non conforme');
         }
     }
@@ -74,7 +76,7 @@ export class BoardController {
             const result = await this.boardService.modifyGame(id, gameData);
             response.status(HttpStatus.OK).json(result);
         } catch (error) {
-            this.logger.error(`Erreur de modification pour le jeu avec ID: ${id}`, error.stack);
+            this.logger.error(`Erreur de modification pour le jeu avec ID: ${id}`);
             response.status(HttpStatus.NOT_FOUND).send('Jeu introuvable');
         }
     }
@@ -85,7 +87,7 @@ export class BoardController {
             await this.boardService.deleteGameById(id);
             response.status(HttpStatus.NO_CONTENT).send();
         } catch (error) {
-            this.logger.error(`Erreur lors de la deletion du jeu: ${id}`, error.stack);
+            this.logger.error(`Erreur lors de la deletion du jeu: ${id}`);
             response.status(HttpStatus.NOT_FOUND).send('Jeu introuvable');
         }
     }
@@ -96,7 +98,7 @@ export class BoardController {
             const game = await this.boardService.toggleGameVisibility(id);
             response.status(HttpStatus.OK).json(game);
         } catch (error) {
-            this.logger.error(`Erreur lors de la modification de la visibilite du jeu: ${id}`, error.stack);
+            this.logger.error(`Erreur lors de la modification de la visibilite du jeu: ${id}`);
             response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Internal server error');
         }
     }
