@@ -229,11 +229,7 @@ export class GridService {
         const objectGrid = sessionStorage.getItem('gameToEdit');
         if (objectGrid && objectGrid !== 'undefined') {
             this._objectGrid = JSON.parse(objectGrid) as Grid;
-            if (this._objectGrid.board) {
-                this._game = new GridGame(this.objectGrid.board, this.objectGrid.gameMode);
-            } else {
-                this._game = new GridGame(+this.objectGrid.gridSize, this.objectGrid.gameMode);
-            }
+            this._game = new GridGame(this._objectGrid.board ?? +this._objectGrid.gridSize, this._objectGrid.gameMode);
         }
         const newGrid = this.createNewGrid(this._game.grid);
         this._gridSubject.next(newGrid);
