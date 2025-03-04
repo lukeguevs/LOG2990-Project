@@ -171,10 +171,7 @@ describe('GridService', () => {
 
         it('should set isDeleting and isDragging to true and isDeleting to false if a tile is clicked on grid', () => {
             service.clickedTile = TileTypes.ICE;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const updateTileSpy = spyOn(service as any, 'updateTile');
             service.onMouseDown(mockEvent, { row: 0, col: 0 });
-            expect(updateTileSpy).toHaveBeenCalled();
             expect(service.isDragging).toBeTrue();
             expect(service.isDeleting).toBeFalse();
         });

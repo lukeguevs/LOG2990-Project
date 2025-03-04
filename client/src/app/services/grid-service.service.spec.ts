@@ -93,13 +93,16 @@ describe('GridService', () => {
             centerContent.className = 'center-content';
             Object.defineProperty(mockEvent, 'target', { value: centerContent });
 
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const updateTileSpy = spyOn(service as any, 'updateTile');
             service.clickedTile = TileTypes.ICE;
             service.onMouseDown(mockEvent, { row: 0, col: 0 });
 
             expect(service.isDragging).toBe(true);
             expect(service.isDeleting).toBe(false);
+            service.onMouseDown(mockEvent, { row: 5, col: 5 });
+            expect(updateTileSpy).toHaveBeenCalled();
         });
-
         it('should handle mouse down on right click', () => {
             const centerContent = document.createElement('div');
             centerContent.className = 'center-content';
@@ -217,8 +220,8 @@ describe('GridService', () => {
 
         it('should call door toggle when dealing with doors', () => {
             service.clickedTile = TileTypes.DOOR;
-            // @ts-ignore
-            spyOn(service, 'toggleDoor');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(service as any, 'toggleDoor');
             service['updateTile']({ row: 0, col: 0 });
 
             expect(service['toggleDoor']).toHaveBeenCalled();
@@ -266,13 +269,12 @@ describe('GridService', () => {
         it('should call update tile if the clicked tile is not default', () => {
             service.isDeleting = false;
             service.clickedTile = TileTypes.ICE;
-            // @ts-ignore
-            const updateTileSpy = spyOn(service, 'updateTile');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const updateTileSpy = spyOn(service as any, 'updateTile');
             service['handleTileUpdate']({ row: 0, col: 0 }, mockItem);
             expect(updateTileSpy).toHaveBeenCalled();
         });
         it('should not delete the Item', () => {
-            // @ts-ignore
             service.gridSubject.value[0][0].item.name = ItemId.Item7;
             service.isDeleting = false;
             service['updateItem']({ row: 0, col: 0 });
