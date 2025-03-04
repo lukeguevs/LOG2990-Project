@@ -21,7 +21,6 @@ describe('GameRoomController', () => {
             log: jest.fn().mockReturnValue(undefined),
             error: jest.fn().mockReturnValue(undefined),
         };
-        
 
         const module: TestingModule = await Test.createTestingModule({
             controllers: [GameRoomController],

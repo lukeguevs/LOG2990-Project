@@ -6,8 +6,6 @@ import { Response } from 'express';
 
 @Controller('game')
 export class BoardController {
-    
-
     constructor(
         private readonly logger: Logger,
         private readonly boardService: BoardService,

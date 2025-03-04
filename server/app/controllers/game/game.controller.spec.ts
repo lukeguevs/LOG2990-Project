@@ -21,7 +21,7 @@ describe('BoardController', () => {
             deleteGameById: jest.fn(),
             toggleGameVisibility: jest.fn(),
         } as unknown as jest.Mocked<BoardService>;
-        
+
         const mockLogger = {
             log: jest.fn(),
             error: jest.fn(),

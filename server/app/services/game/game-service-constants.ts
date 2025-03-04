@@ -27,13 +27,13 @@ export const getValidFakeGame = (gameMode: string): CreateGameDto => {
     };
 };
 
-export const addTileToGame = (game: CreateGameDto, row: string, col: string, tileName: TileTypes, itemName?: string): CreateGameDto => {
-    const rowNumber = Number(row);
-    const colNumber = Number(col);
+export const addTileToGame = (game: CreateGameDto, cell: BoardCell): CreateGameDto => {
+    const rowNumber = Number(cell.position?.x);
+    const colNumber = Number(cell.position?.y);
 
     game.board[rowNumber][colNumber] = {
-        tile: tileName,
-        ...(itemName ? { item: { name: itemName, description: '' } } : { item: { name: '', description: '' } }),
+        tile: cell.tile,
+        ...(cell.item?.name ? { item: { name: cell.item.name, description: '' } } : { item: { name: '', description: '' } }),
     };
 
     return game;
@@ -41,4 +41,9 @@ export const addTileToGame = (game: CreateGameDto, row: string, col: string, til
 
 export const BASE_36 = 36;
 export const TILE_PERCENTAGE = 0.51;
+export const POSITION_4 = 4;
+export const POSITION_5 = 5;
+export const POSITION_3 = 3;
+export const POSITION_2 = 2;
+export const POSITION_6 = 6;
 const getRandomString = (): string => (Math.random() + 1).toString(BASE_36).substring(2);

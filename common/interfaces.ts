@@ -77,7 +77,7 @@ export interface CreateGameResponse {
 
 export interface BoardCell {
     tile: TileTypes;
-    item: {name: string, description: string};
+    item?: {name: string, description?: string};
     position?: Position;
     player?: Player; 
 }

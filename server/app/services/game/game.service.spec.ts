@@ -1,5 +1,14 @@
 import { Game, GameDocument, gameSchema } from '@app/model/database/game';
-import { addTileToGame, getValidFakeGame, TILE_PERCENTAGE } from '@app/services/game/game-service-constants';
+import {
+    addTileToGame,
+    getValidFakeGame,
+    POSITION_2,
+    POSITION_3,
+    POSITION_4,
+    POSITION_5,
+    POSITION_6,
+    TILE_PERCENTAGE,
+} from '@app/services/game/game-service-constants';
 import { BoardService } from '@app/services/game/game.service';
 import { GameSizes, ItemTypes, TileTypes } from '@common/constants';
 import { FAKE_ID } from '@common/constants.spec';
@@ -19,7 +28,6 @@ describe('BoardServiceEndToEnd', () => {
         error: jest.fn(),
         warn: jest.fn(),
     };
-
     beforeAll(async () => {
         mongoServer = await MongoMemoryServer.create();
         const module = await Test.createTestingModule({
@@ -31,7 +39,7 @@ describe('BoardServiceEndToEnd', () => {
                 }),
                 MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
             ],
-            providers: [BoardService, { provide: Logger, useValue: mockLogger },],
+            providers: [BoardService, { provide: Logger, useValue: mockLogger }],
         }).compile();
 
         service = module.get<BoardService>(BoardService);
@@ -93,7 +101,7 @@ describe('BoardServiceEndToEnd', () => {
     it('deleteGameById() throws an exception when game does not exist', async () => {
         jest.spyOn(boardModel, 'findById').mockResolvedValue(null);
 
-        await expect(service.deleteGameById('123')).rejects.toThrow('Le jeu est introuvable');
+        await expect(service.deleteGameById(FAKE_ID)).rejects.toThrow('Le jeu est introuvable');
     });
 
     it('toggleGameVisibility() toggles visibility when game exists', async () => {
@@ -111,7 +119,7 @@ describe('BoardServiceEndToEnd', () => {
     it('toggleGameVisibility() throws an exception when game does not exist', async () => {
         jest.spyOn(boardModel, 'findById').mockResolvedValue(null);
 
-        await expect(service.toggleGameVisibility('123')).rejects.toThrow('Le jeu est introuvable');
+        await expect(service.toggleGameVisibility(FAKE_ID)).rejects.toThrow('Le jeu est introuvable');
     });
 
     it('validateAndSaveGame should succeed if map is valid', async () => {
@@ -121,7 +129,7 @@ describe('BoardServiceEndToEnd', () => {
 
     it('validateAndSaveGame should succeed if flag is placed in CTF mode', async () => {
         const game = getValidFakeGame('CTF');
-        addTileToGame(game, '0', '4', TileTypes.DEFAULT, 'flag');
+        addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.DEFAULT, item: { name: ItemTypes.FLAG } });
         await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
     });
 
@@ -133,16 +141,17 @@ describe('BoardServiceEndToEnd', () => {
     describe('Door Placement Tests', () => {
         it('validateAndSaveGame should fail if door is placed on edge of map', async () => {
             const game = getValidFakeGame('Classic');
-            addTileToGame(game, '0', '4', TileTypes.DOOR);
+            addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.DOOR });
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
         it('should fail for a door at the top-right corner (0, gridSize-1)', async () => {
             const game = getValidFakeGame('Classic');
             const gridSize = game.gridSize;
-            addTileToGame(game, '0', (gridSize - 1).toString(), TileTypes.DOOR);
-            addTileToGame(game, '0', (gridSize - 2).toString(), TileTypes.WALL);
-            addTileToGame(game, '1', (gridSize - 1).toString(), TileTypes.WALL);
+            addTileToGame(game, { position: { x: 0, y: gridSize - 1 }, tile: TileTypes.DOOR });
+            addTileToGame(game, { position: { x: 0, y: gridSize - POSITION_2 }, tile: TileTypes.WALL });
+            addTileToGame(game, { position: { x: 1, y: gridSize - 1 }, tile: TileTypes.WALL });
+
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
@@ -154,93 +163,99 @@ describe('BoardServiceEndToEnd', () => {
 
         it('should return false if door has walls around it and terrain tiles adjacent', async () => {
             const game = getValidFakeGame('Classic');
-            addTileToGame(game, '1', '0', TileTypes.DOOR);
-            addTileToGame(game, '1', '1', TileTypes.WALL);
+            addTileToGame(game, { tile: TileTypes.DOOR, position: { x: 1, y: 0 } });
+            addTileToGame(game, { tile: TileTypes.WALL, position: { x: 1, y: 1 } });
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
         it('should return false for a door at the bottom-right corner (gridSize-1, gridSize-1)', async () => {
             const game = getValidFakeGame('Classic');
             const gridSize = game.gridSize;
-            addTileToGame(game, (gridSize - 1).toString(), (gridSize - 1).toString(), TileTypes.DOOR);
-            addTileToGame(game, (gridSize - 2).toString(), (gridSize - 1).toString(), TileTypes.WALL);
-            addTileToGame(game, (gridSize - 1).toString(), (gridSize - 2).toString(), TileTypes.WALL);
+            addTileToGame(game, { position: { x: gridSize - 1, y: gridSize - 1 }, tile: TileTypes.DOOR });
+            addTileToGame(game, { position: { x: gridSize - POSITION_2, y: gridSize - 1 }, tile: TileTypes.WALL });
+            addTileToGame(game, { position: { x: gridSize - 1, y: gridSize - POSITION_2 }, tile: TileTypes.WALL });
+
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
         it('should return false if door is placed on the top edge with non-wall tiles around', async () => {
             const game = getValidFakeGame('Classic');
-            addTileToGame(game, '0', '4', TileTypes.DOOR);
-            addTileToGame(game, '0', '3', TileTypes.ICE);
-            addTileToGame(game, '1', '4', TileTypes.WALL);
+            addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.DOOR });
+            addTileToGame(game, { position: { x: 0, y: POSITION_3 }, tile: TileTypes.ICE });
+            addTileToGame(game, { position: { x: 1, y: POSITION_4 }, tile: TileTypes.WALL });
+
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
         it('should return false if door is placed on the left edge', async () => {
             const game = getValidFakeGame('Classic');
-            addTileToGame(game, '0', '0', TileTypes.DOOR);
-            addTileToGame(game, '0', '5', TileTypes.DEFAULT, ItemTypes.STARTING_POINT);
+            addTileToGame(game, { position: { x: 0, y: 0 }, tile: TileTypes.DOOR });
+            addTileToGame(game, { position: { x: 0, y: POSITION_5 }, tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT } });
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
         it('validateAndSaveGame should succeed if door is placed vertically the right way', async () => {
             let game = getValidFakeGame('Classic');
-            game = addTileToGame(game, '1', '4', TileTypes.DOOR);
-            game = addTileToGame(game, '0', '4', TileTypes.WALL);
-            game = addTileToGame(game, '2', '4', TileTypes.WALL);
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_4 }, tile: TileTypes.DOOR });
+            game = addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.WALL });
+            game = addTileToGame(game, { position: { x: POSITION_2, y: POSITION_4 }, tile: TileTypes.WALL });
+
             await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
         });
 
-        it('validateAndSaveGame should fail if door is placed vertically with 3 walls around it', async () => {
+        it('validateAndSaveGame should fail if door is placed vertically with POSITION_3 walls around it', async () => {
             let game = getValidFakeGame('Classic');
-            game = addTileToGame(game, '1', '4', TileTypes.DOOR);
-            game = addTileToGame(game, '0', '4', TileTypes.WALL);
-            game = addTileToGame(game, '2', '4', TileTypes.WALL);
-            game = addTileToGame(game, '1', '3', TileTypes.WALL);
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_4 }, tile: TileTypes.DOOR });
+            game = addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.WALL });
+            game = addTileToGame(game, { position: { x: POSITION_2, y: POSITION_4 }, tile: TileTypes.WALL });
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_3 }, tile: TileTypes.WALL });
+
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
-        it('validateAndSaveGame should fail if door is placed horizontally with 3 walls around it', async () => {
+        it('validateAndSaveGame should fail if door is placed horizontally with POSITION_3 walls around it', async () => {
             let game = getValidFakeGame('Classic');
-            game = addTileToGame(game, '1', '4', TileTypes.DOOR);
-            game = addTileToGame(game, '0', '4', TileTypes.WALL);
-            game = addTileToGame(game, '1', '5', TileTypes.WALL);
-            game = addTileToGame(game, '1', '3', TileTypes.WALL);
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_4 }, tile: TileTypes.DOOR });
+            game = addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.WALL });
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_5 }, tile: TileTypes.WALL });
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_3 }, tile: TileTypes.WALL });
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
         it('validateAndSaveGame should succeed if door is placed horizontally the right way', async () => {
             let game = getValidFakeGame('Classic');
-            game = addTileToGame(game, '1', '4', TileTypes.DOOR);
-            game = addTileToGame(game, '1', '5', TileTypes.WALL);
-            game = addTileToGame(game, '1', '3', TileTypes.WALL);
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_4 }, tile: TileTypes.DOOR });
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_5 }, tile: TileTypes.WALL });
+            game = addTileToGame(game, { position: { x: 1, y: POSITION_3 }, tile: TileTypes.WALL });
             await expect(service.validateAndSaveGame(game)).resolves.toBeTruthy();
         });
 
         it('should return false for a door at the top-left corner (0, 0)', async () => {
             const game = getValidFakeGame('Classic');
-            addTileToGame(game, '0', '0', TileTypes.DOOR);
-            addTileToGame(game, '0', '1', TileTypes.WALL);
-            addTileToGame(game, '1', '0', TileTypes.WALL);
-            addTileToGame(game, '0', '5', TileTypes.DEFAULT, ItemTypes.STARTING_POINT);
-            addTileToGame(game, '0', '4', TileTypes.DEFAULT, ItemTypes.STARTING_POINT);
+            addTileToGame(game, { position: { x: 0, y: 0 }, tile: TileTypes.DOOR });
+            addTileToGame(game, { position: { x: 0, y: 1 }, tile: TileTypes.WALL });
+            addTileToGame(game, { position: { x: 1, y: 0 }, tile: TileTypes.WALL });
+            addTileToGame(game, { position: { x: 0, y: POSITION_5 }, tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT } });
+            addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT } });
+
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
 
         it('should fail for invalid grid size (1x1)', async () => {
             const game = getValidFakeGame('Classic');
             game.gridSize = 1;
-            addTileToGame(game, '0', '0', TileTypes.DOOR);
+            addTileToGame(game, { position: { x: 0, y: 0 }, tile: TileTypes.DOOR });
             await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
         });
     });
 
     it('validateAndSaveGame should fail if not all the terrains are available', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '5', TileTypes.ICE);
-        game = addTileToGame(game, '0', '4', TileTypes.WALL);
-        game = addTileToGame(game, '0', '6', TileTypes.WALL);
-        game = addTileToGame(game, '1', '5', TileTypes.WALL);
+        game = addTileToGame(game, { position: { x: 0, y: POSITION_5 }, tile: TileTypes.ICE });
+        game = addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.WALL });
+        game = addTileToGame(game, { position: { x: 0, y: POSITION_6 }, tile: TileTypes.WALL });
+        game = addTileToGame(game, { position: { x: 1, y: POSITION_5 }, tile: TileTypes.WALL });
+
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
@@ -254,7 +269,7 @@ describe('BoardServiceEndToEnd', () => {
         for (let row = 0; row < GameSizes.SMALL; row++) {
             for (let col = 0; col < GameSizes.SMALL; col++) {
                 if (count >= murTilesNeeded) break;
-                game = addTileToGame(game, row.toString(), col.toString(), TileTypes.WALL);
+                game = addTileToGame(game, { position: { x: row, y: col }, tile: TileTypes.WALL });
                 count++;
             }
             if (count >= murTilesNeeded) break;
@@ -264,31 +279,31 @@ describe('BoardServiceEndToEnd', () => {
 
     it('validateAndSaveGame should fail if not all items have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '2', TileTypes.ICE, '');
+        game = addTileToGame(game, { position: { x: 0, y: POSITION_2 }, tile: TileTypes.ICE });
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if too many items have been placed', async () => {
         let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '4', TileTypes.ICE, 'sword');
+        game = addTileToGame(game, { position: { x: 0, y: POSITION_5 }, tile: TileTypes.ICE, item: { name: 'sword' } });
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if too many StartingPoints have been placed', async () => {
-        let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '4', TileTypes.ICE, ItemTypes.STARTING_POINT);
+        const game = getValidFakeGame('Classic');
+        addTileToGame(game, { position: { x: 0, y: POSITION_4 }, tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT } });
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if not all StartingPoints have been placed', async () => {
-        let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '0', TileTypes.ICE, '');
+        const game = getValidFakeGame('Classic');
+        addTileToGame(game, { position: { x: 0, y: 0 }, tile: TileTypes.DEFAULT });
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
     it('validateAndSaveGame should fail if an item is placed on a WALL tile', async () => {
-        let game = getValidFakeGame('Classic');
-        game = addTileToGame(game, '0', '5', TileTypes.WALL, 'sword');
+        const game = getValidFakeGame('Classic');
+        addTileToGame(game, { position: { x: 0, y: POSITION_5 }, tile: TileTypes.WALL, item: { name: 'sword' } });
         await expect(service.validateAndSaveGame(game)).rejects.toBeTruthy();
     });
 
@@ -307,7 +322,7 @@ describe('BoardServiceEndToEnd', () => {
     });
     it('modifyGame should fail if validation errors are returned', async () => {
         const game = getValidFakeGame('Classic');
-        const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, '');
+        const updatedGame = addTileToGame(game, { position: { x: 0, y: 0 }, tile: TileTypes.ICE });
         const savedGame = await boardModel.create(game);
 
         jest.spyOn(service, 'validateGameMapFromFrontend').mockResolvedValue(['Pas tous les points de departs ont ete placees']);
@@ -326,7 +341,7 @@ describe('BoardServiceEndToEnd', () => {
 
     it('modifyGame should fail if a game is updated with a non-valid game', async () => {
         const game = getValidFakeGame('Classic');
-        const updatedGame = addTileToGame(game, '0', '0', TileTypes.ICE, '');
+        const updatedGame = addTileToGame(game, { position: { x: 0, y: 0 }, tile: TileTypes.ICE });
         const savedGame = await boardModel.create(game);
         await expect(service.modifyGame(savedGame._id, updatedGame)).rejects.toBeTruthy();
     });
