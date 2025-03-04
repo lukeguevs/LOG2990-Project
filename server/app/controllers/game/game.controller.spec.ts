@@ -8,7 +8,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
 import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { BoardController } from './game.controller';
-import { StartGameService } from '@app/services/start-game/start-game.service';
 
 describe('BoardController', () => {
     let controller: BoardController;

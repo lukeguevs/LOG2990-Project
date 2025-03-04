@@ -5,7 +5,6 @@ import { GAME_DATA } from '@common/constants.spec';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StartGameService } from './start-game.service';
 
-
 describe('StartGameService', () => {
     let service: StartGameService;
     let gameService: GameService;
