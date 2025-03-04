@@ -20,9 +20,9 @@ export interface Stats {
 export class CharacterStatsComponent {
     @Output() isValidChange = new EventEmitter<boolean>();
 
-    isValid: boolean = false;
     stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
-    max: number = MAX_STAT;
+    private max: number = MAX_STAT;
+    private isValid: boolean = false;
 
     constructor(private playerService: PlayerService) {
         this.playerService.player.stats = this.stats;
@@ -32,13 +32,13 @@ export class CharacterStatsComponent {
         return (this.stats.life === this.max || this.stats.speed === this.max) && (this.stats.attack === this.max || this.stats.defense === this.max);
     }
 
-    toggleStatLS(statType: 'life' | 'speed') {
+    toggleStatLifeSpeed(statType: 'life' | 'speed') {
         const oppositeStat = statType === 'life' ? 'speed' : 'life';
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
     }
 
-    toggleStatAD(statType: 'attack' | 'defense') {
+    toggleStatAttackDefense(statType: 'attack' | 'defense') {
         const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
