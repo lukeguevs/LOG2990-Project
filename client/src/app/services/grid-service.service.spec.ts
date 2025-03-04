@@ -94,7 +94,7 @@ describe('GridService', () => {
             Object.defineProperty(mockEvent, 'target', { value: centerContent });
 
             service.clickedTile = TileTypes.ICE;
-            service.onMouseDown(mockEvent, { row: 0, col: 0});
+            service.onMouseDown(mockEvent, { row: 0, col: 0 });
 
             expect(service.isDragging).toBe(true);
             expect(service.isDeleting).toBe(false);
@@ -110,7 +110,7 @@ describe('GridService', () => {
             });
             Object.defineProperty(rightClickEvent, 'target', { value: centerContent });
 
-            service.onMouseDown(rightClickEvent, { row: 0, col: 0});
+            service.onMouseDown(rightClickEvent, { row: 0, col: 0 });
 
             expect(service.isDragging).toBe(true);
             expect(service.isDeleting).toBe(true);
@@ -296,5 +296,10 @@ describe('GridService', () => {
             expect(service.gridSubject.value[0][0].item.name).toBe('');
             expect(service.gridSubject.value[0][0].item.description).toBe('');
         });
+    });
+    it('should return undefined if the item does not have row and col attributes', () => {
+        const invalidItem = document.createElement('div');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((service as any).getCoords(invalidItem)).toBe(undefined);
     });
 });

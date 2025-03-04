@@ -71,7 +71,7 @@ export class GameGridComponent implements OnInit {
         this.gridService.onMouseUp(event, coords);
     }
 
-    onMouseDown(event: MouseEvent,  coords?: Coords) {
+    onMouseDown(event: MouseEvent, coords?: Coords) {
         this.gridService.onMouseDown(event, coords);
     }
 

@@ -42,6 +42,23 @@ describe('GridService', () => {
         beforeEach(() => {
             mockEvent = new MouseEvent('mousemove');
             preventDefaultSpy = spyOn(mockEvent, 'preventDefault');
+            const mockData = JSON.parse(JSON.stringify(GAME_DATA));
+            mockData.board[0][0].item.name = ItemId.Item7;
+            const mockItem = document.createElement('div');
+            const getItemSpy = spyOn(document, 'getElementById');
+            mockItem.id = ItemId.Item7;
+            getItemSpy.and.returnValue(mockItem);
+            sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
+            service['init']();
+            service.isDragging = true;
+            const mockParent = document.createElement('div');
+            mockParent.classList.add('tile');
+            mockParent.setAttribute('data-row', '0');
+            mockParent.setAttribute('data-col', '0');
+
+            const mockTarget = document.createElement('div');
+            mockParent.appendChild(mockTarget);
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
         });
 
         it('should set isMoving to true', () => {
@@ -64,27 +81,10 @@ describe('GridService', () => {
         });
 
         it('should update tile and handle existing item if target has data-row and data-col attributes', () => {
-            const mockData = JSON.parse(JSON.stringify(GAME_DATA));
-            mockData.board[0][0].item.name = ItemId.Item7;
-            const mockItem = document.createElement('div');
-            const getItemSpy = spyOn(document, 'getElementById');
-            mockItem.id = ItemId.Item7;
-            getItemSpy.and.returnValue(mockItem);
-            sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
-            service['init']();
-            service.isDragging = true;
-            const mockParent = document.createElement('div');
-            mockParent.classList.add('tile');
-            mockParent.setAttribute('data-row', '0');
-            mockParent.setAttribute('data-col', '0');
-
-            const mockTarget = document.createElement('div');
-            mockParent.appendChild(mockTarget);
-            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-            // @ts-ignore
-            const updateTileSpy = spyOn(service, 'updateTile');
-            // @ts-ignore
-            spyOn(service, 'handleTileUpdate');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const updateTileSpy = spyOn(service as any, 'updateTile');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(service as any, 'handleTileUpdate');
 
             service.onMouseMove(mockEvent);
             expect(updateTileSpy).toHaveBeenCalled();

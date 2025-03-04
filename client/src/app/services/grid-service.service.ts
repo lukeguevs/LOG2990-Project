@@ -74,32 +74,28 @@ export class GridService {
     onMouseMove(event: MouseEvent) {
         if (!this._isDragging) return;
         this._isMoving = true;
-        let target = event.target as HTMLElement;
-        if (this._isDragging) {
-            if (target && target.parentElement?.classList.contains('tile')) {
-                target = target.parentElement as HTMLElement;
-                const rowIndex = target.getAttribute('data-row');
-                const colIndex = target.getAttribute('data-col');
-                if (rowIndex && colIndex) {
-                    this.grid$
-                        .pipe(
-                            take(1),
-                            tap((grid) => {
-                                const existingItemId = this.itemService.getItemId(grid[+rowIndex][+colIndex].item.name);
-                                if (grid[+rowIndex][+colIndex].item.name.includes(ItemTypes.ITEM)) {
-                                    const existingItem = document.getElementById(existingItemId);
-                                    if (existingItem) {
-                                        this.handleTileUpdate(existingItem, { row: +rowIndex, col: +colIndex });
-                                    }
+        const target = (event.target as HTMLElement).closest('.tile') as HTMLElement;
+        if (target) {
+            const coords = this.getCoords(target);
+            if (coords) {
+                this.grid$
+                    .pipe(
+                        take(1),
+                        tap((grid) => {
+                            const existingItemId = this.itemService.getItemId(grid[coords.row][coords.row].item.name);
+                            if (grid[coords.row][coords.row].item.name.includes(ItemTypes.ITEM)) {
+                                const existingItem = document.getElementById(existingItemId);
+                                if (existingItem) {
+                                    this.handleTileUpdate(existingItem, coords);
                                 }
-                                this.updateTile({ row: +rowIndex, col: +colIndex });
-                            }),
-                        )
-                        .subscribe();
-                }
+                            }
+                            this.updateTile(coords);
+                        }),
+                    )
+                    .subscribe();
             }
-            event.preventDefault();
         }
+        event.preventDefault();
     }
     onDragEnd(event: DragEvent) {
         this.dragDropService.onDragEnd(event);
@@ -175,9 +171,8 @@ export class GridService {
         let target = event.target as HTMLElement;
         if (item && itemDescription && target.parentElement?.classList.contains('tile')) {
             target = target.parentElement as HTMLElement;
-            const rowIndex = target?.getAttribute('data-row');
-            const colIndex = target?.getAttribute('data-col');
-            if (rowIndex && colIndex) {
+            const coords = this.getCoords(target);
+            if (coords) {
                 this.grid$
                     .pipe(
                         take(1),
@@ -185,15 +180,15 @@ export class GridService {
                             if (item) item = this.dragDropService.giveItemId(item, grid);
                             const newGrid = [...grid];
                             if (item && item.includes('tile-')) {
-                                if (+rowIndex !== this.draggedItemCoords[0] || +colIndex !== this.draggedItemCoords[1]) {
+                                if (coords.row !== this.draggedItemCoords[0] || coords.col !== this.draggedItemCoords[1]) {
                                     if (newGrid[this._draggedItemCoords[0]]?.[this._draggedItemCoords[1]]) {
                                         newGrid[this._draggedItemCoords[0]][this._draggedItemCoords[1]].item.name = '';
                                         newGrid[this._draggedItemCoords[0]][this._draggedItemCoords[1]].item.description = '';
                                     }
                                 }
                             }
-                            if (item) newGrid[+rowIndex][+colIndex].item.name = item.replace('tile-', '');
-                            newGrid[+rowIndex][+colIndex].item.description = itemDescription;
+                            if (item) newGrid[coords.row][coords.col].item.name = item.replace('tile-', '');
+                            newGrid[coords.row][coords.col].item.description = itemDescription;
                             return newGrid;
                         }),
                     )
@@ -344,5 +339,13 @@ export class GridService {
         grid[coords.row][coords.col].item.name = '';
         grid[coords.row][coords.col].item.description = '';
         this.dragDropService.incrementObject(item);
+    }
+    private getCoords(target: HTMLElement): Coords | undefined {
+        const row = target.dataset.row;
+        const col = target.dataset.col;
+        if (row && col) {
+            return { row: +row, col: +col };
+        }
+        return;
     }
 }
