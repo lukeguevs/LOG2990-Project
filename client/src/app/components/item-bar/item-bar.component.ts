@@ -27,15 +27,17 @@ export class ItemBarComponent implements OnInit {
             } else if (itemCount > 0) {
                 this.itemService.updateItemStyles(itemCount === 0);
                 const item = document.getElementById(ItemId.Item7) as HTMLElement;
-                this.dragDropService.setDraggable(item, true);
+                if (item) this.dragDropService.setDraggable(item, true);
             }
         });
         this.dragDropService.observeStartCounter().subscribe((startCount) => {
             const item = document.getElementById(ItemId.ItemStartingPointRed) as HTMLElement;
-            if (startCount === 0) {
-                this.dragDropService.setDraggable(item, false);
-            } else if (startCount > 0) {
-                this.dragDropService.setDraggable(item, true);
+            if (item) {
+                if (startCount === 0) {
+                    this.dragDropService.setDraggable(item, false);
+                } else if (startCount > 0) {
+                    this.dragDropService.setDraggable(item, true);
+                }
             }
         });
     }
