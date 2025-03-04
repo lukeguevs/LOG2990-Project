@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CharacterStatsComponent } from './character-stats.component';
 import { PlayerService } from '@app/services/player.service';
-import { BASE_STAT, BOOST, MAX_STAT } from '@common/constants';
+import { BASE_STAT, BOOST, MAX_STAT, StatsType } from '@common/constants';
 
 describe('CharacterStatsComponent', () => {
     let component: CharacterStatsComponent;
@@ -54,13 +54,13 @@ describe('CharacterStatsComponent', () => {
 
     describe('toggleStatLS', () => {
         it('should boost life and reset speed', () => {
-            component.toggleStatLifeSpeed('life');
+            component.toggleStatLifeSpeed(StatsType.LIFE);
             expect(component.stats.life).toBe(BASE_STAT + BOOST);
             expect(component.stats.speed).toBe(BASE_STAT);
         });
 
         it('should boost speed and reset life', () => {
-            component.toggleStatLifeSpeed('speed');
+            component.toggleStatLifeSpeed(StatsType.SPEED);
             expect(component.stats.speed).toBe(BASE_STAT + BOOST);
             expect(component.stats.life).toBe(BASE_STAT);
         });
@@ -68,13 +68,13 @@ describe('CharacterStatsComponent', () => {
 
     describe('toggleStatAD', () => {
         it('should boost attack and reset defense', () => {
-            component.toggleStatAttackDefense('attack');
+            component.toggleStatAttackDefense(StatsType.ATTACK);
             expect(component.stats.attack).toBe(BASE_STAT + BOOST);
             expect(component.stats.defense).toBe(BASE_STAT);
         });
 
         it('should boost defense and reset attack', () => {
-            component.toggleStatAttackDefense('defense');
+            component.toggleStatAttackDefense(StatsType.DEFENSE);
             expect(component.stats.defense).toBe(BASE_STAT + BOOST);
             expect(component.stats.attack).toBe(BASE_STAT);
         });
@@ -82,12 +82,12 @@ describe('CharacterStatsComponent', () => {
 
     it('should emit isValidChange when stats are updated', () => {
         spyOn(component.isValidChange, 'emit');
-        component.toggleStatLifeSpeed('life');
+        component.toggleStatLifeSpeed(StatsType.LIFE);
         expect(component.isValidChange.emit).toHaveBeenCalled();
     });
 
     it('should update player service stats when stats are updated', () => {
-        component.toggleStatLifeSpeed('life');
+        component.toggleStatLifeSpeed(StatsType.LIFE);
         expect(mockPlayerService.player.stats).toEqual(component.stats);
     });
 });

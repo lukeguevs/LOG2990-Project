@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { PlayerService } from '@app/services/player.service';
-import { BASE_STAT, BOOST, MAX_STAT } from '@common/constants';
+import { BASE_STAT, BOOST, MAX_STAT, StatsType } from '@common/constants';
 import { Stats } from '@common/interfaces';
 
 @Component({
@@ -31,14 +31,14 @@ export class CharacterStatsComponent {
         return this.isLifeOrSpeedMax() && this.isAttackOrDefenseMax();
     }
 
-    toggleStatLifeSpeed(statType: 'life' | 'speed') {
-        const oppositeStat = statType === 'life' ? 'speed' : 'life';
+    toggleStatLifeSpeed(statType: StatsType.LIFE | StatsType.SPEED) {
+        const oppositeStat = statType === StatsType.LIFE ? StatsType.SPEED : StatsType.LIFE;
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
     }
 
-    toggleStatAttackDefense(statType: 'attack' | 'defense') {
-        const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
+    toggleStatAttackDefense(statType: StatsType.ATTACK | StatsType.DEFENSE) {
+        const oppositeStat = statType === StatsType.ATTACK ? StatsType.DEFENSE : StatsType.ATTACK;
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
     }
