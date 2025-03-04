@@ -54,13 +54,13 @@ describe('CharacterStatsComponent', () => {
 
     describe('toggleStatLS', () => {
         it('should boost life and reset speed', () => {
-            component.toggleStatLifeSpeed(StatsType.LIFE);
+            component.toggleStat(StatsType.LIFE);
             expect(component.stats.life).toBe(BASE_STAT + BOOST);
             expect(component.stats.speed).toBe(BASE_STAT);
         });
 
         it('should boost speed and reset life', () => {
-            component.toggleStatLifeSpeed(StatsType.SPEED);
+            component.toggleStat(StatsType.SPEED);
             expect(component.stats.speed).toBe(BASE_STAT + BOOST);
             expect(component.stats.life).toBe(BASE_STAT);
         });
@@ -68,13 +68,13 @@ describe('CharacterStatsComponent', () => {
 
     describe('toggleStatAD', () => {
         it('should boost attack and reset defense', () => {
-            component.toggleStatAttackDefense(StatsType.ATTACK);
+            component.toggleStat(StatsType.ATTACK);
             expect(component.stats.attack).toBe(BASE_STAT + BOOST);
             expect(component.stats.defense).toBe(BASE_STAT);
         });
 
         it('should boost defense and reset attack', () => {
-            component.toggleStatAttackDefense(StatsType.DEFENSE);
+            component.toggleStat(StatsType.DEFENSE);
             expect(component.stats.defense).toBe(BASE_STAT + BOOST);
             expect(component.stats.attack).toBe(BASE_STAT);
         });
@@ -82,12 +82,12 @@ describe('CharacterStatsComponent', () => {
 
     it('should emit isValidChange when stats are updated', () => {
         spyOn(component.isValidChange, 'emit');
-        component.toggleStatLifeSpeed(StatsType.LIFE);
+        component.toggleStat(StatsType.LIFE);
         expect(component.isValidChange.emit).toHaveBeenCalled();
     });
 
     it('should update player service stats when stats are updated', () => {
-        component.toggleStatLifeSpeed(StatsType.LIFE);
+        component.toggleStat(StatsType.LIFE);
         expect(mockPlayerService.player.stats).toEqual(component.stats);
     });
 });

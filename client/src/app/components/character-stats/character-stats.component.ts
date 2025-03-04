@@ -14,6 +14,7 @@ import { Stats } from '@common/interfaces';
 export class CharacterStatsComponent {
     @Output() isValidChange = new EventEmitter<boolean>();
 
+    protected readonly statsType = StatsType;
     private _stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
     private max: number = MAX_STAT;
     private isValid: boolean = false;
@@ -31,14 +32,15 @@ export class CharacterStatsComponent {
         return this.isLifeOrSpeedMax() && this.isAttackOrDefenseMax();
     }
 
-    toggleStatLifeSpeed(statType: StatsType.LIFE | StatsType.SPEED) {
-        const oppositeStat = statType === StatsType.LIFE ? StatsType.SPEED : StatsType.LIFE;
-        this.boostStat(this.stats[statType], oppositeStat, statType);
-        this.updateValidationAndPlayerService();
-    }
+    toggleStat(statType: StatsType.LIFE | StatsType.SPEED | StatsType.ATTACK | StatsType.DEFENSE) {
+        let oppositeStat: StatsType;
 
-    toggleStatAttackDefense(statType: StatsType.ATTACK | StatsType.DEFENSE) {
-        const oppositeStat = statType === StatsType.ATTACK ? StatsType.DEFENSE : StatsType.ATTACK;
+        if (statType === StatsType.LIFE || statType === StatsType.SPEED) {
+            oppositeStat = statType === StatsType.LIFE ? StatsType.SPEED : StatsType.LIFE;
+        } else {
+            oppositeStat = statType === StatsType.ATTACK ? StatsType.DEFENSE : StatsType.ATTACK;
+        }
+
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
     }
