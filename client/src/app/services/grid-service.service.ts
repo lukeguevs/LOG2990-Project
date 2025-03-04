@@ -117,9 +117,9 @@ export class GridService {
         event.preventDefault();
     }
     onMouseDown(event: MouseEvent, coords?: Coords) {
+        if (!this.setBooleans(event.button)) return;
         const eventTarget = event.target as HTMLElement;
         if (eventTarget.closest('.center-content')) {
-            if (!this.setBooleans(event.button)) return;
             if (coords) {
                 this.grid$
                     .pipe(
