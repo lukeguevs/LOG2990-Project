@@ -1,6 +1,12 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { ItemTypes, TileTypes } from '@common/constants';
-import { BoardCell } from '@common/interfaces';
+import { BoardCell, Position } from '@common/interfaces';
+
+export interface TestBoardCell {
+    tile: TileTypes;
+    item?: { name: string; description?: string };
+    position?: Position;
+}
 
 export const getValidFakeGame = (gameMode: string): CreateGameDto => {
     const gridSize = 10;
@@ -27,7 +33,7 @@ export const getValidFakeGame = (gameMode: string): CreateGameDto => {
     };
 };
 
-export const addTileToGame = (game: CreateGameDto, cell: BoardCell): CreateGameDto => {
+export const addTileToGame = (game: CreateGameDto, cell: TestBoardCell): CreateGameDto => {
     const rowNumber = Number(cell.position?.x);
     const colNumber = Number(cell.position?.y);
 
