@@ -151,24 +151,13 @@ export class GridService {
     }
     onDrop(event: DragEvent) {
         this.dragDropService.setIsDragging(false);
-        let item = event.dataTransfer?.getData('text')?.split(',')[0];
+        const item = event.dataTransfer?.getData('text')?.split(',')[0];
         const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];
         const target = (event.target as HTMLElement).parentElement as HTMLElement;
         if (item && itemDescription && target.classList.contains('tile')) {
             const coords = this.getCoords(target);
             if (coords) {
-                this.grid$
-                    .pipe(
-                        take(1),
-                        map((grid) => {
-                            if (item) {
-                                item = this.dragDropService.giveItemId(item, grid);
-                                this.onDropHelper(item, coords, grid);
-                            }
-                            grid[coords.row][coords.col].item.description = itemDescription;
-                        }),
-                    )
-                    .subscribe();
+                this.onDropUpdater(item, itemDescription, coords);
             }
         }
         this._isTooltipVisible = false;
@@ -327,6 +316,20 @@ export class GridService {
         this._isDeleting = button === 2;
         this._isDragging = (button === 0 && this._clickedTile !== TileTypes.DEFAULT) || button === 2;
         return this._isDragging;
+    }
+    private onDropUpdater(item: string, itemDescription: string, coords: Coords) {
+        this.grid$
+            .pipe(
+                take(1),
+                map((grid) => {
+                    if (item) {
+                        item = this.dragDropService.giveItemId(item, grid);
+                        this.onDropHelper(item, coords, grid);
+                    }
+                    grid[coords.row][coords.col].item.description = itemDescription;
+                }),
+            )
+            .subscribe();
     }
     private onDropHelper(item: string, coords: Coords, newGrid: BoardCell[][]) {
         if (item && item.includes('tile-')) {
