@@ -6,6 +6,7 @@ import { GridGame } from '@app/classes/grid';
 import { BehaviorSubject, map, Observable, take, tap } from 'rxjs';
 import { ItemId } from '@app/interfaces/items';
 import { ItemService } from '@app/services/item.service';
+import { Coords } from '@app/interfaces/coords';
 
 @Injectable({
     providedIn: 'root',
@@ -271,7 +272,7 @@ export class GridService {
                 if (this._isDeleting) {
                     if (item && !this._isMoving) {
                         this.dragDropService.setDraggable(item, true);
-                        this.itemDeleteHelper(grid, item, rowIndex, colIndex);
+                        this.itemDeleteHelper(grid, item, { row: rowIndex, col: colIndex });
                     }
                 } else {
                     this._gridSubject.next(grid);
@@ -326,7 +327,7 @@ export class GridService {
                     if (NON_TERRAIN_TILES.includes(this._clickedTile as TileTypes)) {
                         this.dragDropService.setDraggable(existingItem, true);
                         if (grid[+rowIndex][+colIndex]) {
-                            this.itemDeleteHelper(grid, existingItem, +rowIndex, +colIndex);
+                            this.itemDeleteHelper(grid, existingItem, { row: +rowIndex, col: +colIndex });
                         }
                     }
                     if (NON_TERRAIN_TILES.includes(this._clickedTile as TileTypes) || this._clickedTile !== TileTypes.DEFAULT) {
@@ -339,9 +340,9 @@ export class GridService {
                 this._gridSubject.next(updatedGrid);
             });
     }
-    private itemDeleteHelper(grid: BoardCell[][], item: HTMLElement, rowIndex: number, colIndex: number) {
-        grid[rowIndex][colIndex].item.name = '';
-        grid[rowIndex][colIndex].item.description = '';
+    private itemDeleteHelper(grid: BoardCell[][], item: HTMLElement, coords: Coords) {
+        grid[coords.row][coords.col].item.name = '';
+        grid[coords.row][coords.col].item.description = '';
         this.dragDropService.incrementObject(item);
     }
 }
