@@ -1,5 +1,7 @@
 import { Game } from '@app/model/database/game';
+import { getValidFakeGame } from '@app/services/game/consts.service';
 import { BoardService } from '@app/services/game/game.service';
+import { StartGameService } from '@app/services/start-game/start-game.service';
 import { GAME_DATA, validGameId } from '@common/constants.spec';
 import { HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -15,6 +17,7 @@ describe('BoardController', () => {
 
     beforeEach(async () => {
         boardService = createStubInstance(BoardService);
+        startGameService = createStubInstance(StartGameService);
         const module: TestingModule = await Test.createTestingModule({
             controllers: [BoardController],
             providers: [
@@ -206,4 +209,40 @@ describe('BoardController', () => {
 
         await controller.updateVisibility('', res);
     });
+
+    it('startGame() should initialize players and return the map', async () => {
+        const game = getValidFakeGame('Classic');
+        startGameService.initPlayers.resolves();
+        startGameService.placePlayersOnSP.resolves(game);
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.OK);
+            return res;
+        };
+        res.json = (map) => {
+            expect(map).toEqual(game);
+            return res;
+        };
+
+        await controller.startGame(FAKE_ROOM_ID, res);
+    });
+
+    it('startGame() should return INTERNAL_SERVER_ERROR if map cannot be retrieved', async () => {
+        startGameService.getGame.rejects();
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.INTERNAL_SERVER_ERROR);
+            return res;
+        };
+        res.send = (message) => {
+            expect(message).toEqual('Erreur lors du démarrage du jeu');
+            return res;
+        };
+
+        await controller.startGame(FAKE_ROOM_ID, res);
+    });
+
+    const FAKE_ROOM_ID = 'room123';
 });
