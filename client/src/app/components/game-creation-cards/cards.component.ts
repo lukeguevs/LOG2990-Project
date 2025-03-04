@@ -19,15 +19,22 @@ export class CardsComponent implements OnInit {
     @Output() gameUpdated = new EventEmitter<void>();
 
     gameModeImage: string;
-    maxPlayers: number;
     playersIcon: string = 'assets/players.png';
     cardBackGround: string = 'assets/creation_cards_back_ground.png';
+    private _maxPlayers: number;
 
     constructor(
         private adminService: AdminService,
         private playerService: PlayerService,
         private alertService: AlertService,
     ) {}
+
+    get maxPlayers(): number {
+        return this._maxPlayers;
+    }
+    set maxPlayers(value: number) {
+        this._maxPlayers = value;
+    }
 
     ngOnInit(): void {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
