@@ -7,9 +7,9 @@
         class="grid"
         [style.gridTemplateColumns]="'repeat(' + getSize() + ', ' + getTileSize() + ')'"
     >
-        @for (row of grid; track row; let rowIndex = $index) {
+        @for (row of grid; track rowIndex; let rowIndex = $index) {
         <div class="row">
-            @for (tile of row; track tile; let colIndex = $index) {
+            @for (tile of row; track colIndex; let colIndex = $index) {
             <div
                 class="tile"
                 [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
