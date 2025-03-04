@@ -82,7 +82,6 @@ export class GridService {
                     .pipe(
                         take(1),
                         tap((grid) => {
-                            event.preventDefault();
                             const existingItemId = this.itemService.getItemId(grid[coords.row][coords.row].item.name);
                             if (grid[coords.row][coords.row].item.name.includes(ItemTypes.ITEM)) {
                                 const existingItem = document.getElementById(existingItemId);
@@ -91,6 +90,7 @@ export class GridService {
                                 }
                             }
                             this.updateTile(coords);
+                            event.preventDefault();
                         }),
                     )
                     .subscribe();
@@ -159,9 +159,8 @@ export class GridService {
         this.dragDropService.setIsDragging(false);
         let item = event.dataTransfer?.getData('text')?.split(',')[0];
         const itemDescription = event.dataTransfer?.getData('text')?.split(',')[1];
-        let target = event.target as HTMLElement;
-        if (item && itemDescription && target.parentElement?.classList.contains('tile')) {
-            target = target.parentElement as HTMLElement;
+        const target = (event.target as HTMLElement).parentElement as HTMLElement;
+        if (item && itemDescription && target.classList.contains('tile')) {
             const coords = this.getCoords(target);
             if (coords) {
                 this.grid$
