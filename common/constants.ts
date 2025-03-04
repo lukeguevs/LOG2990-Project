@@ -3,14 +3,18 @@ export enum ItemCounts {
     MED_ITEM = 4,
     BIG_ITEM = 6,
 }
-
 export enum StatsType {
     LIFE = 'life',
     SPEED = 'speed',
     ATTACK = 'attack',
     DEFENSE = 'defense',
 }
-
+export const statPairs = {
+    [StatsType.LIFE]: StatsType.SPEED,
+    [StatsType.SPEED]: StatsType.LIFE,
+    [StatsType.ATTACK]: StatsType.DEFENSE,
+    [StatsType.DEFENSE]: StatsType.ATTACK
+};
 export enum Players{
     SMALL_MAP = 2,
     MED_MAP = 4,

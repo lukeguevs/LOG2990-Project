@@ -116,8 +116,8 @@ describe('GridService', () => {
 
         beforeEach(() => {
             mockEvent = new MouseEvent('mouseup', { button: 2 });
-            // @ts-ignore
-            updateItemSpy = spyOn(service, 'updateItem');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            updateItemSpy = spyOn(service as any, 'updateItem');
             service.isDeleting = true;
             service.isMoving = false;
             service.isDragging = true;
