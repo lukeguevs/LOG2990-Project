@@ -28,7 +28,7 @@ describe('DragDropService', () => {
     it('should set item counter', () => {
         service.setItemCounter(GameSizes.SMALL);
         expect(service.observeItemCounter().getValue()).toBe(ItemCounts.SMALL_ITEM);
-        service.setItemCounter(GameSizes.MED);
+        service.setItemCounter(GameSizes.MEDIUM);
         expect(service.observeItemCounter().getValue()).toBe(ItemCounts.MED_ITEM);
         service.setItemCounter(GameSizes.BIG);
         expect(service.observeItemCounter().getValue()).toBe(ItemCounts.BIG_ITEM);
@@ -47,7 +47,7 @@ describe('DragDropService', () => {
         service.setItemCounter(GameSizes.BIG);
         service.incrementStartCounter();
         expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BIG_ITEM + 1);
-        service.setItemCounter(GameSizes.MED);
+        service.setItemCounter(GameSizes.MEDIUM);
         service.incrementStartCounter();
         expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MED_ITEM + 1);
         service.setItemCounter(GameSizes.SMALL);
@@ -59,7 +59,7 @@ describe('DragDropService', () => {
         service.setItemCounter(GameSizes.BIG);
         service.decrementStartCounter();
         expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BIG_ITEM - 1);
-        service.setItemCounter(GameSizes.MED);
+        service.setItemCounter(GameSizes.MEDIUM);
         service.decrementStartCounter();
         expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MED_ITEM - 1);
         service.setItemCounter(GameSizes.SMALL);
@@ -71,7 +71,7 @@ describe('DragDropService', () => {
         service.setItemCounter(GameSizes.BIG);
         service.incrementItemCounter();
         expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BIG_ITEM + 1);
-        service.setItemCounter(GameSizes.MED);
+        service.setItemCounter(GameSizes.MEDIUM);
         service.incrementItemCounter();
         expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MED_ITEM + 1);
         service.setItemCounter(GameSizes.SMALL);
@@ -83,7 +83,7 @@ describe('DragDropService', () => {
         service.setItemCounter(GameSizes.BIG);
         service.decrementItemCounter();
         expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BIG_ITEM - 1);
-        service.setItemCounter(GameSizes.MED);
+        service.setItemCounter(GameSizes.MEDIUM);
         service.decrementItemCounter();
         expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MED_ITEM - 1);
         service.setItemCounter(GameSizes.SMALL);

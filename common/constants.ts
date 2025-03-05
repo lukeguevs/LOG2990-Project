@@ -25,7 +25,7 @@ export const DICE_ARRAY = [1, 2, 3, 4, 5, 6];
 
 export enum GameSizes {
     SMALL = 10,
-    MED = 15,
+    MEDIUM = 15,
     BIG = 20,
 }
 

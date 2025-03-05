@@ -60,7 +60,7 @@ describe('CardsComponent', () => {
 
     it('should return correct max players', () => {
         expect(component.getMaxPlayers(GameSizes.SMALL)).toBe(Players.SMALL_MAP);
-        expect(component.getMaxPlayers(GameSizes.MED)).toBe(Players.MED_MAP);
+        expect(component.getMaxPlayers(GameSizes.MEDIUM)).toBe(Players.MED_MAP);
         expect(component.getMaxPlayers(GameSizes.BIG)).toBe(Players.BIG_MAP);
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(component.getMaxPlayers(999)).toBe(Players.SMALL_MAP);

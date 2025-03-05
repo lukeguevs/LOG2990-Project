@@ -28,7 +28,7 @@ export class ItemService {
                 case GameSizes.SMALL:
                     itemCount = ItemCounts.SMALL_ITEM;
                     break;
-                case GameSizes.MED:
+                case GameSizes.MEDIUM:
                     itemCount = ItemCounts.MED_ITEM;
                     break;
                 case GameSizes.BIG:

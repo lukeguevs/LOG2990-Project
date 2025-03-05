@@ -53,7 +53,7 @@ describe('ItemService', () => {
         });
 
         it('should filter items for MED map size', () => {
-            service.mapSize = GameSizes.MED;
+            service.mapSize = GameSizes.MEDIUM;
             const result = service.filterItemsByMapSize(items);
             expect(result.length).toBe(Math.ceil(ItemCounts.MED_ITEM / 2));
             expect(result[0].length).toBe(2);

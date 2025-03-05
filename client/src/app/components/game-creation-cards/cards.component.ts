@@ -56,7 +56,7 @@ export class CardsComponent implements OnInit {
         switch (size) {
             case GameSizes.SMALL:
                 return Players.SMALL_MAP;
-            case GameSizes.MED:
+            case GameSizes.MEDIUM:
                 return Players.MED_MAP;
             case GameSizes.BIG:
                 return Players.BIG_MAP;
