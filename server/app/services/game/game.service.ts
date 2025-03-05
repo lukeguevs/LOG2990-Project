@@ -1,6 +1,6 @@
 import { Game, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { ItemTypes, TileTypes } from '@common/constants';
+import { TileTypes, ItemTypes, GameModes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -124,7 +124,7 @@ export class BoardService {
             errors.push("Pas assez d'items ont ete places");
         }
 
-        if (gameData.gameMode === 'CTF' && !this.isFlagPlaced(board)) {
+        if (gameData.gameMode === GameModes.CTF && !this.isFlagPlaced(board)) {
             errors.push('Flag pas place pour mode Capture The Flag.');
         }
 

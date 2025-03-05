@@ -85,17 +85,22 @@ describe('GameGridComponent', () => {
         component.allowDrop(mockEvent);
         expect(gridServiceSpy.allowDrop).toHaveBeenCalledWith(mockEvent);
 
-        component.onDragStart(mockEvent, 0, 0, 'item', 'description');
-        expect(gridServiceSpy.onDragStart).toHaveBeenCalledWith(mockEvent, 0, 0, 'item', 'description');
+        component.onDragStart({ event: mockEvent, coords: { row: 0, col: 0 }, item: 'item', description: 'description' });
+        expect(gridServiceSpy.onDragStart).toHaveBeenCalledWith({
+            event: mockEvent,
+            coords: { row: 0, col: 0 },
+            item: 'item',
+            description: 'description',
+        });
     });
 
     it('should call GridService methods on mouse events', () => {
         const mockEvent = new MouseEvent('mouseup');
-        component.onMouseUp(mockEvent, 0, 0);
-        expect(gridServiceSpy.onMouseUp).toHaveBeenCalledWith(mockEvent, 0, 0);
+        component.onMouseUp(mockEvent, { row: 0, col: 0 });
+        expect(gridServiceSpy.onMouseUp).toHaveBeenCalledWith(mockEvent, { row: 0, col: 0 });
 
-        component.onMouseDown(mockEvent, 0, 0);
-        expect(gridServiceSpy.onMouseDown).toHaveBeenCalledWith(mockEvent, 0, 0);
+        component.onMouseDown(mockEvent, { row: 0, col: 0 });
+        expect(gridServiceSpy.onMouseDown).toHaveBeenCalledWith(mockEvent, { row: 0, col: 0 });
     });
 
     it('should reset grid', () => {
@@ -211,30 +216,30 @@ describe('GameGridComponent', () => {
 
     describe('Getters', () => {
         it('should return tile image', () => {
-            expect(component.getImage(0, 0)).toBe('./assets/images/ice_tile.png');
+            expect(component.getImage({ row: 0, col: 0 })).toBe('./assets/images/ice_tile.png');
         });
         it('should return item image', () => {
             gridServiceSpy.getItem.and.returnValue(ItemId.Item7 + 'A');
-            expect(component.getItemImage(0, 0)).toBe('./assets/items/7.png');
+            expect(component.getItemImage({ row: 0, col: 0 })).toBe('./assets/items/7.png');
         });
         it('should return start image', () => {
             gridServiceSpy.getItem.and.returnValue(ItemId.ItemStartingPointRed + 'A');
-            expect(component.getItemImage(0, 0)).toBe('./assets/items/red.png');
+            expect(component.getItemImage({ row: 0, col: 0 })).toBe('./assets/items/red.png');
         });
         it('should return item description', () => {
-            expect(component.getItemDescription(0, 0)).toBe('desc');
+            expect(component.getItemDescription({ row: 0, col: 0 })).toBe('desc');
             Object.defineProperty(gridServiceSpy, 'clickedTile', {
                 get: () => {
                     return TileTypes.ICE;
                 },
             });
-            expect(component.getItemDescription(0, 0)).toBe('');
+            expect(component.getItemDescription({ row: 0, col: 0 })).toBe('');
         });
         it('should return item ID', () => {
             gridServiceSpy.getItem.and.returnValue('tile-' + ItemId.Item7);
-            expect(component.getId(0, 0)).toBe('tile-' + ItemId.Item7);
+            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.Item7);
             gridServiceSpy.getItem.and.returnValue(ItemId.Item7);
-            expect(component.getId(0, 0)).toBe('tile-' + ItemId.Item7);
+            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.Item7);
         });
         it('should get cursor style', () => {
             expect(component.getCursorStyle()).toBe('grab');

@@ -10,7 +10,6 @@ export type Game = {
     imagePayload: string;
     lastModified: string;
 };
-
 export interface Stats {
     life: number;
     speed: number;
@@ -26,38 +25,33 @@ export interface Player {
     stats?: Stats;
     type?: VirtualPlayerTypes;
     victories?: number;
-    position?: { x: number; y: number };
+    position?: Position;
     lastDirection?: 'left' | 'right';
 }
-
 export interface Door {
     state: 'open' | 'closed';
-    position: { x: number; y: number };
+    position: Position;
 }
-
 export interface Combat {
   attacker: string;
   defender: string;
   turn: string;
-  escapeAttempts: { [playerId: string]: number }; 
-  initialStats: { 
+  escapeAttempts: { [playerId: string]: number };
+  initialStats: {
       attacker: { life: number };
       defender: { life: number };
   };
 }
-
 export interface GameState {
   players: Player[];
   activePlayerId: string;
   doors: Door[];
   combat?: Combat;
 }
-
 export enum VirtualPlayerTypes {
     DEFENSIVE = 'Défensif',
     AGRESSIVE = 'Aggressif',
 }
-
 export interface RoomData {
     mapId?: string;
     playerMax: number;
@@ -66,7 +60,6 @@ export interface RoomData {
     selectedAvatars: string[];
     isLocked: boolean;
 }
-
 export type Position = {
     x: number;
     y: number
@@ -74,14 +67,16 @@ export type Position = {
 export interface CreateGameResponse {
     roomId: string;
 }
-
+export interface ItemCell {
+    name: string;
+    description: string;
+}
 export interface BoardCell {
     tile: TileTypes;
-    item: {name: string, description: string};
+    item: ItemCell;
     position?: Position;
-    player?: Player; 
+    player?: Player;
 }
-
 export interface Grid {
     _id: string;
     name: string;
