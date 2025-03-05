@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { ItemTypes } from '@common/constants';
@@ -6,6 +6,7 @@ import { Grid } from '@common/interfaces';
 import { ItemService } from '@app/services/item.service';
 import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
 import { GridService } from '@app/services/grid-service.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-item-bar',
@@ -14,32 +15,16 @@ import { GridService } from '@app/services/grid-service.service';
     styleUrls: ['./item-bar.component.scss'],
     imports: [MatTooltip],
 })
-export class ItemBarComponent implements OnInit {
+export class ItemBarComponent implements OnInit, OnDestroy {
     protected readonly groupedItems = groupedItems;
+    private destroy$ = new Subject<void>();
     constructor(
         private dragDropService: DragDropService,
         private itemService: ItemService,
         private gridService: GridService,
     ) {
-        this.dragDropService.observeItemCounter().subscribe((itemCount) => {
-            if (itemCount === 0) {
-                this.itemService.updateItemStyles(itemCount === 0);
-            } else if (itemCount > 0) {
-                this.itemService.updateItemStyles(itemCount === 0);
-                const item = document.getElementById(ItemId.Item7) as HTMLElement;
-                if (item) this.dragDropService.setDraggable(item, true);
-            }
-        });
-        this.dragDropService.observeStartCounter().subscribe((startCount) => {
-            const item = document.getElementById(ItemId.ItemStartingPointRed) as HTMLElement;
-            if (item) {
-                if (startCount === 0) {
-                    this.dragDropService.setDraggable(item, false);
-                } else if (startCount > 0) {
-                    this.dragDropService.setDraggable(item, true);
-                }
-            }
-        });
+        this.itemCounter();
+        this.startCounter();
     }
 
     @HostListener('document:dragend', ['$event'])
@@ -54,6 +39,11 @@ export class ItemBarComponent implements OnInit {
             this.itemService.mapSize = +gameObject.gridSize;
             this.itemService.mode = gameObject.gameMode;
         }
+    }
+
+    ngOnDestroy() {
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
     onDragStart(event: DragEvent, item: string, itemDescription: string): void {
@@ -103,5 +93,34 @@ export class ItemBarComponent implements OnInit {
     }
     filterItemsByMapSize(items: Item[][]): Item[][] {
         return this.itemService.filterItemsByMapSize(items);
+    }
+    private startCounter() {
+        this.dragDropService
+            .observeStartCounter()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((startCount) => {
+                const item = document.getElementById(ItemId.ItemStartingPointRed) as HTMLElement;
+                if (item) {
+                    if (startCount === 0) {
+                        this.dragDropService.setDraggable(item, false);
+                    } else if (startCount > 0) {
+                        this.dragDropService.setDraggable(item, true);
+                    }
+                }
+            });
+    }
+    private itemCounter() {
+        this.dragDropService
+            .observeItemCounter()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((itemCount) => {
+                if (itemCount === 0) {
+                    this.itemService.updateItemStyles(itemCount === 0);
+                } else if (itemCount > 0) {
+                    this.itemService.updateItemStyles(itemCount === 0);
+                    const item = document.getElementById(ItemId.Item7) as HTMLElement;
+                    if (item) this.dragDropService.setDraggable(item, true);
+                }
+            });
     }
 }
