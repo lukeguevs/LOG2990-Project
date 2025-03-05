@@ -1,6 +1,6 @@
 import { Game, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { TileTypes, ItemTypes } from '@common/constants';
+import { ItemTypes, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -141,48 +141,30 @@ export class BoardService {
     }
 
     async modifyGame(gameId: string, updatedData: CreateGameDto): Promise<string[]> {
-        const errors: string[] = [];
-
-        const validationErrors = await this.validateGameMapFromFrontend(updatedData);
-        if (validationErrors.length > 0) {
-            throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
-        }
-
+        const errors: string[] = await this.validateGameMapFromFrontend(updatedData);
+        if (errors.length) throw new HttpException(errors, HttpStatus.BAD_REQUEST);
+    
         try {
             const existingGame = await this.gameModel.findOneAndUpdate(
                 { _id: gameId },
-                {
-                    $set: {
-                        name: updatedData.name,
-                        description: updatedData.description,
-                        gameMode: updatedData.gameMode,
-                        isHidden: updatedData.isHidden,
-                        gridSize: updatedData.gridSize,
-                        imagePayload: updatedData.imagePayload,
-                        board: updatedData.board,
-                        lastModified: new Date().toISOString(),
-                    },
-                },
-                { new: true, upsert: false },
+                { ...updatedData, lastModified: new Date().toISOString() },
+                { new: true, upsert: false }
             );
-
+    
             if (!existingGame) {
-                this.logger.error(`Jeu avec ID ${gameId} pas trouve. Le jeu a ete supprime.`);
-                updatedData.lastModified = new Date().toISOString();
-                const newGame = new this.gameModel(updatedData);
-                await newGame.save();
-                this.logger.log(`Jeu avec ID ${gameId} n'existait pas. Nouveau jeu sauvegarde avec succes.`);
-            } else {
-                this.logger.log(`Jeu avec ID ${gameId} modifie avec succes.`);
+                this.logger.error(`Jeu avec ID ${gameId} pas trouvé. Création d'un nouveau jeu.`);
+                await new this.gameModel({ ...updatedData, lastModified: new Date().toISOString() }).save();
             }
+    
+            this.logger.log(`Jeu avec ID ${gameId} ${existingGame ? 'modifié' : 'créé'} avec succès.`);
         } catch (error) {
             this.logger.error('Erreur lors de la modification du jeu:', error);
             throw new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR);
         }
-
+    
         return errors;
     }
-
+    
     private isDoorValid(board: BoardCell[][], row: number, col: number): boolean {
         const terrain = [TileTypes.DEFAULT, TileTypes.ICE, TileTypes.WATER];
 

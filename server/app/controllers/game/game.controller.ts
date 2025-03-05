@@ -57,7 +57,7 @@ export class BoardController {
             const errors = await this.boardService.validateAndSaveGame(gameData);
             if (errors.length > 0) {
                 this.logger.error('Erreur lors de la validation de la map');
-                throw new Error('Validation errors found');
+                throw new Error('Erreurs de validation trouver');
             }
 
             response.status(HttpStatus.CREATED).json(errors);
@@ -70,7 +70,7 @@ export class BoardController {
     @Patch(':id')
     async editingGame(@Body() gameData: CreateGameDto, @Param('id') id: string, @Res() response: Response): Promise<void> {
         try {
-            this.logger.log(`Editing game with ID: ${id}`);
+            this.logger.log(`Modification du jeu: ${id}`);
             const result = await this.boardService.modifyGame(id, gameData);
             response.status(HttpStatus.OK).json(result);
         } catch (error) {
