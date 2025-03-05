@@ -5,7 +5,7 @@ import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { of, throwError } from 'rxjs';
 import { Game } from '@common/interfaces';
-import { GameSizes, Players } from '@common/constants';
+import { GameModes, GameSizes, Players } from '@common/constants';
 import { HttpMessage } from '@common/http-message';
 import { AlertService } from '@app/services/alert.service';
 
@@ -38,7 +38,7 @@ describe('CardsComponent', () => {
 
         fixture = TestBed.createComponent(CardsComponent);
         component = fixture.componentInstance;
-        component.gameData = { _id: '1', gameMode: 'CTF', gridSize: GameSizes.SMALL } as Game;
+        component.gameData = { _id: '1', gameMode: GameModes.CTF, gridSize: GameSizes.SMALL } as Game;
         mockSocketService.isConnected.and.returnValue(of(true));
         fixture.detectChanges();
     });
@@ -53,8 +53,8 @@ describe('CardsComponent', () => {
     });
 
     it('should return correct game mode image', () => {
-        expect(component.getGameModeImage('CTF')).toBe('assets/ctf.png');
-        expect(component.getGameModeImage('classique')).toBe('assets/classic.png');
+        expect(component.getGameModeImage(GameModes.CTF)).toBe('assets/ctf.png');
+        expect(component.getGameModeImage(GameModes.CLASSIC)).toBe('assets/classic.png');
         expect(component.getGameModeImage('unknown')).toBe('assets/classic.png');
     });
 
