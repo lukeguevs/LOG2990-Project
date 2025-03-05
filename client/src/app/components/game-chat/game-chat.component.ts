@@ -5,5 +5,6 @@ import { Component } from '@angular/core';
     imports: [],
     templateUrl: './game-chat.component.html',
     styleUrl: './game-chat.component.scss',
+    standalone: true,
 })
 export class GameChatComponent {}
