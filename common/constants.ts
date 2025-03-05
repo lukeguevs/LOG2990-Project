@@ -1,3 +1,5 @@
+import { environment } from '../client/src/environments/environment';
+
 export enum ItemCounts {
     SMALL_ITEM = 2,
     MED_ITEM = 4,
@@ -97,3 +99,9 @@ export const MIN_PLAYER = 2;
 export const BASE_STAT = 4;
 export const MAX_STAT = 6;
 export const BOOST = 2;
+export const CARD_HEIGHT = 17.75;
+
+export const FORMAT_CHARACTERS = 19;
+export const HOUR_CHANGE = 5;
+
+export const GAME_ROOM_URL = `${environment.serverUrl}/game-room`;
