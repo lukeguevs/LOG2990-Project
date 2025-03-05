@@ -1,38 +1,44 @@
 import { Injectable } from '@angular/core';
+import { SocketService } from '@app/services/socket.service';
+import { PlayerService } from '@app/services/player.service';
+import { GameRoomEvents } from '@common/gateway-events';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class TimeService {
-    private timers = new Map<string, { interval: number; counter: number }>();
-    private readonly tick = 1000;
+  private time$ = new BehaviorSubject<number>(0);
 
-    startTimer(roomId: string, startValue: number) {
-       
-        if (this.timers.has(roomId)) return;
+  constructor(private socketService: SocketService, private playerService: PlayerService) {
+    this.setupListeners();
+  }
 
-        const timer = { counter: startValue, interval: 0 };
-
-        timer.interval = window.setInterval(() => {
-            if (timer.counter > 0) {
-                timer.counter--;
-            } else {
-                this.stopTimer(roomId);
-            }
-        }, this.tick);
-
-        this.timers.set(roomId, timer);
+  startTimer(startValue: number = 30) {
+    const roomId = this.playerService.roomId;
+    if (roomId) {
+      this.socketService.sendMessage(GameRoomEvents.StartTimer, { roomId, startValue });
     }
+  }
 
-    stopTimer(roomId: string) {
-        const timer = this.timers.get(roomId);
-        if (timer) {
-            clearInterval(timer.interval); 
-            this.timers.delete(roomId); 
-        }
+  stopTimer() {
+    const roomId = this.playerService.roomId;
+    if (roomId) {
+      this.socketService.sendMessage(GameRoomEvents.StopTimer, { roomId });
     }
+  }
 
-    getTime(roomId: string): number | undefined {
-        return this.timers.get(roomId)?.counter;
-    }
+  getTimeObservable(): Observable<number> {
+    return this.time$.asObservable();
+  }
+
+  private setupListeners() {
+    this.socketService.on<{ roomId: string; timeLeft: number }>(GameRoomEvents.TimerUpdate, (data) => {
+      this.time$.next(data.timeLeft);
+    });
+
+    this.socketService.on<{ roomId: string; message: string }>(GameRoomEvents.TimerEnd, (data) => {
+      alert(data.message);
+    });
+  }
 }

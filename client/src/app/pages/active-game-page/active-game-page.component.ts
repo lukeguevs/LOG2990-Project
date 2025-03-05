@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnInit  } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
-import { AlertService } from '@app/services/alert.service';
 import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
 import { Grid } from '@common/interfaces';
+import { TimeService } from '@app/services/time.service';
 
 @Component({
     selector: 'app-active-game-page',
@@ -15,15 +15,26 @@ import { Grid } from '@common/interfaces';
     imports: [ActiveGridComponent, GameChatComponent, TimerComponent],
     standalone: true,
 })
-export class ActiveGamePageComponent {
+export class ActiveGamePageComponent implements OnInit{
     isSaving: boolean = false;
 
     constructor(
         private gridService: GridService,
         private playerMovementService: PlayerMovementService,
         private playerService: PlayerService,
+        private timeService: TimeService,
     ) {}
 
+    ngOnInit() {
+        this.startGameTimer();
+    }
+
+    startGameTimer() {
+        const roomId = this.playerService.roomId;
+        if (roomId) {
+            this.timeService.startTimer(30);
+        }
+    }
     onMouseMove(event: MouseEvent) {
         this.gridService.onMouseMove(event);
     }

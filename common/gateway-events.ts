@@ -7,4 +7,8 @@ export enum GameRoomEvents {
     AddVirtualPlayer = 'addVirtualPlayer',
     KickUpdate = 'kickUpdate',
     StartGame = 'startGame',
+    StartTimer = 'start-timer',
+    StopTimer = 'stop-timer',
+    TimerUpdate = 'timer-update',
+    TimerEnd = 'timer-end',
 }
