@@ -1,11 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AdminService } from '@app/services/admin-service';
-import { GameSizes, Players } from '@common/constants';
+import { GameModes, GameSizes, Players } from '@common/constants';
 import { HttpMessage } from '@common/http-message';
 import { Game } from '@common/interfaces';
 import { PlayerService } from '@app/services/player.service';
 import { AlertService } from '@app/services/alert.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-cards',
@@ -14,7 +15,7 @@ import { AlertService } from '@app/services/alert.service';
     templateUrl: './cards.component.html',
     styleUrl: './cards.component.scss',
 })
-export class CardsComponent implements OnInit {
+export class CardsComponent implements OnInit, OnDestroy {
     @Input() gameData!: Game;
     @Output() gameUpdated = new EventEmitter<void>();
 
@@ -22,6 +23,7 @@ export class CardsComponent implements OnInit {
     playersIcon: string = 'assets/players.png';
     cardBackGround: string = 'assets/creation_cards_back_ground.png';
     private _maxPlayers: number;
+    private destroy$ = new Subject<void>();
 
     constructor(
         private adminService: AdminService,
@@ -40,12 +42,16 @@ export class CardsComponent implements OnInit {
         this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
         this.maxPlayers = this.getMaxPlayers(this.gameData.gridSize);
     }
+    ngOnDestroy() {
+        this.destroy$.next();
+        this.destroy$.complete();
+    }
 
     getGameModeImage(gameMode: string): string {
         switch (gameMode) {
-            case 'CTF':
+            case GameModes.CTF:
                 return 'assets/ctf.png';
-            case 'classique':
+            case GameModes.CLASSIC:
                 return 'assets/classic.png';
             default:
                 return 'assets/classic.png';
@@ -65,23 +71,26 @@ export class CardsComponent implements OnInit {
         }
     }
     onCardClick(): void {
-        this.adminService.getGameById(this.gameData._id).subscribe({
-            next: (game) => {
-                if (game.isHidden) {
-                    this.alertService.alert("Le jeu n'est plus visible.");
-                    this.gameUpdated.emit();
-                } else {
-                    this.playerService.createGame(game._id);
-                }
-            },
-            error: (err) => {
-                if (err.status === HttpMessage.NOT_FOUND) {
-                    this.alertService.alert("Le jeu n'existe plus.");
-                    this.gameUpdated.emit();
-                } else {
-                    this.alertService.alert(err);
-                }
-            },
-        });
+        this.adminService
+            .getGameById(this.gameData._id)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: (game) => {
+                    if (game.isHidden) {
+                        this.alertService.alert("Le jeu n'est plus visible.");
+                        this.gameUpdated.emit();
+                    } else {
+                        this.playerService.createGame(game._id);
+                    }
+                },
+                error: (err) => {
+                    if (err.status === HttpMessage.NOT_FOUND) {
+                        this.alertService.alert("Le jeu n'existe plus.");
+                        this.gameUpdated.emit();
+                    } else {
+                        this.alertService.alert(err);
+                    }
+                },
+            });
     }
 }
