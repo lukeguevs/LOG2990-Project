@@ -88,3 +88,25 @@ export interface Grid {
     board: BoardCell[][];
     lastModified: string;
 }
+export interface PlayerDisconnect {
+    isHost: boolean;
+    roomId: string;
+}
+
+export interface SocketPayload {
+    roomId: string;
+}
+
+export interface KickPayload extends SocketPayload {
+    player: string;
+    roomId: string;
+}
+
+export interface VirtualPlayerPayload extends SocketPayload {
+    type: VirtualPlayerTypes;
+    roomId: string;
+}
+export interface SelectAvatarPayload extends SocketPayload {
+    player: Player;
+    roomId: string;
+}

@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { VirtualPlayerTypes } from '@common/interfaces';
 import { GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -16,7 +16,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         private gameRoomService: GameRoomService,
     ) {}
     @SubscribeMessage(GameRoomEvents.JoinGame)
-    handleJoinGame(client: Socket, payload: { roomId: string }): void {
+    handleJoinGame(client: Socket, payload: SocketPayload): void {
         const room = this.gameRoomService.hasRoom(payload.roomId);
         if (room) {
             client.join(payload.roomId);
@@ -24,16 +24,16 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
     }
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
-    handleAvatarUpdate(client: Socket, payload: { roomId: string }) {
+    handleAvatarUpdate(client: Socket, payload: SocketPayload) {
         this.broadcastAvatarUpdate(payload.roomId);
     }
     @SubscribeMessage(GameRoomEvents.RoomUpdate)
-    handleRoomUpdate(client: Socket, payload: { roomId: string }) {
+    handleRoomUpdate(client: Socket, payload: SocketPayload) {
         this.logger.log(this.gameRoomService.rooms.get(payload.roomId));
         this.broadcastRoomUpdate(payload.roomId);
     }
     @SubscribeMessage(GameRoomEvents.KickPlayer)
-    handleKickPlayer(client: Socket, payload: { player: string; roomId: string }) {
+    handleKickPlayer(client: Socket, payload: KickPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             const isKicked = this.gameRoomService.kickPlayer(payload.roomId, payload.player);
             if (isKicked) {
@@ -49,14 +49,14 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
     }
     @SubscribeMessage(GameRoomEvents.ToggleLock)
-    handleToggleLock(client: Socket, payload: { roomId: string }) {
+    handleToggleLock(client: Socket, payload: SocketPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             const isLocked = this.gameRoomService.toggleLock(payload.roomId);
             this.server.to(payload.roomId).emit(GameRoomEvents.ToggleLock, { isLocked });
         }
     }
     @SubscribeMessage(GameRoomEvents.AddVirtualPlayer)
-    handleAddVirtualPlayer(client: Socket, payload: { roomId: string; type: VirtualPlayerTypes }) {
+    handleAddVirtualPlayer(client: Socket, payload: VirtualPlayerPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             this.gameRoomService.addVirtualPlayer(payload.roomId, payload.type);
         }
@@ -64,7 +64,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         this.broadcastAvatarUpdate(payload.roomId);
     }
     @SubscribeMessage(GameRoomEvents.StartGame)
-    handleStartGame(client: Socket, payload: { roomId: string }) {
+    handleStartGame(client: Socket, payload: SocketPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
         }
@@ -77,14 +77,14 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
     handleDisconnect(client: Socket) {
         this.logger.log(`Client disconnected: ${client.id}`);
-        const { isHost, roomId } = this.gameRoomService.removeClientFromRooms(client);
-        if (roomId) {
-            if (isHost) {
-                client.broadcast.to(roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
-                this.gameRoomService.removeRoom(roomId);
+        const player: PlayerDisconnect = this.gameRoomService.removeClientFromRooms(client);
+        if (player.roomId) {
+            if (player.isHost) {
+                client.broadcast.to(player.roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
+                this.gameRoomService.removeRoom(player.roomId);
             } else {
-                this.broadcastRoomUpdate(roomId);
-                this.broadcastAvatarUpdate(roomId);
+                this.broadcastRoomUpdate(player.roomId);
+                this.broadcastAvatarUpdate(player.roomId);
             }
         }
     }

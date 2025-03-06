@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
-import { Player, VirtualPlayerTypes } from '@common/interfaces';
+import { KickPayload, Player, SocketPayload, VirtualPlayerPayload, VirtualPlayerTypes } from '@common/interfaces';
 import { GameRoomEvents } from '@common/gateway-events';
 import { CreateGameResponse, SelectAvatarResponse, SocketResponse } from '@app/interfaces/socket-responses';
 import { AlertService } from '@app/services/alert.service';
@@ -76,30 +76,30 @@ export class PlayerService implements OnDestroy {
         });
     }
     updateRoom() {
-        this.socketService.sendMessage(GameRoomEvents.RoomUpdate, { roomId: this.roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.RoomUpdate, { roomId: this.roomId });
     }
     updateAvatars() {
-        this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, { roomId: this.roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.AvatarUpdate, { roomId: this.roomId });
     }
     kickPlayer(player: string) {
-        this.socketService.sendMessage(GameRoomEvents.KickPlayer, { player, roomId: this.roomId });
+        this.socketService.sendMessage<KickPayload>(GameRoomEvents.KickPlayer, { player, roomId: this.roomId });
     }
     joinGame(roomId: string, isHost: boolean) {
         this.player.isHost = isHost;
         this.roomId = roomId;
-        this.socketService.sendMessage(GameRoomEvents.JoinGame, { roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.JoinGame, { roomId });
     }
     startGame() {
-        this.socketService.sendMessage(GameRoomEvents.StartGame, { roomId: this.roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.StartGame, { roomId: this.roomId });
     }
     quitGame() {
         this.socketService.disconnect();
     }
     addVirtualPlayer(type: VirtualPlayerTypes) {
-        this.socketService.sendMessage(GameRoomEvents.AddVirtualPlayer, { roomId: this.roomId, type });
+        this.socketService.sendMessage<VirtualPlayerPayload>(GameRoomEvents.AddVirtualPlayer, { roomId: this.roomId, type });
     }
     toggleLock() {
-        this.socketService.sendMessage(GameRoomEvents.ToggleLock, { roomId: this.roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.ToggleLock, { roomId: this.roomId });
     }
     private setupListeners() {
         this.socketService
