@@ -80,7 +80,7 @@ export class ActiveGridComponent implements OnInit {
                 (this.selectedPlayerPosition.x === x && this.selectedPlayerPosition.y === y) ||
                 !this.playerMovementService.reachableTiles.find((t) => t.x === x && t.y === y)
             ) {
-                this.playerMovementService.highlightedPath = {positions: [], cost: 0, turns: 0};
+                this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
                 this.playerMovementService.reachableTiles = [];
                 this.selectedPlayerPosition = null;
                 this.selectedPlayer = null;
@@ -136,7 +136,7 @@ export class ActiveGridComponent implements OnInit {
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
 
         if (event && !this.playerMovementService.isMoving) {
-            this.playerMovementService.highlightedPath = {positions: [], cost: 0, turns: 0};
+            this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
         }
     }
 

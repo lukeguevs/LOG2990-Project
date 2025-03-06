@@ -34,7 +34,7 @@ export class PlayerMovementService {
     }
 
     getShortestPath(player: Player, target: Position): Path {
-        return this.findPaths(player, target).path || {positions: [], cost: 0, turns: 0};
+        return this.findPaths(player, target).path || { positions: [], cost: 0, turns: 0 };
     }
 
     async movePlayer(player: Player, path: Path) {
@@ -53,7 +53,7 @@ export class PlayerMovementService {
 
         this.resetSpeedIfDepleted(player);
         this.isMoving = false;
-        this.highlightedPath = {positions: [], cost: 0, turns: 0};
+        this.highlightedPath = { positions: [], cost: 0, turns: 0 };
     }
 
     private async executeMovement(player: Player, path: Path, grid: Grid) {
