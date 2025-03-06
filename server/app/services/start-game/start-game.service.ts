@@ -8,7 +8,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
-    public roomId: string;
+    private _roomId: string;
     private players: Player[];
     private playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
 
@@ -19,16 +19,18 @@ export class StartGameService {
         private logger: Logger,
     ) {}
 
+    get roomId() {
+        return this._roomId;
+    }
     getPlayers() {
         return this.players;
     }
-
     initPlayers(roomId: string) {
         const rooms = this.gameRoom.rooms;
         const roomData = rooms.get(roomId);
         this.players = roomData.players;
         this.gameService.initGame(this.players);
-        this.roomId = roomId;
+        this._roomId = roomId;
     }
 
     getStartingPoint(playerId: string): { x: number; y: number } | undefined {
@@ -37,7 +39,7 @@ export class StartGameService {
 
     async getGame() {
         const rooms = this.gameRoom.rooms;
-        const roomData = rooms.get(this.roomId);
+        const roomData = rooms.get(this._roomId);
         const mapId = roomData.mapId;
         return await this.boardService.getGameById(mapId);
     }
