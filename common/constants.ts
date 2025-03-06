@@ -105,3 +105,5 @@ export const FORMAT_CHARACTERS = 19;
 export const HOUR_CHANGE = 5;
 
 export const GAME_ROOM_URL = `${environment.serverUrl}/game-room`;
+export const VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
+
