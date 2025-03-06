@@ -1,40 +1,39 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TimeService } from '@app/services/time.service';
 import { Subscription } from 'rxjs';
-import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-timer',
-  standalone: true,
-  templateUrl: './timer.component.html',
-  styleUrls: ['./timer.component.scss'],
-  imports: [CommonModule]
+    selector: 'app-timer',
+    standalone: true,
+    templateUrl: './timer.component.html',
+    styleUrls: ['./timer.component.scss'],
+    imports: [CommonModule],
 })
 export class TimerComponent implements OnInit, OnDestroy {
-  time: number|string = '--';
-  private timerSubscription?: Subscription;
+    time: number | string = '--';
+    private timerSubscription?: Subscription;
 
-  constructor(private timeService: TimeService) {}
+    constructor(private timeService: TimeService) {}
 
-  ngOnInit() {
-    this.timerSubscription = this.timeService.getTimeObservable().subscribe(time => {
-      this.time = time;
-    });
-  }
+    ngOnInit() {
+        this.timerSubscription = this.timeService.getTimeObservable().subscribe((time) => {   
+        });
+    }
 
-  startTimer() {
-    this.timeService.startTimer();
-  }
+    startTimer() {
+        this.timeService.startTimer();
+    }
 
-  stopTimer() {
-    this.timeService.stopTimer();
-  }
+    stopTimer() {
+        this.timeService.stopTimer();
+    }
 
-  isLowTime(): boolean {
-    return typeof this.time === 'number' && this.time <= 5;
-}
+    isLowTime(): boolean {
+        return typeof this.time === 'number' && this.time <= 5;
+    }
 
-  ngOnDestroy() {
-    this.timerSubscription?.unsubscribe();
-  }
+    ngOnDestroy() {
+        this.timerSubscription?.unsubscribe();
+    }
 }
