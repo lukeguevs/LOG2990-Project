@@ -8,9 +8,9 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
-    roomId: string;
-    players: Player[];
-    playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
+    private _roomId: string;
+    private _players: Player[];
+    private playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
 
     constructor(
         private gameService: GameService,
@@ -18,8 +18,28 @@ export class StartGameService {
         private boardService: BoardService,
     ) {}
 
-    getPlayers() {
-        return this.players;
+    get roomId() {
+        return this._roomId;
+    }
+
+    get players() {
+        return this._players;
+    }
+
+    set players(players: Player[]) {
+        this._players = players;
+    }
+
+    set roomId(roomId: string) {
+        this._roomId = roomId;
+    }
+
+    setPlayerStartingPoint(playerId: string, position: { x: number; y: number }) {
+        this.playerStartingPoints.set(playerId, position);
+    }
+
+    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
+        return this.playerStartingPoints.get(playerId);
     }
 
     initPlayers(roomId: string) {
@@ -28,10 +48,6 @@ export class StartGameService {
         this.players = roomData.players;
         this.gameService.initGame(this.players);
         this.roomId = roomId;
-    }
-
-    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
-        return this.playerStartingPoints.get(playerId);
     }
 
     async getGame() {

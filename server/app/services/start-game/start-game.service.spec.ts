@@ -24,10 +24,6 @@ describe('StartGameService', () => {
             getGameById: jest.fn(),
         } as unknown as BoardService;
 
-        Object.defineProperty(gameRoom, 'rooms', {
-            get: jest.fn(() => MOCK_ROOMS),
-        });
-
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 StartGameService,
@@ -51,25 +47,25 @@ describe('StartGameService', () => {
     it('should initialize players correctly', () => {
         service.initPlayers(MOCK_ROOM_ID);
         expect(service.roomId).toBe(MOCK_ROOM_ID);
-        expect(service.getPlayers()).toEqual(MOCK_PLAYERS);
+        expect(service.players).toEqual(MOCK_PLAYERS);
     });
 
     it('should return the correct starting point for a player', () => {
         const playerId = MOCK_PLAYERS[0].id;
-        service.playerStartingPoints.set(playerId, STARTING_POINT1);
+        service.setPlayerStartingPoint(playerId, STARTING_POINT1);
         expect(service.getStartingPoint(playerId)).toEqual(STARTING_POINT1);
     });
 
     it('should retrieve game correctly', async () => {
         const game = GAME_DATA;
         boardService.getGameById = jest.fn().mockResolvedValue(game);
-        service.roomId = MOCK_ROOM_ID;
+        (service as StartGameService).roomId = MOCK_ROOM_ID;
         const result = await service.getGame();
         expect(result).toEqual(game);
     });
 
     it('should place players on starting points', async () => {
-        service.players = [...MOCK_PLAYERS];
+        (service as StartGameService).players = [...MOCK_PLAYERS];
         const game = GAME_DATA;
 
         jest.spyOn(service, 'getGame').mockResolvedValue(game);
