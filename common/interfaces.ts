@@ -93,3 +93,37 @@ export interface Grid {
     board: BoardCell[][];
     lastModified: string;
 }
+
+export interface QueueItem {
+    position: Position;
+    cost: number;
+    path: Position[];
+    turns: number;
+    lastDirection?: string;
+}
+
+export interface Neighbor {
+    position: Position;
+    direction: string;
+}
+
+export interface ProcessNeighborsParams {
+    grid: Grid;
+    position: Position;
+    path: Position[];
+    cost: number;
+    turns: number;
+    lastDirection?: string;
+    costs: Map<string, number>;
+    queue: QueueItem[];
+    maxSpeed: number;
+}
+
+export interface AddToQueueParams {
+    queue: QueueItem[];
+    neighbor: Neighbor;
+    newCost: number;
+    path: Position[];
+    newTurns: number;
+    direction: string;
+}

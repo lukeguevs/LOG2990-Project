@@ -3,12 +3,13 @@ import { StartGameService } from '@app/services/start-game/start-game.service';
 import { Injectable } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
+import { Grid, Player, Position } from '@common/interfaces';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
 export class GameGateway {
     @WebSocketServer()
-    private server: Server;
+    server: Server;
 
     constructor(
         private gameService: GameService,
@@ -25,5 +26,11 @@ export class GameGateway {
     handleCombatAction(@MessageBody() data: { playerId: string; action: 'attack' | 'escape' }) {
         const result = this.gameService.processCombatAction(data.playerId, data.action);
         this.server.to(this.startGameService.roomId).emit('combatUpdate', result);
+    }
+
+    @SubscribeMessage('movePlayer')
+    async handleMovePlayer(@MessageBody() data: { grid: Grid; player: Player; position: Position }) {
+        const path = await this.gameService.getShortestPath(data.grid, data.player, data.position);
+        this.server.to(this.startGameService.roomId).emit('playerPath', { player: data.player, path });
     }
 }
