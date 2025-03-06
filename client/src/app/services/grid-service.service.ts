@@ -3,7 +3,7 @@ import { GameModes, ItemTypes, NON_TERRAIN_TILES, TileTypes } from '@common/cons
 import { BoardCell, Grid } from '@common/interfaces';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { GridGame } from '@app/classes/grid';
-import { BehaviorSubject, map, Observable, take, tap } from 'rxjs';
+import { BehaviorSubject, map, Observable, take } from 'rxjs';
 import { ItemId } from '@app/interfaces/items';
 import { ItemService } from '@app/services/item.service';
 import { Coords, DragStartEvent } from '@app/interfaces/grid-interfaces';
@@ -78,19 +78,7 @@ export class GridService {
         if (target && !target.id.includes(ItemTypes.ITEM)) {
             const coords = this.getCoords(target);
             if (coords) {
-                this.grid$
-                    .pipe(
-                        take(1),
-                        tap((grid) => {
-                            const existingItemId = this.itemService.getItemId(grid[coords.row][coords.col].item.name);
-                            if (grid[coords.row][coords.col].item.name.includes(ItemTypes.ITEM)) {
-                                this.handleTileUpdate(coords, document.getElementById(existingItemId) as HTMLElement);
-                            }
-                            this.updateTile(coords);
-                            event.preventDefault();
-                        }),
-                    )
-                    .subscribe();
+                this.onMouseMoveUpdater(event, coords);
             }
         }
         event.preventDefault();
@@ -118,19 +106,7 @@ export class GridService {
         const eventTarget = event.target as HTMLElement;
         if (eventTarget.closest('.center-content')) {
             if (coords) {
-                this.grid$
-                    .pipe(
-                        take(1),
-                        tap((grid) => {
-                            if (grid[coords.row][coords.col].item.name.includes(ItemTypes.ITEM)) {
-                                this.handleTileUpdate(coords, this.getElement(grid[coords.row][coords.col].item.name) as HTMLElement);
-                                this._gridSubject.next(grid);
-                                return;
-                            }
-                            this.updateTile(coords);
-                        }),
-                    )
-                    .subscribe();
+                this.onMouseDownUpdater(coords);
             }
             event.preventDefault();
         }
@@ -328,6 +304,36 @@ export class GridService {
                         this.onDropHelper(item, coords, grid);
                     }
                     grid[coords.row][coords.col].item.description = itemDescription;
+                }),
+            )
+            .subscribe();
+    }
+    private onMouseDownUpdater(coords: Coords) {
+        this.grid$
+            .pipe(
+                take(1),
+                map((grid) => {
+                    if (grid[coords.row][coords.col].item.name.includes(ItemTypes.ITEM)) {
+                        this.handleTileUpdate(coords, this.getElement(grid[coords.row][coords.col].item.name) as HTMLElement);
+                        this._gridSubject.next(grid);
+                        return;
+                    }
+                    this.updateTile(coords);
+                }),
+            )
+            .subscribe();
+    }
+    private onMouseMoveUpdater(event: MouseEvent, coords: Coords) {
+        this.grid$
+            .pipe(
+                take(1),
+                map((grid) => {
+                    const existingItemId = this.itemService.getItemId(grid[coords.row][coords.col].item.name);
+                    if (grid[coords.row][coords.col].item.name.includes(ItemTypes.ITEM)) {
+                        this.handleTileUpdate(coords, document.getElementById(existingItemId) as HTMLElement);
+                    }
+                    this.updateTile(coords);
+                    event.preventDefault();
                 }),
             )
             .subscribe();
