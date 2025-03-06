@@ -97,9 +97,15 @@ export interface Grid {
 export interface QueueItem {
     position: Position;
     cost: number;
-    path: Position[];
+    path: Path;
     turns: number;
     lastDirection?: string;
+}
+
+export interface Path {
+    positions: Position[];
+    cost: number;
+    turns: number;
 }
 
 export interface Neighbor {
@@ -110,7 +116,7 @@ export interface Neighbor {
 export interface ProcessNeighborsParams {
     grid: Grid;
     position: Position;
-    path: Position[];
+    path: Path;
     cost: number;
     turns: number;
     lastDirection?: string;
@@ -123,7 +129,7 @@ export interface AddToQueueParams {
     queue: QueueItem[];
     neighbor: Neighbor;
     newCost: number;
-    path: Position[];
+    path: Path;
     newTurns: number;
     direction: string;
 }

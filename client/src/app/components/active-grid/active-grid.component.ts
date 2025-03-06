@@ -6,7 +6,7 @@ import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
-import { Grid, Player, Position } from '@common/interfaces';
+import { Grid, Player, Position, Path } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { SocketService } from '@app/services/socket.service';
@@ -52,7 +52,7 @@ export class ActiveGridComponent implements OnInit {
                     this._grid = { ...updatedGrid };
                 });
 
-                this.socketService.on('playerPath', (data: { player: Player; path: Position[] }) => {
+                this.socketService.on('playerPath', (data: { player: Player; path: Path }) => {
                     this.playerMovementService.movePlayer(data.player, data.path);
                 });
             },
@@ -80,7 +80,7 @@ export class ActiveGridComponent implements OnInit {
                 (this.selectedPlayerPosition.x === x && this.selectedPlayerPosition.y === y) ||
                 !this.playerMovementService.reachableTiles.find((t) => t.x === x && t.y === y)
             ) {
-                this.playerMovementService.highlightedPath = [];
+                this.playerMovementService.highlightedPath = {positions: [], cost: 0, turns: 0};
                 this.playerMovementService.reachableTiles = [];
                 this.selectedPlayerPosition = null;
                 this.selectedPlayer = null;
@@ -133,10 +133,10 @@ export class ActiveGridComponent implements OnInit {
     }
 
     onTileUnhovered(event?: MouseEvent) {
-        if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.length === 0) return;
+        if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
 
         if (event && !this.playerMovementService.isMoving) {
-            this.playerMovementService.highlightedPath = [];
+            this.playerMovementService.highlightedPath = {positions: [], cost: 0, turns: 0};
         }
     }
 
@@ -145,7 +145,7 @@ export class ActiveGridComponent implements OnInit {
     }
 
     getHighlightedTile(position: Position) {
-        return this.playerMovementService.highlightedPath.find((t) => t.x === position.x && t.y === position.y);
+        return this.playerMovementService.highlightedPath.positions.find((t) => t.x === position.x && t.y === position.y);
     }
 
     isCurrentUserPlayer(rowIndex: number, colIndex: number): boolean {

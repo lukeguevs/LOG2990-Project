@@ -1,4 +1,4 @@
-import { GameState, Grid, Player, Position, Neighbor, ProcessNeighborsParams, AddToQueueParams } from '@common/interfaces';
+import { GameState, Grid, Player, Position, Path, Neighbor, ProcessNeighborsParams, AddToQueueParams, QueueItem } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { TileTypes, TILE_COST } from '@common/constants';
 
@@ -170,10 +170,10 @@ export class GameService {
         this.gameState.combat = undefined;
     }
 
-    async getShortestPath(grid: Grid, player: Player, target: Position): Promise<Position[]> {
+    async getShortestPath(grid: Grid, player: Player, target: Position): Promise<Path> {
         if (!grid) throw new Error('Invalid grid data');
         if (!player || !player.position) throw new Error('Invalid player data');
-        const path = this.findPaths(grid, player, target).path || [];
+        const path = this.findPaths(grid, player, target).path || { positions: [], cost: 0, turns: 0 };
 
         return path;
     }
@@ -194,12 +194,9 @@ export class GameService {
         return !!player.position && player.stats?.speed !== undefined && player.stats?.speed >= 0;
     }
 
-    private initializeQueue(
-        queue: { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string }[],
-        player: Player,
-    ): void {
+    private initializeQueue(queue: QueueItem[], player: Player): void {
         if (!player.position) return;
-        queue.push({ position: player.position, cost: 0, path: [], turns: 0, lastDirection: '' });
+        queue.push({ position: player.position, cost: 0, path: { positions: [], cost: 0, turns: 0 }, turns: 0, lastDirection: '' });
     }
 
     private isTileVisited(visited: Set<string>, position: Position): boolean {
@@ -210,35 +207,30 @@ export class GameService {
         return target?.x === position.x && target?.y === position.y;
     }
 
-    private getBestPath(
-        allPaths: { path: Position[]; cost: number; turns: number }[],
-        reachableTiles: Position[],
-    ): { path?: Position[]; reachableTiles: Position[] } {
+    private getBestPath(allPaths: Path[], reachableTiles: Position[]): { path?: Path; reachableTiles: Position[] } {
         if (allPaths.length > 0) {
-            allPaths.sort((a, b) => a.cost - b.cost || a.path.length - b.path.length || a.turns - b.turns);
-            return { path: allPaths[0].path, reachableTiles };
+            allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
+            return { path: allPaths[0], reachableTiles };
         }
         return { reachableTiles };
     }
 
-    private getNextTile(
-        queue: { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string }[],
-    ): { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string } | null {
+    private getNextTile(queue: QueueItem[]): QueueItem | null {
         if (queue.length === 0) return null;
-        queue.sort((a, b) => a.cost - b.cost || a.path.length - b.path.length || a.turns - b.turns);
+        queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
         return queue.shift() || null;
     }
 
-    private findPaths(grid: Grid, player: Player, target?: Position): { path?: Position[]; reachableTiles: Position[] } {
+    private findPaths(grid: Grid, player: Player, target?: Position): { path?: Path; reachableTiles: Position[] } {
         if (!this.isPlayerValid(player)) return { reachableTiles: [] };
 
         const maxSpeed = player.stats?.speed ?? 0;
 
-        const queue: { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string }[] = [];
+        const queue: QueueItem[] = [];
         const costs: Map<string, number> = new Map();
         const visited = new Set<string>();
         const reachableTiles: Position[] = [];
-        const allPaths: { path: Position[]; cost: number; turns: number }[] = [];
+        const allPaths: Path[] = [];
 
         this.initializeQueue(queue, player);
 
@@ -254,7 +246,7 @@ export class GameService {
             reachableTiles.push(position);
 
             if (this.isTargetPosition(position, target)) {
-                allPaths.push({ path: [...path, position], cost, turns });
+                allPaths.push({ positions: [...path.positions, position], cost, turns });
             }
 
             this.processNeighbors({
@@ -339,7 +331,7 @@ export class GameService {
         queue.push({
             position: { x: neighbor.position.x, y: neighbor.position.y },
             cost: newCost,
-            path: [...path, { x: neighbor.position.x, y: neighbor.position.y }],
+            path: { positions: [...path.positions, { x: neighbor.position.x, y: neighbor.position.y }], cost: newCost, turns: newTurns },
             turns: newTurns,
             lastDirection: direction,
         });

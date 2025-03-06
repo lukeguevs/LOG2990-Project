@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TILE_COST, TileTypes } from '@common/constants';
-import { Grid, Player, Position, Neighbor, ProcessNeighborsParams, AddToQueueParams } from '@common/interfaces';
+import { Grid, Player, Position, Path, Neighbor, QueueItem, ProcessNeighborsParams, AddToQueueParams } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 
 const MOVEMENT_DELAY = 150;
@@ -10,7 +10,7 @@ const MOVEMENT_DELAY = 150;
 })
 export class PlayerMovementService {
     reachableTiles: Position[] = [];
-    highlightedPath: Position[] = [];
+    highlightedPath: Path = { positions: [], cost: 0, turns: 0 };
     isMoving: boolean = false;
 
     gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
@@ -33,33 +33,33 @@ export class PlayerMovementService {
         this.reachableTiles = this.findPaths(player).reachableTiles;
     }
 
-    getShortestPath(player: Player, target: Position): Position[] {
-        return this.findPaths(player, target).path || [];
+    getShortestPath(player: Player, target: Position): Path {
+        return this.findPaths(player, target).path || {positions: [], cost: 0, turns: 0};
     }
 
-    async movePlayer(player: Player, path: Position[]) {
+    async movePlayer(player: Player, path: Path) {
         this.ensureMaxSpeed(player);
 
         const grid = this.gridSubject$.getValue();
 
-        if (!player || !player.position || path.length === 0) return;
+        if (!player || !player.position || path.positions.length === 0) return;
 
         this.isMoving = true;
 
-        const lastTile = this.highlightedPath[this.highlightedPath.length - 1];
-        this.highlightedPath = lastTile ? [lastTile] : [];
+        const lastTile = this.highlightedPath.positions[this.highlightedPath.positions.length - 1];
+        this.highlightedPath.positions = lastTile ? [lastTile] : [];
 
         await this.executeMovement(player, path, grid);
 
         this.resetSpeedIfDepleted(player);
         this.isMoving = false;
-        this.highlightedPath = [];
+        this.highlightedPath = {positions: [], cost: 0, turns: 0};
     }
 
-    private async executeMovement(player: Player, path: Position[], grid: Grid) {
-        for (let i = 0; i < path.length; i++) {
-            const nextPosition = path[i];
-            const prevPosition = i > 0 ? path[i - 1] : player.position;
+    private async executeMovement(player: Player, path: Path, grid: Grid) {
+        for (let i = 0; i < path.positions.length; i++) {
+            const nextPosition = path.positions[i];
+            const prevPosition = i > 0 ? path.positions[i - 1] : player.position;
 
             if (!nextPosition || !prevPosition) return;
 
@@ -106,17 +106,17 @@ export class PlayerMovementService {
         this.gridSubject$.next({ ...grid });
     }
 
-    private findPaths(player: Player, target?: Position): { path?: Position[]; reachableTiles: Position[] } {
+    private findPaths(player: Player, target?: Position): { path?: Path; reachableTiles: Position[] } {
         if (!this.isPlayerValid(player)) return { reachableTiles: [] };
 
         const grid = this.gridSubject$.getValue();
         const maxSpeed = player.stats?.speed ?? 0;
 
-        const queue: { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string }[] = [];
+        const queue: QueueItem[] = [];
         const costs: Map<string, number> = new Map();
         const visited = new Set<string>();
         const reachableTiles: Position[] = [];
-        const allPaths: { path: Position[]; cost: number; turns: number }[] = [];
+        const allPaths: Path[] = [];
 
         this.initializeQueue(queue, player);
 
@@ -132,7 +132,7 @@ export class PlayerMovementService {
             reachableTiles.push(position);
 
             if (this.isTargetPosition(position, target)) {
-                allPaths.push({ path: [...path, position], cost, turns });
+                allPaths.push({ positions: [...path.positions, position], cost, turns });
             }
 
             this.processNeighbors({
@@ -155,12 +155,9 @@ export class PlayerMovementService {
         return !!player.position && player.stats?.speed !== undefined && player.stats?.speed >= 0;
     }
 
-    private initializeQueue(
-        queue: { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string }[],
-        player: Player,
-    ): void {
+    private initializeQueue(queue: QueueItem[], player: Player): void {
         if (!player.position) return;
-        queue.push({ position: player.position, cost: 0, path: [], turns: 0, lastDirection: '' });
+        queue.push({ position: player.position, cost: 0, path: { positions: [], cost: 0, turns: 0 }, turns: 0, lastDirection: '' });
     }
 
     private isTileVisited(visited: Set<string>, position: Position): boolean {
@@ -171,13 +168,10 @@ export class PlayerMovementService {
         return target?.x === position.x && target?.y === position.y;
     }
 
-    private getBestPath(
-        allPaths: { path: Position[]; cost: number; turns: number }[],
-        reachableTiles: Position[],
-    ): { path?: Position[]; reachableTiles: Position[] } {
+    private getBestPath(allPaths: Path[], reachableTiles: Position[]): { path?: Path; reachableTiles: Position[] } {
         if (allPaths.length > 0) {
-            allPaths.sort((a, b) => a.cost - b.cost || a.path.length - b.path.length || a.turns - b.turns);
-            return { path: allPaths[0].path, reachableTiles };
+            allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
+            return { path: allPaths[0], reachableTiles };
         }
         return { reachableTiles };
     }
@@ -202,11 +196,9 @@ export class PlayerMovementService {
         }
     }
 
-    private getNextTile(
-        queue: { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string }[],
-    ): { position: Position; cost: number; path: Position[]; turns: number; lastDirection?: string } | null {
+    private getNextTile(queue: QueueItem[]): QueueItem | null {
         if (queue.length === 0) return null;
-        queue.sort((a, b) => a.cost - b.cost || a.path.length - b.path.length || a.turns - b.turns);
+        queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
         return queue.shift() || null;
     }
 
@@ -276,7 +268,7 @@ export class PlayerMovementService {
         queue.push({
             position: { x: neighbor.position.x, y: neighbor.position.y },
             cost: newCost,
-            path: [...path, { x: neighbor.position.x, y: neighbor.position.y }],
+            path: { positions: [...path.positions, { x: neighbor.position.x, y: neighbor.position.y }], cost: newCost, turns: newTurns },
             turns: newTurns,
             lastDirection: direction,
         });
