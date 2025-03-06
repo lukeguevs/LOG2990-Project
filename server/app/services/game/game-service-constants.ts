@@ -34,8 +34,9 @@ export const getValidFakeGame = (gameMode: string): CreateGameDto => {
 };
 
 export const addTileToGame = (game: CreateGameDto, cell: TestBoardCell): CreateGameDto => {
-    const rowNumber = Number(cell.position?.x);
-    const colNumber = Number(cell.position?.y);
+    const position = cell.position;
+    const rowNumber = position.x;
+    const colNumber = position.y;
 
     game.board[rowNumber][colNumber] = {
         tile: cell.tile,

@@ -8,7 +8,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
-    roomId: string;
+    public roomId: string;
     private players: Player[];
     private playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
 
