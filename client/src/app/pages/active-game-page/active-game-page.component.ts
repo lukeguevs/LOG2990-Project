@@ -5,12 +5,12 @@ import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
 import { Grid } from '@common/interfaces';
-
+import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent],
+    imports: [ActiveGridComponent, GameChatComponent, PlayerPanelComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent {
