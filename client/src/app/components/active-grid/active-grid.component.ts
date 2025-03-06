@@ -59,7 +59,6 @@ export class ActiveGridComponent implements OnInit {
                 this.alertService.alert(error);
             },
         });
-        
     }
 
     async tileClick(event: { x: number; y: number }) {

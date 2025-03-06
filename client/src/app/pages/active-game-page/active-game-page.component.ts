@@ -1,4 +1,4 @@
-import { Component, OnInit  } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
@@ -7,6 +7,7 @@ import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
 import { Grid } from '@common/interfaces';
 import { TimeService } from '@app/services/time.service';
+import { TURN_TIME } from '@common/constants';
 
 @Component({
     selector: 'app-active-game-page',
@@ -15,7 +16,7 @@ import { TimeService } from '@app/services/time.service';
     imports: [ActiveGridComponent, GameChatComponent, TimerComponent],
     standalone: true,
 })
-export class ActiveGamePageComponent implements OnInit{
+export class ActiveGamePageComponent implements OnInit {
     isSaving: boolean = false;
 
     constructor(
@@ -32,7 +33,7 @@ export class ActiveGamePageComponent implements OnInit{
     startGameTimer() {
         const roomId = this.playerService.roomId;
         if (roomId) {
-            this.timeService.startTimer(30);
+            this.timeService.startTimer(TURN_TIME);
         }
     }
     onMouseMove(event: MouseEvent) {

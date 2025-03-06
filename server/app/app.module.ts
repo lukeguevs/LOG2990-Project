@@ -28,16 +28,6 @@ import { StartGameService } from './services/start-game/start-game.service';
         MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
     ],
     controllers: [BoardController, GameRoomController],
-    providers: [
-        BoardService,
-        Logger,
-        GameRoomGateway,
-        GameRoomService,
-        StartGameService,
-        GameService,
-        GameGateway,
-        TimerService,
-        TimerGateway,
-    ],
+    providers: [BoardService, Logger, GameRoomGateway, GameRoomService, StartGameService, GameService, GameGateway, TimerService, TimerGateway],
 })
 export class AppModule {}

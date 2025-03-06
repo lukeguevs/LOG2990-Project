@@ -13,11 +13,13 @@ import { Subscription } from 'rxjs';
 export class TimerComponent implements OnInit, OnDestroy {
     time: number | string = '--';
     private timerSubscription?: Subscription;
+    private readonly lowTime: number = 5;
 
     constructor(private timeService: TimeService) {}
 
     ngOnInit() {
-        this.timerSubscription = this.timeService.getTimeObservable().subscribe((time) => {   
+        this.timerSubscription = this.timeService.getTimeObservable().subscribe((time) => {
+            this.time = time;
         });
     }
 
@@ -30,7 +32,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     }
 
     isLowTime(): boolean {
-        return typeof this.time === 'number' && this.time <= 5;
+        return typeof this.time === 'number' && this.time <= this.lowTime;
     }
 
     ngOnDestroy() {

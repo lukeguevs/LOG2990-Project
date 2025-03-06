@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
-import { SocketService } from '@app/services/socket.service';
 import { PlayerService } from '@app/services/player.service';
+import { SocketService } from '@app/services/socket.service';
 import { GameRoomEvents } from '@common/gateway-events';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { AlertService } from './alert.service';
+import { TURN_TIME } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -13,15 +15,14 @@ export class TimeService {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
+        private alertService: AlertService,
     ) {
         this.setupListeners();
     }
 
-    startTimer(startValue: number = 30) {
+    startTimer(startValue: number = TURN_TIME) {
         const roomId = this.playerService.roomId;
-        console.log(`🚀 Starting timer for room ${roomId} with ${startValue} seconds`);
         if (roomId) {
-            console.log(`🔹 Emitting 'startTimer' event to server with roomId: ${roomId}, duration: ${startValue}`);
             this.socketService.sendMessage(GameRoomEvents.StartTimer, { roomId, startValue });
         }
     }
@@ -34,18 +35,16 @@ export class TimeService {
     }
 
     getTimeObservable(): Observable<number | string> {
-        console.log("🔹 getTimeObservable() called");
         return this.time$.asObservable();
-      }
+    }
 
     private setupListeners() {
         this.socketService.on<{ roomId: string; timeLeft: number }>(GameRoomEvents.TimerUpdate, (data) => {
-            console.log(`🔹 Timer update received: ${data.timeLeft} seconds left`);
             this.time$.next(data.timeLeft);
         });
 
         this.socketService.on<{ roomId: string; message: string }>(GameRoomEvents.TimerEnd, (data) => {
-            alert(data.message);
+            this.alertService.alert(data.message);
         });
     }
 }

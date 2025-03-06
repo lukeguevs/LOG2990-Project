@@ -1,4 +1,5 @@
 import { TimerService } from '@app/services/time/time.service';
+import { TURN_TIME } from '@common/constants';
 import { GameRoomEvents } from '@common/gateway-events';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
@@ -12,7 +13,7 @@ export class TimerGateway {
 
     @SubscribeMessage(GameRoomEvents.StartTimer)
     handleStartTimer(client: Socket, data: { roomId: string; startValue?: number }) {
-        this.timerService.startTimer(data.roomId, data.startValue ?? 30, this.server);
+        this.timerService.startTimer(data.roomId, data.startValue ?? TURN_TIME, this.server);
     }
 
     @SubscribeMessage(GameRoomEvents.StopTimer)
