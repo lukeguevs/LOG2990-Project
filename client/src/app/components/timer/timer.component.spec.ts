@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TimerComponent } from './timer.component';
 import { TimeService } from '@app/services/time.service';
-import { of } from 'rxjs';
+import { of, Subscription } from 'rxjs';
 import { TURN_TIME } from '@common/constants';
 
 describe('TimerComponent', () => {
@@ -55,10 +55,10 @@ describe('TimerComponent', () => {
     });
 
     it('should unsubscribe from TimeService on destroy', () => {
-        const unsubscribeSpy = jasmine.createSpy();
-        spyOn(component['timerSubscription'] as any, 'unsubscribe').and.callFake(unsubscribeSpy); 
+        component['timerSubscription'] = jasmine.createSpyObj<Subscription>('Subscription', ['unsubscribe']); // ✅ Typage propre
+
         component.ngOnDestroy();
-    
-        expect(unsubscribeSpy).toHaveBeenCalled();
+
+        expect(component['timerSubscription'].unsubscribe).toHaveBeenCalled();
     });
 });
