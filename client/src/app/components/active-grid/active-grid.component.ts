@@ -18,7 +18,7 @@ export class ActiveGridComponent implements OnInit {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
 
-    grid: Grid;
+    private _grid: Grid;
 
     constructor(
         private activeGridService: ActiveGridService,
@@ -26,18 +26,20 @@ export class ActiveGridComponent implements OnInit {
         private playerMovementService: PlayerMovementService,
     ) {}
 
+    get grid() {
+        return this._grid;
+    }
     ngOnInit() {
         this.activeGridService.loadGrid(this.playerService.roomId);
         this.activeGridService.grid$.subscribe((grid) => {
-            if (grid) this.grid = grid;
+            if (grid) this._grid = grid;
         });
     }
-
     async tileClick(event: Position) {
-        if (!this.grid) return;
+        if (!this._grid) return;
 
         const { x, y } = event;
-        const cell = this.grid.board[x][y];
+        const cell = this._grid.board[x][y];
 
         if (cell.player && !this.activeGridService.selectedPlayerPosition && !this.playerMovementService.isMoving) {
             this.activeGridService.selectPlayer({ x, y });
@@ -51,16 +53,16 @@ export class ActiveGridComponent implements OnInit {
     }
 
     getTileImage(rowIndex: number, colIndex: number) {
-        return TILE_IMAGES.get(this.grid.board[rowIndex][colIndex].tile) as string;
+        return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
     }
 
     getPlayerAvatar(rowIndex: number, colIndex: number): string {
-        const player = this.grid?.board[rowIndex][colIndex]?.player;
+        const player = this._grid?.board[rowIndex][colIndex]?.player;
         return player?.avatar ? AVATARS.find((avatar) => avatar.name === player.avatar)?.image ?? AVATARS[0].image : AVATARS[0].image;
     }
 
     getTileSize() {
-        return `calc(97vmin / ${this.grid?.gridSize})`;
+        return `calc(97vmin / ${this._grid?.gridSize})`;
     }
 
     onTileHovered(position: Position) {
