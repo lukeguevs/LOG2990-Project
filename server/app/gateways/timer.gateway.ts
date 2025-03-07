@@ -13,7 +13,7 @@ export class TimerGateway {
 
     @SubscribeMessage(TimerEvents.StartTimer)
     handleStartTimer(client: Socket, data: { roomId: string; startValue?: number }) {
-        this.timerService.startTimer(data.roomId, data.startValue ?? TURN_TIME, this.server);
+        this.timerService.startTimer(data.roomId, this.server, data.startValue ?? TURN_TIME);
     }
 
     @SubscribeMessage(TimerEvents.StopTimer)
