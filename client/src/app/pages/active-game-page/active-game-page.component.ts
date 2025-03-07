@@ -11,6 +11,8 @@ import { TurnService } from '@app/services/turn-service';
 import { TURN_TIME } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
 
+const POPUP_LENGTH : number = 5000;
+
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
@@ -19,10 +21,13 @@ import { Grid, Player } from '@common/interfaces';
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit {
+
     gamePagePlayer: Player | null;
     isSaving: boolean = false;
-    currentActivePlayer: Player | null = null;
     players: Player[] | null = [];
+    isTurnPopupVisible: boolean = false;
+    private currentActivePlayer: Player | null = null;
+    
 
     constructor(
         private playerMovementService: PlayerMovementService,
@@ -41,6 +46,11 @@ export class ActiveGamePageComponent implements OnInit {
         this.turnService.players$.subscribe((players) => {
             this.players = players;
         });
+        this.turnService.currentTurn$.subscribe(() => {
+            if (this.isMyTurn()) {
+              this.showTurnPopup();
+            }
+        });
         this.startGameTimer();
     }
 
@@ -49,6 +59,13 @@ export class ActiveGamePageComponent implements OnInit {
         if (roomId) {
             this.timeService.startTimer(TURN_TIME);
         }
+    }
+
+    showTurnPopup() {
+        this.isTurnPopupVisible = true;
+        setTimeout(() => {
+          this.isTurnPopupVisible = false;
+        }, POPUP_LENGTH);
     }
 
     toggleIsSaving(newValue: boolean) {

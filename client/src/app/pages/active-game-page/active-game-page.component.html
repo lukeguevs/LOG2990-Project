@@ -1,4 +1,7 @@
 <div class="game-layout">
+    @if(isTurnPopupVisible){
+        <div class="your-turn">C'est à votre tour</div>
+    }
     <app-timer [class.transparent]="!isMyTurn()" class="timer"></app-timer>
 
     <div class="side-panel">
