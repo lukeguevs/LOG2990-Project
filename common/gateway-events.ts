@@ -8,3 +8,10 @@ export enum GameRoomEvents {
     KickUpdate = 'kickUpdate',
     StartGame = 'startGame',
 }
+
+export enum TimerEvents{
+    StartTimer = 'start-timer',
+    StopTimer = 'stop-timer',
+    TimerUpdate = 'timer-update',
+    TimerEnd = 'timer-end',
+}

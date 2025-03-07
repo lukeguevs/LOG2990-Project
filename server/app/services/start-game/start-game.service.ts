@@ -4,26 +4,42 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
 import { ItemTypes } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
     private _roomId: string;
-    private players: Player[];
+    private _players: Player[];
     private playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
 
     constructor(
         private gameService: GameService,
         private gameRoom: GameRoomService,
         private boardService: BoardService,
-        private logger: Logger,
     ) {}
 
     get roomId() {
         return this._roomId;
     }
-    getPlayers() {
-        return this.players;
+
+    get players() {
+        return this._players;
+    }
+
+    set players(players: Player[]) {
+        this._players = players;
+    }
+
+    set roomId(roomId: string) {
+        this._roomId = roomId;
+    }
+
+    setPlayerStartingPoint(playerId: string, position: { x: number; y: number }) {
+        this.playerStartingPoints.set(playerId, position);
+    }
+
+    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
+        return this.playerStartingPoints.get(playerId);
     }
     initPlayers(roomId: string) {
         const rooms = this.gameRoom.rooms;
@@ -31,10 +47,6 @@ export class StartGameService {
         this.players = roomData.players;
         this.gameService.initGame(this.players);
         this._roomId = roomId;
-    }
-
-    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
-        return this.playerStartingPoints.get(playerId);
     }
 
     async getGame() {
@@ -53,14 +65,13 @@ export class StartGameService {
             const row = board[rowIndex];
             for (let colIndex = 0; colIndex < row.length; colIndex++) {
                 const cell = row[colIndex];
-                if (cell.item?.name.includes(ItemTypes.STARTING_POINT) && shuffledPlayers.length > 0) {
+                const item = cell.item;
+                if (item.name.includes(ItemTypes.STARTING_POINT) && shuffledPlayers.length > 0) {
                     const player = shuffledPlayers.shift();
                     if (player) {
                         cell.player = player;
                         this.playerStartingPoints.set(player.id, { x: rowIndex, y: colIndex });
                         player.position = { x: rowIndex, y: colIndex };
-                        this.logger.log('Player position:', player.position);
-                        this.logger.log(`Player name: ${player.name} `);
                     }
                 }
             }
