@@ -33,6 +33,15 @@ describe('AlertService', () => {
         });
     });
 
+    it('should open snackbar when alert is called', () => {
+        const object = { message: 'hello' };
+        service.alert(object);
+        expect(snackBarMock.open).toHaveBeenCalledWith('{"message":"hello"}', 'Fermer', {
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+        });
+    });
+
     it('should dismiss snackbar on NavigationStart event', () => {
         routerEvents.next(new NavigationStart(1, ''));
         expect(snackBarMock.dismiss).toHaveBeenCalled();

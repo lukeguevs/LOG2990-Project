@@ -16,8 +16,10 @@ export class AlertService {
         });
     }
 
-    alert(message: string): void {
-        this.snackBar.open(message, 'Fermer', {
+    alert(message: string | unknown): void {
+        const displayMessage = typeof message === 'string' ? message : JSON.stringify(message);
+
+        this.snackBar.open(displayMessage, 'Fermer', {
             panelClass: ['error-snackbar'],
             verticalPosition: 'top',
         });

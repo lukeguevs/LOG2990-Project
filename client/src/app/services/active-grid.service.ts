@@ -36,7 +36,7 @@ export class ActiveGridService {
                     this.playerMovementService.movePlayer(data.player, data.path);
                 });
             },
-            error: (error) => this.alertService.alert(error),
+            error: (error) => this.alertService.alert(error.error),
         });
     }
 
