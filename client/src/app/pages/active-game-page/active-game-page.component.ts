@@ -22,7 +22,7 @@ export class ActiveGamePageComponent implements OnInit {
     gamePagePlayer: Player | null;
     isSaving: boolean = false;
     currentActivePlayer: Player | null = null;
-    players: Player[] = [];
+    players: Player[] | null = [];
 
     constructor(
         private playerMovementService: PlayerMovementService,
@@ -35,10 +35,10 @@ export class ActiveGamePageComponent implements OnInit {
     ngOnInit() {
         this.gamePagePlayer = this.playerService.getPlayer();
         this.turnService.initializeOrder();
-        this.turnService.currentTurn$.subscribe(player => {
+        this.turnService.currentTurn$.subscribe((player) => {
             this.currentActivePlayer = player;
         });
-        this.turnService.players$.subscribe(players => {
+        this.turnService.players$.subscribe((players) => {
             this.players = players;
         });
         this.startGameTimer();

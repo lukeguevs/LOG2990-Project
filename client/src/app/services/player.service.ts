@@ -8,7 +8,7 @@ import { SocketResponse } from '@app/interfaces/socket-responses';
 import { AlertService } from '@app/services/alert.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { Subject, takeUntil, Observable} from 'rxjs';
+import { Subject, takeUntil, Observable } from 'rxjs';
 
 interface SelectAvatarResponse {
     player: Player;
@@ -48,6 +48,9 @@ export class PlayerService implements OnDestroy {
         this.socketService.off(GameRoomEvents.KickUpdate);
     }
 
+    getPlayer() {
+        return this.player;
+    }
     getPlayers(): Observable<Player[]> {
         return this.http.get<Player[]>(`${baseUrl}/${this.roomId}/players`);
     }
@@ -106,8 +109,6 @@ export class PlayerService implements OnDestroy {
         this.socketService.sendMessage(GameRoomEvents.StartGame, { roomId: this.roomId });
     }
     quitGame() {
-        if (this.player) {
-        }
         this.socketService.disconnect();
     }
     addVirtualPlayer(type: VirtualPlayerTypes) {
@@ -146,8 +147,5 @@ export class PlayerService implements OnDestroy {
             avatar: AVATARS[0].name,
             stats: undefined,
         };
-    }
-    getPlayer() {
-        return this.player;
     }
 }
