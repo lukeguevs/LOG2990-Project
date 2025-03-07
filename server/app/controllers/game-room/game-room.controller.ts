@@ -45,4 +45,14 @@ export class GameRoomController {
             throw new HttpException("L'avatar est déjà pris!", HttpStatus.BAD_REQUEST);
         }
     }
+
+    @Get(':roomId/players')
+    @HttpCode(HttpStatus.OK)
+    getPlayers(@Param('roomId') roomId: string) {
+        try {
+            return this.gameRoomService.getPlayers(roomId);
+        } catch (error) {
+            throw new HttpException(error.message, HttpStatus.NOT_FOUND);
+        }
+    }
 }

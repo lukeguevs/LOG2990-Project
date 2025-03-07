@@ -156,3 +156,7 @@ export interface SelectAvatarPayload extends SocketPayload {
     player: Player;
     roomId: string;
 }
+
+export interface SelectedAvatars {
+    selectedAvatars: string[];
+}
