@@ -3,8 +3,8 @@ import { ItemBarComponent } from './item-bar.component';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { ItemService } from '@app/services/item.service';
 import { BehaviorSubject } from 'rxjs';
-import { GameSizes } from '@common/constants';
-import { Section, Item, ItemId } from '@app/interfaces/items';
+import { GameSizes, ItemId } from '@common/enums';
+import { Section, Item } from '@common/interfaces';
 import { GridService } from '@app/services/grid-service.service';
 
 describe('ItemBarComponent', () => {

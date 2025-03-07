@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Game } from '@common/interfaces';
+import { Game } from '@common/types';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { FORMAT_CHARACTERS, HOUR_CHANGE } from '@common/constants';

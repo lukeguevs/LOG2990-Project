@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { GameModes, ItemTypes, NON_TERRAIN_TILES, TileTypes } from '@common/constants';
-import { BoardCell, Grid } from '@common/interfaces';
+import { GameModes, ItemTypes, TileTypes, ItemId } from '@common/enums';
+import { NON_TERRAIN_TILES } from '@common/constants';
+import { BoardCell, Grid, Coords, DragStartEvent } from '@common/interfaces';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { GridGame } from '@app/classes/grid';
 import { BehaviorSubject, map, Observable, take } from 'rxjs';
-import { ItemId } from '@app/interfaces/items';
 import { ItemService } from '@app/services/item.service';
-import { Coords, DragStartEvent } from '@app/interfaces/grid-interfaces';
 
 @Injectable({
     providedIn: 'root',

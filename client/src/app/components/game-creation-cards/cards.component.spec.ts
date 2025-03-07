@@ -4,8 +4,8 @@ import { AdminService } from '@app/services/admin-service';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { of, throwError } from 'rxjs';
-import { Game } from '@common/interfaces';
-import { GameModes, GameSizes, Players } from '@common/constants';
+import { Game } from '@common/types';
+import { GameModes, GameSizes, Players } from '@common/enums';
 import { HttpMessage } from '@common/http-message';
 import { AlertService } from '@app/services/alert.service';
 

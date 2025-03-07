@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { ItemTypes, TileTypes } from '@common/constants';
+import { ItemTypes, TileTypes, ItemId } from '@common/enums';
 import { GAME_DATA } from '@common/constants.spec';
 import { take } from 'rxjs';
 import { GridService } from './grid-service.service';
-import { ItemId } from '@app/interfaces/items';
 
 describe('GridService', () => {
     let service: GridService;

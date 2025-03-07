@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Item, Section } from '@common/interfaces';
-import {  GROUPED_ITEMS } from '@common/constants';
-import { ItemCategory,GameModes, GameSizes, ItemCounts, ItemTypes, ItemId } from '@common/enums';
+import { GROUPED_ITEMS } from '@common/constants';
+import { ItemCategory, GameModes, GameSizes, ItemCounts, ItemTypes, ItemId } from '@common/enums';
 @Injectable({
     providedIn: 'root',
 })

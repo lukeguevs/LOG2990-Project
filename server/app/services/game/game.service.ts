@@ -1,6 +1,7 @@
 import { Game, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { GameModes, ItemTypes, TileTypes, VALID_TERRAINS } from '@common/constants';
+import { GameModes, ItemTypes, TileTypes } from '@common/enums';
+import { VALID_TERRAINS } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 import { dfs } from '@common/shared-utils';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';

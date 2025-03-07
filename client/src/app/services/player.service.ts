@@ -2,10 +2,17 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { SocketService } from '@app/services/socket.service';
 import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
-import { KickPayload, Player, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
-import {VirtualPlayerTypes } from '@common/enums';
+import {
+    KickPayload,
+    Player,
+    SocketPayload,
+    VirtualPlayerPayload,
+    CreateGameResponse,
+    SelectAvatarResponse,
+    SocketResponse,
+} from '@common/interfaces';
+import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
-import { CreateGameResponse, SelectAvatarResponse, SocketResponse } from '@common/interfaces';
 import { AlertService } from '@app/services/alert.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Subject, takeUntil } from 'rxjs';

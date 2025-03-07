@@ -1,15 +1,11 @@
-import { Injectable } from '@nestjs/common';
-import { Player, PlayerDisconnect, RoomData, Stats} from '@common/interfaces';
-import {VirtualPlayerTypes } from '@common/enums';
-import { AVATARS } from '@common/avatar';
-import { BASE_STAT, MAX_STAT, MIN_PLAYER, MAX_PLAYER } from '@common/constants';
 import { BoardService } from '@app/services/game/game.service';
+import { AVATARS } from '@common/avatar';
+import { BASE_STAT, DIGIT_MULTIPLIER, HALF_PERCENTAGE, ID_LENGTH, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
+import { VirtualPlayerTypes } from '@common/enums';
+import { Player, PlayerDisconnect, RoomData, Stats } from '@common/interfaces';
+import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
-
-const DIGIT_MULTIPLIER = 10;
-const ID_LENGTH = 4;
-const HALF_PERCENTAGE = 0.5;
 
 @Injectable()
 export class GameRoomService {

@@ -1,4 +1,5 @@
-import { GRID_SIZE_ITEMS, ItemTypes, TileTypes, VALID_TERRAINS } from '@common/constants';
+import { GRID_SIZE_ITEMS, VALID_TERRAINS } from '@common/constants';
+import { ItemTypes, TileTypes } from '@common/enums';
 import { BoardCell } from '@common/interfaces';
 import { dfs } from '@common/shared-utils';
 import { GridGame } from './grid';

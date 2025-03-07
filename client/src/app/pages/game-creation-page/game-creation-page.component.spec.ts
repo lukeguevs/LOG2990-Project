@@ -1,12 +1,12 @@
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AdminService } from '@app/services/admin-service';
 import { GAME_ARRAY_1 } from '@common/constants.spec';
 import { HttpMessage } from '@common/http-message';
-import { Game } from '@common/interfaces';
+import { Game } from '@common/types';
 import { of, throwError } from 'rxjs';
 import { GameCreationPageComponent } from './game-creation-page.component';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('GameCreationPageComponent', () => {
     let component: GameCreationPageComponent;

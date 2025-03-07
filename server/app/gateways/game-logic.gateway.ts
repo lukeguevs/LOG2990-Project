@@ -3,7 +3,8 @@ import { StartGameService } from '@app/services/start-game/start-game.service';
 import { Injectable } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
-import { Grid, Player, Position } from '@common/interfaces';
+import { Grid, Player } from '@common/interfaces';
+import { Position } from '@common/types';
 import { ActiveGameEvents } from '@common/gateway-events';
 
 @WebSocketGateway({ cors: true })

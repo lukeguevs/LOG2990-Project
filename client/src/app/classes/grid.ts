@@ -1,4 +1,4 @@
-import { GameModes, GameSizes, TileTypes } from '@common/constants';
+import { GameModes, GameSizes, TileTypes } from '@common/enums';
 import { BoardCell } from '@common/interfaces';
 
 export class GridGame {

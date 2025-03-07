@@ -4,8 +4,10 @@ import { ActiveGridService } from '@app/services/active-grid.service';
 import { PlayerService } from '@app/services/player.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { AVATARS } from '@common/avatar';
-import { TILE_IMAGES, Directions } from '@common/constants';
-import { Grid, Position } from '@common/interfaces';
+import { TILE_IMAGES } from '@common/constants';
+import { Grid } from '@common/interfaces';
+import { Directions } from '@common/enums';
+import { Position } from '@common/types';
 
 @Component({
     selector: 'app-active-grid',

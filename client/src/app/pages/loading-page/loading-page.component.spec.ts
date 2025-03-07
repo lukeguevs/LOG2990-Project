@@ -1,10 +1,10 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { LockResponse } from '@app/interfaces/socket-responses';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { MAX_PLAYER } from '@common/constants';
-import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
+import { Player, RoomData, LockResponse } from '@common/interfaces';
+import { VirtualPlayerTypes } from '@common/enums';
 import { LoadingPageComponent } from './loading-page.component';
 import { Router } from '@angular/router';
 import { GameRoomEvents } from '@common/gateway-events';

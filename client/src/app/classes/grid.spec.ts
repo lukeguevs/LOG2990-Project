@@ -1,5 +1,5 @@
 import { GridGame } from '@app/classes/grid';
-import { GameModes, GameSizes } from '@common/constants';
+import { GameModes, GameSizes } from '@common/enums';
 
 describe('GridGame', () => {
     let gridGame: GridGame;

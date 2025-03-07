@@ -1,5 +1,5 @@
-import { TileTypes } from './constants';
-import { Game } from './interfaces';
+import { TileTypes } from './enums';
+import { Game } from './types';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';

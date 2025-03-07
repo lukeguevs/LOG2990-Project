@@ -8,8 +8,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
 import { GameRoomEvents } from '@common/gateway-events';
-import { VirtualPlayerTypes } from '@common/interfaces';
-import { SocketResponse } from '@app/interfaces/socket-responses';
+import { VirtualPlayerTypes } from '@common/enums';
+import { SocketResponse } from '@common/interfaces';
 
 describe('PlayerService', () => {
     let service: PlayerService;

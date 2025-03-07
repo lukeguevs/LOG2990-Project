@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminService } from '@app/services/admin-service';
-import { Game } from '@common/interfaces';
+import { Game } from '@common/types';
 import { of, throwError } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
 

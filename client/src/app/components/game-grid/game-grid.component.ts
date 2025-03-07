@@ -8,7 +8,7 @@ import { AlertService } from '@app/services/alert.service';
 import { GridService } from '@app/services/grid-service.service';
 import { ItemService } from '@app/services/item.service';
 import { TILE_IMAGES, ITEM_IMAGE_MAP } from '@common/constants';
-import {  TileTypes, ItemId } from '@common/enums';
+import { TileTypes, ItemId } from '@common/enums';
 import { BoardCell, Coords, DragStartEvent } from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
 

@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Player, VirtualPlayerTypes } from '@common/interfaces';
+import { Player } from '@common/interfaces';
+import { VirtualPlayerTypes } from '@common/enums';
 import { AVATARS } from '@common/avatar';
 import { CommonModule } from '@angular/common';
 import { PlayerService } from '@app/services/player.service';

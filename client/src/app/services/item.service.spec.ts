@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemService } from './item.service';
-import { GameModes, GameSizes, ItemCounts, ItemTypes } from '@common/constants';
-import { Item, ItemCategory, Section } from '@app/interfaces/items';
+import { GameModes, GameSizes, ItemCounts, ItemTypes, ItemCategory } from '@common/enums';
+import { Item, Section } from '@common/interfaces';
 
 describe('ItemService', () => {
     let service: ItemService;

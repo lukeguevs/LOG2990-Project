@@ -1,6 +1,7 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { ItemTypes, TileTypes } from '@common/constants';
-import { BoardCell, Position } from '@common/interfaces';
+import { ItemTypes, TileTypes } from '@common/enums';
+import { BoardCell } from '@common/interfaces';
+import { Position } from '@common/types';
 
 export interface TestBoardCell {
     tile: TileTypes;

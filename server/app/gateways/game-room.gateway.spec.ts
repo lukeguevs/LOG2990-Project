@@ -4,7 +4,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameRoomEvents } from '@common/gateway-events';
-import { VirtualPlayerTypes } from '@common/interfaces';
+import { VirtualPlayerTypes } from '@common/enums';
 
 describe('GameRoomGateway', () => {
     let gateway: GameRoomGateway;

@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TileBarComponent } from './tile-bar.component';
 import { DragDropService } from '@app/services/drag-drop.service';
 import { GridService } from '@app/services/grid-service.service';
-import { TILE_IMAGES, TileTypes } from '@common/constants';
+import { TILE_IMAGES } from '@common/constants';
+import { TileTypes } from '@common/enums';
 import { BehaviorSubject } from 'rxjs';
 
 describe('TileBarComponent', () => {

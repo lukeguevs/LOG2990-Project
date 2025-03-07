@@ -2,7 +2,7 @@
     <div class="title-container">
         <p class="game-text bar-title">Outil à Objets</p>
     </div>
-    @for (group of groupItems; track group) {
+    @for (group of groupedItems; track group) {
     <ng-container>
         @for (section of filterSectionsByMode(group.sections); track section) {
         <label class="game-text label">{{ section.label }}</label>

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { Game } from '@common/interfaces';
+import { Game } from '@common/types';
 import { HttpMessage } from '@common/http-message';
 import { of, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';

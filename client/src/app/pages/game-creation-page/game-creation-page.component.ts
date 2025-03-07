@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CardsComponent } from '@app/components/game-creation-cards/cards.component';
 import { AdminService } from '@app/services/admin-service';
-import { Game } from '@common/interfaces';
+import { Game } from '@common/types';
 @Component({
     selector: 'app-game-creation-page',
     imports: [CardsComponent, RouterLink],

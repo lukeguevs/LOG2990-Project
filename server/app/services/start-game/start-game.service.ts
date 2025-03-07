@@ -2,7 +2,7 @@ import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { GameService } from '@app/services/action-logic/action-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
-import { ItemTypes } from '@common/constants';
+import { ItemTypes } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 

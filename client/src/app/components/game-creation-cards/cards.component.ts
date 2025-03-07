@@ -1,9 +1,9 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AdminService } from '@app/services/admin-service';
-import { GameModes, GameSizes, Players } from '@common/constants';
+import { GameModes, GameSizes, Players } from '@common/enums';
 import { HttpMessage } from '@common/http-message';
-import { Game } from '@common/interfaces';
+import { Game } from '@common/types';
 import { PlayerService } from '@app/services/player.service';
 import { AlertService } from '@app/services/alert.service';
 import { Subject, takeUntil } from 'rxjs';
