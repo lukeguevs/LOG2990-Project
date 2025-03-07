@@ -1,6 +1,6 @@
 .game-layout {
     gap: 2vmin;
-    height: 90vmin;
+    height: 100vmin;
     width: 100vmin;
     box-sizing: border-box;
 }
@@ -10,21 +10,21 @@
     justify-content: center;
     align-items: center;
     height: fit-content;
-    bottom: 1vmin;
-    left: 50vmin;
+    bottom: 1%;
+    left: 20%;
 }
 
 .timer{
     position: absolute;
-    right: 10vmin;
-    top: 2vmin;
+    right: 10%;
+    top: 2%;
 
 }
 
 .chat-panel {
     position: absolute;
-    left: 5vmin;
-    top: 10vmin;
+    left: 5%;
+    top: 10%;
     flex-direction: column;
     align-items: center;
     gap: 2vmin;
@@ -33,13 +33,13 @@
 
 #finish{
     position: absolute;
-    left: 2vmin;
-    top: 85vmin;
+    left: 2%;
+    top: 85%;
 }
 #action{
     position: absolute;
-    left: 25vmin;
-    top: 85vmin;
+    left: 14%;
+    top: 85%;
 
 }
 
@@ -54,14 +54,15 @@ button:disabled:hover{
 }
 
 .active-game{
-    width: 20vmin;
-    height: 10vmin;
+    width: 10%;
+    height: 5%;
 }
+
 #quit{
     position: absolute;
-    width: 30vmin;
-    top: 85vmin;
-    left: 150vmin;
+    width: 15%;
+    top: 85%;
+    left: 80%;
 }
 #quit:hover{
     background-color: red;
