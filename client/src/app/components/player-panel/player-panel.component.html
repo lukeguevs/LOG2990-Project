@@ -1,0 +1,11 @@
+<div class="player-panel">
+  <img [src]="player.avatar" alt="Avatar du joueur" class="avatar" />
+  <h2>{{ player.name }}</h2>
+  
+  <p>PV : {{ player.currentHP }} / {{ player.maxHP }}</p>
+  <p>Rapidité : {{ player.speed }}</p>
+  <p>Attaque : {{ player.attack }} (Bonus : {{ player.attackBonusDie }})</p>
+  <p>Défense : {{ player.defense }} (Bonus : {{ player.defenseBonusDie }})</p>
+  <p>Points de mouvement restants : {{ player.movementPoints }}</p>
+  <p>Actions restantes : {{ player.actionsRemaining }}</p>
+</div>

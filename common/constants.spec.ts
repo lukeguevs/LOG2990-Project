@@ -120,7 +120,7 @@ export const GAME_DATA = {
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
         ],
         [
-            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: 'StartingPoint', description: '' } },
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },

@@ -8,14 +8,15 @@ import { PlayerService } from '@app/services/player.service';
 import { Grid } from '@common/interfaces';
 import { TimeService } from '@app/services/time.service';
 import { TURN_TIME } from '@common/constants';
+import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent],
     standalone: true,
-})
+});
 export class ActiveGamePageComponent implements OnInit {
     isSaving: boolean = false;
 
