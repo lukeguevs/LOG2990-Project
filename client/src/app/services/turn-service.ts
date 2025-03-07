@@ -1,6 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { Player } from '@common/interfaces';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { PlayerService } from './player.service';
 import { TimeService } from './time.service';
 
 @Injectable({
@@ -14,15 +15,19 @@ export class TurnService implements OnDestroy {
 
     private destroy$ = new Subject<void>();
 
-    constructor(private timeService: TimeService) {
+    constructor(
+        private timeService: TimeService,
+        private playerService: PlayerService
+    ) {
         this.listenToTimer();
     }
 
-    initializeOrder(players: Player[]) {
-        this.players = players;
-        this.currentTurnIndex = 0;
-        this.updateCurrentTurn();
-        this.timeService.startTimer();
+    initializeOrder() {
+        this.playerService.getPlayers().subscribe(players => {
+            this.players = players;
+            this.currentTurnIndex = 0;
+            this.currentTurnSubject.next(this.players[this.currentTurnIndex]);
+        });
     }
 
     private updateCurrentTurn() {

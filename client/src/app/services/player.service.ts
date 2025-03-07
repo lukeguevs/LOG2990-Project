@@ -8,7 +8,7 @@ import { SocketResponse } from '@app/interfaces/socket-responses';
 import { AlertService } from '@app/services/alert.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, Observable} from 'rxjs';
 
 interface SelectAvatarResponse {
     player: Player;
@@ -46,6 +46,10 @@ export class PlayerService implements OnDestroy {
         this.destroy$.next();
         this.destroy$.complete();
         this.socketService.off(GameRoomEvents.KickUpdate);
+    }
+
+    getPlayers(): Observable<Player[]> {
+        return this.http.get<Player[]>(`${baseUrl}/${this.roomId}/players`);
     }
     async validateRoomId(roomId = this.roomId): Promise<string> {
         return new Promise((resolve, reject) => {

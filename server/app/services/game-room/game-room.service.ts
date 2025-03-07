@@ -19,6 +19,15 @@ export class GameRoomService {
     get rooms() {
         return this._rooms;
     }
+
+    getPlayers(roomId: string): Player[] {
+        const room = this._rooms.get(roomId);
+        if (!room) {
+            throw new Error("Room doesn't exist.");
+        }
+        return room.players;
+    }
+
     async createGameRoom(gameId: string): Promise<string> {
         const size = (await this.gameService.getGameById(gameId)).gridSize;
         const roomId = this.generateUniqueRoomId();
