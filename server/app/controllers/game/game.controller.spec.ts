@@ -1,5 +1,5 @@
 import { Game } from '@app/model/database/game';
-import { getValidFakeGame } from '@app/services/game/consts.service';
+import { getValidFakeGame } from '@app/services/game/game-service-constants';
 import { BoardService } from '@app/services/game/game.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
 import { GAME_DATA, validGameId } from '@common/constants.spec';
@@ -28,9 +28,12 @@ describe('BoardController', () => {
             error: jest.fn(),
         };
 
-        startGameService = {} as jest.Mocked<StartGameService>;
-        boardService = createStubInstance(BoardService);
-        startGameService = createStubInstance(StartGameService);
+        startGameService = {
+            initPlayers: jest.fn(),
+            placePlayersOnSP: jest.fn(),
+            getGame: jest.fn(),
+        } as unknown as jest.Mocked<StartGameService>;
+
         const module: TestingModule = await Test.createTestingModule({
             controllers: [BoardController],
             providers: [
@@ -220,8 +223,7 @@ describe('BoardController', () => {
 
     it('startGame() should initialize players and return the map', async () => {
         const game = getValidFakeGame('Classic');
-        startGameService.initPlayers.resolves();
-        startGameService.placePlayersOnSP.resolves(game);
+        startGameService.placePlayersOnSP.mockResolvedValue(game);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -237,7 +239,7 @@ describe('BoardController', () => {
     });
 
     it('startGame() should return INTERNAL_SERVER_ERROR if map cannot be retrieved', async () => {
-        startGameService.getGame.rejects();
+        startGameService.getGame.mockRejectedValue(new Error('Failed to get game'));
 
         const res = {} as unknown as Response;
         res.status = (code) => {
