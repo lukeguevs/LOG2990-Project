@@ -1,13 +1,13 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { AlertService } from '@app/services/alert/alert.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { Grid, Player, PlayerPath } from '@common/interfaces';
+import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { Grid, Player, PlayerPath } from '@common/interfaces';
-import { SocketService } from '@app/services/socket.service';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { PlayerMovementService } from '@app/services/player-movement.service';
-import { AlertService } from '@app/services/alert.service';
-import { Position } from '@common/types';
 
 @Injectable({
     providedIn: 'root',

@@ -1,10 +1,10 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { GridService } from '@app/services/grid-service.service';
-import { ItemService } from '@app/services/item.service';
+import { DragDropService } from '@app/services/drag-drop/drag-drop.service';
+import { GridService } from '@app/services/grid-service/grid-service.service';
+import { ItemService } from '@app/services/item/item.service';
 import { GROUPED_ITEMS } from '@common/constants';
-import { ItemTypes, ItemId } from '@common/enums';
+import { ItemId, ItemTypes } from '@common/enums';
 import { Grid, Item, Section } from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
 

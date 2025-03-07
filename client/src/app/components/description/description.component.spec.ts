@@ -2,12 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { EditorService } from '@app/services/editor.service';
+import { AlertService } from '@app/services/alert/alert.service';
+import { EditorService } from '@app/services/editor/editor.service';
 import { HttpMessage } from '@common/http-message';
 import { Grid } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { DescriptionComponent } from './description.component';
-import { AlertService } from '@app/services/alert.service';
 
 describe('DescriptionComponent', () => {
     let component: DescriptionComponent;

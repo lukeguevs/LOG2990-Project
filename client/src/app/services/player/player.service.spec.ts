@@ -1,15 +1,15 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { PlayerService } from './player.service';
-import { SocketService } from '@app/services/socket.service';
-import { AlertService } from '@app/services/alert.service';
-import { of, Subject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { environment } from 'src/environments/environment';
-import { GameRoomEvents } from '@common/gateway-events';
+import { AlertService } from '@app/services/alert/alert.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { VirtualPlayerTypes } from '@common/enums';
+import { GameRoomEvents } from '@common/gateway-events';
 import { SocketResponse } from '@common/interfaces';
+import { of, Subject } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import { PlayerService } from './player.service';
 
 describe('PlayerService', () => {
     let service: PlayerService;

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Player } from '@common/interfaces';
 import { Observable } from 'rxjs';
-import { SocketService } from './socket.service';
+import { SocketService } from '@app/services/socket/socket.service';
 
 @Injectable({
     providedIn: 'root',

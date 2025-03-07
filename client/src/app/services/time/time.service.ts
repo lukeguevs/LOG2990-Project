@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
-import { TimerEvents } from '@common/gateway-events';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { AlertService } from './alert.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { TURN_TIME } from '@common/constants';
+import { TimerEvents } from '@common/gateway-events';
 import { TimerEndPayload, TimerUpdatePayload } from '@common/interfaces';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Injectable({
     providedIn: 'root',

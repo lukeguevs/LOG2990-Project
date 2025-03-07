@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { GridGame } from '@app/classes/grid';
-import { GridVerifier } from '@app/classes/grid-verifier';
+import { GridVerifier } from '@app/classes/grid-verifier/grid-verifier';
+import { GridGame } from '@app/classes/grid/grid';
 import { GameModes, GameSizes, ItemTypes, TileTypes } from '@common/enums';
 
 describe('GridVerifier', () => {

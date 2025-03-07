@@ -1,22 +1,22 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
-import { SocketService } from '@app/services/socket.service';
-import { AVATARS } from '@common/avatar';
 import { Router } from '@angular/router';
-import {
-    KickPayload,
-    Player,
-    SocketPayload,
-    VirtualPlayerPayload,
-    CreateGameResponse,
-    SelectAvatarResponse,
-    SocketResponse,
-} from '@common/interfaces';
+import { AlertService } from '@app/services/alert/alert.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { AVATARS } from '@common/avatar';
+import { GAME_ROOM_URL } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
-import { AlertService } from '@app/services/alert.service';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import {
+    CreateGameResponse,
+    KickPayload,
+    Player,
+    SelectAvatarResponse,
+    SocketPayload,
+    SocketResponse,
+    VirtualPlayerPayload,
+} from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
-import { GAME_ROOM_URL } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',

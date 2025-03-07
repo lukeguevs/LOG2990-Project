@@ -2,12 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { LockResponse, SocketResponse, Player, RoomData } from '@common/interfaces';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS } from '@common/avatar';
-import { GameRoomEvents } from '@common/gateway-events';
 import { VirtualPlayerTypes } from '@common/enums';
+import { GameRoomEvents } from '@common/gateway-events';
+import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfaces';
 import { interval, Subscription } from 'rxjs';
 
 const MAX_PLAYERS = 6;

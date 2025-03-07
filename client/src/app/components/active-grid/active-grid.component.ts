@@ -1,12 +1,12 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
-import { ActiveGridService } from '@app/services/active-grid.service';
-import { PlayerService } from '@app/services/player.service';
-import { PlayerMovementService } from '@app/services/player-movement.service';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
-import { Grid } from '@common/interfaces';
 import { Directions } from '@common/enums';
+import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 
 @Component({

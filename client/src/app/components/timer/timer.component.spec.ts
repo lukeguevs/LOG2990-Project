@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TimerComponent } from './timer.component';
-import { TimeService } from '@app/services/time.service';
-import { of, Subscription } from 'rxjs';
+import { TimeService } from '@app/services/time/time.service';
 import { TURN_TIME } from '@common/constants';
+import { of, Subscription } from 'rxjs';
+import { TimerComponent } from './timer.component';
 
 describe('TimerComponent', () => {
     let component: TimerComponent;

@@ -7,9 +7,9 @@ import { TimerService } from '@app/services/time/time.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { GameGateway } from './gateways/game-logic.gateway';
-import { GameRoomGateway } from './gateways/game-room.gateway';
-import { TimerGateway } from './gateways/timer.gateway';
+import { GameGateway } from './gateways/game-logic/game-logic.gateway';
+import { GameRoomGateway } from './gateways/game-room/game-room.gateway';
+import { TimerGateway } from './gateways/timer/timer.gateway';
 import { GameService } from './services/action-logic/action-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
 @Module({

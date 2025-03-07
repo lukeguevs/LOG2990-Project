@@ -1,4 +1,4 @@
-import { GridGame } from '@app/classes/grid';
+import { GridGame } from '@app/classes/grid/grid';
 import { GameModes, GameSizes } from '@common/enums';
 
 describe('GridGame', () => {

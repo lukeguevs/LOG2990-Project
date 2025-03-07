@@ -1,13 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
-import { MAX_PLAYER } from '@common/constants';
-import { Player, RoomData, LockResponse } from '@common/interfaces';
-import { VirtualPlayerTypes } from '@common/enums';
-import { LoadingPageComponent } from './loading-page.component';
 import { Router } from '@angular/router';
+import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { MAX_PLAYER } from '@common/constants';
+import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
+import { LockResponse, Player, RoomData } from '@common/interfaces';
+import { LoadingPageComponent } from './loading-page.component';
 
 const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
 const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];

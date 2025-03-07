@@ -2,12 +2,12 @@ import { NgOptimizedImage } from '@angular/common';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
-import { GridVerifier } from '@app/classes/grid-verifier';
-import { Html2CanvasWrapper } from '@app/classes/wrappers';
-import { AlertService } from '@app/services/alert.service';
-import { GridService } from '@app/services/grid-service.service';
-import { GameSizes, TileTypes, ItemId } from '@common/enums';
+import { GridVerifier } from '@app/classes/grid-verifier/grid-verifier';
+import { Html2CanvasWrapper } from '@app/classes/wrapper/wrappers';
+import { AlertService } from '@app/services/alert/alert.service';
+import { GridService } from '@app/services/grid-service/grid-service.service';
 import { GAME_DATA } from '@common/constants.spec';
+import { GameSizes, ItemId, TileTypes } from '@common/enums';
 import { BehaviorSubject } from 'rxjs';
 import { GameGridComponent } from './game-grid.component';
 

@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
-import { DragDropService } from '@app/services/drag-drop.service';
+import { DragDropService } from '@app/services/drag-drop/drag-drop.service';
+import { GridService } from '@app/services/grid-service/grid-service.service';
 import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES } from '@common/constants';
 import { TileTypes } from '@common/enums';
-import { GridService } from '@app/services/grid-service.service';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({

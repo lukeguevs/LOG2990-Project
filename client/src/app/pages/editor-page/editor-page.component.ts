@@ -3,7 +3,7 @@ import { DescriptionComponent } from '@app/components/description/description.co
 import { GameGridComponent } from '@app/components/game-grid/game-grid.component';
 import { ItemBarComponent } from '@app/components/item-bar/item-bar.component';
 import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
-import { GridService } from '@app/services/grid-service.service';
+import { GridService } from '@app/services/grid-service/grid-service.service';
 
 @Component({
     selector: 'app-game-page',

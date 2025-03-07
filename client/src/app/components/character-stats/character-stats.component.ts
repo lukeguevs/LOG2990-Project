@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { PlayerService } from '@app/services/player.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { BASE_STAT, BOOST, MAX_STAT, STAT_PAIRS } from '@common/constants';
 import { StatsType } from '@common/enums';
 import { Stats } from '@common/interfaces';

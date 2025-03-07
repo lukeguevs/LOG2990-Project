@@ -2,7 +2,7 @@ import { GRID_SIZE_ITEMS, VALID_TERRAINS } from '@common/constants';
 import { ItemTypes, TileTypes } from '@common/enums';
 import { BoardCell } from '@common/interfaces';
 import { dfs } from '@common/shared-utils';
-import { GridGame } from './grid';
+import { GridGame } from '@app/classes/grid/grid';
 
 const HALF_PERCENT = 50;
 const FULL_PERCENT = 100;

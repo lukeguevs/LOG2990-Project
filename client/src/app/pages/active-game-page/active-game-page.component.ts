@@ -1,14 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
-import { TimerComponent } from '@app/components/timer/timer.component';
-import { GridService } from '@app/services/grid-service.service';
-import { PlayerMovementService } from '@app/services/player-movement.service';
-import { PlayerService } from '@app/services/player.service';
-import { Grid } from '@common/interfaces';
-import { TimeService } from '@app/services/time.service';
-import { TURN_TIME } from '@common/constants';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
+import { TimerComponent } from '@app/components/timer/timer.component';
+import { GridService } from '@app/services/grid-service/grid-service.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { TimeService } from '@app/services/time/time.service';
+import { TURN_TIME } from '@common/constants';
+import { Grid } from '@common/interfaces';
 
 @Component({
     selector: 'app-active-game-page',
