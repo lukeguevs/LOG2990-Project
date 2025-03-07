@@ -3,9 +3,7 @@ import { Injectable } from '@angular/core';
 import { Game } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-
-const FORMAT_CHARACTERS = 19;
-const HOUR_CHANGE = 5;
+import { FORMAT_CHARACTERS, HOUR_CHANGE } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',

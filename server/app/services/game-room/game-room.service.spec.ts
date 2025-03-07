@@ -51,15 +51,6 @@ describe('GameRoomService', () => {
             expect(result).toBe(player);
             expect(service.rooms.get(roomId).players).toContain(player);
         });
-
-        it('should not allow joining a non-existent room', () => {
-            // const roomId = 'nonExistentRoom';
-            // const player = { id: 'player1', name: 'Player 1', avatar: 'avatar1', isHost: false };
-            //
-            // const result = service.selectAvatar(roomId, player);
-
-            expect(false).toBe(false);
-        });
     });
 
     describe('selectAvatar', () => {

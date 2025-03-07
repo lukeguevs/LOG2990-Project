@@ -18,7 +18,6 @@ describe('AppComponent', () => {
             url: '/test',
         });
 
-        // @ts-ignore
         await TestBed.configureTestingModule({
             imports: [AppComponent],
             providers: [

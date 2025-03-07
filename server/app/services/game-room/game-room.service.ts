@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Player, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
+import { Player, PlayerDisconnect, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
 import { AVATARS } from '@common/avatar';
 import { BASE_STAT, MAX_STAT, MIN_PLAYER, MAX_PLAYER } from '@common/constants';
 import { BoardService } from '@app/services/game/game.service';
@@ -101,7 +101,7 @@ export class GameRoomService {
     removeRoom(roomId: string) {
         this._rooms.delete(roomId);
     }
-    removeClientFromRooms(client: Socket) {
+    removeClientFromRooms(client: Socket): PlayerDisconnect {
         for (const [roomId, room] of this._rooms.entries()) {
             const index = room.players.findIndex((player) => player.id === client.id);
             if (index !== -1) {

@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Get, Param, HttpCode, HttpStatus, HttpException, Logger } from '@nestjs/common';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { CreateGameResponse, Player } from '@common/interfaces';
+import { CreateGameResponse, SelectAvatarPayload } from '@common/interfaces';
 
 @Controller('game-room')
 export class GameRoomController {
@@ -35,7 +35,7 @@ export class GameRoomController {
     }
     @Post('selectAvatar')
     @HttpCode(HttpStatus.CREATED)
-    selectAvatar(@Body() payload: { roomId: string; player: Player }) {
+    selectAvatar(@Body() payload: SelectAvatarPayload) {
         const player = this.gameRoomService.selectAvatar(payload.roomId, payload.player);
         if (player) {
             return {

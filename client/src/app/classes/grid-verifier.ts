@@ -1,9 +1,10 @@
-import { GRID_SIZE_ITEMS, ItemTypes, TileTypes } from '@common/constants';
+import { GRID_SIZE_ITEMS, ItemTypes, TileTypes, VALID_TERRAINS } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
+import { dfs } from '@common/shared-utils';
 import { GridGame } from './grid';
 
-const FIFTY = 50;
-const HUNDRED = 100;
+const HALF_PERCENT = 50;
+const FULL_PERCENT = 100;
 export class GridVerifier {
     game: GridGame;
 
@@ -16,7 +17,7 @@ export class GridVerifier {
             errors += this.areTerrainsAccessible(game);
         }
 
-        if (this.calculateTerrainPercentage(grid) < FIFTY) {
+        if (this.calculateTerrainPercentage(grid) < HALF_PERCENT) {
             errors += `-Les tuiles de terrain occupent seulement ${Math.floor(this.calculateTerrainPercentage(grid))}% de la carte.
             DOIT ÊTRE >= 50%. \n`;
         }
@@ -84,7 +85,7 @@ export class GridVerifier {
         const terrainTiles = [TileTypes.WATER, TileTypes.ICE, TileTypes.DEFAULT];
         const totalTiles = grid.length * grid[0].length;
         const totalTerrainTiles = grid.flat().filter((tile) => terrainTiles.includes(tile.tile as TileTypes)).length;
-        return (totalTerrainTiles / totalTiles) * HUNDRED;
+        return (totalTerrainTiles / totalTiles) * FULL_PERCENT;
     }
 
     private static allStartingPointsPlaced(game: GridGame): boolean {
@@ -95,58 +96,26 @@ export class GridVerifier {
 
     private static areTerrainsAccessible(game: GridGame): string {
         let error = '';
-
         const rows = game.grid.length;
         const cols = game.grid[0].length;
-        const validTerrains: Set<TileTypes> = new Set([TileTypes.WATER, TileTypes.ICE, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
-
-        const dfs = (x: number, y: number, visitedTiles: Set<string>) => {
-            visitedTiles.add(`${x},${y}`);
-            const directions = [
-                [0, 1],
-                [1, 0],
-                [0, -1],
-                [-1, 0],
-            ];
-
-            for (const [dx, dy] of directions) {
-                const newX = x + dx;
-                const newY = y + dy;
-
-                if (
-                    newX >= 0 &&
-                    newX < rows &&
-                    newY >= 0 &&
-                    newY < cols &&
-                    validTerrains.has(game.grid[newX][newY]?.tile as TileTypes) &&
-                    !visited.has(`${newX},${newY}`)
-                ) {
-                    dfs(newX, newY, visited);
-                }
-            }
-        };
-
         let startX = 0;
         let startY = 0;
-
         const terrainSet = new Set<string>();
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
                 const tileName = game.grid[i][j]?.tile as TileTypes;
-                if (validTerrains.has(tileName)) {
+                if (VALID_TERRAINS.has(tileName)) {
                     terrainSet.add(`${i},${j}`);
                     startX = i;
                     startY = j;
                 }
             }
         }
-
         if (terrainSet.size === 0) {
             error += '-Pas toutes les tuiles sont accessibles.\n';
         }
-
         const visited = new Set<string>();
-        dfs(startX, startY, visited);
+        dfs({ x: startX, y: startY }, game.grid, visited);
 
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
