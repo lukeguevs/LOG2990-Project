@@ -1,35 +1,50 @@
 import { Injectable } from '@angular/core';
+import { PlayerService } from '@app/services/player.service';
+import { SocketService } from '@app/services/socket.service';
+import { TimerEvents } from '@common/gateway-events';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { AlertService } from './alert.service';
+import { TURN_TIME } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
 })
 export class TimeService {
-    // TODO : Permettre plus qu'une minuterie à la fois
-    private interval: number | undefined;
-    private readonly tick = 1000;
+    private time$ = new BehaviorSubject<number | string>('--');
 
-    private counter = 0;
-    get time() {
-        return this.counter;
-    }
-    private set time(newTime: number) {
-        this.counter = newTime;
+    constructor(
+        private socketService: SocketService,
+        private playerService: PlayerService,
+        private alertService: AlertService,
+    ) {
+        this.setupListeners();
     }
 
-    startTimer(startValue: number) {
-        if (this.interval) return;
-        this.time = startValue;
-        this.interval = window.setInterval(() => {
-            if (this.time > 0) {
-                this.time--;
-            } else {
-                this.stopTimer();
-            }
-        }, this.tick);
+    startTimer(startValue: number = TURN_TIME) {
+        const roomId = this.playerService.roomId;
+        if (roomId) {
+            this.socketService.sendMessage(TimerEvents.StartTimer, { roomId, startValue });
+        }
     }
 
     stopTimer() {
-        clearInterval(this.interval);
-        this.interval = undefined;
+        const roomId = this.playerService.roomId;
+        if (roomId) {
+            this.socketService.sendMessage(TimerEvents.StopTimer, { roomId });
+        }
+    }
+
+    getTimeObservable(): Observable<number | string> {
+        return this.time$.asObservable();
+    }
+
+    private setupListeners() {
+        this.socketService.on<{ roomId: string; timeLeft: number }>(TimerEvents.TimerUpdate, (data) => {
+            this.time$.next(data.timeLeft);
+        });
+
+        this.socketService.on<{ roomId: string; message: string }>(TimerEvents.TimerEnd, (data) => {
+            this.alertService.alert(data.message);
+        });
     }
 }

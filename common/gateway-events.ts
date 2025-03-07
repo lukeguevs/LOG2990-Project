@@ -17,3 +17,10 @@ export enum ActiveGameEvents {
     MovePlayer = 'movePlayer',
     PlayerPath = 'playerPath',
 }
+
+export enum TimerEvents{
+    StartTimer = 'start-timer',
+    StopTimer = 'stop-timer',
+    TimerUpdate = 'timer-update',
+    TimerEnd = 'timer-end',
+}

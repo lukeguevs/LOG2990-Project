@@ -1,31 +1,45 @@
 import { Game } from '@app/model/database/game';
+import { getValidFakeGame } from '@app/services/game/game-service-constants';
 import { BoardService } from '@app/services/game/game.service';
+import { StartGameService } from '@app/services/start-game/start-game.service';
 import { GAME_DATA, validGameId } from '@common/constants.spec';
-import { HttpStatus } from '@nestjs/common';
+import { HttpStatus, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
-import { createStubInstance, SinonStubbedInstance } from 'sinon';
 import { BoardController } from './game.controller';
-import { StartGameService } from '@app/services/start-game/start-game.service';
 
 describe('BoardController', () => {
     let controller: BoardController;
-    let boardService: SinonStubbedInstance<BoardService>;
-    let startGameService: SinonStubbedInstance<StartGameService>;
+    let boardService: jest.Mocked<BoardService>;
+    let startGameService: jest.Mocked<StartGameService>;
 
     beforeEach(async () => {
-        boardService = createStubInstance(BoardService);
+        boardService = {
+            getAllGames: jest.fn(),
+            getGameById: jest.fn(),
+            validateAndSaveGame: jest.fn(),
+            modifyGame: jest.fn(),
+            deleteGameById: jest.fn(),
+            toggleGameVisibility: jest.fn(),
+        } as unknown as jest.Mocked<BoardService>;
+
+        const mockLogger = {
+            log: jest.fn(),
+            error: jest.fn(),
+        };
+
+        startGameService = {
+            initPlayers: jest.fn(),
+            placePlayersOnSP: jest.fn(),
+            getGame: jest.fn(),
+        } as unknown as jest.Mocked<StartGameService>;
+
         const module: TestingModule = await Test.createTestingModule({
             controllers: [BoardController],
             providers: [
-                {
-                    provide: BoardService,
-                    useValue: boardService,
-                },
-                {
-                    provide: StartGameService,
-                    useValue: startGameService,
-                },
+                { provide: BoardService, useValue: boardService },
+                { provide: StartGameService, useValue: startGameService },
+                { provide: Logger, useValue: mockLogger },
             ],
         }).compile();
 
@@ -39,7 +53,7 @@ describe('BoardController', () => {
     it('getAllGames() should return all games', async () => {
         const fakeGames = [new Game(), new Game()];
 
-        boardService.getAllGames.resolves(fakeGames);
+        boardService.getAllGames.mockResolvedValue(fakeGames);
 
         const res = {} as unknown as Response;
 
@@ -56,7 +70,7 @@ describe('BoardController', () => {
     });
 
     it('getAllGames() should return INTERNAL_SERVER_ERROR when service unable to fetch games', async () => {
-        boardService.getAllGames.rejects();
+        boardService.getAllGames.mockRejectedValue([]);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -70,7 +84,7 @@ describe('BoardController', () => {
 
     it('getGame() should return the game', async () => {
         const fakeGame = new Game();
-        boardService.getGameById.resolves(fakeGame);
+        boardService.getGameById.mockResolvedValue(fakeGame);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -86,7 +100,7 @@ describe('BoardController', () => {
     });
 
     it('getGame() should return NOT_FOUND when service unable to fetch the game', async () => {
-        boardService.getGameById.rejects();
+        boardService.getGameById.mockRejectedValue([]);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -123,7 +137,7 @@ describe('BoardController', () => {
     });
 
     it('editingGame() should succeed if service able to modify the game', async () => {
-        boardService.modifyGame.resolves();
+        boardService.modifyGame.mockResolvedValue([]);
 
         const res = {
             status: jest.fn().mockReturnThis(),
@@ -138,7 +152,7 @@ describe('BoardController', () => {
     });
 
     it('editingGame() should return NOT_FOUND if service is not able modify the game', async () => {
-        boardService.modifyGame.rejects();
+        boardService.modifyGame.mockResolvedValue(['Validation failed']);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -151,7 +165,7 @@ describe('BoardController', () => {
     });
 
     it('deleteGame() should succeed if service able to delete the game', async () => {
-        boardService.deleteGameById.resolves();
+        boardService.deleteGameById.mockResolvedValue(undefined);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -164,7 +178,7 @@ describe('BoardController', () => {
     });
 
     it('deleteGame() should return NOT_FOUND when service cannot delete the game', async () => {
-        boardService.deleteGameById.rejects();
+        boardService.deleteGameById.mockRejectedValue(undefined);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -177,7 +191,7 @@ describe('BoardController', () => {
     });
 
     it('updateVisibility() should succeed if service able to update game visibility', async () => {
-        boardService.toggleGameVisibility.resolves(GAME_DATA);
+        boardService.toggleGameVisibility.mockResolvedValue(GAME_DATA);
 
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -193,7 +207,7 @@ describe('BoardController', () => {
     });
 
     it('updateVisibility() should return INTERNAL_SERVER_ERROR if service unable to update game visibility', async () => {
-        boardService.toggleGameVisibility.rejects();
+        boardService.toggleGameVisibility.mockRejectedValue(undefined);
         const res = {} as unknown as Response;
         res.status = (code) => {
             expect(code).toEqual(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -206,4 +220,39 @@ describe('BoardController', () => {
 
         await controller.updateVisibility('', res);
     });
+
+    it('startGame() should initialize players and return the map', async () => {
+        const game = getValidFakeGame('Classic');
+        startGameService.placePlayersOnSP.mockResolvedValue(game);
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.OK);
+            return res;
+        };
+        res.json = (map) => {
+            expect(map).toEqual(game);
+            return res;
+        };
+
+        await controller.startGame(FAKE_ROOM_ID, res);
+    });
+
+    it('startGame() should return INTERNAL_SERVER_ERROR if map cannot be retrieved', async () => {
+        startGameService.getGame.mockRejectedValue(new Error('Failed to get game'));
+
+        const res = {} as unknown as Response;
+        res.status = (code) => {
+            expect(code).toEqual(HttpStatus.INTERNAL_SERVER_ERROR);
+            return res;
+        };
+        res.send = (message) => {
+            expect(message).toEqual('Erreur lors du démarrage du jeu');
+            return res;
+        };
+
+        await controller.startGame(FAKE_ROOM_ID, res);
+    });
+
+    const FAKE_ROOM_ID = 'room123';
 });

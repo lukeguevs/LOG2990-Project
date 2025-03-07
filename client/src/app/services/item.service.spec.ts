@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemService } from './item.service';
-import { GameSizes, ItemCounts, ItemTypes } from '@common/constants';
-import { Item, Section } from '@app/interfaces/items';
+import { GameModes, GameSizes, ItemCounts, ItemTypes } from '@common/constants';
+import { Item, ItemCategory, Section } from '@app/interfaces/items';
 
 describe('ItemService', () => {
     let service: ItemService;
@@ -53,7 +53,7 @@ describe('ItemService', () => {
         });
 
         it('should filter items for MED map size', () => {
-            service.mapSize = GameSizes.MED;
+            service.mapSize = GameSizes.MEDIUM;
             const result = service.filterItemsByMapSize(items);
             expect(result.length).toBe(Math.ceil(ItemCounts.MED_ITEM / 2));
             expect(result[0].length).toBe(2);
@@ -78,18 +78,18 @@ describe('ItemService', () => {
         let sections: Section[];
 
         beforeEach(() => {
-            sections = [{ label: 'Drapeau' } as Section, { label: 'Other' } as Section];
+            sections = [{ label: ItemCategory.FLAG } as Section, { label: ItemCategory.RANDOM } as Section];
         });
 
         it('should filter out "Drapeau" section in Classic mode', () => {
-            service.mode = 'Classic';
+            service.mode = GameModes.CLASSIC;
             const result = service.filterSectionsByMode(sections);
             expect(result.length).toBe(1);
-            expect(result[0].label).toBe('Other');
+            expect(result[0].label).toBe(ItemCategory.RANDOM);
         });
 
         it('should return all sections in non-Classic mode', () => {
-            service.mode = 'CTF';
+            service.mode = GameModes.CTF;
             const result = service.filterSectionsByMode(sections);
             expect(result).toEqual(sections);
         });

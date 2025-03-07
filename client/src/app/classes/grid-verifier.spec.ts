@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GridGame } from '@app/classes/grid';
 import { GridVerifier } from '@app/classes/grid-verifier';
-import { GameSizes, ItemTypes, TileTypes } from '@common/constants';
+import { GameModes, GameSizes, ItemTypes, TileTypes } from '@common/constants';
 
 describe('GridVerifier', () => {
     let game: GridGame;
@@ -10,7 +10,7 @@ describe('GridVerifier', () => {
         TestBed.configureTestingModule({
             providers: [GridVerifier],
         });
-        game = new GridGame(GameSizes.SMALL, 'Classic');
+        game = new GridGame(GameSizes.SMALL, GameModes.CLASSIC);
 
         game.grid[0][0].item.name = ItemTypes.STARTING_POINT;
         game.grid[0][1].item.name = ItemTypes.STARTING_POINT;
@@ -54,7 +54,7 @@ describe('GridVerifier', () => {
         });
 
         it('should return an error if the flag is not placed in CTF mode', () => {
-            game.gameMode = 'CTF';
+            game.gameMode = GameModes.CTF;
             game.grid[2][3].item.name = '';
 
             const errors = GridVerifier.validateGameMapFromFrontend(game);

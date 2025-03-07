@@ -46,6 +46,10 @@ export class ActiveGridComponent implements OnInit {
         }
     }
 
+    isDefined() {
+        return this._grid;
+    }
+
     getTileImage(rowIndex: number, colIndex: number) {
         return TILE_IMAGES.get(this.grid.board[rowIndex][colIndex].tile) as string;
     }

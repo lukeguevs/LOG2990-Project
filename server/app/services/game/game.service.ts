@@ -1,7 +1,8 @@
 import { Game, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { TileTypes, ItemTypes } from '@common/constants';
+import { GameModes, ItemTypes, TileTypes, VALID_TERRAINS } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
+import { dfs } from '@common/shared-utils';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -91,90 +92,35 @@ export class BoardService {
     }
     async validateGameMapFromFrontend(gameData: CreateGameDto): Promise<string[]> {
         const errors: string[] = [];
-        const board = gameData.board;
-        const rows = gameData.gridSize;
-        const cols = gameData.gridSize;
+        const { board, gridSize } = gameData;
 
-        for (let row = 0; row < rows; row++) {
-            for (let col = 0; col < cols; col++) {
-                const tile = board[row]?.[col]?.tile;
-                if (tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR) {
-                    const isValidDoor = this.isDoorValid(board, row, col);
-                    if (!isValidDoor) {
-                        errors.push(`Placement de porte invalide a ligne ${row + 1}, colonne ${col + 1}.`);
-                    }
-                }
-            }
-        }
+        this.validateDoors(board, gridSize, errors);
+        this.validateAccessibility(board, errors);
+        this.validateTerrainCoverage(board, errors);
+        this.validateGameRules(gameData, errors);
 
-        if (!this.areTerrainsAccessible(board)) {
-            errors.push('Certaines tuiles sont inaccessibles');
-        }
-
-        const terrainPercentage = this.calculateTerrainPercentage(board);
-        if (terrainPercentage <= percentageAccepted) {
-            errors.push(`Tuiles de terrain occupent seulement ${terrainPercentage}% de la map.`);
-        }
-
-        if (!this.allStartingPointsPlaced(gameData)) {
-            errors.push('Pas tous les points de departs ont ete placees');
-        }
-
-        if (!this.correctNumberOfItemsPlaced(gameData)) {
-            errors.push("Pas assez d'items ont ete places");
-        }
-
-        if (gameData.gameMode === 'CTF' && !this.isFlagPlaced(board)) {
-            errors.push('Flag pas place pour mode Capture The Flag.');
-        }
-
-        if (!this.validateItems(board)) {
-            errors.push('les items ne peuvent pas etre sur des tuiles de Mur');
-        }
-
-        if (errors.length > 0) {
-            this.logger.log(errors);
-            throw new HttpException(errors, HttpStatus.BAD_REQUEST);
-        }
+        if (errors.length) throw new HttpException(errors, HttpStatus.BAD_REQUEST);
 
         return errors;
     }
 
     async modifyGame(gameId: string, updatedData: CreateGameDto): Promise<string[]> {
-        const errors: string[] = [];
-
-        const validationErrors = await this.validateGameMapFromFrontend(updatedData);
-        if (validationErrors.length > 0) {
-            throw new HttpException(validationErrors, HttpStatus.BAD_REQUEST);
-        }
+        const errors: string[] = await this.validateGameMapFromFrontend(updatedData);
+        if (errors.length) throw new HttpException(errors, HttpStatus.BAD_REQUEST);
 
         try {
             const existingGame = await this.gameModel.findOneAndUpdate(
                 { _id: gameId },
-                {
-                    $set: {
-                        name: updatedData.name,
-                        description: updatedData.description,
-                        gameMode: updatedData.gameMode,
-                        isHidden: updatedData.isHidden,
-                        gridSize: updatedData.gridSize,
-                        imagePayload: updatedData.imagePayload,
-                        board: updatedData.board,
-                        lastModified: new Date().toISOString(),
-                    },
-                },
+                { ...updatedData, lastModified: new Date().toISOString() },
                 { new: true, upsert: false },
             );
 
             if (!existingGame) {
-                this.logger.error(`Jeu avec ID ${gameId} pas trouve. Le jeu a ete supprime.`);
-                updatedData.lastModified = new Date().toISOString();
-                const newGame = new this.gameModel(updatedData);
-                await newGame.save();
-                this.logger.log(`Jeu avec ID ${gameId} n'existait pas. Nouveau jeu sauvegarde avec succes.`);
-            } else {
-                this.logger.log(`Jeu avec ID ${gameId} modifie avec succes.`);
+                this.logger.error(`Jeu avec ID ${gameId} pas trouvé. Création d'un nouveau jeu.`);
+                await new this.gameModel({ ...updatedData, lastModified: new Date().toISOString() }).save();
             }
+
+            this.logger.log(`Jeu avec ID ${gameId} ${existingGame ? 'modifié' : 'créé'} avec succès.`);
         } catch (error) {
             this.logger.error('Erreur lors de la modification du jeu:', error);
             throw new HttpException('Erreur lors de la modification du jeu.', HttpStatus.INTERNAL_SERVER_ERROR);
@@ -183,55 +129,65 @@ export class BoardService {
         return errors;
     }
 
+    private validateDoors(board: BoardCell[][], gridSize: number, errors: string[]) {
+        for (let row = 0; row < gridSize; row++) {
+            for (let col = 0; col < gridSize; col++) {
+                const tile = board[row]?.[col]?.tile;
+                if ([TileTypes.DOOR, TileTypes.OPENED_DOOR].includes(tile) && !this.isDoorValid(board, row, col)) {
+                    errors.push(`Placement de porte invalide à ligne ${row + 1}, colonne ${col + 1}.`);
+                }
+            }
+        }
+    }
+
+    private validateAccessibility(board: BoardCell[][], errors: string[]) {
+        if (!this.areTerrainsAccessible(board)) {
+            errors.push('Certaines tuiles sont inaccessibles');
+        }
+    }
+
+    private validateTerrainCoverage(board: BoardCell[][], errors: string[]) {
+        const terrainPercentage = this.calculateTerrainPercentage(board);
+        if (terrainPercentage <= percentageAccepted) {
+            errors.push(`Tuiles de terrain occupent seulement ${terrainPercentage}% de la map.`);
+        }
+    }
+
+    private validateGameRules(gameData: CreateGameDto, errors: string[]) {
+        if (!this.allStartingPointsPlaced(gameData)) errors.push('Pas tous les points de départ ont été placés');
+        if (!this.correctNumberOfItemsPlaced(gameData)) errors.push("Pas assez d'items ont été placés");
+        if (gameData.gameMode === GameModes.CTF && !this.isFlagPlaced(gameData.board)) errors.push('Flag pas placé pour mode Capture The Flag.');
+        if (!this.validateItems(gameData.board)) errors.push('Les items ne peuvent pas être sur des tuiles de Mur');
+    }
+    private isWall(tile: TileTypes): boolean {
+        return tile === TileTypes.WALL;
+    }
+
+    private isValidTerrain(tile: TileTypes, terrain: Set<TileTypes>): boolean {
+        return terrain.has(tile);
+    }
+
     private isDoorValid(board: BoardCell[][], row: number, col: number): boolean {
         const terrain = [TileTypes.DEFAULT, TileTypes.ICE, TileTypes.WATER];
+        const terrainSet = new Set(terrain);
 
         const tileUp = (board[row - 1] as BoardCell[])[col].tile as TileTypes;
         const tileDown = (board[row + 1] as BoardCell[])[col].tile as TileTypes;
         const tileLeft = (board[row] as BoardCell[])[col - 1].tile as TileTypes;
         const tileRight = (board[row] as BoardCell[])[col + 1].tile as TileTypes;
 
-        const horizontalValid = tileLeft === TileTypes.WALL && tileRight === TileTypes.WALL && terrain.includes(tileUp) && terrain.includes(tileDown);
-
-        const verticalValid = tileUp === TileTypes.WALL && tileDown === TileTypes.WALL && terrain.includes(tileLeft) && terrain.includes(tileRight);
-
+        const horizontalValid =
+            this.isWall(tileLeft) && this.isWall(tileRight) && this.isValidTerrain(tileUp, terrainSet) && this.isValidTerrain(tileDown, terrainSet);
+        const verticalValid =
+            this.isWall(tileUp) && this.isWall(tileDown) && this.isValidTerrain(tileLeft, terrainSet) && this.isValidTerrain(tileRight, terrainSet);
         return horizontalValid || verticalValid;
     }
 
     private areTerrainsAccessible(board: BoardCell[][]): boolean {
         const rows = board.length;
         const cols = board[0].length;
-        const validTerrains = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
-
-        const dfs = (x: number, y: number, visitedCells: Set<string>) => {
-            visitedCells.add(`${x},${y}`);
-            const directions = [
-                [0, 1],
-                [1, 0],
-                [0, -1],
-                [-1, 0],
-            ];
-
-            for (const [dx, dy] of directions) {
-                const newX = x + dx;
-                const newY = y + dy;
-
-                if (
-                    newX >= 0 &&
-                    newX < rows &&
-                    newY >= 0 &&
-                    newY < cols &&
-                    validTerrains.has(board[newX][newY].tile) &&
-                    !visitedCells.has(`${newX},${newY}`)
-                ) {
-                    dfs(newX, newY, visited);
-                }
-            }
-        };
-
         let startX = -1;
         let startY = -1;
-
         const terrainSet = new Set<string>();
         for (let i = 0; i < rows; i++) {
             for (let j = 0; j < cols; j++) {
@@ -241,19 +197,16 @@ export class BoardService {
                     startX = i;
                     startY = j;
                 }
-                if (validTerrains.has(tileName)) {
+                if (VALID_TERRAINS.has(tileName)) {
                     terrainSet.add(`${i},${j}`);
                 }
             }
         }
-
         if (startX === -1 || startY === -1) {
             return false;
         }
-
         const visited = new Set<string>();
-        dfs(startX, startY, visited);
-
+        dfs({ x: startX, y: startY }, board, visited);
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
                 return false;

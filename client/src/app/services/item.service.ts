@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { GameSizes, ItemCounts, ItemTypes } from '@common/constants';
-import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
+import { GameModes, GameSizes, ItemCounts, ItemTypes } from '@common/constants';
+import { groupedItems, Item, ItemCategory, ItemId, Section } from '@app/interfaces/items';
 
 @Injectable({
     providedIn: 'root',
@@ -28,7 +28,7 @@ export class ItemService {
                 case GameSizes.SMALL:
                     itemCount = ItemCounts.SMALL_ITEM;
                     break;
-                case GameSizes.MED:
+                case GameSizes.MEDIUM:
                     itemCount = ItemCounts.MED_ITEM;
                     break;
                 case GameSizes.BIG:
@@ -43,8 +43,8 @@ export class ItemService {
         return items.slice(0, Math.ceil(itemCount / 2)).map((row) => row.slice(0, 2));
     }
     filterSectionsByMode(sections: Section[]): Section[] {
-        if (this._mode === 'Classic') {
-            return sections.filter((section) => section.label !== 'Drapeau');
+        if (this._mode === GameModes.CLASSIC) {
+            return sections.filter((section) => section.label !== ItemCategory.FLAG);
         }
         return sections;
     }

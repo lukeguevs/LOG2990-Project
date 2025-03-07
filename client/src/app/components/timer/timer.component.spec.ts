@@ -1,0 +1,64 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TimerComponent } from './timer.component';
+import { TimeService } from '@app/services/time.service';
+import { of, Subscription } from 'rxjs';
+import { TURN_TIME } from '@common/constants';
+
+describe('TimerComponent', () => {
+    let component: TimerComponent;
+    let fixture: ComponentFixture<TimerComponent>;
+    let mockTimeService: jasmine.SpyObj<TimeService>;
+
+    const TIME_BELOW_THRESHOLD = 3;
+    const TIME_ABOVE_THRESHOLD = 6;
+
+    beforeEach(async () => {
+        mockTimeService = jasmine.createSpyObj('TimeService', ['getTimeObservable', 'startTimer', 'stopTimer']);
+        mockTimeService.getTimeObservable.and.returnValue(of(TURN_TIME));
+
+        await TestBed.configureTestingModule({
+            imports: [TimerComponent],
+            providers: [{ provide: TimeService, useValue: mockTimeService }],
+        }).compileComponents();
+
+        fixture = TestBed.createComponent(TimerComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
+
+    it('should create the component', () => {
+        expect(component).toBeTruthy();
+    });
+
+    it('should subscribe to TimeService and update time', () => {
+        expect(component.time).toBe(TURN_TIME);
+    });
+
+    it('should call startTimer() on TimeService when startTimer() is triggered', () => {
+        component.startTimer();
+        expect(mockTimeService.startTimer).toHaveBeenCalled();
+    });
+
+    it('should call stopTimer() on TimeService when stopTimer() is triggered', () => {
+        component.stopTimer();
+        expect(mockTimeService.stopTimer).toHaveBeenCalled();
+    });
+
+    it('should return true for isLowTime() if time <= 5', () => {
+        component.time = TIME_BELOW_THRESHOLD;
+        expect(component.isLowTime()).toBeTrue();
+    });
+
+    it('should return false for isLowTime() if time > 5', () => {
+        component.time = TIME_ABOVE_THRESHOLD;
+        expect(component.isLowTime()).toBeFalse();
+    });
+
+    it('should unsubscribe from TimeService on destroy', () => {
+        component['timerSubscription'] = jasmine.createSpyObj<Subscription>('Subscription', ['unsubscribe']); // ✅ Typage propre
+
+        component.ngOnDestroy();
+
+        expect(component['timerSubscription'].unsubscribe).toHaveBeenCalled();
+    });
+});

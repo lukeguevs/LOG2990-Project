@@ -1,14 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { PlayerService } from '@app/services/player.service';
-import { BASE_STAT, BOOST, MAX_STAT } from '@common/constants';
-
-export interface Stats {
-    life: number;
-    speed: number;
-    attack: number;
-    defense: number;
-}
+import { BASE_STAT, BOOST, MAX_STAT, statPairs, StatsType } from '@common/constants';
+import { Stats } from '@common/interfaces';
 
 @Component({
     selector: 'app-character-stats',
@@ -20,28 +14,36 @@ export interface Stats {
 export class CharacterStatsComponent {
     @Output() isValidChange = new EventEmitter<boolean>();
 
-    isValid: boolean = false;
-    stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
-    max: number = MAX_STAT;
+    protected readonly statsType = StatsType;
+    private _stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
+    private max: number = MAX_STAT;
+    private isValid: boolean = false;
 
     constructor(private playerService: PlayerService) {
         this.playerService.player.stats = this.stats;
     }
-
+    get stats(): Stats {
+        return this._stats;
+    }
+    set stats(stats: Stats) {
+        this._stats = stats;
+    }
     canValidate(): boolean {
-        return (this.stats.life === this.max || this.stats.speed === this.max) && (this.stats.attack === this.max || this.stats.defense === this.max);
+        return this.isLifeOrSpeedMax() && this.isAttackOrDefenseMax();
     }
 
-    toggleStatLS(statType: 'life' | 'speed') {
-        const oppositeStat = statType === 'life' ? 'speed' : 'life';
+    toggleStat(statType: StatsType.LIFE | StatsType.SPEED | StatsType.ATTACK | StatsType.DEFENSE) {
+        const oppositeStat = statPairs[statType];
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
     }
 
-    toggleStatAD(statType: 'attack' | 'defense') {
-        const oppositeStat = statType === 'attack' ? 'defense' : 'attack';
-        this.boostStat(this.stats[statType], oppositeStat, statType);
-        this.updateValidationAndPlayerService();
+    private isLifeOrSpeedMax(): boolean {
+        return [this.stats.life, this.stats.speed].includes(this.max);
+    }
+
+    private isAttackOrDefenseMax(): boolean {
+        return [this.stats.attack, this.stats.defense].includes(this.max);
     }
 
     private boostStat(currentStat: number, oppositeStat: keyof Stats, statType: keyof Stats) {

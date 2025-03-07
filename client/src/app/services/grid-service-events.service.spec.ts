@@ -42,6 +42,23 @@ describe('GridService', () => {
         beforeEach(() => {
             mockEvent = new MouseEvent('mousemove');
             preventDefaultSpy = spyOn(mockEvent, 'preventDefault');
+            const mockData = JSON.parse(JSON.stringify(GAME_DATA));
+            mockData.board[0][0].item.name = ItemId.Item7;
+            const mockItem = document.createElement('div');
+            const getItemSpy = spyOn(document, 'getElementById');
+            mockItem.id = ItemId.Item7;
+            getItemSpy.and.returnValue(mockItem);
+            sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
+            service['init']();
+            service.isDragging = true;
+            const mockParent = document.createElement('div');
+            mockParent.classList.add('tile');
+            mockParent.setAttribute('data-row', '0');
+            mockParent.setAttribute('data-col', '0');
+
+            const mockTarget = document.createElement('div');
+            mockParent.appendChild(mockTarget);
+            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
         });
 
         it('should set isMoving to true', () => {
@@ -64,27 +81,10 @@ describe('GridService', () => {
         });
 
         it('should update tile and handle existing item if target has data-row and data-col attributes', () => {
-            const mockData = JSON.parse(JSON.stringify(GAME_DATA));
-            mockData.board[0][0].item.name = ItemId.Item7;
-            const mockItem = document.createElement('div');
-            const getItemSpy = spyOn(document, 'getElementById');
-            mockItem.id = ItemId.Item7;
-            getItemSpy.and.returnValue(mockItem);
-            sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
-            service['init']();
-            service.isDragging = true;
-            const mockParent = document.createElement('div');
-            mockParent.classList.add('tile');
-            mockParent.setAttribute('data-row', '0');
-            mockParent.setAttribute('data-col', '0');
-
-            const mockTarget = document.createElement('div');
-            mockParent.appendChild(mockTarget);
-            Object.defineProperty(mockEvent, 'target', { value: mockTarget });
-            // @ts-ignore
-            const updateTileSpy = spyOn(service, 'updateTile');
-            // @ts-ignore
-            spyOn(service, 'handleTileUpdate');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const updateTileSpy = spyOn(service as any, 'updateTile');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(service as any, 'handleTileUpdate');
 
             service.onMouseMove(mockEvent);
             expect(updateTileSpy).toHaveBeenCalled();
@@ -116,30 +116,30 @@ describe('GridService', () => {
 
         beforeEach(() => {
             mockEvent = new MouseEvent('mouseup', { button: 2 });
-            // @ts-ignore
-            updateItemSpy = spyOn(service, 'updateItem');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            updateItemSpy = spyOn(service as any, 'updateItem');
             service.isDeleting = true;
             service.isMoving = false;
             service.isDragging = true;
         });
 
         it('should call updateItem if conditions are met', () => {
-            service.onMouseUp(mockEvent, 1, 1);
+            service.onMouseUp(mockEvent, { row: 1, col: 1 });
 
-            expect(updateItemSpy).toHaveBeenCalledWith(1, 1);
+            expect(updateItemSpy).toHaveBeenCalledWith({ row: 1, col: 1 });
         });
 
         it('should not call updateItem if not deleting or moving', () => {
             service.isDeleting = false;
             service.isMoving = false;
 
-            service.onMouseUp(mockEvent, 1, 1);
+            service.onMouseUp(mockEvent, { row: 1, col: 1 });
 
             expect(updateItemSpy).not.toHaveBeenCalled();
         });
 
         it('should set flags to false after mouse up', () => {
-            service.onMouseUp(mockEvent, 1, 1);
+            service.onMouseUp(mockEvent, { row: 1, col: 1 });
 
             expect(service.isDeleting).toBeFalse();
             expect(service.isDragging).toBeFalse();
@@ -148,7 +148,7 @@ describe('GridService', () => {
 
         it('should call preventDefault', () => {
             const preventDefaultSpy = spyOn(mockEvent, 'preventDefault');
-            service.onMouseUp(mockEvent, 1, 1);
+            service.onMouseUp(mockEvent, { row: 1, col: 1 });
             expect(preventDefaultSpy).toHaveBeenCalled();
         });
     });
@@ -158,8 +158,8 @@ describe('GridService', () => {
         let handleTileUpdateSpy: jasmine.Spy;
         beforeEach(() => {
             mockEvent = new MouseEvent('mousedown', { button: 0 });
-            // @ts-ignore
-            handleTileUpdateSpy = spyOn(service, 'handleTileUpdate');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            handleTileUpdateSpy = spyOn(service as any, 'handleTileUpdate');
             const centerContent = document.createElement('div');
             centerContent.className = 'center-content';
             centerContent.setAttribute('data-row', '0');
@@ -171,21 +171,21 @@ describe('GridService', () => {
 
         it('should set isDeleting and isDragging to true and isDeleting to false if a tile is clicked on grid', () => {
             service.clickedTile = TileTypes.ICE;
-            service.onMouseDown(mockEvent, 0, 0);
+            service.onMouseDown(mockEvent, { row: 0, col: 0 });
             expect(service.isDragging).toBeTrue();
             expect(service.isDeleting).toBeFalse();
         });
 
         it('should set isDragging to true and isDeleting to true on right click', () => {
             Object.defineProperty(mockEvent, 'button', { value: 2 });
-            service.onMouseDown(mockEvent, 0, 0);
+            service.onMouseDown(mockEvent, { row: 0, col: 0 });
             expect(service.isDragging).toBeTrue();
             expect(service.isDeleting).toBeTrue();
         });
 
         it('should not do anything if a different mouse button is clicked', () => {
             Object.defineProperty(mockEvent, 'button', { value: 1 });
-            service.onMouseDown(mockEvent, 0, 0);
+            service.onMouseDown(mockEvent, { row: 0, col: 0 });
             expect(service.isDragging).toBeFalse();
             expect(service.isDeleting).toBeFalse();
         });
@@ -200,7 +200,7 @@ describe('GridService', () => {
                 const mockItem = document.createElement('div');
                 mockItem.id = ItemId.Item7;
                 getItemSpy.and.returnValue(mockItem);
-                service.onMouseDown(mockEvent, 0, 0);
+                service.onMouseDown(mockEvent, { row: 0, col: 0 });
                 expect(handleTileUpdateSpy).toHaveBeenCalled();
                 getItemSpy.calls.reset();
             }
@@ -241,10 +241,10 @@ describe('GridService', () => {
     });
 
     describe('onDragStart', () => {
-        let mockEvent: DragEvent;
+        const mockEvent = new DragEvent('dragstart');
+        const dragStartEvent = { event: mockEvent, coords: { row: 0, col: 0 }, item: ItemTypes.ITEM, description: ItemTypes.ITEM };
         beforeEach(() => {
-            mockEvent = new DragEvent('dragstart');
-            service.onDragStart(mockEvent, 0, 0, ItemTypes.ITEM, ItemTypes.ITEM);
+            service.onDragStart(dragStartEvent);
         });
         it('should set isToolVisible to true', () => {
             expect(service.isTooltipVisible).toBeTrue();
@@ -255,7 +255,7 @@ describe('GridService', () => {
         });
 
         it('should call dragDropService', () => {
-            expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(mockEvent, ItemTypes.ITEM, ItemTypes.ITEM);
+            expect(dragDropServiceSpy.onDragStart).toHaveBeenCalledWith(dragStartEvent.event, dragStartEvent.item, dragStartEvent.description);
         });
     });
 

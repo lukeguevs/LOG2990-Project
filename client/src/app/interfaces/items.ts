@@ -39,11 +39,20 @@ export const itemImageMap: Record<ItemId, string> = {
     [ItemId.ItemStartingPointRed]: `${startingImagePath}red.png`,
 };
 
+export enum ItemCategory {
+    ATTRIBUTES = 'Attributs',
+    CONDITIONAL = 'Conditionnel',
+    FUNCTIONING = 'Fonctionnement',
+    RANDOM = 'Item Aléatoire',
+    FLAG = 'Drapeau',
+    STARTING = 'Positions de Départ',
+}
+
 export const groupedItems: GroupedItem[] = [
     {
         sections: [
             {
-                label: 'Attributs',
+                label: ItemCategory.ATTRIBUTES,
                 items: [
                     [
                         { id: ItemId.Item1, image: itemImageMap[ItemId.Item1], tooltip: 'Item 1' },
@@ -52,7 +61,7 @@ export const groupedItems: GroupedItem[] = [
                 ],
             },
             {
-                label: 'Conditionnel',
+                label: ItemCategory.CONDITIONAL,
                 items: [
                     [
                         { id: ItemId.Item3, image: itemImageMap[ItemId.Item3], tooltip: 'Item 3' },
@@ -61,7 +70,7 @@ export const groupedItems: GroupedItem[] = [
                 ],
             },
             {
-                label: 'Fonctionnement',
+                label: ItemCategory.FUNCTIONING,
                 items: [
                     [
                         { id: ItemId.Item5, image: itemImageMap[ItemId.Item5], tooltip: 'Item 5' },
@@ -70,15 +79,15 @@ export const groupedItems: GroupedItem[] = [
                 ],
             },
             {
-                label: 'Item Aléatoire',
+                label: ItemCategory.RANDOM,
                 items: [[{ id: ItemId.Item7, image: itemImageMap[ItemId.Item7], tooltip: 'Item Aléatoire' }]],
             },
             {
-                label: 'Drapeau',
+                label: ItemCategory.FLAG,
                 items: [[{ id: ItemId.ItemFlag, image: itemImageMap[ItemId.ItemFlag], tooltip: 'Drapeau' }]],
             },
             {
-                label: 'Positions de Départ',
+                label: ItemCategory.STARTING,
                 items: [[{ id: ItemId.ItemStartingPointRed, image: itemImageMap[ItemId.ItemStartingPointRed], tooltip: 'Départ Joueur' }]],
             },
         ],
