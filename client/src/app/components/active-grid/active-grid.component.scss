@@ -26,7 +26,6 @@
 .player-avatar {
     width: 100% !important;
     height: 100% !important;
-    transition: transform 0.3s ease-in-out;
 }
 
 .facing-left {
@@ -38,9 +37,17 @@
 }
 
 .reachable {
-    border: 0.3vmin solid rgb(40, 255, 29);
+    border: 0.3vmin solid #00FF7F;
 }
 
-.highlight {
-    border: 0.3vmin solid rgb(255, 0, 0) !important;
+.highlight-path {
+    border: 0.3vmin solid #ffc400 !important;
+}
+
+.highlight-self {
+    border: 0.3vmin solid #1E90FF !important;
+}
+
+.highlight-other {
+    border: 0.3vmin solid #DC143C !important;
 }

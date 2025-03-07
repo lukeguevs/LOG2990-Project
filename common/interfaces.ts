@@ -88,6 +88,52 @@ export interface Grid {
     board: BoardCell[][];
     lastModified: string;
 }
+
+export interface QueueItem {
+    position: Position;
+    cost: number;
+    path: Path;
+    turns: number;
+    lastDirection?: string;
+}
+
+export interface Path {
+    positions: Position[];
+    cost: number;
+    turns: number;
+}
+
+export interface PathfindingResult {
+    path?: Path;
+    reachableTiles: Position[];
+}
+
+export interface Neighbor {
+    position: Position;
+    direction: string;
+}
+
+export interface ProcessNeighborsParams {
+    grid: Grid;
+    position: Position;
+    path: Path;
+    cost: number;
+    turns: number;
+    lastDirection?: string;
+    costs: Map<string, number>;
+    queue: QueueItem[];
+    maxSpeed: number;
+}
+
+export interface AddToQueueParams {
+    queue: QueueItem[];
+    neighbor: Neighbor;
+    newCost: number;
+    path: Path;
+    newTurns: number;
+    direction: string;
+}
+
 export interface PlayerDisconnect {
     isHost: boolean;
     roomId: string;

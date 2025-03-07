@@ -46,6 +46,13 @@ export enum ItemTypes {
     ITEM = 'item',
 }
 
+export enum Directions {
+    UP = 'up',
+    DOWN = 'down',
+    LEFT = 'left',
+    RIGHT = 'right',
+}
+
 export const TILE_IMAGES = new Map<string, string>([
     [TileTypes.WATER, './assets/images/water_tile.png'],
     [TileTypes.ICE, './assets/images/ice_tile.png'],
@@ -99,6 +106,9 @@ export const MIN_PLAYER = 2;
 export const BASE_STAT = 4;
 export const MAX_STAT = 6;
 export const BOOST = 2;
+
+export const MOVEMENT_DELAY = 150;
+
 export const CARD_HEIGHT = 17.75;
 
 export const FORMAT_CHARACTERS = 19;
