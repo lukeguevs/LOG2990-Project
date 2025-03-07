@@ -1,4 +1,15 @@
-import { GameState, Grid, Player, Position, Path, Neighbor, ProcessNeighborsParams, AddToQueueParams, QueueItem } from '@common/interfaces';
+import {
+    GameState,
+    Grid,
+    Player,
+    Position,
+    Path,
+    PathfindingResult,
+    Neighbor,
+    ProcessNeighborsParams,
+    AddToQueueParams,
+    QueueItem,
+} from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { TileTypes, TILE_COST } from '@common/constants';
 
@@ -207,7 +218,7 @@ export class GameService {
         return target?.x === position.x && target?.y === position.y;
     }
 
-    private getBestPath(allPaths: Path[], reachableTiles: Position[]): { path?: Path; reachableTiles: Position[] } {
+    private getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
         if (allPaths.length > 0) {
             allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
             return { path: allPaths[0], reachableTiles };
@@ -221,7 +232,7 @@ export class GameService {
         return queue.shift() || null;
     }
 
-    private findPaths(grid: Grid, player: Player, target?: Position): { path?: Path; reachableTiles: Position[] } {
+    private findPaths(grid: Grid, player: Player, target?: Position): PathfindingResult {
         if (!this.isPlayerValid(player)) return { reachableTiles: [] };
 
         const maxSpeed = player.stats?.speed ?? 0;

@@ -108,6 +108,11 @@ export interface Path {
     turns: number;
 }
 
+export interface PathfindingResult {
+    path?: Path;
+    reachableTiles: Position[];
+}
+
 export interface Neighbor {
     position: Position;
     direction: string;

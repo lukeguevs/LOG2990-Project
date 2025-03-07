@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TILE_COST, TileTypes } from '@common/constants';
-import { Grid, Player, Position, Path, Neighbor, QueueItem, ProcessNeighborsParams, AddToQueueParams } from '@common/interfaces';
+import { Grid, Player, Position, Path, PathfindingResult, Neighbor, QueueItem, ProcessNeighborsParams, AddToQueueParams } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 
 const MOVEMENT_DELAY = 150;
@@ -106,7 +106,7 @@ export class PlayerMovementService {
         this.gridSubject$.next({ ...grid });
     }
 
-    private findPaths(player: Player, target?: Position): { path?: Path; reachableTiles: Position[] } {
+    private findPaths(player: Player, target?: Position): PathfindingResult {
         if (!this.isPlayerValid(player)) return { reachableTiles: [] };
 
         const grid = this.gridSubject$.getValue();
@@ -168,7 +168,7 @@ export class PlayerMovementService {
         return target?.x === position.x && target?.y === position.y;
     }
 
-    private getBestPath(allPaths: Path[], reachableTiles: Position[]): { path?: Path; reachableTiles: Position[] } {
+    private getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
         if (allPaths.length > 0) {
             allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
             return { path: allPaths[0], reachableTiles };
