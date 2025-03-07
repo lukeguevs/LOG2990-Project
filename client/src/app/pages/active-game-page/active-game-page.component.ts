@@ -1,27 +1,42 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
+import { TimerComponent } from '@app/components/timer/timer.component';
 import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
 import { Grid } from '@common/interfaces';
+import { TimeService } from '@app/services/time.service';
+import { TURN_TIME } from '@common/constants';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
+
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, PlayerPanelComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent],
     standalone: true,
-})
-export class ActiveGamePageComponent {
+});
+export class ActiveGamePageComponent implements OnInit {
     isSaving: boolean = false;
 
     constructor(
         private gridService: GridService,
         private playerMovementService: PlayerMovementService,
         private playerService: PlayerService,
+        private timeService: TimeService,
     ) {}
 
+    ngOnInit() {
+        this.startGameTimer();
+    }
+
+    startGameTimer() {
+        const roomId = this.playerService.roomId;
+        if (roomId) {
+            this.timeService.startTimer(TURN_TIME);
+        }
+    }
     onMouseMove(event: MouseEvent) {
         this.gridService.onMouseMove(event);
     }

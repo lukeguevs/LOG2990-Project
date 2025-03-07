@@ -1,3 +1,4 @@
+@if (isDefined()){
 <div #gridContainer class="grid" [style.gridTemplateColumns]="'repeat(' + getSize() + ', ' + getTileSize() + ')'"
 >
     @for (row of board; track row; let rowIndex = $index) {
@@ -29,4 +30,4 @@
         }
     </div>
     }
-</div>
+</div>}
