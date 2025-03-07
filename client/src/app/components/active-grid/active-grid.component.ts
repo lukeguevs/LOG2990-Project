@@ -101,6 +101,10 @@ export class ActiveGridComponent implements OnInit {
         }
     }
 
+    isDefined() {
+        return this._grid;
+    }
+
     getTileImage(rowIndex: number, colIndex: number) {
         return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
     }
@@ -181,8 +185,4 @@ export class ActiveGridComponent implements OnInit {
         const rect = gridElement.getBoundingClientRect();
         return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
     }
-    isDefined() {
-        return this._grid;
-    }
 }
-
