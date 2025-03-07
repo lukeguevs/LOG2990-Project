@@ -22,11 +22,10 @@ describe('GridGame', () => {
     });
 
     it('should initialize the grid correctly', () => {
-        const SIZE = 15;
-        gridGame = new GridGame(SIZE, GameModes.CTF);
+        gridGame = new GridGame(GameSizes.MEDIUM, GameModes.CTF);
         const initializedGrid = gridGame['initializeGrid']();
-        expect(initializedGrid.length).toBe(SIZE);
-        expect(initializedGrid[0].length).toBe(SIZE);
-        expect(initializedGrid.every((row) => row.length === SIZE)).toBeTrue();
+        expect(initializedGrid.length).toBe(GameSizes.MEDIUM);
+        expect(initializedGrid[0].length).toBe(GameSizes.MEDIUM);
+        expect(initializedGrid.every((row) => row.length === GameSizes.MEDIUM)).toBeTrue();
     });
 });

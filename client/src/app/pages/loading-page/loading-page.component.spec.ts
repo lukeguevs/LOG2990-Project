@@ -3,15 +3,11 @@ import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { MAX_PLAYER } from '@common/constants';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4, MAX_PLAYERS_6 } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
-
-const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
-const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];
-const MAX_PLAYERS_6 = Array.from(MAX_PLAYER.entries())[2][1];
 
 describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;

@@ -6,6 +6,7 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
+import { HttpMessage } from '@common/http-message';
 import { SocketResponse } from '@common/interfaces';
 import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -69,13 +70,13 @@ describe('PlayerService', () => {
 
         service.validateRoomId(roomId).catch((error) => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(error.status).toBe(404);
+            expect(error.status).toBe(HttpMessage.NOT_FOUND);
             expect(alertServiceMock.alert).toHaveBeenCalledWith(errorMessage);
         });
 
         const req = httpMock.expectOne(`${environment.serverUrl}/game-room/validate/${roomId}`);
         expect(req.request.method).toBe('GET');
-        req.flush({ message: errorMessage }, { status: 404, statusText: 'Not Found' });
+        req.flush({ message: errorMessage }, { status: HttpMessage.NOT_FOUND, statusText: 'Not Found' });
         tick();
     }));
 

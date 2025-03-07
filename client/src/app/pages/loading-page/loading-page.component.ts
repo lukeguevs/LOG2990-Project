@@ -5,15 +5,11 @@ import { PlayerCardComponent } from '@app/components/player-card/player-card.com
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS } from '@common/avatar';
-import { VirtualPlayerTypes } from '@common/enums';
+import { MAX_N_COLUMNS, LOADING_DOTS_INTERVAL, N_LOADING_DOTS } from '@common/constants';
+import { Players, VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfaces';
 import { interval, Subscription } from 'rxjs';
-
-const MAX_PLAYERS = 6;
-const MAX_N_COLUMNS = 3;
-const LOADING_DOTS_INTERVAL = 500;
-const N_LOADING_DOTS = 3;
 
 @Component({
     selector: 'app-loading-page',
@@ -40,7 +36,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     ) {}
 
     get gridColumns(): string {
-        if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) {
+        if (this.maxPlayers !== Players.BIG_MAP || this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
         } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
     }

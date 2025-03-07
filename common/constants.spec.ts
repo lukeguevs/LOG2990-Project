@@ -1,5 +1,6 @@
 import { TileTypes } from './enums';
 import { Game } from './types';
+import { MAX_PLAYER } from './constants';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
@@ -178,3 +179,9 @@ export const GAME_ARRAY_1: Game[] = [
     },
 ];
 
+export const TIME_BELOW_THRESHOLD = 3;
+export const TIME_ABOVE_THRESHOLD = 6;
+
+export const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
+export const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];
+export const MAX_PLAYERS_6 = Array.from(MAX_PLAYER.entries())[2][1];

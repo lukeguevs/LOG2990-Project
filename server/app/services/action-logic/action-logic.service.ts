@@ -1,10 +1,8 @@
 import { GameState, Grid, Player, Path, PathfindingResult, Neighbor, ProcessNeighborsParams, AddToQueueParams, QueueItem } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { TILE_COST } from '@common/constants';
+import { TILE_COST, ESCAPE_PERCENTAGE } from '@common/constants';
 import { TileTypes, Directions, DoorState, Actions } from '@common/enums';
 import { Position } from '@common/types';
-
-const ESCAPE_PERCENTAGE = 0.3;
 
 @Injectable()
 export class GameService {
