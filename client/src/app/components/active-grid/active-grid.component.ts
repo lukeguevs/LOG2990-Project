@@ -181,4 +181,8 @@ export class ActiveGridComponent implements OnInit {
         const rect = gridElement.getBoundingClientRect();
         return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
     }
+    isDefined() {
+        return this._grid;
+    }
 }
+
