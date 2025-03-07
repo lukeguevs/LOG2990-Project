@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { TILE_COST, TileTypes, Directions } from '@common/constants';
+import { TILE_COST, TileTypes, Directions, MOVEMENT_DELAY } from '@common/constants';
 import { Grid, Player, Position, Path, PathfindingResult, Neighbor, QueueItem, ProcessNeighborsParams, AddToQueueParams } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
-import { MOVEMENT_DELAY } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
