@@ -74,3 +74,16 @@ export enum ItemCategory {
     FLAG = 'Drapeau',
     STARTING = 'Positions de Départ',
 }
+
+export enum DoorState {
+    OPEN = 'open',
+    CLOSED = 'closed'
+}
+
+export enum Actions {
+    ATTACK = 'attack',
+    ESCAPE = 'escape',
+    OPEN_DOOR = 'openDoor',
+    CLOSE_DOOR = 'closeDoor',
+    START_COMBAT = 'startCombat'
+}

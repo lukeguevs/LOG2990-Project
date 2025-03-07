@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { Grid, Player, Path } from '@common/interfaces';
+import { Grid, Player, PlayerPath } from '@common/interfaces';
 import { SocketService } from '@app/services/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { PlayerMovementService } from '@app/services/player-movement.service';
@@ -32,7 +32,7 @@ export class ActiveGridService {
                 this._gridSubject.next(mapData);
                 this.playerMovementService.setGrid(mapData);
 
-                this.socketService.on(ActiveGameEvents.PlayerPath, (data: { player: Player; path: Path }) => {
+                this.socketService.on<PlayerPath>(ActiveGameEvents.PlayerPath, (data) => {
                     this.playerMovementService.movePlayer(data.player, data.path);
                 });
             },

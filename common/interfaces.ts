@@ -1,4 +1,4 @@
-import { VirtualPlayerTypes, TileTypes } from './enums';
+import { VirtualPlayerTypes, TileTypes, DoorState, Directions, Actions } from './enums';
 import {Position} from './types'
 
 export interface Stats {
@@ -17,10 +17,10 @@ export interface Player {
     type?: VirtualPlayerTypes;
     victories?: number;
     position?: Position;
-    lastDirection?: 'left' | 'right';
+    lastDirection?: Directions.LEFT | Directions.RIGHT;
 }
 export interface Door {
-    state: 'open' | 'closed';
+    state: DoorState.OPEN | DoorState.CLOSED;
     position: Position;
 }
 export interface Combat {
@@ -142,6 +142,21 @@ export interface SelectAvatarPayload extends SocketPayload {
     roomId: string;
 }
 
+export interface TimerPayload extends SocketPayload {
+    startValue?: number;
+    roomId: string;
+}
+
+export interface TimerUpdatePayload extends SocketPayload {
+    timeLeft: number;
+    roomId: string;
+}
+
+export interface TimerEndPayload extends SocketPayload {
+    message: string;
+    roomId: string;
+}
+
 export interface Coords {
     row: number;
     col: number;
@@ -179,4 +194,30 @@ export interface LockResponse {
 
 export interface SelectAvatarResponse {
     player: Player;
+}
+
+export interface PlayerAction {
+    playerId: string;
+    action: Actions;
+}
+
+export interface CombatAction {
+    playerId: string;
+    action: Actions.ATTACK | Actions.ESCAPE;
+}
+
+export interface MovePlayer {
+    grid: Grid;
+    player: Player;
+    position: Position;
+}
+
+export interface PlayerPath {
+    player: Player;
+    path: Path;
+}
+
+export interface Timers {
+    counter: number;
+    interval: NodeJS.Timeout;
 }

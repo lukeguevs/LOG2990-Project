@@ -5,6 +5,7 @@ import { TimerEvents } from '@common/gateway-events';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AlertService } from './alert.service';
 import { TURN_TIME } from '@common/constants';
+import { TimerEndPayload, TimerUpdatePayload } from '@common/interfaces';
 
 @Injectable({
     providedIn: 'root',
@@ -39,11 +40,11 @@ export class TimeService {
     }
 
     private setupListeners() {
-        this.socketService.on<{ roomId: string; timeLeft: number }>(TimerEvents.TimerUpdate, (data) => {
+        this.socketService.on<TimerUpdatePayload>(TimerEvents.TimerUpdate, (data) => {
             this.time$.next(data.timeLeft);
         });
 
-        this.socketService.on<{ roomId: string; message: string }>(TimerEvents.TimerEnd, (data) => {
+        this.socketService.on<TimerEndPayload>(TimerEvents.TimerEnd, (data) => {
             this.alertService.alert(data.message);
         });
     }
