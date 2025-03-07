@@ -1,6 +1,6 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameRoomEvents } from '@common/gateway-events';
+import { TimerEvents } from '@common/gateway-events';
 import { TURN_TIME } from '@common/constants';
 
 @Injectable()
@@ -14,13 +14,13 @@ export class TimerService implements OnModuleDestroy {
         let counter = startValue;
         const interval = setInterval(() => {
             counter--;
-            server.to(roomId).emit(GameRoomEvents.TimerUpdate, { roomId, timeLeft: counter });
+            server.to(roomId).emit(TimerEvents.TimerUpdate, { roomId, timeLeft: counter });
 
             if (counter === 0) {
                 clearInterval(interval);
                 this.timers.delete(roomId);
                 setTimeout(() => {
-                    server.to(roomId).emit(GameRoomEvents.TimerEnd, { roomId, message: 'Temps écoulé!' });
+                    server.to(roomId).emit(TimerEvents.TimerEnd, { roomId, message: 'Temps écoulé!' });
                 }, this.tick);
             }
         }, this.tick);
