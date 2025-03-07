@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { Game } from '@common/interfaces';
-
-const CARD_HEIGHT = 17.75;
+import { CARD_HEIGHT } from '@common/constants';
 
 @Component({
     selector: 'app-collapsible-menu',
@@ -41,18 +40,13 @@ export class CollapsibleMenuComponent implements AfterViewInit, OnChanges, After
         this.updateMenuHeight();
     }
 
-    updateMenuHeight() {
+    private updateMenuHeight() {
         if (this.menu) {
             const menuElement = this.menu.nativeElement;
 
             this.cdRef.detectChanges();
 
-            if (this.isMenuOpen) {
-                const newHeight = Math.max(this.games.length * CARD_HEIGHT, CARD_HEIGHT);
-                menuElement.style.height = `${newHeight}vmin`;
-            } else {
-                menuElement.style.height = '0';
-            }
+            menuElement.style.height = this.isMenuOpen ? `${Math.max(this.games.length * CARD_HEIGHT, CARD_HEIGHT)}vmin` : '0';
         }
     }
 }

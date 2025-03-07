@@ -1,26 +1,18 @@
-import { GameSizes, TileTypes } from '@common/constants';
+import { GameModes, GameSizes, TileTypes } from '@common/constants';
 import { BoardCell } from '@common/interfaces';
 
 export class GridGame {
     grid: BoardCell[][];
-    gameMode: string;
+    gameMode: GameModes;
     size: number;
 
-    constructor(mapSize: number, gameMode: string);
-
-    // eslint-disable-next-line @typescript-eslint/unified-signatures
-    constructor(grid: BoardCell[][], gameMode: string);
-
-    constructor(mapSizeOrGrid: number | BoardCell[][], gameMode: string) {
-        if (typeof mapSizeOrGrid === 'number') {
-            if (!Object.values(GameSizes).includes(mapSizeOrGrid)) {
-                throw new Error('Grid size must be 10x10, 15x15, or 20x20.');
-            }
-            this.size = mapSizeOrGrid;
+    constructor(mapSizeOrGrid: GameSizes | BoardCell[][], gameMode: GameModes) {
+        if (Object.values(GameSizes).includes(mapSizeOrGrid as GameSizes)) {
+            this.size = mapSizeOrGrid as GameSizes;
             this.grid = this.initializeGrid();
         } else {
-            this.size = mapSizeOrGrid.length;
-            this.grid = mapSizeOrGrid;
+            this.size = (mapSizeOrGrid as BoardCell[][]).length;
+            this.grid = mapSizeOrGrid as BoardCell[][];
         }
         this.gameMode = gameMode;
     }

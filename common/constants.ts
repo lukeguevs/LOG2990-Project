@@ -1,9 +1,22 @@
+import { environment } from '../client/src/environments/environment';
+
 export enum ItemCounts {
     SMALL_ITEM = 2,
     MED_ITEM = 4,
     BIG_ITEM = 6,
 }
-
+export enum StatsType {
+    LIFE = 'life',
+    SPEED = 'speed',
+    ATTACK = 'attack',
+    DEFENSE = 'defense',
+}
+export const statPairs = {
+    [StatsType.LIFE]: StatsType.SPEED,
+    [StatsType.SPEED]: StatsType.LIFE,
+    [StatsType.ATTACK]: StatsType.DEFENSE,
+    [StatsType.DEFENSE]: StatsType.ATTACK
+};
 export enum Players{
     SMALL_MAP = 2,
     MED_MAP = 4,
@@ -14,7 +27,7 @@ export const DICE_ARRAY = [1, 2, 3, 4, 5, 6];
 
 export enum GameSizes {
     SMALL = 10,
-    MED = 15,
+    MEDIUM = 15,
     BIG = 20,
 }
 
@@ -76,10 +89,21 @@ export const MAX_PLAYER = new Map<number, number>([
     [20, 6],
 ]);
 
+export enum GameModes {
+    CTF = 'CTF',
+    CLASSIC = 'Classic',
+}
+
 export const MIN_PLAYER = 2;
 
 export const BASE_STAT = 4;
 export const MAX_STAT = 6;
 export const BOOST = 2;
+export const CARD_HEIGHT = 17.75;
 
+export const FORMAT_CHARACTERS = 19;
+export const HOUR_CHANGE = 5;
+
+export const GAME_ROOM_URL = `${environment.serverUrl}/game-room`;
+export const VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
 export const TURN_TIME = 30;

@@ -2,7 +2,7 @@ import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AdminService } from '@app/services/admin-service';
 import { GAME_ARRAY_1 } from '@common/constants.spec';
-import { HttpMessage } from '@common/httpMessage';
+import { HttpMessage } from '@common/http-message';
 import { Game } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { GameCreationPageComponent } from './game-creation-page.component';

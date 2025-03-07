@@ -1,0 +1,44 @@
+import { TileTypes, VALID_TERRAINS } from './constants';
+import { BoardCell, Position } from './interfaces';
+
+export const DIRECTIONS: [number, number][] = [
+    [0, 1],  
+    [1, 0],   
+    [0, -1],  
+    [-1, 0],  
+];
+
+export const isValidMove = (
+    position: Position,
+    board: BoardCell[][],
+    visitedCells: Set<string>,
+    validTerrains: Set<TileTypes>
+): boolean => {
+    const { x, y } = position;
+    return (
+        x >= 0 &&
+        x < board.length &&
+        y >= 0 &&
+        y < board[0].length &&
+        validTerrains.has(board[x][y]?.tile as TileTypes) &&
+        !visitedCells.has(`${x},${y}`)
+    );
+};
+
+export const dfs = (
+    position: Position,
+    board: BoardCell[][],
+    visitedCells: Set<string>
+): void => {
+    const { x, y } = position;
+    visitedCells.add(`${x},${y}`);
+
+    for (const [dx, dy] of DIRECTIONS) {
+        const newX = x + dx;
+        const newY = y + dy;
+
+        if (isValidMove({ x: newX, y: newY }, board, visitedCells, VALID_TERRAINS)) {
+            dfs({ x: newX, y: newY }, board, visitedCells);
+        }
+    }
+};
