@@ -9,6 +9,15 @@ export enum GameRoomEvents {
     StartGame = 'startGame',
 }
 
+export enum ActiveGameEvents {
+    PlayerAction = 'playerAction',
+    ActionUpdate = 'actionUpdate',
+    CombatAction = 'combatAction',
+    CombatUpdate = 'combatUpdate',
+    MovePlayer = 'movePlayer',
+    PlayerPath = 'playerPath',
+}
+
 export enum TimerEvents{
     StartTimer = 'start-timer',
     StopTimer = 'stop-timer',

@@ -41,18 +41,17 @@ export class StartGameService {
     getStartingPoint(playerId: string): { x: number; y: number } | undefined {
         return this.playerStartingPoints.get(playerId);
     }
-
     initPlayers(roomId: string) {
         const rooms = this.gameRoom.rooms;
         const roomData = rooms.get(roomId);
         this.players = roomData.players;
         this.gameService.initGame(this.players);
-        this.roomId = roomId;
+        this._roomId = roomId;
     }
 
     async getGame() {
         const rooms = this.gameRoom.rooms;
-        const roomData = rooms.get(this.roomId);
+        const roomData = rooms.get(this._roomId);
         const mapId = roomData.mapId;
         return await this.boardService.getGameById(mapId);
     }

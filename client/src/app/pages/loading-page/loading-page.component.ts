@@ -64,7 +64,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
     checkLoadingState() {
         this.isLoading = this.players.length < this.maxPlayers && !this.isLocked;
-        if (!this.isLoading) this.isVirtualPlayerTypeVisible = false;
+        this.isVirtualPlayerTypeVisible = this.isLoading ? this.isVirtualPlayerTypeVisible : false;
     }
 
     addVirtualPlayer(): void {

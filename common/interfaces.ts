@@ -10,7 +10,6 @@ export type Game = {
     imagePayload: string;
     lastModified: string;
 };
-
 export interface Stats {
     life: number;
     speed: number;
@@ -26,38 +25,33 @@ export interface Player {
     stats?: Stats;
     type?: VirtualPlayerTypes;
     victories?: number;
-    position?: { x: number; y: number };
+    position?: Position;
     lastDirection?: 'left' | 'right';
 }
-
 export interface Door {
     state: 'open' | 'closed';
-    position: { x: number; y: number };
+    position: Position;
 }
-
 export interface Combat {
   attacker: string;
   defender: string;
   turn: string;
-  escapeAttempts: { [playerId: string]: number }; 
-  initialStats: { 
+  escapeAttempts: { [playerId: string]: number };
+  initialStats: {
       attacker: { life: number };
       defender: { life: number };
   };
 }
-
 export interface GameState {
   players: Player[];
   activePlayerId: string;
   doors: Door[];
   combat?: Combat;
 }
-
 export enum VirtualPlayerTypes {
     DEFENSIVE = 'Défensif',
     AGRESSIVE = 'Aggressif',
 }
-
 export interface RoomData {
     mapId?: string;
     playerMax: number;
@@ -66,7 +60,6 @@ export interface RoomData {
     selectedAvatars: string[];
     isLocked: boolean;
 }
-
 export type Position = {
     x: number;
     y: number
@@ -74,14 +67,16 @@ export type Position = {
 export interface CreateGameResponse {
     roomId: string;
 }
-
+export interface ItemCell {
+    name: string;
+    description: string;
+}
 export interface BoardCell {
     tile: TileTypes;
-    item: {name: string, description: string};
+    item: ItemCell;
     position?: Position;
-    player?: Player; 
+    player?: Player;
 }
-
 export interface Grid {
     _id: string;
     name: string;
@@ -92,4 +87,76 @@ export interface Grid {
     imagePayload: string;
     board: BoardCell[][];
     lastModified: string;
+}
+
+export interface QueueItem {
+    position: Position;
+    cost: number;
+    path: Path;
+    turns: number;
+    lastDirection?: string;
+}
+
+export interface Path {
+    positions: Position[];
+    cost: number;
+    turns: number;
+}
+
+export interface PathfindingResult {
+    path?: Path;
+    reachableTiles: Position[];
+}
+
+export interface Neighbor {
+    position: Position;
+    direction: string;
+}
+
+export interface ProcessNeighborsParams {
+    grid: Grid;
+    position: Position;
+    path: Path;
+    cost: number;
+    turns: number;
+    lastDirection?: string;
+    costs: Map<string, number>;
+    queue: QueueItem[];
+    maxSpeed: number;
+}
+
+export interface AddToQueueParams {
+    queue: QueueItem[];
+    neighbor: Neighbor;
+    newCost: number;
+    path: Path;
+    newTurns: number;
+    direction: string;
+}
+
+export interface PlayerDisconnect {
+    isHost: boolean;
+    roomId: string;
+}
+
+export interface SocketPayload {
+    roomId: string;
+}
+
+export interface KickPayload extends SocketPayload {
+    player: string;
+    roomId: string;
+}
+
+export interface VirtualPlayerPayload extends SocketPayload {
+    type: VirtualPlayerTypes;
+    roomId: string;
+}
+export interface SelectAvatarPayload extends SocketPayload {
+    player: Player;
+    roomId: string;
+}
+
+export interface SelectedAvatars {
+    selectedAvatars: string[];
 }

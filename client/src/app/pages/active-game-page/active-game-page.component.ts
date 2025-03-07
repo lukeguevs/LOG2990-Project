@@ -33,7 +33,7 @@ export class ActiveGamePageComponent implements OnInit {
     ) {}
 
     ngOnInit() {
-        this.gamePagePlayer = this.playerService.getPlayer();
+        this.gamePagePlayer = this.playerService.player;
         this.turnService.initializeOrder();
         this.turnService.currentTurn$.subscribe((player) => {
             this.currentActivePlayer = player;

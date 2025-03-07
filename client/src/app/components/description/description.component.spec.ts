@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EditorService } from '@app/services/editor.service';
-import { HttpMessage } from '@common/httpMessage';
+import { HttpMessage } from '@common/http-message';
 import { Grid } from '@common/interfaces';
 import { of, throwError } from 'rxjs';
 import { DescriptionComponent } from './description.component';
@@ -62,12 +62,6 @@ describe('DescriptionComponent', () => {
         component.reset(mockEvent);
         expect((mockEvent.target as HTMLElement).style.color).toBe('black');
         expect((mockEvent.target as HTMLElement).style.border).toBe('5pt solid cornflowerblue');
-    });
-
-    it('should remove extra spaces', () => {
-        const input = 'Test   String';
-        const result = component.removeExtraSpaces(input);
-        expect(result).toBe('Test String');
     });
 
     it('should not let name and description be empty on submit', async () => {

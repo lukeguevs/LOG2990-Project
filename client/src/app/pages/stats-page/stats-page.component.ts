@@ -7,6 +7,7 @@ import { Avatar, AVATARS } from '@common/avatar';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { Router } from '@angular/router';
+import { SelectedAvatars } from '@common/interfaces';
 @Component({
     selector: 'app-stats-page',
     imports: [CommonModule, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
@@ -58,12 +59,9 @@ export class StatsPageComponent implements OnInit {
         return foundAvatar ? foundAvatar.isAvailable : false;
     }
     private setupRoomUpdateListener() {
-        this.socketService.on('avatarUpdate', (data: unknown) => {
-            const updateData = data as { selectedAvatars: string[] };
-            if (updateData && Array.isArray(updateData.selectedAvatars)) {
-                this.updateAvatarsAvailability(updateData.selectedAvatars);
-                this.selectFirstAvailableAvatar();
-            }
+        this.socketService.on<SelectedAvatars>('avatarUpdate', (data) => {
+            this.updateAvatarsAvailability(data.selectedAvatars);
+            this.selectFirstAvailableAvatar();
         });
     }
     private updateAvatarsAvailability(selectedAvatars: string[]) {
