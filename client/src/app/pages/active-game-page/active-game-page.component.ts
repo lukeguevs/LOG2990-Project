@@ -41,6 +41,7 @@ export class ActiveGamePageComponent implements OnInit {
         this.turnService.players$.subscribe(players => {
             this.players = players;
         });
+        this.startGameTimer();
     }
 
     startGameTimer() {
@@ -69,7 +70,7 @@ export class ActiveGamePageComponent implements OnInit {
         this.turnService.nextTurn();
     }
 
-    currentTurn() {
+    isMyTurn() {
         return this.currentActivePlayer?.id === this.gamePagePlayer?.id;
     }
 }

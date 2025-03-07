@@ -16,7 +16,7 @@
 
 .timer{
     position: absolute;
-    right: 29vmin;
+    right: 10vmin;
     top: 2vmin;
 
 }
@@ -35,24 +35,28 @@
     position: absolute;
     left: 2vmin;
     top: 85vmin;
-    opacity: 0.4;
 }
 #action{
     position: absolute;
     left: 25vmin;
     top: 85vmin;
-    opacity: 0.4;
+
 }
 
-#action:hover{
-    background-color: orange;
+.transparent{
+    opacity: 0.8;
+}
+
+button:disabled:hover{
+    cursor: not-allowed; 
+    background-color: white;
+    border: 0.5vmin solid #0056b3;
 }
 
 .active-game{
     width: 20vmin;
     height: 10vmin;
 }
-
 #quit{
     position: absolute;
     width: 30vmin;
