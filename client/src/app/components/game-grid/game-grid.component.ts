@@ -1,16 +1,15 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 import { GridVerifier } from '@app/classes/grid-verifier';
-import { ItemId, itemImageMap } from '@app/interfaces/items';
-import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
+import { Html2CanvasWrapper } from '@app/classes/wrappers';
+import { AlertService } from '@app/services/alert.service';
 import { GridService } from '@app/services/grid-service.service';
 import { ItemService } from '@app/services/item.service';
-import { TILE_IMAGES, TileTypes } from '@common/constants';
-import { BoardCell } from '@common/interfaces';
-import { AlertService } from '@app/services/alert.service';
-import { Router } from '@angular/router';
-import { Coords, DragStartEvent } from '@app/interfaces/grid-interfaces';
+import { TILE_IMAGES, ITEM_IMAGE_MAP } from '@common/constants';
+import {  TileTypes, ItemId } from '@common/enums';
+import { BoardCell, Coords, DragStartEvent } from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -112,7 +111,7 @@ export class GameGridComponent implements OnInit, OnDestroy {
     getItemImage(coords: Coords): string {
         let item = this.getItem(coords);
         item = this.itemService.getItemId(item) as string;
-        return itemImageMap[item as ItemId];
+        return ITEM_IMAGE_MAP[item as ItemId];
     }
 
     getItemDescription(coords: Coords): string {

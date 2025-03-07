@@ -1,16 +1,15 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 import { GridVerifier } from '@app/classes/grid-verifier';
-import { ItemId } from '@app/interfaces/items';
-import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
+import { Html2CanvasWrapper } from '@app/classes/wrappers';
+import { AlertService } from '@app/services/alert.service';
 import { GridService } from '@app/services/grid-service.service';
-import { GameSizes, TileTypes } from '@common/constants';
+import { GameSizes, TileTypes, ItemId } from '@common/enums';
 import { GAME_DATA } from '@common/constants.spec';
 import { BehaviorSubject } from 'rxjs';
 import { GameGridComponent } from './game-grid.component';
-import { AlertService } from '@app/services/alert.service';
-import { Router } from '@angular/router';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;

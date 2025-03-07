@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Player, PlayerDisconnect, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
+import { Player, PlayerDisconnect, RoomData, Stats} from '@common/interfaces';
+import {VirtualPlayerTypes } from '@common/enums';
 import { AVATARS } from '@common/avatar';
 import { BASE_STAT, MAX_STAT, MIN_PLAYER, MAX_PLAYER } from '@common/constants';
 import { BoardService } from '@app/services/game/game.service';

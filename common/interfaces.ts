@@ -1,15 +1,6 @@
-import { TileTypes } from './constants';
+import { VirtualPlayerTypes, TileTypes } from './enums';
+import {Position} from './types'
 
-export type Game = {
-    _id: string;
-    name: string;
-    description: string;
-    gameMode: string;
-    isHidden: boolean;
-    gridSize: number;
-    imagePayload: string;
-    lastModified: string;
-};
 export interface Stats {
     life: number;
     speed: number;
@@ -48,10 +39,7 @@ export interface GameState {
   doors: Door[];
   combat?: Combat;
 }
-export enum VirtualPlayerTypes {
-    DEFENSIVE = 'Défensif',
-    AGRESSIVE = 'Aggressif',
-}
+
 export interface RoomData {
     mapId?: string;
     playerMax: number;
@@ -60,10 +48,7 @@ export interface RoomData {
     selectedAvatars: string[];
     isLocked: boolean;
 }
-export type Position = {
-    x: number;
-    y: number
-}
+
 export interface CreateGameResponse {
     roomId: string;
 }
@@ -155,4 +140,43 @@ export interface VirtualPlayerPayload extends SocketPayload {
 export interface SelectAvatarPayload extends SocketPayload {
     player: Player;
     roomId: string;
+}
+
+export interface Coords {
+    row: number;
+    col: number;
+}
+export interface DragStartEvent {
+    event: DragEvent;
+    coords: Coords;
+    item: string;
+    description: string;
+}
+
+export interface Item {
+    id: string;
+    image: string;
+    tooltip: string;
+}
+
+export interface Section {
+    label: string;
+    items: Item[][];
+}
+
+export interface GroupedItem {
+    sections: Section[];
+}
+
+export interface SocketResponse {
+    success: boolean;
+    message: string;
+}
+
+export interface LockResponse {
+    isLocked: boolean;
+}
+
+export interface SelectAvatarResponse {
+    player: Player;
 }

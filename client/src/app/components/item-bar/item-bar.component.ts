@@ -1,11 +1,11 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DragDropService } from '@app/services/drag-drop.service';
-import { ItemTypes } from '@common/constants';
-import { Grid } from '@common/interfaces';
-import { ItemService } from '@app/services/item.service';
-import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
 import { GridService } from '@app/services/grid-service.service';
+import { ItemService } from '@app/services/item.service';
+import { GROUPED_ITEMS } from '@common/constants';
+import { ItemTypes, ItemId } from '@common/enums';
+import { Grid, Item, Section } from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -16,7 +16,7 @@ import { Subject, takeUntil } from 'rxjs';
     imports: [MatTooltip],
 })
 export class ItemBarComponent implements OnInit, OnDestroy {
-    protected readonly groupedItems = groupedItems;
+    protected readonly groupedItems = GROUPED_ITEMS;
     private destroy$ = new Subject<void>();
     constructor(
         private dragDropService: DragDropService,

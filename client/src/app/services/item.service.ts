@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { GameModes, GameSizes, ItemCounts, ItemTypes } from '@common/constants';
-import { groupedItems, Item, ItemCategory, ItemId, Section } from '@app/interfaces/items';
-
+import { Item, Section } from '@common/interfaces';
+import {  GROUPED_ITEMS } from '@common/constants';
+import { ItemCategory,GameModes, GameSizes, ItemCounts, ItemTypes, ItemId } from '@common/enums';
 @Injectable({
     providedIn: 'root',
 })
@@ -57,7 +57,7 @@ export class ItemService {
         return id;
     }
     updateItemStyles(makeUndraggable: boolean): void {
-        groupedItems[0].sections.forEach((section) => {
+        GROUPED_ITEMS[0].sections.forEach((section) => {
             section.items.forEach((row) => {
                 row.forEach((item) => {
                     if (/\d/.test(item.id)) {
