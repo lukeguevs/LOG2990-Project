@@ -16,7 +16,7 @@ import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.
     styleUrls: ['./active-game-page.component.scss'],
     imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent],
     standalone: true,
-});
+})
 export class ActiveGamePageComponent implements OnInit {
     isSaving: boolean = false;
 
