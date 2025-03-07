@@ -1,6 +1,7 @@
-<div #gridContainer class="grid" 
+@if (isDefined()) {
+<div #gridContainer class="grid"
     [style.gridTemplateColumns]="'repeat(' + grid.gridSize + ', ' + getTileSize() + ')'">
-    
+
     @for (row of grid.board; track row; let rowIndex = $index) {
     <div class="row">
         @for (tile of row; track tile; let colIndex = $index) {
@@ -19,13 +20,13 @@
             (mouseenter)="onTileHovered({ x: rowIndex, y: colIndex })"
             (mouseleave)="onTileUnhovered($event)">
             <img alt="" [ngSrc]="getTileImage(rowIndex, colIndex)" draggable="false" fill/>
-            
+
             @if (grid.board[rowIndex][colIndex].player) {
                 <img class="player-avatar" alt=""
                     [ngSrc]="getPlayerAvatar(rowIndex, colIndex)"
-                    [ngClass]="{ 
-                        'facing-left': getPlayerLastDirection(rowIndex, colIndex) === 'left', 
-                        'facing-right': getPlayerLastDirection(rowIndex, colIndex) === 'right' 
+                    [ngClass]="{
+                        'facing-left': getPlayerLastDirection(rowIndex, colIndex) === 'left',
+                        'facing-right': getPlayerLastDirection(rowIndex, colIndex) === 'right'
                     }"
                     draggable="false" fill/>
             }
