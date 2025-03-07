@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TILE_COST, TileTypes } from '@common/constants';
+import { TILE_COST, TileTypes, Directions } from '@common/constants';
 import { Grid, Player, Position, Path, PathfindingResult, Neighbor, QueueItem, ProcessNeighborsParams, AddToQueueParams } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 
@@ -63,8 +63,8 @@ export class PlayerMovementService {
 
             if (!nextPosition || !prevPosition) return;
 
-            if (nextPosition.x > prevPosition.x) player.lastDirection = 'right';
-            else if (nextPosition.x < prevPosition.x) player.lastDirection = 'left';
+            if (nextPosition.x > prevPosition.x) player.lastDirection = Directions.RIGHT;
+            else if (nextPosition.x < prevPosition.x) player.lastDirection = Directions.LEFT;
 
             await this.delay(MOVEMENT_DELAY);
 
@@ -226,10 +226,10 @@ export class PlayerMovementService {
 
     private getNeighbors(position: Position): Neighbor[] {
         return [
-            { position: { x: position.x + 1, y: position.y }, direction: 'right' },
-            { position: { x: position.x - 1, y: position.y }, direction: 'left' },
-            { position: { x: position.x, y: position.y + 1 }, direction: 'up' },
-            { position: { x: position.x, y: position.y - 1 }, direction: 'down' },
+            { position: { x: position.x + 1, y: position.y }, direction: Directions.RIGHT },
+            { position: { x: position.x - 1, y: position.y }, direction: Directions.LEFT },
+            { position: { x: position.x, y: position.y + 1 }, direction: Directions.UP },
+            { position: { x: position.x, y: position.y - 1 }, direction: Directions.DOWN },
         ];
     }
 

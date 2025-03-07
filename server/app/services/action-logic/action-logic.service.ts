@@ -11,7 +11,7 @@ import {
     QueueItem,
 } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { TileTypes, TILE_COST } from '@common/constants';
+import { TileTypes, TILE_COST, Directions } from '@common/constants';
 
 const ESCAPE_PERCENTAGE = 0.3;
 
@@ -300,10 +300,10 @@ export class GameService {
 
     private getNeighbors(position: Position): Neighbor[] {
         return [
-            { position: { x: position.x + 1, y: position.y }, direction: 'right' },
-            { position: { x: position.x - 1, y: position.y }, direction: 'left' },
-            { position: { x: position.x, y: position.y + 1 }, direction: 'up' },
-            { position: { x: position.x, y: position.y - 1 }, direction: 'down' },
+            { position: { x: position.x + 1, y: position.y }, direction: Directions.RIGHT },
+            { position: { x: position.x - 1, y: position.y }, direction: Directions.LEFT },
+            { position: { x: position.x, y: position.y + 1 }, direction: Directions.UP },
+            { position: { x: position.x, y: position.y - 1 }, direction: Directions.DOWN },
         ];
     }
 

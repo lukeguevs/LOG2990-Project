@@ -7,7 +7,13 @@ export enum GameRoomEvents {
     AddVirtualPlayer = 'addVirtualPlayer',
     KickUpdate = 'kickUpdate',
     StartGame = 'startGame',
+}
+
+export enum ActiveGameEvents {
     PlayerAction = 'playerAction',
+    ActionUpdate = 'actionUpdate',
     CombatAction = 'combatAction',
+    CombatUpdate = 'combatUpdate',
     MovePlayer = 'movePlayer',
+    PlayerPath = 'playerPath',
 }

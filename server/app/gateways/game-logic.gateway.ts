@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
 import { Grid, Player, Position } from '@common/interfaces';
-import { GameRoomEvents } from '@common/gateway-events';
+import { ActiveGameEvents } from '@common/gateway-events';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -17,21 +17,21 @@ export class GameGateway {
         private startGameService: StartGameService,
     ) {}
 
-    @SubscribeMessage(GameRoomEvents.PlayerAction)
+    @SubscribeMessage(ActiveGameEvents.PlayerAction)
     handlePlayerAction(@MessageBody() data: { playerId: string; action: string }) {
         const result = this.gameService.processPlayerAction(data.playerId, data.action);
-        this.server.to(this.startGameService.roomId).emit('gameUpdate', result);
+        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.ActionUpdate, result);
     }
 
-    @SubscribeMessage(GameRoomEvents.CombatAction)
+    @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: { playerId: string; action: 'attack' | 'escape' }) {
         const result = this.gameService.processCombatAction(data.playerId, data.action);
-        this.server.to(this.startGameService.roomId).emit('combatUpdate', result);
+        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.CombatUpdate, result);
     }
 
-    @SubscribeMessage(GameRoomEvents.MovePlayer)
+    @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: { grid: Grid; player: Player; position: Position }) {
         const path = await this.gameService.getShortestPath(data.grid, data.player, data.position);
-        this.server.to(this.startGameService.roomId).emit('playerPath', { player: data.player, path });
+        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.PlayerPath, { player: data.player, path });
     }
 }

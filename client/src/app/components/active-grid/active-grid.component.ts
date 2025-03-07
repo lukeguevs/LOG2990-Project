@@ -10,6 +10,7 @@ import { Grid, Player, Position, Path } from '@common/interfaces';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { SocketService } from '@app/services/socket.service';
+import { ActiveGameEvents } from '@common/gateway-events';
 
 @Component({
     selector: 'app-active-grid',
@@ -52,7 +53,7 @@ export class ActiveGridComponent implements OnInit {
                     this._grid = { ...updatedGrid };
                 });
 
-                this.socketService.on('playerPath', (data: { player: Player; path: Path }) => {
+                this.socketService.on(ActiveGameEvents.PlayerPath, (data: { player: Player; path: Path }) => {
                     this.playerMovementService.movePlayer(data.player, data.path);
                 });
             },
@@ -90,7 +91,7 @@ export class ActiveGridComponent implements OnInit {
             this.playerMovementService.reachableTiles = [];
             this.selectedPlayerPosition = null;
 
-            this.socketService.sendMessage('movePlayer', {
+            this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
                 grid: this._grid,
                 player: this.selectedPlayer,
                 position: { x, y },

@@ -33,6 +33,13 @@ export enum ItemTypes {
     ITEM = 'item',
 }
 
+export enum Directions {
+    UP = 'up',
+    DOWN = 'down',
+    LEFT = 'left',
+    RIGHT = 'right',
+}
+
 export const TILE_IMAGES = new Map<string, string>([
     [TileTypes.WATER, './assets/images/water_tile.png'],
     [TileTypes.ICE, './assets/images/ice_tile.png'],
