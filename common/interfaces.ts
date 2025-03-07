@@ -216,8 +216,3 @@ export interface PlayerPath {
     player: Player;
     path: Path;
 }
-
-export interface Timers {
-    counter: number;
-    interval: NodeJS.Timeout;
-}

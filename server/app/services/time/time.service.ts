@@ -2,7 +2,7 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { TimerEvents } from '@common/gateway-events';
 import { TURN_TIME } from '@common/constants';
-import { Timers } from '@common/interfaces';
+import { Timers } from '@app/services/time/timer-interface';
 
 @Injectable()
 export class TimerService implements OnModuleDestroy {
