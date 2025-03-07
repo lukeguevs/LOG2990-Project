@@ -106,6 +106,8 @@ export class PlayerService implements OnDestroy {
         this.socketService.sendMessage(GameRoomEvents.StartGame, { roomId: this.roomId });
     }
     quitGame() {
+        if (this.player) {
+        }
         this.socketService.disconnect();
     }
     addVirtualPlayer(type: VirtualPlayerTypes) {
@@ -144,5 +146,8 @@ export class PlayerService implements OnDestroy {
             avatar: AVATARS[0].name,
             stats: undefined,
         };
+    }
+    getPlayer() {
+        return this.player;
     }
 }

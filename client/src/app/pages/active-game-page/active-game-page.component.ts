@@ -1,14 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
+import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
-import { GridService } from '@app/services/grid-service.service';
 import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
-import { Grid } from '@common/interfaces';
+import { SocketService } from '@app/services/socket.service';
 import { TimeService } from '@app/services/time.service';
+import { TurnService } from '@app/services/turn-service';
 import { TURN_TIME } from '@common/constants';
-import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
+import { Grid, Player } from '@common/interfaces';
 
 @Component({
     selector: 'app-active-game-page',
@@ -18,17 +19,28 @@ import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit {
+    gamePagePlayer: Player | null;
     isSaving: boolean = false;
+    currentActivePlayer: Player | null = null;
+    players: Player[] = [];
 
     constructor(
-        private gridService: GridService,
         private playerMovementService: PlayerMovementService,
         private playerService: PlayerService,
         private timeService: TimeService,
+        private turnService: TurnService,
+        private socketService: SocketService,
     ) {}
 
     ngOnInit() {
-        this.startGameTimer();
+        this.gamePagePlayer = this.playerService.getPlayer();
+        this.turnService.initializeOrder();
+        this.turnService.currentTurn$.subscribe(player => {
+            this.currentActivePlayer = player;
+        });
+        this.turnService.players$.subscribe(players => {
+            this.players = players;
+        });
     }
 
     startGameTimer() {
@@ -36,25 +48,6 @@ export class ActiveGamePageComponent implements OnInit {
         if (roomId) {
             this.timeService.startTimer(TURN_TIME);
         }
-    }
-    onMouseMove(event: MouseEvent) {
-        this.gridService.onMouseMove(event);
-    }
-
-    onDragEnd(event: DragEvent) {
-        this.gridService.onDragEnd(event);
-    }
-
-    onContextMenu(event: MouseEvent) {
-        this.gridService.onContextMenu(event);
-    }
-
-    onMouseUp(event: MouseEvent) {
-        this.gridService.onMouseUp(event);
-    }
-
-    onMouseDown(event: MouseEvent) {
-        this.gridService.onMouseDown(event);
     }
 
     toggleIsSaving(newValue: boolean) {
@@ -66,6 +59,17 @@ export class ActiveGamePageComponent implements OnInit {
     }
 
     quitGame() {
-        this.playerService.quitGame();
+        if (this.gamePagePlayer) {
+            this.turnService.playerQuit(this.gamePagePlayer.id);
+        }
+        this.socketService.disconnect();
+    }
+
+    nextTurn() {
+        this.turnService.nextTurn();
+    }
+
+    currentTurn() {
+        return this.currentActivePlayer?.id === this.gamePagePlayer?.id;
     }
 }

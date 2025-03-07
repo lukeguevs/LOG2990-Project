@@ -8,7 +8,9 @@ import { TimeService } from './time.service';
     providedIn: 'root',
 })
 export class TurnService implements OnDestroy {
-    private players: Player[] = [];
+    private playersSubject = new BehaviorSubject<Player[]>([]);
+    public players$ = this.playersSubject.asObservable();
+
     private currentTurnIndex: number = 0;
     private currentTurnSubject = new BehaviorSubject<Player | null>(null);
     public currentTurn$ = this.currentTurnSubject.asObservable();
@@ -24,22 +26,24 @@ export class TurnService implements OnDestroy {
 
     initializeOrder() {
         this.playerService.getPlayers().subscribe(players => {
-            this.players = players;
+            this.playersSubject.next(players);
             this.currentTurnIndex = 0;
-            this.currentTurnSubject.next(this.players[this.currentTurnIndex]);
+            this.currentTurnSubject.next(players[this.currentTurnIndex]);
         });
     }
 
     private updateCurrentTurn() {
-        if (this.players.length > 0) {
-            this.currentTurnSubject.next(this.players[this.currentTurnIndex]);
+        const players = this.playersSubject.getValue();
+        if (players.length > 0) {
+            this.currentTurnSubject.next(players[this.currentTurnIndex]);
         }
     }
 
-    private nextTurn() {
-        if (this.players.length === 0) return;
+    nextTurn() {
+        const players = this.playersSubject.getValue();
+        if (players.length === 0) return;
 
-        this.currentTurnIndex = (this.currentTurnIndex + 1) % this.players.length;
+        this.currentTurnIndex = (this.currentTurnIndex + 1) % players.length;
         this.updateCurrentTurn();
         this.timeService.startTimer();
     }
@@ -52,6 +56,21 @@ export class TurnService implements OnDestroy {
                     this.nextTurn();
                 }
             });
+    }
+
+    playerQuit(playerId: string) {
+        let players = this.playersSubject.value;
+        players = players.filter(player => player.id !== playerId);
+        this.playersSubject.next(players);
+    
+        if (players.length > 0) {
+            if (players[this.currentTurnIndex].id === playerId) {
+                this.currentTurnIndex = (this.currentTurnIndex + 1) % players.length;
+            }
+            this.updateCurrentTurn();
+        } else {
+        this.currentTurnSubject.next(null);
+        }
     }
 
     ngOnDestroy(): void {
