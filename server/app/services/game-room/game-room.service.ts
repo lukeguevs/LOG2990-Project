@@ -19,9 +19,6 @@ export class GameRoomService {
 
     getPlayers(roomId: string): Player[] {
         const room = this._rooms.get(roomId);
-        if (!room) {
-            throw new Error("Room doesn't exist.");
-        }
         return room.players;
     }
 

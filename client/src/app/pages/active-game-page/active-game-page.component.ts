@@ -7,7 +7,7 @@ import { PlayerMovementService } from '@app/services/player-mouvement/player-mov
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TimeService } from '@app/services/time/time.service';
-import { TurnService } from '@app/services/turn-service';
+import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH, TURN_TIME } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
 

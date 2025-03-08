@@ -1,8 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Player } from '@common/interfaces';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
-import { PlayerService } from './player/player.service';
-import { TimeService } from './time/time.service';
+import { TimeService } from '@app/services/time/time.service';
+import { PlayerService } from '@app/services/player/player.service';
 
 @Injectable({
     providedIn: 'root',

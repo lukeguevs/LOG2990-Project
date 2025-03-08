@@ -1,38 +1,36 @@
-// player-panel.component.ts
-import { Component } from '@angular/core';
-
-interface Player {
-    name: string;
-    avatar: string;
-    currentHP: number;
-    maxHP: number;
-    speed: number;
-    attack: number;
-    attackBonusDie: 'D4' | 'D6';
-    defense: number;
-    defenseBonusDie: 'D4' | 'D6';
-    movementPoints: number;
-    actionsRemaining: number;
-}
+import { Component, OnInit} from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
+import { CommonModule } from '@angular/common';
+import { Player } from '@common/interfaces';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-player-panel',
     standalone: true,
+     imports: [CommonModule],
     templateUrl: './player-panel.component.html',
     styleUrls: ['./player-panel.component.css'],
 })
-export class PlayerPanelComponent {
-    player: Player = {
-        name: 'Arthur',
-        avatar: 'assets/avatar.png',
-        currentHP: 80,
-        maxHP: 100,
-        speed: 10,
-        attack: 15,
-        attackBonusDie: 'D6',
-        defense: 12,
-        defenseBonusDie: 'D4',
-        movementPoints: 3,
-        actionsRemaining: 2,
-    };
+export class PlayerPanelComponent implements OnInit {
+
+    players$!: Observable<Player[]>;
+    players: Player[] = [];
+    private playersSubscription!: Subscription;
+
+    constructor(private playerService: PlayerService) {}
+
+    ngOnInit(): void {
+        this.playersSubscription = this.playerService.getPlayers().subscribe((players)=> {
+            this.players = players;
+        });
+    }
+    ngOnDestroy(): void {
+        if (this.playersSubscription) {
+            this.playersSubscription.unsubscribe();
+        }
+    }
+
+    trackByPlayerId(index: number, player: Player): number {
+        return +player.id;
+    }
 }
