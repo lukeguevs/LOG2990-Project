@@ -4,7 +4,6 @@ import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
 import { PlayerService } from './player/player.service';
 import { TimeService } from './time/time.service';
 
-
 @Injectable({
     providedIn: 'root',
 })
