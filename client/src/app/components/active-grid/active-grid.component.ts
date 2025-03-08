@@ -43,7 +43,7 @@ export class ActiveGridComponent implements OnInit {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
 
-        if (cell.player && !this.activeGridService.selectedPlayerPosition && !this.playerMovementService.isMoving) {
+        if (cell.player && !this.activeGridService.selectedPlayerPosition && !this.playerMovementService.isMoving && this.isCurrentUserPlayer(x, y)) {
             this.activeGridService.selectPlayer({ x, y });
         } else {
             this.activeGridService.moveSelectedPlayer({ x, y });

@@ -16,21 +16,20 @@ import {
     SocketResponse,
     VirtualPlayerPayload,
 } from '@common/interfaces';
-import { Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class PlayerService implements OnDestroy {
-    player: Player = {
+    private _player: Player = {
         name: '',
         id: '',
         avatar: AVATARS[0].name,
         stats: undefined,
         isHost: false,
     };
-    roomId: string = '';
-    selectedAvatars: string[] = [];
+    private _roomId: string = '';
     private destroy$ = new Subject<void>();
 
     constructor(
@@ -41,10 +40,25 @@ export class PlayerService implements OnDestroy {
     ) {
         this.setupListeners();
     }
+    get player() {
+        return this._player;
+    }
+    get roomId() {
+        return this._roomId;
+    }
+    set player(player: Player) {
+        this._player = player;
+    }
+    set roomId(roomId: string) {
+        this._roomId = roomId;
+    }
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
         this.socketService.off(GameRoomEvents.KickUpdate);
+    }
+    getPlayers(): Observable<Player[]> {
+        return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
     }
     async validateRoomId(roomId = this.roomId): Promise<string> {
         return new Promise((resolve, reject) => {
@@ -58,9 +72,9 @@ export class PlayerService implements OnDestroy {
         });
     }
     selectAvatar(): void {
-        this.http.post<SelectAvatarResponse>(`${GAME_ROOM_URL}/selectAvatar`, { roomId: this.roomId, player: this.player }).subscribe({
+        this.http.post<SelectAvatarResponse>(`${GAME_ROOM_URL}/selectAvatar`, { roomId: this._roomId, player: this._player }).subscribe({
             next: (response) => {
-                this.player = response.player;
+                this._player = response.player;
                 this.updateAvatars();
                 this.router.navigate(['/loading/', this.roomId]).then();
             },
@@ -84,30 +98,30 @@ export class PlayerService implements OnDestroy {
         });
     }
     updateRoom() {
-        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.RoomUpdate, { roomId: this.roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.RoomUpdate, { roomId: this._roomId });
     }
     updateAvatars() {
-        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.AvatarUpdate, { roomId: this.roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.AvatarUpdate, { roomId: this._roomId });
     }
     kickPlayer(player: string) {
-        this.socketService.sendMessage<KickPayload>(GameRoomEvents.KickPlayer, { player, roomId: this.roomId });
+        this.socketService.sendMessage<KickPayload>(GameRoomEvents.KickPlayer, { player, roomId: this._roomId });
     }
     joinGame(roomId: string, isHost: boolean) {
-        this.player.isHost = isHost;
-        this.roomId = roomId;
+        this._player.isHost = isHost;
+        this._roomId = roomId;
         this.socketService.sendMessage<SocketPayload>(GameRoomEvents.JoinGame, { roomId });
     }
     startGame() {
-        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.StartGame, { roomId: this.roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.StartGame, { roomId: this._roomId });
     }
     quitGame() {
         this.socketService.disconnect();
     }
     addVirtualPlayer(type: VirtualPlayerTypes) {
-        this.socketService.sendMessage<VirtualPlayerPayload>(GameRoomEvents.AddVirtualPlayer, { roomId: this.roomId, type });
+        this.socketService.sendMessage<VirtualPlayerPayload>(GameRoomEvents.AddVirtualPlayer, { roomId: this._roomId, type });
     }
     toggleLock() {
-        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.ToggleLock, { roomId: this.roomId });
+        this.socketService.sendMessage<SocketPayload>(GameRoomEvents.ToggleLock, { roomId: this._roomId });
     }
     private setupListeners() {
         this.socketService
@@ -122,7 +136,7 @@ export class PlayerService implements OnDestroy {
                         });
                     }
                 } else {
-                    this.player.id = this.socketService.getSocketId();
+                    this._player.id = this.socketService.getSocketId();
                 }
             });
         this.socketService.on<SocketResponse>(GameRoomEvents.KickUpdate, (data) => {
@@ -131,8 +145,8 @@ export class PlayerService implements OnDestroy {
         });
     }
     private reset() {
-        this.roomId = '';
-        this.player = {
+        this._roomId = '';
+        this._player = {
             name: '',
             id: '',
             isHost: false,

@@ -1,5 +1,5 @@
 import { environment } from '../client/src/environments/environment';
-import { ItemId, StatsType, TileTypes, ItemCategory } from './enums';
+import { ItemCategory, ItemId, StatsType, TileTypes } from './enums';
 import { GroupedItem } from './interfaces';
 
 export const STAT_PAIRS = {
@@ -145,3 +145,4 @@ export const N_LOADING_DOTS = 3;
 export const ESCAPE_PERCENTAGE = 0.3;
 
 export const ERROR_CODE_MONGODB = 11000;
+export const POPUP_LENGTH = 5000;

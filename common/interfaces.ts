@@ -1,5 +1,5 @@
-import { VirtualPlayerTypes, TileTypes, DoorState, Directions, Actions } from './enums';
-import {Position} from './types'
+import { Actions, Directions, DoorState, TileTypes, VirtualPlayerTypes } from './enums';
+import { Position } from './types';
 
 export interface Stats {
     life: number;
@@ -215,4 +215,7 @@ export interface MovePlayer {
 export interface PlayerPath {
     player: Player;
     path: Path;
+}
+export interface SelectedAvatars {
+    selectedAvatars: string[];
 }

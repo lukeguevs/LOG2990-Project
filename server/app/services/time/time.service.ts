@@ -9,7 +9,7 @@ export class TimerService implements OnModuleDestroy {
     private timers = new Map<string, Timers>();
     private readonly tick = 1000;
 
-    startTimer(roomId: string, startValue: number = TURN_TIME, server: Server) {
+    startTimer(roomId: string, server: Server, startValue: number = TURN_TIME) {
         if (this.timers.has(roomId)) return;
 
         let counter = startValue;
