@@ -15,6 +15,7 @@ describe('GameRoomController', () => {
             hasRoom: jest.fn(),
             isLocked: jest.fn(),
             selectAvatar: jest.fn(),
+            getPlayers: jest.fn(),
         };
 
         const mockLogger = {
@@ -35,6 +36,8 @@ describe('GameRoomController', () => {
         logger = module.get(Logger);
     });
 
+    const roomId = 'room1';
+
     it('should be defined', () => {
         expect(controller).toBeDefined();
     });
@@ -42,7 +45,6 @@ describe('GameRoomController', () => {
     describe('createRoom', () => {
         it('should create a room successfully', async () => {
             const gameId = 'game123';
-            const roomId = 'room456';
             gameRoomService.createGameRoom.mockResolvedValue(roomId);
 
             const result = await controller.createRoom(gameId);
@@ -62,14 +64,12 @@ describe('GameRoomController', () => {
 
     describe('validateCode', () => {
         it('should return successfully for an existing and unlocked room', () => {
-            const roomId = 'room123';
             gameRoomService.hasRoom.mockReturnValue(true);
             gameRoomService.isLocked.mockReturnValue(false);
 
             expect(() => controller.validateCode(roomId)).not.toThrow();
         });
         it('should throw an exception for a locked room', () => {
-            const roomId = 'room123';
             gameRoomService.hasRoom.mockReturnValue(true);
             gameRoomService.isLocked.mockReturnValue(true);
 
@@ -77,7 +77,6 @@ describe('GameRoomController', () => {
         });
 
         it('should throw an exception for a non-existent room', () => {
-            const roomId = 'room123';
             gameRoomService.hasRoom.mockReturnValue(false);
 
             expect(() => controller.validateCode(roomId)).toThrow(HttpException);
@@ -100,6 +99,28 @@ describe('GameRoomController', () => {
             gameRoomService.selectAvatar.mockReturnValue(null);
 
             expect(() => controller.selectAvatar(payload)).toThrow(HttpException);
+        });
+    });
+    describe('getPlayers', () => {
+        it('should return players successfully', () => {
+            const players = [
+                { id: 'player1', name: 'Player 1', avatar: 'avatar1', isHost: false },
+                { id: 'player2', name: 'Player 2', avatar: 'avatar2', isHost: false },
+            ];
+            gameRoomService.getPlayers.mockReturnValue(players);
+
+            const result = controller.getPlayers(roomId);
+
+            expect(result).toEqual(players);
+        });
+
+        it('should throw an exception when players are not found', () => {
+            const errorMessage = 'Players not found';
+            gameRoomService.getPlayers.mockImplementation(() => {
+                throw new Error(errorMessage);
+            });
+
+            expect(() => controller.getPlayers(roomId)).toThrow(HttpException);
         });
     });
 });
