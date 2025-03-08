@@ -1,13 +1,11 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@nestjs/common';
 import { Player } from '@common/interfaces';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
-import { PlayerService } from './player.service';
-import { TimeService } from './time.service';
+import { PlayerService } from '../../../../client/src/app/services/player.service';
+import { TimeService } from '../../../../client/src/app/services/time.service';
 
-@Injectable({
-    providedIn: 'root',
-})
-export class TurnService implements OnDestroy {
+@Injectable()
+export class TurnService {
     players$: Observable<Player[] | null>;
     currentTurn$: Observable<Player | null>;
     private _currentTurnIndex: number = 0;
