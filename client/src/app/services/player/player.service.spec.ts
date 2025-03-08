@@ -86,7 +86,6 @@ describe('PlayerService', () => {
     }));
 
     it('should select avatar', fakeAsync(() => {
-        service.roomId = roomId;
         service.player = players[0];
 
         service.selectAvatar();
