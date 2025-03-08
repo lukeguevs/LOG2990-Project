@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GameCardComponent } from './game-card.component';
-import { GameSizes } from '@common/constants';
+import { GameSizes } from '@common/enums';
 
 describe('GameCardComponent', () => {
     let component: GameCardComponent;

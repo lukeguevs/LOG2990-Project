@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PlayerService } from '@app/services/player/player.service';
+import { BASE_STAT, BOOST, MAX_STAT } from '@common/constants';
+import { StatsType } from '@common/enums';
 import { CharacterStatsComponent } from './character-stats.component';
-import { PlayerService } from '@app/services/player.service';
-import { BASE_STAT, BOOST, MAX_STAT, StatsType } from '@common/constants';
 
 describe('CharacterStatsComponent', () => {
     let component: CharacterStatsComponent;

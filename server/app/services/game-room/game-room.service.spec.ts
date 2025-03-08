@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { GameRoomService } from './game-room.service';
 import { BoardService } from '@app/services/game/game.service';
 import { Logger } from '@nestjs/common';
-import { VirtualPlayerTypes } from '@common/interfaces';
+import { VirtualPlayerTypes } from '@common/enums';
 import { Socket } from 'socket.io';
 import { BASE_STAT, MAX_STAT } from '@common/constants';
 

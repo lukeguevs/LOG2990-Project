@@ -3,10 +3,10 @@ import { ActiveGridComponent } from '@app/components/active-grid/active-grid.com
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
-import { PlayerMovementService } from '@app/services/player-movement.service';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
-import { TimeService } from '@app/services/time.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { TimeService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turn-service';
 import { POPUP_LENGTH, TURN_TIME } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';

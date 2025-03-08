@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PlayerCardComponent } from './player-card.component';
-import { PlayerService } from '@app/services/player.service';
-import { Player } from '@common/interfaces';
+import { PlayerService } from '@app/services/player/player.service';
 import { AVATARS } from '@common/avatar';
+import { Player } from '@common/interfaces';
+import { PlayerCardComponent } from './player-card.component';
 
 describe('PlayerCardComponent', () => {
     let component: PlayerCardComponent;

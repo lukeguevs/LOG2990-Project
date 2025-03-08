@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { GameModes, GameSizes } from '@common/constants';
+import { GameModes, GameSizes } from '@common/enums';
+import { Game } from '@common/types';
 import { CollapsibleMenuComponent } from './collapsible-menu.component';
-import { Game } from '@common/interfaces';
 
 describe('CollapsibleMenuComponent', () => {
     let component: CollapsibleMenuComponent;

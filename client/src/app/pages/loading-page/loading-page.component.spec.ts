@@ -1,17 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { LockResponse } from '@app/interfaces/socket-responses';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
-import { MAX_PLAYER } from '@common/constants';
-import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
-import { LoadingPageComponent } from './loading-page.component';
 import { Router } from '@angular/router';
+import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4, MAX_PLAYERS_6 } from '@common/constants.spec';
+import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
-
-const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
-const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];
-const MAX_PLAYERS_6 = Array.from(MAX_PLAYER.entries())[2][1];
+import { LockResponse, Player, RoomData } from '@common/interfaces';
+import { LoadingPageComponent } from './loading-page.component';
 
 describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;

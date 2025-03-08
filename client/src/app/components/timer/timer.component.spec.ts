@@ -1,16 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TimerComponent } from './timer.component';
-import { TimeService } from '@app/services/time.service';
-import { of, Subscription } from 'rxjs';
+import { TimeService } from '@app/services/time/time.service';
 import { TURN_TIME } from '@common/constants';
+import { TIME_BELOW_THRESHOLD, TIME_ABOVE_THRESHOLD } from '@common/constants.spec';
+import { of, Subscription } from 'rxjs';
+import { TimerComponent } from './timer.component';
 
 describe('TimerComponent', () => {
     let component: TimerComponent;
     let fixture: ComponentFixture<TimerComponent>;
     let mockTimeService: jasmine.SpyObj<TimeService>;
-
-    const TIME_BELOW_THRESHOLD = 3;
-    const TIME_ABOVE_THRESHOLD = 6;
 
     beforeEach(async () => {
         mockTimeService = jasmine.createSpyObj('TimeService', ['getTimeObservable', 'startTimer', 'stopTimer']);

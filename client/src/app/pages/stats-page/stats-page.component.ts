@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { AvatarIconComponent } from '@app/components/avatar-icon/avatar-icon.component';
 import { CharacterStatsComponent } from '@app/components/character-stats/character-stats.component';
 import { PlayerNameSelectionComponent } from '@app/components/player-name-selection/player-name-selection.component';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { Avatar, AVATARS } from '@common/avatar';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
-import { Router } from '@angular/router';
 import { SelectedAvatars } from '@common/interfaces';
 @Component({
     selector: 'app-stats-page',

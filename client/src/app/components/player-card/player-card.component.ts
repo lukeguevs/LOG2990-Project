@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Player, VirtualPlayerTypes } from '@common/interfaces';
-import { AVATARS } from '@common/avatar';
 import { CommonModule } from '@angular/common';
-import { PlayerService } from '@app/services/player.service';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
+import { AVATARS } from '@common/avatar';
+import { VirtualPlayerTypes } from '@common/enums';
+import { Player } from '@common/interfaces';
 
 @Component({
     selector: 'app-player-card',

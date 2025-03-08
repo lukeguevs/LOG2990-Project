@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CardsComponent } from './cards.component';
-import { AdminService } from '@app/services/admin-service';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
-import { of, throwError } from 'rxjs';
-import { Game } from '@common/interfaces';
-import { GameModes, GameSizes, Players } from '@common/constants';
+import { AdminService } from '@app/services/admin-service/admin-service';
+import { AlertService } from '@app/services/alert/alert.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { GameModes, GameSizes, Players } from '@common/enums';
 import { HttpMessage } from '@common/http-message';
-import { AlertService } from '@app/services/alert.service';
+import { Game } from '@common/types';
+import { of, throwError } from 'rxjs';
+import { CardsComponent } from './cards.component';
 
 describe('CardsComponent', () => {
     let component: CardsComponent;

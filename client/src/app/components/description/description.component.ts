@@ -2,10 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, EventEmitter, HostListener, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { EditorService } from '@app/services/editor.service';
+import { AlertService } from '@app/services/alert/alert.service';
+import { EditorService } from '@app/services/editor/editor.service';
 import { Grid } from '@common/interfaces';
 import { firstValueFrom } from 'rxjs';
-import { AlertService } from '@app/services/alert.service';
 
 @Component({
     selector: 'app-description',

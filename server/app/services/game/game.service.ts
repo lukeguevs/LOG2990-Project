@@ -1,23 +1,18 @@
 import { Game, GameDocument } from '@app/model/database/game';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { GameModes, ItemTypes, TileTypes, VALID_TERRAINS } from '@common/constants';
+import { ERROR_CODE_MONGODB, FULL_PERCENT, HALF_PERCENT, VALID_TERRAINS } from '@common/constants';
+import { GameModes, ItemCounts, ItemTypes, TileTypes } from '@common/enums';
 import { BoardCell } from '@common/interfaces';
 import { dfs } from '@common/shared-utils';
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-const ITEMS_SP_FOR_TEN = 2;
-const ITEMS_SP_FOR_FIFTEEN = 4;
-const ITEMS_SP_FOR_TWENTY = 6;
-const ERROR_CODE_MONGODB = 11000;
-
 const gridSizeItems = new Map<string, number>([
-    ['10', ITEMS_SP_FOR_TEN],
-    ['15', ITEMS_SP_FOR_FIFTEEN],
-    ['20', ITEMS_SP_FOR_TWENTY],
+    ['10', ItemCounts.SMALL_ITEM],
+    ['15', ItemCounts.MED_ITEM],
+    ['20', ItemCounts.BIG_ITEM],
 ]);
-const percentageAccepted = 50;
 
 @Injectable()
 export class BoardService {
@@ -148,7 +143,7 @@ export class BoardService {
 
     private validateTerrainCoverage(board: BoardCell[][], errors: string[]) {
         const terrainPercentage = this.calculateTerrainPercentage(board);
-        if (terrainPercentage <= percentageAccepted) {
+        if (terrainPercentage <= HALF_PERCENT) {
             errors.push(`Tuiles de terrain occupent seulement ${terrainPercentage}% de la map.`);
         }
     }
@@ -217,11 +212,10 @@ export class BoardService {
     }
 
     private calculateTerrainPercentage(board: BoardCell[][]): number {
-        const oneHundred = 100;
         const terrain = [TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR];
         const totalTiles = board.length * board[0].length;
         const terrainTiles = board.flat().filter((tile) => terrain.includes(tile.tile)).length;
-        return (terrainTiles / totalTiles) * oneHundred;
+        return (terrainTiles / totalTiles) * FULL_PERCENT;
     }
 
     private allStartingPointsPlaced(game: CreateGameDto): boolean {
