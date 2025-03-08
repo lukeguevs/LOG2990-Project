@@ -19,6 +19,12 @@ describe('PlayerService', () => {
     let routerMock: jasmine.SpyObj<Router>;
     let httpMock: HttpTestingController;
 
+    const roomId = 'room1';
+    const players = [
+        { id: 'player1', name: 'Player 1', avatar: 'avatar1', isHost: false },
+        { id: 'player2', name: 'Player 2', avatar: 'avatar2', isHost: false },
+    ];
+
     beforeEach(() => {
         socketServiceMock = jasmine.createSpyObj('SocketService', ['sendMessage', 'isConnected', 'on', 'off', 'getSocketId', 'disconnect']);
         socketServiceMock.isConnected.and.returnValue(new Subject<boolean>());
@@ -39,11 +45,20 @@ describe('PlayerService', () => {
 
         service = TestBed.inject(PlayerService);
         httpMock = TestBed.inject(HttpTestingController);
+        service.roomId = roomId;
     });
 
     afterEach(() => {
         httpMock.verify();
     });
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    function setupHttpMock(url: string, method: string, response: any, status: number = HttpMessage.OK) {
+        const req = httpMock.expectOne(url);
+        expect(req.request.method).toBe(method);
+        req.flush(response, { status, statusText: '' });
+        tick();
+    }
 
     it('should be created', fakeAsync(() => {
         expect(service).toBeTruthy();
@@ -52,79 +67,53 @@ describe('PlayerService', () => {
     }));
 
     it('should validate room ID', fakeAsync(() => {
-        const roomId = 'room1';
-        service.roomId = roomId;
         service.validateRoomId().then((result) => {
             expect(result).toBe(roomId);
         });
 
-        const req = httpMock.expectOne(`${environment.serverUrl}/game-room/validate/${roomId}`);
-        expect(req.request.method).toBe('GET');
-        req.flush({});
-        tick();
+        setupHttpMock(`${environment.serverUrl}/game-room/validate/${roomId}`, 'GET', {});
     }));
 
     it('should handle error when validating room ID', fakeAsync(() => {
-        const roomId = 'room1';
         const errorMessage = 'Room not found';
 
         service.validateRoomId(roomId).catch((error) => {
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(error.status).toBe(HttpMessage.NOT_FOUND);
             expect(alertServiceMock.alert).toHaveBeenCalledWith(errorMessage);
         });
 
-        const req = httpMock.expectOne(`${environment.serverUrl}/game-room/validate/${roomId}`);
-        expect(req.request.method).toBe('GET');
-        req.flush({ message: errorMessage }, { status: HttpMessage.NOT_FOUND, statusText: 'Not Found' });
-        tick();
+        setupHttpMock(`${environment.serverUrl}/game-room/validate/${roomId}`, 'GET', { message: errorMessage }, HttpMessage.NOT_FOUND);
     }));
 
     it('should select avatar', fakeAsync(() => {
-        const roomId = 'room1';
-        const player = { id: 'player1', name: 'Player 1', avatar: 'avatar1', isHost: false };
         service.roomId = roomId;
-        service.player = player;
+        service.player = players[0];
 
         service.selectAvatar();
 
-        const req = httpMock.expectOne(`${environment.serverUrl}/game-room/selectAvatar`);
-        expect(req.request.method).toBe('POST');
-        req.flush({ player });
+        setupHttpMock(`${environment.serverUrl}/game-room/selectAvatar`, 'POST', { player: players[0] });
 
-        tick();
-        expect(service.player).toEqual(player);
+        expect(service.player).toEqual(players[0]);
         expect(routerMock.navigate).toHaveBeenCalledWith(['/loading/', roomId]);
     }));
 
     it('should handle error when selecting avatar', fakeAsync(() => {
-        const roomId = 'room1';
-        const player = { id: 'player1', name: 'Player 1', avatar: 'avatar1', isHost: false };
         const errorMessage = 'Avatar already selected';
-        service.roomId = roomId;
-        service.player = player;
 
         service.selectAvatar();
 
-        const req = httpMock.expectOne(`${environment.serverUrl}/game-room/selectAvatar`);
-        expect(req.request.method).toBe('POST');
-        req.flush({ message: errorMessage }, { status: 400, statusText: 'Bad Request' });
+        setupHttpMock(`${environment.serverUrl}/game-room/selectAvatar`, 'POST', { message: errorMessage }, HttpMessage.BAD_REQUEST);
 
-        tick();
         expect(alertServiceMock.alert).toHaveBeenCalledWith(errorMessage);
     }));
 
     it('should create game', fakeAsync(() => {
         const gameId = 'game1';
-        const roomId = 'room1';
 
         service.createGame(gameId);
 
-        const req = httpMock.expectOne(`${environment.serverUrl}/game-room/create`);
-        expect(req.request.method).toBe('POST');
-        req.flush({ roomId });
+        setupHttpMock(`${environment.serverUrl}/game-room/create`, 'POST', { roomId });
 
-        tick();
         expect(service.roomId).toBe(roomId);
         expect(routerMock.navigate).toHaveBeenCalledWith(['/stats/', roomId]);
     }));
@@ -135,35 +124,28 @@ describe('PlayerService', () => {
 
         service.createGame(gameId);
 
-        const req = httpMock.expectOne(`${environment.serverUrl}/game-room/create`);
-        expect(req.request.method).toBe('POST');
-        req.flush({ message: errorMessage }, { status: 400, statusText: 'Bad Request' });
+        setupHttpMock(`${environment.serverUrl}/game-room/create`, 'POST', { message: errorMessage }, HttpMessage.BAD_REQUEST);
 
-        tick();
         expect(alertServiceMock.alert).toHaveBeenCalledWith(errorMessage);
     }));
 
     it('should update room', () => {
-        service.roomId = 'room1';
         service.updateRoom();
         expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.RoomUpdate, { roomId: 'room1' });
     });
 
     it('should update avatars', () => {
-        service.roomId = 'room1';
         service.updateAvatars();
         expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate, { roomId: 'room1' });
     });
 
     it('should kick player', () => {
-        service.roomId = 'room1';
         const player = 'player1';
         service.kickPlayer(player);
         expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.KickPlayer, { player, roomId: 'room1' });
     });
 
     it('should join game', () => {
-        const roomId = 'room1';
         service.joinGame(roomId, true);
         expect(service.player.isHost).toBe(true);
         expect(service.roomId).toBe(roomId);
@@ -171,7 +153,6 @@ describe('PlayerService', () => {
     });
 
     it('should start game', () => {
-        service.roomId = 'room1';
         service.startGame();
         expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.StartGame, { roomId: 'room1' });
     });
@@ -182,7 +163,6 @@ describe('PlayerService', () => {
     });
 
     it('should add virtual player', () => {
-        service.roomId = 'room1';
         service.addVirtualPlayer(VirtualPlayerTypes.DEFENSIVE);
         expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.AddVirtualPlayer, {
             roomId: 'room1',
@@ -191,13 +171,11 @@ describe('PlayerService', () => {
     });
 
     it('should toggle lock', () => {
-        service.roomId = 'room1';
         service.toggleLock();
         expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.ToggleLock, { roomId: 'room1' });
     });
 
     it('should navigate to home and alert when disconnected with roomId', fakeAsync(() => {
-        service.roomId = 'room1';
         const alertMessage = 'Vous avez quitté la partie';
 
         socketServiceMock.isConnected.and.returnValue(of(false));
@@ -208,9 +186,8 @@ describe('PlayerService', () => {
         expect(routerMock.navigate).toHaveBeenCalledWith(['/home']);
         expect(alertServiceMock.alert).toHaveBeenCalledWith(alertMessage);
     }));
-    it('should set playerId if socket connects', fakeAsync(() => {
-        service.roomId = 'room1';
 
+    it('should set playerId if socket connects', fakeAsync(() => {
         socketServiceMock.isConnected.and.returnValue(of(true));
         socketServiceMock.getSocketId.and.returnValue('id1');
         service['setupListeners']();
@@ -218,6 +195,7 @@ describe('PlayerService', () => {
         tick();
         expect(service.player.id).toBe('id1');
     }));
+
     it('should handle KickUpdate event', fakeAsync(() => {
         const kickMessage = 'You have been kicked from the game';
         const kickData: SocketResponse = { message: kickMessage, success: true };
@@ -229,5 +207,15 @@ describe('PlayerService', () => {
         expect(service.roomId).toBe('');
         expect(routerMock.navigate).toHaveBeenCalledWith(['/home']);
         expect(alertServiceMock.alert).toHaveBeenCalledWith(kickMessage);
+    }));
+
+    it('should get players', fakeAsync(() => {
+        service.roomId = roomId;
+
+        service.getPlayers().subscribe((result) => {
+            expect(result).toEqual(players);
+        });
+
+        setupHttpMock(`${environment.serverUrl}/game-room/${roomId}/players`, 'GET', players);
     }));
 });
