@@ -29,7 +29,7 @@ export class BoardController {
     async startGame(@Body('roomId') roomId: string, @Res() response: Response): Promise<void> {
         try {
             this.startGameService.initPlayers(roomId);
-            const map = await this.startGameService.placePlayersOnSP();
+            const map = await this.startGameService.placePlayersOnStartingPoints();
             response.status(HttpStatus.OK).json(map);
         } catch (error) {
             this.logger.error(`Erreur lors du démarrage du jeu pour la salle: ${roomId}`);
