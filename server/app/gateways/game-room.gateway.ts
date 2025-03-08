@@ -1,9 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { GameRoomEvents } from '@common/gateway-events';
+import { ActiveGameEvents, GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
+import { TurnService } from '@app/services/game/turn-service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -14,6 +15,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     constructor(
         private readonly logger: Logger,
         private gameRoomService: GameRoomService,
+        private turnService: TurnService,
     ) {}
     @SubscribeMessage(GameRoomEvents.JoinGame)
     handleJoinGame(client: Socket, payload: SocketPayload): void {
@@ -63,12 +65,21 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         this.broadcastRoomUpdate(payload.roomId);
         this.broadcastAvatarUpdate(payload.roomId);
     }
+
     @SubscribeMessage(GameRoomEvents.StartGame)
     handleStartGame(client: Socket, payload: SocketPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
-            this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
+            const room = this.gameRoomService.rooms.get(payload.roomId);
+            
+            if (room && room.players.length > 0) {
+                this.turnService.setFirstTurn(payload.roomId, room.players[0].id);
+
+                this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
+                this.server.to(payload.roomId).emit(ActiveGameEvents.TurnUpdate, { currentTurnId: room.players[0].id });
+            }
         }
     }
+
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');
     }
@@ -83,6 +94,11 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 client.broadcast.to(player.roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
                 this.gameRoomService.removeRoom(player.roomId);
             } else {
+                const room = this.gameRoomService.rooms.get(player.roomId);
+                if (room) {
+                    const playerOrder = room.players.map(p => p.id);
+                    this.turnService.handlePlayerQuit(player.roomId, client.id, playerOrder, this.server);
+                }
                 this.broadcastRoomUpdate(player.roomId);
                 this.broadcastAvatarUpdate(player.roomId);
             }

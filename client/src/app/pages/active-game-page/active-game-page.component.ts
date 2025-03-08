@@ -7,6 +7,7 @@ import { PlayerMovementService } from '@app/services/player-movement.service';
 import { PlayerService } from '@app/services/player.service';
 import { SocketService } from '@app/services/socket.service';
 import { TimeService } from '@app/services/time.service';
+import { TurnService } from '@app/services/turn-service';
 import { TURN_TIME } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
 
@@ -25,7 +26,7 @@ export class ActiveGamePageComponent implements OnInit {
     isSaving: boolean = false;
     players: Player[] | null = [];
     isTurnPopupVisible: boolean = false;
-    private currentActivePlayer: Player | null = null;
+    isMyTurn: boolean = false;
     
 
     constructor(
@@ -33,11 +34,16 @@ export class ActiveGamePageComponent implements OnInit {
         private playerService: PlayerService,
         private timeService: TimeService,
         private socketService: SocketService,
+        private turnService: TurnService
     ) {}
 
     ngOnInit() {
-        this.gamePagePlayer = this.playerService.player;
-        this.startGameTimer();
+        this.turnService.getCurrentTurn().subscribe(() => {
+            this.isMyTurn = this.turnService.isMyTurn();
+            if (this.isMyTurn) {
+                this.showTurnPopup();
+            }
+        });
     }
 
     startGameTimer() {
@@ -63,15 +69,10 @@ export class ActiveGamePageComponent implements OnInit {
     }
 
     quitGame() {
-        if (this.gamePagePlayer) {
-        }
         this.socketService.disconnect();
     }
 
     nextTurn() {
-    }
-
-    isMyTurn() {
-        return this.currentActivePlayer?.id === this.gamePagePlayer?.id;
+        this.turnService.nextTurn();
     }
 }
