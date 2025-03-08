@@ -131,18 +131,18 @@ describe('PlayerService', () => {
 
     it('should update room', () => {
         service.updateRoom();
-        expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.RoomUpdate, { roomId: 'room1' });
+        expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.RoomUpdate, { roomId });
     });
 
     it('should update avatars', () => {
         service.updateAvatars();
-        expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate, { roomId: 'room1' });
+        expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate, { roomId });
     });
 
     it('should kick player', () => {
         const player = 'player1';
         service.kickPlayer(player);
-        expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.KickPlayer, { player, roomId: 'room1' });
+        expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.KickPlayer, { player, roomId });
     });
 
     it('should join game', () => {
@@ -154,7 +154,7 @@ describe('PlayerService', () => {
 
     it('should start game', () => {
         service.startGame();
-        expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.StartGame, { roomId: 'room1' });
+        expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.StartGame, { roomId });
     });
 
     it('should quit game', () => {
@@ -165,7 +165,7 @@ describe('PlayerService', () => {
     it('should add virtual player', () => {
         service.addVirtualPlayer(VirtualPlayerTypes.DEFENSIVE);
         expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(GameRoomEvents.AddVirtualPlayer, {
-            roomId: 'room1',
+            roomId,
             type: VirtualPlayerTypes.DEFENSIVE,
         });
     });
