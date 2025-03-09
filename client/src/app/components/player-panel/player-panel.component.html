@@ -1,16 +1,25 @@
 @if (players.length > 0){
   <div>
-    @for (player of players ; track player.id){
+    @for (player of players; track player.id){
       <div class="player-card">
-        <img [src]="player.avatar" alt="{{ player.name }}'s avatar" class="avatar" />
-        <h3>{{ player.name }}</h3>
-        <p>Stats:</p>
-        <ul>
-          <li>Life: {{ player.stats?.life }}</li>
-          <li>Speed: {{ player.stats?.speed }}</li>
-          <li>Attack: {{ player.stats?.attack }}</li>
-          <li>Defense: {{ player.stats?.defense }}</li>
-        </ul>
+
+        <div class="name-container">
+          <h3>{{ player.name }}</h3>
+        </div>
+
+        <div class="avatar-container">
+          <img [src]="getAvatarImagePath(player.avatar ?? 'Yang')" alt="{{ player.name }}'s avatar" class="avatar" />
+        </div>
+
+        <div class="stats-container">
+          <ul>
+            <li>Life: {{ player.stats?.life }}</li>
+            <li>Speed: {{ player.stats?.speed }}</li>
+            <li>Attack: {{ player.stats?.attack }}</li>
+            <li>Defense: {{ player.stats?.defense }}</li>
+          </ul>
+        </div>
+
       </div>
     }
   </div>

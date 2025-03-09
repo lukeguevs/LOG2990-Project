@@ -3,20 +3,24 @@ div {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 15px;
-    padding: 20px;
+    gap: 10px; /* Reduced gap between the cards */
+    padding: 15px; /* Reduced padding */
 }
 
-/* Styling for each player card (smaller size) */
+/* Styling for each player card (horizontal rectangle) */
 .player-card {
     background-color: #2d2d2d;
     color: white;
     border-radius: 8px;
     overflow: hidden;
-    width: 200px; /* Decreased width */
-    text-align: center;
+    width: 250px; /* Reduced width for smaller cards */
+    height: 180px; /* Reduced height for more compact cards */
+    display: flex;
+    flex-direction: column; /* Stack elements vertically */
+    text-align: left;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
+    padding: 12px; /* Reduced padding for a tighter layout */
 }
 
 /* Hover effect for the player card */
@@ -25,44 +29,56 @@ div {
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
 }
 
+/* Styling for the name container */
+.name-container {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 8px; /* Reduced bottom margin */
+}
+
+/* Player name styling */
+h3 {
+    font-size: 1rem; /* Reduced font size */
+    color: #ffa500;
+    margin: 0;
+    white-space: nowrap; /* Prevent text wrapping */
+    overflow: hidden;
+    text-overflow: ellipsis; /* Add ellipsis for long names */
+}
+
+/* Avatar container styling */
+.avatar-container {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 8px; /* Reduced margin below the avatar */
+}
+
 /* Styling for the avatar image */
 .avatar {
-    width: 100%;
-    height: 150px; /* Decreased height */
+    width: 60px; /* Reduced avatar size */
+    height: 60px; /* Reduced avatar size */
     object-fit: cover;
-    border-bottom: 2px solid #444;
-    border-top-left-radius: 8px;
-    border-top-right-radius: 8px;
+    border-radius: 50%;
+    margin-right: 10px; /* Add small space to the right */
 }
 
-/* Styling for the player's name */
-h3 {
-    font-size: 1.25rem; /* Smaller font size */
-    margin: 8px 0;
-    color: #ffa500; /* Gold color for name */
+/* Stats container styling */
+.stats-container {
+    margin-top: 10px;
 }
 
-/* Stats section styling */
-p {
-    font-weight: bold;
-    color: #ffa500;
-    margin-top: 8px;
-}
-
-/* Styling for the stats list */
 ul {
     list-style-type: none;
     padding: 0;
 }
 
 ul li {
-    padding: 4px 0; /* Reduced padding */
-    font-size: 0.9rem; /* Smaller font size */
+    padding: 2px 0; /* Reduced padding */
+    font-size: 0.8rem; /* Reduced font size for stats */
     color: #ddd;
     border-bottom: 1px solid #444;
 }
 
-/* Final styling adjustments */
 ul li:last-child {
     border-bottom: none;
 }
@@ -70,7 +86,29 @@ ul li:last-child {
 /* Responsive design for small screens */
 @media (max-width: 600px) {
     .player-card {
-        width: 100%;
-        margin: 10px 0;
+        width: 100%; /* Make cards full-width on small screens */
+        height: auto; /* Allow height to adjust based on content */
+    }
+
+    .avatar {
+        width: 50px; /* Smaller avatar size on mobile */
+        height: 50px; /* Smaller avatar size on mobile */
+        margin-bottom: 8px; /* Adjust margin for smaller screens */
+    }
+
+    .name-container {
+        margin-bottom: 6px; /* Adjust spacing for small screens */
+    }
+
+    .stats-container {
+        margin-top: 8px; /* Adjust spacing for small screens */
+    }
+
+    h3 {
+        font-size: 0.9rem; /* Adjust font size for smaller screens */
+    }
+
+    ul li {
+        padding: 4px 0; /* Adjust padding for smaller screens */
     }
 }

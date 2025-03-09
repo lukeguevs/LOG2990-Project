@@ -29,8 +29,8 @@ export class PlayerPanelComponent implements OnInit {
             this.playersSubscription.unsubscribe();
         }
     }
-
-    trackByPlayerId(index: number, player: Player): number {
-        return +player.id;
-    }
+    
+    getAvatarImagePath(avatarName: string): string {
+    return this.playerService.getAvatarImagePath(avatarName);
+  }
 }
