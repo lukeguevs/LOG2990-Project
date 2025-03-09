@@ -7,7 +7,7 @@ import { GameRoomEvents } from '@common/gateway-events';
 import { CreateGameResponse, SelectAvatarResponse, SocketResponse } from '@app/interfaces/socket-responses';
 import { AlertService } from '@app/services/alert.service';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { GAME_ROOM_URL } from '@common/constants';
 
 @Injectable({
@@ -48,9 +48,6 @@ export class PlayerService implements OnDestroy {
         this.destroy$.next();
         this.destroy$.complete();
         this.socketService.off(GameRoomEvents.KickUpdate);
-    }
-    getPlayers(): Observable<Player[]> {
-        return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
     }
     async validateRoomId(roomId = this.roomId): Promise<string> {
         return new Promise((resolve, reject) => {

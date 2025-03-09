@@ -1,7 +1,7 @@
 import { GameService } from '@app/services/action-logic/action-logic.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
 import { Injectable, Logger } from '@nestjs/common';
-import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket } from '@nestjs/websockets';
+import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { Grid, Player, Position } from '@common/interfaces';
 import { ActiveGameEvents } from '@common/gateway-events';
@@ -39,7 +39,7 @@ export class GameGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
-    handleEndTurn(@ConnectedSocket() @MessageBody() data: { roomId: string }) {
+    handleEndTurn(@MessageBody() data: { roomId: string }) {
         this.turnService.nextTurn(data.roomId);
         const currentPlayer = this.turnService.getCurrentTurn(data.roomId);
         if (!currentPlayer) {
@@ -50,7 +50,7 @@ export class GameGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.QuitGame)
-    handleQuitGame(@ConnectedSocket() client: Socket, @MessageBody() data: { roomId: string; playerId: string; playerOrder: Player[] }) {
+    handleQuitGame(@MessageBody() data: { roomId: string; playerId: string; playerOrder: Player[] }) {
         this.turnService.handlePlayerQuit(data.roomId, data.playerId, this.server);
         this.server.to(data.roomId).emit(ActiveGameEvents.QuitGame, { playerId: data.playerId});
     }

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Player } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { GameRoomService } from '../game-room/game-room.service';
+import { ActiveGameEvents } from '@common/gateway-events';
 
 @Injectable()
 export class TurnService {
@@ -10,7 +11,7 @@ export class TurnService {
     setFirstTurn(roomId: string, firstPlayer: Player) {
         const room = this.gameRoomService.rooms.get(roomId);
         if (room) {
-            room.currentTurn = firstPlayer; 
+            room.currentTurn = firstPlayer;
         }
     }
 
@@ -21,10 +22,11 @@ export class TurnService {
 
     nextTurn(roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
+        console.log(room);
         if (!room || !room.players.length) return;
 
         const currentTurn = room.currentTurn;
-        const playerOrder = room.players;
+        const playerOrder = this.gameRoomService.getPlayers(roomId);
 
         if (!currentTurn) return;
 
@@ -47,7 +49,7 @@ export class TurnService {
             }
 
             const currentPlayer = room.currentTurn;
-            server.to(roomId).emit('TurnUpdate', { player: currentPlayer });
+            server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
         }
     }
 }
