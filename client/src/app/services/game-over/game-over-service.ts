@@ -4,34 +4,33 @@ import { SocketService } from '../socket/socket.service';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root',
+    providedIn: 'root',
 })
 export class GameOverService {
-  private gameOverSubject = new BehaviorSubject<boolean>(false); 
-  private winnerSubject = new BehaviorSubject<string | null>(null); 
+private gameOverSubject = new BehaviorSubject<boolean>(false); 
+private winnerSubject = new BehaviorSubject<string | null>(null); 
 
-  constructor(
+constructor(
     private socketService: SocketService,
-  ) {
+) {
     this.listenForNoMorePlayers(); 
-  }
+}
 
 
-  private listenForNoMorePlayers() {
+private listenForNoMorePlayers() {
     this.socketService.on<{ message: string }>(
-      ActiveGameEvents.NoMorePlayers,
-      (data) => {
-        this.gameOverSubject.next(true);
-      }
-    );
-    }
+        ActiveGameEvents.NoMorePlayers,
+        (data) => {
+            this.gameOverSubject.next(true);
+        });
+}
     
-  getGameOverStatus() {
+getGameOverStatus() {
     return this.gameOverSubject.asObservable();
-  }
+}
 
-  resetGameOverState() {
+resetGameOverState() {
     this.gameOverSubject.next(false);
     this.winnerSubject.next(null);
-  }
+}
 }

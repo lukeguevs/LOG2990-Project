@@ -1,13 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
+import { GameOverService } from '@app/services/game-over/game-over-service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-active-game-page',
@@ -16,27 +18,50 @@ import { Grid, Player } from '@common/interfaces';
     imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent],
     standalone: true,
 })
-export class ActiveGamePageComponent implements OnInit {
+export class ActiveGamePageComponent implements OnInit, OnDestroy {
     gamePagePlayer: Player | null;
     isSaving: boolean = false;
     players: Player[] | null = [];
     isTurnPopupVisible: boolean = false;
     isMyTurn: boolean = false;
+    gameOver: boolean = false;
     
+    private turnSubscription: Subscription;
+    private gameOverSubscription: Subscription;
 
     constructor(
         private playerMovementService: PlayerMovementService,
         private socketService: SocketService,
-        private turnService: TurnService
+        private turnService: TurnService,
+        private gameOverService: GameOverService
     ) {}
 
     ngOnInit() {
-        this.turnService.getCurrentTurn().subscribe(() => {
+        
+        this.turnSubscription = this.turnService.getCurrentTurn().subscribe(() => {
             this.isMyTurn = this.turnService.isMyTurn();
             if (this.isMyTurn) {
                 this.showTurnPopup();
             }
         });
+
+        this.gameOverSubscription = this.gameOverService.getGameOverStatus().subscribe((isGameOver) => {
+            this.gameOver = isGameOver;
+            if (this.gameOver) {
+                console.log('Fin du jeu détectée ! Déconnexion en cours...');
+                this.gameOverService.resetGameOverState();
+                this.socketService.disconnect();
+            }
+        });
+    }
+
+    ngOnDestroy() {
+        if (this.turnSubscription) {
+            this.turnSubscription.unsubscribe();
+        }
+        if (this.gameOverSubscription) {
+            this.gameOverSubscription.unsubscribe();
+        }
     }
 
     showTurnPopup() {

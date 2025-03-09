@@ -44,14 +44,12 @@ export class GameGateway {
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: { roomId: string }) {
 
-        this.turnService.nextTurn(data.roomId);
+        this.turnService.nextTurn(data.roomId, this.server);
         const currentPlayer = this.turnService.getCurrentTurn(data.roomId);
-
         if (!currentPlayer) {
             this.logger.warn(`No active player found for room ${data.roomId}`);
             return;
         }
-        this.timerService.resetTimer(data.roomId, this.server);
         this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
     }
 
