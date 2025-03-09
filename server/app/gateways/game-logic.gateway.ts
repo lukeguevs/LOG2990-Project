@@ -6,6 +6,7 @@ import { Server, Socket } from 'socket.io';
 import { Grid, Player, Position } from '@common/interfaces';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { TurnService } from '@app/services/game/turn-service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -17,6 +18,7 @@ export class GameGateway {
         private readonly logger: Logger,
         private gameService: GameService,
         private startGameService: StartGameService,
+        private gameRoomService: GameRoomService,
         private turnService: TurnService
     ) {}
 
@@ -42,6 +44,7 @@ export class GameGateway {
     handleEndTurn(@MessageBody() data: { roomId: string }) {
         this.turnService.nextTurn(data.roomId);
         const currentPlayer = this.turnService.getCurrentTurn(data.roomId);
+
         if (!currentPlayer) {
             this.logger.warn(`No active player found for room ${data.roomId}`);
             return;
@@ -49,9 +52,9 @@ export class GameGateway {
         this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, {  player: currentPlayer });
     }
 
-    @SubscribeMessage(ActiveGameEvents.QuitGame)
-    handleQuitGame(@MessageBody() data: { roomId: string; playerId: string; playerOrder: Player[] }) {
-        this.turnService.handlePlayerQuit(data.roomId, data.playerId, this.server);
-        this.server.to(data.roomId).emit(ActiveGameEvents.QuitGame, { playerId: data.playerId});
-    }
+    // @SubscribeMessage(ActiveGameEvents.QuitGame)
+    // handleQuitGame(@MessageBody() data: { roomId: string; playerId: string; playerOrder: Player[] }) {
+    //     this.turnService.handlePlayerQuit(data.roomId, data.playerId, this.server);
+    //     this.server.to(data.roomId).emit(ActiveGameEvents.QuitGame, { playerId: data.playerId});
+    // }
 }
