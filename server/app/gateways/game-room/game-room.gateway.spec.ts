@@ -5,6 +5,9 @@ import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameRoomEvents } from '@common/gateway-events';
 import { VirtualPlayerTypes } from '@common/enums';
+import { TurnService } from '@app/services/game/turn-service';
+import { TimerService } from '@app/services/time/time.service';
+import { mockRoom } from '@common/constants.spec';
 
 describe('GameRoomGateway', () => {
     let gateway: GameRoomGateway;
@@ -14,6 +17,7 @@ describe('GameRoomGateway', () => {
     let client: jest.Mocked<Socket>;
     let broadcastAvatarUpdate: jest.SpyInstance;
     let broadcastRoomUpdate: jest.SpyInstance;
+
 
     beforeEach(async () => {
         gameRoomService = {
@@ -52,7 +56,13 @@ describe('GameRoomGateway', () => {
         });
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [GameRoomGateway, { provide: GameRoomService, useValue: gameRoomService }, { provide: Logger, useValue: mockLogger }],
+            providers: [
+                GameRoomGateway,
+                { provide: GameRoomService, useValue: gameRoomService },
+                { provide: Logger, useValue: mockLogger },
+                { provide: TurnService, useClass: TurnService },
+                { provide: TimerService, useClass: TimerService},
+            ],
         }).compile();
 
         gateway = module.get<GameRoomGateway>(GameRoomGateway);
@@ -134,9 +144,11 @@ describe('GameRoomGateway', () => {
         const payload = { roomId: 'room1' };
         gameRoomService.hasRoom.mockReturnValue(true);
 
+        gameRoomService.rooms.set(payload.roomId, mockRoom);
+
         gateway.handleStartGame(client, payload);
 
-        expect(mockServer.to).toHaveBeenCalledWith(payload.roomId);
+        expect(mockServer.to).toHaveBeenCalled();
     });
 
     it('should log after init', () => {

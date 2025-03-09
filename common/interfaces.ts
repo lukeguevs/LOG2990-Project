@@ -47,7 +47,7 @@ export interface RoomData {
     players: Player[];
     selectedAvatars: string[];
     isLocked: boolean;
-    currentTurn: Player;
+    currentTurn?: Player;
 }
 
 export interface CreateGameResponse {

@@ -117,7 +117,7 @@ describe('TurnService', () => {
 
         it('should loop to the first player if the last player finishes their turn', () => {
             const roomId = 'room1';
-            const room: RoomData = mockRoom; // Using mockRoom
+            const room: RoomData = mockRoom;
             const player1: Player = mockPlayers[0];
             const player2: Player = mockPlayers[1];
             room.players = [player1, player2];
@@ -134,23 +134,30 @@ describe('TurnService', () => {
     describe('handlePlayerQuit', () => {
         it('should remove player from the room and notify the other players if there are enough players', () => {
             const roomId = 'room1';
-            const room: RoomData = mockRoom; // Using mockRoom
-            room.players = [mockPlayers[0], mockPlayers[1]];
+            const room: RoomData = mockRoom;
+            room.players = [mockPlayers[0], mockPlayers[1], mockPlayers[2]];
             room.currentTurn = mockPlayers[0];
-
+        
             turnService.rooms.set(roomId, room);
-
+        
             turnService.handlePlayerQuit(roomId, mockPlayers[1].id, server);
-
-            expect(room.players.length).toBe(1);
+        
+            expect(room.players.length).toBe(2);
             expect(room.players[0]).toBe(mockPlayers[0]);
+            expect(room.players[1]).toBe(mockPlayers[2]);
+        
             expect(server.to).toHaveBeenCalledWith(roomId);
-            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: mockPlayers[0] });
+        
+
+            expect(server.emit).toHaveBeenCalledWith(
+                ActiveGameEvents.TurnUpdate, 
+                { player: room.currentTurn }
+            );
         });
 
         it('should delete the room if there is only 1 player left', () => {
             const roomId = 'room1';
-            const room: RoomData = mockRoom; // Using mockRoom
+            const room: RoomData = mockRoom;
             room.players = [mockPlayers[0]];
             room.currentTurn = mockPlayers[0];
 
@@ -163,16 +170,22 @@ describe('TurnService', () => {
 
         it('should trigger next turn if the quitting player was the current player', () => {
             const roomId = 'room1';
-            const room: RoomData = mockRoom; // Using mockRoom
-            room.players = [mockPlayers[0], mockPlayers[1]];
+            const room: RoomData = mockRoom;
+            room.players = [mockPlayers[0], mockPlayers[1], mockPlayers[2]];
             room.currentTurn = mockPlayers[0];
-
+        
             turnService.rooms.set(roomId, room);
-
+        
             turnService.handlePlayerQuit(roomId, mockPlayers[0].id, server);
-
+        
             expect(room.currentTurn).toBe(mockPlayers[1]);
+        
             expect(server.to).toHaveBeenCalledWith(roomId);
+            
+            expect(server.emit).toHaveBeenCalledWith(
+                ActiveGameEvents.TurnUpdate,
+                { player: room.currentTurn }
+            );
         });
 
         it('should notify that the game is over if there are no players left', () => {

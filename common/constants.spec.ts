@@ -1,4 +1,4 @@
-import { Directions, TileTypes, VirtualPlayerTypes } from './enums';
+import { Directions, TileTypes } from './enums';
 import { Game } from './types';
 import { MAX_PLAYER } from './constants';
 import { Player, RoomData } from './interfaces';

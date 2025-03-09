@@ -5,9 +5,11 @@ import { Logger } from '@nestjs/common';
 import { VirtualPlayerTypes } from '@common/enums';
 import { Socket } from 'socket.io';
 import { BASE_STAT, MAX_STAT } from '@common/constants';
+import { TurnService } from '../game/turn-service';
 
 describe('GameRoomService', () => {
     let service: GameRoomService;
+    let turnService: TurnService;
     let mockBoardService: Partial<BoardService>;
     let mockLogger: Partial<Logger>;
 
