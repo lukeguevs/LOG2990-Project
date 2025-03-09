@@ -2,25 +2,22 @@ import { Injectable } from '@nestjs/common';
 import { Player, RoomData } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { TimerService } from '../time/time.service';
-
+import { TimerService } from '@app/services/time/time.service';
 @Injectable()
 export class TurnService {
-
     rooms: Map<string, RoomData> = new Map();
 
     constructor(private timerService: TimerService) {}
-    
+
     findRoomFromClient(client: string): string | null {
-            
-            for (const [roomId, room] of this.rooms.entries()) {
-                const playerIndex = room.players.findIndex((player) => player.id === client);
-                if (playerIndex !== -1) {
-                    return roomId;
-                }
+        for (const [roomId, room] of this.rooms.entries()) {
+            const playerIndex = room.players.findIndex((player) => player.id === client);
+            if (playerIndex !== -1) {
+                return roomId;
             }
-            return null;
         }
+        return null;
+    }
 
     setFirstTurn(roomId: string, firstPlayer: Player) {
         const room = this.rooms.get(roomId);
@@ -31,7 +28,7 @@ export class TurnService {
 
     getCurrentTurn(roomId: string): Player | null {
         const room = this.rooms.get(roomId);
-        return room ? room.currentTurn : null; 
+        return room ? room.currentTurn : null;
     }
 
     nextTurn(roomId: string, server: Server) {
@@ -45,7 +42,7 @@ export class TurnService {
         if (!currentTurn) return;
 
         const currentIndex = playerOrder.findIndex((player) => player.id === currentTurn.id);
-        const nextIndex = (currentIndex + 1) % playerOrder.length; 
+        const nextIndex = (currentIndex + 1) % playerOrder.length;
         room.currentTurn = playerOrder[nextIndex];
         this.timerService.resetTimer(roomId, server);
 
@@ -55,19 +52,18 @@ export class TurnService {
     handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server) {
         const room = this.rooms.get(roomId);
         if (!room) return;
-    
-        room.players = room.players.filter(player => player.id !== quittingPlayerId);
+
+        room.players = room.players.filter((player) => player.id !== quittingPlayerId);
 
         if (room.players.length <= 1) {
-            server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, { 
-                message: "Jeu terminé, il n'y a pas assez de joueurs connectés." 
+            server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
+                message: "Jeu terminé, il n'y a pas assez de joueurs connectés.",
             });
-            console.log("HERE");
 
             this.rooms.delete(roomId);
             return;
         }
-    
+
         if (room.currentTurn?.id === quittingPlayerId) {
             this.nextTurn(roomId, server);
         }

@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
 import { Player, TimerEndPayload } from '@common/interfaces';
-import { SocketService } from '../socket/socket.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { AlertService } from '../alert/alert.service';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Injectable({
     providedIn: 'root',
@@ -21,6 +21,21 @@ export class TurnService {
         this.setupTimerListener();
     }
 
+    getCurrentTurn(): Observable<Player | null> {
+        return this.currentTurn$.asObservable();
+    }
+
+    isMyTurn(): boolean {
+        return this.currentTurn$.value?.id === this.playerService.player?.id;
+    }
+
+    nextTurn() {
+        const roomId = this.playerService.roomId;
+        if (roomId && this.isMyTurn()) {
+            this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId });
+        }
+    }
+
     private setupTurnListener() {
         this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
             this.currentTurn$.next(data.player);
@@ -34,20 +49,5 @@ export class TurnService {
                 this.nextTurn();
             }
         });
-    }
-
-    getCurrentTurn(): Observable<Player | null> {
-        return this.currentTurn$.asObservable();
-    }
-
-    isMyTurn(): boolean {
-        return this.currentTurn$.value?.id === this.playerService.player?.id;
-    }
-
-    nextTurn() {
-        const roomId = this.playerService.roomId;
-        if (roomId && this.isMyTurn()) {
-            this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId: roomId });
-        }
     }
 }

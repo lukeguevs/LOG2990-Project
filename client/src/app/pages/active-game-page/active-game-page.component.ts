@@ -25,7 +25,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isTurnPopupVisible: boolean = false;
     isMyTurn: boolean = false;
     gameOver: boolean = false;
-    
+
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
 
@@ -33,11 +33,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private playerMovementService: PlayerMovementService,
         private socketService: SocketService,
         private turnService: TurnService,
-        private gameOverService: GameOverService
+        private gameOverService: GameOverService,
     ) {}
 
     ngOnInit() {
-        
         this.turnSubscription = this.turnService.getCurrentTurn().subscribe(() => {
             this.isMyTurn = this.turnService.isMyTurn();
             if (this.isMyTurn) {
@@ -48,7 +47,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.gameOverSubscription = this.gameOverService.getGameOverStatus().subscribe((isGameOver) => {
             this.gameOver = isGameOver;
             if (this.gameOver) {
-                console.log('Fin du jeu détectée ! Déconnexion en cours...');
                 this.gameOverService.resetGameOverState();
                 this.socketService.disconnect();
             }

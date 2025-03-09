@@ -39,7 +39,7 @@ export class GameRoomController {
         const player = this.gameRoomService.selectAvatar(payload.roomId, payload.player);
         if (player) {
             return {
-                player
+                player,
             };
         } else {
             throw new HttpException("L'avatar est déjà pris!", HttpStatus.BAD_REQUEST);

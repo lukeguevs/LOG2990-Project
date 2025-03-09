@@ -3,7 +3,7 @@ import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessa
 import { Server, Socket } from 'socket.io';
 import { ActiveGameEvents, GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { KickPayload, PlayerDisconnect, RoomData, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
+import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
 import { TurnService } from '@app/services/game/turn-service';
 import { TimerService } from '@app/services/time/time.service';
 
@@ -72,7 +72,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     handleStartGame(client: Socket, payload: SocketPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             const room = this.gameRoomService.rooms.get(payload.roomId);
-            
+
             if (room && room.players.length > 0) {
                 this.turnService.rooms.set(payload.roomId, JSON.parse(JSON.stringify(room)));
                 this.turnService.setFirstTurn(payload.roomId, room.players[0]);
