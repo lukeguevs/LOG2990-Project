@@ -1,10 +1,10 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { PlayerService } from '@app/services/player.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { PlayerNameSelectionComponent } from './player-name-selection.component';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
 
 describe('PlayerNameSelectionComponent', () => {
     let component: PlayerNameSelectionComponent;
@@ -83,4 +83,27 @@ describe('PlayerNameSelectionComponent', () => {
         expect(playerServiceMock.selectAvatar).not.toHaveBeenCalled();
         expect(routerMock.navigate).not.toHaveBeenCalled();
     }));
+
+    it('should prevent Enter key submission when validateUsername is false', () => {
+        spyOn(component, 'validateUsername').and.returnValue(false);
+        const event = new KeyboardEvent('keydown', { key: 'Enter' });
+    
+        spyOn(event, 'preventDefault'); // Espionner preventDefault
+    
+        component.preventEnter(event);
+    
+        expect(event.preventDefault).toHaveBeenCalled();
+    });
+    
+    it('should allow Enter key submission when validateUsername is true', () => {
+        spyOn(component, 'validateUsername').and.returnValue(true);
+        const event = new KeyboardEvent('keydown', { key: 'Enter' });
+    
+        spyOn(event, 'preventDefault');
+    
+        component.preventEnter(event);
+    
+        expect(event.preventDefault).not.toHaveBeenCalled();
+    });
+    
 });

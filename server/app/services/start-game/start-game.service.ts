@@ -2,7 +2,7 @@ import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { GameService } from '@app/services/action-logic/action-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
-import { ItemTypes } from '@common/constants';
+import { ItemTypes } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
@@ -54,7 +54,7 @@ export class StartGameService {
         return await this.boardService.getGameById(mapId);
     }
 
-    async placePlayersOnSP(): Promise<CreateGameDto> {
+    async placePlayersOnStartingPoints(): Promise<CreateGameDto> {
         const game = await this.getGame();
         const board = game.board;
         const shuffledPlayers = this.shuffleArray(this.players);

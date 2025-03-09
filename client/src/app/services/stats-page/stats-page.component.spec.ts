@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { StatsPageComponent } from './stats-page.component';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
-import { AVATARS, Avatar } from '@common/avatar';
 import { Router } from '@angular/router';
 import { AvatarIconComponent } from '@app/components/avatar-icon/avatar-icon.component';
 import { CharacterStatsComponent } from '@app/components/character-stats/character-stats.component';
 import { PlayerNameSelectionComponent } from '@app/components/player-name-selection/player-name-selection.component';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { AVATARS, Avatar } from '@common/avatar';
+import { StatsPageComponent } from './stats-page.component';
 
 describe('StatsPageComponent', () => {
     let component: StatsPageComponent;

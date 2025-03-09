@@ -1,11 +1,17 @@
-<div class="player-panel">
-  <img [src]="player.avatar" alt="Avatar du joueur" class="avatar" />
-  <h2>{{ player.name }}</h2>
-  
-  <p>PV : {{ player.currentHP }} / {{ player.maxHP }}</p>
-  <p>Rapidité : {{ player.speed }}</p>
-  <p>Attaque : {{ player.attack }} (Bonus : {{ player.attackBonusDie }})</p>
-  <p>Défense : {{ player.defense }} (Bonus : {{ player.defenseBonusDie }})</p>
-  <p>Points de mouvement restants : {{ player.movementPoints }}</p>
-  <p>Actions restantes : {{ player.actionsRemaining }}</p>
-</div>
+@if (players.length > 0){
+  <div>
+    @for (player of players ; track player.id){
+      <div class="player-card">
+        <img [src]="player.avatar" alt="{{ player.name }}'s avatar" class="avatar" />
+        <h3>{{ player.name }}</h3>
+        <p>Stats:</p>
+        <ul>
+          <li>Life: {{ player.stats?.life }}</li>
+          <li>Speed: {{ player.stats?.speed }}</li>
+          <li>Attack: {{ player.stats?.attack }}</li>
+          <li>Defense: {{ player.stats?.defense }}</li>
+        </ul>
+      </div>
+    }
+  </div>
+}

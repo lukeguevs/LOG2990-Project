@@ -1,11 +1,11 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ItemBarComponent } from './item-bar.component';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { ItemService } from '@app/services/item.service';
+import { DragDropService } from '@app/services/drag-drop/drag-drop.service';
+import { GridService } from '@app/services/grid-service/grid-service.service';
+import { ItemService } from '@app/services/item/item.service';
+import { GameSizes, ItemId } from '@common/enums';
+import { Item, Section } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
-import { GameSizes } from '@common/constants';
-import { Section, Item, ItemId } from '@app/interfaces/items';
-import { GridService } from '@app/services/grid-service.service';
+import { ItemBarComponent } from './item-bar.component';
 
 describe('ItemBarComponent', () => {
     let component: ItemBarComponent;

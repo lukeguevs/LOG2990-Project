@@ -10,7 +10,7 @@ import {
     TILE_PERCENTAGE,
 } from '@app/services/game/game-service-constants';
 import { BoardService } from '@app/services/game/game.service';
-import { GameModes, GameSizes, ItemTypes, TileTypes } from '@common/constants';
+import { GameModes, GameSizes, ItemTypes, TileTypes } from '@common/enums';
 import { FAKE_ID } from '@common/constants.spec';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';

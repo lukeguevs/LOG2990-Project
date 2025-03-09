@@ -3,15 +3,13 @@ import { ActiveGridComponent } from '@app/components/active-grid/active-grid.com
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
-import { PlayerMovementService } from '@app/services/player-movement.service';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
-import { TimeService } from '@app/services/time.service';
-import { TurnService } from '@app/services/turn-service';
-import { TURN_TIME } from '@common/constants';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { TimeService } from '@app/services/time/time.service';
+import { TurnService } from '@app/services/turn/turn-service';
+import { POPUP_LENGTH, TURN_TIME } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
-
-const POPUP_LENGTH : number = 5000;
 
 @Component({
     selector: 'app-active-game-page',
@@ -21,7 +19,6 @@ const POPUP_LENGTH : number = 5000;
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit {
-
     gamePagePlayer: Player | null;
     isSaving: boolean = false;
     players: Player[] | null = [];
@@ -57,7 +54,7 @@ export class ActiveGamePageComponent implements OnInit {
     showTurnPopup() {
         this.isTurnPopupVisible = true;
         setTimeout(() => {
-          this.isTurnPopupVisible = false;
+            this.isTurnPopupVisible = false;
         }, POPUP_LENGTH);
     }
 

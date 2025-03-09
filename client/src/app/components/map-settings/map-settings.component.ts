@@ -2,7 +2,7 @@ import { Component, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatTooltip } from '@angular/material/tooltip';
-import { GameSizes } from '@common/constants';
+import { GameSizes } from '@common/enums';
 
 @Component({
     selector: 'app-map-settings',

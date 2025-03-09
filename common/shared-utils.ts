@@ -1,5 +1,7 @@
-import { TileTypes, VALID_TERRAINS } from './constants';
-import { BoardCell, Position } from './interfaces';
+import {  VALID_TERRAINS } from './constants';
+import { BoardCell} from './interfaces';
+import { TileTypes} from './enums';
+import { Position} from './types';
 
 export const DIRECTIONS: [number, number][] = [
     [0, 1],  

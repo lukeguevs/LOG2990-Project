@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HeaderComponent } from '@app/components/header/header.component';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { PlayerService } from '@app/services/player.service';
+import { HeaderComponent } from '@app/components/header/header.component';
+import { PlayerService } from '@app/services/player/player.service';
 
 describe('HeaderComponent', () => {
     let component: HeaderComponent;

@@ -30,7 +30,7 @@ describe('BoardController', () => {
 
         startGameService = {
             initPlayers: jest.fn(),
-            placePlayersOnSP: jest.fn(),
+            placePlayersOnStartingPoints: jest.fn(),
             getGame: jest.fn(),
         } as unknown as jest.Mocked<StartGameService>;
 
@@ -221,37 +221,37 @@ describe('BoardController', () => {
         await controller.updateVisibility('', res);
     });
 
-    it('startGame() should initialize players and return the map', async () => {
-        const game = getValidFakeGame('Classic');
-        startGameService.placePlayersOnSP.mockResolvedValue(game);
+    it('should return INTERNAL_SERVER_ERROR if map cannot be retrieved', async () => {
+        startGameService.placePlayersOnStartingPoints.mockRejectedValue(new Error('Failed to get game'));
 
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.OK);
-            return res;
-        };
-        res.json = (map) => {
-            expect(map).toEqual(game);
-            return res;
-        };
+        const res = {
+            status: jest.fn().mockReturnThis(),
+            send: jest.fn().mockReturnThis(),
+        } as unknown as Response;
 
         await controller.startGame(FAKE_ROOM_ID, res);
+
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
+        expect(res.send).toHaveBeenCalledWith('Erreur lors du lancement de la partie');
     });
 
-    it('startGame() should return INTERNAL_SERVER_ERROR if map cannot be retrieved', async () => {
-        startGameService.getGame.mockRejectedValue(new Error('Failed to get game'));
+    it('should prevent race conditions when multiple requests arrive', async () => {
+        const game = getValidFakeGame('Classic');
+        startGameService.placePlayersOnStartingPoints.mockResolvedValue(game);
 
-        const res = {} as unknown as Response;
-        res.status = (code) => {
-            expect(code).toEqual(HttpStatus.INTERNAL_SERVER_ERROR);
-            return res;
-        };
-        res.send = (message) => {
-            expect(message).toEqual('Erreur lors du démarrage du jeu');
-            return res;
-        };
+        const res1 = { status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() } as unknown as Response;
+        const res2 = { status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() } as unknown as Response;
 
-        await controller.startGame(FAKE_ROOM_ID, res);
+        await Promise.all([
+            controller.startGame(FAKE_ROOM_ID, res1),
+            controller.startGame(FAKE_ROOM_ID, res2),
+        ]);
+
+        expect(startGameService.initPlayers).toHaveBeenCalledTimes(2);
+        expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(2);
+
+        expect(res1.json).toHaveBeenCalledWith(game);
+        expect(res2.json).toHaveBeenCalledWith(game);
     });
 
     const FAKE_ROOM_ID = 'room123';

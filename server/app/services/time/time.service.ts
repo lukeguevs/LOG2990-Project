@@ -2,10 +2,11 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { TimerEvents } from '@common/gateway-events';
 import { TURN_TIME } from '@common/constants';
+import { Timers } from '@app/services/time/timer-interface';
 
 @Injectable()
 export class TimerService implements OnModuleDestroy {
-    private timers = new Map<string, { counter: number; interval: NodeJS.Timeout }>();
+    private timers = new Map<string, Timers>();
     private readonly tick = 1000;
 
     startTimer(roomId: string, server: Server, startValue: number = TURN_TIME) {

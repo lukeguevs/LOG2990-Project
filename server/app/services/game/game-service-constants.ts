@@ -1,6 +1,7 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { ItemTypes, TileTypes } from '@common/constants';
-import { BoardCell, Position } from '@common/interfaces';
+import { ItemTypes, TileTypes, GameSizes } from '@common/enums';
+import { BoardCell } from '@common/interfaces';
+import { Position } from '@common/types';
 
 export interface TestBoardCell {
     tile: TileTypes;
@@ -9,7 +10,7 @@ export interface TestBoardCell {
 }
 
 export const getValidFakeGame = (gameMode: string): CreateGameDto => {
-    const gridSize = 10;
+    const gridSize = GameSizes.SMALL;
     const board: BoardCell[][] = Array.from({ length: gridSize }, () =>
         Array.from({ length: gridSize }, () => ({
             tile: TileTypes.DEFAULT,

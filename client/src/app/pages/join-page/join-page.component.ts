@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { PlayerService } from '@app/services/player.service';
 import { Router } from '@angular/router';
+import { PlayerService } from '@app/services/player/player.service';
 
 @Component({
     selector: 'app-join-page',

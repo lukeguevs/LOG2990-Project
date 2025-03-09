@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { PlayerService } from '@app/services/player.service';
-import { BASE_STAT, BOOST, MAX_STAT, statPairs, StatsType } from '@common/constants';
+import { PlayerService } from '@app/services/player/player.service';
+import { BASE_STAT, BOOST, MAX_STAT, STAT_PAIRS } from '@common/constants';
+import { StatsType } from '@common/enums';
 import { Stats } from '@common/interfaces';
 
 @Component({
@@ -33,7 +34,7 @@ export class CharacterStatsComponent {
     }
 
     toggleStat(statType: StatsType.LIFE | StatsType.SPEED | StatsType.ATTACK | StatsType.DEFENSE) {
-        const oppositeStat = statPairs[statType];
+        const oppositeStat = STAT_PAIRS[statType];
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
     }

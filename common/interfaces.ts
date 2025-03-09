@@ -1,15 +1,6 @@
-import { TileTypes } from './constants';
+import { Actions, Directions, DoorState, TileTypes, VirtualPlayerTypes } from './enums';
+import { Position } from './types';
 
-export type Game = {
-    _id: string;
-    name: string;
-    description: string;
-    gameMode: string;
-    isHidden: boolean;
-    gridSize: number;
-    imagePayload: string;
-    lastModified: string;
-};
 export interface Stats {
     life: number;
     speed: number;
@@ -26,10 +17,10 @@ export interface Player {
     type?: VirtualPlayerTypes;
     victories?: number;
     position?: Position;
-    lastDirection?: 'left' | 'right';
+    lastDirection?: Directions.LEFT | Directions.RIGHT;
 }
 export interface Door {
-    state: 'open' | 'closed';
+    state: DoorState.OPEN | DoorState.CLOSED;
     position: Position;
 }
 export interface Combat {
@@ -48,10 +39,7 @@ export interface GameState {
   doors: Door[];
   combat?: Combat;
 }
-export enum VirtualPlayerTypes {
-    DEFENSIVE = 'Défensif',
-    AGRESSIVE = 'Aggressif',
-}
+
 export interface RoomData {
     mapId?: string;
     playerMax: number;
@@ -61,10 +49,7 @@ export interface RoomData {
     isLocked: boolean;
     currentTurn: Player;
 }
-export type Position = {
-    x: number;
-    y: number
-}
+
 export interface CreateGameResponse {
     roomId: string;
 }
@@ -158,6 +143,80 @@ export interface SelectAvatarPayload extends SocketPayload {
     roomId: string;
 }
 
+export interface TimerPayload extends SocketPayload {
+    startValue?: number;
+    roomId: string;
+}
+
+export interface TimerUpdatePayload extends SocketPayload {
+    timeLeft: number;
+    roomId: string;
+}
+
+export interface TimerEndPayload extends SocketPayload {
+    message: string;
+    roomId: string;
+}
+
+export interface Coords {
+    row: number;
+    col: number;
+}
+export interface DragStartEvent {
+    event: DragEvent;
+    coords: Coords;
+    item: string;
+    description: string;
+}
+
+export interface Item {
+    id: string;
+    image: string;
+    tooltip: string;
+}
+
+export interface Section {
+    label: string;
+    items: Item[][];
+}
+
+export interface GroupedItem {
+    sections: Section[];
+}
+
+export interface SocketResponse {
+    success: boolean;
+    message: string;
+}
+
+export interface LockResponse {
+    isLocked: boolean;
+}
+
+export interface SelectAvatarResponse {
+    player: Player;
+}
+
+export interface PlayerAction {
+    playerId: string;
+    action: Actions;
+}
+
+export interface CombatAction {
+    playerId: string;
+    action: Actions.ATTACK | Actions.ESCAPE;
+}
+
+export interface MovePlayer {
+    grid: Grid;
+    player: Player;
+    position: Position;
+}
+
+export interface PlayerPath {
+    player: Player;
+    path: Path;
+}
 export interface SelectedAvatars {
     selectedAvatars: string[];
 }
