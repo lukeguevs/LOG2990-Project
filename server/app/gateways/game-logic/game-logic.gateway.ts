@@ -2,9 +2,9 @@ import { GameService } from '@app/services/action-logic/action-logic.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
-import { Server } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
-import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
+import { ActiveGameEvents,  } from '@common/gateway-events';
 import { TurnService } from '@app/services/game/turn-service';
 import { TimerService } from '@app/services/time/time.service';
 
@@ -55,9 +55,4 @@ export class GameGateway {
         this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
     }
 
-    // @SubscribeMessage(ActiveGameEvents.QuitGame)
-    // handleQuitGame(@MessageBody() data: { roomId: string; playerId: string; playerOrder: Player[] }) {
-    //     this.turnService.handlePlayerQuit(data.roomId, data.playerId, this.server);
-    //     this.server.to(data.roomId).emit(ActiveGameEvents.QuitGame, { playerId: data.playerId});
-    // }
 }
