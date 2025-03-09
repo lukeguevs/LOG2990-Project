@@ -12,19 +12,22 @@ import { TimerEvents } from '@common/gateway-events';
 export class TurnService {
     private currentTurn$ = new BehaviorSubject<Player | null>(null);
 
-    constructor(private socketService: SocketService, private playerService: PlayerService) {
+    constructor(
+        private socketService: SocketService,
+        private playerService: PlayerService,
+    ) {
         this.setupTurnListener();
         this.setupTimerListener();
     }
 
     private setupTurnListener() {
-        this.socketService.on<{ roomId: string; player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
+        this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
             this.currentTurn$.next(data.player);
         });
     }
 
     private setupTimerListener() {
-        this.socketService.on<{ roomId: string }>(TimerEvents.TimerEnd, (data) => {
+        this.socketService.on<{ roomId: string }>(TimerEvents.TimerEnd, () => {
             if (this.isMyTurn()) {
                 this.nextTurn();
             }
@@ -42,7 +45,7 @@ export class TurnService {
     nextTurn() {
         const roomId = this.playerService.roomId;
         if (roomId && this.isMyTurn()) {
-            this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId });
+            this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId: roomId });
         }
     }
 }

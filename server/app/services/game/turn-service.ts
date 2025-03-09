@@ -1,38 +1,53 @@
-import { ActiveGameEvents } from '@common/gateway-events';
 import { Injectable } from '@nestjs/common';
+import { Player } from '@common/interfaces';
 import { Server } from 'socket.io';
+import { GameRoomService } from '../game-room/game-room.service';
 
 @Injectable()
 export class TurnService {
-    private roomTurns = new Map<string, string>();
+    constructor(private gameRoomService: GameRoomService) {}
 
-    setFirstTurn(roomId: string, firstPlayerId: string) {
-        this.roomTurns.set(roomId, firstPlayerId);
+    setFirstTurn(roomId: string, firstPlayer: Player) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (room) {
+            room.currentTurn = firstPlayer; 
+        }
     }
 
-    getCurrentTurn(roomId: string): string | null {
-        return this.roomTurns.get(roomId) || null;
+    getCurrentTurn(roomId: string): Player | null {
+        const room = this.gameRoomService.rooms.get(roomId);
+        return room ? room.currentTurn : null;
     }
 
-    nextTurn(roomId: string, playerOrder: string[], server: Server) {
-        const currentTurn = this.getCurrentTurn(roomId);
+    nextTurn(roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (!room || !room.players.length) return;
+
+        const currentTurn = room.currentTurn;
+        const playerOrder = room.players;
+
         if (!currentTurn) return;
 
-        const currentIndex = playerOrder.indexOf(currentTurn);
-        const nextIndex = (currentIndex + 1) % playerOrder.length;
+        const currentIndex = playerOrder.findIndex((player) => player.id === currentTurn.id);
+        const nextIndex = (currentIndex + 1) % playerOrder.length; 
         const nextPlayer = playerOrder[nextIndex];
 
-        this.roomTurns.set(roomId, nextPlayer);
 
-        server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { currentTurnId: nextPlayer });
+        room.currentTurn = nextPlayer;
 
-        return currentTurn;
+        return nextPlayer;
     }
 
-    handlePlayerQuit(roomId: string, quittingPlayerId: string, playerOrder: string[], server: Server) {
-        if (this.getCurrentTurn(roomId) === quittingPlayerId) {
+    
+    handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (room) {
+            if (room.currentTurn.id === quittingPlayerId) {
+                this.nextTurn(roomId);
+            }
 
-            this.nextTurn(roomId, playerOrder.filter(p => p !== quittingPlayerId), server);
+            const currentPlayer = room.currentTurn;
+            server.to(roomId).emit('TurnUpdate', { player: currentPlayer });
         }
     }
 }

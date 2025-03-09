@@ -1,6 +1,6 @@
 import { GameService } from '@app/services/action-logic/action-logic.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { Grid, Player, Position } from '@common/interfaces';
@@ -14,6 +14,7 @@ export class GameGateway {
     server: Server;
 
     constructor(
+        private readonly logger: Logger,
         private gameService: GameService,
         private startGameService: StartGameService,
         private turnService: TurnService
@@ -38,15 +39,19 @@ export class GameGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
-    handleEndTurn(@ConnectedSocket() client: Socket, @MessageBody() data: { roomId: string; playerOrder: string[] }) {
-        this.turnService.nextTurn(data.roomId, data.playerOrder, this.server);
+    handleEndTurn(@ConnectedSocket() @MessageBody() data: { roomId: string }) {
+        this.turnService.nextTurn(data.roomId);
         const currentPlayer = this.turnService.getCurrentTurn(data.roomId);
-        this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
+        if (!currentPlayer) {
+            this.logger.warn(`No active player found for room ${data.roomId}`);
+            return;
+        }
+        this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, {  player: currentPlayer });
     }
 
     @SubscribeMessage(ActiveGameEvents.QuitGame)
-    handleQuitGame(@ConnectedSocket() client: Socket, @MessageBody() data: { roomId: string; playerId: string; playerOrder: string[] }) {
-        this.turnService.handlePlayerQuit(data.roomId, data.playerId, data.playerOrder, this.server);
-        this.server.to(data.roomId).emit(ActiveGameEvents.QuitGame, { playerId: data.playerId });
+    handleQuitGame(@ConnectedSocket() client: Socket, @MessageBody() data: { roomId: string; playerId: string; playerOrder: Player[] }) {
+        this.turnService.handlePlayerQuit(data.roomId, data.playerId, this.server);
+        this.server.to(data.roomId).emit(ActiveGameEvents.QuitGame, { playerId: data.playerId});
     }
 }

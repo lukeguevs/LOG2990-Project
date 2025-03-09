@@ -59,6 +59,7 @@ export interface RoomData {
     players: Player[];
     selectedAvatars: string[];
     isLocked: boolean;
+    currentTurn: Player;
 }
 export type Position = {
     x: number;

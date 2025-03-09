@@ -72,10 +72,10 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             const room = this.gameRoomService.rooms.get(payload.roomId);
             
             if (room && room.players.length > 0) {
-                this.turnService.setFirstTurn(payload.roomId, room.players[0].id);
+                this.turnService.setFirstTurn(payload.roomId, room.players[0]);
 
                 this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
-                this.server.to(payload.roomId).emit(ActiveGameEvents.TurnUpdate, { currentTurnId: room.players[0].id });
+                this.server.to(payload.roomId).emit(ActiveGameEvents.TurnUpdate, { roomId: payload.roomId, player: room.players[0] });
             }
         }
     }
@@ -95,10 +95,6 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 this.gameRoomService.removeRoom(player.roomId);
             } else {
                 const room = this.gameRoomService.rooms.get(player.roomId);
-                if (room) {
-                    const playerOrder = room.players.map(p => p.id);
-                    this.turnService.handlePlayerQuit(player.roomId, client.id, playerOrder, this.server);
-                }
                 this.broadcastRoomUpdate(player.roomId);
                 this.broadcastAvatarUpdate(player.roomId);
             }

@@ -44,6 +44,7 @@ export class ActiveGamePageComponent implements OnInit {
                 this.showTurnPopup();
             }
         });
+        this.timeService.startTimer();
     }
 
     startGameTimer() {
