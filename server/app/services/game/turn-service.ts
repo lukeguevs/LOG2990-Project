@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { Player, RoomData } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { TimerService } from '../time/time.service';
 
 @Injectable()
 export class TurnService {
@@ -41,15 +40,27 @@ export class TurnService {
         return room.currentTurn;
     }
 
-
     handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server) {
         const room = this.rooms.get(roomId);
-        if (room) {
-            if (room.currentTurn.id === quittingPlayerId) {
-                this.nextTurn(roomId);
-            }
-            server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });  
-        }
-    }
+        if (!room) return;
+    
+        room.players = room.players.filter(player => player.id !== quittingPlayerId);
+    
+    
+        if (room.players.length <= 1) {
+            server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, { 
+                message: "Jeu terminé, il n'y a pas assez de joueurs connectés." 
+            });
 
+            this.rooms.delete(roomId);
+            return;
+        }
+    
+        if (room.currentTurn?.id === quittingPlayerId) {
+            this.nextTurn(roomId);
+        }
+    
+        server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
+    
+    }
 }
