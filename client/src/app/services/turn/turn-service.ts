@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { Player } from '@common/interfaces';
-import { TimerEvents } from '@common/gateway-events';
+import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
+import { Player, TimerEndPayload } from '@common/interfaces';
 import { SocketService } from '../socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { AlertService } from '../alert/alert.service';
 
 @Injectable({
     providedIn: 'root',
@@ -15,6 +15,7 @@ export class TurnService {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
+        private alertService: AlertService,
     ) {
         this.setupTurnListener();
         this.setupTimerListener();
@@ -27,11 +28,13 @@ export class TurnService {
     }
 
     private setupTimerListener() {
-        this.socketService.on<{ roomId: string }>(TimerEvents.TimerEnd, () => {
+        this.socketService.on<TimerEndPayload>(TimerEvents.TimerEnd, (data) => {
             if (this.isMyTurn()) {
+                this.alertService.alert(data.message);
                 this.nextTurn();
             }
         });
+;
     }
 
     getCurrentTurn(): Observable<Player | null> {

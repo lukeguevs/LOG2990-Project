@@ -5,6 +5,7 @@ import { ActiveGameEvents, GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { KickPayload, PlayerDisconnect, RoomData, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
 import { TurnService } from '@app/services/game/turn-service';
+import { TimerService } from '@app/services/time/time.service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -16,6 +17,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         private readonly logger: Logger,
         private gameRoomService: GameRoomService,
         private turnService: TurnService,
+        private timerService: TimerService,
     ) {}
     @SubscribeMessage(GameRoomEvents.JoinGame)
     handleJoinGame(client: Socket, payload: SocketPayload): void {
@@ -74,6 +76,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             if (room && room.players.length > 0) {
                 this.turnService.rooms.set(payload.roomId, JSON.parse(JSON.stringify(room)));
                 this.turnService.setFirstTurn(payload.roomId, room.players[0]);
+                this.timerService.startTimer(payload.roomId, this.server);
                 this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
                 this.server.to(payload.roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.players[0] });
             }

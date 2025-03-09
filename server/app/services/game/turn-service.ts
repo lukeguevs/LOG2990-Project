@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Player, RoomData } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
+import { TimerService } from '../time/time.service';
 
 @Injectable()
 export class TurnService {

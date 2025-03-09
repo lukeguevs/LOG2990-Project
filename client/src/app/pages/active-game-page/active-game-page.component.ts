@@ -4,11 +4,9 @@ import { GameChatComponent } from '@app/components/game-chat/game-chat.component
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
-import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { TimeService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { POPUP_LENGTH, TURN_TIME } from '@common/constants';
+import { POPUP_LENGTH } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
 
 @Component({
@@ -28,8 +26,6 @@ export class ActiveGamePageComponent implements OnInit {
 
     constructor(
         private playerMovementService: PlayerMovementService,
-        private playerService: PlayerService,
-        private timeService: TimeService,
         private socketService: SocketService,
         private turnService: TurnService
     ) {}
@@ -41,14 +37,6 @@ export class ActiveGamePageComponent implements OnInit {
                 this.showTurnPopup();
             }
         });
-        this.timeService.startTimer();
-    }
-
-    startGameTimer() {
-        const roomId = this.playerService.roomId;
-        if (roomId) {
-            this.timeService.startTimer(TURN_TIME);
-        }
     }
 
     showTurnPopup() {

@@ -4,9 +4,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
 import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
-import { ActiveGameEvents } from '@common/gateway-events';
+import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
 import { TurnService } from '@app/services/game/turn-service';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { TimerService } from '@app/services/time/time.service';
+
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -18,8 +19,8 @@ export class GameGateway {
         private readonly logger: Logger,
         private gameService: GameService,
         private startGameService: StartGameService,
-        private gameRoomService: GameRoomService,
-        private turnService: TurnService
+        private turnService: TurnService,
+        private timerService: TimerService
     ) {}
 
     @SubscribeMessage(ActiveGameEvents.PlayerAction)
@@ -42,6 +43,7 @@ export class GameGateway {
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: { roomId: string }) {
+
         this.turnService.nextTurn(data.roomId);
         const currentPlayer = this.turnService.getCurrentTurn(data.roomId);
 
@@ -49,7 +51,8 @@ export class GameGateway {
             this.logger.warn(`No active player found for room ${data.roomId}`);
             return;
         }
-        this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, {  player: currentPlayer });
+        this.timerService.resetTimer(data.roomId, this.server);
+        this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
     }
 
     // @SubscribeMessage(ActiveGameEvents.QuitGame)

@@ -29,6 +29,18 @@ export class TimerService implements OnModuleDestroy {
         this.timers.set(roomId, { counter, interval });
     }
 
+    resetTimer(roomId: string, server: Server, startValue: number = TURN_TIME) {
+        if (this.timers.has(roomId)) {
+            const existingTimer = this.timers.get(roomId);
+            clearInterval(existingTimer.interval);
+            this.timers.delete(roomId); 
+        }
+        this.startTimer(roomId, server, startValue);
+    }
+
+    
+
+    
     stopTimer(roomId: string) {
         const timer = this.timers.get(roomId);
         if (timer) {

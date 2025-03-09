@@ -3,9 +3,8 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TURN_TIME } from '@common/constants';
 import { TimerEvents } from '@common/gateway-events';
-import { TimerEndPayload, TimerUpdatePayload } from '@common/interfaces';
+import { TimerUpdatePayload } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { AlertService } from '@app/services/alert/alert.service';
 
 @Injectable({
     providedIn: 'root',
@@ -16,7 +15,6 @@ export class TimeService {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
-        private alertService: AlertService,
     ) {
         this.setupListeners();
     }
@@ -42,10 +40,6 @@ export class TimeService {
     private setupListeners() {
         this.socketService.on<TimerUpdatePayload>(TimerEvents.TimerUpdate, (data) => {
             this.time$.next(data.timeLeft);
-        });
-
-        this.socketService.on<TimerEndPayload>(TimerEvents.TimerEnd, (data) => {
-            this.alertService.alert(data.message);
         });
     }
 }
