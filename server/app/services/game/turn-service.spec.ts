@@ -61,12 +61,12 @@ describe('TurnService', () => {
     describe('setFirstTurn', () => {
         it('should set the first player as the current turn', () => {
             const roomId = 'room1';
-            const player: Player = mockPlayers[0]; // Using mockPlayers
-            const room: RoomData = mockRoom; // Using mockRoom
+            const player: Player = mockPlayers[1]; 
+            const room: RoomData = mockRoom;
 
             turnService.rooms.set(roomId, room);
 
-            turnService.setFirstTurn(roomId, player);
+            turnService.setFirstTurn(roomId, mockPlayers);
 
             expect(room.currentTurn).toBe(player);
         });
@@ -75,7 +75,7 @@ describe('TurnService', () => {
     describe('getCurrentTurn', () => {
         it('should return the current turn player', () => {
             const roomId = 'room1';
-            const room: RoomData = mockRoom; // Using mockRoom
+            const room: RoomData = mockRoom; 
             room.currentTurn = mockPlayers[0];
 
             turnService.rooms.set(roomId, room);
@@ -87,7 +87,7 @@ describe('TurnService', () => {
 
         it('should return null if no current turn', () => {
             const roomId = 'room1';
-            const room: RoomData = mockRoom; // Using mockRoom
+            const room: RoomData = mockRoom;
             room.currentTurn = null;
 
             turnService.rooms.set(roomId, room);
@@ -101,7 +101,7 @@ describe('TurnService', () => {
     describe('nextTurn', () => {
         it('should change the turn to the next player', () => {
             const roomId = 'room1';
-            const room: RoomData = mockRoom; // Using mockRoom
+            const room: RoomData = mockRoom;
             const player1: Player = mockPlayers[0];
             const player2: Player = mockPlayers[1];
             room.players = [player1, player2];
@@ -190,7 +190,7 @@ describe('TurnService', () => {
 
         it('should notify that the game is over if there are no players left', () => {
             const roomId = 'room1';
-            const room: RoomData = mockRoom; // Using mockRoom
+            const room: RoomData = mockRoom;
             room.players = [mockPlayers[0]];
             room.currentTurn = mockPlayers[0];
 

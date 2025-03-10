@@ -4,6 +4,7 @@ import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { TimerService } from '@app/services/time/time.service';
 
+
 const TURN_DELAY: number = 3;
 const TURN_DELAY_MILLISECONDS: number = 3000;
 @Injectable()
@@ -22,11 +23,21 @@ export class TurnService {
         return null;
     }
 
-    setFirstTurn(roomId: string, firstPlayer: Player) {
+    setFirstTurn(roomId: string, players: Player[]) {
         const room = this.rooms.get(roomId);
-        if (room) {
-            room.currentTurn = firstPlayer;
-        }
+        if (!room) return;
+    
+        const sortedPlayers = players
+            .slice()
+            .sort((a, b) => {
+                if (b.stats?.speed !== a.stats?.speed) {
+                    return (b.stats?.speed ?? 0) - (a.stats?.speed ?? 0);
+                }
+                return Math.random() - 0.5;
+            });
+    
+        room.currentTurn = sortedPlayers[0];
+        room.players = sortedPlayers;
     }
 
     getCurrentTurn(roomId: string): Player | null {
