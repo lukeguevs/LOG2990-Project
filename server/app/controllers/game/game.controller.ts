@@ -9,13 +9,13 @@ const TIME_DELAY = 100;
 
 @Controller('game')
 export class BoardController {
+    private activeGames = new Map<string, Grid>();
+    private gameLocks = new Map<string, boolean>();
     constructor(
         private readonly logger: Logger,
         private readonly boardService: BoardService,
         private startGameService: StartGameService,
     ) {}
-    private activeGames = new Map<string, Grid>();
-    private gameLocks = new Map<string, boolean>();
 
     @Get()
     async getAllGames(@Res() response: Response): Promise<void> {
