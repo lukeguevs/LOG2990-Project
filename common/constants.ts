@@ -145,4 +145,4 @@ export const N_LOADING_DOTS = 3;
 export const ESCAPE_PERCENTAGE = 0.3;
 
 export const ERROR_CODE_MONGODB = 11000;
-export const POPUP_LENGTH = 5000;
+export const POPUP_LENGTH = 2000;
