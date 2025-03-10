@@ -6,7 +6,6 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
 import { TurnService } from '@app/services/game/turn-service';
 import { TimerService } from '@app/services/time/time.service';
-import { mockRoom } from '@common/constants.spec';
 
 @WebSocketGateway({ cors: true })
 @Injectable()

@@ -18,7 +18,6 @@ describe('GameRoomGateway', () => {
     let broadcastAvatarUpdate: jest.SpyInstance;
     let broadcastRoomUpdate: jest.SpyInstance;
 
-
     beforeEach(async () => {
         gameRoomService = {
             hasRoom: jest.fn(),
@@ -61,7 +60,7 @@ describe('GameRoomGateway', () => {
                 { provide: GameRoomService, useValue: gameRoomService },
                 { provide: Logger, useValue: mockLogger },
                 { provide: TurnService, useClass: TurnService },
-                { provide: TimerService, useClass: TimerService},
+                { provide: TimerService, useClass: TimerService },
             ],
         }).compile();
 
