@@ -3,8 +3,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
-
-export const SNACKBAR_TIME: number = 3000;
+export const SNACKBAR_TIME = 3000;
 @Injectable({
     providedIn: 'root',
 })
@@ -33,12 +32,11 @@ export class AlertService {
         const snackBarRef = this.snackBar.open(displayMessage, 'Fermer', {
             panelClass: ['settings-tooltip'],
             verticalPosition: 'top',
-            duration: SNACKBAR_TIME, 
+            duration: SNACKBAR_TIME,
         });
-        
+
         setTimeout(() => {
             snackBarRef.dismiss();
         }, SNACKBAR_TIME);
     }
-
 }
