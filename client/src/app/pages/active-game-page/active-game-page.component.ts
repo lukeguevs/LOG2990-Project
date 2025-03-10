@@ -3,14 +3,14 @@ import { ActiveGridComponent } from '@app/components/active-grid/active-grid.com
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
+import { AlertService } from '@app/services/alert/alert.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
-import { Subscription } from 'rxjs';
-
+import { combineLatest, Subscription } from 'rxjs';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
@@ -19,7 +19,6 @@ import { Subscription } from 'rxjs';
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
-    gamePagePlayer: Player | null;
     isSaving: boolean = false;
     players: Player[] | null = [];
     isTurnPopupVisible: boolean = false;
@@ -34,6 +33,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private socketService: SocketService,
         private turnService: TurnService,
         private gameOverService: GameOverService,
+        private alertService: AlertService,
     ) {}
 
     ngOnInit() {
@@ -44,11 +44,19 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             }
         });
 
-        this.gameOverSubscription = this.gameOverService.getGameOverStatus().subscribe((isGameOver) => {
-            this.gameOver = isGameOver;
-            if (this.gameOver) {
-                this.gameOverService.resetGameOverState();
-                this.socketService.disconnect();
+
+
+        this.gameOverSubscription = combineLatest([
+            this.gameOverService.getGameOverStatus(),
+            this.gameOverService.getWinner()
+        ]).subscribe(([isGameOver, winner]) => {
+            if (isGameOver && winner) {
+                const snackBarRef = this.alertService.announceWinner(`Partie terminee, le gagnant est: ${winner.name}!`);
+        
+                snackBarRef.afterDismissed().subscribe(() => {
+                    this.gameOverService.resetGameOverState();
+                    this.socketService.disconnect();
+                });
             }
         });
     }

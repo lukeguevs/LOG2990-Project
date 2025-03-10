@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { SNACKBAR_TIME } from '@common/constants';
+import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -38,5 +38,21 @@ export class AlertService {
         setTimeout(() => {
             snackBarRef.dismiss();
         }, SNACKBAR_TIME);
+    }
+
+    announceWinner(message: string | unknown): MatSnackBarRef<any> {
+        const displayMessage = typeof message === 'string' ? message : JSON.stringify(message);
+    
+        const snackBarRef = this.snackBar.open(displayMessage, 'Fermer', {
+            panelClass: ['winner-snackbar'],
+            verticalPosition: 'top',
+            duration: LONGER_SNACKBAR_TIME,
+        });
+    
+        setTimeout(() => {
+            snackBarRef.dismiss();
+        }, LONGER_SNACKBAR_TIME);
+    
+        return snackBarRef;
     }
 }

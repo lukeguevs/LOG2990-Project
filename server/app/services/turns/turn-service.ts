@@ -68,7 +68,7 @@ export class TurnService {
 
         if (room.players.length <= 1) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
-                message: "Jeu terminé, il n'y a pas assez de joueurs connectés.",
+                player: room.players[0]
             });
 
             this.rooms.delete(roomId);
