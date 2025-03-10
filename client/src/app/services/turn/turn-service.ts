@@ -39,6 +39,7 @@ export class TurnService {
     private setupTurnListener() {
         this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
             this.currentTurn$.next(data.player);
+            this.alertService.notify(`C'est le tour de ${data.player.name}!`)
         });
     }
 
