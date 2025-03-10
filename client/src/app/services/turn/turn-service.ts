@@ -11,6 +11,7 @@ import { AlertService } from '@app/services/alert/alert.service';
 })
 export class TurnService {
     private currentTurn$ = new BehaviorSubject<Player | null>(null);
+    private _blockPlaying: boolean = false;
 
     constructor(
         private socketService: SocketService,
@@ -23,6 +24,14 @@ export class TurnService {
 
     getCurrentTurn(): Observable<Player | null> {
         return this.currentTurn$.asObservable();
+    }
+
+    get blockPlaying() {
+        return this._blockPlaying;
+    }
+
+    getPlayer() {
+        return this.playerService.player;
     }
 
     isMyTurn(): boolean {
@@ -39,7 +48,13 @@ export class TurnService {
     private setupTurnListener() {
         this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
             this.currentTurn$.next(data.player);
-            this.alertService.notify(`C'est le tour de ${data.player.name}!`);
+            this._blockPlaying = true;
+            let snackBarRef = this.alertService.notify(`C'est le tour de ${data.player.name}!`);
+            snackBarRef.afterDismissed().subscribe(() => {
+                this.currentTurn$.next(data.player);
+                this._blockPlaying = false;
+            });
+
         });
     }
 

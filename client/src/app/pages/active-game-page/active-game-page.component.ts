@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
+import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
@@ -25,6 +26,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isMyTurn: boolean = false;
     gameOver: boolean = false;
 
+
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
 
@@ -39,7 +41,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.turnSubscription = this.turnService.getCurrentTurn().subscribe(() => {
             this.isMyTurn = this.turnService.isMyTurn();
-            if (this.isMyTurn) {
+            if (this.isMyTurn && !this.turnService.blockPlaying) {
                 this.showTurnPopup();
             }
         });
@@ -51,7 +53,11 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             this.gameOverService.getWinner()
         ]).subscribe(([isGameOver, winner]) => {
             if (isGameOver && winner) {
-                const snackBarRef = this.alertService.announceWinner(`Partie terminee, le gagnant est: ${winner.name}!`);
+                let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
+                if (this.turnService.getPlayer().id === winner.id)
+                    snackBarRef = this.alertService.announceWinner(`VOUS AVEZ GAGNÉ!!!`);
+                else
+                    snackBarRef = this.alertService.announceWinner(`Partie terminee, le gagnant est: ${winner.name}!`);
         
                 snackBarRef.afterDismissed().subscribe(() => {
                     this.gameOverService.resetGameOverState();
