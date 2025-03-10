@@ -247,8 +247,8 @@ describe('BoardController', () => {
             controller.startGame(FAKE_ROOM_ID, res2),
         ]);
 
-        expect(startGameService.initPlayers).toHaveBeenCalledTimes(2);
-        expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(2);
+        expect(startGameService.initPlayers).toHaveBeenCalledTimes(1);
+        expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(1);
 
         expect(res1.json).toHaveBeenCalledWith(game);
         expect(res2.json).toHaveBeenCalledWith(game);
