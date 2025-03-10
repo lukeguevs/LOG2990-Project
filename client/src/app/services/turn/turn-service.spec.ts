@@ -84,11 +84,10 @@ describe('TurnService', () => {
     });
 
     it('should show an alert and call nextTurn when TimerEnd event is received', () => {
-        const timerEndPayload = { message: 'Time is up!' };
+        const timerEndPayload = {turnEnd: true};
 
         mockSocketService.on.calls.mostRecent().args[1](timerEndPayload);
 
-        expect(mockAlertService.alert).toHaveBeenCalledWith(timerEndPayload.message);
         expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId: mockRoomId });
     });
 

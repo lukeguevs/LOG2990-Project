@@ -34,11 +34,6 @@ export class TurnService {
         room.currentTurn = sortedPlayers[0];
         room.players = sortedPlayers;
 
-        this.timerService.resetTimer(roomId, server, TURN_DELAY);
-        setTimeout(() => {
-            this.timerService.resetTimer(roomId, server);
-        }, TURN_DELAY_MILLISECONDS);
-
         return room.currentTurn;
     }
 
@@ -60,10 +55,7 @@ export class TurnService {
         const currentIndex = playerOrder.findIndex((player) => player.id === currentTurn.id);
         const nextIndex = (currentIndex + 1) % playerOrder.length;
         room.currentTurn = playerOrder[nextIndex];
-        this.timerService.resetTimer(roomId, server, TURN_DELAY);
-        setTimeout(() => {
-            this.timerService.resetTimer(roomId, server);
-        }, TURN_DELAY_MILLISECONDS);
+
         return room.currentTurn;
     }
 

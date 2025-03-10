@@ -21,4 +21,10 @@ export class TimerGateway {
     handleStopTimer(client: Socket, data: SocketPayload) {
         this.timerService.stopTimer(data.roomId);
     }
+    
+    @SubscribeMessage(TimerEvents.ResetTimer)
+    handleResetTimer(client: Socket, data: { roomId: string; startValue?: number }) {
+        this.timerService.resetTimer(data.roomId, this.server, data.startValue ?? TURN_TIME);
+    }
+    
 }

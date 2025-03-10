@@ -33,6 +33,13 @@ export class TimeService {
         }
     }
 
+    resetTimer(time?: number) {
+        const roomId = this.playerService.roomId;
+        if (roomId) {
+            this.socketService.sendMessage(TimerEvents.ResetTimer, { roomId, startValue: time });
+        }
+    }
+
     getTimeObservable(): Observable<number | string> {
         return this.time$.asObservable();
     }

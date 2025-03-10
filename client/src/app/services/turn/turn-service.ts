@@ -5,6 +5,8 @@ import { Player, TimerEndPayload } from '@common/interfaces';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AlertService } from '@app/services/alert/alert.service';
+import { TimeService } from '../time/time.service';
+import { TURN_DELAY, TURN_TIME } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -16,12 +18,13 @@ export class TurnService {
         private socketService: SocketService,
         private playerService: PlayerService,
         private alertService: AlertService,
+        private timeService: TimeService,
     ) {
         this.setupTurnListener();
         this.setupTimerListener();
     }
 
-    get blockPlaying(): Observable<Boolean> {
+    get blockPlaying(): Observable<boolean> {
         return this.blockPlaying$.asObservable();
     }
 
@@ -40,7 +43,6 @@ export class TurnService {
     nextTurn() {
         const roomId = this.playerService.roomId;
         if (roomId && this.isMyTurn()) {
-            this.blockPlaying$.next(true);
             this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId });
         }
     }
@@ -49,10 +51,16 @@ export class TurnService {
         this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
             this.currentTurn$.next(null);
             this.blockPlaying$.next(true);
-            const snackBarRef = this.alertService.notify(`C'est le tour de ${data.player.name}!`);
-            snackBarRef.afterDismissed().subscribe(() => {
-                this.currentTurn$.next(data.player);
-                this.blockPlaying$.next(false);
+            this.alertService.notify(`C'est le tour de ${data.player.name}!`);
+            this.timeService.resetTimer(TURN_DELAY);
+            
+            const delaySubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
+                if (timeLeft === 0) {
+                    delaySubscription.unsubscribe();
+                    this.currentTurn$.next(data.player);
+                    this.blockPlaying$.next(false);
+                    this.timeService.resetTimer(TURN_TIME);
+                }
             });
         });
     }

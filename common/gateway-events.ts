@@ -27,4 +27,5 @@ export enum TimerEvents{
     StopTimer = 'stop-timer',
     TimerUpdate = 'timer-update',
     TimerEnd = 'timer-end',
+    ResetTimer = 'reset-timer',
 }
