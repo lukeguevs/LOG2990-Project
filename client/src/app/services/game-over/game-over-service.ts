@@ -29,9 +29,9 @@ export class GameOverService {
     }
 
     private listenForNoMorePlayers() {
-        this.socketService.on<{ player:Player }>(ActiveGameEvents.NoMorePlayers, (data) => {
+        this.socketService.on<{ player: Player }>(ActiveGameEvents.NoMorePlayers, (data) => {
             this.gameOverSubject.next(true);
-            this.winnerSubject.next(data.player)
+            this.winnerSubject.next(data.player);
         });
     }
 }

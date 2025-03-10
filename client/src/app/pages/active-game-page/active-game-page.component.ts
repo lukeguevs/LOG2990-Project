@@ -26,7 +26,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isMyTurn: boolean = false;
     gameOver: boolean = false;
 
-
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
 
@@ -46,25 +45,20 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             }
         });
 
+        this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
+            ([isGameOver, winner]) => {
+                if (isGameOver && winner) {
+                    let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
+                    if (this.turnService.getPlayer().id === winner.id) snackBarRef = this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+                    else snackBarRef = this.alertService.announceWinner(`Partie terminee, le gagnant est: ${winner.name}!`);
 
-
-        this.gameOverSubscription = combineLatest([
-            this.gameOverService.getGameOverStatus(),
-            this.gameOverService.getWinner()
-        ]).subscribe(([isGameOver, winner]) => {
-            if (isGameOver && winner) {
-                let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
-                if (this.turnService.getPlayer().id === winner.id)
-                    snackBarRef = this.alertService.announceWinner(`VOUS AVEZ GAGNÉ!!!`);
-                else
-                    snackBarRef = this.alertService.announceWinner(`Partie terminee, le gagnant est: ${winner.name}!`);
-        
-                snackBarRef.afterDismissed().subscribe(() => {
-                    this.gameOverService.resetGameOverState();
-                    this.socketService.disconnect();
-                });
-            }
-        });
+                    snackBarRef.afterDismissed().subscribe(() => {
+                        this.gameOverService.resetGameOverState();
+                        this.socketService.disconnect();
+                    });
+                }
+            },
+        );
     }
 
     ngOnDestroy() {

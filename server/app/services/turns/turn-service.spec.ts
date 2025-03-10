@@ -65,7 +65,7 @@ describe('TurnService', () => {
 
             turnService.rooms.set(roomId, room);
 
-            turnService.setFirstTurn(roomId, mockPlayers);
+            turnService.setFirstTurn(roomId, mockPlayers, server);
 
             expect(room.currentTurn).toBe(player);
         });

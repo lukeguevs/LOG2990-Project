@@ -22,12 +22,12 @@ export class TurnService {
         this.setupTimerListener();
     }
 
-    getCurrentTurn(): Observable<Player | null> {
-        return this.currentTurn$.asObservable();
-    }
-
     get blockPlaying() {
         return this._blockPlaying;
+    }
+
+    getCurrentTurn(): Observable<Player | null> {
+        return this.currentTurn$.asObservable();
     }
 
     getPlayer() {
@@ -47,14 +47,13 @@ export class TurnService {
 
     private setupTurnListener() {
         this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
-            this.currentTurn$.next(data.player);
+            this.currentTurn$.next(null);
             this._blockPlaying = true;
-            let snackBarRef = this.alertService.notify(`C'est le tour de ${data.player.name}!`);
+            const snackBarRef = this.alertService.notify(`C'est le tour de ${data.player.name}!`);
             snackBarRef.afterDismissed().subscribe(() => {
                 this.currentTurn$.next(data.player);
                 this._blockPlaying = false;
             });
-
         });
     }
 

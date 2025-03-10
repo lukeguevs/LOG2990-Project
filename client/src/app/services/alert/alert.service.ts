@@ -44,17 +44,17 @@ export class AlertService {
 
     announceWinner(message: string | object): MatSnackBarRef<TextOnlySnackBar> {
         const displayMessage = typeof message === 'string' ? message : JSON.stringify(message);
-    
+
         const snackBarRef = this.snackBar.open(displayMessage, 'Fermer', {
             panelClass: ['winner-snackbar'],
             verticalPosition: 'top',
             duration: LONGER_SNACKBAR_TIME,
         });
-    
+
         setTimeout(() => {
             snackBarRef.dismiss();
         }, LONGER_SNACKBAR_TIME);
-    
+
         return snackBarRef;
     }
 }
