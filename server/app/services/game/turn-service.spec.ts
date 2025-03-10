@@ -27,7 +27,6 @@ describe('TurnService', () => {
         turnService = module.get<TurnService>(TurnService);
         timerService = module.get<TimerService>(TimerService);
 
-        // Mock server object
         server = {
             to: jest.fn().mockReturnThis(),
             emit: jest.fn(),
