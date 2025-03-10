@@ -5,7 +5,7 @@ import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from
 import { Server } from 'socket.io';
 import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { TurnService } from '@app/services/game/turn-service';
+import { TurnService } from '@app/services/turns/turn-service';
 import { TimerService } from '@app/services/time/time.service';
 
 @WebSocketGateway({ cors: true })

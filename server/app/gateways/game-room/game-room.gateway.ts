@@ -4,7 +4,7 @@ import { Server, Socket } from 'socket.io';
 import { ActiveGameEvents, GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
-import { TurnService } from '@app/services/game/turn-service';
+import { TurnService } from '@app/services/turns/turn-service';
 import { TimerService } from '@app/services/time/time.service';
 
 @WebSocketGateway({ cors: true })

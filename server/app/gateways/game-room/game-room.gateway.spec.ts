@@ -5,7 +5,7 @@ import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameRoomEvents } from '@common/gateway-events';
 import { VirtualPlayerTypes } from '@common/enums';
-import { TurnService } from '@app/services/game/turn-service';
+import { TurnService } from '@app/services/turns/turn-service';
 import { TimerService } from '@app/services/time/time.service';
 import { mockRoom } from '@common/constants.spec';
 

@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
-import { AlertService, SNACKBAR_TIME } from './alert.service';
+import { AlertService } from './alert.service';
+import { SNACKBAR_TIME } from '@common/constants';
 
 describe('AlertService', () => {
     let service: AlertService;
@@ -11,12 +12,11 @@ describe('AlertService', () => {
     let routerEvents: Subject<unknown>;
     let snackBarRefMock: jasmine.SpyObj<MatSnackBarRef<any>>;
 
-    beforeEach(() => {
+   beforeEach(() => {
         snackBarRefMock = jasmine.createSpyObj('MatSnackBarRef', ['dismiss']);
 
         snackBarMock = jasmine.createSpyObj('MatSnackBar', ['open', 'dismiss']);
-        snackBarMock.open.and.returnValue(snackBarRefMock);
-
+        snackBarMock.open.and.returnValue(snackBarRefMock); 
         routerEvents = new Subject();
         routerMock = jasmine.createSpyObj('Router', [], { events: routerEvents.asObservable() });
 
@@ -82,6 +82,6 @@ describe('AlertService', () => {
         setTimeout(() => {
             expect(snackBarRefMock.dismiss).toHaveBeenCalled();
             done();
-        }, SNACKBAR_TIME + 100);
+        }, SNACKBAR_TIME);
     });
 });

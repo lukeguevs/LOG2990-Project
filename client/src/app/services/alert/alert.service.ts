@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { SNACKBAR_TIME } from '@common/constants';
 
-export const SNACKBAR_TIME = 3000;
 @Injectable({
     providedIn: 'root',
 })

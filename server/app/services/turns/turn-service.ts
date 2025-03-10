@@ -3,10 +3,7 @@ import { Player, RoomData } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { TimerService } from '@app/services/time/time.service';
-
-const TURN_DELAY = 3;
-const TURN_DELAY_MILLISECONDS = 3000;
-const RANDOMIZER = 0.5;
+import { RANDOMIZER, TURN_DELAY, SNACKBAR_TIME } from '@common/constants';
 @Injectable()
 export class TurnService {
     rooms: Map<string, RoomData> = new Map();
@@ -59,7 +56,7 @@ export class TurnService {
         this.timerService.resetTimer(roomId, server, TURN_DELAY);
         setTimeout(() => {
             this.timerService.resetTimer(roomId, server);
-        }, TURN_DELAY_MILLISECONDS);
+        }, SNACKBAR_TIME);
         return room.currentTurn;
     }
 
