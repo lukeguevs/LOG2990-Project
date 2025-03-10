@@ -10,13 +10,13 @@ describe('AlertService', () => {
     let snackBarMock: jasmine.SpyObj<MatSnackBar>;
     let routerMock: jasmine.SpyObj<Router>;
     let routerEvents: Subject<unknown>;
-    let snackBarRefMock: jasmine.SpyObj<MatSnackBarRef<any>>;
+    let snackBarRefMock: jasmine.SpyObj<MatSnackBarRef<unknown>>;
 
-   beforeEach(() => {
+    beforeEach(() => {
         snackBarRefMock = jasmine.createSpyObj('MatSnackBarRef', ['dismiss']);
 
         snackBarMock = jasmine.createSpyObj('MatSnackBar', ['open', 'dismiss']);
-        snackBarMock.open.and.returnValue(snackBarRefMock); 
+        snackBarMock.open.and.returnValue(snackBarRefMock);
         routerEvents = new Subject();
         routerMock = jasmine.createSpyObj('Router', [], { events: routerEvents.asObservable() });
 
