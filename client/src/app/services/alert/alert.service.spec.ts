@@ -1,17 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
-import { AlertService } from './alert.service';
+import { AlertService, SNACKBAR_TIME } from './alert.service';
 
 describe('AlertService', () => {
     let service: AlertService;
     let snackBarMock: jasmine.SpyObj<MatSnackBar>;
     let routerMock: jasmine.SpyObj<Router>;
     let routerEvents: Subject<unknown>;
+    let snackBarRefMock: jasmine.SpyObj<MatSnackBarRef<any>>;
 
     beforeEach(() => {
+        snackBarRefMock = jasmine.createSpyObj('MatSnackBarRef', ['dismiss']);
+
         snackBarMock = jasmine.createSpyObj('MatSnackBar', ['open', 'dismiss']);
+        snackBarMock.open.and.returnValue(snackBarRefMock);
+
         routerEvents = new Subject();
         routerMock = jasmine.createSpyObj('Router', [], { events: routerEvents.asObservable() });
 
@@ -50,5 +55,33 @@ describe('AlertService', () => {
     it('should not dismiss snackbar on non-NavigationStart events', () => {
         routerEvents.next({ id: 1, url: '' });
         expect(snackBarMock.dismiss).not.toHaveBeenCalled();
+    });
+
+    it('should open snackbar with correct parameters when notify is called', () => {
+        service.notify('Test notify message');
+        expect(snackBarMock.open).toHaveBeenCalledWith('Test notify message', 'Fermer', {
+            panelClass: ['settings-tooltip'],
+            verticalPosition: 'top',
+            duration: SNACKBAR_TIME,
+        });
+    });
+
+    it('should open snackbar with correct parameters when notify is called with an object', () => {
+        const object = { message: 'notification' };
+        service.notify(object);
+        expect(snackBarMock.open).toHaveBeenCalledWith('{"message":"notification"}', 'Fermer', {
+            panelClass: ['settings-tooltip'],
+            verticalPosition: 'top',
+            duration: SNACKBAR_TIME,
+        });
+    });
+
+    it('should dismiss snackbar after SNACKBAR_TIME when notify is called', (done) => {
+        service.notify('Auto-dismiss message');
+
+        setTimeout(() => {
+            expect(snackBarRefMock.dismiss).toHaveBeenCalled();
+            done();
+        }, SNACKBAR_TIME + 100);
     });
 });
