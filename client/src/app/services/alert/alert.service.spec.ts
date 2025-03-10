@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AlertService } from './alert.service';
@@ -10,7 +10,7 @@ describe('AlertService', () => {
     let snackBarMock: jasmine.SpyObj<MatSnackBar>;
     let routerMock: jasmine.SpyObj<Router>;
     let routerEvents: Subject<unknown>;
-    let snackBarRefMock: jasmine.SpyObj<MatSnackBarRef<unknown>>;
+    let snackBarRefMock: jasmine.SpyObj<MatSnackBarRef<TextOnlySnackBar>>;
 
     beforeEach(() => {
         snackBarRefMock = jasmine.createSpyObj('MatSnackBarRef', ['dismiss']);
@@ -61,7 +61,7 @@ describe('AlertService', () => {
         service.notify('Test notify message');
         expect(snackBarMock.open).toHaveBeenCalledWith('Test notify message', 'Fermer', {
             panelClass: ['settings-tooltip'],
-            verticalPosition: 'top',
+            verticalPosition: 'bottom',
             duration: SNACKBAR_TIME,
         });
     });
@@ -71,7 +71,7 @@ describe('AlertService', () => {
         service.notify(object);
         expect(snackBarMock.open).toHaveBeenCalledWith('{"message":"notification"}', 'Fermer', {
             panelClass: ['settings-tooltip'],
-            verticalPosition: 'top',
+            verticalPosition: 'bottom',
             duration: SNACKBAR_TIME,
         });
     });

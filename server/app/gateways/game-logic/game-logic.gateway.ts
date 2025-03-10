@@ -7,6 +7,7 @@ import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { TurnService } from '@app/services/turns/turn-service';
 import { TimerService } from '@app/services/time/time.service';
+import { TURN_DELAY, TURN_DELAY_MILLISECONDS } from '@common/constants';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -42,12 +43,16 @@ export class GameGateway {
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: { roomId: string }) {
-        this.turnService.nextTurn(data.roomId, this.server);
-        const currentPlayer = this.turnService.getCurrentTurn(data.roomId);
-        if (!currentPlayer) {
+        this.timerService.resetTimer(data.roomId, this.server, TURN_DELAY);
+
+        setTimeout(() => {
+            this.turnService.nextTurn(data.roomId, this.server);
+        }, TURN_DELAY_MILLISECONDS);
+
+        if (!this.turnService.getCurrentTurn(data.roomId)) {
             this.logger.warn(`No active player found for room ${data.roomId}`);
             return;
         }
-        this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
+        this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: this.turnService.getCurrentTurn(data.roomId) });
     }
 }

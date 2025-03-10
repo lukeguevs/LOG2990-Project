@@ -36,11 +36,13 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private gameOverService: GameOverService,
         private alertService: AlertService,
     ) {}
-
     ngOnInit() {
-        this.turnSubscription = this.turnService.getCurrentTurn().subscribe(() => {
+        this.turnSubscription = combineLatest([
+            this.turnService.getCurrentTurn(),
+            this.turnService.blockPlaying
+        ]).subscribe(([_, blockPlaying]) => {
             this.isMyTurn = this.turnService.isMyTurn();
-            if (this.isMyTurn && !this.turnService.blockPlaying) {
+            if (this.isMyTurn && !blockPlaying) {
                 this.showTurnPopup();
             }
         });
