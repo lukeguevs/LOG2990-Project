@@ -17,7 +17,7 @@ export class GameGateway {
         private readonly logger: Logger,
         private gameService: GameService,
         private startGameService: StartGameService,
-        private turnService: TurnService
+        private turnService: TurnService,
     ) {}
 
     @SubscribeMessage(ActiveGameEvents.PlayerAction)
@@ -40,8 +40,7 @@ export class GameGateway {
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: { roomId: string }) {
-
-        const currentPlayer = this.turnService.nextTurn(data.roomId, this.server);
+        const currentPlayer = this.turnService.nextTurn(data.roomId);
         if (!currentPlayer) {
             this.logger.warn(`No active player found for room ${data.roomId}`);
             return;

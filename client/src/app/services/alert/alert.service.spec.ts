@@ -61,7 +61,7 @@ describe('AlertService', () => {
         service.notify('Test notify message');
         expect(snackBarMock.open).toHaveBeenCalledWith('Test notify message', 'Fermer', {
             panelClass: ['settings-tooltip'],
-            verticalPosition: 'bottom',
+            verticalPosition: 'top',
             duration: SNACKBAR_TIME,
         });
     });
@@ -71,7 +71,7 @@ describe('AlertService', () => {
         service.notify(object);
         expect(snackBarMock.open).toHaveBeenCalledWith('{"message":"notification"}', 'Fermer', {
             panelClass: ['settings-tooltip'],
-            verticalPosition: 'bottom',
+            verticalPosition: 'top',
             duration: SNACKBAR_TIME,
         });
     });

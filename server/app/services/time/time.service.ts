@@ -20,9 +20,9 @@ export class TimerService implements OnModuleDestroy {
             if (counter === 0) {
                 clearInterval(interval);
                 this.timers.delete(roomId);
-                const turnEnd = startValue === TURN_TIME
+                const turnEnd = startValue === TURN_TIME;
                 setTimeout(() => {
-                    server.to(roomId).emit(TimerEvents.TimerEnd, { roomId, turnEnd: turnEnd});
+                    server.to(roomId).emit(TimerEvents.TimerEnd, { roomId, turnEnd });
                 }, this.tick);
             }
         }, this.tick);

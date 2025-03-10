@@ -84,7 +84,7 @@ describe('TurnService', () => {
     });
 
     it('should show an alert and call nextTurn when TimerEnd event is received', () => {
-        const timerEndPayload = {turnEnd: true};
+        const timerEndPayload = { turnEnd: true };
 
         mockSocketService.on.calls.mostRecent().args[1](timerEndPayload);
 

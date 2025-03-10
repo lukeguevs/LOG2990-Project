@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { TurnService } from './turn-service';
-import { TimerService } from '@app/services/time/time.service';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Player, RoomData } from '@common/interfaces';
@@ -8,24 +7,14 @@ import { mockPlayers, mockRoom } from '@common/constants.spec';
 
 describe('TurnService', () => {
     let turnService: TurnService;
-    let timerService: TimerService;
     let server: Server;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                TurnService,
-                {
-                    provide: TimerService,
-                    useValue: {
-                        resetTimer: jest.fn(),
-                    },
-                },
-            ],
+            providers: [TurnService],
         }).compile();
 
         turnService = module.get<TurnService>(TurnService);
-        timerService = module.get<TimerService>(TimerService);
 
         server = {
             to: jest.fn().mockReturnThis(),
@@ -65,7 +54,7 @@ describe('TurnService', () => {
 
             turnService.rooms.set(roomId, room);
 
-            turnService.setFirstTurn(roomId, mockPlayers, server);
+            turnService.setFirstTurn(roomId, mockPlayers);
 
             expect(room.currentTurn).toBe(player);
         });
@@ -108,10 +97,9 @@ describe('TurnService', () => {
 
             turnService.rooms.set(roomId, room);
 
-            turnService.nextTurn(roomId, server);
+            turnService.nextTurn(roomId);
 
             expect(room.currentTurn).toBe(player2);
-            expect(timerService.resetTimer).toHaveBeenCalled();
         });
 
         it('should loop to the first player if the last player finishes their turn', () => {
@@ -124,7 +112,7 @@ describe('TurnService', () => {
 
             turnService.rooms.set(roomId, room);
 
-            turnService.nextTurn(roomId, server);
+            turnService.nextTurn(roomId);
 
             expect(room.currentTurn).toBe(player1);
         });
@@ -183,16 +171,16 @@ describe('TurnService', () => {
         it('should notify that the game is over if there are no players left', () => {
             const roomId = 'room1';
             const room: RoomData = mockRoom;
-            room.players = [mockPlayers[0]];
+            room.players = [mockPlayers[0], mockPlayers[1]];
             room.currentTurn = mockPlayers[0];
 
             turnService.rooms.set(roomId, room);
 
-            turnService.handlePlayerQuit(roomId, mockPlayers[0].id, server);
+            turnService.handlePlayerQuit(roomId, mockPlayers[1].id, server);
 
             expect(server.to).toHaveBeenCalledWith(roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.NoMorePlayers, {
-                message: "Jeu terminé, il n'y a pas assez de joueurs connectés.",
+                player: mockPlayers[0],
             });
         });
     });

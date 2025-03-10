@@ -2,13 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { Player, RoomData } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { TimerService } from '@app/services/time/time.service';
-import { RANDOMIZER, TURN_DELAY, SNACKBAR_TIME, TURN_DELAY_MILLISECONDS } from '@common/constants';
+import { RANDOMIZER } from '@common/constants';
 @Injectable()
 export class TurnService {
     rooms: Map<string, RoomData> = new Map();
-
-    constructor(private timerService: TimerService) {}
 
     findRoomFromClient(client: string): string | null {
         for (const [roomId, room] of this.rooms.entries()) {
@@ -20,7 +17,7 @@ export class TurnService {
         return null;
     }
 
-    setFirstTurn(roomId: string, players: Player[], server: Server) {
+    setFirstTurn(roomId: string, players: Player[]) {
         const room = this.rooms.get(roomId);
         if (!room) return;
 
@@ -42,7 +39,7 @@ export class TurnService {
         return room ? room.currentTurn : null;
     }
 
-    nextTurn(roomId: string, server: Server) {
+    nextTurn(roomId: string) {
         const room = this.rooms.get(roomId);
 
         if (!room || !room.players.length) return;
@@ -67,7 +64,7 @@ export class TurnService {
 
         if (room.players.length <= 1) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
-                player: room.players[0]
+                player: room.players[0],
             });
 
             this.rooms.delete(roomId);
@@ -75,7 +72,7 @@ export class TurnService {
         }
 
         if (room.currentTurn?.id === quittingPlayerId) {
-            this.nextTurn(roomId, server);
+            this.nextTurn(roomId);
         }
 
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });

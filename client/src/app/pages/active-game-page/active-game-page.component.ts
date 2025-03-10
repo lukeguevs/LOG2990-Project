@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
@@ -37,10 +37,9 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private alertService: AlertService,
     ) {}
     ngOnInit() {
-        this.turnSubscription = combineLatest([
-            this.turnService.getCurrentTurn(),
-            this.turnService.blockPlaying
-        ]).subscribe(([_, blockPlaying]) => {
+        // nécessaire d'avoir la variable vide pour bien suivre le current turn.
+        // eslint-disable-next-line no-unused-vars
+        this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(([_, blockPlaying]) => {
             this.isMyTurn = this.turnService.isMyTurn();
             if (this.isMyTurn && !blockPlaying) {
                 this.showTurnPopup();
