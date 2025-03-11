@@ -90,3 +90,7 @@ button:disabled:hover{
     animation: fadeOut 5s ease-in-out forwards;
     font-family: 'Press Start 2P', sans-serif;
 }
+
+.combat-pop-up{
+    z-index: 1001;
+}
