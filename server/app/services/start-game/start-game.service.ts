@@ -44,7 +44,7 @@ export class StartGameService {
     initPlayers(roomId: string) {
         const rooms = this.gameRoom.rooms;
         const roomData = rooms.get(roomId);
-        this.players = roomData.players;
+        this.players = [...roomData.players];
         this.gameService.initGame(this.players);
         this._roomId = roomId;
     }
