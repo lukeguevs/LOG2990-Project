@@ -35,7 +35,7 @@ export class GameOverService {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
             this.resetGameOverState();
             this.socketService.disconnect();
-            this.alertService.alert("Vous avez été déconnecté, vous étiez le dernier joueur!");
+            setTimeout(() => { this.alertService.alert("Vous avez été déconnecté, vous étiez le dernier joueur!") },1);
         } else if (isGameOver && winner) {
             let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
             if (currentPlayer.id === winner.id) {
