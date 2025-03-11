@@ -5,69 +5,79 @@ import { Subscription } from 'rxjs';
 import { PlayerService } from '../player/player.service';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class CombatService {
-  private hasAdjacentPlayer: boolean = false; 
-  private gridSubscription: Subscription | null = null;
+    private hasAdjacentPlayer: boolean = false;
+    private gridSubscription: Subscription | null = null;
+    private grid: Grid;
 
-  constructor(private activeGrid: ActiveGridService,
-    private playerService: PlayerService,
-  ) {}
+    constructor(
+        private activeGrid: ActiveGridService,
+        private playerService: PlayerService,
+    ) {}
 
-  startTrackingGrid(): void {
-    this.gridSubscription = this.activeGrid.grid$.subscribe(grid => {
-      if (grid) {
-        this.checkAdjacentPlayers(grid);
-      }
-    });
-  }
-
-  stopTrackingGrid(): void {
-    if (this.gridSubscription) {
-      this.gridSubscription.unsubscribe();
-    }
-  }
-
-  private checkAdjacentPlayers(grid: Grid): void {
-    const playerPosition = this.getPlayerPosition(grid);
-
-    if (!playerPosition) {
-      this.hasAdjacentPlayer = false;
-      return;
+    startTrackingGrid(): void {
+        this.gridSubscription = this.activeGrid.grid$.subscribe((grid) => {
+            if (grid) {
+                this.grid = grid;
+                this.checkAdjacentPlayers(grid);
+            }
+        });
     }
 
-    const { row, col } = playerPosition;
-    const adjacentPositions = [
-      { row: row - 1, col },
-      { row: row + 1, col },
-      { row, col: col - 1 },
-      { row, col: col + 1 }
-    ];
-
-    this.hasAdjacentPlayer = adjacentPositions.some(pos =>
-      this.isValidPosition(pos.row, pos.col, grid) &&
-      grid.board[pos.row][pos.col].player !== undefined
-    );
-  }
-
-  private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
-    for (let row = 0; row < grid.board.length; row++) {
-      for (let col = 0; col < grid.board[row].length; col++) {
-        if (grid.board[row][col].player?.id === this.playerService.player?.id) {
-          return { row, col };
+    stopTrackingGrid(): void {
+        if (this.gridSubscription) {
+            this.gridSubscription.unsubscribe();
+            this.gridSubscription = null;
         }
-      }
     }
-    return null;
-  }
 
+    private checkAdjacentPlayers(grid: Grid): void {
+        const playerPosition = this.getPlayerPosition(grid);
 
-  private isValidPosition(row: number, col: number, grid: Grid): boolean {
-    return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
-  }
+        if (!playerPosition) {
+            this.hasAdjacentPlayer = false;
+            return;
+        }
 
-  getAdjacentPlayer(): boolean {
-    return this.hasAdjacentPlayer;
-  }
+        const { row, col } = playerPosition;
+
+        const adjacentPositions = [
+            { row: row - 1, col },
+            { row: row + 1, col },
+            { row, col: col - 1 },
+            { row, col: col + 1 },
+        ];
+
+        this.hasAdjacentPlayer = adjacentPositions.some((pos) => {
+            const isValid = this.isValidPosition(pos.row, pos.col, grid);
+            const hasPlayer = isValid && grid.board[pos.row][pos.col].player !== undefined;
+            if (isValid) {
+                console.log(`CombatService: Checking position row ${pos.row}, col ${pos.col} - Has player: ${hasPlayer}`);
+            }
+            return hasPlayer;
+        });
+    }
+
+    private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
+        for (let row = 0; row < grid.board.length; row++) {
+            for (let col = 0; col < grid.board[row].length; col++) {
+                if (grid.board[row][col].player?.id === this.playerService.player?.id) {
+                    return { row, col };
+                }
+            }
+        }
+        return null;
+    }
+
+    private isValidPosition(row: number, col: number, grid: Grid): boolean {
+        const isValid = row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
+        return isValid;
+    }
+
+    getAdjacentPlayer(): boolean {
+        this.checkAdjacentPlayers(this.grid);
+        return this.hasAdjacentPlayer;
+    }
 }
