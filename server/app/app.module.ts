@@ -2,6 +2,7 @@ import { GameRoomController } from '@app/controllers/game-room/game-room.control
 import { BoardController } from '@app/controllers/game/game.controller';
 import { Game, gameSchema } from '@app/model/database/game';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { TurnService } from 'app/services/turns/turn-service';
 import { BoardService } from '@app/services/game/game.service';
 import { TimerService } from '@app/services/time/time.service';
 import { Logger, Module } from '@nestjs/common';
@@ -28,6 +29,17 @@ import { StartGameService } from './services/start-game/start-game.service';
         MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
     ],
     controllers: [BoardController, GameRoomController],
-    providers: [BoardService, Logger, GameRoomGateway, GameRoomService, StartGameService, GameService, GameGateway, TimerService, TimerGateway],
+    providers: [
+        BoardService,
+        Logger,
+        GameRoomGateway,
+        GameRoomService,
+        StartGameService,
+        GameService,
+        GameGateway,
+        TimerService,
+        TimerGateway,
+        TurnService,
+    ],
 })
 export class AppModule {}

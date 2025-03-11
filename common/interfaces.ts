@@ -47,6 +47,7 @@ export interface RoomData {
     players: Player[];
     selectedAvatars: string[];
     isLocked: boolean;
+    currentTurn?: Player;
 }
 
 export interface CreateGameResponse {
@@ -155,6 +156,7 @@ export interface TimerUpdatePayload extends SocketPayload {
 export interface TimerEndPayload extends SocketPayload {
     message: string;
     roomId: string;
+    turnEnd?: boolean;
 }
 
 export interface Coords {

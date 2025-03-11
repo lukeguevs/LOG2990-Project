@@ -10,7 +10,7 @@ import { EditorPageComponent } from '@app/pages/editor-page/editor-page.componen
 import { GameCreationPageComponent } from '@app/pages/game-creation-page/game-creation-page.component';
 import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
 import { MainPageComponent } from '@app/pages/main-page/main-page.component';
-import { StatsPageComponent } from '@app/pages/stats-page/stats-page.component';
+import { StatsPageComponent } from '@app/services/stats-page/stats-page.component';
 import { environment } from './environments/environment';
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 import { ActiveGamePageComponent } from '@app/pages/active-game-page/active-game-page.component';

@@ -242,10 +242,7 @@ describe('BoardController', () => {
         const res1 = { status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() } as unknown as Response;
         const res2 = { status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() } as unknown as Response;
 
-        await Promise.all([
-            controller.startGame(FAKE_ROOM_ID, res1),
-            controller.startGame(FAKE_ROOM_ID, res2),
-        ]);
+        await Promise.all([controller.startGame(FAKE_ROOM_ID, res1), controller.startGame(FAKE_ROOM_ID, res2)]);
 
         expect(startGameService.initPlayers).toHaveBeenCalledTimes(1);
         expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(1);
