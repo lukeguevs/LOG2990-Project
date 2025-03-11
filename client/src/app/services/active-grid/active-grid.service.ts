@@ -17,7 +17,7 @@ export class ActiveGridService {
     _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     grid$ = this._gridSubject.asObservable();
     selectedPlayerPosition: Position | undefined = undefined;
-    selectedPlayer: Player | undefined  = undefined;
+    selectedPlayer: Player | undefined = undefined;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
@@ -38,7 +38,7 @@ export class ActiveGridService {
                     this.playerMovementService.movePlayer(data.player, data.path);
                 });
             },
-            error: (error) => {
+            error: () => {
                 this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
             },
         });

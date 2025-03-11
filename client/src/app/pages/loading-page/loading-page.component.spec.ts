@@ -29,7 +29,7 @@ describe('LoadingPageComponent', () => {
         );
 
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
-        mockAlertService = jasmine.createSpyObj('AlertService', ['alert'])
+        mockAlertService = jasmine.createSpyObj('AlertService', ['alert']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
         mockRouter.navigate.and.returnValue(Promise.resolve(true));
         await TestBed.configureTestingModule({

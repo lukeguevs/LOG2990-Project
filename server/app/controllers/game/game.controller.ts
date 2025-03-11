@@ -38,8 +38,7 @@ export class BoardController {
 
         if (this.activeGames.has(roomId)) {
             response.status(HttpStatus.OK).json(this.activeGames.get(roomId));
-        }
-        else{
+        } else {
             this.gameLocks.set(roomId, true);
 
             try {
@@ -52,7 +51,7 @@ export class BoardController {
             } catch (error) {
                 response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
             } finally {
-                this.gameLocks.set(roomId, false); 
+                this.gameLocks.set(roomId, false);
             }
         }
     }
