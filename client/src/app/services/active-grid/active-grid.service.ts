@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
@@ -8,21 +7,24 @@ import { Grid, Player, PlayerPath } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { Router } from '@angular/router';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class ActiveGridService {
-    _gridSubject = new BehaviorSubject<Grid | null>(null);
+    _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     grid$ = this._gridSubject.asObservable();
-    selectedPlayerPosition: Position | null = null;
-    selectedPlayer: Player | null = null;
+    selectedPlayerPosition: Position | undefined = undefined;
+    selectedPlayer: Player | undefined  = undefined;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
         private http: HttpClient,
         private socketService: SocketService,
         private playerMovementService: PlayerMovementService,
+        private router: Router,
         private alertService: AlertService,
     ) {}
 
@@ -36,7 +38,9 @@ export class ActiveGridService {
                     this.playerMovementService.movePlayer(data.player, data.path);
                 });
             },
-            error: (error) => this.alertService.alert(error.error),
+            error: (error) => {
+                this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+            },
         });
     }
 
@@ -59,7 +63,7 @@ export class ActiveGridService {
         if (!grid) return;
 
         this.playerMovementService.reachableTiles = [];
-        this.selectedPlayerPosition = null;
+        this.selectedPlayerPosition = undefined;
 
         this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
             grid,
@@ -67,7 +71,7 @@ export class ActiveGridService {
             position,
         });
 
-        this.selectedPlayer = null;
+        this.selectedPlayer = undefined;
     }
 
     getReachableTile(position: Position) {

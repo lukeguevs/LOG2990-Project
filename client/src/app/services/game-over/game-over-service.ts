@@ -4,13 +4,13 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { BehaviorSubject } from 'rxjs';
 import { Player } from '@common/interfaces';
 import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
-import { AlertService } from '../alert/alert.service';
+import { AlertService } from '@app/services/alert/alert.service';
 @Injectable({
     providedIn: 'root',
 })
 export class GameOverService {
-    private gameOverSubject = new BehaviorSubject<ActiveGameEvents | null>(null);
-    private winnerSubject = new BehaviorSubject<Player | null>(null);
+    private gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
+    private winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
 
     constructor(
         private socketService: SocketService,
@@ -27,7 +27,7 @@ export class GameOverService {
         return this.winnerSubject.asObservable();
     }
 
-    handleGameOver(isGameOver: ActiveGameEvents | null, winner: Player | null, currentPlayer: Player) {
+    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
             this.resetGameOverState();
             this.socketService.disconnect();
@@ -39,7 +39,7 @@ export class GameOverService {
             if (currentPlayer.id === winner.id) {
                 snackBarRef = this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
             } else {
-                snackBarRef = this.alertService.announceWinner(`Partie terminee, le gagnant est: ${winner.name}!`);
+                snackBarRef = this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
             }
 
             snackBarRef.afterDismissed().subscribe(() => {
@@ -50,8 +50,8 @@ export class GameOverService {
     }
 
     resetGameOverState() {
-        this.gameOverSubject.next(null);
-        this.winnerSubject.next(null);
+        this.gameOverSubject.next(undefined);
+        this.winnerSubject.next(undefined);
     }
 
     private listenForNoMorePlayers() {

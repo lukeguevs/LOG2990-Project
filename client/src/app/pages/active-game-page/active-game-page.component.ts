@@ -19,7 +19,7 @@ import { combineLatest, Subscription } from 'rxjs';
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isSaving: boolean = false;
-    players: Player[] | null = [];
+    players: Player[] | undefined = [];
     isTurnPopupVisible: boolean = false;
     isMyTurn: boolean = false;
     gameOver: boolean = false;
