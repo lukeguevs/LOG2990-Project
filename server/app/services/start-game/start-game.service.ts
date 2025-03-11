@@ -1,10 +1,10 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { CombatService } from '../combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
 import { ItemTypes } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 
 @Injectable()
 export class StartGameService {
@@ -45,7 +45,7 @@ export class StartGameService {
         const rooms = this.gameRoom.rooms;
         const roomData = rooms.get(roomId);
         this.players = [...roomData.players];
-        this.gameService.initGame(this.players);
+        this.combatService.initGame(this.players);
         this._roomId = roomId;
     }
 

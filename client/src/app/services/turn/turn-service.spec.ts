@@ -3,44 +3,59 @@ import { TurnService } from './turn-service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AlertService } from '@app/services/alert/alert.service';
+import { TimeService } from '@app/services/time/time.service';
 import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
 import { Player } from '@common/interfaces';
 import { mockPlayers } from '@common/constants.spec';
+import { of } from 'rxjs';
 
 describe('TurnService', () => {
     let turnService: TurnService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
+    let mockTimeService: jasmine.SpyObj<TimeService>;
 
     const mockPlayer: Player = mockPlayers[0];
     const mockRoomId = 'room1';
 
-    beforeEach(() => {
-        mockSocketService = {
-            on: jasmine.createSpy(),
-            sendMessage: jasmine.createSpy(),
-        } as jasmine.SpyObj<SocketService>;
-
-        mockPlayerService = {
+    const setupMocks = () => {
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage']);
+        mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
             player: mockPlayer,
             roomId: mockRoomId,
-        } as jasmine.SpyObj<PlayerService>;
+        });
+        mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
+        mockTimeService = jasmine.createSpyObj('TimeService', ['resetTimer', 'getTimeObservable']);
+        mockTimeService.getTimeObservable.and.returnValue(of(0)); // Default to time=0
+    };
 
-        mockAlertService = {
-            alert: jasmine.createSpy(),
-        } as jasmine.SpyObj<AlertService>;
-
+    const setupService = () => {
         TestBed.configureTestingModule({
             providers: [
                 TurnService,
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: AlertService, useValue: mockAlertService },
+                { provide: TimeService, useValue: mockTimeService },
             ],
         });
-
         turnService = TestBed.inject(TurnService);
+    };
+
+    const triggerTurnUpdate = (player: Player) => {
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.TurnUpdate)?.[1];
+        if (handler) handler({ player });
+    };
+
+    const triggerTimerEnd = (payload: unknown) => {
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === TimerEvents.TimerEnd)?.[1];
+        if (handler) handler(payload);
+    };
+
+    beforeEach(() => {
+        setupMocks();
+        setupService();
         turnService['currentTurn$'].next(mockPlayers[0]);
     });
 
@@ -51,54 +66,36 @@ describe('TurnService', () => {
     });
 
     it('should update the current turn when a TurnUpdate event is received', () => {
-        const newPlayer: Player = mockPlayers[0];
-        const turnUpdateData = { player: newPlayer };
-
-        mockSocketService.on.calls.mostRecent().args[1](turnUpdateData);
+        triggerTurnUpdate(mockPlayers[0]);
 
         turnService.getCurrentTurn().subscribe((currentTurn) => {
-            expect(currentTurn).toEqual(newPlayer);
+            expect(currentTurn).toEqual(mockPlayers[0]);
         });
     });
 
-    it('should send NextTurn event when nextTurn is called', () => {
-        const roomId = 'room1';
-        mockPlayerService.roomId = roomId;
-        mockPlayerService.player = mockPlayer;
-
+    it("should send NextTurn event when nextTurn is called and it is the player's turn", () => {
         turnService.nextTurn();
-
-        expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId });
-    });
-
-    it("should not send NextTurn event if it is not the current player's turn", () => {
-        const roomId = 'room1';
-        mockPlayerService.roomId = roomId;
-        mockPlayerService.player = mockPlayers[2];
-
-        turnService['currentTurn$'].next(mockPlayers[0]);
-
-        turnService.nextTurn();
-
-        expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
-    });
-
-    it('should show an alert and call nextTurn when TimerEnd event is received', () => {
-        const timerEndPayload = { turnEnd: true };
-
-        mockSocketService.on.calls.mostRecent().args[1](timerEndPayload);
-
         expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId: mockRoomId });
     });
 
-    it("should not show an alert or call nextTurn if it is not the current player's turn when TimerEnd is received", () => {
-        const timerEndPayload = { message: 'Time is up!' };
+    it("should not send NextTurn event if it is not the current player's turn", () => {
+        // Set a different player as current player
+        mockPlayerService.player = mockPlayers[2];
 
+        turnService.nextTurn();
+        expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
+    });
+
+    it("should call nextTurn when TimerEnd event with turnEnd=true is received and it is player's turn", () => {
+        triggerTimerEnd({ turnEnd: true });
+        expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId: mockRoomId });
+    });
+
+    it("should not call nextTurn if it is not the current player's turn when TimerEnd is received", () => {
+        // Set a different player as current player
         turnService['currentTurn$'].next(mockPlayers[1]);
 
-        mockSocketService.on.calls.mostRecent().args[1](timerEndPayload);
-
-        expect(mockAlertService.alert).not.toHaveBeenCalled();
+        triggerTimerEnd({ turnEnd: true });
         expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
     });
 
@@ -113,10 +110,11 @@ describe('TurnService', () => {
     });
 
     it("should correctly check if it's the current player's turn", () => {
+        // Current player matches turn player
         expect(turnService.isMyTurn()).toBe(true);
 
+        // Different player's turn
         turnService['currentTurn$'].next(mockPlayers[2]);
-
         expect(turnService.isMyTurn()).toBe(false);
     });
 });

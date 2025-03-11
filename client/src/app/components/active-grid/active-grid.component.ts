@@ -20,7 +20,7 @@ import { Subscription } from 'rxjs';
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    combatStarted:boolean = false;
+    combatStarted: boolean = false;
     private _grid: Grid;
     private _activeGrid: Subscription;
 
@@ -28,7 +28,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
         private playerMovementService: PlayerMovementService,
-        private combatService:CombatService,
+        private combatService: CombatService,
     ) {}
 
     get grid() {
@@ -57,14 +57,12 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         } else {
             this.activeGridService.moveSelectedPlayer({ x, y });
         }
-        
+
         if (this.grid.board[x][y].canCombat) {
             this.combatService.isCombat = true;
-        } else {         
+        } else {
             this.combatService.isCombat = false;
-            
         }
-        
     }
 
     isDefined() {
@@ -113,7 +111,4 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
     }
-
-    
-    
 }

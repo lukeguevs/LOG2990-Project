@@ -8,9 +8,6 @@ import { Observable } from 'rxjs';
 })
 export class ActionLogicService {
     constructor(private socketService: SocketService) {}
-
-    
-
     sendPlayerAction(action: string, player: Player) {
         this.socketService.sendMessage('playerAction', {
             playerId: player.id,

@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Player } from '@common/interfaces'; // Assuming Player is defined in interfaces
+import { Grid, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Observable, Subscription } from 'rxjs';
-import { PlayerService } from '../player/player.service';
-import { SocketService } from '../socket/socket.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 
 @Injectable({
     providedIn: 'root',
@@ -16,14 +16,14 @@ export class CombatService {
     private grid: Grid;
     isCombat: boolean = false;
     combatCell: Position;
-    
+
     combatInitiater: Player | null = null;
     attackedPlayer: Player | null = null;
 
     constructor(
         private activeGrid: ActiveGridService,
         private playerService: PlayerService,
-        private socketService: SocketService
+        private socketService: SocketService,
     ) {}
 
     startTrackingGrid(): void {
@@ -50,26 +50,26 @@ export class CombatService {
             this.attackedPlayer = null;
             return;
         }
-    
+
         const { row, col } = playerPosition;
-        
+
         const adjacentPositions = [
             { row: row - 1, col },
             { row: row + 1, col },
             { row, col: col - 1 },
             { row, col: col + 1 },
         ];
-    
+
         this.hasAdjacentPlayer = false;
         this.combatInitiater = this.playerService.player;
-        
+
         adjacentPositions.forEach((pos) => {
             const isValid = this.isValidPosition(pos.row, pos.col, grid);
             const hasPlayer = isValid && grid.board[pos.row][pos.col].player !== undefined;
             if (isValid && hasPlayer) {
                 this.hasAdjacentPlayer = true;
                 this.attackedPlayer = grid.board[pos.row][pos.col].player as Player;
-                grid.board[pos.row][pos.col].canCombat = true; 
+                grid.board[pos.row][pos.col].canCombat = true;
             } else {
                 grid.board[pos.row][pos.col].canCombat = false;
             }
@@ -79,7 +79,6 @@ export class CombatService {
             this.attackedPlayer = null;
         }
     }
-
 
     private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
         for (let row = 0; row < grid.board.length; row++) {
@@ -110,12 +109,12 @@ export class CombatService {
     }
 
     onCombatUpdate(): Observable<unknown> {
-            return new Observable((observer) => {
-                const callback = (data: unknown) => observer.next(data);
-                this.socketService.on('combatUpdate', callback);
-    
-                return () => this.socketService.off('combatUpdate', callback);
-            });
+        return new Observable((observer) => {
+            const callback = (data: unknown) => observer.next(data);
+            this.socketService.on('combatUpdate', callback);
+
+            return () => this.socketService.off('combatUpdate', callback);
+        });
     }
 
     onCombatStarted(): Observable<unknown> {
