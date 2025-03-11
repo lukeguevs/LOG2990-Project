@@ -117,4 +117,11 @@ describe('TurnService', () => {
         turnService['currentTurn$'].next(mockPlayers[2]);
         expect(turnService.isMyTurn()).toBe(false);
     });
+
+    it('should return the blockPlaying observable correctly', (done) => {
+        turnService.blockPlaying.subscribe((isBlocked) => {
+            expect(isBlocked).toBe(false);
+            done();
+        });
+    });
 });
