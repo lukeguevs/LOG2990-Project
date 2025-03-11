@@ -17,9 +17,15 @@
               <img draggable="false" [src]="heartIcon" alt="Life" class="stat-icon" />
               Life: {{ player.stats?.life }}
             </li>
-            <li>
-              <img draggable="false" [src]="bootsIcon" alt="Speed" class="stat-icon" />
-              Speed: {{ player.stats?.maxSpeed }}
+            <li class="stat-row">
+              <div class="stat-item">
+                <img draggable="false" [src]="bootsIcon" alt="Speed" class="stat-icon" />
+                Speed: {{ player.stats?.maxSpeed }}
+              </div>
+              <div class="stat-item">
+                <img draggable="false" [src]="bootsIcon" alt="Remaining Speed" class="stat-icon" />
+                Remaining: {{ player.stats?.speed }}
+              </div>
             </li>
             <li>
               <img draggable="false" [src]="swordIcon" alt="Attack" class="stat-icon" />

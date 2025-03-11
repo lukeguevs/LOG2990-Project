@@ -36,7 +36,7 @@ export class PlayerPanelComponent implements OnInit {
             this.playersSubscription.unsubscribe();
         }
     }
-
+    
     getAvatarImagePath(avatarName: string): string {
     return this.playerService.getAvatarImagePath(avatarName);
   }
