@@ -9,17 +9,18 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
+import { DebugComponent } from '@app/components/debug/debug.component';
 import { combineLatest, Subscription } from 'rxjs';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, DebugComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isSaving: boolean = false;
-    players: Player[] | null = [];
+    players: Player[] | undefined = [];
     isTurnPopupVisible: boolean = false;
     isMyTurn: boolean = false;
     gameOver: boolean = false;
@@ -46,7 +47,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
-            }
+            },
         );
     }
 

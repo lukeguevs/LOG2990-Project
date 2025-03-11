@@ -29,3 +29,7 @@ export enum TimerEvents{
     TimerEnd = 'timer-end',
     ResetTimer = 'reset-timer',
 }
+
+export enum DebugEvents {
+    ToggleDebug = 'debug',
+}

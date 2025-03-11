@@ -4,7 +4,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { BehaviorSubject } from 'rxjs';
 import { Player } from '@common/interfaces';
 import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
-import { AlertService } from '../alert/alert.service';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Injectable({
     providedIn: 'root',
@@ -28,11 +28,7 @@ export class GameOverService {
         return this.winnerSubject.asObservable();
     }
 
-    handleGameOver(
-        isGameOver: ActiveGameEvents | null,
-        winner: Player | null,
-        currentPlayer: Player,
-    ) {
+    handleGameOver(isGameOver: ActiveGameEvents | null, winner: Player | null, currentPlayer: Player) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
             this.resetGameOverState();
             this.socketService.disconnect();
