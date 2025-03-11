@@ -1,10 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
-import { AlertService } from '@app/services/alert/alert.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -34,7 +32,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private socketService: SocketService,
         private turnService: TurnService,
         private gameOverService: GameOverService,
-        private alertService: AlertService,
     ) {}
     ngOnInit() {
         // nécessaire d'avoir la variable vide pour bien suivre le current turn.
@@ -48,17 +45,8 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
 
         this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
-                if (isGameOver && winner) {
-                    let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
-                    if (this.turnService.getPlayer().id === winner.id) snackBarRef = this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
-                    else snackBarRef = this.alertService.announceWinner(`Partie terminee, le gagnant est: ${winner.name}!`);
-
-                    snackBarRef.afterDismissed().subscribe(() => {
-                        this.gameOverService.resetGameOverState();
-                        this.socketService.disconnect();
-                    });
-                }
-            },
+                this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
+            }
         );
     }
 
