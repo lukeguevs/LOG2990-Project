@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { Grid } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
 import { PlayerService } from '../player/player.service';
 
@@ -11,6 +12,8 @@ export class CombatService {
     private hasAdjacentPlayer: boolean = false;
     private gridSubscription: Subscription | null = null;
     private grid: Grid;
+    isCombat: boolean = false;
+    combatCell: Position;
 
     constructor(
         private activeGrid: ActiveGridService,
@@ -22,6 +25,7 @@ export class CombatService {
             if (grid) {
                 this.grid = grid;
                 this.checkAdjacentPlayers(grid);
+                
             }
         });
     }
@@ -35,30 +39,36 @@ export class CombatService {
 
     private checkAdjacentPlayers(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
-
+    
         if (!playerPosition) {
             this.hasAdjacentPlayer = false;
             return;
         }
-
+    
         const { row, col } = playerPosition;
-
+    
         const adjacentPositions = [
             { row: row - 1, col },
             { row: row + 1, col },
             { row, col: col - 1 },
             { row, col: col + 1 },
         ];
-
-        this.hasAdjacentPlayer = adjacentPositions.some((pos) => {
+    
+        this.hasAdjacentPlayer = false;
+    
+        
+        adjacentPositions.forEach((pos) => {
             const isValid = this.isValidPosition(pos.row, pos.col, grid);
             const hasPlayer = isValid && grid.board[pos.row][pos.col].player !== undefined;
-            if (isValid) {
-                console.log(`CombatService: Checking position row ${pos.row}, col ${pos.col} - Has player: ${hasPlayer}`);
+            if (isValid && hasPlayer) {
+                this.hasAdjacentPlayer = true;
+                grid.board[pos.row][pos.col].canCombat = true; 
+            } else {
+                grid.board[pos.row][pos.col].canCombat = false;
             }
-            return hasPlayer;
         });
     }
+    
 
     private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
         for (let row = 0; row < grid.board.length; row++) {

@@ -43,8 +43,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
     getCurrentPlayer(){
         return this.currentActivePlayer;
+    } 
+    getIsCombat(){
+        return this.combatService.isCombat;
     }
-        
     ngOnInit() {
         // nécessaire d'avoir la variable vide pour bien suivre le current turn.
         // eslint-disable-next-line no-unused-vars

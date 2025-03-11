@@ -1,6 +1,7 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AVATARS } from '@common/avatar';
@@ -19,13 +20,14 @@ import { Position } from '@common/types';
 export class ActiveGridComponent implements OnInit {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-
+    combatStarted:boolean = false;
     private _grid: Grid;
 
     constructor(
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
         private playerMovementService: PlayerMovementService,
+        private combatService:CombatService,
     ) {}
 
     get grid() {
@@ -47,6 +49,12 @@ export class ActiveGridComponent implements OnInit {
             this.activeGridService.selectPlayer({ x, y });
         } else {
             this.activeGridService.moveSelectedPlayer({ x, y });
+        }
+
+        if (this.grid.board[x][y].canCombat && this.combatService.getAdjacentPlayer()) {
+            this.combatService.isCombat = true;
+        } else {
+            this.combatService.isCombat = false;
         }
     }
 
@@ -96,4 +104,7 @@ export class ActiveGridComponent implements OnInit {
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
     }
+
+    
+    
 }
