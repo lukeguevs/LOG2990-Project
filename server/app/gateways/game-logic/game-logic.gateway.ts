@@ -1,5 +1,6 @@
 import { GameService } from '@app/services/action-logic/action-logic.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { Injectable } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -13,19 +14,20 @@ export class GameGateway {
     server: Server;
 
     constructor(
-        private gameService: GameService,
+        private combatService: CombatService,
         private startGameService: StartGameService,
+        private gameService : GameService,
     ) {}
 
     @SubscribeMessage(ActiveGameEvents.PlayerAction)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
-        const result = this.gameService.processPlayerAction(data.playerId, data.action);
+        const result = this.combatService.processPlayerAction(data.playerId, data.action);
         this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.ActionUpdate, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: CombatAction) {
-        const result = this.gameService.processCombatAction(data.playerId, data.action);
+        const result = this.combatService.processCombatAction(data.playerId, data.action);
         this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.CombatUpdate, result);
     }
 
