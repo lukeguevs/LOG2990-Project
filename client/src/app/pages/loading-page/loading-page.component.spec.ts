@@ -8,12 +8,14 @@ import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
+import { AlertService } from '@app/services/alert/alert.service';
 
 describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;
     let fixture: ComponentFixture<LoadingPageComponent>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
+    let mockAlertService: jasmine.SpyObj<AlertService>;
     let mockRouter: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
@@ -27,6 +29,7 @@ describe('LoadingPageComponent', () => {
         );
 
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
+        mockAlertService = jasmine.createSpyObj('AlertService', ['alert']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
         mockRouter.navigate.and.returnValue(Promise.resolve(true));
         await TestBed.configureTestingModule({
@@ -35,6 +38,7 @@ describe('LoadingPageComponent', () => {
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: Router, useValue: mockRouter },
+                { provide: AlertService, useValue: mockAlertService },
             ],
         }).compileComponents();
     });
@@ -69,7 +73,7 @@ describe('LoadingPageComponent', () => {
         component.ngOnInit();
         tick();
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
-        expect(mockSocketService.disconnect).toHaveBeenCalled();
+        expect(mockAlertService.alert).toHaveBeenCalled();
     }));
 
     it('should update isLocked and call checkLoadingState() when toggleLock event is received', () => {

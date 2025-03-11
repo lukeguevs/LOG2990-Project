@@ -1,4 +1,4 @@
-import { Component, OnInit} from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { CommonModule } from '@angular/common';
 import { Player } from '@common/interfaces';
@@ -7,12 +7,11 @@ import { Observable, Subscription } from 'rxjs';
 @Component({
     selector: 'app-player-panel',
     standalone: true,
-     imports: [CommonModule],
+    imports: [CommonModule],
     templateUrl: './player-panel.component.html',
     styleUrls: ['./player-panel.component.css'],
 })
-export class PlayerPanelComponent implements OnInit {
-
+export class PlayerPanelComponent implements OnInit, OnDestroy {
     players$!: Observable<Player[]>;
     players: Player[] = [];
     private playersSubscription!: Subscription;
@@ -27,7 +26,7 @@ export class PlayerPanelComponent implements OnInit {
     constructor(private playerService: PlayerService) {}
 
     ngOnInit(): void {
-        this.playersSubscription = this.playerService.getPlayers().subscribe((players)=> {
+        this.playersSubscription = this.playerService.getPlayers().subscribe((players) => {
             this.players = players;
         });
     }

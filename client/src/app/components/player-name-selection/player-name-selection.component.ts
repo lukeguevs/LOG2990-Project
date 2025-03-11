@@ -40,4 +40,11 @@ export class PlayerNameSelectionComponent {
             }
         });
     }
+
+    preventEnter(event: Event): void {
+        const keyboardEvent = event as KeyboardEvent;
+        if (!this.validateUsername() && keyboardEvent.key === 'Enter') {
+            event.preventDefault();
+        }
+    }
 }

@@ -1,6 +1,7 @@
-import { TileTypes } from './enums';
+import { Directions, TileTypes } from './enums';
 import { Game } from './types';
 import { MAX_PLAYER } from './constants';
+import { Player, RoomData } from './interfaces';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
@@ -178,6 +179,69 @@ export const GAME_ARRAY_1: Game[] = [
         lastModified: '2025-01-25T14:20:00Z',
     },
 ];
+
+export const mockPlayers: Player[] = [
+  {
+    id: 'player1',
+    isHost: true,
+    name: 'Player 1',
+    avatar: 'avatar1.png',
+    stats: {
+      life: 100,
+      speed: 10,
+      attack: 15,
+      defense: 5,
+      maxSpeed: 20,
+    },
+    victories: 10,
+    position: { x: 0, y: 0 },
+    lastDirection: Directions.RIGHT,
+  },
+  {
+    id: 'player2',
+    isHost: false,
+    name: 'Player 2',
+    avatar: 'avatar2.png',
+    stats: {
+      life: 80,
+      speed: 12,
+      attack: 18,
+      defense: 8,
+      maxSpeed: 25,
+    },
+    victories: 5,
+    position: { x: 1, y: 1 },
+    lastDirection: Directions.RIGHT,
+  },
+  {
+    id: 'player3',
+    isHost: false,
+    name: 'Player 3',
+    avatar: 'avatar3.png',
+    stats: {
+      life: 90,
+      speed: 11,
+      attack: 14,
+      defense: 6,
+    },
+    victories: 3,
+    position: { x: 2, y: 2 },
+    lastDirection: Directions.LEFT,
+  },
+];
+
+
+export const mockRoom: RoomData = {
+    mapId: 'map1',
+    playerMax: 4,
+    playerMin: 2,
+    players: mockPlayers,
+    selectedAvatars: ['avatar1.png', 'avatar2.png', 'avatar3.png'],
+    isLocked: false,
+    currentTurn: mockPlayers[0],
+};
+
+
 
 export const TIME_BELOW_THRESHOLD = 3;
 export const TIME_ABOVE_THRESHOLD = 6;

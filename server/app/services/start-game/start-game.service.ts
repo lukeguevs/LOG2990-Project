@@ -56,7 +56,7 @@ export class StartGameService {
         return await this.boardService.getGameById(mapId);
     }
 
-    async placePlayersOnSP(): Promise<CreateGameDto> {
+    async placePlayersOnStartingPoints(): Promise<CreateGameDto> {
         const game = await this.getGame();
         const board = game.board;
         const shuffledPlayers = this.shuffleArray(this.players);

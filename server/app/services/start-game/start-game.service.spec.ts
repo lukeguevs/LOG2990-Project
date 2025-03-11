@@ -70,7 +70,7 @@ describe('StartGameService', () => {
 
         jest.spyOn(service, 'getGame').mockResolvedValue(game);
 
-        await service.placePlayersOnSP();
+        await service.placePlayersOnStartingPoints();
 
         expect([STARTING_POINT1, STARTING_POINT2]).toContainEqual(MOCK_PLAYERS[0].position);
         expect([STARTING_POINT1, STARTING_POINT2]).toContainEqual(MOCK_PLAYERS[1].position);

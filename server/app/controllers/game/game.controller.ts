@@ -1,11 +1,16 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/game/game.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
+import { Grid } from '@common/interfaces';
 import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
 import { Response } from 'express';
 
+const TIME_DELAY = 100;
+
 @Controller('game')
 export class BoardController {
+    private activeGames = new Map<string, Grid>();
+    private gameLocks = new Map<string, boolean>();
     constructor(
         private readonly logger: Logger,
         private readonly boardService: BoardService,
@@ -27,14 +32,27 @@ export class BoardController {
 
     @Post('/start')
     async startGame(@Body('roomId') roomId: string, @Res() response: Response): Promise<void> {
-        try {
-            this.startGameService.initPlayers(roomId);
-            const map = await this.startGameService.placePlayersOnSP();
-            response.status(HttpStatus.OK).json(map);
-        } catch (error) {
-            this.logger.error(`Erreur lors du démarrage du jeu pour la salle: ${roomId}`);
+        while (this.gameLocks.get(roomId)) {
+            await new Promise((resolve) => setTimeout(resolve, TIME_DELAY));
+        }
 
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du démarrage du jeu');
+        if (this.activeGames.has(roomId)) {
+            response.status(HttpStatus.OK).json(this.activeGames.get(roomId));
+        } else {
+            this.gameLocks.set(roomId, true);
+
+            try {
+                this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
+                this.startGameService.initPlayers(roomId);
+                const map = (await this.startGameService.placePlayersOnStartingPoints()) as Grid;
+
+                this.activeGames.set(roomId, map);
+                response.status(HttpStatus.OK).json(map);
+            } catch (error) {
+                response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
+            } finally {
+                this.gameLocks.set(roomId, false);
+            }
         }
     }
 

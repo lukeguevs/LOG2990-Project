@@ -16,6 +16,10 @@ export enum ActiveGameEvents {
     CombatUpdate = 'combatUpdate',
     MovePlayer = 'movePlayer',
     PlayerPath = 'playerPath',
+    TurnUpdate = 'turnUpdate',
+    NextTurn = 'nextTurn',
+    GameOver = 'gameOver',
+    NoMorePlayers = 'noMorePlayers',
 }
 
 export enum TimerEvents{
@@ -23,4 +27,5 @@ export enum TimerEvents{
     StopTimer = 'stop-timer',
     TimerUpdate = 'timer-update',
     TimerEnd = 'timer-end',
+    ResetTimer = 'reset-timer',
 }
