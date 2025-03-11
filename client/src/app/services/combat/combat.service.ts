@@ -41,46 +41,61 @@ export class CombatService {
 
     private checkAdjacentPlayers(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
-
+        
         if (!playerPosition) {
-            this.hasAdjacentPlayer = false;
-            this.isCombat = false;
-            this.combatInitiater = null;
-            this.attackedPlayer = null;
+            this.resetCombatState();
             return;
         }
-
-        const { row, col } = playerPosition;
-        const adjacentPositions = [
-            { row: row - 1, col },
-            { row: row + 1, col },
-            { row, col: col - 1 },
-            { row, col: col + 1 },
-        ];
-
-        this.hasAdjacentPlayer = false;
+    
         this.combatInitiater = this.playerService.player; 
-
-        adjacentPositions.forEach((pos) => {
-            const isValid = this.isValidPosition(pos.row, pos.col, grid);
-            const cell = isValid ? grid.board[pos.row][pos.col] : null;
-            const hasPlayer = cell && cell.player !== undefined;
-
-            if (isValid && hasPlayer) {
-                this.hasAdjacentPlayer = true;
-                this.attackedPlayer = cell.player as Player; 
-                cell.canCombat = true;
-                this.isCombat = true;
-            } else {
-                cell && (cell.canCombat = false);
-            }
-        });
-
+        this.hasAdjacentPlayer = this.findAdjacentEnemies(playerPosition, grid);
+        
         if (!this.hasAdjacentPlayer) {
             this.isCombat = false;
             this.attackedPlayer = null;
         }
     }
+    
+    private resetCombatState(): void {
+        this.hasAdjacentPlayer = false;
+        this.isCombat = false;
+        this.combatInitiater = null;
+        this.attackedPlayer = null;
+    }
+    
+    private findAdjacentEnemies(playerPosition: { row: number; col: number }, grid: Grid): boolean {
+        const { row, col } = playerPosition;
+        const adjacentPositions = this.getAdjacentPositions(row, col);
+        let enemyFound = false;
+    
+        adjacentPositions.forEach((pos) => {
+            if (this.isValidPosition(pos.row, pos.col, grid)) {
+                const cell = grid.board[pos.row][pos.col];
+                const hasPlayer = cell.player !== undefined;
+    
+                if (hasPlayer) {
+                    this.attackedPlayer = cell.player as Player;
+                    cell.canCombat = true;
+                    this.isCombat = true;
+                    enemyFound = true;
+                } else {
+                    cell.canCombat = false;
+                }
+            }
+        });
+    
+        return enemyFound;
+    }
+    
+    private getAdjacentPositions(row: number, col: number): { row: number; col: number }[] {
+        return [
+            { row: row - 1, col },
+            { row: row + 1, col },
+            { row, col: col - 1 },
+            { row, col: col + 1 },
+        ];
+    }
+    
 
     private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
         for (let row = 0; row < grid.board.length; row++) {
