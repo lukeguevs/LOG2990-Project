@@ -1,5 +1,5 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { GameService } from '@app/services/action-logic/action-logic.service';
+import { CombatService } from '../combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
 import { ItemTypes } from '@common/enums';
@@ -13,7 +13,7 @@ export class StartGameService {
     private playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
 
     constructor(
-        private gameService: GameService,
+        private combatService: CombatService,
         private gameRoom: GameRoomService,
         private boardService: BoardService,
     ) {}
@@ -45,7 +45,7 @@ export class StartGameService {
         const rooms = this.gameRoom.rooms;
         const roomData = rooms.get(roomId);
         this.players = roomData.players;
-        this.gameService.initGame(this.players);
+        this.combatService.initGame(this.players);
         this._roomId = roomId;
     }
 
