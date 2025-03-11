@@ -149,11 +149,13 @@ export class GameRoomService {
     private generateRandomStats(): Stats {
         const isLifeFour = Math.random() < HALF_PERCENTAGE;
         const isAttackFour = Math.random() < HALF_PERCENTAGE;
-        return {
+        const stats: Stats = {
             life: isLifeFour ? BASE_STAT : MAX_STAT,
             speed: isLifeFour ? MAX_STAT : BASE_STAT,
             attack: isAttackFour ? BASE_STAT : MAX_STAT,
             defense: isAttackFour ? MAX_STAT : BASE_STAT,
-        };
+        }
+        stats.maxSpeed = stats.speed;
+        return stats;
     }
 }

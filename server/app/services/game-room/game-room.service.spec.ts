@@ -204,6 +204,7 @@ describe('GameRoomService', () => {
                 speed: MAX_STAT,
                 attack: BASE_STAT,
                 defense: MAX_STAT,
+                maxSpeed: MAX_STAT,
             });
             jest.spyOn(Math, 'random').mockReturnValue(1);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -213,6 +214,7 @@ describe('GameRoomService', () => {
                 speed: BASE_STAT,
                 attack: MAX_STAT,
                 defense: BASE_STAT,
+                maxSpeed: BASE_STAT,
             });
             jest.spyOn(Math, 'random').mockRestore();
         });
