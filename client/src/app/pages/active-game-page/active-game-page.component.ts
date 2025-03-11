@@ -46,7 +46,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
-            }
+            },
         );
     }
 

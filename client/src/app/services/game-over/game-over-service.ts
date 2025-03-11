@@ -27,15 +27,13 @@ export class GameOverService {
         return this.winnerSubject.asObservable();
     }
 
-    handleGameOver(
-        isGameOver: ActiveGameEvents | null,
-        winner: Player | null,
-        currentPlayer: Player,
-    ) {
+    handleGameOver(isGameOver: ActiveGameEvents | null, winner: Player | null, currentPlayer: Player) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
             this.resetGameOverState();
             this.socketService.disconnect();
-            setTimeout(() => { this.alertService.alert("Vous avez été déconnecté, vous étiez le dernier joueur!") },1);
+            setTimeout(() => {
+                this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
+            }, 1);
         } else if (isGameOver && winner) {
             let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
             if (currentPlayer.id === winner.id) {
