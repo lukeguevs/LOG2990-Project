@@ -62,6 +62,7 @@ export interface BoardCell {
     item: ItemCell;
     position?: Position;
     player?: Player;
+    canCombat?: boolean;
 }
 export interface Grid {
     _id: string;
