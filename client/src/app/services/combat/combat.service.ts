@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-import { Grid } from '@common/interfaces';
+import { Grid, Player } from '@common/interfaces'; // Assuming Player is defined in interfaces
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
 import { PlayerService } from '../player/player.service';
@@ -14,6 +14,9 @@ export class CombatService {
     private grid: Grid;
     isCombat: boolean = false;
     combatCell: Position;
+    
+    combatInitiater: Player | null = null;
+    attackedPlayer: Player | null = null;
 
     constructor(
         private activeGrid: ActiveGridService,
@@ -25,7 +28,6 @@ export class CombatService {
             if (grid) {
                 this.grid = grid;
                 this.checkAdjacentPlayers(grid);
-                
             }
         });
     }
@@ -39,36 +41,46 @@ export class CombatService {
 
     private checkAdjacentPlayers(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
-    
+
         if (!playerPosition) {
             this.hasAdjacentPlayer = false;
+            this.isCombat = false;
+            this.combatInitiater = null;
+            this.attackedPlayer = null;
             return;
         }
-    
+
         const { row, col } = playerPosition;
-    
         const adjacentPositions = [
             { row: row - 1, col },
             { row: row + 1, col },
             { row, col: col - 1 },
             { row, col: col + 1 },
         ];
-    
+
         this.hasAdjacentPlayer = false;
-    
-        
+        this.combatInitiater = this.playerService.player; 
+
         adjacentPositions.forEach((pos) => {
             const isValid = this.isValidPosition(pos.row, pos.col, grid);
-            const hasPlayer = isValid && grid.board[pos.row][pos.col].player !== undefined;
+            const cell = isValid ? grid.board[pos.row][pos.col] : null;
+            const hasPlayer = cell && cell.player !== undefined;
+
             if (isValid && hasPlayer) {
                 this.hasAdjacentPlayer = true;
-                grid.board[pos.row][pos.col].canCombat = true; 
+                this.attackedPlayer = cell.player as Player; 
+                cell.canCombat = true;
+                this.isCombat = true;
             } else {
-                grid.board[pos.row][pos.col].canCombat = false;
+                cell && (cell.canCombat = false);
             }
         });
+
+        if (!this.hasAdjacentPlayer) {
+            this.isCombat = false;
+            this.attackedPlayer = null;
+        }
     }
-    
 
     private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
         for (let row = 0; row < grid.board.length; row++) {
@@ -82,8 +94,7 @@ export class CombatService {
     }
 
     private isValidPosition(row: number, col: number, grid: Grid): boolean {
-        const isValid = row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
-        return isValid;
+        return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
     }
 
     getAdjacentPlayer(): boolean {
