@@ -204,6 +204,10 @@ input {
     position: relative;
     white-space: pre-line;
     max-width: none !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
 }
 
 .winner-snackbar {

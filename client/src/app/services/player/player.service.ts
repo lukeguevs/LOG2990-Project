@@ -131,6 +131,14 @@ export class PlayerService implements OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe((isConnected) => {
                 if (!isConnected) {
+                    this.getPlayers().subscribe((players) => {
+                        if (players.length === 0) {
+                            this.router.navigate(['/home']).then(() => {
+                                this.alertService.alert('Vous avez quitté la partie, vous étiez le dernier joueur!');
+                            });
+                        }
+                    });
+                    
                     if (this.roomId) {
                         this.reset();
                         this.router.navigate(['/home']).then(() => {
