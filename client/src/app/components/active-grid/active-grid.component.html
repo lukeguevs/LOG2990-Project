@@ -2,7 +2,7 @@
 <div #gridContainer class="grid"
     [style.gridTemplateColumns]="'repeat(' + grid.gridSize + ', ' + getTileSize() + ')'">
 
-    @for (row of grid.board; track row; let rowIndex = $index) {
+    @for (row of grid.board; track rowIndex; let rowIndex = $index) {
     <div class="row">
         @for (tile of row; track tile; let colIndex = $index) {
         <div class="tile"
