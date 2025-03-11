@@ -5,7 +5,6 @@ import { BehaviorSubject } from 'rxjs';
 import { Player } from '@common/interfaces';
 import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { AlertService } from '../alert/alert.service';
-
 @Injectable({
     providedIn: 'root',
 })
@@ -36,6 +35,7 @@ export class GameOverService {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
             this.resetGameOverState();
             this.socketService.disconnect();
+            this.alertService.alert("Vous avez été déconnecté, vous étiez le dernier joueur!");
         } else if (isGameOver && winner) {
             let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
             if (currentPlayer.id === winner.id) {
