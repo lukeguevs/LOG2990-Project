@@ -16,8 +16,8 @@ import { AlertService } from '@app/services/alert/alert.service';
 export class ActiveGridService {
     _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     grid$ = this._gridSubject.asObservable();
-    selectedPlayerPosition: Position | undefined = undefined;
-    selectedPlayer: Player | undefined = undefined;
+    selectedPlayerPosition: Position | undefined;
+    selectedPlayer: Player | undefined;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
