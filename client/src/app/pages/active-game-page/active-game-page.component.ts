@@ -3,6 +3,7 @@ import { ActiveGridComponent } from '@app/components/active-grid/active-grid.com
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
+import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -24,15 +25,22 @@ export class ActiveGamePageComponent implements OnInit {
     players: Player[] | null = [];
     isTurnPopupVisible: boolean = false;
     private currentActivePlayer: Player | null = null;
-
+    
     constructor(
         private playerMovementService: PlayerMovementService,
         private playerService: PlayerService,
         private timeService: TimeService,
         private turnService: TurnService,
         private socketService: SocketService,
+        private combatService: CombatService,
     ) {}
 
+    getAdjacentPlayer(){
+        return this.combatService.getAdjacentPlayer();
+    }
+    getCurrentPlayer(){
+        return this.currentActivePlayer;
+    }
     ngOnInit() {
         this.gamePagePlayer = this.playerService.player;
         this.turnService.initializeOrder();
@@ -48,6 +56,11 @@ export class ActiveGamePageComponent implements OnInit {
             }
         });
         this.startGameTimer();
+        this.combatService.startTrackingGrid();
+    }
+
+    ngOnDestroy() {
+        this.combatService.stopTrackingGrid();
     }
 
     startGameTimer() {
