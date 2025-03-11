@@ -28,6 +28,19 @@ export class ActiveGridService {
         private alertService: AlertService,
     ) {}
 
+    reset() {
+        this.selectedPlayer = undefined;
+        this.selectedPlayerPosition = undefined;
+        this._gridSubject.next(undefined);
+        const currentNavigation = this.router.getCurrentNavigation();
+        if (currentNavigation) {
+            const targetUrl = currentNavigation.finalUrl?.toString();
+            // Check if navigating to a loading route
+            if (targetUrl && targetUrl.includes('/loading/')) {
+                this.socketService.disconnect();
+            }
+        }
+    }
     loadGrid(roomId: string): void {
         this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
             next: (mapData) => {
@@ -39,6 +52,7 @@ export class ActiveGridService {
                 });
             },
             error: () => {
+                this.reset();
                 this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
             },
         });
