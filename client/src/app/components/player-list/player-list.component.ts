@@ -40,6 +40,7 @@ export class PlayerListComponent {
     });
     this.turnService.getCurrentTurn().subscribe((player) => {
       this.currentTurn = player;
+      console.log(player);
     })
   }
 

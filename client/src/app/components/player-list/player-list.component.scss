@@ -48,5 +48,19 @@
 
 .victories {
     font-weight: bold;
-    color: #00ff08; 
+    color:rgb(0, 149, 255) ; 
+    text-shadow: 0 0 1vmin rgb(0, 149, 255), 0 0 2vmin rgb(0, 149, 255), 0 0 3vmin rgb(0, 149, 255);
+}
+
+.host {
+    color: red;
+    font-weight: bold;
+    text-shadow: 0 0 1vmin red, 0 0 2vmin red, 0 0 3vmin red;
+}
+
+.currentTurn{
+    font-size: 1.5vmin;
+    color: rgb(0, 255, 0);
+    font-weight: bold;
+    text-shadow: 0 0 1vmin rgb(0, 255, 0), 0 0 2vmin rgb(0, 255, 0), 0 0 3vmin rgb(0, 255, 0);
 }
