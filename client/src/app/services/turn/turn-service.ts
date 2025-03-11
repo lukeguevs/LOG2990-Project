@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable, OnDestroy } from '@angular/core';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
 import { Player, TimerEndPayload } from '@common/interfaces';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -11,9 +11,10 @@ import { TURN_DELAY, TURN_TIME } from '@common/constants';
 @Injectable({
     providedIn: 'root',
 })
-export class TurnService {
-    private currentTurn$ = new BehaviorSubject<Player | null>(null);
+export class TurnService implements OnDestroy {
+    private currentTurn$ = new BehaviorSubject<Player | undefined>(undefined);
     private blockPlaying$ = new BehaviorSubject<boolean>(false);
+    private currentTimerSubscription: Subscription;
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
@@ -28,7 +29,13 @@ export class TurnService {
         return this.blockPlaying$.asObservable();
     }
 
-    getCurrentTurn(): Observable<Player | null> {
+    ngOnDestroy() {
+        if (this.currentTimerSubscription) {
+            this.currentTimerSubscription.unsubscribe();
+        }
+    }
+
+    getCurrentTurn(): Observable<Player | undefined> {
         return this.currentTurn$.asObservable();
     }
 
@@ -49,14 +56,17 @@ export class TurnService {
 
     private setupTurnListener() {
         this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
-            this.currentTurn$.next(null);
+            this.currentTurn$.next(undefined);
             this.blockPlaying$.next(true);
             this.alertService.notify(`C'est le tour de ${data.player.name}!`);
             this.timeService.resetTimer(TURN_DELAY);
 
-            const delaySubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
+            if (this.currentTimerSubscription) {
+                this.currentTimerSubscription.unsubscribe();
+            }
+
+            this.currentTimerSubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
                 if (timeLeft === 0) {
-                    delaySubscription.unsubscribe();
                     this.currentTurn$.next(data.player);
                     this.blockPlaying$.next(false);
                     this.timeService.resetTimer(TURN_TIME);
