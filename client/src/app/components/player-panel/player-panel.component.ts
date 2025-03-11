@@ -16,6 +16,13 @@ export class PlayerPanelComponent implements OnInit {
     players$!: Observable<Player[]>;
     players: Player[] = [];
     private playersSubscription!: Subscription;
+    bootsIcon: string = 'assets/player_pannel_icons/magic_boots.png';
+    heartIcon: string = 'assets/player_pannel_icons/heart.png';
+    shieldIcon: string = 'assets/player_pannel_icons/shield.png';
+    swordIcon: string = 'assets/player_pannel_icons/sword.png';
+    dice4Face: string = 'assets/4_face.png';
+    dice6Face: string = 'assets/6_face.png';
+    
 
     constructor(private playerService: PlayerService) {}
 
@@ -29,7 +36,7 @@ export class PlayerPanelComponent implements OnInit {
             this.playersSubscription.unsubscribe();
         }
     }
-    
+
     getAvatarImagePath(avatarName: string): string {
     return this.playerService.getAvatarImagePath(avatarName);
   }

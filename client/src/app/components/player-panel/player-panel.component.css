@@ -1,68 +1,66 @@
-/* General styling for the player-panel container */
-div {
+/* General styling for the player panel */
+.player-panel {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px; /* Reduced gap between the cards */
+    gap: 10px; /* Reduced gap between cards */
     padding: 15px; /* Reduced padding */
 }
 
-/* Styling for each player card (horizontal rectangle) */
+/* Styling for each player card */
 .player-card {
     background-color: #2d2d2d;
     color: white;
     border-radius: 8px;
     overflow: hidden;
-    width: 250px; /* Reduced width for smaller cards */
-    height: 180px; /* Reduced height for more compact cards */
+    width: 250px; /* Adjusted width */
+    height: 200px; /* Adjusted height */
     display: flex;
-    flex-direction: column; /* Stack elements vertically */
+    flex-direction: column;
     text-align: left;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    padding: 12px; /* Reduced padding for a tighter layout */
+    padding: 12px;
 }
 
-/* Hover effect for the player card */
+/* Hover effect */
 .player-card:hover {
     transform: scale(1.05);
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
 }
 
-/* Styling for the name container */
+/* Player name */
 .name-container {
     display: flex;
     justify-content: flex-start;
-    margin-bottom: 8px; /* Reduced bottom margin */
+    margin-bottom: 8px;
 }
 
-/* Player name styling */
 h3 {
-    font-size: 1rem; /* Reduced font size */
+    font-size: 1rem;
     color: #ffa500;
     margin: 0;
-    white-space: nowrap; /* Prevent text wrapping */
+    white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis; /* Add ellipsis for long names */
+    text-overflow: ellipsis;
 }
 
-/* Avatar container styling */
+/* Avatar */
 .avatar-container {
     display: flex;
     justify-content: flex-start;
-    margin-bottom: 8px; /* Reduced margin below the avatar */
+    margin-bottom: 8px;
 }
 
-/* Styling for the avatar image */
 .avatar {
-    width: 60px; /* Reduced avatar size */
-    height: 60px; /* Reduced avatar size */
+    width: 60px;
+    height: 60px;
     object-fit: cover;
     border-radius: 50%;
-    margin-right: 10px; /* Add small space to the right */
+    margin-right: 10px;
 }
 
-/* Stats container styling */
+/* Stats container */
 .stats-container {
     margin-top: 10px;
 }
@@ -72,9 +70,13 @@ ul {
     padding: 0;
 }
 
+/* Aligning the stat icons and text */
 ul li {
-    padding: 2px 0; /* Reduced padding */
-    font-size: 0.8rem; /* Reduced font size for stats */
+    display: flex;
+    align-items: center; /* Align icon with text */
+    gap: 5px; /* Space between icon and text */
+    padding: 2px 0;
+    font-size: 0.8rem;
     color: #ddd;
     border-bottom: 1px solid #444;
 }
@@ -83,32 +85,39 @@ ul li:last-child {
     border-bottom: none;
 }
 
-/* Responsive design for small screens */
+/* Icon styling */
+.stat-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* Responsive design */
 @media (max-width: 600px) {
     .player-card {
-        width: 100%; /* Make cards full-width on small screens */
-        height: auto; /* Allow height to adjust based on content */
+        width: 100%;
+        height: auto;
     }
 
     .avatar {
-        width: 50px; /* Smaller avatar size on mobile */
-        height: 50px; /* Smaller avatar size on mobile */
-        margin-bottom: 8px; /* Adjust margin for smaller screens */
+        width: 50px;
+        height: 50px;
+        margin-bottom: 8px;
     }
 
     .name-container {
-        margin-bottom: 6px; /* Adjust spacing for small screens */
+        margin-bottom: 6px;
     }
 
     .stats-container {
-        margin-top: 8px; /* Adjust spacing for small screens */
+        margin-top: 8px;
     }
 
     h3 {
-        font-size: 0.9rem; /* Adjust font size for smaller screens */
+        font-size: 0.9rem;
     }
 
     ul li {
-        padding: 4px 0; /* Adjust padding for smaller screens */
+        padding: 4px 0;
     }
 }

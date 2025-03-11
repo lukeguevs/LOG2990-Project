@@ -1,6 +1,6 @@
-@if (players.length > 0){
-  <div>
-    @for (player of players; track player.id){
+@if (players.length > 0) {
+  <div class="player-panel">
+    @for (player of players; track player.id) {
       <div class="player-card">
 
         <div class="name-container">
@@ -13,10 +13,32 @@
 
         <div class="stats-container">
           <ul>
-            <li>Life: {{ player.stats?.life }}</li>
-            <li>Speed: {{ player.stats?.speed }}</li>
-            <li>Attack: {{ player.stats?.attack }}</li>
-            <li>Defense: {{ player.stats?.defense }}</li>
+            <li>
+              <img draggable="false" [src]="heartIcon" alt="Life" class="stat-icon" />
+              Life: {{ player.stats?.life }}
+            </li>
+            <li>
+              <img draggable="false" [src]="bootsIcon" alt="Speed" class="stat-icon" />
+              Speed: {{ player.stats?.maxSpeed }}
+            </li>
+            <li>
+              <img draggable="false" [src]="swordIcon" alt="Attack" class="stat-icon" />
+              Attack: {{ player.stats?.attack }}
+              @if (player.stats?.attack == 4) {
+                <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
+              }@else {
+                <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />
+              }
+            </li>
+            <li>
+              <img draggable="false" [src]="shieldIcon" alt="Defense" class="stat-icon" />
+              Defense: {{ player.stats?.defense }}
+              @if (player.stats?.defense == 4) {
+                <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
+              }@else {
+                <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />
+              }
+            </li>
           </ul>
         </div>
 

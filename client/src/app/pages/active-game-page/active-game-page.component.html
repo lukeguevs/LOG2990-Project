@@ -5,14 +5,12 @@
     <app-timer [class.transparent]="!isMyTurn()" class="timer"></app-timer>
 
     <div class="side-panel">
+        <app-player-panel class="player-panel"></app-player-panel>
     </div>
 
     <div class="main-grid">
         <app-active-grid></app-active-grid>
     </div>
-
-        <app-player-panel class="player-panel"></app-player-panel>
-
 
     <div class="chat-panel">
         <app-game-chat></app-game-chat>
