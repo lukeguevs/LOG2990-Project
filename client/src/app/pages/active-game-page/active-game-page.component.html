@@ -18,7 +18,7 @@
         <app-game-chat></app-game-chat>
     </div>
     <button class="button active-game" id="quit" (click)="quitGame()">Abandonner la partie</button>
-    <button class="button active-game" [disabled]="!isMyTurn || !getAdjacentPlayer() ||!getIsCombat()" [class.transparent]="!isMyTurn || !getAdjacentPlayer()||!getIsCombat()" id="combat">Combat</button>
+    <button class="button active-game" (click)="startCombat()" [disabled]="!isMyTurn || !getAdjacentPlayer() ||!getIsCombat()" [class.transparent]="!isMyTurn || !getAdjacentPlayer()||!getIsCombat()" id="combat">Combat</button>
     <button class="button active-game" [disabled]="!isMyTurn" [class.transparent]="!isMyTurn" id="action">Action</button>
     <button class="button active-game" [disabled]="!isMyTurn" [class.transparent]="!isMyTurn" id="finish" (click)="nextTurn()">Finir tour</button>
 </div>

@@ -9,6 +9,7 @@ import { PlayerMovementService } from '@app/services/player-mouvement/player-mov
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
+import { Actions } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
 import { combineLatest, Subscription } from 'rxjs';
 @Component({
@@ -75,6 +76,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         }
         this.combatService.stopTrackingGrid();
 
+    }
+
+    startCombat(){
+        this.combatService.sendCombatInit(this.currentActivePlayer as Player,Actions.START_COMBAT)
     }
 
     showTurnPopup() {

@@ -50,12 +50,14 @@ export class ActiveGridComponent implements OnInit {
         } else {
             this.activeGridService.moveSelectedPlayer({ x, y });
         }
-
-        if (this.grid.board[x][y].canCombat && this.combatService.getAdjacentPlayer()) {
+        
+        if (this.grid.board[x][y].canCombat) {
             this.combatService.isCombat = true;
-        } else {
+        } else {         
             this.combatService.isCombat = false;
+            
         }
+        
     }
 
     isDefined() {

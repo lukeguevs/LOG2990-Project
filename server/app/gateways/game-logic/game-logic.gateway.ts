@@ -6,6 +6,7 @@ import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { Socket } from 'dgram';
 import { Server } from 'socket.io';
 
 @WebSocketGateway({ cors: true })
@@ -22,10 +23,11 @@ export class GameGateway {
         private turnService: TurnService,
     ) {}
 
-    @SubscribeMessage(ActiveGameEvents.PlayerAction)
+    @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
+        this.logger.log(`Action for player: ${data.playerId}`)
         const result = this.combatService.processPlayerAction(data.playerId, data.action);
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.ActionUpdate, result);
+        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
