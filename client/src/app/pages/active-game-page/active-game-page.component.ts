@@ -11,11 +11,12 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Grid, Player } from '@common/interfaces';
 import { combineLatest, Subscription } from 'rxjs';
+import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, VsPopUpComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {

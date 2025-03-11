@@ -1,0 +1,61 @@
+.vs-popup-container {
+    position: relative;
+    width: 93vmin; 
+    height: 93vmin;
+    left: 95.5vmin;
+    bottom: 7.5vmin;
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+    color: white;
+    padding: 2vmin;
+    background-color: black;
+    text-align: center;
+    box-shadow: 0 0 1.5vmin rgba(255, 0, 0, 0.8);
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+    font-family: 'Press Start 2P', cursive;
+    image-rendering: pixelated;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.vs-popup-container.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+}
+
+.vs-content {
+    padding: 1vmin;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 2vmin;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.vs-animation {
+    font-size: 15vmin;
+    font-weight: bold;
+    color: red;
+    animation: pulse 0.8s infinite alternate;
+    text-shadow: 0 0 0.4vmin white, 0 0 0.8vmin red;
+    letter-spacing: 0.2vmin;
+}
+
+.fighter {
+    font-size: 2vmin;
+    text-shadow: 0 0 0.4vmin white, 0 0 0.8vmin blue;
+    padding: 1vmin;
+}
+
+@keyframes pulse {
+    from {
+        transform: scale(1);
+        text-shadow: 0 0 0.5vmin white, 0 0 1.5vmin red;
+    }
+    to {
+        transform: scale(1.2);
+        text-shadow: 0 0 1vmin white, 0 0 2vmin red;
+    }
+}
