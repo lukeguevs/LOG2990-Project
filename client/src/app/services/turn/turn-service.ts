@@ -1,82 +1,75 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { Player } from '@common/interfaces';
-import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
-import { TimeService } from '@app/services/time/time.service';
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
+import { Player, TimerEndPayload } from '@common/interfaces';
+import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { AlertService } from '@app/services/alert/alert.service';
+import { TimeService } from '@app/services/time/time.service';
+import { TURN_DELAY, TURN_TIME } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
 })
-export class TurnService implements OnDestroy {
-    players$: Observable<Player[] | null>;
-    currentTurn$: Observable<Player | null>;
-    private _currentTurnIndex: number = 0;
-    private _currentTurnSubject = new BehaviorSubject<Player | null>(null);
-    private _playersSubject = new BehaviorSubject<Player[]>([]);
-
-    private destroy$ = new Subject<void>();
-
+export class TurnService {
+    private currentTurn$ = new BehaviorSubject<Player | null>(null);
+    private blockPlaying$ = new BehaviorSubject<boolean>(false);
     constructor(
-        private timeService: TimeService,
+        private socketService: SocketService,
         private playerService: PlayerService,
+        private alertService: AlertService,
+        private timeService: TimeService,
     ) {
-        this.currentTurn$ = this._currentTurnSubject.asObservable();
-        this.players$ = this._playersSubject.asObservable();
-
-        this.listenToTimer();
+        this.setupTurnListener();
+        this.setupTimerListener();
     }
 
-    initializeOrder() {
-        this.playerService.getPlayers().subscribe((players) => {
-            this._playersSubject.next(players);
-            this._currentTurnIndex = 0;
-            this._currentTurnSubject.next(players[this._currentTurnIndex]);
-        });
+    get blockPlaying(): Observable<boolean> {
+        return this.blockPlaying$.asObservable();
+    }
+
+    getCurrentTurn(): Observable<Player | null> {
+        return this.currentTurn$.asObservable();
+    }
+
+    getPlayer() {
+        return this.playerService.player;
+    }
+
+    isMyTurn(): boolean {
+        return this.currentTurn$.value?.id === this.playerService.player?.id;
     }
 
     nextTurn() {
-        const players = this._playersSubject.getValue();
-        if (players.length === 0) return;
-
-        this._currentTurnIndex = (this._currentTurnIndex + 1) % players.length;
-        this.updateCurrentTurn();
-        this.timeService.startTimer();
-    }
-    playerQuit(playerId: string) {
-        let players = this._playersSubject.value;
-        players = players.filter((player) => player.id !== playerId);
-        this._playersSubject.next(players);
-
-        if (players.length > 0) {
-            if (players[this._currentTurnIndex].id === playerId) {
-                this._currentTurnIndex = (this._currentTurnIndex + 1) % players.length;
-            }
-            this.updateCurrentTurn();
-        } else {
-            this._currentTurnSubject.next(null);
+        const roomId = this.playerService.roomId;
+        if (roomId && this.isMyTurn()) {
+            this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId });
         }
     }
 
-    ngOnDestroy(): void {
-        this.destroy$.next();
-        this.destroy$.complete();
-    }
+    private setupTurnListener() {
+        this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
+            this.currentTurn$.next(null);
+            this.blockPlaying$.next(true);
+            this.alertService.notify(`C'est le tour de ${data.player.name}!`);
+            this.timeService.resetTimer(TURN_DELAY);
 
-    private listenToTimer() {
-        this.timeService
-            .getTimeObservable()
-            .pipe(takeUntil(this.destroy$))
-            .subscribe((time) => {
-                if (time === 0) {
-                    this.nextTurn();
+            const delaySubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
+                if (timeLeft === 0) {
+                    delaySubscription.unsubscribe();
+                    this.currentTurn$.next(data.player);
+                    this.blockPlaying$.next(false);
+                    this.timeService.resetTimer(TURN_TIME);
                 }
             });
+        });
     }
 
-    private updateCurrentTurn() {
-        const players = this._playersSubject.getValue();
-        if (players.length > 0) {
-            this._currentTurnSubject.next(players[this._currentTurnIndex]);
-        }
+    private setupTimerListener() {
+        this.socketService.on<TimerEndPayload>(TimerEvents.TimerEnd, (data) => {
+            if (this.isMyTurn() && data.turnEnd) {
+                this.nextTurn();
+            }
+        });
     }
 }

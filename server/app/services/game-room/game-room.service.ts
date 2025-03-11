@@ -32,6 +32,7 @@ export class GameRoomService {
             playerMax: MAX_PLAYER.get(size),
             playerMin: MIN_PLAYER,
             isLocked: false,
+            currentTurn: null,
         });
         return roomId;
     }

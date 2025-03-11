@@ -7,12 +7,13 @@ import { TimerService } from '@app/services/time/time.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { TurnService } from 'app/services/turns/turn-service';
 import { GameGateway } from './gateways/game-logic/game-logic.gateway';
 import { GameRoomGateway } from './gateways/game-room/game-room.gateway';
 import { TimerGateway } from './gateways/timer/timer.gateway';
 import { GameService } from './services/action-logic/action-logic.service';
-import { StartGameService } from './services/start-game/start-game.service';
 import { CombatService } from './services/combat-logic/combat-logic.service';
+import { StartGameService } from './services/start-game/start-game.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -29,6 +30,6 @@ import { CombatService } from './services/combat-logic/combat-logic.service';
         MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
     ],
     controllers: [BoardController, GameRoomController],
-    providers: [BoardService, Logger, GameRoomGateway, GameRoomService, StartGameService, GameService, GameGateway, TimerService, TimerGateway, CombatService],
+    providers: [BoardService, Logger, GameRoomGateway, GameRoomService, StartGameService, GameService, GameGateway, TimerService, TimerGateway, CombatService, TurnService],
 })
 export class AppModule {}
