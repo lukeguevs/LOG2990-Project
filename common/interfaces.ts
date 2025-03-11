@@ -209,12 +209,12 @@ export interface CombatAction {
 export interface MovePlayer {
     grid: Grid;
     player: Player;
-    position: Position;
+    path: Path;
 }
 
-export interface PlayerPath {
+export interface PlayerNextPosition {
     player: Player;
-    path: Path;
+    nextPosition: Position;
 }
 export interface SelectedAvatars {
     selectedAvatars: string[];

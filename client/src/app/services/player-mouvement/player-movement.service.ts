@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TILE_COST, MOVEMENT_DELAY } from '@common/constants';
+import { TILE_COST } from '@common/constants';
 import { Directions, TileTypes } from '@common/enums';
 import { Position } from '@common/types';
 import { Grid, Player, Path, PathfindingResult, Neighbor, QueueItem, ProcessNeighborsParams, AddToQueueParams } from '@common/interfaces';
@@ -11,7 +11,6 @@ import { BehaviorSubject } from 'rxjs';
 export class PlayerMovementService {
     reachableTiles: Position[] = [];
     highlightedPath: Path = { positions: [], cost: 0, turns: 0 };
-    isMoving: boolean = false;
 
     gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
         _id: '',
@@ -37,41 +36,16 @@ export class PlayerMovementService {
         return this.findPaths(player, target).path || { positions: [], cost: 0, turns: 0 };
     }
 
-    async movePlayer(player: Player, path: Path) {
-        this.ensureMaxSpeed(player);
+    async movePlayer(player: Player, nextPosition: Position) {
+        const prevPosition = player.position; 
 
-        const grid = this.gridSubject$.getValue();
-
-        if (!player || !player.position || path.positions.length === 0) return;
-
-        this.isMoving = true;
+        if (!player || !player.position || !prevPosition || !nextPosition) return;
 
         const lastTile = this.highlightedPath.positions[this.highlightedPath.positions.length - 1];
         this.highlightedPath.positions = lastTile ? [lastTile] : [];
-
-        await this.executeMovement(player, path, grid);
-
-        this.resetSpeedIfDepleted(player);
-        this.isMoving = false;
-        this.highlightedPath = { positions: [], cost: 0, turns: 0 };
-    }
-
-    private async executeMovement(player: Player, path: Path, grid: Grid) {
-        for (let i = 0; i < path.positions.length; i++) {
-            const nextPosition = path.positions[i];
-            const prevPosition = i > 0 ? path.positions[i - 1] : player.position;
-
-            if (!nextPosition || !prevPosition) return;
-
-            if (nextPosition.x > prevPosition.x) player.lastDirection = Directions.RIGHT;
-            else if (nextPosition.x < prevPosition.x) player.lastDirection = Directions.LEFT;
-
-            await this.delay(MOVEMENT_DELAY);
-
-            this.updateGridCell(prevPosition, null);
-            this.setPlayerPosition(player, nextPosition);
-            if (i > 0) this.decreaseSpeed(player, grid, nextPosition);
-        }
+        
+        this.updateGridCell(prevPosition, null);
+        this.setPlayerPosition(player, nextPosition);
     }
 
     private isValidMove(position: Position): boolean {
@@ -176,26 +150,6 @@ export class PlayerMovementService {
         return { reachableTiles };
     }
 
-    private ensureMaxSpeed(player: Player) {
-        if (player && player.stats && !player?.stats?.maxSpeed) {
-            player.stats.maxSpeed = player.stats.speed;
-        }
-    }
-
-    private decreaseSpeed(player: Player, grid: Grid, position: Position) {
-        const tile = grid.board[position.x][position.y];
-        const tileCost = TILE_COST.get(tile.tile) ?? 0;
-        if (player.stats?.speed) {
-            player.stats.speed -= tileCost;
-        }
-    }
-
-    private resetSpeedIfDepleted(player: Player) {
-        if (player.stats?.maxSpeed && player.stats?.speed === 0) {
-            player.stats.speed = player.stats.maxSpeed;
-        }
-    }
-
     private getNextTile(queue: QueueItem[]): QueueItem | null {
         if (queue.length === 0) return null;
         queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
@@ -272,9 +226,5 @@ export class PlayerMovementService {
             turns: newTurns,
             lastDirection: direction,
         });
-    }
-
-    private async delay(ms: number): Promise<void> {
-        return new Promise((resolve) => setTimeout(resolve, ms));
     }
 }

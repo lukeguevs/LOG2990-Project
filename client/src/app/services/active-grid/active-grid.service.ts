@@ -4,7 +4,7 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Player, PlayerPath } from '@common/interfaces';
+import { Grid, Player, Path, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -17,6 +17,7 @@ export class ActiveGridService {
     grid$ = this._gridSubject.asObservable();
     selectedPlayerPosition: Position | null = null;
     selectedPlayer: Player | null = null;
+    isMoving: boolean;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
@@ -32,8 +33,16 @@ export class ActiveGridService {
                 this._gridSubject.next(mapData);
                 this.playerMovementService.setGrid(mapData);
 
-                this.socketService.on<PlayerPath>(ActiveGameEvents.PlayerPath, (data) => {
-                    this.playerMovementService.movePlayer(data.player, data.path);
+                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
+                    this.isMoving = true;
+                });
+
+                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
+                    this.playerMovementService.movePlayer(data.player, data.nextPosition);
+                });
+
+                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
+                    this.isMoving = false;
                 });
             },
             error: (error) => this.alertService.alert(error.error),
@@ -52,7 +61,7 @@ export class ActiveGridService {
         }
     }
 
-    moveSelectedPlayer(position: Position): void {
+    moveSelectedPlayer(path: Path): void {
         if (!this.selectedPlayer || !this.selectedPlayerPosition) return;
 
         const grid = this._gridSubject.value;
@@ -64,7 +73,7 @@ export class ActiveGridService {
         this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
             grid,
             player: this.selectedPlayer,
-            position,
+            path,
         });
 
         this.selectedPlayer = null;

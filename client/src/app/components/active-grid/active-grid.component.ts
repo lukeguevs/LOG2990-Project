@@ -40,13 +40,15 @@ export class ActiveGridComponent implements OnInit {
     async tileClick(event: Position) {
         if (!this._grid) return;
 
-        const { x, y } = event;
-        const cell = this._grid.board[x][y];
+        const position = event;
+        const cell = this._grid.board[position.x][position.y];
 
-        if (cell.player && !this.activeGridService.selectedPlayerPosition && !this.playerMovementService.isMoving && this.isCurrentUserPlayer(x, y)) {
-            this.activeGridService.selectPlayer({ x, y });
-        } else {
-            this.activeGridService.moveSelectedPlayer({ x, y });
+        if (cell.player && !this.activeGridService.selectedPlayerPosition && !this.activeGridService.isMoving && this.isCurrentUserPlayer(position.x, position.y)) {
+            this.activeGridService.selectPlayer(position);
+        } 
+        else if (this.activeGridService.selectedPlayer) {
+            const path = this.playerMovementService.getShortestPath(this.activeGridService.selectedPlayer, position);
+            this.activeGridService.moveSelectedPlayer(path);
         }
     }
 
@@ -68,14 +70,14 @@ export class ActiveGridComponent implements OnInit {
     }
 
     onTileHovered(position: Position) {
-        if (!this.activeGridService.selectedPlayer || this.playerMovementService.isMoving) return;
+        if (!this.activeGridService.selectedPlayer || this.activeGridService.isMoving) return;
         this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(this.activeGridService.selectedPlayer, position);
     }
 
     onTileUnhovered(event?: MouseEvent) {
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
 
-        if (event && !this.playerMovementService.isMoving) {
+        if (event && !this.activeGridService.isMoving) {
             this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
         }
     }
