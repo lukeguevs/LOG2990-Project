@@ -1,6 +1,27 @@
 @if (isDefined()) {
-<div #gridContainer class="grid"
-    [style.gridTemplateColumns]="'repeat(' + grid.gridSize + ', ' + getTileSize() + ')'">
+    <div #gridContainer class="grid"
+        [style.gridTemplateColumns]="'repeat(' + grid.gridSize + ', ' + getTileSize() + ')'">
+        
+        @for (row of grid.board; track row; let rowIndex = $index) {
+        <div class="row">
+            @for (tile of row; track tile; let colIndex = $index) {
+            <div class="tile"
+                [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
+                [attr.data-row]="rowIndex"
+                [attr.data-col]="colIndex"
+                [ngClass]="{
+                    'tile': true,
+                    'reachable': getReachableTile({ x: rowIndex, y: colIndex }),
+                    'highlight-path': getHighlightedTile({ x: rowIndex, y: colIndex }),
+                    'highlight-self': isCurrentUserPlayer(rowIndex, colIndex),
+                    'highlight-other': !isCurrentUserPlayer(rowIndex, colIndex) && grid.board[rowIndex][colIndex].player,
+                    'can-combat': grid.board[rowIndex][colIndex].canCombat && grid.board[rowIndex][colIndex].player
+                }"
+                (click)="tileClick({ x: rowIndex, y: colIndex })"
+                (mouseenter)="onTileHovered({ x: rowIndex, y: colIndex })"
+                (mouseleave)="onTileUnhovered($event)">
+                
+                <img alt="" [ngSrc]="getTileImage(rowIndex, colIndex)" draggable="false" fill/>
 
     @for (row of grid.board; track rowIndex; let rowIndex = $index) {
     <div class="row">
@@ -33,5 +54,4 @@
         </div>
         }
     </div>
-    }
-</div>}
+}

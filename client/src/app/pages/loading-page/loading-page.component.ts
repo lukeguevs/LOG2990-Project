@@ -57,7 +57,9 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
         this.socketService.off<SocketResponse>(GameRoomEvents.RoomUpdate);
         this.socketService.off<SocketResponse>(GameRoomEvents.ToggleLock);
         this.socketService.off(GameRoomEvents.StartGame);
-        this.loadingDotsSubscription.unsubscribe();
+        if (this.loadingDotsSubscription) {
+            this.loadingDotsSubscription.unsubscribe();
+        }
     }
 
     checkLoadingState() {

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
+import { SocketService } from '@app/services/socket/socket.service';
 import { Player } from '@common/interfaces';
 import { Observable } from 'rxjs';
-import { SocketService } from '@app/services/socket/socket.service';
 
 @Injectable({
     providedIn: 'root',
@@ -9,9 +9,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 export class ActionLogicService {
     constructor(private socketService: SocketService) {}
 
-    startGame(roomId: string) {
-        this.socketService.sendMessage('start', roomId);
-    }
+    
 
     sendPlayerAction(action: string, player: Player) {
         this.socketService.sendMessage('playerAction', {

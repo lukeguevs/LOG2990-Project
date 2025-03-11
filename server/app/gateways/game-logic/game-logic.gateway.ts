@@ -1,11 +1,13 @@
 import { GameService } from '@app/services/action-logic/action-logic.service';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
+import { TurnService } from '@app/services/turns/turn-service';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { Socket } from 'dgram';
 import { Server } from 'socket.io';
-import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { TurnService } from '@app/services/turns/turn-service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -14,21 +16,23 @@ export class GameGateway {
     server: Server;
 
     constructor(
-        private readonly logger: Logger,
-        private gameService: GameService,
+        private combatService: CombatService,
         private startGameService: StartGameService,
+        private gameService : GameService,
+        private readonly logger: Logger,
         private turnService: TurnService,
     ) {}
 
-    @SubscribeMessage(ActiveGameEvents.PlayerAction)
+    @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
-        const result = this.gameService.processPlayerAction(data.playerId, data.action);
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.ActionUpdate, result);
+        this.logger.log(`Action for player: ${data.playerId}`)
+        const result = this.combatService.processPlayerAction(data.playerId, data.action);
+        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: CombatAction) {
-        const result = this.gameService.processCombatAction(data.playerId, data.action);
+        const result = this.combatService.processCombatAction(data.playerId, data.action);
         this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.CombatUpdate, result);
     }
 
