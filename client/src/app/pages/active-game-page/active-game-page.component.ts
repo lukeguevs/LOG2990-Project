@@ -24,8 +24,8 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isSaving: boolean = false;
     players: Player[] | undefined = [];
     isTurnPopupVisible: boolean = false;
-    private currentActivePlayer: Player | null = null;
-    
+    private currentActivePlayer: Player | undefined;
+
     isMyTurn: boolean = false;
     gameOver: boolean = false;
 
@@ -40,24 +40,25 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private gameOverService: GameOverService,
     ) {}
 
-    getAdjacentPlayer(){
+    getAdjacentPlayer() {
         return this.combatService.getAdjacentPlayer();
     }
-    getCurrentPlayer(){
+    getCurrentPlayer() {
         return this.currentActivePlayer;
-    } 
-    getIsCombat(){
+    }
+    getIsCombat() {
         return this.combatService.isCombat;
     }
     ngOnInit() {
-        // nécessaire d'avoir la variable vide pour bien suivre le current turn.
-        // eslint-disable-next-line no-unused-vars
-        this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(([_, blockPlaying]) => {
-            this.isMyTurn = this.turnService.isMyTurn();
-            if (this.isMyTurn && !blockPlaying) {
-                this.showTurnPopup();
-            }
-        });
+        this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
+            ([currentPlayer, blockPlaying]) => {
+                this.currentActivePlayer = currentPlayer;
+                this.isMyTurn = this.turnService.isMyTurn();
+                if (this.isMyTurn && !blockPlaying) {
+                    this.showTurnPopup();
+                }
+            },
+        );
         this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
@@ -67,7 +68,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.startTrackingGrid();
     }
 
-
     ngOnDestroy() {
         if (this.turnSubscription) {
             this.turnSubscription.unsubscribe();
@@ -76,11 +76,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             this.gameOverSubscription.unsubscribe();
         }
         this.combatService.stopTrackingGrid();
-
     }
 
-    startCombat(){
-        this.combatService.sendCombatInit(this.currentActivePlayer as Player,Actions.START_COMBAT)
+    startCombat() {
+        this.combatService.sendCombatInit(this.currentActivePlayer as Player, Actions.START_COMBAT);
     }
 
     showTurnPopup() {

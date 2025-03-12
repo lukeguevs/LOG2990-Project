@@ -9,8 +9,6 @@ export const STAT_PAIRS = {
     [StatsType.DEFENSE]: StatsType.ATTACK,
 };
 
-export const DICE_ARRAY = [1, 2, 3, 4, 5, 6];
-
 export const TILE_IMAGES = new Map<string, string>([
     [TileTypes.WATER, './assets/images/water_tile.png'],
     [TileTypes.ICE, './assets/images/ice_tile.png'],
@@ -148,6 +146,5 @@ export const ERROR_CODE_MONGODB = 11000;
 export const POPUP_LENGTH = 2000;
 export const SNACKBAR_TIME = 3000;
 export const TURN_DELAY = 4;
-export const TURN_DELAY_MILLISECONDS = 4000;
 export const RANDOMIZER = 0.5;
 export const LONGER_SNACKBAR_TIME = 20000;
