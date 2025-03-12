@@ -15,6 +15,7 @@ export class TurnService implements OnDestroy {
     private currentTurn$ = new BehaviorSubject<Player | undefined>(undefined);
     private blockPlaying$ = new BehaviorSubject<boolean>(false);
     private currentTimerSubscription: Subscription;
+    private isTurn: boolean = false;
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
@@ -44,7 +45,7 @@ export class TurnService implements OnDestroy {
     }
 
     isMyTurn(): boolean {
-        return this.currentTurn$.value?.id === this.playerService.player?.id;
+        return this.currentTurn$.value?.id === this.playerService.player.id;
     }
 
     nextTurn() {
@@ -60,17 +61,18 @@ export class TurnService implements OnDestroy {
             this.blockPlaying$.next(true);
             this.alertService.notify(`C'est le tour de ${data.player.name}!`);
             this.timeService.resetTimer(TURN_DELAY);
-
-            if (this.currentTimerSubscription) {
-                this.currentTimerSubscription.unsubscribe();
-            }
+            this.isTurn = false;
 
             this.currentTimerSubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
-                if (timeLeft === 0) {
+                if (timeLeft === 0 && this.isTurn) {
+                    if (this.currentTimerSubscription) {
+                        this.currentTimerSubscription.unsubscribe();
+                    }
                     this.currentTurn$.next(data.player);
                     this.blockPlaying$.next(false);
                     this.timeService.resetTimer(TURN_TIME);
                 }
+                this.isTurn = true;
             });
         });
     }
