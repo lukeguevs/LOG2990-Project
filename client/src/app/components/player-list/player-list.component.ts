@@ -36,8 +36,8 @@ export class PlayerListComponent implements OnDestroy {
     
     this.subscription.add(this.playerService.getPlayers().subscribe({
       next: (players) => {
-        this.initialPlayers = structuredClone(players);
-        this.remainingPlayers = structuredClone(players);
+        this.initialPlayers = players;
+        this.remainingPlayers = players;
       }
     }));
 
@@ -51,9 +51,9 @@ export class PlayerListComponent implements OnDestroy {
     }));
 
     
-    this.subscription.add(this.turnService.getActivePlayers().subscribe({
+    this.subscription.add(this.turnService.getRemainingPlayers().subscribe({
       next: (players) => {
-        this.remainingPlayers = structuredClone(players);
+        this.remainingPlayers = players;
       }
     }));
   }
