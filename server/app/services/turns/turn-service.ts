@@ -1,24 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { Player, RoomData } from '@common/interfaces';
+import { Player } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { RANDOMIZER } from '@common/constants';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 @Injectable()
 export class TurnService {
-    rooms: Map<string, RoomData> = new Map();
-
-    findRoomFromClient(client: string): string | null {
-        for (const [roomId, room] of this.rooms.entries()) {
+    constructor(private gameRoomService: GameRoomService) {}
+    findRoomFromClient(client: string): string | undefined {
+        for (const [roomId, room] of this.gameRoomService.rooms.entries()) {
             const playerIndex = room.players.findIndex((player) => player.id === client);
             if (playerIndex !== -1) {
                 return roomId;
             }
         }
-        return null;
+        return undefined;
     }
 
     setFirstTurn(roomId: string, players: Player[]) {
-        const room = this.rooms.get(roomId);
+        const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return;
 
         const sortedPlayers = players.slice().sort((a, b) => {
@@ -34,13 +34,8 @@ export class TurnService {
         return room.currentTurn;
     }
 
-    getCurrentTurn(roomId: string): Player | null {
-        const room = this.rooms.get(roomId);
-        return room ? room.currentTurn : null;
-    }
-
     nextTurn(roomId: string) {
-        const room = this.rooms.get(roomId);
+        const room = this.gameRoomService.rooms.get(roomId);
 
         if (!room || !room.players.length) return;
 
@@ -57,7 +52,7 @@ export class TurnService {
     }
 
     handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server) {
-        const room = this.rooms.get(roomId);
+        const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return;
 
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
@@ -67,7 +62,7 @@ export class TurnService {
                 player: room.players[0],
             });
 
-            this.rooms.delete(roomId);
+            this.gameRoomService.rooms.delete(roomId);
             return;
         }
 

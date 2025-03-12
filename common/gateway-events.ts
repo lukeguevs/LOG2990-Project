@@ -10,8 +10,8 @@ export enum GameRoomEvents {
 }
 
 export enum ActiveGameEvents {
-    PlayerAction = 'playerAction',
-    ActionUpdate = 'actionUpdate',
+    CombatStarted = 'combatStarted',
+    CombatInitiated = 'combatInitiated',
     CombatAction = 'combatAction',
     CombatUpdate = 'combatUpdate',
     MovePlayer = 'movePlayer',

@@ -1,6 +1,7 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AVATARS } from '@common/avatar';
@@ -8,7 +9,7 @@ import { TILE_IMAGES } from '@common/constants';
 import { Directions } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
-
+import { Subscription } from 'rxjs';
 @Component({
     selector: 'app-active-grid',
     standalone: true,
@@ -16,16 +17,18 @@ import { Position } from '@common/types';
     styleUrls: ['./active-grid.component.scss'],
     imports: [NgStyle, NgOptimizedImage, CommonModule],
 })
-export class ActiveGridComponent implements OnInit {
+export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-
+    combatStarted: boolean = false;
     private _grid: Grid;
+    private _activeGrid: Subscription;
 
     constructor(
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
         private playerMovementService: PlayerMovementService,
+        private combatService: CombatService,
     ) {}
 
     get grid() {
@@ -33,9 +36,15 @@ export class ActiveGridComponent implements OnInit {
     }
     ngOnInit() {
         this.activeGridService.loadGrid(this.playerService.roomId);
-        this.activeGridService.grid$.subscribe((grid) => {
+        this._activeGrid = this.activeGridService.grid$.subscribe((grid) => {
             if (grid) this._grid = grid;
         });
+    }
+    ngOnDestroy() {
+        if (this._activeGrid) {
+            this._activeGrid.unsubscribe();
+        }
+        this.activeGridService.reset();
     }
     async tileClick(event: Position) {
         if (!this._grid) return;
@@ -47,6 +56,12 @@ export class ActiveGridComponent implements OnInit {
             this.activeGridService.selectPlayer({ x, y });
         } else {
             this.activeGridService.moveSelectedPlayer({ x, y });
+        }
+
+        if (this.grid.board[x][y].canCombat) {
+            this.combatService.isCombat = true;
+        } else {
+            this.combatService.isCombat = false;
         }
     }
 

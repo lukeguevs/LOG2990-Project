@@ -38,21 +38,21 @@ export class BoardController {
 
         if (this.activeGames.has(roomId)) {
             response.status(HttpStatus.OK).json(this.activeGames.get(roomId));
-        }
+        } else {
+            this.gameLocks.set(roomId, true);
 
-        this.gameLocks.set(roomId, true);
+            try {
+                this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
+                this.startGameService.initPlayers(roomId);
+                const map = (await this.startGameService.placePlayersOnStartingPoints()) as Grid;
 
-        try {
-            this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
-            this.startGameService.initPlayers(roomId);
-            const map = (await this.startGameService.placePlayersOnStartingPoints()) as Grid;
-
-            this.activeGames.set(roomId, map);
-            response.status(HttpStatus.OK).json(map);
-        } catch (error) {
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
-        } finally {
-            this.gameLocks.set(roomId, false);
+                this.activeGames.set(roomId, map);
+                response.status(HttpStatus.OK).json(map);
+            } catch (error) {
+                response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
+            } finally {
+                this.gameLocks.set(roomId, false);
+            }
         }
     }
 

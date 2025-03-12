@@ -10,6 +10,7 @@ import { Players, VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfaces';
 import { interval, Subscription } from 'rxjs';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Component({
     selector: 'app-loading-page',
@@ -33,6 +34,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
         private socketService: SocketService,
         private playerService: PlayerService,
         private router: Router,
+        private alertService: AlertService,
     ) {}
 
     get gridColumns(): string {
@@ -43,7 +45,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         if (this.playerService.roomId === '') {
-            this.router.navigate(['/home']).then(() => this.socketService.disconnect());
+            this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
         }
         this.playerService.updateRoom();
         this.setupRoomUpdateListener();
@@ -55,7 +57,9 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
         this.socketService.off<SocketResponse>(GameRoomEvents.RoomUpdate);
         this.socketService.off<SocketResponse>(GameRoomEvents.ToggleLock);
         this.socketService.off(GameRoomEvents.StartGame);
-        this.loadingDotsSubscription.unsubscribe();
+        if (this.loadingDotsSubscription) {
+            this.loadingDotsSubscription.unsubscribe();
+        }
     }
 
     checkLoadingState() {

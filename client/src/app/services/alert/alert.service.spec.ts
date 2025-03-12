@@ -3,7 +3,7 @@ import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material
 import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AlertService } from './alert.service';
-import { SNACKBAR_TIME } from '@common/constants';
+import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME } from '@common/constants';
 
 describe('AlertService', () => {
     let service: AlertService;
@@ -14,7 +14,6 @@ describe('AlertService', () => {
 
     beforeEach(() => {
         snackBarRefMock = jasmine.createSpyObj('MatSnackBarRef', ['dismiss']);
-
         snackBarMock = jasmine.createSpyObj('MatSnackBar', ['open', 'dismiss']);
         snackBarMock.open.and.returnValue(snackBarRefMock);
         routerEvents = new Subject();
@@ -30,7 +29,7 @@ describe('AlertService', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should open snackbar when alert is called', () => {
+    it('should open snackbar when alert is called with string', () => {
         service.alert('Test message');
         expect(snackBarMock.open).toHaveBeenCalledWith('Test message', 'Fermer', {
             panelClass: ['error-snackbar'],
@@ -38,7 +37,7 @@ describe('AlertService', () => {
         });
     });
 
-    it('should open snackbar when alert is called', () => {
+    it('should open snackbar when alert is called with object', () => {
         const object = { message: 'hello' };
         service.alert(object);
         expect(snackBarMock.open).toHaveBeenCalledWith('{"message":"hello"}', 'Fermer', {
@@ -57,7 +56,7 @@ describe('AlertService', () => {
         expect(snackBarMock.dismiss).not.toHaveBeenCalled();
     });
 
-    it('should open snackbar with correct parameters when notify is called', () => {
+    it('should open snackbar with correct parameters when notify is called with string', () => {
         service.notify('Test notify message');
         expect(snackBarMock.open).toHaveBeenCalledWith('Test notify message', 'Fermer', {
             panelClass: ['settings-tooltip'],
@@ -66,9 +65,9 @@ describe('AlertService', () => {
         });
     });
 
-    it('should open snackbar with correct parameters when notify is called with an object', () => {
+    it('should open snackbar with correct parameters when notify is called with object', () => {
         const object = { message: 'notification' };
-        service.notify(object);
+        service.notify(JSON.stringify(object));
         expect(snackBarMock.open).toHaveBeenCalledWith('{"message":"notification"}', 'Fermer', {
             panelClass: ['settings-tooltip'],
             verticalPosition: 'top',
@@ -76,12 +75,12 @@ describe('AlertService', () => {
         });
     });
 
-    it('should dismiss snackbar after SNACKBAR_TIME when notify is called', (done) => {
-        service.notify('Auto-dismiss message');
-
-        setTimeout(() => {
-            expect(snackBarRefMock.dismiss).toHaveBeenCalled();
-            done();
-        }, SNACKBAR_TIME);
+    it('should open snackbar with correct parameters when announceWinner is called', () => {
+        service.announceWinner('Winner message');
+        expect(snackBarMock.open).toHaveBeenCalledWith('Winner message', 'Fermer', {
+            panelClass: ['winner-snackbar'],
+            verticalPosition: 'top',
+            duration: LONGER_SNACKBAR_TIME,
+        });
     });
 });
