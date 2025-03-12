@@ -88,7 +88,7 @@ describe('GameRoomGateway', () => {
     it('should handle avatar update', () => {
         const payload = { roomId: 'room1' };
 
-        gateway.handleAvatarUpdate(client, payload);
+        gateway.handleAvatarUpdate(payload);
 
         expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
     });
@@ -97,7 +97,7 @@ describe('GameRoomGateway', () => {
         const payload = { roomId: 'room1' };
         gameRoomService.rooms.set(payload.roomId, { players: [], selectedAvatars: [], playerMin: 1, playerMax: 4, isLocked: false });
 
-        gateway.handleRoomUpdate(client, payload);
+        gateway.handleRoomUpdate(payload);
 
         expect(mockLogger.log).toHaveBeenCalled();
         expect(broadcastRoomUpdate).toHaveBeenCalledWith(payload.roomId);
@@ -109,7 +109,7 @@ describe('GameRoomGateway', () => {
         gameRoomService.kickPlayer.mockReturnValue(true);
         mockServer.sockets.sockets.set(payload.player, client);
 
-        gateway.handleKickPlayer(client, payload);
+        gateway.handleKickPlayer(payload);
 
         expect(client.leave).toHaveBeenCalledWith(payload.roomId);
         expect(client.emit).toHaveBeenCalledWith(GameRoomEvents.KickUpdate, { message: 'Vous avez été retiré de la partie' });
@@ -123,7 +123,7 @@ describe('GameRoomGateway', () => {
         gameRoomService.hasRoom.mockReturnValue(true);
         gameRoomService.toggleLock.mockReturnValue(true);
 
-        gateway.handleToggleLock(client, payload);
+        gateway.handleToggleLock(payload);
 
         expect(mockServer.to).toHaveBeenCalledWith(payload.roomId);
     });
@@ -132,7 +132,7 @@ describe('GameRoomGateway', () => {
         const payload = { roomId: 'room1', type: VirtualPlayerTypes.AGRESSIVE };
         gameRoomService.hasRoom.mockReturnValue(true);
 
-        gateway.handleAddVirtualPlayer(client, payload);
+        gateway.handleAddVirtualPlayer(payload);
 
         expect(gameRoomService.addVirtualPlayer).toHaveBeenCalledWith(payload.roomId, payload.type);
         expect(broadcastRoomUpdate).toHaveBeenCalledWith(payload.roomId);
@@ -145,7 +145,7 @@ describe('GameRoomGateway', () => {
 
         gameRoomService.rooms.set(payload.roomId, mockRoom);
 
-        gateway.handleStartGame(client, payload);
+        gateway.handleStartGame(payload);
 
         expect(mockServer.to).toHaveBeenCalled();
     });
