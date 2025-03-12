@@ -13,22 +13,15 @@ describe('DebugComponent', () => {
     let debugStateSubject: BehaviorSubject<boolean>;
 
     beforeEach(async () => {
-        // Create a BehaviorSubject to simulate the debug state
-        debugStateSubject = new BehaviorSubject<boolean>(false); // Initial state: OFF
-
-        // Create spies for the services
+        debugStateSubject = new BehaviorSubject<boolean>(false);
         mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug', 'getDebug']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
             player: { isHost: true },
             roomId: 'room1',
         });
-
-        // Mock getDebug to return the BehaviorSubject
         mockDebugService.getDebug.and.returnValue(debugStateSubject.asObservable());
-
-        // Mock toggleDebug to update the BehaviorSubject
         mockDebugService.toggleDebug.and.callFake(() => {
-            debugStateSubject.next(!debugStateSubject.value); // Toggle the state
+            debugStateSubject.next(!debugStateSubject.value);
         });
 
         await TestBed.configureTestingModule({
