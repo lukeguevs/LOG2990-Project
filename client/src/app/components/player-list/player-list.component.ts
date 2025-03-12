@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { mockPlayers } from '@common/constants.spec';
 import { Player } from '@common/interfaces';
 
 @Component({
@@ -13,8 +12,8 @@ import { Player } from '@common/interfaces';
 })
 export class PlayerListComponent {
 
-  initialPlayers: Player[] = mockPlayers;
-  currentPlayers: Player[] = [];
+  initialPlayers: Player[];
+  currentPlayers: Player[];
   currentTurn: Player | null ;
 
   constructor(
@@ -23,29 +22,25 @@ export class PlayerListComponent {
   ) {}
 
   ngOnInit() {
-    this.loadPlayers();
     this.trackPlayerChanges();
-  }
-
-  private loadPlayers(): void {
-    this.playerService.getPlayers().subscribe((players) => {
-      this.initialPlayers = players;
-      this.currentPlayers = [...this.initialPlayers];
-    });
   }
 
   private trackPlayerChanges(): void {
     this.playerService.getPlayers().subscribe((players) => {
+      if (!this.initialPlayers) {
+        this.initialPlayers = structuredClone(players);
+      }
+      console.log(this.initialPlayers);
       this.currentPlayers = players;
+      console.log(this.currentPlayers);
     });
     this.turnService.getCurrentTurn().subscribe((player) => {
       this.currentTurn = player;
-      console.log(player);
     })
   }
 
-  isPlayerDisconnected(player: Player): boolean {
-    return !this.currentPlayers.some(p => p.id === player.id);
+  isPlayerDisconnected(playerId: string): boolean {
+    return !this.currentPlayers.some(p => p.id === playerId);
   }
 
 }
