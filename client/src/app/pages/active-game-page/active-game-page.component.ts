@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
@@ -31,6 +31,8 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
+    
+    @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
 
     constructor(
         private playerMovementService: PlayerMovementService,
@@ -78,8 +80,9 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.stopTrackingGrid();
     }
 
-    startCombat() {
-        this.combatService.sendCombatInit(this.currentActivePlayer as Player, Actions.START_COMBAT);
+    startCombat(){
+        this.combatService.sendCombatInit(this.currentActivePlayer as Player,Actions.START_COMBAT)
+        this.vsPopUpComponent.initiateFight();
     }
 
     showTurnPopup() {
