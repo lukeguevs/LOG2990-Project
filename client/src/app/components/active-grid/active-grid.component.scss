@@ -51,3 +51,24 @@
 .highlight-other {
     border: 0.3vmin solid #DC143C !important;
 }
+.tile.can-combat {
+    cursor: pointer;
+    animation: flickerShadow 1s infinite; 
+}
+
+@keyframes flickerShadow {
+    0% {
+        box-shadow: 0 0 0 4px red; 
+    }
+    50% {
+        box-shadow: 0 0 0 2px transparent; 
+    }
+    100% {
+        box-shadow: 0 0 0 4px red; 
+    }
+}
+
+.can-combat:hover {
+    background-color: darkred; 
+}
+
