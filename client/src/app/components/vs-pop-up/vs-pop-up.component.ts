@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Player } from '@common/interfaces';
+import { Component } from '@angular/core';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
+import { Player } from '@common/interfaces';
 
 @Component({
     selector: 'app-vs-pop-up',
@@ -14,8 +14,8 @@ import { AVATARS } from '@common/avatar';
 export class VsPopUpComponent {
   fireBackgroundPath: string = '/assets/fire-background.gif';
   isVisible:boolean = false;
-  combatInitiater: Player|null;
-  attackedPlayer: Player|null;
+  combatInitiater: Player|undefined;
+  attackedPlayer: Player|undefined;
 
   constructor (private combatService: CombatService){}
 
@@ -23,7 +23,7 @@ export class VsPopUpComponent {
     this.combatInitiater = this.combatService.combatInitiater;
     this.attackedPlayer = this.combatService.attackedPlayer;
     console.log(this.combatInitiater);
-    console.log.apply(this.attackedPlayer);
+    console.log(this.attackedPlayer);
 
     this.isVisible = true;
   }
@@ -31,8 +31,8 @@ export class VsPopUpComponent {
     if(avatarName){
     const avatar = AVATARS.find(a => a.name === avatarName);
     if(avatar){return avatar.animation;}}
-
-   return 'assets/avatar_gif/archer.gif';
+    
+    return 'assets/avatar_gif/archer.gif';
   }
 }
 

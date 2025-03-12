@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Observable, Subscription } from 'rxjs';
-import { PlayerService } from '@app/services/player/player.service';
-import { SocketService } from '@app/services/socket/socket.service';
 
 @Injectable({
     providedIn: 'root',
@@ -17,15 +18,24 @@ export class CombatService {
     isCombat: boolean = false;
     combatCell: Position;
 
-    combatInitiater: Player | null = null;
-    attackedPlayer: Player | null = null;
+    combatInitiater: Player | undefined = undefined;
+    attackedPlayer: Player | undefined = undefined;
 
     constructor(
         private activeGrid: ActiveGridService,
         private playerService: PlayerService,
         private socketService: SocketService,
+        private turnService: TurnService,
     ) {}
 
+    getCurrentPlayer() {
+        this.turnService.getCurrentTurn().subscribe(player => {
+            if (player) {
+                this.combatInitiater = player;
+            }
+        });
+    }
+    
     startTrackingGrid(): void {
         this.gridSubscription = this.activeGrid.grid$.subscribe((grid) => {
             if (grid) {
@@ -46,8 +56,8 @@ export class CombatService {
         const playerPosition = this.getPlayerPosition(grid);
         if (!playerPosition) {
             this.hasAdjacentPlayer = false;
-            this.combatInitiater = null;
-            this.attackedPlayer = null;
+            this.combatInitiater = undefined;
+            this.attackedPlayer = undefined;
             return;
         }
 
@@ -61,7 +71,7 @@ export class CombatService {
         ];
 
         this.hasAdjacentPlayer = false;
-        this.combatInitiater = this.playerService.player;
+        this.getCurrentPlayer();
 
         adjacentPositions.forEach((pos) => {
             const isValid = this.isValidPosition(pos.row, pos.col, grid);
@@ -76,7 +86,7 @@ export class CombatService {
         });
         if (!this.hasAdjacentPlayer) {
             this.isCombat = false;
-            this.attackedPlayer = null;
+            this.attackedPlayer = undefined;
         }
     }
 
