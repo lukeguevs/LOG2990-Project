@@ -6,6 +6,9 @@ import { RANDOMIZER } from '@common/constants';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 @Injectable()
 export class TurnService {
+
+    private gameStarted: boolean = false;
+
     constructor(private gameRoomService: GameRoomService) {}
     findRoomFromClient(client: string): string | undefined {
         for (const [roomId, room] of this.gameRoomService.rooms.entries()) {
@@ -18,6 +21,7 @@ export class TurnService {
     }
 
     setFirstTurn(roomId: string, players: Player[]) {
+        this.gameStarted = true;
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return;
 
@@ -51,25 +55,28 @@ export class TurnService {
         return room.currentTurn;
     }
 
-    handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server) {
+    handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean {
+        if (!this.gameStarted) return false;
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return;
 
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
-
+        this.gameRoomService.rooms.set(roomId, room);
+        
         if (room.players.length <= 1) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
-
+            
             this.gameRoomService.rooms.delete(roomId);
             return;
         }
-
         if (room.currentTurn?.id === quittingPlayerId) {
             this.nextTurn(roomId);
         }
-
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
+        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { remainingPlayers: room.players });
+
+        return true;
     }
 }

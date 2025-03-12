@@ -20,6 +20,7 @@ export enum ActiveGameEvents {
     NextTurn = 'nextTurn',
     GameOver = 'gameOver',
     NoMorePlayers = 'noMorePlayers',
+    PlayerDisconnect = 'playerDisconnect',
 }
 
 export enum TimerEvents{

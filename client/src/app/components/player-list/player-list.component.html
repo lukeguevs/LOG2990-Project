@@ -3,7 +3,7 @@
     <div class="player-list">
         @for (player of initialPlayers; track player.id;) {
             <div class="player-status">
-                <span class="currentTurn" [ngClass]="{'hidden': player.id !== currentTurn?.id && !isPlayerDisconnected(player.id)}">Actif</span>
+                <span class="currentTurn" [ngClass]="{'hidden': player.id !== currentTurn?.id}">Actif</span>
             </div>
         <div class="player-list-individual" [ngClass]="{'barred': isPlayerDisconnected(player.id)}">
             <span>{{ player.name }}</span>

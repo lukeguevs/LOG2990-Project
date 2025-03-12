@@ -12,9 +12,9 @@ import { Player } from '@common/interfaces';
 })
 export class PlayerListComponent {
 
-  initialPlayers: Player[];
-  currentPlayers: Player[];
-  currentTurn: Player | null ;
+  initialPlayers: Player[] = [];
+  remainingPlayers: Player[] = [];
+  currentTurn: Player | undefined;
 
   constructor(
     private playerService: PlayerService,
@@ -26,21 +26,33 @@ export class PlayerListComponent {
   }
 
   private trackPlayerChanges(): void {
-    this.playerService.getPlayers().subscribe((players) => {
-      if (!this.initialPlayers) {
+    
+    this.playerService.getPlayers().subscribe({
+      next: (players) => {
         this.initialPlayers = structuredClone(players);
       }
-      console.log(this.initialPlayers);
-      this.currentPlayers = players;
-      console.log(this.currentPlayers);
     });
-    this.turnService.getCurrentTurn().subscribe((player) => {
-      this.currentTurn = player;
-    })
+
+    this.turnService.getCurrentTurn().subscribe({
+        next: (player) => {
+          this.currentTurn = player;
+        },
+        error: (err) => {
+          console.error('Error fetching current turn:', err);
+        }
+      })
+
+    
+    this.turnService.getActivePlayers().subscribe({
+      next: (players) => {
+        this.remainingPlayers = structuredClone(players);
+      }
+    });
   }
 
   isPlayerDisconnected(playerId: string): boolean {
-    return !this.currentPlayers.some(p => p.id === playerId);
+    if (!this.remainingPlayers.length) return false;
+    return !this.remainingPlayers.some(p => p.id === playerId);
   }
 
 }

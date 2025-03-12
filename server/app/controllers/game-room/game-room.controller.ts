@@ -50,6 +50,7 @@ export class GameRoomController {
     @HttpCode(HttpStatus.OK)
     getPlayers(@Param('roomId') roomId: string) {
         try {
+            console.log(this.gameRoomService.getPlayers(roomId));
             return this.gameRoomService.getPlayers(roomId);
         } catch (error) {
             throw new HttpException(error.message, HttpStatus.NOT_FOUND);
