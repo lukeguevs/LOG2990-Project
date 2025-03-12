@@ -42,10 +42,10 @@ describe('GridService', () => {
             mockEvent = new MouseEvent('mousemove');
             preventDefaultSpy = spyOn(mockEvent, 'preventDefault');
             const mockData = JSON.parse(JSON.stringify(GAME_DATA));
-            mockData.board[0][0].item.name = ItemId.Item7;
+            mockData.board[0][0].item.name = ItemId.ITEM_7;
             const mockItem = document.createElement('div');
             const getItemSpy = spyOn(document, 'getElementById');
-            mockItem.id = ItemId.Item7;
+            mockItem.id = ItemId.ITEM_7;
             getItemSpy.and.returnValue(mockItem);
             sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
             service['init']();
@@ -190,14 +190,14 @@ describe('GridService', () => {
         });
 
         it('should call handleTileUpdate if item exists', () => {
-            const itemArray = [ItemId.Item1, ItemId.Item7 + 'A'];
+            const itemArray = [ItemId.ITEM_1, ItemId.ITEM_7 + 'A'];
             const getItemSpy = spyOn(document, 'getElementById');
             for (const item of itemArray) {
                 service.grid$.pipe(take(1)).subscribe((grid) => {
                     grid[0][0].item.name = item;
                 });
                 const mockItem = document.createElement('div');
-                mockItem.id = ItemId.Item7;
+                mockItem.id = ItemId.ITEM_1;
                 getItemSpy.and.returnValue(mockItem);
                 service.onMouseDown(mockEvent, { row: 0, col: 0 });
                 expect(handleTileUpdateSpy).toHaveBeenCalled();

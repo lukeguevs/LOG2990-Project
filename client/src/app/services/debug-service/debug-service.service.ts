@@ -2,24 +2,25 @@ import { Injectable } from '@angular/core';
 import { SocketService } from '@app/services/socket/socket.service';
 import { DebugEvents } from '@common/gateway-events';
 import { DebugResponse, SocketPayload } from '@common/interfaces';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class DebugService {
-    private isDebug = false;
+    private isDebugSubject = new BehaviorSubject<boolean>(false);
     constructor(private socketService: SocketService) {
         this.debugListener();
     }
     toggleDebug(roomId: string) {
         this.socketService.sendMessage<SocketPayload>(DebugEvents.ToggleDebug, { roomId });
     }
-    getDebug() {
-        return this.isDebug;
+    getDebug(): Observable<boolean> {
+        return this.isDebugSubject.asObservable();
     }
     debugListener() {
         this.socketService.on<DebugResponse>(DebugEvents.ToggleDebug, (response) => {
-            this.isDebug = response.isDebug;
+            this.isDebugSubject.next(response.isDebug);
         });
     }
 }

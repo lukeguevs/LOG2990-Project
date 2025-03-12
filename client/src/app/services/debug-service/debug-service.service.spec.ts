@@ -28,15 +28,29 @@ describe('DebugService', () => {
         expect(mockSocketService.sendMessage).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { roomId });
     });
 
-    it('should return the correct debug status with getDebug', () => {
-        expect(service.getDebug()).toBe(false);
-        service['isDebug'] = true;
-        expect(service.getDebug()).toBe(true);
+    it('should return the correct debug status with getDebug', (done) => {
+        service.getDebug().subscribe((isDebug) => {
+            expect(isDebug).toBe(false);
+            done();
+        });
     });
 
-    it('should update the debug status when debugListener receives a response', () => {
+    it('should update the debug status when debugListener receives a response', (done) => {
         const debugResponse: DebugResponse = { isDebug: true };
-        mockSocketService.on.calls.mostRecent().args[1](debugResponse);
-        expect(service.getDebug()).toBe(true);
+        mockSocketService.on.and.callFake((event, callback) => {
+            if (event === DebugEvents.ToggleDebug) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                callback(debugResponse as any);
+            }
+        });
+
+        service.getDebug().subscribe((isDebug) => {
+            if (isDebug) {
+                expect(isDebug).toBe(true);
+                done();
+            }
+        });
+
+        service['debugListener']();
     });
 });

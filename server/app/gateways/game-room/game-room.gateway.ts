@@ -88,9 +88,11 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
     @SubscribeMessage(DebugEvents.ToggleDebug)
     handleToggleDebug(@MessageBody() data: SocketPayload) {
-        this.gameRoomService.rooms.get(data.roomId).isDebug = !this.gameRoomService.rooms.get(data.roomId).isDebug;
-        this.logger.log(`Room ${data.roomId} debug value : ${this.gameRoomService.rooms.get(data.roomId).isDebug}`);
-        this.server.to(data.roomId).emit(DebugEvents.ToggleDebug, { isDebug: this.gameRoomService.rooms.get(data.roomId).isDebug });
+        const room = this.gameRoomService.rooms.get(data.roomId);
+        this.logger.log(room.isDebug);
+        room.isDebug = !room.isDebug;
+        this.logger.log(`Room ${data.roomId} debug value : ${room.isDebug}`);
+        this.server.to(data.roomId).emit(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
     }
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');

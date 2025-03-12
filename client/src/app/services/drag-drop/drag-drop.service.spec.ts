@@ -171,7 +171,7 @@ describe('DragDropService', () => {
 
         it('should decrement itemCounter if dragged element is Item', () => {
             const mockTarget = document.createElement('div');
-            mockTarget.id = ItemId.Item1;
+            mockTarget.id = ItemId.ITEM_1;
             const mockEvent = new DragEvent('dragend');
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
 
@@ -182,7 +182,7 @@ describe('DragDropService', () => {
         });
         it('should decrement startCounter if dragged element is StartPoint', () => {
             const mockTarget = document.createElement('div');
-            mockTarget.id = ItemId.ItemStartingPointRed;
+            mockTarget.id = ItemId.ITEM_STARTING_POINT_RED;
             const mockEvent = new DragEvent('dragend');
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
 
@@ -196,12 +196,12 @@ describe('DragDropService', () => {
     describe('giveItemId', () => {
         it('should handle item-7 with multiple instances', () => {
             const grid: BoardCell[][] = [
-                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.Item7 + 'A', description: '' } }],
-                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.Item7 + 'B', description: '' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.ITEM_7 + 'A', description: '' } }],
+                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.ITEM_7 + 'B', description: '' } }],
             ];
 
-            expect(service.giveItemId(ItemId.Item1, grid)).toBe(ItemId.Item1);
-            expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'C');
+            expect(service.giveItemId(ItemId.ITEM_1, grid)).toBe(ItemId.ITEM_1);
+            expect(service.giveItemId(ItemId.ITEM_7, grid)).toBe(ItemId.ITEM_7 + 'C');
         });
 
         it('should handle suffix overflow', () => {
@@ -210,16 +210,16 @@ describe('DragDropService', () => {
             const grid: BoardCell[][] = [
                 [...Array(ALPHABET_LENGTH)].map((_, i) => ({
                     tile: TileTypes.DEFAULT,
-                    item: { name: `${ItemId.Item7}${String.fromCharCode(LETTER_VALUE + i)}`, description: '' },
+                    item: { name: `${ItemId.ITEM_7}${String.fromCharCode(LETTER_VALUE + i)}`, description: '' },
                 })),
             ];
-            expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'A1');
+            expect(service.giveItemId(ItemId.ITEM_7, grid)).toBe(ItemId.ITEM_7 + 'A1');
         });
     });
     describe('incrementObject', () => {
         it('should increment start counter for starting point item', () => {
             const mockElement = document.createElement('div');
-            mockElement.id = ItemId.ItemStartingPointRed;
+            mockElement.id = ItemId.ITEM_STARTING_POINT_RED;
             spyOn(service, 'incrementStartCounter');
 
             service.incrementObject(mockElement);
@@ -253,7 +253,7 @@ describe('DragDropService', () => {
     describe('decrementObject', () => {
         it('should decrement start counter for starting point item', () => {
             const mockElement = document.createElement('div');
-            mockElement.id = ItemId.ItemStartingPointRed;
+            mockElement.id = ItemId.ITEM_STARTING_POINT_RED;
             spyOn(service, 'decrementStartCounter');
 
             service.decrementObject(mockElement);

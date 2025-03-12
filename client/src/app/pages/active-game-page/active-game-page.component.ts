@@ -25,10 +25,9 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isSaving: boolean = false;
     players: Player[] | undefined = [];
     isTurnPopupVisible: boolean = false;
-    private currentActivePlayer: Player | undefined;
-
     isMyTurn: boolean = false;
     gameOver: boolean = false;
+    private currentActivePlayer: Player | undefined;
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
