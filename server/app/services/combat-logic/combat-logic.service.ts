@@ -4,15 +4,14 @@ import { ESCAPE_PERCENTAGE } from '@common/constants';
 import { DoorState, Actions } from '@common/enums';
 import { Position } from '@common/types';
 
- 
 @Injectable()
- export class CombatService {
+export class CombatService {
     private gameState: GameState = { players: [], activePlayerId: '', doors: [] };
 
-initGame(players: Player[]) {
+    initGame(players: Player[]) {
         this.gameState.players = players;
     }
- processPlayerAction(playerId: string, action: string, targetPosition?: Position) {
+    processPlayerAction(playerId: string, action: string, targetPosition?: Position) {
         if (this.gameState.activePlayerId !== playerId) return { error: 'Not your turn' };
 
         const player = this.gameState.players.find((p) => p.id === playerId);
@@ -169,4 +168,4 @@ initGame(players: Player[]) {
         }
         this.gameState.combat = undefined;
     }
- }
+}
