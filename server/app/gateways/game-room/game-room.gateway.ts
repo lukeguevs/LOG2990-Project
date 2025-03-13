@@ -92,7 +92,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     @SubscribeMessage(DebugEvents.ToggleDebug)
     handleToggleDebug(@MessageBody() data: SocketPayload) {
         const room = this.debugService.toggleDebug(data.roomId);
-        this.logger.log(room.players);
+        this.logger.log(`Debug mode set to ${room.isDebug} for room ${data.roomId}`);
         this.server.to(data.roomId).emit(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
     }
     afterInit() {

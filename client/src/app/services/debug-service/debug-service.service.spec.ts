@@ -29,7 +29,7 @@ describe('DebugService', () => {
     });
 
     it('should return the correct debug status with getDebug', (done) => {
-        service.getDebug().subscribe((isDebug) => {
+        service.isDebug.subscribe((isDebug) => {
             expect(isDebug).toBe(false);
             done();
         });
@@ -44,7 +44,7 @@ describe('DebugService', () => {
             }
         });
 
-        service.getDebug().subscribe((isDebug) => {
+        service.isDebug.subscribe((isDebug) => {
             if (isDebug) {
                 expect(isDebug).toBe(true);
                 done();

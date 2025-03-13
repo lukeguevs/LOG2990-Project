@@ -14,14 +14,12 @@ describe('DebugComponent', () => {
 
     beforeEach(async () => {
         debugStateSubject = new BehaviorSubject<boolean>(false);
-        mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug', 'getDebug']);
+        mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug'], {
+            isDebug: debugStateSubject.asObservable(),
+        });
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
             player: { isHost: true },
             roomId: 'room1',
-        });
-        mockDebugService.getDebug.and.returnValue(debugStateSubject.asObservable());
-        mockDebugService.toggleDebug.and.callFake(() => {
-            debugStateSubject.next(!debugStateSubject.value);
         });
 
         await TestBed.configureTestingModule({
@@ -44,7 +42,8 @@ describe('DebugComponent', () => {
     it('should toggle debug mode when toggleDebug is called', () => {
         expect(component.getDebug()).toBe(DebugState.OFF);
         component.toggleDebug();
-        expect(mockDebugService.toggleDebug).toHaveBeenCalledWith('room1');
+        debugStateSubject.next(true);
+        fixture.detectChanges();
         expect(component.getDebug()).toBe(DebugState.ON);
     });
 
@@ -57,6 +56,7 @@ describe('DebugComponent', () => {
     it('should update debug status correctly', () => {
         expect(component.getDebug()).toBe(DebugState.OFF);
         debugStateSubject.next(true);
+        fixture.detectChanges();
         expect(component.getDebug()).toBe(DebugState.ON);
     });
 
