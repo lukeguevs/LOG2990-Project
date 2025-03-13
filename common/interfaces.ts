@@ -19,7 +19,7 @@ export interface Player {
     position?: Position;
     lastDirection?: Directions.LEFT | Directions.RIGHT;
     startingPoint?: Position;
-    escapeAttempts?: 0; 
+    escapeAttempts?: number; 
 }
 export interface Door {
     state: DoorState.OPEN | DoorState.CLOSED;
