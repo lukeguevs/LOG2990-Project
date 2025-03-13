@@ -52,9 +52,9 @@ describe('TurnService', () => {
         if (handler) handler({ player });
     };
 
-    const triggerPlayerDisconnect = (players: Player[]) => {
+    const triggerPlayerDisconnect = (quittingPlayerId: string) => {
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerDisconnect)?.[1];
-        if (handler) handler({ remainingPlayers: players });
+        if (handler) handler({ quittingPlayerId: quittingPlayerId });
     };
 
     const triggerTimerEnd = (payload: unknown) => {
@@ -199,14 +199,17 @@ describe('TurnService', () => {
         expect(turnService['blockPlaying$']).toBeTruthy();
     });
 
-    it('should change remainingPlayers$ when PlayerDisconnect event is received', (done) => {
-        const players = [mockPlayers[1], mockPlayers[2]];
-        triggerPlayerDisconnect(players);
-
-        turnService.getRemainingPlayers().subscribe((remainingPlayers) => {
-            expect(remainingPlayers).toEqual(players);
-            done();
+    it('should update quittingPlayerId when a PlayerDisconnect event is received', (done) => {
+        
+        triggerPlayerDisconnect(mockPlayers[0].id);
+    
+        turnService.getQuittingPlayerId().subscribe((id) => {
+            if (id) {
+                expect(id).toEqual(mockPlayers[0].id);	
+                done();
+            }
         });
     });
+
 
 });

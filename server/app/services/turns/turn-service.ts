@@ -74,7 +74,7 @@ export class TurnService {
             this.nextTurn(roomId);
         }
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
-        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { remainingPlayers: room.players });
+        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId });
 
         return true;
     }

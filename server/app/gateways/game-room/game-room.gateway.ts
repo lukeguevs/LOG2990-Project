@@ -83,6 +83,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
 
             if (room && room.players.length > 0) {
                 const player = this.turnService.setFirstTurn(payload.roomId, room.players);
+
                 this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
                 this.server.to(payload.roomId).emit(ActiveGameEvents.TurnUpdate, { player });
                 this.server.to(payload.roomId).emit(DebugEvents.ToggleDebug, { isDebug: room.isDebug });

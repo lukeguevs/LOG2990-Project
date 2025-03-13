@@ -12,14 +12,14 @@ import { Subscription } from 'rxjs';
     styleUrl: './player-list.component.scss',
 })
 export class PlayerListComponent implements OnDestroy, OnInit {
-    initialPlayers: Player[] = [];
-    remainingPlayers: Player[] = [];
+    players: Player[] = [];
+    disconnectedPlayers: Player[] = [];
     currentTurn: Player | undefined;
     subscription: Subscription = new Subscription();
 
-    constructor(
-        private playerService: PlayerService,
+    constructor(	
         private turnService: TurnService,
+        private playerService: PlayerService,
     ) {}
 
     ngOnInit() {
@@ -29,22 +29,13 @@ export class PlayerListComponent implements OnDestroy, OnInit {
     ngOnDestroy() {
         this.subscription.unsubscribe();
     }
-  
+
     isPlayerDisconnected(playerId: string): boolean {
-      if (!this.remainingPlayers.length) return false;
-      return !this.remainingPlayers.some((p) => p.id === playerId);
+        if (!this.players.length) return false;
+        return this.disconnectedPlayers.some((p) => p.id === playerId);
     }
 
     private trackPlayerChanges(): void {
-        this.subscription.add(
-            this.playerService.getPlayers().subscribe({
-                next: (players) => {
-                    this.initialPlayers = players;
-                    this.remainingPlayers = players;
-                },
-            }),
-        );
-
         this.subscription.add(
             this.turnService.getCurrentTurn().subscribe({
                 next: (player) => {
@@ -52,13 +43,24 @@ export class PlayerListComponent implements OnDestroy, OnInit {
                 }
             }),
         );
-
         this.subscription.add(
-            this.turnService.getRemainingPlayers().subscribe({
+            this.playerService.getPlayers().subscribe({
                 next: (players) => {
-                    this.remainingPlayers = players;
+                    if (this.players.length === 0) {
+                            this.players = [...players];
+                    }
                 },
             }),
         );
+        this.subscription.add(
+            this.turnService.getQuittingPlayerId().subscribe( (playerId) => {
+                const player = this.players.find((p) => p.id === playerId);
+                if (player) {
+                    this.disconnectedPlayers.push(player);
+                }
+            }),
+        );
+
+
     }
 }

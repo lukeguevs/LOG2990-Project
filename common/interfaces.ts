@@ -125,8 +125,8 @@ export interface AddToQueueParams {
 export interface PlayerDisconnect {
     isHost: boolean;
     roomId: string;
+    playerId?: string;
 }
-
 export interface SocketPayload {
     roomId: string;
 }
