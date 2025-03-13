@@ -29,6 +29,7 @@ export class PlayerService implements OnDestroy {
         stats: undefined,
         isHost: false,
     };
+
     private _roomId: string = '';
     private destroy$ = new Subject<void>();
 
@@ -52,13 +53,15 @@ export class PlayerService implements OnDestroy {
     set roomId(roomId: string) {
         this._roomId = roomId;
     }
+
+    getPlayers(): Observable<Player[]> {
+        return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
+    }
+
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
         this.socketService.off(GameRoomEvents.KickUpdate);
-    }
-    getPlayers(): Observable<Player[]> {
-        return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
     }
     async validateRoomId(roomId = this.roomId): Promise<string> {
         return new Promise((resolve, reject) => {

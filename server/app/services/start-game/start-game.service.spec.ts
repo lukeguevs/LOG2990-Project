@@ -4,12 +4,14 @@ import { BoardService } from '@app/services/game/game.service';
 import { GAME_DATA } from '@common/constants.spec';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StartGameService } from './start-game.service';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 
 describe('StartGameService', () => {
     let service: StartGameService;
     let gameService: GameService;
     let gameRoom: GameRoomService;
     let boardService: BoardService;
+    let combatService: CombatService;
 
     beforeEach(async () => {
         gameService = {
@@ -24,12 +26,17 @@ describe('StartGameService', () => {
             getGameById: jest.fn(),
         } as unknown as BoardService;
 
+        combatService = {
+            initGame: jest.fn(),
+        } as unknown as CombatService;
+
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 StartGameService,
                 { provide: GameService, useValue: gameService },
                 { provide: GameRoomService, useValue: gameRoom },
                 { provide: BoardService, useValue: boardService },
+                { provide: CombatService, useValue: combatService },
             ],
         }).compile();
 

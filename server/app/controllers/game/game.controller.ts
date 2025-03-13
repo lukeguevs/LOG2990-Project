@@ -9,14 +9,13 @@ const TIME_DELAY = 100;
 
 @Controller('game')
 export class BoardController {
+    private activeGames = new Map<string, Grid>();
+    private gameLocks = new Map<string, boolean>();
     constructor(
         private readonly logger: Logger,
         private readonly boardService: BoardService,
         private startGameService: StartGameService,
-        
     ) {}
-    private activeGames = new Map<string, Grid>();
-    private gameLocks = new Map<string, boolean>(); 
 
     @Get()
     async getAllGames(@Res() response: Response): Promise<void> {
@@ -31,33 +30,32 @@ export class BoardController {
         }
     }
 
-    
     @Post('/start')
     async startGame(@Body('roomId') roomId: string, @Res() response: Response): Promise<void> {
         while (this.gameLocks.get(roomId)) {
-            await new Promise(resolve => setTimeout(resolve, TIME_DELAY));
+            await new Promise((resolve) => setTimeout(resolve, TIME_DELAY));
         }
-    
+
         if (this.activeGames.has(roomId)) {
             response.status(HttpStatus.OK).json(this.activeGames.get(roomId));
+        } else {
+            this.gameLocks.set(roomId, true);
+
+            try {
+                this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
+                this.startGameService.initPlayers(roomId);
+                const map = (await this.startGameService.placePlayersOnStartingPoints()) as Grid;
+
+                this.activeGames.set(roomId, map);
+                response.status(HttpStatus.OK).json(map);
+            } catch (error) {
+                response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
+            } finally {
+                this.gameLocks.set(roomId, false);
+            }
         }
-        else{
-        this.gameLocks.set(roomId, true);
-    
-        try {
-            this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
-            this.startGameService.initPlayers(roomId);
-            const map = await this.startGameService.placePlayersOnStartingPoints() as Grid;
-    
-            this.activeGames.set(roomId, map);
-            response.status(HttpStatus.OK).json(map);
-        } catch (error) {
-            response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
-        } finally {
-            this.gameLocks.set(roomId, false); 
-        }}
     }
-    
+
     @Get(':id')
     async getGame(@Param('id') id: string, @Res() response: Response): Promise<void> {
         try {

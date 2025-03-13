@@ -42,6 +42,12 @@
     top: 85%;
 
 }
+#combat{
+    position: absolute;
+    left: 14%;
+    top: 70%;
+
+}
 
 .transparent{
     opacity: 0.3;
@@ -83,4 +89,13 @@ button:disabled:hover{
     opacity: 1;
     animation: fadeOut 5s ease-in-out forwards;
     font-family: 'Press Start 2P', sans-serif;
+}
+
+.combat-pop-up{
+    z-index: 1001;
+}
+.list{
+    position: absolute;
+    top:40%;
+    left:79%;
 }

@@ -1,0 +1,17 @@
+<div class="player-list-container">
+    <span>Joueurs</span>
+    <div class="player-list">
+        @for (player of initialPlayers; track player.id;) {
+            <div class="player-status">
+                <span class="currentTurn" [ngClass]="{'hidden': player.id !== currentTurn?.id}">Actif</span>
+            </div>
+        <div class="player-list-individual" [ngClass]="{'barred': isPlayerDisconnected(player.id)}">
+            <span>{{ player.name }}</span>
+            @if(player.isHost){
+            <span class="host">Hôte</span>
+            }
+            <span class="victories">Victoires: {{ player.victories }}</span>
+        </div>
+        }
+    </div>
+</div>

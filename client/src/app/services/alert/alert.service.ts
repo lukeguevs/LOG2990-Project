@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -22,6 +23,22 @@ export class AlertService {
         this.snackBar.open(displayMessage, 'Fermer', {
             panelClass: ['error-snackbar'],
             verticalPosition: 'top',
+        });
+    }
+
+    notify(message: string): MatSnackBarRef<TextOnlySnackBar> {
+        return this.snackBar.open(message, 'Fermer', {
+            panelClass: ['settings-tooltip'],
+            verticalPosition: 'top',
+            duration: SNACKBAR_TIME,
+        });
+    }
+
+    announceWinner(message: string): MatSnackBarRef<TextOnlySnackBar> {
+        return this.snackBar.open(message, 'Fermer', {
+            panelClass: ['winner-snackbar'],
+            verticalPosition: 'top',
+            duration: LONGER_SNACKBAR_TIME,
         });
     }
 }

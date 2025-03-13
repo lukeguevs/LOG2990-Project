@@ -87,23 +87,22 @@ describe('PlayerNameSelectionComponent', () => {
     it('should prevent Enter key submission when validateUsername is false', () => {
         spyOn(component, 'validateUsername').and.returnValue(false);
         const event = new KeyboardEvent('keydown', { key: 'Enter' });
-    
+
         spyOn(event, 'preventDefault'); // Espionner preventDefault
-    
+
         component.preventEnter(event);
-    
+
         expect(event.preventDefault).toHaveBeenCalled();
     });
-    
+
     it('should allow Enter key submission when validateUsername is true', () => {
         spyOn(component, 'validateUsername').and.returnValue(true);
         const event = new KeyboardEvent('keydown', { key: 'Enter' });
-    
+
         spyOn(event, 'preventDefault');
-    
+
         component.preventEnter(event);
-    
+
         expect(event.preventDefault).not.toHaveBeenCalled();
     });
-    
 });

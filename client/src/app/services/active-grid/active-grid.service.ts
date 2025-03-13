@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Player, Path, PlayerNextPosition } from '@common/interfaces';
+import { Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -14,10 +15,10 @@ import { environment } from 'src/environments/environment';
 })
 export class ActiveGridService {
     roomId: string;
-    _gridSubject = new BehaviorSubject<Grid | null>(null);
+    _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     grid$ = this._gridSubject.asObservable();
-    selectedPosition: Position | null = null;
-    selectedPlayer: Player | null = null;
+    selectedPosition: Position | undefined;
+    selectedPlayer: Player | undefined;
     isMoving: boolean;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
@@ -25,9 +26,22 @@ export class ActiveGridService {
         private http: HttpClient,
         private socketService: SocketService,
         private playerMovementService: PlayerMovementService,
+        private router: Router,
         private alertService: AlertService,
     ) {}
 
+    reset() {
+        this.selectedPlayer = undefined;
+        this.selectedPosition = undefined;
+        this._gridSubject.next(undefined);
+        const currentNavigation = this.router.getCurrentNavigation();
+        if (currentNavigation) {
+            const targetUrl = currentNavigation.finalUrl?.toString();
+            if (targetUrl && targetUrl.includes('/loading/')) {
+                this.socketService.disconnect();
+            }
+        }
+    }
     loadGrid(roomId: string): void {
         this.roomId = roomId;
         this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
@@ -47,7 +61,10 @@ export class ActiveGridService {
                     this.isMoving = false;
                 });
             },
-            error: (error) => this.alertService.alert(error.error),
+            error: () => {
+                this.reset();
+                this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+            },
         });
     }
 
@@ -84,7 +101,7 @@ export class ActiveGridService {
         if (!grid) return;
 
         this.playerMovementService.reachableTiles = [];
-        this.selectedPosition = null;
+        this.selectedPosition = undefined;
 
         this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
             roomId: this.roomId,
@@ -93,7 +110,7 @@ export class ActiveGridService {
             path,
         });
 
-        this.selectedPlayer = null;
+        this.selectedPlayer = undefined;
     }
 
     getReachableTile(position: Position) {
