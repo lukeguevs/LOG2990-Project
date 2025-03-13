@@ -47,7 +47,7 @@ export class GameRoomService {
     selectAvatar(roomId: string, player: Player) {
         const room = this._rooms.get(roomId);
         if (room.selectedAvatars.includes(player.avatar)) return false;
-
+        player.victories = 0;
         player.name = this.generateUniqueName(player.name, room);
         room.selectedAvatars.push(player.avatar);
         room.players.push(player);
@@ -78,6 +78,7 @@ export class GameRoomService {
             avatar: this.getRandomAvailableAvatar(room),
             type,
             stats: this.generateRandomStats(),
+            victories: 0,
         };
         room.players.push(virtualPlayer);
         room.selectedAvatars.push(virtualPlayer.avatar);

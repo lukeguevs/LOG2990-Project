@@ -2,8 +2,8 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
 import { GAME_DATA } from '@common/constants.spec';
 import { Test, TestingModule } from '@nestjs/testing';
-import { StartGameService } from './start-game.service';
 import { MOCK_ROOM_ID, MOCK_ROOMS, STARTING_POINT1, STARTING_POINT2 } from '../test-consts';
+import { StartGameService } from './start-game.service';
 
 describe('StartGameService', () => {
     let service: StartGameService;
@@ -20,6 +20,7 @@ describe('StartGameService', () => {
         boardService = {
             getGameById: jest.fn(),
         } as unknown as BoardService;
+
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [

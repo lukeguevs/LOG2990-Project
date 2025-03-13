@@ -63,6 +63,13 @@ describe('TurnService', () => {
         setupService();
     });
 
+    it('should initially have blockPlaying as false', (done) => {
+        turnService.blockPlaying.subscribe((blockPlaying) => {
+            expect(blockPlaying).toBe(false);
+            done();
+        });
+    });
+
     it('should create the TurnService and setup listeners', () => {
         expect(turnService).toBeTruthy();
         expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, jasmine.any(Function));

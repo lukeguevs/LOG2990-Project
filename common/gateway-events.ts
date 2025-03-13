@@ -15,11 +15,14 @@ export enum ActiveGameEvents {
     CombatAction = 'combatAction',
     CombatUpdate = 'combatUpdate',
     MovePlayer = 'movePlayer',
-    PlayerPath = 'playerPath',
+    PlayerNextPosition = 'playerNextPosition',
+    PlayerStartedMoving = 'playerStartedMoving',
+    PlayerStoppedMoving = 'PlayerStoppedMoving',
     TurnUpdate = 'turnUpdate',
     NextTurn = 'nextTurn',
     GameOver = 'gameOver',
     NoMorePlayers = 'noMorePlayers',
+    PlayerDisconnect = 'playerDisconnect',
 }
 
 export enum TimerEvents{

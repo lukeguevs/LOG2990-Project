@@ -4,6 +4,8 @@ import { StartGameService } from '@app/services/start-game/start-game.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
+import { MOVEMENT_DELAY } from '@common/constants';
+import { Directions } from '@common/enums';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -16,7 +18,6 @@ export class GameGateway {
 
     constructor(
         private combatService: CombatService,
-        private startGameService: StartGameService,
         private gameService: GameService,
         private readonly logger: Logger,
         private turnService: TurnService,
@@ -37,8 +38,28 @@ export class GameGateway {
 
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
-        const path = await this.gameService.getShortestPath(data.grid, data.player, data.position);
-        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerPath, { player: data.player, path });
+        const movingPlayer = data.player;
+
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
+
+        for (let i = 0; i < data.path.positions.length; i++) {
+            const nextPosition = data.path.positions[i];
+            const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
+            movingPlayer.position = prevPosition;
+
+            if (!nextPosition || !prevPosition) return;
+
+            if (nextPosition.x > prevPosition.x) movingPlayer.lastDirection = Directions.RIGHT;
+            else if (nextPosition.x < prevPosition.x) movingPlayer.lastDirection = Directions.LEFT;
+
+            await this.gameService.delay(MOVEMENT_DELAY);
+
+            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
+            movingPlayer.position = nextPosition;
+            this.gameService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+        }
+
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)

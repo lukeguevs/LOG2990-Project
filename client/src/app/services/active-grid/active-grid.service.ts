@@ -5,7 +5,7 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Player, PlayerPath } from '@common/interfaces';
+import { Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -15,10 +15,12 @@ import { PlayerService } from '../player/player.service';
     providedIn: 'root',
 })
 export class ActiveGridService {
+    roomId: string;
     _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     grid$ = this._gridSubject.asObservable();
-    selectedPlayerPosition: Position | undefined;
+    selectedPosition: Position | undefined;
     selectedPlayer: Player | undefined;
+    isMoving: boolean;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
@@ -32,25 +34,33 @@ export class ActiveGridService {
 
     reset() {
         this.selectedPlayer = undefined;
-        this.selectedPlayerPosition = undefined;
+        this.selectedPosition = undefined;
         this._gridSubject.next(undefined);
         const currentNavigation = this.router.getCurrentNavigation();
         if (currentNavigation) {
             const targetUrl = currentNavigation.finalUrl?.toString();
-            // Check if navigating to a loading route
             if (targetUrl && targetUrl.includes('/loading/')) {
                 this.socketService.disconnect();
             }
         }
     }
     loadGrid(roomId: string): void {
+        this.roomId = roomId;
         this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
             next: (mapData) => {
                 this._gridSubject.next(mapData);
                 this.playerMovementService.setGrid(mapData);
 
-                this.socketService.on<PlayerPath>(ActiveGameEvents.PlayerPath, (data) => {
-                    this.playerMovementService.movePlayer(data.player, data.path);
+                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
+                    this.isMoving = true;
+                });
+
+                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
+                    this.playerMovementService.movePlayer(data.player, data.nextPosition);
+                });
+
+                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
+                    this.isMoving = false;
                 });
             },
             error: () => {
@@ -60,32 +70,46 @@ export class ActiveGridService {
         });
     }
 
+    handleClick(event: MouseEvent, position: Position, grid: Grid, isCurrentUserPlayer: (x: number, y: number) => boolean) {
+        if (!grid) return;
+    
+        const cell = grid.board[position.x][position.y];
+    
+        if (event.button === 0 && cell.player && !this.selectedPosition && !this.isMoving && isCurrentUserPlayer(position.x, position.y)) {
+            this.selectPlayer(position);
+        } 
+        else if (event.button === 0 && this.selectedPlayer) {
+            const path = this.playerMovementService.getShortestPath(this.selectedPlayer, position);
+            this.moveSelectedPlayer(path);
+        }
+    }
+
     selectPlayer(position: Position): void {
         const grid = this._gridSubject.value;
         if (!grid) return;
 
         const cell = grid.board[position.x][position.y];
-        if (cell.player && !this.selectedPlayerPosition) {
+        if (cell.player && !this.selectedPosition) {
             this.selectedPlayer = cell.player;
-            this.selectedPlayerPosition = position;
+            this.selectedPosition = position;
             this.playerMovementService.getReachableTiles(this.selectedPlayer);
         }
     }
 
-    moveSelectedPlayer(position: Position): void {
-        if (!this.selectedPlayer || !this.selectedPlayerPosition) return;
+    moveSelectedPlayer(path: Path): void {
+        if (!this.selectedPlayer || !this.selectedPosition) return;
 
         const grid = this._gridSubject.value;
         if (!grid) return;
 
         this.playerMovementService.reachableTiles = [];
-        this.selectedPlayerPosition = undefined;
+        this.selectedPosition = undefined;
 
         this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
+            roomId: this.roomId,
             grid,
             player: this.selectedPlayer,
-            position,
-            roomId: this.playerService.roomId
+            path,
         });
 
         this.selectedPlayer = undefined;

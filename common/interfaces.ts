@@ -213,16 +213,16 @@ export interface CombatAction {
     roomId: string;
 }
 
-export interface MovePlayer extends SocketPayload{
+export interface MovePlayer {
+    roomId: string;
     grid: Grid;
     player: Player;
-    position: Position;
-    roomId: string;
+    path: Path;
 }
 
-export interface PlayerPath {
+export interface PlayerNextPosition {
     player: Player;
-    path: Path;
+    nextPosition: Position;
 }
 export interface SelectedAvatars {
     selectedAvatars: string[];

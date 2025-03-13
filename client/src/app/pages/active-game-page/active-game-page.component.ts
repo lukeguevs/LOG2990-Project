@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
+import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
 import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
@@ -18,17 +19,16 @@ import { combineLatest, Subscription } from 'rxjs';
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, VsPopUpComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
-    isSaving: boolean = false;
     players: Player[] | undefined = [];
     isTurnPopupVisible: boolean = false;
+    isMyTurn: boolean = false;
+    isGameOver: boolean = false;
     private currentActivePlayer: Player | undefined;
 
-    isMyTurn: boolean = false;
-    gameOver: boolean = false;
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
@@ -92,10 +92,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         setTimeout(() => {
             this.isTurnPopupVisible = false;
         }, POPUP_LENGTH);
-    }
-
-    toggleIsSaving(newValue: boolean) {
-        this.isSaving = newValue;
     }
 
     onGridInitialized(grid: Grid) {

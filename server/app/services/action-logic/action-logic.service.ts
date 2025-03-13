@@ -1,173 +1,184 @@
-import { Grid, Player, Path, PathfindingResult, Neighbor, ProcessNeighborsParams, AddToQueueParams, QueueItem } from '@common/interfaces';
-import { Injectable } from '@nestjs/common';
-import { TILE_COST, ESCAPE_PERCENTAGE } from '@common/constants';
-import { TileTypes, Directions, DoorState, Actions } from '@common/enums';
+import { ESCAPE_PERCENTAGE, TILE_COST } from '@common/constants';
+import { Actions, DoorState } from '@common/enums';
+import { GameState, Grid, Player } from '@common/interfaces';
 import { Position } from '@common/types';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameService {
-    async getShortestPath(grid: Grid, player: Player, target: Position): Promise<Path> {
-        if (!grid) throw new Error('Invalid grid data');
-        if (!player || !player.position) throw new Error('Invalid player data');
-        return this.findPaths(grid, player, target).path || { positions: [], cost: 0, turns: 0 };
+    private gameState: GameState = { players: [], activePlayerId: '', doors: [] };
+
+    initGame(players: Player[]) {
+        this.gameState.players = players;
     }
 
-    private isValidMove(grid: Grid, position: Position): boolean {
-        return (
-            position.x >= 0 &&
-            position.y >= 0 &&
-            position.x < grid.gridSize &&
-            position.y < grid.gridSize &&
-            grid.board[position.x][position.y].tile !== TileTypes.WALL &&
-            grid.board[position.x][position.y].tile !== TileTypes.DOOR &&
-            !grid.board[position.x][position.y].player
-        );
-    }
+    processPlayerAction(playerId: string, action: string, targetPosition?: { x: number; y: number }) {
+        if (this.gameState.activePlayerId !== playerId) return { error: 'Not your turn' };
 
-    private isPlayerValid(player: Player): boolean {
-        return !!player.position && player.stats?.speed !== undefined && player.stats?.speed >= 0;
-    }
+        const player = this.gameState.players.find((p) => p.id === playerId);
+        if (!player) return { error: 'Player not found' };
 
-    private initializeQueue(queue: QueueItem[], player: Player): void {
-        if (!player.position) return;
-        queue.push({ position: player.position, cost: 0, path: { positions: [], cost: 0, turns: 0 }, turns: 0, lastDirection: '' });
-    }
+        switch (action) {
+            case Actions.OPEN_DOOR:
+                return this.handleOpenDoor(targetPosition);
 
-    private isTileVisited(visited: Set<string>, position: Position): boolean {
-        return visited.has(`${position.x},${position.y}`);
-    }
+            case Actions.CLOSE_DOOR:
+                return this.handleCloseDoor(targetPosition);
 
-    private isTargetPosition(position: Position, target?: Position): boolean {
-        return target?.x === position.x && target?.y === position.y;
-    }
+            case Actions.START_COMBAT:
+                return this.handleStartCombat(playerId, targetPosition);
 
-    private getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
-        if (allPaths.length > 0) {
-            allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
-            return { path: allPaths[0], reachableTiles };
+            default:
+                return this.gameState;
         }
-        return { reachableTiles };
     }
 
-    private getNextTile(queue: QueueItem[]): QueueItem | null {
-        if (queue.length === 0) return null;
-        queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
-        return queue.shift() || null;
+    handleOpenDoor(targetPosition?: Position) {
+        if (!targetPosition) return { error: 'Target position is required' };
+
+        const door = this.gameState.doors.find((d) => d.position.x === targetPosition.x && d.position.y === targetPosition.y);
+        if (door && door.state === DoorState.CLOSED) {
+            door.state = DoorState.OPEN;
+            return { success: 'Door opened', gameState: this.gameState };
+        } else {
+            return { error: 'No door at this position or already open' };
+        }
     }
 
-    private findPaths(grid: Grid, player: Player, target?: Position): PathfindingResult {
-        if (!this.isPlayerValid(player)) return { reachableTiles: [] };
+    handleCloseDoor(targetPosition?: Position) {
+        if (!targetPosition) return { error: 'Target position is required' };
 
-        const maxSpeed = player.stats?.speed ?? 0;
+        const door = this.gameState.doors.find((d) => d.position.x === targetPosition.x && d.position.y === targetPosition.y);
+        if (door && door.state === DoorState.OPEN) {
+            const playersAtDoor = this.gameState.players.filter((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
+            if (playersAtDoor.length === 0) {
+                door.state = DoorState.CLOSED;
+                return { success: 'Door closed', gameState: this.gameState };
+            } else {
+                return { error: 'Cannot close door, players are on this tile' };
+            }
+        } else {
+            return { error: 'No open door at this position' };
+        }
+    }
 
-        const queue: QueueItem[] = [];
-        const costs: Map<string, number> = new Map();
-        const visited = new Set<string>();
-        const reachableTiles: Position[] = [];
-        const allPaths: Path[] = [];
+    handleStartCombat(playerId: string, targetPosition?: Position) {
+        if (!targetPosition) return { error: 'Target position is required' };
 
-        this.initializeQueue(queue, player);
+        const enemy = this.gameState.players.find((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
+        if (enemy && enemy.id !== playerId) {
+            this.startCombat(playerId, enemy.id);
+            return { success: 'Combat started', gameState: this.gameState };
+        } else {
+            return { error: 'No adjacent enemy found' };
+        }
+    }
 
-        while (queue.length) {
-            const current = this.getNextTile(queue);
-            if (!current) continue;
+    startCombat(attackerId: string, defenderId: string) {
+        const attacker = this.gameState.players.find((p) => p.id === attackerId);
+        const defender = this.gameState.players.find((p) => p.id === defenderId);
 
-            const { position, cost, path, turns, lastDirection } = current;
+        if (!attacker || !defender) return { error: 'Combatants not found' };
 
-            if (this.isTileVisited(visited, position)) continue;
-            visited.add(`${position.x},${position.y}`);
+        if (!this.gameState.combat?.escapeAttempts) {
+            this.gameState.combat.escapeAttempts = {};
+        }
 
-            reachableTiles.push(position);
+        const firstTurnPlayer =
+            attacker.stats.speed > defender.stats.speed || (attacker.stats.speed === defender.stats.speed && attackerId === attackerId)
+                ? attackerId
+                : defenderId;
 
-            if (this.isTargetPosition(position, target)) {
-                allPaths.push({ positions: [...path.positions, position], cost, turns });
+        this.gameState.combat = {
+            attacker: attackerId,
+            defender: defenderId,
+            turn: firstTurnPlayer,
+            initialStats: {
+                attacker: { life: attacker.stats.life },
+                defender: { life: defender.stats.life },
+            },
+            escapeAttempts: this.gameState.combat.escapeAttempts,
+        };
+
+        return { success: 'Combat started', gameState: this.gameState };
+    }
+
+    processCombatAction(playerId: string, action: Actions.ATTACK | Actions.ESCAPE) {
+        const combat = this.gameState.combat;
+        if (!combat || combat.turn !== playerId) return { error: 'Not your turn' };
+
+        const attacker = this.gameState.players.find((p) => p.id === combat.attacker);
+        const defender = this.gameState.players.find((p) => p.id === combat.defender);
+        if (!attacker || !defender) return { error: 'Combatants not found' };
+
+        if (action === Actions.ATTACK) {
+            const attackResult = this.attack(attacker, defender);
+            if (attackResult.success) {
+                defender.stats.life -= attackResult.damage;
+                if (defender.stats.life <= 0) {
+                    this.endCombat(attacker.id, defender.id);
+                    attacker.victories += 1;
+                    return { success: 'Attack succeeded, player defeated', gameState: this.gameState };
+                }
+            }
+        } else if (action === Actions.ESCAPE) {
+            const escapeCount = combat.escapeAttempts[playerId] || 0;
+            if (escapeCount >= 2) {
+                return { error: 'Escape attempts exceeded, try again next combat' };
             }
 
-            this.processNeighbors({
-                grid,
-                position,
-                path,
-                cost,
-                turns,
-                lastDirection,
-                costs,
-                queue,
-                maxSpeed,
-            });
-        }
+            const escapeResult = this.escape();
+            if (escapeResult.success) {
+                combat.escapeAttempts[playerId] = escapeCount + 1;
 
-        return this.getBestPath(allPaths, reachableTiles);
-    }
-
-    private processNeighbors(params: ProcessNeighborsParams) {
-        const { grid, position, path, cost, turns, lastDirection, costs, queue, maxSpeed } = params;
-
-        const neighbors = this.getNeighbors(position);
-
-        for (const neighbor of neighbors) {
-            if (this.shouldSkipNeighbor(grid, neighbor)) continue;
-
-            const neighborTileCost = this.getNeighborTileCost(grid, neighbor);
-            const newCost = this.calculateNewCost(cost, neighborTileCost);
-
-            if (this.isCostExceedsMaxSpeed(newCost, maxSpeed)) continue;
-
-            const costKey = this.getCostKey(neighbor);
-            const newTurns = this.calculateTurns(turns, lastDirection, neighbor.direction);
-
-            if (this.shouldAddToQueue(costs, costKey, newCost)) {
-                this.addToQueue({ queue, neighbor, newCost, path, newTurns, direction: neighbor.direction });
+                this.endCombat(null, null);
+                return { success: 'Escape succeeded', gameState: this.gameState };
+            } else {
+                return { error: 'Escape failed' };
             }
         }
+
+        this.gameState.combat.turn = combat.turn === attacker.id ? defender.id : attacker.id;
+        return this.gameState;
     }
 
-    private getNeighbors(position: Position): Neighbor[] {
-        return [
-            { position: { x: position.x + 1, y: position.y }, direction: Directions.RIGHT },
-            { position: { x: position.x - 1, y: position.y }, direction: Directions.LEFT },
-            { position: { x: position.x, y: position.y + 1 }, direction: Directions.UP },
-            { position: { x: position.x, y: position.y - 1 }, direction: Directions.DOWN },
-        ];
+    attack(attacker: Player, defender: Player) {
+        const attackValue = attacker.stats.attack;
+        const defenseValue = defender.stats.defense;
+        const damage = attackValue - defenseValue;
+        return damage > 0 ? { success: true, damage } : { success: false };
     }
 
-    private shouldSkipNeighbor(grid: Grid, neighbor: Neighbor): boolean {
-        return !this.isValidMove(grid, neighbor.position);
+    escape() {
+        const escapeChance = Math.random() < ESCAPE_PERCENTAGE;
+        return escapeChance ? { success: true } : { success: false };
     }
 
-    private getNeighborTileCost(grid: Grid, neighbor: Neighbor): number {
-        const neighborTile = grid.board[neighbor.position.x][neighbor.position.y];
-        return TILE_COST.get(neighborTile.tile) ?? 0;
+    endCombat(winnerId: string | null, loserId: string | null) {
+        if (this.gameState.combat && winnerId && loserId) {
+            const winner = this.gameState.players.find((p) => p.id === winnerId);
+            const loser = this.gameState.players.find((p) => p.id === loserId);
+
+            if (winner && loser) {
+                const initialAttackerLife = this.gameState.combat.initialStats.attacker.life;
+                const initialDefenderLife = this.gameState.combat.initialStats.defender.life;
+
+                winner.stats.life = initialAttackerLife;
+                loser.stats.life = initialDefenderLife;
+            }
+        }
+        this.gameState.combat = undefined;
     }
 
-    private calculateNewCost(cost: number, neighborTileCost: number): number {
-        return cost + neighborTileCost;
+    decreaseSpeed(player: Player, grid: Grid, position: Position) {
+        const tile = grid.board[position.x][position.y];
+        const tileCost = TILE_COST.get(tile.tile) ?? 0;
+        if (player.stats?.speed) {
+            player.stats.speed -= tileCost;
+        }
     }
-
-    private isCostExceedsMaxSpeed(newCost: number, maxSpeed: number): boolean {
-        return newCost > maxSpeed;
-    }
-
-    private getCostKey(neighbor: Neighbor): string {
-        return `${neighbor.position.x},${neighbor.position.y}`;
-    }
-
-    private calculateTurns(turns: number, lastDirection?: string, currentDirection?: string): number {
-        return lastDirection && lastDirection !== currentDirection ? turns + 1 : turns;
-    }
-
-    private shouldAddToQueue(costs: Map<string, number>, costKey: string, newCost: number): boolean {
-        return !costs.has(costKey) || newCost < (costs.get(costKey) ?? Infinity);
-    }
-
-    private addToQueue(params: AddToQueueParams) {
-        const { queue, neighbor, newCost, path, newTurns, direction } = params;
-
-        queue.push({
-            position: { x: neighbor.position.x, y: neighbor.position.y },
-            cost: newCost,
-            path: { positions: [...path.positions, { x: neighbor.position.x, y: neighbor.position.y }], cost: newCost, turns: newTurns },
-            turns: newTurns,
-            lastDirection: direction,
-        });
+    
+    async delay(ms: number): Promise<void> {
+        return new Promise((resolve) => setTimeout(resolve, ms));
     }
 }
