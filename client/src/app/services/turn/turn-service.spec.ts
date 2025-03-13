@@ -24,7 +24,7 @@ describe('TurnService', () => {
     const setupMocks = () => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
-            player: mockPlayer,
+            player: mockPlayers[0],
             roomId: mockRoomId,
         });
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
@@ -54,7 +54,7 @@ describe('TurnService', () => {
 
     const triggerPlayerDisconnect = (quittingPlayerId: string) => {
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerDisconnect)?.[1];
-        if (handler) handler({ quittingPlayerId: quittingPlayerId });
+        if (handler) handler({ playerId: quittingPlayerId });
     };
 
     const triggerTimerEnd = (payload: unknown) => {
@@ -144,8 +144,6 @@ describe('TurnService', () => {
         timeSubject.next(0);
         timeSubject.next(0);
         expect(turnService.isMyTurn()).toBe(true);
-
-        turnService['currentTurn$'].next(mockPlayers[2]);
         triggerTurnUpdate(mockPlayers[1]);
         timeSubject.next(0);
         timeSubject.next(0);
@@ -193,10 +191,6 @@ describe('TurnService', () => {
 
     it('should return the player from the player service', () => {
         expect(turnService.getPlayer()).toEqual(mockPlayer);
-    });
-
-    it('should return blockPlaying$ observable', () => {
-        expect(turnService['blockPlaying$']).toBeTruthy();
     });
 
     it('should update quittingPlayerId when a PlayerDisconnect event is received', (done) => {

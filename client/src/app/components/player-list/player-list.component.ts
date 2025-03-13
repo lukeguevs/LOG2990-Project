@@ -10,6 +10,7 @@ import { Subscription } from 'rxjs';
     imports: [CommonModule],
     templateUrl: './player-list.component.html',
     styleUrl: './player-list.component.scss',
+    standalone: true,
 })
 export class PlayerListComponent implements OnDestroy, OnInit {
     players: Player[] = [];
