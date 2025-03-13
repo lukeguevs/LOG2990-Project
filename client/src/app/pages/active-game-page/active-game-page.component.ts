@@ -11,23 +11,23 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
+import { DebugComponent } from '@app/components/debug/debug.component';
 import { combineLatest, Subscription } from 'rxjs';
 import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, VsPopUpComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, DebugComponent, VsPopUpComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isSaving: boolean = false;
     players: Player[] | undefined = [];
     isTurnPopupVisible: boolean = false;
-    private currentActivePlayer: Player | undefined;
-
     isMyTurn: boolean = false;
     gameOver: boolean = false;
+    private currentActivePlayer: Player | undefined;
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;

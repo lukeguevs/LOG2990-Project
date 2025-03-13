@@ -180,10 +180,10 @@ describe('ItemBarComponent', () => {
 
         it('should handle drop event for starting point item correctly', () => {
             const mockElement = document.createElement('div');
-            mockElement.id = ItemId.ItemStartingPointRed;
+            mockElement.id = ItemId.ITEM_STARTING_POINT_RED;
             const event = {
                 dataTransfer: {
-                    getData: jasmine.createSpy().and.returnValue(ItemId.ItemStartingPointRed),
+                    getData: jasmine.createSpy().and.returnValue(ItemId.ITEM_STARTING_POINT_RED),
                 },
             } as unknown as DragEvent;
 
@@ -192,7 +192,7 @@ describe('ItemBarComponent', () => {
             component.onDrop(event);
 
             expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
-            expect(document.getElementById).toHaveBeenCalledWith(ItemId.ItemStartingPointRed);
+            expect(document.getElementById).toHaveBeenCalledWith(ItemId.ITEM_STARTING_POINT_RED);
             expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockElement, true);
             expect(dragDropServiceSpy.incrementStartCounter).toHaveBeenCalled();
         });

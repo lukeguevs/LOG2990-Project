@@ -47,6 +47,7 @@ export interface RoomData {
     players: Player[];
     selectedAvatars: string[];
     isLocked: boolean;
+    isDebug?: boolean;
     currentTurn?: Player;
 }
 
@@ -193,6 +194,10 @@ export interface SocketResponse {
 
 export interface LockResponse {
     isLocked: boolean;
+}
+
+export interface DebugResponse {
+    isDebug: boolean;
 }
 
 export interface SelectAvatarResponse {

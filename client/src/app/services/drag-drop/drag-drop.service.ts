@@ -32,14 +32,14 @@ export class DragDropService {
         this.startCounter.next(this.startCounter.value - 1);
     }
     incrementObject(item: HTMLElement): void {
-        if (item.id.includes(ItemId.ItemStartingPointRed)) {
+        if (item.id.includes(ItemId.ITEM_STARTING_POINT_RED)) {
             this.incrementStartCounter();
         } else if (/\d/.test(item.id)) {
             this.incrementItemCounter();
         }
     }
     decrementObject(item: HTMLElement) {
-        if (item.id.includes(ItemId.ItemStartingPointRed)) {
+        if (item.id.includes(ItemId.ITEM_STARTING_POINT_RED)) {
             this.decrementStartCounter();
         } else if (/\d/.test(item.id)) {
             this.decrementItemCounter();
@@ -92,7 +92,7 @@ export class DragDropService {
             }
         } else if (/\d/.test(draggedItem.id)) {
             this.itemCounter.next(this.itemCounter.value - 1);
-        } else if (draggedItem.id.includes(ItemId.ItemStartingPointRed)) {
+        } else if (draggedItem.id.includes(ItemId.ITEM_STARTING_POINT_RED)) {
             this.startCounter.next(this.startCounter.value - 1);
         }
         this.setIsDragging(false);
@@ -120,7 +120,7 @@ export class DragDropService {
     }
 
     giveItemId(id: string, grid: BoardCell[][]) {
-        if (id === ItemId.Item7 || id === ItemId.ItemStartingPointRed) {
+        if (id === ItemId.ITEM_7 || id === ItemId.ITEM_STARTING_POINT_RED) {
             const items: string[] = [];
             for (const row of grid) {
                 for (const tile of row) {

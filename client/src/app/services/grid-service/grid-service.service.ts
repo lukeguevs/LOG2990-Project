@@ -227,10 +227,10 @@ export class GridService {
         return cell;
     }
     private getElement(id: string) {
-        if (id.includes(ItemId.ItemStartingPointRed)) {
-            return document.getElementById(ItemId.ItemStartingPointRed);
-        } else if (id.includes(ItemId.Item7)) {
-            return document.getElementById(ItemId.Item7);
+        if (id.includes(ItemId.ITEM_STARTING_POINT_RED)) {
+            return document.getElementById(ItemId.ITEM_STARTING_POINT_RED);
+        } else if (id.includes(ItemId.ITEM_7)) {
+            return document.getElementById(ItemId.ITEM_7);
         } else return document.getElementById(id);
     }
     private updateTile(coords: Coords) {
