@@ -17,7 +17,7 @@ export class GameGateway {
     constructor(
         private combatService: CombatService,
         private startGameService: StartGameService,
-        private gameService : GameService,
+        private gameService: GameService,
         private readonly logger: Logger,
         private turnService: TurnService,
     ) {}

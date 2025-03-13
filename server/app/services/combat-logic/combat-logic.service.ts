@@ -4,15 +4,14 @@ import { GameState, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
 
- 
 @Injectable()
- export class CombatService {
+export class CombatService {
     private gameState: GameState = { players: [], activePlayerId: '', doors: [] };
 
-initGame(players: Player[]) {
+    initGame(players: Player[]) {
         this.gameState.players = players;
     }
- processPlayerAction(playerId: string, action: string, targetPosition?: Position) {
+    processPlayerAction(playerId: string, action: string, targetPosition?: Position) {
         if (this.gameState.activePlayerId !== playerId) return { error: 'Not your turn' };
 
         const player = this.gameState.players.find((p) => p.id === playerId);
@@ -151,9 +150,9 @@ initGame(players: Player[]) {
     }
 
     rollDice(numDice: number): number {
-        return Math.floor(Math.random() * numDice) + 1;;
+        return Math.floor(Math.random() * numDice) + 1;
     }
-    
+
     escape() {
         const escapeChance = Math.random() < ESCAPE_PERCENTAGE;
         return escapeChance ? { success: true } : { success: false };
@@ -174,4 +173,4 @@ initGame(players: Player[]) {
         }
         this.gameState.combat = undefined;
     }
- }
+}
