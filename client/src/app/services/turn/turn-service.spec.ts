@@ -79,8 +79,7 @@ describe('TurnService', () => {
     });
 
     it("should not send NextTurn event if it is not the current player's turn", () => {
-        // Set a different player as current player
-        mockPlayerService.player = mockPlayers[2];
+        turnService['currentTurn$'].next(mockPlayers[1]);
 
         turnService.nextTurn();
         expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
@@ -92,7 +91,6 @@ describe('TurnService', () => {
     });
 
     it("should not call nextTurn if it is not the current player's turn when TimerEnd is received", () => {
-        // Set a different player as current player
         turnService['currentTurn$'].next(mockPlayers[1]);
 
         triggerTimerEnd({ turnEnd: true });
@@ -110,10 +108,8 @@ describe('TurnService', () => {
     });
 
     it("should correctly check if it's the current player's turn", () => {
-        // Current player matches turn player
         expect(turnService.isMyTurn()).toBe(true);
 
-        // Different player's turn
         turnService['currentTurn$'].next(mockPlayers[2]);
         expect(turnService.isMyTurn()).toBe(false);
     });
