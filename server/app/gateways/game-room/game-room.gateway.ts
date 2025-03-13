@@ -13,6 +13,7 @@ import { ActiveGameEvents, DebugEvents, GameRoomEvents } from '@common/gateway-e
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
 import { TurnService } from '@app/services/turns/turn-service';
+import { DebugService } from '@app/services/debug/debug-service.service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -24,6 +25,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         private readonly logger: Logger,
         private gameRoomService: GameRoomService,
         private turnService: TurnService,
+        private debugService: DebugService,
     ) {}
     @SubscribeMessage(GameRoomEvents.JoinGame)
     handleJoinGame(client: Socket, payload: SocketPayload): void {
@@ -83,15 +85,14 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                 const player = this.turnService.setFirstTurn(payload.roomId, room.players);
                 this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
                 this.server.to(payload.roomId).emit(ActiveGameEvents.TurnUpdate, { player });
+                this.server.to(payload.roomId).emit(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
             }
         }
     }
     @SubscribeMessage(DebugEvents.ToggleDebug)
     handleToggleDebug(@MessageBody() data: SocketPayload) {
-        const room = this.gameRoomService.rooms.get(data.roomId);
-        this.logger.log(room.isDebug);
-        room.isDebug = !room.isDebug;
-        this.logger.log(`Room ${data.roomId} debug value : ${room.isDebug}`);
+        const room = this.debugService.toggleDebug(data.roomId);
+        this.logger.log(room.players);
         this.server.to(data.roomId).emit(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
     }
     afterInit() {
@@ -110,6 +111,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         if (player.roomId) {
             if (player.isHost) {
                 client.broadcast.to(player.roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
+                if (this.debugService.hostLeft(player.roomId)) {
+                    this.server.to(player.roomId).emit(DebugEvents.ToggleDebug, { isDebug: this.gameRoomService.rooms.get(roomId).isDebug });
+                }
                 this.gameRoomService.removeRoom(player.roomId);
             } else {
                 this.broadcastRoomUpdate(player.roomId);

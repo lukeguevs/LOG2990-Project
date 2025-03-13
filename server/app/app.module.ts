@@ -14,6 +14,7 @@ import { TimerGateway } from './gateways/timer/timer.gateway';
 import { GameService } from './services/action-logic/action-logic.service';
 import { CombatService } from './services/combat-logic/combat-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
+import { DebugService } from '@app/services/debug/debug-service.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -30,6 +31,19 @@ import { StartGameService } from './services/start-game/start-game.service';
         MongooseModule.forFeature([{ name: Game.name, schema: gameSchema }]),
     ],
     controllers: [BoardController, GameRoomController],
-    providers: [BoardService, Logger, GameRoomGateway, GameRoomService, StartGameService, GameService, GameGateway, TimerService, TimerGateway, CombatService, TurnService],
+    providers: [
+        BoardService,
+        Logger,
+        GameRoomGateway,
+        GameRoomService,
+        StartGameService,
+        GameService,
+        GameGateway,
+        TimerService,
+        TimerGateway,
+        CombatService,
+        TurnService,
+        DebugService,
+    ],
 })
 export class AppModule {}

@@ -3,11 +3,12 @@ import { GameRoomGateway } from './game-room.gateway';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameRoomEvents } from '@common/gateway-events';
+import { GameRoomEvents, DebugEvents } from '@common/gateway-events';
 import { VirtualPlayerTypes } from '@common/enums';
 import { TurnService } from '@app/services/turns/turn-service';
 import { TimerService } from '@app/services/time/time.service';
 import { mockRoom } from '@common/constants.spec';
+import { DebugService } from '@app/services/debug/debug-service.service';
 
 describe('GameRoomGateway', () => {
     let gateway: GameRoomGateway;
@@ -17,6 +18,7 @@ describe('GameRoomGateway', () => {
     let client: jest.Mocked<Socket>;
     let broadcastAvatarUpdate: jest.SpyInstance;
     let broadcastRoomUpdate: jest.SpyInstance;
+    let mockDebug: jest.Mocked<DebugService>;
 
     beforeEach(async () => {
         gameRoomService = {
@@ -32,6 +34,11 @@ describe('GameRoomGateway', () => {
         mockLogger = {
             log: jest.fn(),
         } as unknown as jest.Mocked<Logger>;
+
+        mockDebug = {
+            toggleDebug: jest.fn(),
+            hostLeft: jest.fn(),
+        } as unknown as jest.Mocked<DebugService>;
 
         mockServer = {
             to: jest.fn().mockReturnThis(),
@@ -61,6 +68,7 @@ describe('GameRoomGateway', () => {
                 { provide: Logger, useValue: mockLogger },
                 { provide: TurnService, useClass: TurnService },
                 { provide: TimerService, useClass: TimerService },
+                { provide: DebugService, useValue: mockDebug },
             ],
         }).compile();
 
@@ -76,117 +84,145 @@ describe('GameRoomGateway', () => {
         expect(gateway).toBeDefined();
     });
 
-    it('should handle join game', () => {
-        const payload = { roomId: 'room1' };
-        gameRoomService.hasRoom.mockReturnValue(true);
-
-        gateway.handleJoinGame(client, payload);
-
-        expect(client.join).toHaveBeenCalledWith(payload.roomId);
-    });
-
-    it('should handle avatar update', () => {
-        const payload = { roomId: 'room1' };
-
-        gateway.handleAvatarUpdate(payload);
-
-        expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
-    });
-
-    it('should handle room update', () => {
-        const payload = { roomId: 'room1' };
-        gameRoomService.rooms.set(payload.roomId, { players: [], selectedAvatars: [], playerMin: 1, playerMax: 4, isLocked: false });
-
-        gateway.handleRoomUpdate(payload);
-
-        expect(mockLogger.log).toHaveBeenCalled();
-        expect(broadcastRoomUpdate).toHaveBeenCalledWith(payload.roomId);
-    });
-
-    it('should handle kick player', () => {
-        const payload = { player: 'player1', roomId: 'room1' };
-        gameRoomService.hasRoom.mockReturnValue(true);
-        gameRoomService.kickPlayer.mockReturnValue(true);
-        mockServer.sockets.sockets.set(payload.player, client);
-
-        gateway.handleKickPlayer(payload);
-
-        expect(client.leave).toHaveBeenCalledWith(payload.roomId);
-        expect(client.emit).toHaveBeenCalledWith(GameRoomEvents.KickUpdate, { message: 'Vous avez été retiré de la partie' });
-        expect(broadcastRoomUpdate).toHaveBeenCalledWith(payload.roomId);
-        expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
-        expect(mockLogger.log).toHaveBeenCalledWith(`Player ${payload.player} kicked from room ${payload.roomId}`);
-    });
-
-    it('should handle toggle lock', () => {
-        const payload = { roomId: 'room1' };
-        gameRoomService.hasRoom.mockReturnValue(true);
-        gameRoomService.toggleLock.mockReturnValue(true);
-
-        gateway.handleToggleLock(payload);
-
-        expect(mockServer.to).toHaveBeenCalledWith(payload.roomId);
-    });
-
-    it('should handle add virtual player', () => {
-        const payload = { roomId: 'room1', type: VirtualPlayerTypes.AGRESSIVE };
-        gameRoomService.hasRoom.mockReturnValue(true);
-
-        gateway.handleAddVirtualPlayer(payload);
-
-        expect(gameRoomService.addVirtualPlayer).toHaveBeenCalledWith(payload.roomId, payload.type);
-        expect(broadcastRoomUpdate).toHaveBeenCalledWith(payload.roomId);
-        expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
-    });
-
-    it('should handle start game', () => {
-        const payload = { roomId: 'room1' };
-        gameRoomService.hasRoom.mockReturnValue(true);
-
-        gameRoomService.rooms.set(payload.roomId, mockRoom);
-
-        gateway.handleStartGame(payload);
-
-        expect(mockServer.to).toHaveBeenCalled();
-    });
-
-    it('should log after init', () => {
-        gateway.afterInit();
-        expect(mockLogger.log).toHaveBeenCalledWith('GameRoom WebSocket Gateway initialized');
-    });
-
-    it('should log client connection', () => {
-        gateway.handleConnection(client);
-        expect(mockLogger.log).toHaveBeenCalledWith(`Client connected: ${client.id}`);
-    });
-
-    it('should handle client disconnect', () => {
-        gameRoomService.removeClientFromRooms.mockReturnValue({ isHost: true, roomId: 'room1' });
-
-        gateway.handleDisconnect(client);
-
-        expect(mockLogger.log).toHaveBeenCalledWith(`Client disconnected: ${client.id}`);
-        expect(client.broadcast.to).toHaveBeenCalledWith('room1');
-        expect(gameRoomService.removeRoom).toHaveBeenCalledWith('room1');
-    });
-    it('should broadcast avatar update', () => {
+    describe('events', () => {
         const roomId = 'room1';
-        gameRoomService.rooms.set(roomId, { players: [], selectedAvatars: [], playerMin: 1, playerMax: 4, isLocked: false });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (gateway as any).broadcastAvatarUpdate(roomId);
-        expect(mockServer.to).toHaveBeenCalledWith(roomId);
-        expect(mockServer.to(roomId).emit).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate, {
+        const payload = { roomId, player: 'player1', type: VirtualPlayerTypes.AGRESSIVE };
+        const room = {
+            players: [],
             selectedAvatars: [],
+            playerMin: 1,
+            playerMax: 4,
+            isLocked: false,
+            isDebug: false,
+        };
+        it('should handle join game', () => {
+            gameRoomService.hasRoom.mockReturnValue(true);
+
+            gateway.handleJoinGame(client, payload);
+
+            expect(client.join).toHaveBeenCalledWith(payload.roomId);
         });
-    });
-    it('should handle client disconnect for non-host', () => {
-        const roomId = 'room1';
-        gameRoomService.removeClientFromRooms.mockReturnValue({ isHost: false, roomId });
 
-        gateway.handleDisconnect(client);
+        it('should handle avatar update', () => {
+            gateway.handleAvatarUpdate(payload);
 
-        expect(mockLogger.log).toHaveBeenCalledWith(`Client disconnected: ${client.id}`);
-        expect(broadcastRoomUpdate).toHaveBeenCalledWith(roomId);
-        expect(broadcastAvatarUpdate).toHaveBeenCalledWith(roomId);
+            expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
+        });
+
+        it('should handle room update', () => {
+            gameRoomService.rooms.set(payload.roomId, room);
+
+            gateway.handleRoomUpdate(payload);
+
+            expect(mockLogger.log).toHaveBeenCalled();
+            expect(broadcastRoomUpdate).toHaveBeenCalledWith(payload.roomId);
+        });
+
+        it('should handle kick player', () => {
+            gameRoomService.hasRoom.mockReturnValue(true);
+            gameRoomService.kickPlayer.mockReturnValue(true);
+            mockServer.sockets.sockets.set(payload.player, client);
+
+            gateway.handleKickPlayer(payload);
+
+            expect(client.leave).toHaveBeenCalledWith(payload.roomId);
+            expect(client.emit).toHaveBeenCalledWith(GameRoomEvents.KickUpdate, { message: 'Vous avez été retiré de la partie' });
+            expect(broadcastRoomUpdate).toHaveBeenCalledWith(payload.roomId);
+            expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
+            expect(mockLogger.log).toHaveBeenCalledWith(`Player ${payload.player} kicked from room ${payload.roomId}`);
+        });
+
+        it('should handle toggle lock', () => {
+            gameRoomService.hasRoom.mockReturnValue(true);
+            gameRoomService.toggleLock.mockReturnValue(true);
+
+            gateway.handleToggleLock(payload);
+
+            expect(mockServer.to).toHaveBeenCalledWith(payload.roomId);
+        });
+
+        it('should handle add virtual player', () => {
+            gameRoomService.hasRoom.mockReturnValue(true);
+
+            gateway.handleAddVirtualPlayer(payload);
+
+            expect(gameRoomService.addVirtualPlayer).toHaveBeenCalledWith(payload.roomId, payload.type);
+            expect(broadcastRoomUpdate).toHaveBeenCalledWith(payload.roomId);
+            expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
+        });
+
+        it('should handle start game', () => {
+            gameRoomService.hasRoom.mockReturnValue(true);
+
+            gameRoomService.rooms.set(payload.roomId, mockRoom);
+
+            gateway.handleStartGame(payload);
+
+            expect(mockServer.to).toHaveBeenCalled();
+        });
+
+        it('should handle toggle debug', () => {
+            gameRoomService.rooms.set(payload.roomId, room);
+            mockDebug.toggleDebug.mockReturnValue(room);
+
+            gateway.handleToggleDebug(payload);
+
+            expect(mockDebug.toggleDebug).toHaveBeenCalledWith(payload.roomId);
+            expect(mockServer.to).toHaveBeenCalledWith(payload.roomId);
+            expect(mockServer.to(payload.roomId).emit).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
+        });
+
+        it('should handle host leaving the room', () => {
+            gameRoomService.rooms.set(roomId, room);
+            gameRoomService.removeClientFromRooms.mockReturnValue({ isHost: true, roomId });
+            mockDebug.hostLeft.mockReturnValue(true);
+            jest.spyOn(gameRoomService.rooms, 'get').mockReturnValue(room);
+
+            gateway.handleDisconnect(client);
+
+            expect(mockDebug.hostLeft).toHaveBeenCalledWith(roomId);
+            expect(mockServer.to).toHaveBeenCalledWith(roomId);
+            expect(mockServer.to(roomId).emit).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { isDebug: false });
+        });
+
+        it('should log after init', () => {
+            gateway.afterInit();
+            expect(mockLogger.log).toHaveBeenCalledWith('GameRoom WebSocket Gateway initialized');
+        });
+
+        it('should log client connection', () => {
+            gateway.handleConnection(client);
+            expect(mockLogger.log).toHaveBeenCalledWith(`Client connected: ${client.id}`);
+        });
+
+        it('should handle client disconnect', () => {
+            gameRoomService.removeClientFromRooms.mockReturnValue({ isHost: true, roomId: 'room1' });
+
+            gateway.handleDisconnect(client);
+
+            expect(mockLogger.log).toHaveBeenCalledWith(`Client disconnected: ${client.id}`);
+            expect(client.broadcast.to).toHaveBeenCalledWith('room1');
+            expect(gameRoomService.removeRoom).toHaveBeenCalledWith('room1');
+        });
+
+        it('should broadcast avatar update', () => {
+            gameRoomService.rooms.set(roomId, room);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (gateway as any).broadcastAvatarUpdate(roomId);
+            expect(mockServer.to).toHaveBeenCalledWith(roomId);
+            expect(mockServer.to(roomId).emit).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate, {
+                selectedAvatars: [],
+            });
+        });
+
+        it('should handle client disconnect for non-host', () => {
+            gameRoomService.removeClientFromRooms.mockReturnValue({ isHost: false, roomId });
+
+            gateway.handleDisconnect(client);
+
+            expect(mockLogger.log).toHaveBeenCalledWith(`Client disconnected: ${client.id}`);
+            expect(broadcastRoomUpdate).toHaveBeenCalledWith(roomId);
+            expect(broadcastAvatarUpdate).toHaveBeenCalledWith(roomId);
+        });
     });
 });
