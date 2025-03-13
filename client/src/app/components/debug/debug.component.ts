@@ -1,7 +1,8 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnDestroy } from '@angular/core';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { DebugState } from '@app/enums/Debug';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-debug',
@@ -10,15 +11,19 @@ import { DebugState } from '@app/enums/Debug';
     standalone: true,
     styleUrl: './debug.component.scss',
 })
-export class DebugComponent {
+export class DebugComponent implements OnDestroy {
     private debug: string = DebugState.OFF;
+    private destroy$ = new Subject<void>();
     constructor(
         private debugService: DebugService,
         private playerService: PlayerService,
     ) {
-        this.debugService.getDebug().subscribe((isDebug) => {
-            this.debug = isDebug ? DebugState.ON : DebugState.OFF;
-        });
+        this.debugService
+            .getDebug()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((isDebug) => {
+                this.debug = isDebug ? DebugState.ON : DebugState.OFF;
+            });
     }
     @HostListener('document:keydown.d')
     toggleDebug() {
@@ -26,6 +31,11 @@ export class DebugComponent {
             this.debugService.toggleDebug(this.playerService.roomId);
         }
     }
+    ngOnDestroy() {
+        this.destroy$.next();
+        this.destroy$.complete();
+    }
+
     getDebug() {
         return this.debug;
     }
