@@ -27,7 +27,7 @@ describe('TurnService', () => {
         });
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
         mockTimeService = jasmine.createSpyObj('TimeService', ['resetTimer', 'getTimeObservable']);
-        mockTimeService.getTimeObservable.and.returnValue(of(0)); // Default to time=0
+        mockTimeService.getTimeObservable.and.returnValue(of(0));
     };
 
     const setupService = () => {
@@ -48,6 +48,11 @@ describe('TurnService', () => {
         if (handler) handler({ player });
     };
 
+    const triggerPlayerDisconnect = (players: Player[]) => {
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerDisconnect)?.[1];
+        if (handler) handler({ remainingPlayers: players });
+    };
+
     const triggerTimerEnd = (payload: unknown) => {
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === TimerEvents.TimerEnd)?.[1];
         if (handler) handler(payload);
@@ -57,6 +62,13 @@ describe('TurnService', () => {
         setupMocks();
         setupService();
         turnService['currentTurn$'].next(mockPlayers[0]);
+    });
+
+    it('should initially have blockPlaying as false', (done) => {
+        turnService.blockPlaying.subscribe((blockPlaying) => {
+            expect(blockPlaying).toBe(false);
+            done();
+        });
     });
 
     it('should create the TurnService and setup listeners', () => {
@@ -72,6 +84,7 @@ describe('TurnService', () => {
             expect(currentTurn).toEqual(mockPlayers[0]);
         });
     });
+
 
     it("should send NextTurn event when nextTurn is called and it is the player's turn", () => {
         turnService.nextTurn();
@@ -113,4 +126,23 @@ describe('TurnService', () => {
         turnService['currentTurn$'].next(mockPlayers[2]);
         expect(turnService.isMyTurn()).toBe(false);
     });
+
+    it('should return the player from the player service', () => {
+        expect(turnService.getPlayer()).toEqual(mockPlayer);
+    });
+
+    it('should return blockPlaying$ observable', () => {
+        expect(turnService['blockPlaying$']).toBeTruthy();
+    });
+
+    it('should change remainingPlayers$ when PlayerDisconnect event is received', (done) => {
+        const players = [mockPlayers[1], mockPlayers[2]];
+        triggerPlayerDisconnect(players);
+
+        turnService.getRemainingPlayers().subscribe((remainingPlayers) => {
+            expect(remainingPlayers).toEqual(players);
+            done();
+        });
+    });
+
 });
