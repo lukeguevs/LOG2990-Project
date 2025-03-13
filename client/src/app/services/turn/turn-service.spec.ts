@@ -5,7 +5,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { AlertService } from '@app/services/alert/alert.service';
 import { TimeService } from '@app/services/time/time.service';
 import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
-import { Player, TimerEndPayload } from '@common/interfaces';
+import { Player } from '@common/interfaces';
 import { mockPlayers } from '@common/constants.spec';
 import { BehaviorSubject } from 'rxjs';
 import { TURN_DELAY, TURN_TIME } from '@common/constants';
@@ -29,11 +29,9 @@ describe('TurnService', () => {
         });
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
 
-        // Create a subject to control time emission in tests
         timeSubject = new BehaviorSubject<number>(TURN_DELAY);
         mockTimeService = jasmine.createSpyObj('TimeService', ['resetTimer', 'getTimeObservable']);
         mockTimeService.getTimeObservable.and.returnValue(timeSubject.asObservable());
-        mockTimeService.getTimeObservable.and.returnValue(of(0));
     };
 
     const setupService = () => {
