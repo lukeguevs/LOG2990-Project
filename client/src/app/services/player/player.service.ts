@@ -90,7 +90,7 @@ export class PlayerService implements OnDestroy {
         this.http.post<CreateGameResponse>(`${GAME_ROOM_URL}/create`, { gameId }).subscribe({
             next: (response) => {
                 if (response.roomId) {
-                    this.roomId = response.roomId;
+                    this._roomId = response.roomId;
                     this.joinGame(this.roomId, true);
                     this.router.navigate(['/stats/', this.roomId]).then();
                 }
@@ -132,7 +132,7 @@ export class PlayerService implements OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe((isConnected) => {
                 if (!isConnected) {
-                    if (this.roomId) {
+                    if (this._roomId) {
                         this.reset();
                         this.router.navigate(['/home']).then(() => {
                             this.alertService.alert('Vous avez quitté la partie');

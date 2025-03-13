@@ -27,6 +27,7 @@ describe('StartGameService', () => {
         } as unknown as BoardService;
 
         combatService = {
+            startCombat: jest.fn(),
             initGame: jest.fn(),
         } as unknown as CombatService;
 
@@ -73,9 +74,8 @@ describe('StartGameService', () => {
 
     it('should place players on starting points', async () => {
         (service as StartGameService).players = [...MOCK_PLAYERS];
-        const game = GAME_DATA;
 
-        jest.spyOn(service, 'getGame').mockResolvedValue(game);
+        jest.spyOn(service, 'getGame').mockResolvedValue(GAME_DATA);
 
         await service.placePlayersOnStartingPoints();
 
