@@ -18,12 +18,9 @@ export class DebugComponent implements OnDestroy {
         private debugService: DebugService,
         private playerService: PlayerService,
     ) {
-        this.debugService
-            .getDebug()
-            .pipe(takeUntil(this.destroy$))
-            .subscribe((isDebug) => {
-                this.debug = isDebug ? DebugState.ON : DebugState.OFF;
-            });
+        this.debugService.isDebug.pipe(takeUntil(this.destroy$)).subscribe((isDebug) => {
+            this.debug = isDebug ? DebugState.ON : DebugState.OFF;
+        });
     }
     @HostListener('document:keydown.d')
     toggleDebug() {

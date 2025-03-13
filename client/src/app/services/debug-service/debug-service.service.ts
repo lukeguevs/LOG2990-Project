@@ -12,11 +12,11 @@ export class DebugService {
     constructor(private socketService: SocketService) {
         this.debugListener();
     }
+    get isDebug(): Observable<boolean> {
+        return this.isDebugSubject.asObservable();
+    }
     toggleDebug(roomId: string) {
         this.socketService.sendMessage<SocketPayload>(DebugEvents.ToggleDebug, { roomId });
-    }
-    getDebug(): Observable<boolean> {
-        return this.isDebugSubject.asObservable();
     }
     debugListener() {
         this.socketService.on<DebugResponse>(DebugEvents.ToggleDebug, (response) => {
