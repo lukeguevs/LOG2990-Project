@@ -68,7 +68,7 @@ export class TurnService {
             });
 
             this.gameRoomService.rooms.delete(roomId);
-            return;
+            return true;
         }
         if (room.currentTurn?.id === quittingPlayerId) {
             this.nextTurn(roomId);
