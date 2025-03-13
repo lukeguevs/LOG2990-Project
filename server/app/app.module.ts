@@ -15,6 +15,7 @@ import { TimerGateway } from './gateways/timer/timer.gateway';
 import { GameService } from './services/action-logic/action-logic.service';
 import { CombatService } from './services/combat-logic/combat-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
+
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -32,7 +33,6 @@ import { StartGameService } from './services/start-game/start-game.service';
     ],
     controllers: [BoardController, GameRoomController],
     providers: [
-        
         BoardService,
         Logger,
         GameRoomGateway,
@@ -45,7 +45,6 @@ import { StartGameService } from './services/start-game/start-game.service';
         CombatService,
         TurnService,
         DebugService,
-    ,
     ],
 })
 export class AppModule {}
