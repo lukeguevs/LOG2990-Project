@@ -207,6 +207,7 @@ export interface CombatAction {
 }
 
 export interface MovePlayer {
+    roomId: string;
     grid: Grid;
     player: Player;
     path: Path;

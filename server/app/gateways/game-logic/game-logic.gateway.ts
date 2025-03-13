@@ -35,7 +35,7 @@ export class GameGateway {
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
         const movingPlayer = data.player;
 
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
 
         for (let i = 0; i < data.path.positions.length; i++) {
             const nextPosition = data.path.positions[i];
@@ -49,11 +49,11 @@ export class GameGateway {
 
             await this.gameService.delay(MOVEMENT_DELAY);
 
-            this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
+            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
             movingPlayer.position = nextPosition;
             this.gameService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
         }
 
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 }

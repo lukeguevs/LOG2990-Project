@@ -34,22 +34,15 @@ export class ActiveGridComponent implements OnInit {
     ngOnInit() {
         this.activeGridService.loadGrid(this.playerService.roomId);
         this.activeGridService.grid$.subscribe((grid) => {
-            if (grid) this._grid = grid;
-        });
+            if (grid) {
+                this._grid = grid;
+                this.gridInitialized.emit(grid);
+            }
+        });        
     }
-    async tileClick(event: Position) {
-        if (!this._grid) return;
 
-        const position = event;
-        const cell = this._grid.board[position.x][position.y];
-
-        if (cell.player && !this.activeGridService.selectedPlayerPosition && !this.activeGridService.isMoving && this.isCurrentUserPlayer(position.x, position.y)) {
-            this.activeGridService.selectPlayer(position);
-        } 
-        else if (this.activeGridService.selectedPlayer) {
-            const path = this.playerMovementService.getShortestPath(this.activeGridService.selectedPlayer, position);
-            this.activeGridService.moveSelectedPlayer(path);
-        }
+    tileClick(event: MouseEvent, position: Position) {
+        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentUserPlayer.bind(this));
     }
 
     isDefined() {
