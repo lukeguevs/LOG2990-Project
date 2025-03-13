@@ -26,19 +26,19 @@ export class GameGateway {
     handlePlayerAction(@MessageBody() data: PlayerAction) {
         this.logger.log(`Action for player: ${data.playerId}`);
         const result = this.combatService.processPlayerAction(data.playerId, data.action);
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.CombatInitiated, result);
+        this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: CombatAction) {
         const result = this.combatService.processCombatAction(data.playerId, data.action);
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.CombatUpdate, result);
+        this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
         const path = await this.gameService.getShortestPath(data.grid, data.player, data.position);
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.PlayerPath, { player: data.player, path });
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerPath, { player: data.player, path });
     }
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)

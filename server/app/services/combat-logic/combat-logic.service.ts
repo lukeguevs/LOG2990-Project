@@ -11,6 +11,7 @@ export class CombatService {
     initGame(players: Player[]) {
         this.gameState.players = players;
     }
+    
     processPlayerAction(playerId: string, action: string, targetPosition?: Position) {
         if (this.gameState.activePlayerId !== playerId) return { error: 'Not your turn' };
 

@@ -3,6 +3,7 @@ import { AVATARS } from '@common/avatar';
 import { BASE_STAT, DIGIT_MULTIPLIER, HALF_PERCENTAGE, ID_LENGTH, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
 import { Player, PlayerDisconnect, RoomData, Stats } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
@@ -20,6 +21,13 @@ export class GameRoomService {
     getPlayers(roomId: string): Player[] {
         const room = this._rooms.get(roomId);
         return room.players;
+    }
+
+    setStartingPoints(roomId: string, startingPoint: Position, player:Player): void {
+        const room = this._rooms.get(roomId);
+        const playerIndex = room.players.findIndex(p => p.id === player.id);
+        room.players[playerIndex].startingPoint = startingPoint;
+        room.players[playerIndex].position = startingPoint;
     }
 
     async createGameRoom(gameId: string): Promise<string> {

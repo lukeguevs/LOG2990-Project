@@ -32,6 +32,7 @@ export class BoardController {
 
     @Post('/start')
     async startGame(@Body('roomId') roomId: string, @Res() response: Response): Promise<void> {
+        this.logger.log(roomId);
         while (this.gameLocks.get(roomId)) {
             await new Promise((resolve) => setTimeout(resolve, TIME_DELAY));
         }
@@ -43,8 +44,7 @@ export class BoardController {
 
             try {
                 this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
-                this.startGameService.initPlayers(roomId);
-                const map = (await this.startGameService.placePlayersOnStartingPoints()) as Grid;
+                const map = (await this.startGameService.placePlayersOnStartingPoints(roomId)) as Grid;
 
                 this.activeGames.set(roomId, map);
                 response.status(HttpStatus.OK).json(map);

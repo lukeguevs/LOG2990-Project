@@ -18,6 +18,7 @@ export interface Player {
     victories?: number;
     position?: Position;
     lastDirection?: Directions.LEFT | Directions.RIGHT;
+    startingPoint?: Position;
 }
 export interface Door {
     state: DoorState.OPEN | DoorState.CLOSED;
@@ -48,7 +49,7 @@ export interface RoomData {
     selectedAvatars: string[];
     isLocked: boolean;
     currentTurn?: Player;
-    gameState: GameState;
+    gameState?: GameState;
 }
 
 export interface CreateGameResponse {
@@ -200,7 +201,8 @@ export interface SelectAvatarResponse {
     player: Player;
 }
 
-export interface PlayerAction {
+export interface PlayerAction extends SocketPayload{
+    roomId: string;
     playerId: string;
     action: Actions;
 }
@@ -208,12 +210,14 @@ export interface PlayerAction {
 export interface CombatAction {
     playerId: string;
     action: Actions.ATTACK | Actions.ESCAPE;
+    roomId: string;
 }
 
-export interface MovePlayer {
+export interface MovePlayer extends SocketPayload{
     grid: Grid;
     player: Player;
     position: Position;
+    roomId: string;
 }
 
 export interface PlayerPath {

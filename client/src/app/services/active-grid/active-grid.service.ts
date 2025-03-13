@@ -1,5 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
@@ -7,8 +9,7 @@ import { Grid, Player, PlayerPath } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { Router } from '@angular/router';
-import { AlertService } from '@app/services/alert/alert.service';
+import { PlayerService } from '../player/player.service';
 
 @Injectable({
     providedIn: 'root',
@@ -26,6 +27,7 @@ export class ActiveGridService {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private alertService: AlertService,
+        private playerService: PlayerService
     ) {}
 
     reset() {
@@ -83,6 +85,7 @@ export class ActiveGridService {
             grid,
             player: this.selectedPlayer,
             position,
+            roomId: this.playerService.roomId
         });
 
         this.selectedPlayer = undefined;

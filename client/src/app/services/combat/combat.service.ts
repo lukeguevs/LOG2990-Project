@@ -114,8 +114,8 @@ export class CombatService {
         this.socketService.sendMessage('combatAction', { playerId: player.id, action });
     }
 
-    sendCombatInit(player: Player, action: string) {
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action });
+    sendCombatInit(roomId:string, player: Player, action: string) {
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId });
     }
 
     onCombatUpdate(): Observable<unknown> {

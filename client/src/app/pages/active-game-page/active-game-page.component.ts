@@ -3,16 +3,17 @@ import { ActiveGridComponent } from '@app/components/active-grid/active-grid.com
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
+import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
 import { combineLatest, Subscription } from 'rxjs';
-import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
@@ -40,6 +41,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private combatService: CombatService,
         private turnService: TurnService,
         private gameOverService: GameOverService,
+        private playerService: PlayerService
     ) {}
 
     getAdjacentPlayer() {
@@ -81,7 +83,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     startCombat(){
-        this.combatService.sendCombatInit(this.currentActivePlayer as Player,Actions.START_COMBAT)
+        this.combatService.sendCombatInit(this.playerService.roomId,this.currentActivePlayer as Player,Actions.START_COMBAT);
         this.vsPopUpComponent.initiateFight();
     }
 
