@@ -30,6 +30,11 @@ export class GameRoomService {
         room.players[playerIndex].position = startingPoint;
     }
 
+    // setGameState(roomId: string){
+    //     const room = this.rooms.get(roomId);
+    //     room.gameState.players = [...this.getPlayers(roomId)];
+    // }
+
     async createGameRoom(gameId: string): Promise<string> {
         const size = (await this.gameService.getGameById(gameId)).gridSize;
         const roomId = this.generateUniqueRoomId();

@@ -9,7 +9,6 @@ import { Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { PlayerService } from '../player/player.service';
 
 @Injectable({
     providedIn: 'root',
@@ -29,7 +28,6 @@ export class ActiveGridService {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private alertService: AlertService,
-        private playerService: PlayerService
     ) {}
 
     reset() {

@@ -4,7 +4,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Player } from '@common/interfaces';
+import { Grid, Player, PlayerAction } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Observable, Subscription } from 'rxjs';
 
@@ -115,7 +115,8 @@ export class CombatService {
     }
 
     sendCombatInit(roomId:string, player: Player, action: string) {
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId });
+        const defender = this.attackedPlayer?.position;
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId , targetPosition: defender });
     }
 
     onCombatUpdate(): Observable<unknown> {
@@ -127,12 +128,10 @@ export class CombatService {
         });
     }
 
-    onCombatStarted(): Observable<unknown> {
-        return new Observable((observer) => {
-            const callback = (data: unknown) => observer.next(data);
-            this.socketService.on('combatInitiated', callback);
-
-            return () => this.socketService.off('combatInitiated', callback);
+    onCombatStarted(){
+        this.socketService.on<PlayerAction>(ActiveGameEvents.CombatInitiated, (data) => {
+            console.log("Combat event received:", data);            
         });
     }
+    
 }

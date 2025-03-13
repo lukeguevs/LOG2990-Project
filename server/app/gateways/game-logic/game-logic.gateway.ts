@@ -1,11 +1,10 @@
 import { GameService } from '@app/services/action-logic/action-logic.service';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
-import { StartGameService } from '@app/services/start-game/start-game.service';
 import { TurnService } from '@app/services/turns/turn-service';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
 import { MOVEMENT_DELAY } from '@common/constants';
 import { Directions } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -25,8 +24,8 @@ export class GameGateway {
 
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
-        this.logger.log(`Action for player: ${data.playerId}`);
-        const result = this.combatService.processPlayerAction(data.playerId, data.action);
+        this.logger.log(`Action for player: ${data.targetPosition}`);
+        const result = this.combatService.handleStartCombat(data.playerId,  data.roomId, data.targetPosition);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 

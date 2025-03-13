@@ -2,8 +2,6 @@ import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
 import { ItemTypes } from '@common/enums';
-import { Player } from '@common/interfaces';
-import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -16,6 +14,7 @@ export class StartGameService {
 
     async getGame(roomId: string) {
         const roomData = this.gameRoom.rooms.get(roomId);
+        // this.gameRoom.setGameState(roomId);
         return await this.boardService.getGameById(roomData.mapId);
     }
 

@@ -19,6 +19,7 @@ export interface Player {
     position?: Position;
     lastDirection?: Directions.LEFT | Directions.RIGHT;
     startingPoint?: Position;
+    escapeAttempts?: 0; 
 }
 export interface Door {
     state: DoorState.OPEN | DoorState.CLOSED;
@@ -28,7 +29,6 @@ export interface Combat {
   attacker: string;
   defender: string;
   turn: string;
-  escapeAttempts: { [playerId: string]: number };
   initialStats: {
       attacker: { life: number };
       defender: { life: number };
@@ -36,8 +36,6 @@ export interface Combat {
 }
 export interface GameState {
   players: Player[];
-  activePlayerId: string;
-  doors: Door[];
   combat?: Combat;
 }
 
@@ -205,6 +203,7 @@ export interface PlayerAction extends SocketPayload{
     roomId: string;
     playerId: string;
     action: Actions;
+    targetPosition: Position;
 }
 
 export interface CombatAction {

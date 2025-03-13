@@ -1,6 +1,7 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { CombatService } from '@app/services/combat/combat.service';
 //import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -28,7 +29,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
         private playerMovementService: PlayerMovementService,
-        //private combatService: CombatService,
+        private combatService: CombatService,
     ) {}
 
     get grid() {
@@ -36,6 +37,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
+        this.combatService.onCombatStarted();
         this.activeGridService.loadGrid(this.playerService.roomId);
         this.activeGridService.grid$.subscribe((grid) => {
             if (grid) {
@@ -53,6 +55,17 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     tileClick(event: MouseEvent, position: Position) {
         this.activeGridService.handleClick(event, position, this._grid, this.isCurrentUserPlayer.bind(this));
+    }
+
+    onTileDoubleClick(event: Position) {
+        const { x, y } = event;
+        const cell = this._grid.board[x][y];
+        if (cell.canCombat) {
+            this.combatService.isCombat = true;
+        } else {
+            this.combatService.isCombat = false;
+        }
+ 
     }
 
     isDefined() {

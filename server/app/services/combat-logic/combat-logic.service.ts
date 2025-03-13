@@ -1,108 +1,95 @@
 import { ESCAPE_PERCENTAGE } from '@common/constants';
-import { Actions, DoorState } from '@common/enums';
+import { Actions } from '@common/enums';
 import { GameState, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
+import { GameRoomService } from '../game-room/game-room.service';
 
 @Injectable()
 export class CombatService {
-    private gameState: GameState = { players: [], activePlayerId: '', doors: [] };
-
-    initGame(players: Player[]) {
-        this.gameState.players = players;
-    }
+    private gameState: GameState = { players: []};
+    constructor(private gameRoomService: GameRoomService){}
     
-    processPlayerAction(playerId: string, action: string, targetPosition?: Position) {
-        if (this.gameState.activePlayerId !== playerId) return { error: 'Not your turn' };
+    // handleOpenDoor(targetPosition?: Position) {
+    //     if (!targetPosition) return { error: 'Target position is required' };
 
-        const player = this.gameState.players.find((p) => p.id === playerId);
-        if (!player) return { error: 'Player not found' };
+    //     const door = this.gameState.doors.find((d) => d.position.x === targetPosition.x && d.position.y === targetPosition.y);
+    //     if (door && door.state === DoorState.CLOSED) {
+    //         door.state = DoorState.OPEN;
+    //         return { success: 'Door opened', gameState: this.gameState };
+    //     } else {
+    //         return { error: 'No door at this position or already open' };
+    //     }
+    // }
 
-        switch (action) {
-            case Actions.OPEN_DOOR:
-                return this.handleOpenDoor(targetPosition);
+    // handleCloseDoor(targetPosition?: Position) {
+    //     if (!targetPosition) return { error: 'Target position is required' };
 
-            case Actions.CLOSE_DOOR:
-                return this.handleCloseDoor(targetPosition);
+    //     const door = this.gameState.doors.find((d) => d.position.x === targetPosition.x && d.position.y === targetPosition.y);
+    //     if (door && door.state === DoorState.OPEN) {
+    //         const playersAtDoor = this.gameState.players.filter((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
+    //         if (playersAtDoor.length === 0) {
+    //             door.state = DoorState.CLOSED;
+    //             return { success: 'Door closed', gameState: this.gameState };
+    //         } else {
+    //             return { error: 'Cannot close door, players are on this tile' };
+    //         }
+    //     } else {
+    //         return { error: 'No open door at this position' };
+    //     }
+    // }
 
-            case Actions.START_COMBAT:
-                return this.handleStartCombat(playerId, targetPosition);
-
-            default:
-                return this.gameState;
-        }
-    }
-
-    handleOpenDoor(targetPosition?: Position) {
+    handleStartCombat(playerId: string,roomId: string, targetPosition?: Position ) {
         if (!targetPosition) return { error: 'Target position is required' };
-
-        const door = this.gameState.doors.find((d) => d.position.x === targetPosition.x && d.position.y === targetPosition.y);
-        if (door && door.state === DoorState.CLOSED) {
-            door.state = DoorState.OPEN;
-            return { success: 'Door opened', gameState: this.gameState };
-        } else {
-            return { error: 'No door at this position or already open' };
-        }
-    }
-
-    handleCloseDoor(targetPosition?: Position) {
-        if (!targetPosition) return { error: 'Target position is required' };
-
-        const door = this.gameState.doors.find((d) => d.position.x === targetPosition.x && d.position.y === targetPosition.y);
-        if (door && door.state === DoorState.OPEN) {
-            const playersAtDoor = this.gameState.players.filter((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
-            if (playersAtDoor.length === 0) {
-                door.state = DoorState.CLOSED;
-                return { success: 'Door closed', gameState: this.gameState };
-            } else {
-                return { error: 'Cannot close door, players are on this tile' };
-            }
-        } else {
-            return { error: 'No open door at this position' };
-        }
-    }
-
-    handleStartCombat(playerId: string, targetPosition?: Position) {
-        if (!targetPosition) return { error: 'Target position is required' };
-
-        const enemy = this.gameState.players.find((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
+        const room = this.gameRoomService.rooms.get(roomId);
+        const enemy = room.players.find((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
         if (enemy && enemy.id !== playerId) {
-            this.startCombat(playerId, enemy.id);
-            return { success: 'Combat started', gameState: this.gameState };
+            const result = this.startCombat(playerId, enemy.id, roomId);
+            return { success: 'Combat Started',result};
         } else {
             return { error: 'No adjacent enemy found' };
         }
     }
 
-    startCombat(attackerId: string, defenderId: string) {
-        const attacker = this.gameState.players.find((p) => p.id === attackerId);
-        const defender = this.gameState.players.find((p) => p.id === defenderId);
-
+    startCombat(attackerId: string, defenderId: string, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (!room) return { error: 'Room not found' };
+    
+        const attacker = room.players.find((p) => p.id === attackerId);
+        const defender = room.players.find((p) => p.id === defenderId);
+    
         if (!attacker || !defender) return { error: 'Combatants not found' };
-
-        if (!this.gameState.combat?.escapeAttempts) {
-            this.gameState.combat.escapeAttempts = {};
+    
+        if (!room.gameState) {
+            room.gameState = { players: room.players };
         }
-
+    
+        if (!room.gameState.combat) {
+            room.gameState.combat = {
+                attacker: attackerId,
+                defender: defenderId,
+                turn: '',
+                initialStats: {
+                    attacker: { life: attacker.stats.life },
+                    defender: { life: defender.stats.life },
+                }
+            };
+        }
+    
         const firstTurnPlayer =
-            attacker.stats.speed > defender.stats.speed || (attacker.stats.speed === defender.stats.speed && attackerId === attackerId)
+            attacker.stats.maxSpeed > defender.stats.maxSpeed
                 ? attackerId
-                : defenderId;
-
-        this.gameState.combat = {
-            attacker: attackerId,
-            defender: defenderId,
-            turn: firstTurnPlayer,
-            initialStats: {
-                attacker: { life: attacker.stats.life },
-                defender: { life: defender.stats.life },
-            },
-            escapeAttempts: this.gameState.combat.escapeAttempts,
-        };
-
-        return { success: 'Combat started', gameState: this.gameState };
+                : defender.stats.maxSpeed > attacker.stats.maxSpeed
+                ? defenderId
+                : Math.random() < 0.5
+                ? attackerId
+                : defenderId; 
+        
+        room.gameState.combat.turn = firstTurnPlayer;
+    
+        return { success: 'Combat started', gameState: room.gameState };
     }
-
+    
     processCombatAction(playerId: string, action: Actions.ATTACK | Actions.ESCAPE) {
         const combat = this.gameState.combat;
         if (!combat || combat.turn !== playerId) return { error: 'Not your turn' };
@@ -122,14 +109,14 @@ export class CombatService {
                 }
             }
         } else if (action === Actions.ESCAPE) {
-            const escapeCount = combat.escapeAttempts[playerId] || 0;
+            const escapeCount = attacker.escapeAttempts[playerId] || 0;
             if (escapeCount >= 2) {
                 return { error: 'Escape attempts exceeded, try again next combat' };
             }
 
             const escapeResult = this.escape();
             if (escapeResult.success) {
-                combat.escapeAttempts[playerId] = escapeCount + 1;
+                attacker.escapeAttempts[playerId] = escapeCount + 1;
 
                 this.endCombat(null, null);
                 return { success: 'Escape succeeded', gameState: this.gameState };
