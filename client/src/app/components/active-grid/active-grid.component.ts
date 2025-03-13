@@ -1,7 +1,7 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-import { CombatService } from '@app/services/combat/combat.service';
+//import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AVATARS } from '@common/avatar';
@@ -28,7 +28,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
         private playerMovementService: PlayerMovementService,
-        private combatService: CombatService,
+        //private combatService: CombatService,
     ) {}
 
     get grid() {
@@ -37,33 +37,22 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.activeGridService.loadGrid(this.playerService.roomId);
-        this._activeGrid = this.activeGridService.grid$.subscribe((grid) => {
-            if (grid) this._grid = grid;
-        });
+        this.activeGridService.grid$.subscribe((grid) => {
+            if (grid) {
+                this._grid = grid;
+            }
+        });        
     }
+
     ngOnDestroy() {
         if (this._activeGrid) {
             this._activeGrid.unsubscribe();
         }
         this.activeGridService.reset();
     }
-    async tileClick(event: Position) {
-        if (!this._grid) return;
 
-        const { x, y } = event;
-        const cell = this._grid.board[x][y];
-
-        if (cell.player && !this.activeGridService.selectedPlayerPosition && !this.playerMovementService.isMoving && this.isCurrentUserPlayer(x, y)) {
-            this.activeGridService.selectPlayer({ x, y });
-        } else {
-            this.activeGridService.moveSelectedPlayer({ x, y });
-        }
-
-        if (this.grid.board[x][y].canCombat) {
-            this.combatService.isCombat = true;
-        } else {
-            this.combatService.isCombat = false;
-        }
+    tileClick(event: MouseEvent, position: Position) {
+        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentUserPlayer.bind(this));
     }
 
     isDefined() {
