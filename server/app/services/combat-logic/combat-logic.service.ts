@@ -1,8 +1,8 @@
-import { GameState, Grid, Player, Path, PathfindingResult, Neighbor, ProcessNeighborsParams, AddToQueueParams, QueueItem } from '@common/interfaces';
-import { Injectable } from '@nestjs/common';
 import { ESCAPE_PERCENTAGE } from '@common/constants';
-import { DoorState, Actions } from '@common/enums';
+import { Actions, DoorState } from '@common/enums';
+import { GameState, Player } from '@common/interfaces';
 import { Position } from '@common/types';
+import { Injectable } from '@nestjs/common';
 
  
 @Injectable()
@@ -143,12 +143,17 @@ initGame(players: Player[]) {
     }
 
     attack(attacker: Player, defender: Player) {
-        const attackValue = attacker.stats.attack;
-        const defenseValue = defender.stats.defense;
+        const attackValue = this.rollDice(attacker.stats.attack);
+        const defenseValue = this.rollDice(defender.stats.defense);
         const damage = attackValue - defenseValue;
-        return damage > 0 ? { success: true, damage } : { success: false };
+
+        return damage > 0 ? { success: true, damage } : { success: false, damage };
     }
 
+    rollDice(numDice: number): number {
+        return Math.floor(Math.random() * numDice) + 1;;
+    }
+    
     escape() {
         const escapeChance = Math.random() < ESCAPE_PERCENTAGE;
         return escapeChance ? { success: true } : { success: false };
