@@ -9,7 +9,7 @@ import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component'
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { PlayerMovementService } from '@app/services/turn/player-mouvement/player-movement.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
@@ -28,7 +28,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isMyTurn: boolean = false;
     isGameOver: boolean = false;
     private currentActivePlayer: Player | undefined;
-
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;

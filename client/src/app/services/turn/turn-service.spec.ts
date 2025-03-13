@@ -49,7 +49,7 @@ describe('TurnService', () => {
 
     const triggerTurnUpdate = (player: Player) => {
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.TurnUpdate)?.[1];
-        if (handler) handler({ player: player });
+        if (handler) handler({ player });
     };
 
     const triggerPlayerDisconnect = (quittingPlayerId: string) => {
@@ -95,7 +95,6 @@ describe('TurnService', () => {
         turnService.nextTurn();
         expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
     });
-
 
     it("should call nextTurn when TimerEnd event with turnEnd=true is received and it is player's turn", () => {
         triggerTurnUpdate(mockPlayer);
@@ -177,17 +176,13 @@ describe('TurnService', () => {
     });
 
     it('should update quittingPlayerId when a PlayerDisconnect event is received', (done) => {
-        
         triggerPlayerDisconnect(mockPlayers[0].id);
-    
+
         turnService.getQuittingPlayerId().subscribe((id) => {
             if (id) {
-                expect(id).toEqual(mockPlayers[0].id);	
+                expect(id).toEqual(mockPlayers[0].id);
                 done();
             }
         });
     });
-
-
 });
-

@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertService } from '@app/services/alert/alert.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { PlayerMovementService } from '@app/services/turn/player-mouvement/player-movement.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Player, PlayerPath } from '@common/interfaces';
 import { Position } from '@common/types';

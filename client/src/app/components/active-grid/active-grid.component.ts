@@ -3,7 +3,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/cor
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PlayerMovementService } from '@app/services/turn/player-mouvement/player-movement.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
 import { Directions } from '@common/enums';

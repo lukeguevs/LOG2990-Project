@@ -106,7 +106,6 @@ describe('PlayerListComponent', () => {
     it('should not update players if players list is empty', () => {
         expect(component.players.length).toBe(0);
 
-
         playersSubject.next(mockPlayers);
         expect(component.players).toEqual(mockPlayers);
 

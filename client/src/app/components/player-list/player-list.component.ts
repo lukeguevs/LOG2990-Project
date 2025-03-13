@@ -18,7 +18,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
     currentTurn: Player | undefined;
     subscription: Subscription = new Subscription();
 
-    constructor(	
+    constructor(
         private turnService: TurnService,
         private playerService: PlayerService,
     ) {}
@@ -41,27 +41,25 @@ export class PlayerListComponent implements OnDestroy, OnInit {
             this.turnService.getCurrentTurn().subscribe({
                 next: (player) => {
                     this.currentTurn = player;
-                }
+                },
             }),
         );
         this.subscription.add(
             this.playerService.getPlayers().subscribe({
                 next: (players) => {
                     if (this.players.length === 0) {
-                            this.players = [...players];
+                        this.players = [...players];
                     }
                 },
             }),
         );
         this.subscription.add(
-            this.turnService.getQuittingPlayerId().subscribe( (playerId) => {
+            this.turnService.getQuittingPlayerId().subscribe((playerId) => {
                 const player = this.players.find((p) => p.id === playerId);
                 if (player) {
                     this.disconnectedPlayers.push(player);
                 }
             }),
         );
-
-
     }
 }

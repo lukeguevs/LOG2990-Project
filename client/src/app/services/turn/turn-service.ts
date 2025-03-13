@@ -37,8 +37,8 @@ export class TurnService implements OnDestroy {
         }
     }
 
-    getQuittingPlayerId(): Observable<string | undefined> {	    
-        return this.quittingPlayerId$.asObservable();   
+    getQuittingPlayerId(): Observable<string | undefined> {
+        return this.quittingPlayerId$.asObservable();
     }
 
     getCurrentTurn(): Observable<Player | undefined> {
@@ -84,7 +84,6 @@ export class TurnService implements OnDestroy {
         this.socketService.on<{ playerId: string }>(ActiveGameEvents.PlayerDisconnect, (data) => {
             this.quittingPlayerId$.next(data.playerId);
         });
-
     }
 
     private setupTimerListener() {
