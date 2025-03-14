@@ -65,9 +65,10 @@ export class ActiveGridService {
                     this.isMoving = false;
                 });
             },
-            error: () => {
+            error: (error) => {
+                this.socketService.disconnect();
                 this.reset();
-                this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+                this.router.navigate(['/home']).then(() => this.alertService.alert(error.error));
             },
         });
     }

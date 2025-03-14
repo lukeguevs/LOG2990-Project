@@ -6,8 +6,6 @@ import { RANDOMIZER } from '@common/constants';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 @Injectable()
 export class TurnService {
-    private gameStarted: boolean = false;
-
     constructor(private gameRoomService: GameRoomService) {}
     findRoomFromClient(client: string): string | undefined {
         for (const [roomId, room] of this.gameRoomService.rooms.entries()) {
@@ -20,7 +18,6 @@ export class TurnService {
     }
 
     setFirstTurn(roomId: string, players: Player[]) {
-        this.gameStarted = true;
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return;
 
@@ -55,9 +52,8 @@ export class TurnService {
     }
 
     handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean {
-        if (!this.gameStarted) return false;
         const room = this.gameRoomService.rooms.get(roomId);
-        if (!room) return false;
+        if (!room || !room.map) return;
 
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
         this.gameRoomService.rooms.set(roomId, room);

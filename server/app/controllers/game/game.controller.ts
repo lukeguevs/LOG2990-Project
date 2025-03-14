@@ -43,7 +43,7 @@ export class BoardController {
 
                     response.status(HttpStatus.OK).json(room.map);
                 } catch (error) {
-                    response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
+                    response.status(HttpStatus.NOT_FOUND).send("La carte n'existe plus");
                 }
             }
         });
