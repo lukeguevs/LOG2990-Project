@@ -53,7 +53,7 @@ export class TurnService {
 
     handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean {
         const room = this.gameRoomService.rooms.get(roomId);
-        if (!room || !room.map) return;
+        if (!room || !room.map) return false;
 
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
         this.gameRoomService.rooms.set(roomId, room);

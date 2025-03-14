@@ -1,7 +1,7 @@
 import { Directions, TileTypes } from './enums';
 import { Game } from './types';
 import { MAX_PLAYER } from './constants';
-import { Player, RoomData } from './interfaces';
+import { Player, RoomData, Grid } from './interfaces';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
@@ -239,10 +239,21 @@ export const mockRoom: RoomData = {
     selectedAvatars: ['avatar1.png', 'avatar2.png', 'avatar3.png'],
     isLocked: false,
     currentTurn: mockPlayers[0],
+    map:  {
+        _id: 'string',
+        board: [[]],
+        description: 'string',
+        gameMode: 'string',
+        gridSize: 0,
+        imagePayload: 'string',
+        isHidden: false,
+        lastModified: 'string',
+        name: 'string',
+    },
 };
 
 export const RANDOM_FRACTION1 = 0.4;
-export const RANDOM_FRACTION2 = 0.6; 
+export const RANDOM_FRACTION2 = 0.6;
 
 export const TIME_BELOW_THRESHOLD = 3;
 export const TIME_ABOVE_THRESHOLD = 6;
