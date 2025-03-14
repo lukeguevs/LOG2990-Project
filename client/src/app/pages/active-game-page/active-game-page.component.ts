@@ -23,10 +23,8 @@ import { combineLatest, Subscription } from 'rxjs';
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
     @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
-    players: Player[] | undefined = [];
-    isTurnPopupVisible: boolean = false;
-    isMyTurn: boolean = false;
-    isGameOver: boolean = false;
+    private _isMyTurn: boolean = false;
+    private _isTurnPopupVisible: boolean = false;
     private currentActivePlayer: Player | undefined;
 
     private turnSubscription: Subscription;
@@ -39,11 +37,16 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
     ) {}
 
+    get isTurnPopupVisible() {
+        return this._isTurnPopupVisible;
+    }
+
+    get isMyTurn() {
+        return this._isMyTurn;
+    }
+
     getAdjacentPlayer() {
         return this.combatService.getAdjacentPlayer();
-    }
-    getCurrentPlayer() {
-        return this.currentActivePlayer;
     }
     getIsCombat() {
         return this.combatService.isCombat;
@@ -52,8 +55,8 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
             ([currentPlayer, blockPlaying]) => {
                 this.currentActivePlayer = currentPlayer;
-                this.isMyTurn = this.turnService.isMyTurn();
-                if (this.isMyTurn && !blockPlaying) {
+                this._isMyTurn = this.turnService.isMyTurn();
+                if (this._isMyTurn && !blockPlaying) {
                     this.showTurnPopup();
                 }
             },
@@ -91,9 +94,9 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     showTurnPopup() {
-        this.isTurnPopupVisible = true;
+        this._isTurnPopupVisible = true;
         setTimeout(() => {
-            this.isTurnPopupVisible = false;
+            this._isTurnPopupVisible = false;
         }, POPUP_LENGTH);
     }
 

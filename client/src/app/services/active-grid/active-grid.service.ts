@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { AlertService } from '@app/services/alert/alert.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { ActiveGameEvents } from '@common/gateway-events';
@@ -15,7 +14,6 @@ import { TurnService } from '@app/services/turn/turn-service';
     providedIn: 'root',
 })
 export class ActiveGridService {
-    @Inject(AlertService) private alertService: AlertService;
     private roomId: string;
     private _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     private _grid$ = this._gridSubject.asObservable();
@@ -69,7 +67,7 @@ export class ActiveGridService {
     }
     loadGrid(roomId: string): void {
         if (roomId === '') {
-            this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+            this.router.navigate(['/home']).then(() => this.turnService.alert('Vous avez quitter la partie'));
             return;
         }
         this.playerMovementService.reachableTiles = [];
@@ -93,7 +91,7 @@ export class ActiveGridService {
             error: (error) => {
                 this.socketService.disconnect();
                 this.reset();
-                this.router.navigate(['/home']).then(() => this.alertService.alert(error.error));
+                this.router.navigate(['/home']).then(() => this.turnService.alert(error.error));
             },
         });
     }
