@@ -1,7 +1,7 @@
 import { Directions, TileTypes } from './enums';
 import { Game } from './types';
 import { MAX_PLAYER } from './constants';
-import { Player, RoomData, Grid } from './interfaces';
+import { Player, RoomData } from './interfaces';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';

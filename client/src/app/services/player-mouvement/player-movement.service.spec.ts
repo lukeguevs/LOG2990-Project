@@ -72,7 +72,8 @@ describe('PlayerMovementService', () => {
 
     it('should not allow movement to invalid positions', () => {
         mockGrid.board[3][3].tile = TileTypes.WALL;
-        const isValid = (service as unknown).isValidMove({ x: 3, y: 3 });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const isValid = (service as any).isValidMove({ x: 3, y: 3 });
         expect(isValid).toBeFalse();
     });
 });
