@@ -22,8 +22,8 @@ export class TurnService {
         if (!room) return;
 
         const sortedPlayers = players.slice().sort((a, b) => {
-            if (b.stats?.speed !== a.stats?.speed) {
-                return (b.stats?.speed ?? 0) - (a.stats?.speed ?? 0);
+            if (b.stats?.maxSpeed !== a.stats?.maxSpeed) {
+                return (b.stats.maxSpeed) - (a.stats.maxSpeed);
             }
             return Math.random() - RANDOMIZER;
         });
