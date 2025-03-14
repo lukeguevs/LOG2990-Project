@@ -62,11 +62,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     onTileDoubleClick(event: Position) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
-        if (cell.canCombat) {
-            this.combatService.isCombat = true;
-        } else {
-            this.combatService.isCombat = false;
-        }
+        this.combatService.isCombat = !!cell.canCombat;
     }
 
     isDefined() {
@@ -112,7 +108,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         return player?.id === this.playerService.player.id;
     }
 
-    isCurrentTurn(rowIndex:number, colIndex: number) {
+    isCurrentTurn(rowIndex: number, colIndex: number) {
         return this.turnService.isMyTurn() && this.isCurrentUserPlayer(rowIndex, colIndex);
     }
 
