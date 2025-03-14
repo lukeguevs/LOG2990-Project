@@ -32,7 +32,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
-    
+
     @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
 
     constructor(
@@ -41,7 +41,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private combatService: CombatService,
         private turnService: TurnService,
         private gameOverService: GameOverService,
-        private playerService: PlayerService
+        private playerService: PlayerService,
     ) {}
 
     getAdjacentPlayer() {

@@ -55,7 +55,14 @@ export class PlayerService implements OnDestroy {
     }
 
     getPlayers(): Observable<Player[]> {
-        return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
+        if (this.roomId) {
+            return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
+        } else {
+            return new Observable<Player[]>((observer) => {
+                observer.next([]);
+                observer.complete();
+            });
+        }
     }
 
     ngOnDestroy() {
