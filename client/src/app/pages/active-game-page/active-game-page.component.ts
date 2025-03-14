@@ -10,7 +10,6 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
@@ -37,7 +36,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
 
     constructor(
         private playerMovementService: PlayerMovementService,
-        private socketService: SocketService,
         private combatService: CombatService,
         private turnService: TurnService,
         private gameOverService: GameOverService,
@@ -107,7 +105,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     quitGame() {
-        this.socketService.disconnect();
+        this.playerService.quitGame();
     }
 
     nextTurn() {
