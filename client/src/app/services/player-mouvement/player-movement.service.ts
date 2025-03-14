@@ -37,13 +37,13 @@ export class PlayerMovementService {
     }
 
     async movePlayer(player: Player, nextPosition: Position) {
-        const prevPosition = player.position; 
+        const prevPosition = player.position;
 
         if (!player || !player.position || !prevPosition || !nextPosition) return;
 
         const lastTile = this.highlightedPath.positions[this.highlightedPath.positions.length - 1];
         this.highlightedPath.positions = lastTile ? [lastTile] : [];
-        
+
         this.updateGridCell(prevPosition, null);
         this.setPlayerPosition(player, nextPosition);
     }

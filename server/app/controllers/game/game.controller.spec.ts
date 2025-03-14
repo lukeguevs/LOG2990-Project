@@ -47,7 +47,7 @@ describe('BoardController', () => {
                 { provide: BoardService, useValue: boardService },
                 { provide: StartGameService, useValue: startGameService },
                 { provide: Logger, useValue: mockLogger },
-                {provide: GameRoomService, useValue: gameRoomService}
+                { provide: GameRoomService, useValue: gameRoomService },
             ],
         }).compile();
 

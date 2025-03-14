@@ -80,8 +80,7 @@ export class ActiveGridService {
 
         if (event.button === 0 && cell.player && !this.selectedPosition && !this.isMoving && isCurrentUserPlayer(position.x, position.y)) {
             this.selectPlayer(position);
-        }
-        else if (event.button === 0 && this.selectedPlayer) {
+        } else if (event.button === 0 && this.selectedPlayer) {
             const path = this.playerMovementService.getShortestPath(this.selectedPlayer, position);
             this.moveSelectedPlayer(path);
         }

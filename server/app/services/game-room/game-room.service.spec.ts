@@ -1,10 +1,10 @@
 import { BoardService } from '@app/services/game/game.service';
+import { MOCK_PLAYERS, STARTING_POINT1 } from '@app/services/test-consts';
 import { BASE_STAT, MAX_STAT } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
-import { MOCK_PLAYERS, MOCK_ROOM_ID, STARTING_POINT1 } from '../test-consts';
 import { GameRoomService } from './game-room.service';
 
 describe('GameRoomService', () => {
@@ -228,13 +228,12 @@ describe('GameRoomService', () => {
         setupRoom(MOCK_PLAYERS);
 
         service.setStartingPoints(roomId, STARTING_POINT1, MOCK_PLAYERS[0]);
-    
+
         const updatedRoom = service.rooms.get(roomId);
-        const updatedPlayer = updatedRoom!.players.find(p => p.id === MOCK_PLAYERS[0].id);
-    
+        const updatedPlayer = updatedRoom.players.find((p) => p.id === MOCK_PLAYERS[0].id);
+
         expect(updatedPlayer).toBeDefined();
-        expect(updatedPlayer!.startingPoint).toEqual(STARTING_POINT1);
-        expect(updatedPlayer!.position).toEqual(STARTING_POINT1);
+        expect(updatedPlayer.startingPoint).toEqual(STARTING_POINT1);
+        expect(updatedPlayer.position).toEqual(STARTING_POINT1);
     });
-    
 });

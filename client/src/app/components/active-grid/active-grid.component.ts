@@ -65,7 +65,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         } else {
             this.combatService.isCombat = false;
         }
-
     }
 
     isDefined() {

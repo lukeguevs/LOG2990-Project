@@ -34,12 +34,16 @@ const MOCK_GRID: Grid = {
 
 function createMockBoard(size: number): BoardCell[][] {
     return Array.from({ length: size }, (_, rowIndex) =>
-        Array.from({ length: size }, (_, colIndex) => ({
-            tile: getRandomTile(),
-            item: MOCK_ITEM,
-            position: { x: rowIndex, y: colIndex },
-            player: rowIndex === 2 && colIndex === 2 ? MOCK_PLAYER : null,
-        } as BoardCell))
+        Array.from(
+            { length: size },
+            (_, colIndex) =>
+                ({
+                    tile: getRandomTile(),
+                    item: MOCK_ITEM,
+                    position: { x: rowIndex, y: colIndex },
+                    player: rowIndex === 2 && colIndex === 2 ? MOCK_PLAYER : null,
+                }) as BoardCell,
+        ),
     );
 }
 
@@ -56,17 +60,21 @@ describe('ActiveGridComponent', () => {
     let mockPlayerMovementService: jasmine.SpyObj<PlayerMovementService>;
 
     beforeEach(async () => {
-        mockActiveGridService = jasmine.createSpyObj('ActiveGridService', ['loadGrid', 'handleClick', 'getReachableTile', 'getHighlightedTile'], { grid$: of(null) });
+        mockActiveGridService = jasmine.createSpyObj('ActiveGridService', ['loadGrid', 'handleClick', 'getReachableTile', 'getHighlightedTile'], {
+            grid$: of(null),
+        });
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['player'], { roomId: 'test-room', player: { id: 'player1' } });
-        mockPlayerMovementService = jasmine.createSpyObj('PlayerMovementService', ['getShortestPath'], { highlightedPath: { positions: [], cost: 0, turns: 0 } });
+        mockPlayerMovementService = jasmine.createSpyObj('PlayerMovementService', ['getShortestPath'], {
+            highlightedPath: { positions: [], cost: 0, turns: 0 },
+        });
 
         await TestBed.configureTestingModule({
             imports: [ActiveGridComponent],
             providers: [
                 { provide: ActiveGridService, useValue: mockActiveGridService },
                 { provide: PlayerService, useValue: mockPlayerService },
-                { provide: PlayerMovementService, useValue: mockPlayerMovementService }
-            ]
+                { provide: PlayerMovementService, useValue: mockPlayerMovementService },
+            ],
         }).compileComponents();
     });
 

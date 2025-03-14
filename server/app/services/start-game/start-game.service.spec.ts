@@ -1,8 +1,8 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
+import { MOCK_ROOM_ID, MOCK_ROOMS, STARTING_POINT1, STARTING_POINT2 } from '@app/services/test-consts';
 import { GAME_DATA } from '@common/constants.spec';
 import { Test, TestingModule } from '@nestjs/testing';
-import { MOCK_ROOM_ID, MOCK_ROOMS, STARTING_POINT1, STARTING_POINT2 } from '../test-consts';
 import { StartGameService } from './start-game.service';
 
 describe('StartGameService', () => {
@@ -11,7 +11,6 @@ describe('StartGameService', () => {
     let boardService: BoardService;
 
     beforeEach(async () => {
-
         gameRoom = {
             rooms: MOCK_ROOMS,
             setStartingPoints: jest.fn(),
@@ -21,13 +20,8 @@ describe('StartGameService', () => {
             getGameById: jest.fn(),
         } as unknown as BoardService;
 
-
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                StartGameService,
-                { provide: GameRoomService, useValue: gameRoom },
-                { provide: BoardService, useValue: boardService },
-            ],
+            providers: [StartGameService, { provide: GameRoomService, useValue: gameRoom }, { provide: BoardService, useValue: boardService }],
         }).compile();
 
         service = module.get<StartGameService>(StartGameService);
@@ -52,20 +46,26 @@ describe('StartGameService', () => {
     it('should place players on starting points', async () => {
         const game = GAME_DATA;
         boardService.getGameById = jest.fn().mockResolvedValue(game);
-    
+
         await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
-    
+
         expect(gameRoom.setStartingPoints).toHaveBeenCalledWith(
             MOCK_ROOM_ID,
             expect.objectContaining(STARTING_POINT1),
-            expect.objectContaining({ id: expect.any(String), name: expect.any(String), position: expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }) })
+            expect.objectContaining({
+                id: expect.any(String),
+                name: expect.any(String),
+                position: expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }),
+            }),
         );
         expect(gameRoom.setStartingPoints).toHaveBeenCalledWith(
             MOCK_ROOM_ID,
             expect.objectContaining(STARTING_POINT2),
-            expect.objectContaining({ id: expect.any(String), name: expect.any(String), position: expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }) })
+            expect.objectContaining({
+                id: expect.any(String),
+                name: expect.any(String),
+                position: expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }),
+            }),
         );
     });
-    
 });
-

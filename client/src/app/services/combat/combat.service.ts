@@ -26,13 +26,13 @@ export class CombatService {
     ) {}
 
     getCurrentPlayer() {
-        this.turnService.getCurrentTurn().subscribe(player => {
+        this.turnService.getCurrentTurn().subscribe((player) => {
             if (player) {
                 this.combatInitiater = player;
             }
         });
     }
-    
+
     startTrackingGrid(): void {
         this.gridSubscription = this.activeGrid.grid$.subscribe((grid) => {
             if (grid) {
@@ -54,27 +54,26 @@ export class CombatService {
         return this.hasAdjacentPlayer;
     }
 
-    sendCombatAction(roomId: string ,player: Player, action: 'attack' | 'escape') {
+    sendCombatAction(roomId: string, player: Player, action: 'attack' | 'escape') {
         this.socketService.sendMessage(ActiveGameEvents.CombatAction, { playerId: player.id, action, roomId });
     }
 
-    sendCombatInit(roomId:string, player: Player, action: string) {
+    sendCombatInit(roomId: string, player: Player, action: string) {
         const defender = this.attackedPlayer?.position;
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId , targetPosition: defender });
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, targetPosition: defender });
     }
 
     onCombatUpdate() {
         this.socketService.on<CombatAction>(ActiveGameEvents.CombatAction, (data) => {
-            console.log("Combat Action received:", data);            
+            console.log('Combat Action received:', data);
         });
     }
 
-    onCombatStarted(){
+    onCombatStarted() {
         this.socketService.on<PlayerAction>(ActiveGameEvents.CombatInitiated, (data) => {
-            console.log("Combat event received:", data);            
+            console.log('Combat event received:', data);
         });
     }
-
 
     private checkAdjacentPlayers(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
@@ -128,7 +127,4 @@ export class CombatService {
     private isValidPosition(row: number, col: number, grid: Grid): boolean {
         return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
     }
-
-    
-    
 }

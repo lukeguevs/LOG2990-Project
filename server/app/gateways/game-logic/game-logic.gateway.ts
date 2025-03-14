@@ -25,7 +25,7 @@ export class GameGateway {
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
         this.logger.log(`Action for player: ${data.targetPosition}`);
-        const result = this.combatService.handleStartCombat(data.playerId,  data.roomId, data.targetPosition);
+        const result = this.combatService.handleStartCombat(data.playerId, data.roomId, data.targetPosition);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 

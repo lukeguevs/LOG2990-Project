@@ -6,7 +6,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
-
     constructor(
         private gameRoom: GameRoomService,
         private boardService: BoardService,
@@ -35,7 +34,7 @@ export class StartGameService {
                     const player = shuffledPlayers.shift();
                     if (player) {
                         cell.player = player;
-                        this.gameRoom.setStartingPoints(roomId,{ x: rowIndex, y: colIndex }, player);
+                        this.gameRoom.setStartingPoints(roomId, { x: rowIndex, y: colIndex }, player);
                     }
                 }
             }

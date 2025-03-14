@@ -1,15 +1,15 @@
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ESCAPE_PERCENTAGE } from '@common/constants';
 import { Actions } from '@common/enums';
 import { GameState, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
-import { GameRoomService } from '../game-room/game-room.service';
 
 @Injectable()
 export class CombatService {
-    private gameState: GameState = { players: []};
-    constructor(private gameRoomService: GameRoomService){}
-    
+    private gameState: GameState = { players: [] };
+    constructor(private gameRoomService: GameRoomService) {}
+
     // handleOpenDoor(targetPosition?: Position) {
     //     if (!targetPosition) return { error: 'Target position is required' };
 
@@ -39,13 +39,13 @@ export class CombatService {
     //     }
     // }
 
-    handleStartCombat(playerId: string,roomId: string, targetPosition?: Position ) {
+    handleStartCombat(playerId: string, roomId: string, targetPosition?: Position) {
         if (!targetPosition) return { error: 'Target position is required' };
         const room = this.gameRoomService.rooms.get(roomId);
         const enemy = room.players.find((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
         if (enemy && enemy.id !== playerId) {
             const result = this.startCombat(playerId, enemy.id, roomId);
-            return { success: 'Combat Started',result};
+            return { success: 'Combat Started', result };
         } else {
             return { error: 'No adjacent enemy found' };
         }
@@ -54,16 +54,16 @@ export class CombatService {
     startCombat(attackerId: string, defenderId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return { error: 'Room not found' };
-    
+
         const attacker = room.players.find((p) => p.id === attackerId);
         const defender = room.players.find((p) => p.id === defenderId);
-    
+
         if (!attacker || !defender) return { error: 'Combatants not found' };
-    
+
         if (!room.gameState) {
             room.gameState = { players: room.players };
         }
-    
+
         if (!room.gameState.combat) {
             room.gameState.combat = {
                 attacker: attackerId,
@@ -72,23 +72,22 @@ export class CombatService {
                 initialStats: {
                     attacker: { life: attacker.stats.life },
                     defender: { life: defender.stats.life },
-                }
+                },
             };
         }
-    
+
         const firstTurnPlayer =
-        attacker.stats.maxSpeed > defender.stats.maxSpeed
-        ? attackerId
-        : defender.stats.maxSpeed > attacker.stats.maxSpeed
-        ? defenderId
-        : attackerId; 
+            attacker.stats.maxSpeed > defender.stats.maxSpeed
+                ? attackerId
+                : defender.stats.maxSpeed > attacker.stats.maxSpeed
+                ? defenderId
+                : attackerId;
         room.gameState.combat.turn = firstTurnPlayer;
 
-    
         return { success: 'Combat started', gameState: room.gameState };
     }
-    
-    processCombatAction(playerId: string, action: Actions.ATTACK | Actions.ESCAPE, roomId:string) {
+
+    processCombatAction(playerId: string, action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
         const combat = this.gameState.combat;
         if (!combat || combat.turn !== playerId) return { error: 'Not your turn' };
 

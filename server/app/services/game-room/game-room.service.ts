@@ -23,9 +23,9 @@ export class GameRoomService {
         return room.players;
     }
 
-    setStartingPoints(roomId: string, startingPoint: Position, player:Player): void {
+    setStartingPoints(roomId: string, startingPoint: Position, player: Player): void {
         const room = this._rooms.get(roomId);
-        const playerIndex = room.players.findIndex(p => p.id === player.id);
+        const playerIndex = room.players.findIndex((p) => p.id === player.id);
         room.players[playerIndex].startingPoint = startingPoint;
         room.players[playerIndex].position = startingPoint;
     }

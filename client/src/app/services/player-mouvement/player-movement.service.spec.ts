@@ -21,10 +21,12 @@ describe('PlayerMovementService', () => {
             isHidden: false,
             gridSize: 5,
             imagePayload: '',
-            board: Array(5).fill(null).map(() => Array(5).fill({ tile: TileTypes.DEFAULT, player: null })),
+            board: Array(5)
+                .fill(null)
+                .map(() => Array(5).fill({ tile: TileTypes.DEFAULT, player: null })),
             lastModified: '',
         };
-        
+
         mockPlayer = {
             id: 'player1',
             position: { x: 2, y: 2 },
@@ -37,7 +39,7 @@ describe('PlayerMovementService', () => {
             avatar: '',
             isHost: true,
         };
-        
+
         service.setGrid(mockGrid);
     });
 
@@ -70,7 +72,7 @@ describe('PlayerMovementService', () => {
 
     it('should not allow movement to invalid positions', () => {
         mockGrid.board[3][3].tile = TileTypes.WALL;
-        const isValid = (service as any).isValidMove({ x: 3, y: 3 });
+        const isValid = (service as unknown).isValidMove({ x: 3, y: 3 });
         expect(isValid).toBeFalse();
     });
 });

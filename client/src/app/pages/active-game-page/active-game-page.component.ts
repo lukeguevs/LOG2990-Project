@@ -82,16 +82,16 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.stopTrackingGrid();
     }
 
-    startCombat(){
-        this.combatService.sendCombatInit(this.playerService.roomId,this.currentActivePlayer as Player,Actions.START_COMBAT);
+    startCombat() {
+        this.combatService.sendCombatInit(this.playerService.roomId, this.currentActivePlayer as Player, Actions.START_COMBAT);
         this.vsPopUpComponent.initiateFight();
     }
 
-    escapeAction(){
+    escapeAction() {
         this.combatService.sendCombatAction(this.playerService.roomId, this.currentActivePlayer as Player, Actions.ESCAPE);
     }
 
-    attackAction(){
+    attackAction() {
         this.combatService.sendCombatAction(this.playerService.roomId, this.currentActivePlayer as Player, Actions.ATTACK);
     }
 
