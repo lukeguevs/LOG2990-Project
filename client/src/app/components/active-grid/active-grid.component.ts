@@ -38,6 +38,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.combatService.onCombatStarted();
+        this.combatService.onCombatUpdate();
         this.activeGridService.loadGrid(this.playerService.roomId);
         this.activeGridService.grid$.subscribe((grid) => {
             if (grid) {

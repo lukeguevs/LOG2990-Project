@@ -77,20 +77,18 @@ export class CombatService {
         }
     
         const firstTurnPlayer =
-            attacker.stats.maxSpeed > defender.stats.maxSpeed
-                ? attackerId
-                : defender.stats.maxSpeed > attacker.stats.maxSpeed
-                ? defenderId
-                : Math.random() < 0.5
-                ? attackerId
-                : defenderId; 
-        
+        attacker.stats.maxSpeed > defender.stats.maxSpeed
+        ? attackerId
+        : defender.stats.maxSpeed > attacker.stats.maxSpeed
+        ? defenderId
+        : attackerId; 
         room.gameState.combat.turn = firstTurnPlayer;
+
     
         return { success: 'Combat started', gameState: room.gameState };
     }
     
-    processCombatAction(playerId: string, action: Actions.ATTACK | Actions.ESCAPE) {
+    processCombatAction(playerId: string, action: Actions.ATTACK | Actions.ESCAPE, roomId:string) {
         const combat = this.gameState.combat;
         if (!combat || combat.turn !== playerId) return { error: 'Not your turn' };
 

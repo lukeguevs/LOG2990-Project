@@ -4,9 +4,9 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Player, PlayerAction } from '@common/interfaces';
+import { CombatAction, Grid, Player, PlayerAction } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Observable, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -110,8 +110,8 @@ export class CombatService {
         return this.hasAdjacentPlayer;
     }
 
-    sendCombatAction(player: Player, action: 'attack' | 'escape') {
-        this.socketService.sendMessage('combatAction', { playerId: player.id, action });
+    sendCombatAction(roomId: string ,player: Player, action: 'attack' | 'escape') {
+        this.socketService.sendMessage(ActiveGameEvents.CombatAction, { playerId: player.id, action, roomId });
     }
 
     sendCombatInit(roomId:string, player: Player, action: string) {
@@ -119,12 +119,9 @@ export class CombatService {
         this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId , targetPosition: defender });
     }
 
-    onCombatUpdate(): Observable<unknown> {
-        return new Observable((observer) => {
-            const callback = (data: unknown) => observer.next(data);
-            this.socketService.on('combatUpdate', callback);
-
-            return () => this.socketService.off('combatUpdate', callback);
+    onCombatUpdate() {
+        this.socketService.on<CombatAction>(ActiveGameEvents.CombatAction, (data) => {
+            console.log("Combat Action received:", data);            
         });
     }
 
