@@ -49,10 +49,10 @@ export class ItemService {
         return sections;
     }
     getItemId(id: string) {
-        if (id.includes(ItemId.Item7)) {
-            return ItemId.Item7;
-        } else if (id.includes(ItemId.ItemStartingPointRed)) {
-            return ItemId.ItemStartingPointRed;
+        if (id.includes(ItemId.ITEM_7)) {
+            return ItemId.ITEM_7;
+        } else if (id.includes(ItemId.ITEM_STARTING_POINT_RED)) {
+            return ItemId.ITEM_STARTING_POINT_RED;
         }
         return id;
     }

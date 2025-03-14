@@ -28,7 +28,7 @@ describe('GridService', () => {
         service = TestBed.inject(GridService);
         dragDropService = TestBed.inject(DragDropService) as jasmine.SpyObj<DragDropService>;
         const mockData = GAME_DATA;
-        mockData.board[0][0].item.name = ItemId.ItemStartingPointRed;
+        mockData.board[0][0].item.name = ItemId.ITEM_STARTING_POINT_RED;
         sessionStorage.setItem('gameToEdit', JSON.stringify(mockData));
         service['init']();
     });
@@ -39,7 +39,7 @@ describe('GridService', () => {
 
     describe('Grid Initialization', () => {
         it('should initialize grid with correct size and set up items', () => {
-            const itemArray = [ItemId.Item1, ItemId.Item7 + 'A'];
+            const itemArray = [ItemId.ITEM_1, ItemId.ITEM_7 + 'A'];
             const getItemSpy = spyOn(document, 'getElementById');
             jasmine.clock().install();
             for (const item of itemArray) {
@@ -122,7 +122,7 @@ describe('GridService', () => {
     describe('Drag and Drop Operations', () => {
         beforeEach(() => {
             service.draggedItemCoords = [0, 1];
-            service.gridSubject.value[0][1].item.name = ItemId.Item5;
+            service.gridSubject.value[0][1].item.name = ItemId.ITEM_5;
             service.gridSubject.value[0][1].item.description = 'desc';
         });
 
@@ -160,13 +160,13 @@ describe('GridService', () => {
 
             spyOn(service['gridSubject'], 'next');
 
-            dragDropService.giveItemId.and.returnValue('tile-' + ItemId.Item1);
+            dragDropService.giveItemId.and.returnValue('tile-' + ItemId.ITEM_1);
 
             service.onDrop(mockEvent);
 
             expect(dragDropService.setIsDragging).toHaveBeenCalledWith(false);
             service.grid$.pipe(take(1)).subscribe((grid) => {
-                expect(grid[0][0].item.name).toBe(ItemId.Item1);
+                expect(grid[0][0].item.name).toBe(ItemId.ITEM_1);
                 expect(grid[0][0].item.description).toBe('test description');
                 expect(grid[1][1].item.name).toBe('');
                 expect(grid[1][1].item.description).toBe('');
@@ -177,9 +177,9 @@ describe('GridService', () => {
     describe('Grid Manipulation', () => {
         beforeEach(() => {
             const mockItem = document.createElement('div');
-            mockItem.id = ItemId.Item5;
+            mockItem.id = ItemId.ITEM_5;
             spyOn(document, 'getElementById').and.callFake((id: string) => {
-                if (id === ItemId.Item5) {
+                if (id === ItemId.ITEM_5) {
                     return mockItem;
                 }
                 return null;
@@ -198,7 +198,7 @@ describe('GridService', () => {
         });
         it('should delete the Item', () => {
             service.grid$.pipe(take(1)).subscribe((grid) => {
-                grid[0][0].item.name = ItemId.Item5;
+                grid[0][0].item.name = ItemId.ITEM_5;
             });
             service.draggedItemCoords = [0, 0];
             service.dropDeleteItem();
@@ -230,14 +230,14 @@ describe('GridService', () => {
             service.game.grid.forEach((row) => {
                 row.forEach((cell) => {
                     cell.tile = TileTypes.DEFAULT;
-                    cell.item.name = ItemId.Item7;
+                    cell.item.name = ItemId.ITEM_7;
                     cell.item.description = '';
                 });
             });
             service.grid$.pipe(take(1)).subscribe((grid) => {
                 grid[0][0].tile = TileTypes.ICE;
                 grid[0][1].tile = TileTypes.OPENED_DOOR;
-                grid[0][0].item.name = ItemId.Item7;
+                grid[0][0].item.name = ItemId.ITEM_7;
             });
             service['resetGrid']();
 
@@ -245,7 +245,7 @@ describe('GridService', () => {
                 grid.forEach((row) => {
                     row.forEach((cell) => {
                         expect(cell.tile).toBe(TileTypes.DEFAULT);
-                        expect(cell.item.name).toBe(ItemId.Item7);
+                        expect(cell.item.name).toBe(ItemId.ITEM_7);
                         expect(cell.item.description).toBe('');
                     });
                 });
@@ -256,9 +256,9 @@ describe('GridService', () => {
         let mockItem: HTMLElement;
         beforeEach(() => {
             mockItem = document.createElement('div');
-            mockItem.setAttribute('id', ItemId.Item7 + 'A');
+            mockItem.setAttribute('id', ItemId.ITEM_7 + 'A');
             spyOn(document, 'getElementById').and.callFake((id: string) => {
-                if (id === ItemId.Item7) {
+                if (id === ItemId.ITEM_7) {
                     return mockItem;
                 }
                 return null;
@@ -274,10 +274,10 @@ describe('GridService', () => {
             expect(updateTileSpy).toHaveBeenCalled();
         });
         it('should not delete the Item', () => {
-            service.gridSubject.value[0][0].item.name = ItemId.Item7;
+            service.gridSubject.value[0][0].item.name = ItemId.ITEM_7;
             service.isDeleting = false;
             service['updateItem']({ row: 0, col: 0 });
-            expect(service.gridSubject.value[0][0].item.name).toBe(ItemId.Item7);
+            expect(service.gridSubject.value[0][0].item.name).toBe(ItemId.ITEM_7);
         });
         it('should return the same grid', () => {
             service.isDeleting = true;
@@ -287,7 +287,7 @@ describe('GridService', () => {
         });
         it('should put back the item if a Non-Terrain tile is put under', () => {
             service.isDeleting = false;
-            service.gridSubject.value[0][0].item.name = ItemId.Item7;
+            service.gridSubject.value[0][0].item.name = ItemId.ITEM_7;
             service.gridSubject.value[0][0].item.description = 'desc';
             service.clickedTile = TileTypes.DOOR;
             service['handleTileUpdate']({ row: 0, col: 0 }, mockItem);

@@ -55,15 +55,15 @@ export enum GameModes {
 }
 
 export enum ItemId {
-    Item1 = 'item-1',
-    Item2 = 'item-2',
-    Item3 = 'item-3',
-    Item4 = 'item-4',
-    Item5 = 'item-5',
-    Item6 = 'item-6',
-    Item7 = 'item-7',
-    ItemFlag = 'item-flag',
-    ItemStartingPointRed = 'item-StartingPoint-red',
+    ITEM_1 = 'item-1',
+    ITEM_2 = 'item-2',
+    ITEM_3 = 'item-3',
+    ITEM_4 = 'item-4',
+    ITEM_5 = 'item-5',
+    ITEM_6 = 'item-6',
+    ITEM_7 = 'item-7',
+    ITEM_FLAG = 'item-flag',
+    ITEM_STARTING_POINT_RED = 'item-StartingPoint-red',
 }
 
 export enum ItemCategory {

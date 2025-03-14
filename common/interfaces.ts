@@ -46,6 +46,7 @@ export interface RoomData {
     players: Player[];
     selectedAvatars: string[];
     isLocked: boolean;
+    isDebug?: boolean;
     currentTurn?: Player;
     gameState?: GameState;
     map?: Grid;
@@ -125,8 +126,8 @@ export interface AddToQueueParams {
 export interface PlayerDisconnect {
     isHost: boolean;
     roomId: string;
+    playerId?: string;
 }
-
 export interface SocketPayload {
     roomId: string;
 }
@@ -194,6 +195,10 @@ export interface SocketResponse {
 
 export interface LockResponse {
     isLocked: boolean;
+}
+
+export interface DebugResponse {
+    isDebug: boolean;
 }
 
 export interface SelectAvatarResponse {

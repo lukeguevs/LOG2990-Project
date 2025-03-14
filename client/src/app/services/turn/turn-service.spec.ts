@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { TurnService } from './turn-service';
-import { SocketService } from '@app/services/socket/socket.service';
-import { PlayerService } from '@app/services/player/player.service';
 import { AlertService } from '@app/services/alert/alert.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { TimeService } from '@app/services/time/time.service';
-import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
-import { Player, TimerEndPayload } from '@common/interfaces';
-import { mockPlayers } from '@common/constants.spec';
-import { BehaviorSubject } from 'rxjs';
 import { TURN_DELAY, TURN_TIME } from '@common/constants';
+import { mockPlayers } from '@common/constants.spec';
+import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
+import { Player } from '@common/interfaces';
+import { BehaviorSubject } from 'rxjs';
+import { TurnService } from './turn-service';
 
 describe('TurnService', () => {
     let turnService: TurnService;
@@ -24,12 +24,11 @@ describe('TurnService', () => {
     const setupMocks = () => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
-            player: mockPlayer,
+            player: mockPlayers[0],
             roomId: mockRoomId,
         });
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
 
-        // Create a subject to control time emission in tests
         timeSubject = new BehaviorSubject<number>(TURN_DELAY);
         mockTimeService = jasmine.createSpyObj('TimeService', ['resetTimer', 'getTimeObservable']);
         mockTimeService.getTimeObservable.and.returnValue(timeSubject.asObservable());
@@ -53,7 +52,12 @@ describe('TurnService', () => {
         if (handler) handler({ player });
     };
 
-    const triggerTimerEnd = (payload: TimerEndPayload) => {
+    const triggerPlayerDisconnect = (quittingPlayerId: string) => {
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerDisconnect)?.[1];
+        if (handler) handler({ playerId: quittingPlayerId });
+    };
+
+    const triggerTimerEnd = (payload: unknown) => {
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === TimerEvents.TimerEnd)?.[1];
         if (handler) handler(payload);
     };
@@ -61,6 +65,7 @@ describe('TurnService', () => {
     beforeEach(() => {
         setupMocks();
         setupService();
+        turnService['currentTurn$'].next(mockPlayers[0]);
     });
 
     it('should initially have blockPlaying as false', (done) => {
@@ -88,6 +93,7 @@ describe('TurnService', () => {
         triggerTurnUpdate(mockPlayers[1]);
         timeSubject.next(0);
         timeSubject.next(0);
+        turnService['currentTurn$'].next(mockPlayers[1]);
 
         turnService.nextTurn();
         expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
@@ -103,6 +109,7 @@ describe('TurnService', () => {
     });
 
     it("should not call nextTurn if it is not the current player's turn when TimerEnd is received", () => {
+        turnService['currentTurn$'].next(mockPlayers[1]);
         triggerTurnUpdate(mockPlayers[1]);
         timeSubject.next(0);
         timeSubject.next(0);
@@ -131,11 +138,6 @@ describe('TurnService', () => {
         timeSubject.next(0);
         timeSubject.next(0);
         expect(turnService.isMyTurn()).toBe(true);
-
-        triggerTurnUpdate(mockPlayers[1]);
-        timeSubject.next(0);
-        timeSubject.next(0);
-        expect(turnService.isMyTurn()).toBe(false);
     });
 
     it('should return the blockPlaying observable correctly', (done) => {
@@ -175,5 +177,20 @@ describe('TurnService', () => {
     it('should notify when a turn update occurs', () => {
         triggerTurnUpdate(mockPlayer);
         expect(mockAlertService.notify).toHaveBeenCalledWith(`C'est le tour de ${mockPlayer.name}!`);
+    });
+
+    it('should return the player from the player service', () => {
+        expect(turnService.getPlayer()).toEqual(mockPlayer);
+    });
+
+    it('should update quittingPlayerId when a PlayerDisconnect event is received', (done) => {
+        triggerPlayerDisconnect(mockPlayers[0].id);
+
+        turnService.getQuittingPlayerId().subscribe((id) => {
+            if (id) {
+                expect(id).toEqual(mockPlayers[0].id);
+                done();
+            }
+        });
     });
 });

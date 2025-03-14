@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
+import { DebugComponent } from '@app/components/debug/debug.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
@@ -19,7 +20,7 @@ import { combineLatest, Subscription } from 'rxjs';
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, DebugComponent, PlayerListComponent, VsPopUpComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
@@ -28,7 +29,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     isMyTurn: boolean = false;
     isGameOver: boolean = false;
     private currentActivePlayer: Player | undefined;
-
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;

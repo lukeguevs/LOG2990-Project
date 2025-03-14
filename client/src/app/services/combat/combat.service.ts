@@ -5,21 +5,18 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, Grid, Player, PlayerAction } from '@common/interfaces';
-import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class CombatService {
-    private hasAdjacentPlayer: boolean = false;
-    private gridSubscription: Subscription | null = null;
-    private grid: Grid;
     isCombat: boolean = false;
-    combatCell: Position;
-
     combatInitiater: Player | undefined = undefined;
     attackedPlayer: Player | undefined = undefined;
+    private hasAdjacentPlayer: boolean = false;
+    private gridSubscription: Subscription | undefined = undefined;
+    private grid: Grid;
 
     constructor(
         private activeGrid: ActiveGridService,
@@ -48,9 +45,36 @@ export class CombatService {
     stopTrackingGrid(): void {
         if (this.gridSubscription) {
             this.gridSubscription.unsubscribe();
-            this.gridSubscription = null;
+            this.gridSubscription = undefined;
         }
     }
+
+    getAdjacentPlayer(): boolean {
+        this.checkAdjacentPlayers(this.grid);
+        return this.hasAdjacentPlayer;
+    }
+
+    sendCombatAction(roomId: string ,player: Player, action: 'attack' | 'escape') {
+        this.socketService.sendMessage(ActiveGameEvents.CombatAction, { playerId: player.id, action, roomId });
+    }
+
+    sendCombatInit(roomId:string, player: Player, action: string) {
+        const defender = this.attackedPlayer?.position;
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId , targetPosition: defender });
+    }
+
+    onCombatUpdate() {
+        this.socketService.on<CombatAction>(ActiveGameEvents.CombatAction, (data) => {
+            console.log("Combat Action received:", data);            
+        });
+    }
+
+    onCombatStarted(){
+        this.socketService.on<PlayerAction>(ActiveGameEvents.CombatInitiated, (data) => {
+            console.log("Combat event received:", data);            
+        });
+    }
+
 
     private checkAdjacentPlayers(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
@@ -105,30 +129,6 @@ export class CombatService {
         return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
     }
 
-    getAdjacentPlayer(): boolean {
-        this.checkAdjacentPlayers(this.grid);
-        return this.hasAdjacentPlayer;
-    }
-
-    sendCombatAction(roomId: string ,player: Player, action: 'attack' | 'escape') {
-        this.socketService.sendMessage(ActiveGameEvents.CombatAction, { playerId: player.id, action, roomId });
-    }
-
-    sendCombatInit(roomId:string, player: Player, action: string) {
-        const defender = this.attackedPlayer?.position;
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId , targetPosition: defender });
-    }
-
-    onCombatUpdate() {
-        this.socketService.on<CombatAction>(ActiveGameEvents.CombatAction, (data) => {
-            console.log("Combat Action received:", data);            
-        });
-    }
-
-    onCombatStarted(){
-        this.socketService.on<PlayerAction>(ActiveGameEvents.CombatInitiated, (data) => {
-            console.log("Combat event received:", data);            
-        });
-    }
+    
     
 }

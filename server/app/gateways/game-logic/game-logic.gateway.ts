@@ -4,7 +4,7 @@ import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
 import { Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
+import { CombatAction, MovePlayer, PlayerAction, SocketPayload } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -62,7 +62,7 @@ export class GameGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
-    handleEndTurn(@MessageBody() data: { roomId: string }) {
+    handleEndTurn(@MessageBody() data: SocketPayload) {
         const currentPlayer = this.turnService.nextTurn(data.roomId);
         if (!currentPlayer) {
             this.logger.warn(`No active player found for room ${data.roomId}`);

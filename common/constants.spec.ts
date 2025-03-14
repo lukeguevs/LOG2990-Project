@@ -241,7 +241,8 @@ export const mockRoom: RoomData = {
     currentTurn: mockPlayers[0],
 };
 
-
+export const RANDOM_FRACTION1 = 0.4;
+export const RANDOM_FRACTION2 = 0.6; 
 
 export const TIME_BELOW_THRESHOLD = 3;
 export const TIME_ABOVE_THRESHOLD = 6;
