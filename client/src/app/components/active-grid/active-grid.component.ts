@@ -11,6 +11,7 @@ import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
 import { TurnService } from '@app/services/turn/turn-service';
+
 @Component({
     selector: 'app-active-grid',
     standalone: true,
@@ -30,6 +31,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private playerMovementService: PlayerMovementService,
         private combatService: CombatService,
         private turnService: TurnService,
+
     ) {}
 
     get grid() {

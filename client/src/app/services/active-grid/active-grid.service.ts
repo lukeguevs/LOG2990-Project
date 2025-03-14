@@ -9,6 +9,7 @@ import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { TurnService } from '@app/services/turn/turn-service';
+import { DebugService } from '../debug-service/debug-service.service';
 
 @Injectable({
     providedIn: 'root',
@@ -21,6 +22,7 @@ export class ActiveGridService {
     private _selectedPlayer: Player | undefined;
     private _isMoving: boolean;
     private isFirstMove = true;
+    private _isDebug = false;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
@@ -29,12 +31,16 @@ export class ActiveGridService {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private turnService: TurnService,
+        private debugService: DebugService,
     ) {
         this.turnService.blockPlaying.subscribe((isBlocking) => {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
             }
             if (isBlocking && !this.isMoving) this.deselectPlayer();
+        });
+        this.debugService.isDebug.subscribe((isDebug) => {
+            this._isDebug = isDebug;
         });
     }
 
@@ -52,6 +58,10 @@ export class ActiveGridService {
 
     get gridSubject() {
         return this._gridSubject;
+    }
+
+    get isDebug() {
+        return this._isDebug;
     }
 
     reset() {
@@ -107,10 +117,8 @@ export class ActiveGridService {
         } else if (event.button === 0 && this._selectedPlayer) {
             const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, position);
             this.moveSelectedPlayer(path);
-        } else if (event.button === 2 && this._selectedPlayer) {
-            const positions = [];
-            positions.push(position);
-            const path = { positions: positions, cost: 0, turns: 0 };
+        } else if (event.button === 2 && this._isDebug && this._selectedPlayer) {
+            const path = { positions: [position], cost: 0, turns: 0 };
             this.moveSelectedPlayer(path);
         }
     }
