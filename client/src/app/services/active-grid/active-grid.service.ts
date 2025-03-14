@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
+import { BoardCell, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -107,20 +107,30 @@ export class ActiveGridService {
         });
     }
 
-    handleClick(event: MouseEvent, position: Position, grid: Grid, isCurrentUserPlayer: (x: number, y: number) => boolean) {
+    handleClick(event: MouseEvent, position: Position, grid: Grid, isCurrentTurn: (x: number, y: number) => boolean) {
         if (!grid) return;
 
         const cell = grid.board[position.x][position.y];
+        const isPlayerTurn = isCurrentTurn(position.x, position.y);
 
-        if (event.button === 0 && cell.player && !this.selectedPosition && !this._isMoving && isCurrentUserPlayer(position.x, position.y)) {
-            this.selectPlayer(position);
-        } else if (event.button === 0 && this._selectedPlayer) {
-            const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, position);
-            this.moveSelectedPlayer(path);
-        } else if (event.button === 2 && this._isDebug && this._selectedPlayer) {
-            const path = { positions: [position], cost: 0, turns: 0 };
-            this.moveSelectedPlayer(path);
+        if (event.button === 0) {
+            if (this.isPlayerSelectable(cell, isPlayerTurn)) {
+                this.selectPlayer(position);
+            } else if (this._selectedPlayer) {
+                const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, position);
+                this.moveSelectedPlayer(path);
+            }
         }
+        else if (event.button === 2) {
+            if (this._isDebug && this._selectedPlayer) {
+                const path = { positions: [position], cost: 0, turns: 0 };
+                this.moveSelectedPlayer(path);
+            }
+        }
+    }
+
+    isPlayerSelectable(cell: BoardCell, isPlayerTurn: boolean) {
+        return cell.player && !this.selectedPosition && !this._isMoving && isPlayerTurn;
     }
 
     selectPlayer(position: Position): void {
