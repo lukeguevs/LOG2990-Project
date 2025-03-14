@@ -48,7 +48,7 @@ export class PlayerMovementService {
         this.setPlayerPosition(gridSubject, player, nextPosition);
     }
 
-    private isValidMove(gridSubject: BehaviorSubject<Grid | undefined>, position: Position): boolean {
+    isValidMove(gridSubject: BehaviorSubject<Grid | undefined>, position: Position): boolean {
         const grid = gridSubject.getValue();
         if (!grid) return false;
         const gridSize = Number(grid.gridSize);

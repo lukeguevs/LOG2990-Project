@@ -122,7 +122,7 @@ export class ActiveGridService {
             }
         }
         else if (event.button === 2) {
-            if (this._isDebug && this._selectedPlayer) {
+            if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, position)) {
                 const path = { positions: [position], cost: 0, turns: 0 };
                 this.moveSelectedPlayer(path);
             }
