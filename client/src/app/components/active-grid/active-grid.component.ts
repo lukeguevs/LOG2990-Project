@@ -21,7 +21,6 @@ import { TurnService } from '@app/services/turn/turn-service';
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    combatStarted: boolean = false;
     private _grid: Grid;
     private _activeGrid: Subscription;
 
@@ -84,7 +83,11 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     onTileHovered(position: Position) {
         if (!this.activeGridService.selectedPlayer || this.activeGridService.isMoving) return;
-        this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(this.activeGridService.selectedPlayer, position);
+        this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(
+            this.activeGridService.gridSubject,
+            this.activeGridService.selectedPlayer,
+            position,
+        );
     }
 
     onTileUnhovered(event?: MouseEvent) {

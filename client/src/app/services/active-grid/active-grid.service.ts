@@ -77,14 +77,13 @@ export class ActiveGridService {
         this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
             next: (mapData) => {
                 this._gridSubject.next(mapData);
-                this.playerMovementService.setGrid(mapData);
 
                 this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
                     this._isMoving = true;
                 });
 
                 this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
-                    this.playerMovementService.movePlayer(data.player, data.nextPosition);
+                    this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition);
                 });
 
                 this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
@@ -107,7 +106,7 @@ export class ActiveGridService {
         if (event.button === 0 && cell.player && !this.selectedPosition && !this._isMoving && isCurrentUserPlayer(position.x, position.y)) {
             this.selectPlayer(position);
         } else if (event.button === 0 && this._selectedPlayer) {
-            const path = this.playerMovementService.getShortestPath(this._selectedPlayer, position);
+            const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, position);
             this.moveSelectedPlayer(path);
         }
     }
@@ -125,7 +124,7 @@ export class ActiveGridService {
             }
             this._selectedPlayer = cell.player;
             this.selectedPosition = position;
-            this.playerMovementService.getReachableTiles(this._selectedPlayer);
+            this.playerMovementService.getReachableTiles(this._gridSubject, this._selectedPlayer);
         }
     }
 

@@ -8,12 +8,11 @@ import { TimerComponent } from '@app/components/timer/timer.component';
 import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
-import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
-import { Grid, Player } from '@common/interfaces';
+import { Player } from '@common/interfaces';
 import { combineLatest, Subscription } from 'rxjs';
 @Component({
     selector: 'app-active-game-page',
@@ -23,6 +22,7 @@ import { combineLatest, Subscription } from 'rxjs';
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
+    @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
     players: Player[] | undefined = [];
     isTurnPopupVisible: boolean = false;
     isMyTurn: boolean = false;
@@ -32,10 +32,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
 
-    @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
-
     constructor(
-        private playerMovementService: PlayerMovementService,
         private combatService: CombatService,
         private turnService: TurnService,
         private gameOverService: GameOverService,
@@ -98,10 +95,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         setTimeout(() => {
             this.isTurnPopupVisible = false;
         }, POPUP_LENGTH);
-    }
-
-    onGridInitialized(grid: Grid) {
-        this.playerMovementService.setGrid(grid);
     }
 
     quitGame() {

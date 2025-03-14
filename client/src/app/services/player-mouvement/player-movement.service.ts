@@ -9,24 +9,8 @@ import { BehaviorSubject } from 'rxjs';
     providedIn: 'root',
 })
 export class PlayerMovementService {
-    private _gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
-        _id: '',
-        name: '',
-        description: '',
-        gameMode: '',
-        isHidden: false,
-        gridSize: 10,
-        imagePayload: '',
-        board: [],
-        lastModified: '',
-    });
-
     private _reachableTiles: Position[] = [];
     private _highlightedPath: Path = { positions: [], cost: 0, turns: 0 };
-
-    get gridSubject$() {
-        return this._gridSubject$;
-    }
 
     get reachableTiles() {
         return this._reachableTiles;
@@ -43,19 +27,16 @@ export class PlayerMovementService {
     set highlightedPath(path: Path) {
         this._highlightedPath = path;
     }
-    setGrid(grid: Grid) {
-        this._gridSubject$.next(grid);
+
+    async getReachableTiles(gridSubject: BehaviorSubject<Grid | undefined>, player: Player) {
+        this._reachableTiles = this.findPaths(gridSubject, player).reachableTiles;
     }
 
-    async getReachableTiles(player: Player) {
-        this._reachableTiles = this.findPaths(player).reachableTiles;
+    getShortestPath(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, target: Position): Path {
+        return this.findPaths(gridSubject, player, target).path || { positions: [], cost: 0, turns: 0 };
     }
 
-    getShortestPath(player: Player, target: Position): Path {
-        return this.findPaths(player, target).path || { positions: [], cost: 0, turns: 0 };
-    }
-
-    async movePlayer(player: Player, nextPosition: Position) {
+    async movePlayer(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, nextPosition: Position) {
         const prevPosition = player.position;
 
         if (!player || !player.position || !prevPosition || !nextPosition) return;
@@ -63,12 +44,13 @@ export class PlayerMovementService {
         const lastTile = this._highlightedPath.positions[this._highlightedPath.positions.length - 1];
         this._highlightedPath.positions = lastTile ? [lastTile] : [];
 
-        this.updateGridCell(prevPosition, null);
-        this.setPlayerPosition(player, nextPosition);
+        this.updateGridCell(gridSubject, prevPosition, null);
+        this.setPlayerPosition(gridSubject, player, nextPosition);
     }
 
-    private isValidMove(position: Position): boolean {
-        const grid = this._gridSubject$.getValue();
+    private isValidMove(gridSubject: BehaviorSubject<Grid | undefined>, position: Position): boolean {
+        const grid = gridSubject.getValue();
+        if (!grid) return false;
         const gridSize = Number(grid.gridSize);
 
         if (position.x < 0 || position.y < 0 || position.x >= gridSize || position.y >= gridSize) {
@@ -82,13 +64,13 @@ export class PlayerMovementService {
         );
     }
 
-    private setPlayerPosition(player: Player, position: Position) {
+    private setPlayerPosition(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, position: Position) {
         const updatedPlayer = { ...player, position };
-        this.updateGridCell(position, updatedPlayer);
+        this.updateGridCell(gridSubject, position, updatedPlayer);
     }
 
-    private updateGridCell(position: Position, player: Player | null) {
-        const grid = this._gridSubject$.getValue();
+    private updateGridCell(gridSubject: BehaviorSubject<Grid | undefined>, position: Position, player: Player | null) {
+        const grid = gridSubject.getValue();
 
         if (!grid || !grid.board || position.y < 0 || position.y >= grid.board.length || position.x < 0 || position.x >= grid.board[0].length) return;
 
@@ -96,13 +78,14 @@ export class PlayerMovementService {
         if (!cell) return;
 
         cell.player = player ? { ...player, avatar: player.avatar } : undefined;
-        this._gridSubject$.next({ ...grid });
+        gridSubject.next({ ...grid });
     }
 
-    private findPaths(player: Player, target?: Position): PathfindingResult {
+    private findPaths(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, target?: Position): PathfindingResult {
         if (!this.isPlayerValid(player)) return { reachableTiles: [] };
 
-        const grid = this._gridSubject$.getValue();
+        const grid = gridSubject.getValue();
+        if (!grid) return { reachableTiles: [] };
         const maxSpeed = player.stats?.speed ?? 0;
 
         const queue: QueueItem[] = [];
@@ -128,7 +111,7 @@ export class PlayerMovementService {
                 allPaths.push({ positions: [...path.positions, position], cost, turns });
             }
 
-            this.processNeighbors({
+            this.processNeighbors(gridSubject, {
                 grid,
                 position,
                 path,
@@ -175,13 +158,13 @@ export class PlayerMovementService {
         return queue.shift() || null;
     }
 
-    private processNeighbors(params: ProcessNeighborsParams) {
+    private processNeighbors(gridSubject: BehaviorSubject<Grid | undefined>, params: ProcessNeighborsParams) {
         const { grid, position, path, cost, turns, lastDirection, costs, queue, maxSpeed } = params;
 
         const neighbors = this.getNeighbors(position);
 
         for (const neighbor of neighbors) {
-            if (this.shouldSkipNeighbor(neighbor)) continue;
+            if (this.shouldSkipNeighbor(gridSubject, neighbor)) continue;
 
             const neighborTileCost = this.getNeighborTileCost(grid, neighbor);
             const newCost = this.calculateNewCost(cost, neighborTileCost);
@@ -206,8 +189,8 @@ export class PlayerMovementService {
         ];
     }
 
-    private shouldSkipNeighbor(neighbor: Neighbor): boolean {
-        return !this.isValidMove(neighbor.position);
+    private shouldSkipNeighbor(gridSubject: BehaviorSubject<Grid | undefined>, neighbor: Neighbor): boolean {
+        return !this.isValidMove(gridSubject, neighbor.position);
     }
 
     private getNeighborTileCost(grid: Grid, neighbor: Neighbor): number {
