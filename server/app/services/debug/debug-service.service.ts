@@ -13,7 +13,7 @@ export class DebugService {
 
     hostLeft(roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
-        if (room.isDebug) {
+        if (room && room.isDebug) {
             room.isDebug = false;
             return true;
         }
