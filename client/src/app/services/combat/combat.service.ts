@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Player } from '@common/interfaces';
-import { Position } from '@common/types';
 import { Observable, Subscription } from 'rxjs';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -11,14 +10,12 @@ import { SocketService } from '@app/services/socket/socket.service';
     providedIn: 'root',
 })
 export class CombatService {
+    isCombat: boolean = false;
+    combatInitiater: Player | null = null;
+    attackedPlayer: Player | null = null;
     private hasAdjacentPlayer: boolean = false;
     private gridSubscription: Subscription | null = null;
     private grid: Grid;
-    isCombat: boolean = false;
-    combatCell: Position;
-
-    combatInitiater: Player | null = null;
-    attackedPlayer: Player | null = null;
 
     constructor(
         private activeGrid: ActiveGridService,
@@ -40,6 +37,37 @@ export class CombatService {
             this.gridSubscription.unsubscribe();
             this.gridSubscription = null;
         }
+    }
+
+    getAdjacentPlayer(): boolean {
+        this.checkAdjacentPlayers(this.grid);
+        return this.hasAdjacentPlayer;
+    }
+
+    sendCombatAction(player: Player, action: 'attack' | 'escape') {
+        this.socketService.sendMessage('combatAction', { playerId: player.id, action });
+    }
+
+    sendCombatInit(player: Player, action: string) {
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action });
+    }
+
+    onCombatUpdate(): Observable<unknown> {
+        return new Observable((observer) => {
+            const callback = (data: unknown) => observer.next(data);
+            this.socketService.on('combatUpdate', callback);
+
+            return () => this.socketService.off('combatUpdate', callback);
+        });
+    }
+
+    onCombatStarted(): Observable<unknown> {
+        return new Observable((observer) => {
+            const callback = (data: unknown) => observer.next(data);
+            this.socketService.on('combatInitiated', callback);
+
+            return () => this.socketService.off('combatInitiated', callback);
+        });
     }
 
     private checkAdjacentPlayers(grid: Grid): void {
@@ -93,36 +121,5 @@ export class CombatService {
 
     private isValidPosition(row: number, col: number, grid: Grid): boolean {
         return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
-    }
-
-    getAdjacentPlayer(): boolean {
-        this.checkAdjacentPlayers(this.grid);
-        return this.hasAdjacentPlayer;
-    }
-
-    sendCombatAction(player: Player, action: 'attack' | 'escape') {
-        this.socketService.sendMessage('combatAction', { playerId: player.id, action });
-    }
-
-    sendCombatInit(player: Player, action: string) {
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action });
-    }
-
-    onCombatUpdate(): Observable<unknown> {
-        return new Observable((observer) => {
-            const callback = (data: unknown) => observer.next(data);
-            this.socketService.on('combatUpdate', callback);
-
-            return () => this.socketService.off('combatUpdate', callback);
-        });
-    }
-
-    onCombatStarted(): Observable<unknown> {
-        return new Observable((observer) => {
-            const callback = (data: unknown) => observer.next(data);
-            this.socketService.on('combatInitiated', callback);
-
-            return () => this.socketService.off('combatInitiated', callback);
-        });
     }
 }

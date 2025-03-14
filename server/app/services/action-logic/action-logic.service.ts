@@ -1,7 +1,7 @@
 import { Grid, Player, Path, PathfindingResult, Neighbor, ProcessNeighborsParams, AddToQueueParams, QueueItem } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
-import { TILE_COST, ESCAPE_PERCENTAGE } from '@common/constants';
-import { TileTypes, Directions, DoorState, Actions } from '@common/enums';
+import { TILE_COST } from '@common/constants';
+import { TileTypes, Directions } from '@common/enums';
 import { Position } from '@common/types';
 
 @Injectable()

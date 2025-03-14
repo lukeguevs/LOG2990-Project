@@ -1,4 +1,4 @@
-import { GameState, Grid, Player, Path, PathfindingResult, Neighbor, ProcessNeighborsParams, AddToQueueParams, QueueItem } from '@common/interfaces';
+import { GameState, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { ESCAPE_PERCENTAGE } from '@common/constants';
 import { DoorState, Actions } from '@common/enums';
