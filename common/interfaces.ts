@@ -232,3 +232,7 @@ export interface PlayerNextPosition {
 export interface SelectedAvatars {
     selectedAvatars: string[];
 }
+
+export interface GameDisconnect {
+    playerId: string;
+}
