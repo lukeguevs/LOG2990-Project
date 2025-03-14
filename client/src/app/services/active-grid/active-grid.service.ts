@@ -129,10 +129,6 @@ export class ActiveGridService {
         }
     }
 
-    isPlayerSelectable(cell: BoardCell, isPlayerTurn: boolean) {
-        return cell.player && !this.selectedPosition && !this._isMoving && isPlayerTurn;
-    }
-
     selectPlayer(position: Position): void {
         const grid = this._gridSubject.value;
         if (!grid) return;
@@ -181,5 +177,9 @@ export class ActiveGridService {
 
     getHighlightedTile(position: Position) {
         return this.playerMovementService.highlightedPath.positions.find((t) => t.x === position.x && t.y === position.y);
+    }
+
+    private isPlayerSelectable(cell: BoardCell, isPlayerTurn: boolean) {
+        return cell.player && !this.selectedPosition && !this._isMoving && isPlayerTurn;
     }
 }
