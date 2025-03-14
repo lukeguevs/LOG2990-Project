@@ -4,17 +4,17 @@ import { StartGameService } from '@app/services/start-game/start-game.service';
 import { Grid } from '@common/interfaces';
 import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
 import { Response } from 'express';
-
-const TIME_DELAY = 100;
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { Mutex } from 'async-mutex';
 
 @Controller('game')
 export class BoardController {
-    private activeGames = new Map<string, Grid>();
-    private gameLocks = new Map<string, boolean>();
+    private mutex = new Mutex();
     constructor(
         private readonly logger: Logger,
         private readonly boardService: BoardService,
         private startGameService: StartGameService,
+        private gameRoomService: GameRoomService,
     ) {}
 
     @Get()
@@ -32,28 +32,21 @@ export class BoardController {
 
     @Post('/start')
     async startGame(@Body('roomId') roomId: string, @Res() response: Response): Promise<void> {
-        this.logger.log(roomId);
-        while (this.gameLocks.get(roomId)) {
-            await new Promise((resolve) => setTimeout(resolve, TIME_DELAY));
-        }
+        await this.mutex.runExclusive(async () => {
+            const room = this.gameRoomService.rooms.get(roomId);
+            if (room && room.map) {
+                response.status(HttpStatus.OK).json(room.map);
+            } else {
+                try {
+                    this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
+                    room.map = (await this.startGameService.placePlayersOnStartingPoints(roomId)) as Grid;
 
-        if (this.activeGames.has(roomId)) {
-            response.status(HttpStatus.OK).json(this.activeGames.get(roomId));
-        } else {
-            this.gameLocks.set(roomId, true);
-
-            try {
-                this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
-                const map = (await this.startGameService.placePlayersOnStartingPoints(roomId)) as Grid;
-
-                this.activeGames.set(roomId, map);
-                response.status(HttpStatus.OK).json(map);
-            } catch (error) {
-                response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
-            } finally {
-                this.gameLocks.set(roomId, false);
+                    response.status(HttpStatus.OK).json(room.map);
+                } catch (error) {
+                    response.status(HttpStatus.INTERNAL_SERVER_ERROR).send('Erreur lors du lancement de la partie');
+                }
             }
-        }
+        });
     }
 
     @Get(':id')

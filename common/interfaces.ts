@@ -19,7 +19,7 @@ export interface Player {
     position?: Position;
     lastDirection?: Directions.LEFT | Directions.RIGHT;
     startingPoint?: Position;
-    escapeAttempts?: number; 
+    escapeAttempts?: number;
 }
 export interface Door {
     state: DoorState.OPEN | DoorState.CLOSED;
@@ -48,6 +48,7 @@ export interface RoomData {
     isLocked: boolean;
     currentTurn?: Player;
     gameState?: GameState;
+    map?: Grid;
 }
 
 export interface CreateGameResponse {
