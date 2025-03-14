@@ -9,6 +9,7 @@ import { Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { TurnService } from '@app/services/turn/turn-service';
 
 @Injectable({
     providedIn: 'root',
@@ -20,6 +21,7 @@ export class ActiveGridService {
     selectedPosition: Position | undefined;
     selectedPlayer: Player | undefined;
     isMoving: boolean;
+    private isFirstMove = true;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
@@ -28,7 +30,14 @@ export class ActiveGridService {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private alertService: AlertService,
-    ) {}
+        private turnService: TurnService,
+    ) {
+        this.turnService.blockPlaying.subscribe((isBlocking) => {
+            if (!isBlocking && this.turnService.isMyTurn()) {
+                this.isFirstMove = true;
+            }
+        });
+    }
 
     reset() {
         this.selectedPlayer = undefined;
@@ -91,7 +100,12 @@ export class ActiveGridService {
         if (!grid) return;
 
         const cell = grid.board[position.x][position.y];
-        if (cell.player && !this.selectedPosition) {
+        if (cell.player && !this.selectedPosition && cell.player.stats) {
+            if (!cell.player.stats.maxSpeed) cell.player.stats.maxSpeed = cell.player.stats.speed;
+            if (this.isFirstMove && cell.player.stats && cell.player.stats.maxSpeed) {
+                cell.player.stats.speed = cell.player.stats.maxSpeed;
+                this.isFirstMove = false;
+            }
             this.selectedPlayer = cell.player;
             this.selectedPosition = position;
             this.playerMovementService.getReachableTiles(this.selectedPlayer);

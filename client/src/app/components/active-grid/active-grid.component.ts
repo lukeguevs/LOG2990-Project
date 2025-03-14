@@ -10,6 +10,7 @@ import { Directions } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
+import { TurnService } from '@app/services/turn/turn-service';
 @Component({
     selector: 'app-active-grid',
     standalone: true,
@@ -29,6 +30,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private playerMovementService: PlayerMovementService,
         private combatService: CombatService,
+        private turnService: TurnService,
     ) {}
 
     get grid() {
@@ -54,7 +56,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     tileClick(event: MouseEvent, position: Position) {
-        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentUserPlayer.bind(this));
+        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
     }
 
     onTileDoubleClick(event: Position) {
@@ -108,6 +110,10 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     isCurrentUserPlayer(rowIndex: number, colIndex: number): boolean {
         const player = this.grid?.board[rowIndex][colIndex]?.player;
         return player?.id === this.playerService.player.id;
+    }
+
+    isCurrentTurn(rowIndex:number, colIndex: number) {
+        return this.turnService.isMyTurn() && this.isCurrentUserPlayer(rowIndex, colIndex);
     }
 
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
