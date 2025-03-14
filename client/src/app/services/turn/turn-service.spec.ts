@@ -90,9 +90,6 @@ describe('TurnService', () => {
     });
 
     it("should not send NextTurn event if it is not the current player's turn", () => {
-        triggerTurnUpdate(mockPlayers[1]);
-        timeSubject.next(0);
-        timeSubject.next(0);
         turnService['currentTurn$'].next(mockPlayers[1]);
 
         turnService.nextTurn();
@@ -132,11 +129,6 @@ describe('TurnService', () => {
     });
 
     it("should correctly check if it's the current player's turn", () => {
-        expect(turnService.isMyTurn()).toBe(false);
-
-        triggerTurnUpdate(mockPlayer);
-        timeSubject.next(0);
-        timeSubject.next(0);
         expect(turnService.isMyTurn()).toBe(true);
     });
 

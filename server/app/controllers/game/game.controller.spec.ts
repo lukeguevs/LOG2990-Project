@@ -1,7 +1,9 @@
 import { Game } from '@app/model/database/game';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { getValidFakeGame } from '@app/services/game/game-service-constants';
 import { BoardService } from '@app/services/game/game.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
+import { MOCK_ROOMS } from '@app/services/test-consts';
 import { GAME_DATA, validGameId } from '@common/constants.spec';
 import { HttpStatus, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -12,6 +14,7 @@ describe('BoardController', () => {
     let controller: BoardController;
     let boardService: jest.Mocked<BoardService>;
     let startGameService: jest.Mocked<StartGameService>;
+    let gameRoomService: jest.Mocked<GameRoomService>;
 
     beforeEach(async () => {
         boardService = {
@@ -34,12 +37,17 @@ describe('BoardController', () => {
             getGame: jest.fn(),
         } as unknown as jest.Mocked<StartGameService>;
 
+        gameRoomService = {
+            rooms: MOCK_ROOMS,
+        } as unknown as jest.Mocked<GameRoomService>;
+
         const module: TestingModule = await Test.createTestingModule({
             controllers: [BoardController],
             providers: [
                 { provide: BoardService, useValue: boardService },
                 { provide: StartGameService, useValue: startGameService },
                 { provide: Logger, useValue: mockLogger },
+                {provide: GameRoomService, useValue: gameRoomService}
             ],
         }).compile();
 

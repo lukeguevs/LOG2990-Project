@@ -6,6 +6,7 @@ import { TileTypes } from '@common/enums';
 import { BoardCell, Grid, ItemCell } from '@common/interfaces';
 import { of } from 'rxjs';
 import { ActiveGridComponent } from './active-grid.component';
+import { Position } from '@common/types';
 
 const MOCK_PLAYER = {
     id: 'player1',
@@ -100,7 +101,9 @@ describe('ActiveGridComponent', () => {
     });
 
     it('should call handleClick on tile click', () => {
-        component.tileClick({ x: 1, y: 1 });
+        const mockEvent = new MouseEvent('click', { button: 0 });
+        const mockPosition: Position = { x: 1, y: 1 };
+        component.tileClick(mockEvent, mockPosition);
         expect(mockActiveGridService.handleClick).toHaveBeenCalled();
     });
 
