@@ -8,10 +8,10 @@ import {
     POSITION_5,
     POSITION_6,
     TILE_PERCENTAGE,
-} from '@app/services/game/game-service-constants';
-import { BoardService } from '@app/services/game/game.service';
-import { GameModes, GameSizes, ItemTypes, TileTypes } from '@common/enums';
+} from '@app/services/board/board-service-constants';
+import { BoardService } from '@app/services/board/board.service';
 import { FAKE_ID } from '@common/constants.spec';
+import { GameModes, GameSizes, ItemTypes, TileTypes } from '@common/enums';
 import { HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { getConnectionToken, getModelToken, MongooseModule } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';

@@ -1,4 +1,4 @@
-import { BoardService } from '@app/services/game/game.service';
+import { BoardService } from '@app/services/board/board.service';
 import { MOCK_PLAYERS, STARTING_POINT1 } from '@app/services/test-consts';
 import { BASE_STAT, MAX_STAT } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';

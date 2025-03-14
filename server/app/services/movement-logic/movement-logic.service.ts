@@ -4,7 +4,7 @@ import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class GameService {
+export class MovementService {
     decreaseSpeed(player: Player, grid: Grid, position: Position) {
         const tile = grid.board[position.x][position.y];
         const tileCost = TILE_COST.get(tile.tile) ?? 0;

@@ -1,4 +1,4 @@
-import { BoardService } from '@app/services/game/game.service';
+import { BoardService } from '@app/services/board/board.service';
 import { AVATARS } from '@common/avatar';
 import { BASE_STAT, DIGIT_MULTIPLIER, HALF_PERCENTAGE, ID_LENGTH, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';

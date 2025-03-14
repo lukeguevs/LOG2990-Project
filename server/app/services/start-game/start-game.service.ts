@@ -1,6 +1,6 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
+import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { BoardService } from '@app/services/game/game.service';
 import { ItemTypes } from '@common/enums';
 import { Injectable } from '@nestjs/common';
 

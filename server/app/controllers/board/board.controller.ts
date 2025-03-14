@@ -1,11 +1,11 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { BoardService } from '@app/services/game/game.service';
+import { BoardService } from '@app/services/board/board.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
 import { Grid } from '@common/interfaces';
 import { Body, Controller, Delete, Get, HttpStatus, Logger, Param, Patch, Post, Res } from '@nestjs/common';
-import { Response } from 'express';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { Mutex } from 'async-mutex';
+import { Response } from 'express';
 
 @Controller('game')
 export class BoardController {

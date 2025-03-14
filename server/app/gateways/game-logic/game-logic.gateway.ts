@@ -1,5 +1,5 @@
-import { GameService } from '@app/services/action-logic/action-logic.service';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
 import { Directions } from '@common/enums';
@@ -11,13 +11,13 @@ import { Server } from 'socket.io';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
-export class GameGateway {
+export class GameLocigGateway {
     @WebSocketServer()
     server: Server;
 
     constructor(
         private combatService: CombatService,
-        private gameService: GameService,
+        private movementService: MovementService,
         private readonly logger: Logger,
         private turnService: TurnService,
     ) {}
@@ -51,11 +51,11 @@ export class GameGateway {
             if (nextPosition.x > prevPosition.x) movingPlayer.lastDirection = Directions.RIGHT;
             else if (nextPosition.x < prevPosition.x) movingPlayer.lastDirection = Directions.LEFT;
 
-            await this.gameService.delay(MOVEMENT_DELAY);
+            await this.movementService.delay(MOVEMENT_DELAY);
 
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
             movingPlayer.position = nextPosition;
-            this.gameService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+            this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
         }
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);

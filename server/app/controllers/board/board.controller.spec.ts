@@ -1,14 +1,14 @@
 import { Game } from '@app/model/database/game';
+import { getValidFakeGame } from '@app/services/board/board-service-constants';
+import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { getValidFakeGame } from '@app/services/game/game-service-constants';
-import { BoardService } from '@app/services/game/game.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
 import { MOCK_ROOMS } from '@app/services/test-consts';
 import { GAME_DATA, validGameId } from '@common/constants.spec';
 import { HttpStatus, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
-import { BoardController } from './game.controller';
+import { BoardController } from './board.controller';
 
 describe('BoardController', () => {
     let controller: BoardController;
