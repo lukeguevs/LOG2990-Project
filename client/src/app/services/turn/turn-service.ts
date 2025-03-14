@@ -53,6 +53,10 @@ export class TurnService implements OnDestroy {
         return this.currentTurn$.value?.id === this.playerService.player.id;
     }
 
+    alert(message: string) {
+        this.alertService.alert(message);
+    }
+
     nextTurn() {
         const roomId = this.playerService.roomId;
         if (roomId && this.isMyTurn()) {
