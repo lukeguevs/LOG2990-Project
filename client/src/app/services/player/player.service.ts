@@ -29,6 +29,7 @@ export class PlayerService implements OnDestroy {
         stats: undefined,
         isHost: false,
     };
+
     private _roomId: string = '';
     private destroy$ = new Subject<void>();
 

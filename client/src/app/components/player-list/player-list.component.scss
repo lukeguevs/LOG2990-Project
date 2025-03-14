@@ -1,0 +1,72 @@
+.player-list-container {
+    font-family: 'Press Start 2P', sans-serif!important;
+    text-align: center;
+    color: white;
+    font-size: 3vmin;
+    width:36vmin;
+}
+
+.player-list {
+    background-color: black;
+    margin: 0 auto; 
+    padding: 1%;
+    border-radius: 2%;
+    box-shadow: 0 2% 4% rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.player-list-individual {
+    font-size: 1.5vmin;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2%; 
+    border: 0.2vmin solid white;
+    border-radius: 1vmin;
+    font-weight: bold;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+
+.barred {
+    text-decoration: line-through; 
+    opacity: 0.6; 
+    text-decoration-thickness: 30%;
+}
+
+
+.player-list-individual span {
+    font-size: 80%;
+}
+
+.victories {
+    font-weight: bold;
+    color:rgb(0, 149, 255) ; 
+    text-shadow: 0 0 1vmin rgb(0, 149, 255), 0 0 2vmin rgb(0, 149, 255), 0 0 3vmin rgb(0, 149, 255);
+}
+
+.host {
+    color: red;
+    font-weight: bold;
+    text-shadow: 0 0 0.5vmin red, 0 0 1vmin red, 0 0 1vmin red;
+}
+
+.currentTurn{
+    font-size: 1vmin;
+    color: rgb(0, 255, 0);
+    font-weight: bold;
+    text-shadow: 0 0 1vmin rgb(0, 255, 0), 0 0 2vmin rgb(0, 255, 0), 0 0 3vmin rgb(0, 255, 0);
+}
+
+.player-status {
+    margin-top: 1.5vmin;
+    height: 2vmin;
+    display: flex;
+    align-items: center;
+}
+
+
+.hidden {
+    visibility: hidden;
+}

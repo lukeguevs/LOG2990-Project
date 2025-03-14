@@ -12,6 +12,7 @@ import { TURN_DELAY, TURN_TIME } from '@common/constants';
     providedIn: 'root',
 })
 export class TurnService implements OnDestroy {
+    private quittingPlayerId$ = new BehaviorSubject<string | undefined>(undefined);
     private currentTurn$ = new BehaviorSubject<Player | undefined>(undefined);
     private blockPlaying$ = new BehaviorSubject<boolean>(false);
     private currentTimerSubscription: Subscription;
@@ -34,6 +35,10 @@ export class TurnService implements OnDestroy {
         if (this.currentTimerSubscription) {
             this.currentTimerSubscription.unsubscribe();
         }
+    }
+
+    getQuittingPlayerId(): Observable<string | undefined> {
+        return this.quittingPlayerId$.asObservable();
     }
 
     getCurrentTurn(): Observable<Player | undefined> {
@@ -74,6 +79,10 @@ export class TurnService implements OnDestroy {
                 }
                 this.isTurn = true;
             });
+        });
+
+        this.socketService.on<{ playerId: string }>(ActiveGameEvents.PlayerDisconnect, (data) => {
+            this.quittingPlayerId$.next(data.playerId);
         });
     }
 

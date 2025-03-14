@@ -1,32 +1,32 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
+import { DebugComponent } from '@app/components/debug/debug.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
+import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
+import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
-import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
-import { DebugComponent } from '@app/components/debug/debug.component';
 import { combineLatest, Subscription } from 'rxjs';
-import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, DebugComponent, VsPopUpComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, DebugComponent, PlayerListComponent, VsPopUpComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
-    isSaving: boolean = false;
     players: Player[] | undefined = [];
     isTurnPopupVisible: boolean = false;
     isMyTurn: boolean = false;
-    gameOver: boolean = false;
+    isGameOver: boolean = false;
     private currentActivePlayer: Player | undefined;
 
     private turnSubscription: Subscription;
@@ -87,10 +87,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         setTimeout(() => {
             this.isTurnPopupVisible = false;
         }, POPUP_LENGTH);
-    }
-
-    toggleIsSaving(newValue: boolean) {
-        this.isSaving = newValue;
     }
 
     onGridInitialized(grid: Grid) {

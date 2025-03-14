@@ -1,6 +1,7 @@
 import { GameRoomController } from '@app/controllers/game-room/game-room.controller';
 import { BoardController } from '@app/controllers/game/game.controller';
 import { Game, gameSchema } from '@app/model/database/game';
+import { DebugService } from '@app/services/debug/debug-service.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BoardService } from '@app/services/game/game.service';
 import { TimerService } from '@app/services/time/time.service';
@@ -14,7 +15,7 @@ import { TimerGateway } from './gateways/timer/timer.gateway';
 import { GameService } from './services/action-logic/action-logic.service';
 import { CombatService } from './services/combat-logic/combat-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
-import { DebugService } from '@app/services/debug/debug-service.service';
+
 @Module({
     imports: [
         ConfigModule.forRoot({
