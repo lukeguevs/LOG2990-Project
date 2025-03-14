@@ -4,14 +4,12 @@
     height: 93vmin;
     left: 95.5vmin;
     bottom: 9.5vmin;
-    transform: translate(-50%, -50%) scale(0.5);
     opacity: 0;
     color: white;
     padding: 2vmin;
     background-color: black;
     text-align: center;
     box-shadow: 0 0 1.5vmin rgba(255, 0, 0, 0.8);
-    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
     font-family: 'Press Start 2P', cursive;
     image-rendering: pixelated;
     background-position: center;
@@ -19,10 +17,6 @@
     background-size: cover;
 }
 
-.vs-popup-container.show {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-}
 
 .vs-content {
     padding: 1vmin;
