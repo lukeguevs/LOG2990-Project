@@ -34,6 +34,7 @@ export class ActiveGridService {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
             }
+            if (isBlocking && !this.isMoving) this.deselectPlayer();
         });
     }
 
@@ -106,6 +107,11 @@ export class ActiveGridService {
         } else if (event.button === 0 && this._selectedPlayer) {
             const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, position);
             this.moveSelectedPlayer(path);
+        } else if (event.button === 2 && this._selectedPlayer) {
+            const positions = [];
+            positions.push(position);
+            const path = { positions: positions, cost: 0, turns: 0 };
+            this.moveSelectedPlayer(path);
         }
     }
 
@@ -124,6 +130,12 @@ export class ActiveGridService {
             this.selectedPosition = position;
             this.playerMovementService.getReachableTiles(this._gridSubject, this._selectedPlayer);
         }
+    }
+
+    deselectPlayer() {
+        this._selectedPlayer = undefined;
+        this.playerMovementService.reachableTiles = [];
+        this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
     }
 
     moveSelectedPlayer(path: Path): void {

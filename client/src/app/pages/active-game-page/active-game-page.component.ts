@@ -45,6 +45,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         return this._isMyTurn;
     }
 
+    onContextMenu(event: MouseEvent) {
+        event.preventDefault();
+    }
+
     getAdjacentPlayer() {
         return this.combatService.getAdjacentPlayer();
     }

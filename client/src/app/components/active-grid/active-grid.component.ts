@@ -58,6 +58,11 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
     }
 
+    onRightClick(event: MouseEvent, position: Position) {
+        event.preventDefault();
+        this.tileClick(event, position);
+    }    
+
     onTileDoubleClick(event: Position) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
