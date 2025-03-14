@@ -9,8 +9,7 @@ import { BehaviorSubject } from 'rxjs';
     providedIn: 'root',
 })
 export class PlayerMovementService {
-
-    gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
+    private _gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
         _id: '',
         name: '',
         description: '',
@@ -24,6 +23,10 @@ export class PlayerMovementService {
 
     private _reachableTiles: Position[] = [];
     private _highlightedPath: Path = { positions: [], cost: 0, turns: 0 };
+
+    get gridSubject$() {
+        return this._gridSubject$;
+    }
 
     get reachableTiles() {
         return this._reachableTiles;
@@ -41,7 +44,7 @@ export class PlayerMovementService {
         this._highlightedPath = path;
     }
     setGrid(grid: Grid) {
-        this.gridSubject$.next(grid);
+        this._gridSubject$.next(grid);
     }
 
     async getReachableTiles(player: Player) {
@@ -65,7 +68,7 @@ export class PlayerMovementService {
     }
 
     private isValidMove(position: Position): boolean {
-        const grid = this.gridSubject$.getValue();
+        const grid = this._gridSubject$.getValue();
         const gridSize = Number(grid.gridSize);
 
         if (position.x < 0 || position.y < 0 || position.x >= gridSize || position.y >= gridSize) {
@@ -85,7 +88,7 @@ export class PlayerMovementService {
     }
 
     private updateGridCell(position: Position, player: Player | null) {
-        const grid = this.gridSubject$.getValue();
+        const grid = this._gridSubject$.getValue();
 
         if (!grid || !grid.board || position.y < 0 || position.y >= grid.board.length || position.x < 0 || position.x >= grid.board[0].length) return;
 
@@ -93,13 +96,13 @@ export class PlayerMovementService {
         if (!cell) return;
 
         cell.player = player ? { ...player, avatar: player.avatar } : undefined;
-        this.gridSubject$.next({ ...grid });
+        this._gridSubject$.next({ ...grid });
     }
 
     private findPaths(player: Player, target?: Position): PathfindingResult {
         if (!this.isPlayerValid(player)) return { reachableTiles: [] };
 
-        const grid = this.gridSubject$.getValue();
+        const grid = this._gridSubject$.getValue();
         const maxSpeed = player.stats?.speed ?? 0;
 
         const queue: QueueItem[] = [];

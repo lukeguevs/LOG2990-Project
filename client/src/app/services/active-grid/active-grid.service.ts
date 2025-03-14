@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertService } from '@app/services/alert/alert.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -15,12 +15,13 @@ import { TurnService } from '@app/services/turn/turn-service';
     providedIn: 'root',
 })
 export class ActiveGridService {
-    roomId: string;
-    _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
-    grid$ = this._gridSubject.asObservable();
-    selectedPosition: Position | undefined;
-    selectedPlayer: Player | undefined;
-    isMoving: boolean;
+    @Inject(AlertService) private alertService: AlertService;
+    private roomId: string;
+    private _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
+    private _grid$ = this._gridSubject.asObservable();
+    private selectedPosition: Position | undefined;
+    private _selectedPlayer: Player | undefined;
+    private _isMoving: boolean;
     private isFirstMove = true;
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
@@ -29,7 +30,6 @@ export class ActiveGridService {
         private socketService: SocketService,
         private playerMovementService: PlayerMovementService,
         private router: Router,
-        private alertService: AlertService,
         private turnService: TurnService,
     ) {
         this.turnService.blockPlaying.subscribe((isBlocking) => {
@@ -39,8 +39,24 @@ export class ActiveGridService {
         });
     }
 
+    get isMoving() {
+        return this._isMoving;
+    }
+
+    get selectedPlayer() {
+        return this._selectedPlayer;
+    }
+
+    get grid$() {
+        return this._grid$;
+    }
+
+    get gridSubject() {
+        return this._gridSubject;
+    }
+
     reset() {
-        this.selectedPlayer = undefined;
+        this._selectedPlayer = undefined;
         this.selectedPosition = undefined;
         this._gridSubject.next(undefined);
         const currentNavigation = this.router.getCurrentNavigation();
@@ -64,7 +80,7 @@ export class ActiveGridService {
                 this.playerMovementService.setGrid(mapData);
 
                 this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
-                    this.isMoving = true;
+                    this._isMoving = true;
                 });
 
                 this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
@@ -72,7 +88,7 @@ export class ActiveGridService {
                 });
 
                 this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
-                    this.isMoving = false;
+                    this._isMoving = false;
                 });
             },
             error: (error) => {
@@ -88,10 +104,10 @@ export class ActiveGridService {
 
         const cell = grid.board[position.x][position.y];
 
-        if (event.button === 0 && cell.player && !this.selectedPosition && !this.isMoving && isCurrentUserPlayer(position.x, position.y)) {
+        if (event.button === 0 && cell.player && !this.selectedPosition && !this._isMoving && isCurrentUserPlayer(position.x, position.y)) {
             this.selectPlayer(position);
-        } else if (event.button === 0 && this.selectedPlayer) {
-            const path = this.playerMovementService.getShortestPath(this.selectedPlayer, position);
+        } else if (event.button === 0 && this._selectedPlayer) {
+            const path = this.playerMovementService.getShortestPath(this._selectedPlayer, position);
             this.moveSelectedPlayer(path);
         }
     }
@@ -107,14 +123,14 @@ export class ActiveGridService {
                 cell.player.stats.speed = cell.player.stats.maxSpeed;
                 this.isFirstMove = false;
             }
-            this.selectedPlayer = cell.player;
+            this._selectedPlayer = cell.player;
             this.selectedPosition = position;
-            this.playerMovementService.getReachableTiles(this.selectedPlayer);
+            this.playerMovementService.getReachableTiles(this._selectedPlayer);
         }
     }
 
     moveSelectedPlayer(path: Path): void {
-        if (!this.selectedPlayer || !this.selectedPosition) return;
+        if (!this._selectedPlayer || !this.selectedPosition) return;
 
         const grid = this._gridSubject.value;
         if (!grid) return;
@@ -125,11 +141,11 @@ export class ActiveGridService {
         this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
             roomId: this.roomId,
             grid,
-            player: this.selectedPlayer,
+            player: this._selectedPlayer,
             path,
         });
 
-        this.selectedPlayer = undefined;
+        this._selectedPlayer = undefined;
     }
 
     getReachableTile(position: Position) {
