@@ -56,6 +56,7 @@ export class ActiveGridService {
             this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
             return;
         }
+        this.playerMovementService.reachableTiles = [];
         this.roomId = roomId;
         this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
             next: (mapData) => {

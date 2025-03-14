@@ -9,8 +9,6 @@ import { BehaviorSubject } from 'rxjs';
     providedIn: 'root',
 })
 export class PlayerMovementService {
-    reachableTiles: Position[] = [];
-    highlightedPath: Path = { positions: [], cost: 0, turns: 0 };
 
     gridSubject$: BehaviorSubject<Grid> = new BehaviorSubject<Grid>({
         _id: '',
@@ -24,12 +22,30 @@ export class PlayerMovementService {
         lastModified: '',
     });
 
+    private _reachableTiles: Position[] = [];
+    private _highlightedPath: Path = { positions: [], cost: 0, turns: 0 };
+
+    get reachableTiles() {
+        return this._reachableTiles;
+    }
+
+    get highlightedPath() {
+        return this._highlightedPath;
+    }
+
+    set reachableTiles(postions: Position[]) {
+        this._reachableTiles = postions;
+    }
+
+    set highlightedPath(path: Path) {
+        this._highlightedPath = path;
+    }
     setGrid(grid: Grid) {
         this.gridSubject$.next(grid);
     }
 
     async getReachableTiles(player: Player) {
-        this.reachableTiles = this.findPaths(player).reachableTiles;
+        this._reachableTiles = this.findPaths(player).reachableTiles;
     }
 
     getShortestPath(player: Player, target: Position): Path {
@@ -41,8 +57,8 @@ export class PlayerMovementService {
 
         if (!player || !player.position || !prevPosition || !nextPosition) return;
 
-        const lastTile = this.highlightedPath.positions[this.highlightedPath.positions.length - 1];
-        this.highlightedPath.positions = lastTile ? [lastTile] : [];
+        const lastTile = this._highlightedPath.positions[this._highlightedPath.positions.length - 1];
+        this._highlightedPath.positions = lastTile ? [lastTile] : [];
 
         this.updateGridCell(prevPosition, null);
         this.setPlayerPosition(player, nextPosition);
