@@ -239,8 +239,8 @@ describe('BoardController', () => {
 
         await controller.startGame(FAKE_ROOM_ID, res);
 
-        expect(res.status).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
-        expect(res.send).toHaveBeenCalledWith('Erreur lors du lancement de la partie');
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
+        expect(res.send).toHaveBeenCalledWith("La carte n'existe plus");
     });
 
     it('should prevent race conditions when multiple requests arrive', async () => {
