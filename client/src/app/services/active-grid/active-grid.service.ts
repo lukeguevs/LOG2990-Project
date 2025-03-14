@@ -43,6 +43,10 @@ export class ActiveGridService {
         }
     }
     loadGrid(roomId: string): void {
+        if (roomId === '') {
+            this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+            return;
+        }
         this.roomId = roomId;
         this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
             next: (mapData) => {
@@ -70,12 +74,12 @@ export class ActiveGridService {
 
     handleClick(event: MouseEvent, position: Position, grid: Grid, isCurrentUserPlayer: (x: number, y: number) => boolean) {
         if (!grid) return;
-    
+
         const cell = grid.board[position.x][position.y];
-    
+
         if (event.button === 0 && cell.player && !this.selectedPosition && !this.isMoving && isCurrentUserPlayer(position.x, position.y)) {
             this.selectPlayer(position);
-        } 
+        }
         else if (event.button === 0 && this.selectedPlayer) {
             const path = this.playerMovementService.getShortestPath(this.selectedPlayer, position);
             this.moveSelectedPlayer(path);

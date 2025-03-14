@@ -43,7 +43,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             if (grid) {
                 this._grid = grid;
             }
-        });        
+        });
     }
 
     ngOnDestroy() {
@@ -65,7 +65,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         } else {
             this.combatService.isCombat = false;
         }
- 
+
     }
 
     isDefined() {
