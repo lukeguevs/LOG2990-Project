@@ -14,7 +14,7 @@
     border-radius: 8px;
     overflow: hidden;
     width: 250px;
-    height: 200px;
+    height: 250px;
     display: flex;
     flex-direction: column;
     text-align: left;
@@ -23,16 +23,21 @@
     padding: 12px;
 }
 
-/* Hover effect */
-.player-card:hover {
-    transform: scale(1.05);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+.top-section {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
 }
 
-/* Player name */
-.name-container {
+.name-avatar-container {
     display: flex;
-    justify-content: flex-start;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 50%;
+}
+
+.name-container {
     margin-bottom: 8px;
 }
 
@@ -45,19 +50,38 @@ h3 {
     text-overflow: ellipsis;
 }
 
-/* Avatar */
 .avatar-container {
     display: flex;
     justify-content: flex-start;
-    margin-bottom: 8px;
 }
 
 .avatar {
-    width: 60px;
-    height: 60px;
+    width: 80px;
+    height: 80px;
     object-fit: cover;
     border-radius: 50%;
-    margin-right: 10px;
+}
+
+.inventory-container {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.inventory {
+    width: 60px;
+    height: 60px;
+    border: 2px solid white;
+    background-color: transparent;
+}
+
+/* Hover effect */
+.player-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
 }
 
 /* Stats container */
@@ -95,7 +119,7 @@ ul li:last-child {
 /* Styling for Speed and Remaining Speed */
 .stat-row {
     display: flex;
-    justify-content: space-between; /* Ensures both items are aligned side by side */
+    justify-content: space-between;
     align-items: center;
     width: 100%;
 }
@@ -114,9 +138,8 @@ ul li:last-child {
     }
 
     .avatar {
-        width: 50px;
-        height: 50px;
-        margin-bottom: 8px;
+        width: 60px;
+        height: 60px;
     }
 
     .name-container {

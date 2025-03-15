@@ -2,13 +2,19 @@
   <div class="player-panel">
     @for (player of players; track player.id) {
       <div class="player-card">
-
-        <div class="name-container">
-          <h3>{{ player.name }}</h3>
-        </div>
-
-        <div class="avatar-container">
-          <img [src]="getAvatarImagePath(player.avatar ?? 'Yang')" alt="{{ player.name }}'s avatar" class="avatar" />
+        <div class="top-section">
+          <div class="name-avatar-container">
+            <div class="name-container">
+              <h3>{{ player.name }}</h3>
+            </div>
+            <div class="avatar-container">
+              <img [src]="getAvatarImagePath(player.avatar ?? 'Yang')" alt="{{ player.name }}'s avatar" class="avatar" />
+            </div>
+          </div>
+          <div class="inventory-container">
+            <div class="inventory"></div>
+            <div class="inventory"></div>
+          </div>
         </div>
 
         <div class="stats-container">
@@ -47,7 +53,6 @@
             </li>
           </ul>
         </div>
-
       </div>
     }
   </div>
