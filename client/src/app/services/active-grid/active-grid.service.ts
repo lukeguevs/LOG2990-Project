@@ -62,8 +62,7 @@ export class ActiveGridService implements OnDestroy {
     }
 
     reset() {
-        this._selectedPlayer = undefined;
-        this.selectedPosition = undefined;
+        this.deselectPlayer();
         this._gridSubject.next(undefined);
         const currentNavigation = this.router.getCurrentNavigation();
         if (currentNavigation) {
@@ -133,7 +132,15 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
-    selectPlayer(position: Position): void {
+    getReachableTile(position: Position) {
+        return this.playerMovementService.reachableTiles.find((t) => t.x === position.x && t.y === position.y);
+    }
+
+    getHighlightedTile(position: Position) {
+        return this.playerMovementService.highlightedPath.positions.find((t) => t.x === position.x && t.y === position.y);
+    }
+
+    private selectPlayer(position: Position): void {
         const grid = this._gridSubject.value;
         if (!grid) return;
 
@@ -150,13 +157,14 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
-    deselectPlayer() {
+    private deselectPlayer() {
         this._selectedPlayer = undefined;
+        this.selectedPosition = undefined;
         this.playerMovementService.reachableTiles = [];
         this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
     }
 
-    moveSelectedPlayer(path: Path): void {
+    private moveSelectedPlayer(path: Path): void {
         if (!this._selectedPlayer || !this.selectedPosition) return;
 
         const grid = this._gridSubject.value;
@@ -173,14 +181,6 @@ export class ActiveGridService implements OnDestroy {
         });
 
         this._selectedPlayer = undefined;
-    }
-
-    getReachableTile(position: Position) {
-        return this.playerMovementService.reachableTiles.find((t) => t.x === position.x && t.y === position.y);
-    }
-
-    getHighlightedTile(position: Position) {
-        return this.playerMovementService.highlightedPath.positions.find((t) => t.x === position.x && t.y === position.y);
     }
 
     private isPlayerSelectable(cell: BoardCell, isPlayerTurn: boolean) {
