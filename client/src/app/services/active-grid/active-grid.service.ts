@@ -31,9 +31,7 @@ export class ActiveGridService implements OnDestroy {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private turnService: TurnService,
-    ) {
-        this.setUpListeners();
-    }
+    ) {}
 
     get isMoving() {
         return this._isMoving;
@@ -60,9 +58,8 @@ export class ActiveGridService implements OnDestroy {
     }
 
     ngOnDestroy() {
-        this.socketService.off(DebugEvents.ToggleDebug);
-        this._destroy$.next();
-        this._destroy$.complete();
+        this.removeListeners();
+        this.turnService.ngOnDestroy();
     }
 
     reset() {
@@ -77,6 +74,7 @@ export class ActiveGridService implements OnDestroy {
             }
         }
     }
+
     loadGrid(roomId: string): void {
         if (roomId === '') {
             this.router.navigate(['/home']).then(() => this.turnService.alert('Vous avez quitter la partie'));
@@ -87,18 +85,8 @@ export class ActiveGridService implements OnDestroy {
         this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
             next: (mapData) => {
                 this._gridSubject.next(mapData);
-
-                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
-                    this._isMoving = true;
-                });
-
-                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
-                    this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition);
-                });
-
-                this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
-                    this._isMoving = false;
-                });
+                this.setUpMovementListeners();
+                this.setLogicListeners();
             },
             error: (error) => {
                 this.socketService.disconnect();
@@ -183,7 +171,7 @@ export class ActiveGridService implements OnDestroy {
         return cell.player && !this.selectedPosition && !this._isMoving && isPlayerTurn;
     }
 
-    private setUpListeners() {
+    private setLogicListeners() {
         this.turnService.blockPlaying.pipe(takeUntil(this._destroy$)).subscribe((isBlocking) => {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
@@ -193,5 +181,46 @@ export class ActiveGridService implements OnDestroy {
         this.socketService.on<DebugResponse>(DebugEvents.ToggleDebug, (response) => {
             this._isDebug = response.isDebug;
         });
+        this.turnService
+            .getQuittingPlayerId()
+            .pipe(takeUntil(this._destroy$))
+            .subscribe((playerId) => {
+                if (playerId) {
+                    const grid = this._gridSubject.value;
+                    if (grid) {
+                        for (const row of grid.board) {
+                            for (const cell of row) {
+                                if (cell.player && cell.player.id === playerId) {
+                                    cell.player = undefined;
+                                }
+                            }
+                        }
+                        this._gridSubject.next(grid);
+                    }
+                }
+            });
+    }
+
+    private setUpMovementListeners() {
+        this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
+            this._isMoving = true;
+        });
+
+        this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
+            this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition);
+        });
+
+        this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
+            this._isMoving = false;
+        });
+    }
+
+    private removeListeners() {
+        this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
+        this.socketService.off(ActiveGameEvents.PlayerNextPosition);
+        this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
+        this.socketService.off(DebugEvents.ToggleDebug);
+        this._destroy$.next();
+        this._destroy$.complete();
     }
 }

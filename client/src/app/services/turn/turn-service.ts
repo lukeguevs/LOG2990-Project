@@ -35,6 +35,7 @@ export class TurnService implements OnDestroy {
         if (this.currentTimerSubscription) {
             this.currentTimerSubscription.unsubscribe();
         }
+        this.removeListeners();
     }
 
     getQuittingPlayerId(): Observable<string | undefined> {
@@ -96,5 +97,11 @@ export class TurnService implements OnDestroy {
                 this.nextTurn();
             }
         });
+    }
+
+    private removeListeners() {
+        this.socketService.off(TimerEvents.TimerEnd);
+        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
+        this.socketService.off(ActiveGameEvents.TurnUpdate);
     }
 }
