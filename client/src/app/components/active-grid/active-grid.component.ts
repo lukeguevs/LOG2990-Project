@@ -31,7 +31,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private playerMovementService: PlayerMovementService,
         private combatService: CombatService,
         private turnService: TurnService,
-
     ) {}
 
     get grid() {
@@ -63,7 +62,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     onRightClick(event: MouseEvent, position: Position) {
         event.preventDefault();
         this.tileClick(event, position);
-    }    
+    }
 
     onTileDoubleClick(event: Position) {
         const { x, y } = event;

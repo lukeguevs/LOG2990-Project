@@ -103,7 +103,7 @@ export class CombatService {
                 this.hasAdjacentPlayer = true;
                 this.attackedPlayer = grid.board[pos.row][pos.col].player as Player;
                 grid.board[pos.row][pos.col].canCombat = true;
-            } else if (0 <= pos.row && pos.row < grid.gridSize && 0 <= pos.col && pos.col < grid.gridSize){
+            } else if (0 <= pos.row && pos.row < grid.gridSize && 0 <= pos.col && pos.col < grid.gridSize) {
                 grid.board[pos.row][pos.col].canCombat = false;
             }
         });
