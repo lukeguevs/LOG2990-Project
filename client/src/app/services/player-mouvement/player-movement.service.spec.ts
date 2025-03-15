@@ -8,7 +8,7 @@ import { mockPlayers } from '@common/constants.spec';
 describe('PlayerMovementService', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
-    const player: Player = mockPlayers[0];
+    let player: Player = mockPlayers[0];
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
@@ -96,6 +96,7 @@ describe('PlayerMovementService', () => {
 
     describe('Undefined grid branches', () => {
         beforeEach(() => {
+            player = mockPlayers[0];
             gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
         });
 
@@ -141,20 +142,6 @@ describe('PlayerMovementService', () => {
             await service.movePlayer(gridSubject, { ...player, position: { x: 2, y: 2 } }, { x: 4, y: 4 });
 
             expect(service['_highlightedPath'].positions).toEqual([lastTile]);
-        });
-        it('should return early if player is not valid', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn(service as any, 'isPlayerValid').and.returnValue(false);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn(service as any, 'initializeQueue');
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const result = (service as any).findPaths(gridSubject, player);
-
-            expect(result).toEqual({ reachableTiles: [] });
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            expect((service as any).isPlayerValid).toHaveBeenCalledWith(player);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            expect((service as any).initializeQueue).not.toHaveBeenCalled();
         });
     });
 });

@@ -50,11 +50,8 @@ export class PlayerMovementService {
     isValidMove(gridSubject: BehaviorSubject<Grid | undefined>, position: Position): boolean {
         const grid = gridSubject.getValue();
         if (!grid) return false;
-        const gridSize = Number(grid.gridSize);
 
-        if (position.x < 0 || position.y < 0 || position.x >= gridSize || position.y >= gridSize) {
-            return false;
-        }
+        if (!this.isPositionValid(grid, position)) return false;
 
         return (
             grid.board[position.x][position.y].tile !== TileTypes.WALL &&
