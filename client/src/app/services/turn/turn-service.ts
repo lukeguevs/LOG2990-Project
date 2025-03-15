@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
-import { GameDisconnect, Player, TimerEndPayload } from '@common/interfaces';
+import { GameDisconnect, Player, TimerEndPayload, TurnUpdate } from '@common/interfaces';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AlertService } from '@app/services/alert/alert.service';
@@ -66,7 +66,7 @@ export class TurnService implements OnDestroy {
     }
 
     private setupTurnListener() {
-        this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
+        this.socketService.on<TurnUpdate>(ActiveGameEvents.TurnUpdate, (data) => {
             if (this.currentTurn$.value?.id !== data.player.id) {
                 this.currentTurn$.next(undefined);
                 this.blockPlaying$.next(true);

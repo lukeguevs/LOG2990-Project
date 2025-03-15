@@ -236,3 +236,7 @@ export interface SelectedAvatars {
 export interface GameDisconnect {
     playerId: string;
 }
+
+export interface TurnUpdate {
+    player: Player;
+}
