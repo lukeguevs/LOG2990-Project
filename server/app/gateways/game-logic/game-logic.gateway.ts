@@ -31,7 +31,7 @@ export class GameLocigGateway {
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: CombatAction) {
-        const result = this.combatService.processCombatAction(data.playerId, data.action, data.roomId);
+        const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
     }
 

@@ -59,8 +59,8 @@ export class CombatService {
     }
 
     sendCombatInit(roomId: string, player: Player, action: string) {
-        const defender = this.attackedPlayer?.position;
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, targetPosition: defender });
+        const defender = this.attackedPlayer;
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, targetPosition: defender?.position });
     }
 
     onCombatUpdate() {
