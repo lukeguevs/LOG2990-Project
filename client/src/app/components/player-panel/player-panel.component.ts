@@ -5,6 +5,7 @@ import { Player, PlayerNextPosition, TurnUpdate } from '@common/interfaces';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { MAX_STAT } from '@common/constants';
+import { IconPaths } from '@app/enums/PlayerPanelEnum';
 
 @Component({
     selector: 'app-player-panel',
@@ -15,12 +16,7 @@ import { MAX_STAT } from '@common/constants';
 })
 export class PlayerPanelComponent implements OnInit, OnDestroy {
     player: Player;
-    bootsIcon: string = 'assets/player_pannel_icons/magic_boots.png';
-    heartIcon: string = 'assets/player_pannel_icons/heart.png';
-    shieldIcon: string = 'assets/player_pannel_icons/shield.png';
-    swordIcon: string = 'assets/player_pannel_icons/sword.png';
-    dice4Face: string = 'assets/4_face.png';
-    dice6Face: string = 'assets/6_face.png';
+    protected readonly iconPaths = IconPaths;
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
@@ -49,4 +45,6 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
     getAvatarImagePath(avatarName: string): string {
         return this.playerService.getAvatarImagePath(avatarName);
     }
+
+    protected readonly IconPaths = IconPaths;
 }

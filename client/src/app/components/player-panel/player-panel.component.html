@@ -19,35 +19,35 @@
         <div class="stats-container">
           <ul>
             <li>
-              <img draggable="false" [src]="heartIcon" alt="Life" class="stat-icon" />
+              <img draggable="false" [src]="iconPaths.Heart" alt="Life" class="stat-icon" />
               Vie: {{ player.stats?.life }} / {{ maxLife }}
             </li>
             <li class="stat-row">
               <div class="stat-item">
-                <img draggable="false" [src]="bootsIcon" alt="Speed" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Boots" alt="Speed" class="stat-icon" />
                 Vitesse: {{ player.stats?.maxSpeed }}
               </div>
               <div class="stat-item">
-                <img draggable="false" [src]="bootsIcon" alt="Remaining Speed" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Boots" alt="Remaining Speed" class="stat-icon" />
                 Restant: {{ player.stats?.speed }}
               </div>
             </li>
             <li>
-              <img draggable="false" [src]="swordIcon" alt="Attack" class="stat-icon" />
+              <img draggable="false" [src]="iconPaths.Sword" alt="Attack" class="stat-icon" />
               Attaque: {{ player.stats?.attack }}
               @if (player.stats?.attack === 4) {
-                <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="IconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
-                <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="IconPaths.Dice6Face" alt="Attack" class="stat-icon" />
               }
             </li>
             <li>
-              <img draggable="false" [src]="shieldIcon" alt="Defense" class="stat-icon" />
+              <img draggable="false" [src]="IconPaths.Shield" alt="Defense" class="stat-icon" />
               Defense: {{ player.stats?.defense }}
               @if (player.stats?.defense === 4) {
-                <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="IconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
-                <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="IconPaths.Dice6Face" alt="Attack" class="stat-icon" />
               }
             </li>
               <li>
