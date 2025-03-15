@@ -42,6 +42,7 @@ export class CombatService {
     handleStartCombat(playerId: string, roomId: string, targetPosition?: Position) {
         if (!targetPosition) return { error: 'Target position is required' };
         const room = this.gameRoomService.rooms.get(roomId);
+        room.gameState.combat = undefined;
         const enemy = room.players.find((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
         if (enemy && enemy.id !== playerId) {
             const result = this.startCombat(playerId, enemy.id, roomId);
@@ -61,64 +62,69 @@ export class CombatService {
         if (!attacker || !defender) return { error: 'Combatants not found' };
 
         if (!room.gameState) {
-            room.gameState = { players: room.players };
-        }
-
-        if (!room.gameState.combat) {
-            room.gameState.combat = {
-                attacker: attackerId,
-                defender: defenderId,
-                turn: '',
-                initialStats: {
-                    attacker: { life: attacker.stats.life },
-                    defender: { life: defender.stats.life },
-                },
-            };
+            room.gameState = { players: [attacker,defender] };
         }
 
         const firstTurnPlayer =
-            attacker.stats.maxSpeed > defender.stats.maxSpeed
-                ? attackerId
-                : defender.stats.maxSpeed > attacker.stats.maxSpeed
-                ? defenderId
-                : attackerId;
-        room.gameState.combat.turn = firstTurnPlayer;
+        attacker.stats.maxSpeed > defender.stats.maxSpeed
+        ? attackerId
+        : defender.stats.maxSpeed > attacker.stats.maxSpeed
+        ? defenderId
+        : attackerId; 
+
+        const secondTurnPlayer = firstTurnPlayer === attackerId ? defenderId : attackerId; 
+
+        room.gameState.combat = {
+            attacker: firstTurnPlayer, 
+            defender: secondTurnPlayer,
+            turn: firstTurnPlayer,
+            initialStats: {
+                attacker: { life: firstTurnPlayer === attackerId ? attacker.stats.life : defender.stats.life },
+                defender: { life: secondTurnPlayer === attackerId ? attacker.stats.life : defender.stats.life },
+            },
+        };
 
         return { success: 'Combat started', gameState: room.gameState };
     }
 
-    processCombatAction(playerId: string, action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
-        const combat = this.gameState.combat;
-        if (!combat || combat.turn !== playerId) return { error: 'Not your turn' };
+    processCombatAction( action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const combat = room.gameState.combat;
 
-        const attacker = this.gameState.players.find((p) => p.id === combat.attacker);
-        const defender = this.gameState.players.find((p) => p.id === combat.defender);
-        if (!attacker || !defender) return { error: 'Combatants not found' };
-
+        const attacker = room.players.find((p) => p.id === combat.attacker);
+        const defender = room.players.find((p) => p.id === combat.defender);
+        
         if (action === Actions.ATTACK) {
             const attackResult = this.attack(attacker, defender);
-            if (attackResult.success) {
+            if (attackResult.success === false) {
                 defender.stats.life -= attackResult.damage;
-                if (defender.stats.life <= 0) {
-                    this.endCombat(attacker.id, defender.id);
-                    attacker.victories += 1;
-                    return { success: 'Attack succeeded, player defeated', gameState: this.gameState };
-                }
+                combat.attacker = defender.id;
+                combat.defender = attacker.id;
+                combat.turn = defender.id;
+                return { success: 'Attack succeeded, player not defeated', gameState: room.gameState, damage: attackResult.damage }; 
+            }
+            if (defender.stats.life <= 0) {
+                this.endCombat(roomId,attacker.id, defender.id);
+                attacker.victories += 1;
+                return { success: 'Attack succeeded, player defeated', gameState: room.gameState };
             }
         } else if (action === Actions.ESCAPE) {
-            const escapeCount = attacker.escapeAttempts[playerId] || 0;
+            const escapeCount = attacker.escapeAttempts || 0;
             if (escapeCount >= 2) {
                 return { error: 'Escape attempts exceeded, try again next combat' };
             }
 
             const escapeResult = this.escape();
             if (escapeResult.success) {
-                attacker.escapeAttempts[playerId] = escapeCount + 1;
+                attacker.escapeAttempts = escapeCount + 1;
 
-                this.endCombat(null, null);
-                return { success: 'Escape succeeded', gameState: this.gameState };
+                this.endCombat(roomId,null, null);
+                return { success: 'Escape succeeded', gameState: room.gameState };
             } else {
-                return { error: 'Escape failed' };
+                combat.attacker = defender.id;
+                combat.defender = attacker.id;
+                combat.turn = defender.id;
+                return { error: 'Escape failed', gameState: room.gameState };
             }
         }
 
@@ -143,19 +149,22 @@ export class CombatService {
         return escapeChance ? { success: true } : { success: false };
     }
 
-    endCombat(winnerId: string | null, loserId: string | null) {
-        if (this.gameState.combat && winnerId && loserId) {
-            const winner = this.gameState.players.find((p) => p.id === winnerId);
-            const loser = this.gameState.players.find((p) => p.id === loserId);
+    endCombat(roomId:string,winnerId: string | null, loserId: string | null) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const combat = room.gameState.combat;
+        if (combat && winnerId && loserId) {
+            const winner = room.players.find((p) => p.id === winnerId);
+            const loser = room.players.find((p) => p.id === loserId);
 
             if (winner && loser) {
-                const initialAttackerLife = this.gameState.combat.initialStats.attacker.life;
-                const initialDefenderLife = this.gameState.combat.initialStats.defender.life;
+                const initialAttackerLife = combat.initialStats.attacker.life;
+                const initialDefenderLife = combat.initialStats.defender.life;
 
                 winner.stats.life = initialAttackerLife;
                 loser.stats.life = initialDefenderLife;
+                room.gameState.players = [winner,loser]
             }
         }
-        this.gameState.combat = undefined;
+        room.gameState.combat = undefined;
     }
 }
