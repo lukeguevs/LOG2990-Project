@@ -29,6 +29,7 @@ export class PlayerService implements OnDestroy {
         stats: undefined,
         isHost: false,
     };
+
     private _roomId: string = '';
     private destroy$ = new Subject<void>();
 
@@ -54,7 +55,14 @@ export class PlayerService implements OnDestroy {
     }
 
     getPlayers(): Observable<Player[]> {
-        return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
+        if (this.roomId) {
+            return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
+        } else {
+            return new Observable<Player[]>((observer) => {
+                observer.next([]);
+                observer.complete();
+            });
+        }
     }
 
     ngOnDestroy() {
@@ -89,7 +97,7 @@ export class PlayerService implements OnDestroy {
         this.http.post<CreateGameResponse>(`${GAME_ROOM_URL}/create`, { gameId }).subscribe({
             next: (response) => {
                 if (response.roomId) {
-                    this.roomId = response.roomId;
+                    this._roomId = response.roomId;
                     this.joinGame(this.roomId, true);
                     this.router.navigate(['/stats/', this.roomId]).then();
                 }
@@ -135,7 +143,7 @@ export class PlayerService implements OnDestroy {
             .pipe(takeUntil(this.destroy$))
             .subscribe((isConnected) => {
                 if (!isConnected) {
-                    if (this.roomId) {
+                    if (this._roomId) {
                         this.reset();
                         this.router.navigate(['/home']).then(() => {
                             this.alertService.alert('Vous avez quitté la partie');

@@ -18,6 +18,8 @@ export interface Player {
     victories?: number;
     position?: Position;
     lastDirection?: Directions.LEFT | Directions.RIGHT;
+    startingPoint?: Position;
+    escapeAttempts?: number;
 }
 export interface Door {
     state: DoorState.OPEN | DoorState.CLOSED;
@@ -27,7 +29,6 @@ export interface Combat {
   attacker: string;
   defender: string;
   turn: string;
-  escapeAttempts: { [playerId: string]: number };
   initialStats: {
       attacker: { life: number };
       defender: { life: number };
@@ -35,8 +36,6 @@ export interface Combat {
 }
 export interface GameState {
   players: Player[];
-  activePlayerId: string;
-  doors: Door[];
   combat?: Combat;
 }
 
@@ -47,7 +46,10 @@ export interface RoomData {
     players: Player[];
     selectedAvatars: string[];
     isLocked: boolean;
+    isDebug?: boolean;
     currentTurn?: Player;
+    gameState?: GameState;
+    map?: Grid;
 }
 
 export interface CreateGameResponse {
@@ -62,6 +64,7 @@ export interface BoardCell {
     item: ItemCell;
     position?: Position;
     player?: Player;
+    canCombat?: boolean;
 }
 export interface Grid {
     _id: string;
@@ -123,8 +126,8 @@ export interface AddToQueueParams {
 export interface PlayerDisconnect {
     isHost: boolean;
     roomId: string;
+    playerId?: string;
 }
-
 export interface SocketPayload {
     roomId: string;
 }
@@ -194,30 +197,46 @@ export interface LockResponse {
     isLocked: boolean;
 }
 
+export interface DebugResponse {
+    isDebug: boolean;
+}
+
 export interface SelectAvatarResponse {
     player: Player;
 }
 
-export interface PlayerAction {
+export interface PlayerAction extends SocketPayload{
+    roomId: string;
     playerId: string;
     action: Actions;
+    targetPosition: Position;
 }
 
 export interface CombatAction {
     playerId: string;
     action: Actions.ATTACK | Actions.ESCAPE;
+    roomId: string;
 }
 
 export interface MovePlayer {
+    roomId: string;
     grid: Grid;
-    player: Player;
-    position: Position;
-}
-
-export interface PlayerPath {
     player: Player;
     path: Path;
 }
+
+export interface PlayerNextPosition {
+    player: Player;
+    nextPosition: Position;
+}
 export interface SelectedAvatars {
     selectedAvatars: string[];
+}
+
+export interface GameDisconnect {
+    playerId: string;
+}
+
+export interface TurnUpdate {
+    player: Player;
 }

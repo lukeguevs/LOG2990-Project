@@ -1,0 +1,130 @@
+import { Injectable } from '@angular/core';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { TurnService } from '@app/services/turn/turn-service';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatAction, Grid, Player, PlayerAction } from '@common/interfaces';
+import { Subscription } from 'rxjs';
+
+@Injectable({
+    providedIn: 'root',
+})
+export class CombatService {
+    isCombat: boolean = false;
+    combatInitiater: Player | undefined = undefined;
+    attackedPlayer: Player | undefined = undefined;
+    private hasAdjacentPlayer: boolean = false;
+    private gridSubscription: Subscription | undefined = undefined;
+    private grid: Grid;
+
+    constructor(
+        private activeGrid: ActiveGridService,
+        private playerService: PlayerService,
+        private socketService: SocketService,
+        private turnService: TurnService,
+    ) {}
+
+    getCurrentPlayer() {
+        this.turnService.getCurrentTurn().subscribe((player) => {
+            if (player) {
+                this.combatInitiater = player;
+            }
+        });
+    }
+
+    startTrackingGrid(): void {
+        this.gridSubscription = this.activeGrid.grid$.subscribe((grid) => {
+            if (grid) {
+                this.grid = grid;
+                this.checkAdjacentPlayers(grid);
+            }
+        });
+    }
+
+    stopTrackingGrid(): void {
+        if (this.gridSubscription) {
+            this.gridSubscription.unsubscribe();
+            this.gridSubscription = undefined;
+        }
+    }
+
+    getAdjacentPlayer(): boolean {
+        this.checkAdjacentPlayers(this.grid);
+        return this.hasAdjacentPlayer;
+    }
+
+    sendCombatAction(roomId: string, player: Player, action: 'attack' | 'escape') {
+        this.socketService.sendMessage(ActiveGameEvents.CombatAction, { playerId: player.id, action, roomId });
+    }
+
+    sendCombatInit(roomId: string, player: Player, action: string) {
+        const defender = this.attackedPlayer?.position;
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, targetPosition: defender });
+    }
+
+    onCombatUpdate() {
+        this.socketService.on<CombatAction>(ActiveGameEvents.CombatAction, (data) => {
+            console.log('Combat Action received:', data);
+        });
+    }
+
+    onCombatStarted() {
+        this.socketService.on<PlayerAction>(ActiveGameEvents.CombatInitiated, (data) => {
+            console.log('Combat event received:', data);
+        });
+    }
+
+    private checkAdjacentPlayers(grid: Grid): void {
+        const playerPosition = this.getPlayerPosition(grid);
+        if (!playerPosition) {
+            this.hasAdjacentPlayer = false;
+            this.combatInitiater = undefined;
+            this.attackedPlayer = undefined;
+            return;
+        }
+
+        const { row, col } = playerPosition;
+
+        const adjacentPositions = [
+            { row: row - 1, col },
+            { row: row + 1, col },
+            { row, col: col - 1 },
+            { row, col: col + 1 },
+        ];
+
+        this.hasAdjacentPlayer = false;
+        this.getCurrentPlayer();
+
+        adjacentPositions.forEach((pos) => {
+            const isValid = this.isValidPosition(pos.row, pos.col, grid);
+            const hasPlayer = isValid && grid.board[pos.row][pos.col].player !== undefined;
+            if (isValid && hasPlayer) {
+                this.hasAdjacentPlayer = true;
+                this.attackedPlayer = grid.board[pos.row][pos.col].player as Player;
+                grid.board[pos.row][pos.col].canCombat = true;
+            } else if (0 <= pos.row && pos.row < grid.gridSize && 0 <= pos.col && pos.col < grid.gridSize) {
+                grid.board[pos.row][pos.col].canCombat = false;
+            }
+        });
+        if (!this.hasAdjacentPlayer) {
+            this.isCombat = false;
+            this.attackedPlayer = undefined;
+        }
+    }
+
+    private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
+        for (let row = 0; row < grid.board.length; row++) {
+            for (let col = 0; col < grid.board[row].length; col++) {
+                if (grid.board[row][col].player?.id === this.playerService.player?.id) {
+                    return { row, col };
+                }
+            }
+        }
+        return null;
+    }
+
+    private isValidPosition(row: number, col: number, grid: Grid): boolean {
+        return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
+    }
+}

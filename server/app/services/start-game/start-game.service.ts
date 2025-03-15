@@ -1,65 +1,29 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
-import { GameService } from '@app/services/action-logic/action-logic.service';
+import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { BoardService } from '@app/services/game/game.service';
 import { ItemTypes } from '@common/enums';
-import { Grid, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
-    private _roomId: string;
-    private _players: Player[];
-    private playerStartingPoints: Map<string, { x: number; y: number }> = new Map();
-
     constructor(
-        private gameService: GameService,
         private gameRoom: GameRoomService,
         private boardService: BoardService,
     ) {}
 
-    get roomId() {
-        return this._roomId;
+    async getGame(roomId: string) {
+        const roomData = this.gameRoom.rooms.get(roomId);
+        // this.gameRoom.setGameState(roomId);
+        return await this.boardService.getGameById(roomData.mapId);
     }
 
-    get players() {
-        return this._players;
-    }
+    async placePlayersOnStartingPoints(roomId: string): Promise<CreateGameDto | null> {
+        const game = await this.getGame(roomId);
 
-    set players(players: Player[]) {
-        this._players = players;
-    }
-
-    set roomId(roomId: string) {
-        this._roomId = roomId;
-    }
-
-    setPlayerStartingPoint(playerId: string, position: { x: number; y: number }) {
-        this.playerStartingPoints.set(playerId, position);
-    }
-
-    getStartingPoint(playerId: string): { x: number; y: number } | undefined {
-        return this.playerStartingPoints.get(playerId);
-    }
-    initPlayers(roomId: string) {
-        const rooms = this.gameRoom.rooms;
-        const roomData = rooms.get(roomId);
-        this.players = roomData.players;
-        this.gameService.initGame(this.players);
-        this._roomId = roomId;
-    }
-
-    async getGame() {
-        const rooms = this.gameRoom.rooms;
-        const roomData = rooms.get(this._roomId);
-        const mapId = roomData.mapId;
-        return await this.boardService.getGameById(mapId);
-    }
-
-    async placePlayersOnStartingPoints(): Promise<CreateGameDto> {
-        const game = await this.getGame();
         const board = game.board;
-        const shuffledPlayers = this.shuffleArray(this.players);
+        const roomPlayers = this.gameRoom.rooms.get(roomId).players;
+
+        const shuffledPlayers = this.shuffleArray(Array.from(roomPlayers));
 
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             const row = board[rowIndex];
@@ -70,17 +34,16 @@ export class StartGameService {
                     const player = shuffledPlayers.shift();
                     if (player) {
                         cell.player = player;
-                        this.playerStartingPoints.set(player.id, { x: rowIndex, y: colIndex });
-                        player.position = { x: rowIndex, y: colIndex };
+                        this.gameRoom.setStartingPoints(roomId, { x: rowIndex, y: colIndex }, player);
                     }
                 }
             }
         }
 
-        return game as Grid;
+        return game;
     }
 
-    private shuffleArray<Player>(array: Player[]): Player[] {
+    private shuffleArray<T>(array: T[]): T[] {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [array[i], array[j]] = [array[j], array[i]];

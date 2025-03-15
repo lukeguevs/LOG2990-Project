@@ -1,7 +1,7 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
@@ -9,6 +9,8 @@ import { Directions } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
+import { TurnService } from '@app/services/turn/turn-service';
+
 @Component({
     selector: 'app-active-grid',
     standalone: true,
@@ -19,42 +21,51 @@ import { Subscription } from 'rxjs';
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-
     private _grid: Grid;
     private _activeGrid: Subscription;
 
     constructor(
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
-        private playerMovementService: PlayerMovementService,
+        private combatService: CombatService,
+        private turnService: TurnService,
     ) {}
 
     get grid() {
         return this._grid;
     }
+
     ngOnInit() {
+        this.combatService.onCombatStarted();
+        this.combatService.onCombatUpdate();
         this.activeGridService.loadGrid(this.playerService.roomId);
-        this._activeGrid = this.activeGridService.grid$.subscribe((grid) => {
-            if (grid) this._grid = grid;
+        this.activeGridService.grid$.subscribe((grid) => {
+            if (grid) {
+                this._grid = grid;
+            }
         });
     }
+
     ngOnDestroy() {
         if (this._activeGrid) {
             this._activeGrid.unsubscribe();
         }
         this.activeGridService.reset();
     }
-    async tileClick(event: Position) {
-        if (!this._grid) return;
 
+    tileClick(event: MouseEvent, position: Position) {
+        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
+    }
+
+    onRightClick(event: MouseEvent, position: Position) {
+        event.preventDefault();
+        this.tileClick(event, position);
+    }
+
+    onTileDoubleClick(event: Position) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
-
-        if (cell.player && !this.activeGridService.selectedPlayerPosition && !this.playerMovementService.isMoving && this.isCurrentUserPlayer(x, y)) {
-            this.activeGridService.selectPlayer({ x, y });
-        } else {
-            this.activeGridService.moveSelectedPlayer({ x, y });
-        }
+        this.combatService.isCombat = !!cell.canCombat;
     }
 
     isDefined() {
@@ -75,16 +86,11 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     onTileHovered(position: Position) {
-        if (!this.activeGridService.selectedPlayer || this.playerMovementService.isMoving) return;
-        this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(this.activeGridService.selectedPlayer, position);
+        this.activeGridService.handleHovered(position);
     }
 
     onTileUnhovered(event?: MouseEvent) {
-        if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
-
-        if (event && !this.playerMovementService.isMoving) {
-            this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
-        }
+        this.activeGridService.handleUnhovered(event);
     }
 
     getReachableTile(position: Position) {
@@ -98,6 +104,10 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     isCurrentUserPlayer(rowIndex: number, colIndex: number): boolean {
         const player = this.grid?.board[rowIndex][colIndex]?.player;
         return player?.id === this.playerService.player.id;
+    }
+
+    isCurrentTurn(rowIndex: number, colIndex: number) {
+        return this.turnService.isMyTurn() && this.isCurrentUserPlayer(rowIndex, colIndex);
     }
 
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {

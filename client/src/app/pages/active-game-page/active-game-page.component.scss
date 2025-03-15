@@ -1,27 +1,27 @@
 .game-layout {
     display: flex;
-    justify-content: space-between; 
-    align-items: flex-start; 
-    height: 100vh; 
-    padding: 20px; 
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 100vh;
+    padding: 20px;
 }
 
 .side-panel {
-    width: 250px; 
-    flex-shrink: 0; 
-    margin-right: 20px; 
+    width: 250px;
+    flex-shrink: 0;
+    margin-right: 20px;
 }
 
 .main-grid {
-    flex-grow: 1; 
+    flex-grow: 1;
     display: flex;
     justify-content: center;
 }
 
 .chat-panel {
-    width: 300px; 
-    flex-shrink: 0; 
-    margin-left: 20px; 
+    width: 300px;
+    flex-shrink: 0;
+    margin-left: 20px;
 }
 
 
@@ -36,13 +36,19 @@
     top: 85%;
 
 }
+#combat{
+    position: absolute;
+    left: 14%;
+    top: 70%;
+
+}
 
 .transparent{
     opacity: 0.3;
 }
 
 button:disabled:hover{
-    cursor: not-allowed; 
+    cursor: not-allowed;
     background-color: white;
     border: 0.5vmin solid #0056b3;
 }
@@ -79,6 +85,14 @@ button:disabled:hover{
     font-family: 'Press Start 2P', sans-serif;
 }
 
+.combat-pop-up{
+    z-index: 1001;
+}
+.list{
+    position: absolute;
+    top:40%;
+    left:79%;
+}
 .timer{
     position: absolute;
     right: 10%;

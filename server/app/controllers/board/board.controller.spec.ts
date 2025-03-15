@@ -1,17 +1,20 @@
 import { Game } from '@app/model/database/game';
-import { getValidFakeGame } from '@app/services/game/game-service-constants';
-import { BoardService } from '@app/services/game/game.service';
+import { getValidFakeGame } from '@app/services/board/board-service-constants';
+import { BoardService } from '@app/services/board/board.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
+import { MOCK_ROOMS } from '@app/services/test-consts';
 import { GAME_DATA, validGameId } from '@common/constants.spec';
 import { HttpStatus, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Response } from 'express';
-import { BoardController } from './game.controller';
+import { BoardController } from './board.controller';
 
 describe('BoardController', () => {
     let controller: BoardController;
     let boardService: jest.Mocked<BoardService>;
     let startGameService: jest.Mocked<StartGameService>;
+    let gameRoomService: jest.Mocked<GameRoomService>;
 
     beforeEach(async () => {
         boardService = {
@@ -34,12 +37,17 @@ describe('BoardController', () => {
             getGame: jest.fn(),
         } as unknown as jest.Mocked<StartGameService>;
 
+        gameRoomService = {
+            rooms: MOCK_ROOMS,
+        } as unknown as jest.Mocked<GameRoomService>;
+
         const module: TestingModule = await Test.createTestingModule({
             controllers: [BoardController],
             providers: [
                 { provide: BoardService, useValue: boardService },
                 { provide: StartGameService, useValue: startGameService },
                 { provide: Logger, useValue: mockLogger },
+                { provide: GameRoomService, useValue: gameRoomService },
             ],
         }).compile();
 
@@ -231,8 +239,8 @@ describe('BoardController', () => {
 
         await controller.startGame(FAKE_ROOM_ID, res);
 
-        expect(res.status).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
-        expect(res.send).toHaveBeenCalledWith('Erreur lors du lancement de la partie');
+        expect(res.status).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
+        expect(res.send).toHaveBeenCalledWith("La carte n'existe plus");
     });
 
     it('should prevent race conditions when multiple requests arrive', async () => {
@@ -243,8 +251,6 @@ describe('BoardController', () => {
         const res2 = { status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() } as unknown as Response;
 
         await Promise.all([controller.startGame(FAKE_ROOM_ID, res1), controller.startGame(FAKE_ROOM_ID, res2)]);
-
-        expect(startGameService.initPlayers).toHaveBeenCalledTimes(1);
         expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(1);
 
         expect(res1.json).toHaveBeenCalledWith(game);

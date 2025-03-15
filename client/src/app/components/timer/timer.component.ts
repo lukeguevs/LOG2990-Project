@@ -18,6 +18,7 @@ export class TimerComponent implements OnInit, OnDestroy {
     constructor(private timeService: TimeService) {}
 
     ngOnInit() {
+        this.time = '--';
         this.timerSubscription = this.timeService.getTimeObservable().subscribe((time) => {
             this.time = time;
         });

@@ -1,45 +1,68 @@
-import { GameService } from '@app/services/action-logic/action-logic.service';
-import { StartGameService } from '@app/services/start-game/start-game.service';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { MovementService } from '@app/services/movement-logic/movement-logic.service';
+import { TurnService } from '@app/services/turns/turn-service';
+import { MOVEMENT_DELAY } from '@common/constants';
+import { Directions } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatAction, MovePlayer, PlayerAction, SocketPayload } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
-import { CombatAction, MovePlayer, PlayerAction } from '@common/interfaces';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { TurnService } from '@app/services/turns/turn-service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
-export class GameGateway {
+export class GameLocigGateway {
     @WebSocketServer()
     server: Server;
 
     constructor(
+        private combatService: CombatService,
+        private movementService: MovementService,
         private readonly logger: Logger,
-        private gameService: GameService,
-        private startGameService: StartGameService,
         private turnService: TurnService,
     ) {}
 
-    @SubscribeMessage(ActiveGameEvents.PlayerAction)
+    @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
-        const result = this.gameService.processPlayerAction(data.playerId, data.action);
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.ActionUpdate, result);
+        this.logger.log(`Action for player: ${data.targetPosition}`);
+        const result = this.combatService.handleStartCombat(data.playerId, data.roomId, data.targetPosition);
+        this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: CombatAction) {
-        const result = this.gameService.processCombatAction(data.playerId, data.action);
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.CombatUpdate, result);
+        const result = this.combatService.processCombatAction(data.playerId, data.action, data.roomId);
+        this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
-        const path = await this.gameService.getShortestPath(data.grid, data.player, data.position);
-        this.server.to(this.startGameService.roomId).emit(ActiveGameEvents.PlayerPath, { player: data.player, path });
+        const movingPlayer = data.player;
+
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
+
+        for (let i = 0; i < data.path.positions.length; i++) {
+            const nextPosition = data.path.positions[i];
+            const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
+            movingPlayer.position = prevPosition;
+
+            if (!nextPosition || !prevPosition) return;
+
+            if (nextPosition.x > prevPosition.x) movingPlayer.lastDirection = Directions.RIGHT;
+            else if (nextPosition.x < prevPosition.x) movingPlayer.lastDirection = Directions.LEFT;
+
+            await this.movementService.delay(MOVEMENT_DELAY);
+
+            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
+            movingPlayer.position = nextPosition;
+            this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+        }
+
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
-    handleEndTurn(@MessageBody() data: { roomId: string }) {
+    handleEndTurn(@MessageBody() data: SocketPayload) {
         const currentPlayer = this.turnService.nextTurn(data.roomId);
         if (!currentPlayer) {
             this.logger.warn(`No active player found for room ${data.roomId}`);

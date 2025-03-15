@@ -10,16 +10,19 @@ export enum GameRoomEvents {
 }
 
 export enum ActiveGameEvents {
-    PlayerAction = 'playerAction',
-    ActionUpdate = 'actionUpdate',
+    CombatStarted = 'combatStarted',
+    CombatInitiated = 'combatInitiated',
     CombatAction = 'combatAction',
     CombatUpdate = 'combatUpdate',
     MovePlayer = 'movePlayer',
-    PlayerPath = 'playerPath',
+    PlayerNextPosition = 'playerNextPosition',
+    PlayerStartedMoving = 'playerStartedMoving',
+    PlayerStoppedMoving = 'PlayerStoppedMoving',
     TurnUpdate = 'turnUpdate',
     NextTurn = 'nextTurn',
     GameOver = 'gameOver',
     NoMorePlayers = 'noMorePlayers',
+    PlayerDisconnect = 'playerDisconnect',
 }
 
 export enum TimerEvents{
@@ -28,4 +31,8 @@ export enum TimerEvents{
     TimerUpdate = 'timer-update',
     TimerEnd = 'timer-end',
     ResetTimer = 'reset-timer',
+}
+
+export enum DebugEvents {
+    ToggleDebug = 'debug',
 }

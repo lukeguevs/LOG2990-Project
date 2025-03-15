@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable, OnDestroy } from '@angular/core';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
-import { Player, TimerEndPayload } from '@common/interfaces';
+import { GameDisconnect, Player, TimerEndPayload, TurnUpdate } from '@common/interfaces';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AlertService } from '@app/services/alert/alert.service';
@@ -11,9 +11,12 @@ import { TURN_DELAY, TURN_TIME } from '@common/constants';
 @Injectable({
     providedIn: 'root',
 })
-export class TurnService {
-    private currentTurn$ = new BehaviorSubject<Player | null>(null);
+export class TurnService implements OnDestroy {
+    private quittingPlayerId$ = new BehaviorSubject<string | undefined>(undefined);
+    private currentTurn$ = new BehaviorSubject<Player | undefined>(undefined);
     private blockPlaying$ = new BehaviorSubject<boolean>(false);
+    private currentTimerSubscription: Subscription;
+    private isTurn: boolean = false;
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
@@ -28,7 +31,18 @@ export class TurnService {
         return this.blockPlaying$.asObservable();
     }
 
-    getCurrentTurn(): Observable<Player | null> {
+    ngOnDestroy() {
+        if (this.currentTimerSubscription) {
+            this.currentTimerSubscription.unsubscribe();
+        }
+        this.removeListeners();
+    }
+
+    getQuittingPlayerId(): Observable<string | undefined> {
+        return this.quittingPlayerId$.asObservable();
+    }
+
+    getCurrentTurn(): Observable<Player | undefined> {
         return this.currentTurn$.asObservable();
     }
 
@@ -37,7 +51,11 @@ export class TurnService {
     }
 
     isMyTurn(): boolean {
-        return this.currentTurn$.value?.id === this.playerService.player?.id;
+        return this.currentTurn$.value?.id === this.playerService.player.id;
+    }
+
+    alert(message: string) {
+        this.alertService.alert(message);
     }
 
     nextTurn() {
@@ -48,20 +66,30 @@ export class TurnService {
     }
 
     private setupTurnListener() {
-        this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
-            this.currentTurn$.next(null);
-            this.blockPlaying$.next(true);
-            this.alertService.notify(`C'est le tour de ${data.player.name}!`);
-            this.timeService.resetTimer(TURN_DELAY);
+        this.socketService.on<TurnUpdate>(ActiveGameEvents.TurnUpdate, (data) => {
+            if (this.currentTurn$.value?.id !== data.player.id) {
+                this.currentTurn$.next(undefined);
+                this.blockPlaying$.next(true);
+                this.alertService.notify(`C'est le tour de ${data.player.name}!`);
+                this.timeService.resetTimer(TURN_DELAY);
+                this.isTurn = false;
 
-            const delaySubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
-                if (timeLeft === 0) {
-                    delaySubscription.unsubscribe();
-                    this.currentTurn$.next(data.player);
-                    this.blockPlaying$.next(false);
-                    this.timeService.resetTimer(TURN_TIME);
-                }
-            });
+                this.currentTimerSubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
+                    if (timeLeft === 0 && this.isTurn) {
+                        if (this.currentTimerSubscription) {
+                            this.currentTimerSubscription.unsubscribe();
+                        }
+                        this.currentTurn$.next(data.player);
+                        this.blockPlaying$.next(false);
+                        this.timeService.resetTimer(TURN_TIME);
+                    }
+                    this.isTurn = true;
+                });
+            }
+        });
+
+        this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
+            this.quittingPlayerId$.next(data.playerId);
         });
     }
 
@@ -71,5 +99,11 @@ export class TurnService {
                 this.nextTurn();
             }
         });
+    }
+
+    private removeListeners() {
+        this.socketService.off(TimerEvents.TimerEnd);
+        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
+        this.socketService.off(ActiveGameEvents.TurnUpdate);
     }
 }

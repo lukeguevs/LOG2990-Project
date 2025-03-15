@@ -1,0 +1,71 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { DebugService } from './debug-service.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { RoomData } from '@common/interfaces';
+
+describe('DebugService', () => {
+    let service: DebugService;
+    let gameRoomService: jest.Mocked<GameRoomService>;
+
+    beforeEach(async () => {
+        const mockRoom: RoomData = {
+            players: [],
+            isDebug: false,
+            playerMax: 4,
+            playerMin: 2,
+            isLocked: false,
+            selectedAvatars: [],
+        };
+
+        gameRoomService = {
+            rooms: new Map([['room1', mockRoom]]),
+        } as unknown as jest.Mocked<GameRoomService>;
+
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [
+                DebugService,
+                {
+                    provide: GameRoomService,
+                    useValue: gameRoomService,
+                },
+            ],
+        }).compile();
+
+        service = module.get<DebugService>(DebugService);
+    });
+
+    it('should be defined', () => {
+        expect(service).toBeDefined();
+    });
+
+    describe('toggleDebug', () => {
+        it('should toggle debug mode from false to true', () => {
+            const room = service.toggleDebug('room1');
+            expect(room.isDebug).toBe(true);
+        });
+
+        it('should toggle debug mode from true to false', () => {
+            const room = gameRoomService.rooms.get('room1');
+            room.isDebug = true;
+
+            const updatedRoom = service.toggleDebug('room1');
+            expect(updatedRoom.isDebug).toBe(false);
+        });
+    });
+
+    describe('hostLeft', () => {
+        it('should return true and disable debug mode when debug was enabled', () => {
+            const room = gameRoomService.rooms.get('room1');
+            room.isDebug = true;
+
+            const result = service.hostLeft('room1');
+            expect(result).toBe(true);
+            expect(room.isDebug).toBe(false);
+        });
+
+        it('should return false when debug was already disabled', () => {
+            const result = service.hostLeft('room1');
+            expect(result).toBe(false);
+        });
+    });
+});

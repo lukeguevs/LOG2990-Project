@@ -1,8 +1,9 @@
-import { BoardService } from '@app/services/game/game.service';
+import { BoardService } from '@app/services/board/board.service';
 import { AVATARS } from '@common/avatar';
 import { BASE_STAT, DIGIT_MULTIPLIER, HALF_PERCENTAGE, ID_LENGTH, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
 import { Player, PlayerDisconnect, RoomData, Stats } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
@@ -22,6 +23,18 @@ export class GameRoomService {
         return room.players;
     }
 
+    setStartingPoints(roomId: string, startingPoint: Position, player: Player): void {
+        const room = this._rooms.get(roomId);
+        const playerIndex = room.players.findIndex((p) => p.id === player.id);
+        room.players[playerIndex].startingPoint = startingPoint;
+        room.players[playerIndex].position = startingPoint;
+    }
+
+    // setGameState(roomId: string){
+    //     const room = this.rooms.get(roomId);
+    //     room.gameState.players = [...this.getPlayers(roomId)];
+    // }
+
     async createGameRoom(gameId: string): Promise<string> {
         const size = (await this.gameService.getGameById(gameId)).gridSize;
         const roomId = this.generateUniqueRoomId();
@@ -39,7 +52,7 @@ export class GameRoomService {
     selectAvatar(roomId: string, player: Player) {
         const room = this._rooms.get(roomId);
         if (room.selectedAvatars.includes(player.avatar)) return false;
-
+        player.victories = 0;
         player.name = this.generateUniqueName(player.name, room);
         room.selectedAvatars.push(player.avatar);
         room.players.push(player);
@@ -70,6 +83,7 @@ export class GameRoomService {
             avatar: this.getRandomAvailableAvatar(room),
             type,
             stats: this.generateRandomStats(),
+            victories: 0,
         };
         room.players.push(virtualPlayer);
         room.selectedAvatars.push(virtualPlayer.avatar);

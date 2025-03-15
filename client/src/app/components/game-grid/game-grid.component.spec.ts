@@ -31,7 +31,7 @@ describe('GameGridComponent', () => {
             },
         );
         const grid = gridServiceSpyObj.gridSubject.value;
-        grid[0][0].item.name = ItemId.Item7 + 'A';
+        grid[0][0].item.name = ItemId.ITEM_7 + 'A';
         grid[0][0].item.description = 'desc';
         grid[0][0].tile = TileTypes.ICE;
         gridServiceSpyObj.gridSubject.next(grid);
@@ -218,11 +218,11 @@ describe('GameGridComponent', () => {
             expect(component.getImage({ row: 0, col: 0 })).toBe('./assets/images/ice_tile.png');
         });
         it('should return item image', () => {
-            gridServiceSpy.getItem.and.returnValue(ItemId.Item7 + 'A');
+            gridServiceSpy.getItem.and.returnValue(ItemId.ITEM_7 + 'A');
             expect(component.getItemImage({ row: 0, col: 0 })).toBe('./assets/items/7.png');
         });
         it('should return start image', () => {
-            gridServiceSpy.getItem.and.returnValue(ItemId.ItemStartingPointRed + 'A');
+            gridServiceSpy.getItem.and.returnValue(ItemId.ITEM_STARTING_POINT_RED + 'A');
             expect(component.getItemImage({ row: 0, col: 0 })).toBe('./assets/items/red.png');
         });
         it('should return item description', () => {
@@ -235,10 +235,10 @@ describe('GameGridComponent', () => {
             expect(component.getItemDescription({ row: 0, col: 0 })).toBe('');
         });
         it('should return item ID', () => {
-            gridServiceSpy.getItem.and.returnValue('tile-' + ItemId.Item7);
-            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.Item7);
-            gridServiceSpy.getItem.and.returnValue(ItemId.Item7);
-            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.Item7);
+            gridServiceSpy.getItem.and.returnValue('tile-' + ItemId.ITEM_7);
+            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.ITEM_7);
+            gridServiceSpy.getItem.and.returnValue(ItemId.ITEM_7);
+            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.ITEM_7);
         });
         it('should get cursor style', () => {
             expect(component.getCursorStyle()).toBe('grab');

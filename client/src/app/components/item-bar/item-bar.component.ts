@@ -99,7 +99,7 @@ export class ItemBarComponent implements OnInit, OnDestroy {
             .observeStartCounter()
             .pipe(takeUntil(this.destroy$))
             .subscribe((startCount) => {
-                const item = document.getElementById(ItemId.ItemStartingPointRed) as HTMLElement;
+                const item = document.getElementById(ItemId.ITEM_STARTING_POINT_RED) as HTMLElement;
                 if (item) {
                     if (startCount === 0) {
                         this.dragDropService.setDraggable(item, false);
@@ -118,7 +118,7 @@ export class ItemBarComponent implements OnInit, OnDestroy {
                     this.itemService.updateItemStyles(itemCount === 0);
                 } else if (itemCount > 0) {
                     this.itemService.updateItemStyles(itemCount === 0);
-                    const item = document.getElementById(ItemId.Item7) as HTMLElement;
+                    const item = document.getElementById(ItemId.ITEM_7) as HTMLElement;
                     if (item) this.dragDropService.setDraggable(item, true);
                 }
             });

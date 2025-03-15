@@ -182,7 +182,7 @@ export const GAME_ARRAY_1: Game[] = [
 
 export const mockPlayers: Player[] = [
   {
-    id: 'player1',
+    id: 'player1000',
     isHost: true,
     name: 'Player 1',
     avatar: 'avatar1.png',
@@ -193,7 +193,7 @@ export const mockPlayers: Player[] = [
       defense: 5,
       maxSpeed: 20,
     },
-    victories: 10,
+    victories: 5,
     position: { x: 0, y: 0 },
     lastDirection: Directions.RIGHT,
   },
@@ -219,10 +219,11 @@ export const mockPlayers: Player[] = [
     name: 'Player 3',
     avatar: 'avatar3.png',
     stats: {
-      life: 90,
-      speed: 11,
-      attack: 14,
-      defense: 6,
+        life: 90,
+        speed: 11,
+        attack: 14,
+        defense: 6,
+        maxSpeed: 22,
     },
     victories: 3,
     position: { x: 2, y: 2 },
@@ -239,9 +240,21 @@ export const mockRoom: RoomData = {
     selectedAvatars: ['avatar1.png', 'avatar2.png', 'avatar3.png'],
     isLocked: false,
     currentTurn: mockPlayers[0],
+    map:  {
+        _id: 'string',
+        board: [[]],
+        description: 'string',
+        gameMode: 'string',
+        gridSize: 0,
+        imagePayload: 'string',
+        isHidden: false,
+        lastModified: 'string',
+        name: 'string',
+    },
 };
 
-
+export const RANDOM_FRACTION1 = 0.4;
+export const RANDOM_FRACTION2 = 0.6;
 
 export const TIME_BELOW_THRESHOLD = 3;
 export const TIME_ABOVE_THRESHOLD = 6;

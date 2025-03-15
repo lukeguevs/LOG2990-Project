@@ -26,35 +26,19 @@ export class AlertService {
         });
     }
 
-    notify(message: string | unknown): MatSnackBarRef<TextOnlySnackBar> {
-        const displayMessage = typeof message === 'string' ? message : JSON.stringify(message);
-
-        const snackBarRef = this.snackBar.open(displayMessage, 'Fermer', {
+    notify(message: string): MatSnackBarRef<TextOnlySnackBar> {
+        return this.snackBar.open(message, 'Fermer', {
             panelClass: ['settings-tooltip'],
             verticalPosition: 'top',
             duration: SNACKBAR_TIME,
         });
-
-        setTimeout(() => {
-            snackBarRef.dismiss();
-        }, SNACKBAR_TIME);
-
-        return snackBarRef;
     }
 
-    announceWinner(message: string | object): MatSnackBarRef<TextOnlySnackBar> {
-        const displayMessage = typeof message === 'string' ? message : JSON.stringify(message);
-
-        const snackBarRef = this.snackBar.open(displayMessage, 'Fermer', {
+    announceWinner(message: string): MatSnackBarRef<TextOnlySnackBar> {
+        return this.snackBar.open(message, 'Fermer', {
             panelClass: ['winner-snackbar'],
             verticalPosition: 'top',
             duration: LONGER_SNACKBAR_TIME,
         });
-
-        setTimeout(() => {
-            snackBarRef.dismiss();
-        }, LONGER_SNACKBAR_TIME);
-
-        return snackBarRef;
     }
 }

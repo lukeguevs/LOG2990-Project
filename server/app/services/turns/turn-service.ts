@@ -1,29 +1,29 @@
 import { Injectable } from '@nestjs/common';
-import { Player, RoomData } from '@common/interfaces';
+import { Player } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { RANDOMIZER } from '@common/constants';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 @Injectable()
 export class TurnService {
-    rooms: Map<string, RoomData> = new Map();
-
-    findRoomFromClient(client: string): string | null {
-        for (const [roomId, room] of this.rooms.entries()) {
+    constructor(private gameRoomService: GameRoomService) {}
+    findRoomFromClient(client: string): string | undefined {
+        for (const [roomId, room] of this.gameRoomService.rooms.entries()) {
             const playerIndex = room.players.findIndex((player) => player.id === client);
             if (playerIndex !== -1) {
                 return roomId;
             }
         }
-        return null;
+        return undefined;
     }
 
     setFirstTurn(roomId: string, players: Player[]) {
-        const room = this.rooms.get(roomId);
+        const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return;
 
         const sortedPlayers = players.slice().sort((a, b) => {
-            if (b.stats?.speed !== a.stats?.speed) {
-                return (b.stats?.speed ?? 0) - (a.stats?.speed ?? 0);
+            if (b.stats?.maxSpeed !== a.stats?.maxSpeed) {
+                return b.stats.maxSpeed - a.stats.maxSpeed;
             }
             return Math.random() - RANDOMIZER;
         });
@@ -34,13 +34,8 @@ export class TurnService {
         return room.currentTurn;
     }
 
-    getCurrentTurn(roomId: string): Player | null {
-        const room = this.rooms.get(roomId);
-        return room ? room.currentTurn : null;
-    }
-
     nextTurn(roomId: string) {
-        const room = this.rooms.get(roomId);
+        const room = this.gameRoomService.rooms.get(roomId);
 
         if (!room || !room.players.length) return;
 
@@ -56,25 +51,27 @@ export class TurnService {
         return room.currentTurn;
     }
 
-    handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server) {
-        const room = this.rooms.get(roomId);
-        if (!room) return;
+    handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (!room || !room.map) return false;
 
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
+        this.gameRoomService.rooms.set(roomId, room);
 
         if (room.players.length <= 1) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
 
-            this.rooms.delete(roomId);
-            return;
+            this.gameRoomService.rooms.delete(roomId);
+            return true;
         }
-
         if (room.currentTurn?.id === quittingPlayerId) {
             this.nextTurn(roomId);
         }
-
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
+        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId });
+
+        return true;
     }
 }

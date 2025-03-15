@@ -9,8 +9,6 @@ export const STAT_PAIRS = {
     [StatsType.DEFENSE]: StatsType.ATTACK,
 };
 
-export const DICE_ARRAY = [1, 2, 3, 4, 5, 6];
-
 export const TILE_IMAGES = new Map<string, string>([
     [TileTypes.WATER, './assets/images/water_tile.png'],
     [TileTypes.ICE, './assets/images/ice_tile.png'],
@@ -76,15 +74,15 @@ export const TURN_TIME = 30;
 const STARTING_IMAGE_PATH = './assets/items/';
 
 export const ITEM_IMAGE_MAP: Record<ItemId, string> = {
-    [ItemId.Item1]: `${STARTING_IMAGE_PATH}1.png`,
-    [ItemId.Item2]: `${STARTING_IMAGE_PATH}2.png`,
-    [ItemId.Item3]: `${STARTING_IMAGE_PATH}3.png`,
-    [ItemId.Item4]: `${STARTING_IMAGE_PATH}4.png`,
-    [ItemId.Item5]: `${STARTING_IMAGE_PATH}5.png`,
-    [ItemId.Item6]: `${STARTING_IMAGE_PATH}6.png`,
-    [ItemId.Item7]: `${STARTING_IMAGE_PATH}7.png`,
-    [ItemId.ItemFlag]: `${STARTING_IMAGE_PATH}flag.png`,
-    [ItemId.ItemStartingPointRed]: `${STARTING_IMAGE_PATH}red.png`,
+    [ItemId.ITEM_1]: `${STARTING_IMAGE_PATH}1.png`,
+    [ItemId.ITEM_2]: `${STARTING_IMAGE_PATH}2.png`,
+    [ItemId.ITEM_3]: `${STARTING_IMAGE_PATH}3.png`,
+    [ItemId.ITEM_4]: `${STARTING_IMAGE_PATH}4.png`,
+    [ItemId.ITEM_5]: `${STARTING_IMAGE_PATH}5.png`,
+    [ItemId.ITEM_6]: `${STARTING_IMAGE_PATH}6.png`,
+    [ItemId.ITEM_7]: `${STARTING_IMAGE_PATH}7.png`,
+    [ItemId.ITEM_FLAG]: `${STARTING_IMAGE_PATH}flag.png`,
+    [ItemId.ITEM_STARTING_POINT_RED]: `${STARTING_IMAGE_PATH}red.png`,
 };
 export const GROUPED_ITEMS: GroupedItem[] = [
     {
@@ -93,8 +91,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.ATTRIBUTES,
                 items: [
                     [
-                        { id: ItemId.Item1, image: ITEM_IMAGE_MAP[ItemId.Item1], tooltip: 'Item 1' },
-                        { id: ItemId.Item2, image: ITEM_IMAGE_MAP[ItemId.Item2], tooltip: 'Item 2' },
+                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Item 1' },
+                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Item 2' },
                     ],
                 ],
             },
@@ -102,8 +100,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.CONDITIONAL,
                 items: [
                     [
-                        { id: ItemId.Item3, image: ITEM_IMAGE_MAP[ItemId.Item3], tooltip: 'Item 3' },
-                        { id: ItemId.Item4, image: ITEM_IMAGE_MAP[ItemId.Item4], tooltip: 'Item 4' },
+                        { id: ItemId.ITEM_3, image: ITEM_IMAGE_MAP[ItemId.ITEM_3], tooltip: 'Item 3' },
+                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: 'Item 4' },
                     ],
                 ],
             },
@@ -111,22 +109,22 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.FUNCTIONING,
                 items: [
                     [
-                        { id: ItemId.Item5, image: ITEM_IMAGE_MAP[ItemId.Item5], tooltip: 'Item 5' },
-                        { id: ItemId.Item6, image: ITEM_IMAGE_MAP[ItemId.Item6], tooltip: 'Item 6' },
+                        { id: ItemId.ITEM_5, image: ITEM_IMAGE_MAP[ItemId.ITEM_5], tooltip: 'Item 5' },
+                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: 'Item 6' },
                     ],
                 ],
             },
             {
                 label: ItemCategory.RANDOM,
-                items: [[{ id: ItemId.Item7, image: ITEM_IMAGE_MAP[ItemId.Item7], tooltip: 'Item Aléatoire' }]],
+                items: [[{ id: ItemId.ITEM_7, image: ITEM_IMAGE_MAP[ItemId.ITEM_7], tooltip: 'Item Aléatoire' }]],
             },
             {
                 label: ItemCategory.FLAG,
-                items: [[{ id: ItemId.ItemFlag, image: ITEM_IMAGE_MAP[ItemId.ItemFlag], tooltip: 'Drapeau' }]],
+                items: [[{ id: ItemId.ITEM_FLAG, image: ITEM_IMAGE_MAP[ItemId.ITEM_FLAG], tooltip: 'Drapeau' }]],
             },
             {
                 label: ItemCategory.STARTING,
-                items: [[{ id: ItemId.ItemStartingPointRed, image: ITEM_IMAGE_MAP[ItemId.ItemStartingPointRed], tooltip: 'Départ Joueur' }]],
+                items: [[{ id: ItemId.ITEM_STARTING_POINT_RED, image: ITEM_IMAGE_MAP[ItemId.ITEM_STARTING_POINT_RED], tooltip: 'Départ Joueur' }]],
             },
         ],
     },
@@ -148,6 +146,5 @@ export const ERROR_CODE_MONGODB = 11000;
 export const POPUP_LENGTH = 2000;
 export const SNACKBAR_TIME = 3000;
 export const TURN_DELAY = 4;
-export const TURN_DELAY_MILLISECONDS = 4000;
 export const RANDOMIZER = 0.5;
 export const LONGER_SNACKBAR_TIME = 20000;

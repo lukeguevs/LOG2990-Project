@@ -1,10 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import {
+    MessageBody,
+    OnGatewayConnection,
+    OnGatewayDisconnect,
+    OnGatewayInit,
+    SubscribeMessage,
+    WebSocketGateway,
+    WebSocketServer,
+} from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { ActiveGameEvents, GameRoomEvents } from '@common/gateway-events';
+import { ActiveGameEvents, DebugEvents, GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
 import { TurnService } from '@app/services/turns/turn-service';
+import { DebugService } from '@app/services/debug/debug-service.service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -16,6 +25,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         private readonly logger: Logger,
         private gameRoomService: GameRoomService,
         private turnService: TurnService,
+        private debugService: DebugService,
     ) {}
     @SubscribeMessage(GameRoomEvents.JoinGame)
     handleJoinGame(client: Socket, payload: SocketPayload): void {
@@ -26,16 +36,16 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
     }
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
-    handleAvatarUpdate(client: Socket, payload: SocketPayload) {
+    handleAvatarUpdate(@MessageBody() payload: SocketPayload) {
         this.broadcastAvatarUpdate(payload.roomId);
     }
     @SubscribeMessage(GameRoomEvents.RoomUpdate)
-    handleRoomUpdate(client: Socket, payload: SocketPayload) {
+    handleRoomUpdate(@MessageBody() payload: SocketPayload) {
         this.logger.log(this.gameRoomService.rooms.get(payload.roomId));
         this.broadcastRoomUpdate(payload.roomId);
     }
     @SubscribeMessage(GameRoomEvents.KickPlayer)
-    handleKickPlayer(client: Socket, payload: KickPayload) {
+    handleKickPlayer(@MessageBody() payload: KickPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             const isKicked = this.gameRoomService.kickPlayer(payload.roomId, payload.player);
             if (isKicked) {
@@ -51,14 +61,14 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
     }
     @SubscribeMessage(GameRoomEvents.ToggleLock)
-    handleToggleLock(client: Socket, payload: SocketPayload) {
+    handleToggleLock(@MessageBody() payload: SocketPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             const isLocked = this.gameRoomService.toggleLock(payload.roomId);
             this.server.to(payload.roomId).emit(GameRoomEvents.ToggleLock, { isLocked });
         }
     }
     @SubscribeMessage(GameRoomEvents.AddVirtualPlayer)
-    handleAddVirtualPlayer(client: Socket, payload: VirtualPlayerPayload) {
+    handleAddVirtualPlayer(@MessageBody() payload: VirtualPlayerPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             this.gameRoomService.addVirtualPlayer(payload.roomId, payload.type);
         }
@@ -67,19 +77,25 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
 
     @SubscribeMessage(GameRoomEvents.StartGame)
-    handleStartGame(client: Socket, payload: SocketPayload) {
+    handleStartGame(@MessageBody() payload: SocketPayload) {
         if (this.gameRoomService.hasRoom(payload.roomId)) {
             const room = this.gameRoomService.rooms.get(payload.roomId);
 
             if (room && room.players.length > 0) {
-                this.turnService.rooms.set(payload.roomId, { ...room });
                 const player = this.turnService.setFirstTurn(payload.roomId, room.players);
+
                 this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
                 this.server.to(payload.roomId).emit(ActiveGameEvents.TurnUpdate, { player });
+                this.server.to(payload.roomId).emit(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
             }
         }
     }
-
+    @SubscribeMessage(DebugEvents.ToggleDebug)
+    handleToggleDebug(@MessageBody() data: SocketPayload) {
+        const room = this.debugService.toggleDebug(data.roomId);
+        this.logger.log(`Debug mode set to ${room.isDebug} for room ${data.roomId}`);
+        this.server.to(data.roomId).emit(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
+    }
     afterInit() {
         this.logger.log('GameRoom WebSocket Gateway initialized');
     }
@@ -89,13 +105,15 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     handleDisconnect(client: Socket) {
         this.logger.log(`Client disconnected: ${client.id}`);
         const roomId = this.turnService.findRoomFromClient(client.id);
-        if (roomId) {
-            this.turnService.handlePlayerQuit(roomId, client.id, this.server);
-        }
+        const isGameStarted = this.turnService.handlePlayerQuit(roomId, client.id, this.server);
         const player: PlayerDisconnect = this.gameRoomService.removeClientFromRooms(client);
-        if (player.roomId) {
+
+        if (player.roomId && !isGameStarted) {
             if (player.isHost) {
                 client.broadcast.to(player.roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
+                if (this.debugService.hostLeft(player.roomId)) {
+                    this.server.to(player.roomId).emit(DebugEvents.ToggleDebug, { isDebug: this.gameRoomService.rooms.get(roomId).isDebug });
+                }
                 this.gameRoomService.removeRoom(player.roomId);
             } else {
                 this.broadcastRoomUpdate(player.roomId);
