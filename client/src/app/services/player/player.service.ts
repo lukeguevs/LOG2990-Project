@@ -114,8 +114,8 @@ export class PlayerService implements OnDestroy {
         this.socketService.sendMessage<SocketPayload>(GameRoomEvents.AvatarUpdate, { roomId: this._roomId });
     }
     getAvatarImagePath(avatarName: string): string {
-        const avatar = AVATARS.find((avatar) => avatar.name === avatarName);
-        return avatar ? avatar.image : 'assets/avatar_png/yang.png';
+        const playerAvatar = AVATARS.find((avatar) => avatar.name === avatarName);
+        return playerAvatar ? playerAvatar.image : 'assets/avatar_png/yang.png';
     }
     kickPlayer(player: string) {
         this.socketService.sendMessage<KickPayload>(GameRoomEvents.KickPlayer, { player, roomId: this._roomId });

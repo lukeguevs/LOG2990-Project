@@ -30,7 +30,7 @@
             <li>
               <img draggable="false" [src]="swordIcon" alt="Attack" class="stat-icon" />
               Attack: {{ player.stats?.attack }}
-              @if (player.stats?.attack == 4) {
+              @if (player.stats?.attack === 4) {
                 <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
               }@else {
                 <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />
@@ -39,7 +39,7 @@
             <li>
               <img draggable="false" [src]="shieldIcon" alt="Defense" class="stat-icon" />
               Defense: {{ player.stats?.defense }}
-              @if (player.stats?.defense == 4) {
+              @if (player.stats?.defense === 4) {
                 <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
               }@else {
                 <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />

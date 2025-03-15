@@ -4,7 +4,6 @@ import { PlayerService } from '@app/services/player/player.service';
 import { BASE_STAT, BOOST, MAX_STAT, STAT_PAIRS } from '@common/constants';
 import { StatsType } from '@common/enums';
 import { Stats } from '@common/interfaces';
-//import { Observable, Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-character-stats',
@@ -52,7 +51,7 @@ export class CharacterStatsComponent {
         if (currentStat < MAX_STAT) {
             this.stats[statType] = Math.min(MAX_STAT, currentStat + BOOST);
 
-            if (statType === "speed") {
+            if (statType === StatsType.SPEED) {
                 this.stats.maxSpeed = this.stats.speed;
             }
 
