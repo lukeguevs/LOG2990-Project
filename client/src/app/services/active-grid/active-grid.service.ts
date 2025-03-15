@@ -116,6 +116,23 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
+    handleHovered(position: Position) {
+        if (!this.selectedPlayer || this.isMoving) return;
+        this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(
+            this.gridSubject,
+            this.selectedPlayer,
+            position,
+        );
+    }
+
+    handleUnhovered(event?: MouseEvent) {
+        if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
+
+        if (event && !this.isMoving) {
+            this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
+        }
+    }
+
     selectPlayer(position: Position): void {
         const grid = this._gridSubject.value;
         if (!grid) return;

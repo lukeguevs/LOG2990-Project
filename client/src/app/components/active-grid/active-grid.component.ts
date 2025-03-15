@@ -3,7 +3,6 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/cor
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
 import { Directions } from '@common/enums';
@@ -28,7 +27,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     constructor(
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
-        private playerMovementService: PlayerMovementService,
         private combatService: CombatService,
         private turnService: TurnService,
     ) {}
@@ -88,20 +86,11 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     onTileHovered(position: Position) {
-        if (!this.activeGridService.selectedPlayer || this.activeGridService.isMoving) return;
-        this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(
-            this.activeGridService.gridSubject,
-            this.activeGridService.selectedPlayer,
-            position,
-        );
+        this.activeGridService.handleHovered(position);
     }
 
     onTileUnhovered(event?: MouseEvent) {
-        if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
-
-        if (event && !this.activeGridService.isMoving) {
-            this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
-        }
+        this.activeGridService.handleUnhovered(event);
     }
 
     getReachableTile(position: Position) {
