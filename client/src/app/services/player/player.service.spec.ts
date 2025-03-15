@@ -11,6 +11,7 @@ import { SocketResponse } from '@common/interfaces';
 import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
+import { AVATARS } from '@common/avatar';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -225,4 +226,22 @@ describe('PlayerService', () => {
 
         tick();
     }));
+    describe('getAvatarImagePath', () => {
+        it('should return the correct image path for an existing avatar', () => {
+            const existingAvatar = AVATARS[0];
+            const result = service.getAvatarImagePath(existingAvatar.name);
+            expect(result).toBe(existingAvatar.image);
+        });
+
+        it('should return the default image path for a non-existing avatar', () => {
+            const nonExistingAvatarName = 'NonExistingAvatar';
+            const result = service.getAvatarImagePath(nonExistingAvatarName);
+            expect(result).toBe('assets/avatar_png/yang.png');
+        });
+
+        it('should return the default image path for an empty avatar name', () => {
+            const result = service.getAvatarImagePath('');
+            expect(result).toBe('assets/avatar_png/yang.png');
+        });
+    });
 });
