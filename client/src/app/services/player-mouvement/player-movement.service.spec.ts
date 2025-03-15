@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
-import { Grid, Player } from '@common/interfaces';
+import { Grid, Player, QueueItem } from '@common/interfaces';
 import { TileTypes } from '@common/enums';
 import { mockPlayers } from '@common/constants.spec';
 
@@ -142,6 +142,15 @@ describe('PlayerMovementService', () => {
             await service.movePlayer(gridSubject, { ...player, position: { x: 2, y: 2 } }, { x: 4, y: 4 });
 
             expect(service['_highlightedPath'].positions).toEqual([lastTile]);
+        });
+        it('should return early when player has no position', () => {
+            const queue: QueueItem[] = [];
+            const playerWithNoPosition: Player = {
+                ...mockPlayers[0],
+                position: undefined,
+            };
+            service['initializeQueue'](queue, playerWithNoPosition);
+            expect(queue.length).toBe(0);
         });
     });
 });
