@@ -24,13 +24,14 @@ export class GameLocigGateway {
 
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
-        this.logger.log(`Action for player: ${data.targetPosition}`);
+        this.logger.log(`Combat Started by: ${data.playerId}`);
         const result = this.combatService.handleStartCombat(data.playerId, data.roomId, data.targetPosition);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: CombatAction) {
+        this.logger.log(`Action for attacking player: ${data.action}`);
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
     }

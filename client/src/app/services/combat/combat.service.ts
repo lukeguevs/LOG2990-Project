@@ -64,7 +64,7 @@ export class CombatService {
     }
 
     onCombatUpdate() {
-        this.socketService.on<CombatAction>(ActiveGameEvents.CombatAction, (data) => {
+        this.socketService.on<CombatAction>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
         });
     }

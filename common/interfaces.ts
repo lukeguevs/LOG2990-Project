@@ -33,6 +33,7 @@ export interface Combat {
       attacker: { life: number };
       defender: { life: number };
   };
+  finished?: boolean;
 }
 export interface GameState {
   players: Player[];
