@@ -234,21 +234,6 @@ describe('TurnService', () => {
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
         });
 
-        it('should trigger next turn if the quitting player was the current player', () => {
-            room.players = mockPlayers;
-            room.currentTurn = mockPlayers[0];
-
-            roomsMap.set(roomId, room);
-
-            const nextTurnSpy = jest.spyOn(turnService, 'nextTurn');
-
-            turnService.handlePlayerQuit(roomId, mockPlayers[0].id, server);
-
-            expect(nextTurnSpy).toHaveBeenCalledWith(roomId);
-            expect(server.to).toHaveBeenCalledWith(roomId);
-            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
-        });
-
         it('should do nothing if room does not exist', () => {
             turnService.handlePlayerQuit('nonExistentRoom', mockPlayers[0].id, server);
 

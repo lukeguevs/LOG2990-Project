@@ -4,7 +4,6 @@ import { TILE_COST } from '@common/constants';
 import { Grid } from '@common/interfaces';
 import { TileTypes } from '@common/enums';
 import { GAME_DATA, mockPlayers } from '@common/constants.spec';
-import { Logger } from '@nestjs/common';
 
 describe('MovementService', () => {
     let service: MovementService;
