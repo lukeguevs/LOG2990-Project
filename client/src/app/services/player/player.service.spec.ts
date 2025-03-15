@@ -209,8 +209,6 @@ describe('PlayerService', () => {
     }));
 
     it('should get players', fakeAsync(() => {
-        service.roomId = roomId;
-
         service.getPlayers().subscribe((result) => {
             expect(result).toEqual(players);
         });

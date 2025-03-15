@@ -22,7 +22,7 @@ describe('TurnService', () => {
     const mockRoomId = 'room1';
 
     const setupMocks = () => {
-        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage']);
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage', 'off']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
             player: mockPlayers[0],
             roomId: mockRoomId,
@@ -140,7 +140,7 @@ describe('TurnService', () => {
     });
 
     it('should unsubscribe from currentTimerSubscription in ngOnDestroy', () => {
-        triggerTurnUpdate(mockPlayer);
+        triggerTurnUpdate(mockPlayers[1]);
 
         const unsubscribeSpy = spyOn(turnService['currentTimerSubscription'], 'unsubscribe');
 
@@ -154,7 +154,7 @@ describe('TurnService', () => {
     });
 
     it('should reset the timer with TURN_TIME after delay completes', () => {
-        triggerTurnUpdate(mockPlayer);
+        triggerTurnUpdate(mockPlayers[1]);
 
         expect(mockTimeService.resetTimer).toHaveBeenCalledWith(TURN_DELAY);
 
@@ -167,8 +167,8 @@ describe('TurnService', () => {
     });
 
     it('should notify when a turn update occurs', () => {
-        triggerTurnUpdate(mockPlayer);
-        expect(mockAlertService.notify).toHaveBeenCalledWith(`C'est le tour de ${mockPlayer.name}!`);
+        triggerTurnUpdate(mockPlayers[1]);
+        expect(mockAlertService.notify).toHaveBeenCalledWith(`C'est le tour de ${mockPlayers[1].name}!`);
     });
 
     it('should return the player from the player service', () => {
@@ -184,5 +184,10 @@ describe('TurnService', () => {
                 done();
             }
         });
+    });
+
+    it('should call alert from alertService', () => {
+        turnService.alert('Hello');
+        expect(mockAlertService.alert).toHaveBeenCalledWith('Hello');
     });
 });
