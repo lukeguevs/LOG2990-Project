@@ -37,9 +37,8 @@ export class PlayerMovementService {
     }
 
     async movePlayer(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, nextPosition: Position) {
+        if (!player.position || !nextPosition) return;
         const prevPosition = player.position;
-
-        if (!player || !player.position || !prevPosition || !nextPosition) return;
 
         const lastTile = this._highlightedPath.positions[this._highlightedPath.positions.length - 1];
         this._highlightedPath.positions = lastTile ? [lastTile] : [];
@@ -72,7 +71,7 @@ export class PlayerMovementService {
     private updateGridCell(gridSubject: BehaviorSubject<Grid | undefined>, position: Position, player: Player | null) {
         const grid = gridSubject.getValue();
 
-        if (!grid || !grid.board || position.y < 0 || position.y >= grid.board.length || position.x < 0 || position.x >= grid.board[0].length) return;
+        if (!grid || !this.isPositionValid(grid, position)) return;
 
         const cell = grid.board[position.x][position.y];
         if (!cell) return;
@@ -228,5 +227,9 @@ export class PlayerMovementService {
             turns: newTurns,
             lastDirection: direction,
         });
+    }
+
+    private isPositionValid(grid: Grid, position: Position) {
+        return !(position.x < 0 || position.y < 0 || position.x >= grid.gridSize || position.y >= grid.gridSize);
     }
 }
