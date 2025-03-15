@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TURN_TIME } from '@common/constants';
@@ -9,7 +9,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 @Injectable({
     providedIn: 'root',
 })
-export class TimeService {
+export class TimeService implements OnDestroy {
     private time$ = new BehaviorSubject<number | string>('--');
 
     constructor(
@@ -42,6 +42,10 @@ export class TimeService {
 
     getTimeObservable(): Observable<number | string> {
         return this.time$.asObservable();
+    }
+
+    ngOnDestroy() {
+        this.socketService.off(TimerEvents.TimerUpdate);
     }
 
     private setupListeners() {

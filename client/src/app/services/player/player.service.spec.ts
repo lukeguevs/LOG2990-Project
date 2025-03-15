@@ -217,4 +217,14 @@ describe('PlayerService', () => {
 
         setupHttpMock(`${environment.serverUrl}/game-room/${roomId}/players`, 'GET', players);
     }));
+
+    it('should return an empty array if roomId is not set', fakeAsync(() => {
+        service.roomId = '';
+
+        service.getPlayers().subscribe((result) => {
+            expect(result).toEqual([]);
+        });
+
+        tick();
+    }));
 });
