@@ -59,7 +59,6 @@ export class ActiveGridService implements OnDestroy {
 
     ngOnDestroy() {
         this.removeListeners();
-        this.turnService.ngOnDestroy();
     }
 
     reset() {
