@@ -20,21 +20,21 @@
           <ul>
             <li>
               <img draggable="false" [src]="heartIcon" alt="Life" class="stat-icon" />
-              Life: {{ player.stats?.life }}
+              Vie: {{ player.stats?.life }} / {{ maxLife }}
             </li>
             <li class="stat-row">
               <div class="stat-item">
                 <img draggable="false" [src]="bootsIcon" alt="Speed" class="stat-icon" />
-                Speed: {{ player.stats?.maxSpeed }}
+                Vitesse: {{ player.stats?.maxSpeed }}
               </div>
               <div class="stat-item">
                 <img draggable="false" [src]="bootsIcon" alt="Remaining Speed" class="stat-icon" />
-                Remaining: {{ player.stats?.speed }}
+                Restant: {{ player.stats?.speed }}
               </div>
             </li>
             <li>
               <img draggable="false" [src]="swordIcon" alt="Attack" class="stat-icon" />
-              Attack: {{ player.stats?.attack }}
+              Attaque: {{ player.stats?.attack }}
               @if (player.stats?.attack === 4) {
                 <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
               }@else {
@@ -50,6 +50,9 @@
                 <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />
               }
             </li>
+              <li>
+                  Nombre d'actions restantes :
+              </li>
           </ul>
         </div>
       </div>

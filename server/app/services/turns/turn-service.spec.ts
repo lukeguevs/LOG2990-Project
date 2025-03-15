@@ -5,7 +5,6 @@ import { ActiveGameEvents } from '@common/gateway-events';
 import { Player, RoomData } from '@common/interfaces';
 import { mockPlayers, mockRoom, RANDOM_FRACTION1, RANDOM_FRACTION2 } from '@common/constants.spec';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { mock } from 'node:test';
 
 describe('TurnService', () => {
     let turnService: TurnService;
@@ -65,7 +64,6 @@ describe('TurnService', () => {
         });
 
         it('should set the first player based on maxSpeed', () => {
-            
             room.players = mockPlayers;
 
             roomsMap.set(roomId, room);
@@ -88,16 +86,10 @@ describe('TurnService', () => {
             roomsMap.set(roomId, room);
 
             Math.random = () => RANDOM_FRACTION2;
-
-            const result = turnService.setFirstTurn(roomId, players);
-
-            
-
             expect(room.players[0]).toBe(players[0]);
         });
 
         it('should be random if speed is equal', () => {
-
             const players = [
                 { ...mockPlayers[0], stats: { ...mockPlayers[0].stats, maxSpeed: 5 } },
                 { ...mockPlayers[1], stats: { ...mockPlayers[1].stats, maxSpeed: 5 } },
@@ -133,7 +125,6 @@ describe('TurnService', () => {
 
     describe('nextTurn', () => {
         it('should change the turn to the next player', () => {
-
             const player1: Player = mockPlayers[0];
             const player2: Player = mockPlayers[1];
             room.players = [player1, player2];
@@ -148,8 +139,6 @@ describe('TurnService', () => {
         });
 
         it('should loop to the first player if the last player finishes their turn', () => {
-            const roomId = 'room1';
-            const room: RoomData = { ...mockRoom };
             room.players = [mockPlayers[0], mockPlayers[1]];
             room.currentTurn = mockPlayers[1];
 
@@ -168,7 +157,6 @@ describe('TurnService', () => {
         });
 
         it('should return undefined if no current turn is set', () => {
-
             room.players = [...mockPlayers];
             room.currentTurn = null;
 
@@ -182,7 +170,6 @@ describe('TurnService', () => {
 
     describe('handlePlayerQuit', () => {
         it('should remove player from the room and emit events', () => {
-
             room.players = mockPlayers;
             room.currentTurn = mockPlayers[0];
 
@@ -205,7 +192,6 @@ describe('TurnService', () => {
         });
 
         it('should delete the room and emit NoMorePlayers if only 1 player remains', () => {
-
             room.players = [mockPlayers[0], mockPlayers[1]];
             room.currentTurn = mockPlayers[0];
 
@@ -234,7 +220,6 @@ describe('TurnService', () => {
         });
 
         it('should trigger next turn if the quitting player was the current player', () => {
-        
             room.players = mockPlayers;
             room.currentTurn = mockPlayers[0];
 
@@ -248,11 +233,8 @@ describe('TurnService', () => {
             expect(server.to).toHaveBeenCalledWith(roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
         });
-
-
 
         it('should trigger next turn if the quitting player was the current player', () => {
-        
             room.players = mockPlayers;
             room.currentTurn = mockPlayers[0];
 
@@ -266,7 +248,6 @@ describe('TurnService', () => {
             expect(server.to).toHaveBeenCalledWith(roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
         });
-
 
         it('should do nothing if room does not exist', () => {
             turnService.handlePlayerQuit('nonExistentRoom', mockPlayers[0].id, server);

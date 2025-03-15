@@ -11,6 +11,7 @@ import {
     CreateGameResponse,
     KickPayload,
     Player,
+    RoomData,
     SelectAvatarResponse,
     SocketPayload,
     SocketResponse,
@@ -69,6 +70,7 @@ export class PlayerService implements OnDestroy {
         this.destroy$.next();
         this.destroy$.complete();
         this.socketService.off(GameRoomEvents.KickUpdate);
+        this.socketService.off(GameRoomEvents.RoomUpdate);
     }
     async validateRoomId(roomId = this.roomId): Promise<string> {
         return new Promise((resolve, reject) => {
@@ -156,6 +158,15 @@ export class PlayerService implements OnDestroy {
         this.socketService.on<SocketResponse>(GameRoomEvents.KickUpdate, (data) => {
             this.reset();
             if (data.message) this.router.navigate(['/home']).then(() => this.alertService.alert(data.message as string));
+        });
+        this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (room) => {
+            if (room.players) {
+                for (const player of room.players) {
+                    if (this.player.id === player.id) {
+                        this.player = player;
+                    }
+                }
+            }
         });
     }
     private reset() {

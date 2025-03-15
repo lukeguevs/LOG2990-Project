@@ -7,6 +7,7 @@ export interface Stats {
     attack: number;
     defense: number;
     maxSpeed?: number;
+    maxLife?: number;
 }
 export interface Player {
     id: string;
@@ -145,12 +146,6 @@ export interface SelectAvatarPayload extends SocketPayload {
     player: Player;
     roomId: string;
 }
-
-export interface TimerPayload extends SocketPayload {
-    startValue?: number;
-    roomId: string;
-}
-
 export interface TimerUpdatePayload extends SocketPayload {
     timeLeft: number;
     roomId: string;
