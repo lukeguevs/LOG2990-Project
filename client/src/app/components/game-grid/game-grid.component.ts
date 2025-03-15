@@ -35,6 +35,10 @@ export class GameGridComponent implements OnInit, OnDestroy {
         return this._grid;
     }
 
+    get isDefined() {
+        return this.gridService.objectGrid;
+    }
+
     @HostListener('document:keydown.enter', ['$event'])
     async saveGrid() {
         const wrongGrid: BoardCell[][] = this.gridService.game.grid;
