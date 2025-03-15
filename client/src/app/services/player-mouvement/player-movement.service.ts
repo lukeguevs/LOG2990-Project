@@ -37,7 +37,7 @@ export class PlayerMovementService {
     }
 
     async movePlayer(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, nextPosition: Position) {
-        if (!player.position || !nextPosition) return;
+        if (!player.position) return;
         const prevPosition = player.position;
 
         const lastTile = this._highlightedPath.positions[this._highlightedPath.positions.length - 1];
@@ -74,7 +74,6 @@ export class PlayerMovementService {
         if (!grid || !this.isPositionValid(grid, position)) return;
 
         const cell = grid.board[position.x][position.y];
-        if (!cell) return;
 
         cell.player = player ? { ...player, avatar: player.avatar } : undefined;
         gridSubject.next({ ...grid });
