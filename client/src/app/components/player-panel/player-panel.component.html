@@ -1,6 +1,5 @@
-@if (players.length > 0) {
+@if (player) {
   <div class="player-panel">
-    @for (player of players; track player.id) {
       <div class="player-card">
         <div class="top-section">
           <div class="name-avatar-container">
@@ -54,6 +53,5 @@
           </ul>
         </div>
       </div>
-    }
   </div>
 }
