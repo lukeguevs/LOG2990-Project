@@ -1,21 +1,21 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { BoardCell, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
+import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
+import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { TurnService } from '@app/services/turn/turn-service';
-import { DebugService } from '../debug-service/debug-service.service';
 
 @Injectable({
     providedIn: 'root',
 })
-export class ActiveGridService {
-    private roomId: string;
+export class ActiveGridService implements OnDestroy {
+    private _roomId: string;
+    private _destroy$ = new Subject<void>();
     private _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     private _grid$ = this._gridSubject.asObservable();
     private selectedPosition: Position | undefined;
@@ -31,17 +31,8 @@ export class ActiveGridService {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private turnService: TurnService,
-        private debugService: DebugService,
     ) {
-        this.turnService.blockPlaying.subscribe((isBlocking) => {
-            if (!isBlocking && this.turnService.isMyTurn()) {
-                this.isFirstMove = true;
-            }
-            if (isBlocking && !this.isMoving) this.deselectPlayer();
-        });
-        this.debugService.isDebug.subscribe((isDebug) => {
-            this._isDebug = isDebug;
-        });
+        this.setUpListeners();
     }
 
     get isMoving() {
@@ -64,6 +55,16 @@ export class ActiveGridService {
         return this._isDebug;
     }
 
+    set isDebug(isDebug: boolean) {
+        this._isDebug = isDebug;
+    }
+
+    ngOnDestroy() {
+        this.socketService.off(DebugEvents.ToggleDebug);
+        this._destroy$.next();
+        this._destroy$.complete();
+    }
+
     reset() {
         this._selectedPlayer = undefined;
         this.selectedPosition = undefined;
@@ -82,7 +83,7 @@ export class ActiveGridService {
             return;
         }
         this.playerMovementService.reachableTiles = [];
-        this.roomId = roomId;
+        this._roomId = roomId;
         this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
             next: (mapData) => {
                 this._gridSubject.next(mapData);
@@ -120,8 +121,7 @@ export class ActiveGridService {
                 const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, position);
                 this.moveSelectedPlayer(path);
             }
-        }
-        else if (event.button === 2) {
+        } else if (event.button === 2) {
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, position)) {
                 const path = { positions: [position], cost: 0, turns: 0 };
                 this.moveSelectedPlayer(path);
@@ -162,7 +162,7 @@ export class ActiveGridService {
         this.selectedPosition = undefined;
 
         this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
-            roomId: this.roomId,
+            roomId: this._roomId,
             grid,
             player: this._selectedPlayer,
             path,
@@ -181,5 +181,17 @@ export class ActiveGridService {
 
     private isPlayerSelectable(cell: BoardCell, isPlayerTurn: boolean) {
         return cell.player && !this.selectedPosition && !this._isMoving && isPlayerTurn;
+    }
+
+    private setUpListeners() {
+        this.turnService.blockPlaying.pipe(takeUntil(this._destroy$)).subscribe((isBlocking) => {
+            if (!isBlocking && this.turnService.isMyTurn()) {
+                this.isFirstMove = true;
+            }
+            if (isBlocking && !this.isMoving) this.deselectPlayer();
+        });
+        this.socketService.on<DebugResponse>(DebugEvents.ToggleDebug, (response) => {
+            this._isDebug = response.isDebug;
+        });
     }
 }
