@@ -23,7 +23,7 @@ export class TurnService {
 
         const sortedPlayers = players.slice().sort((a, b) => {
             if (b.stats?.maxSpeed !== a.stats?.maxSpeed) {
-                return (b.stats.maxSpeed) - (a.stats.maxSpeed);
+                return b.stats.maxSpeed - a.stats.maxSpeed;
             }
             return Math.random() - RANDOMIZER;
         });
