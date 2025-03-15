@@ -67,23 +67,25 @@ export class TurnService implements OnDestroy {
 
     private setupTurnListener() {
         this.socketService.on<{ player: Player }>(ActiveGameEvents.TurnUpdate, (data) => {
-            this.currentTurn$.next(undefined);
-            this.blockPlaying$.next(true);
-            this.alertService.notify(`C'est le tour de ${data.player.name}!`);
-            this.timeService.resetTimer(TURN_DELAY);
-            this.isTurn = false;
+            if (this.currentTurn$.value?.id !== data.player.id) {
+                this.currentTurn$.next(undefined);
+                this.blockPlaying$.next(true);
+                this.alertService.notify(`C'est le tour de ${data.player.name}!`);
+                this.timeService.resetTimer(TURN_DELAY);
+                this.isTurn = false;
 
-            this.currentTimerSubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
-                if (timeLeft === 0 && this.isTurn) {
-                    if (this.currentTimerSubscription) {
-                        this.currentTimerSubscription.unsubscribe();
+                this.currentTimerSubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
+                    if (timeLeft === 0 && this.isTurn) {
+                        if (this.currentTimerSubscription) {
+                            this.currentTimerSubscription.unsubscribe();
+                        }
+                        this.currentTurn$.next(data.player);
+                        this.blockPlaying$.next(false);
+                        this.timeService.resetTimer(TURN_TIME);
                     }
-                    this.currentTurn$.next(data.player);
-                    this.blockPlaying$.next(false);
-                    this.timeService.resetTimer(TURN_TIME);
-                }
-                this.isTurn = true;
-            });
+                    this.isTurn = true;
+                });
+            }
         });
 
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
