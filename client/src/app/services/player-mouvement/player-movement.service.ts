@@ -147,10 +147,10 @@ export class PlayerMovementService {
         return { reachableTiles };
     }
 
-    private getNextTile(queue: QueueItem[]): QueueItem | null {
-        if (queue.length === 0) return null;
+    private getNextTile(queue: QueueItem[]): QueueItem | undefined {
+        if (queue.length === 0) return undefined;
         queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
-        return queue.shift() || null;
+        return queue.shift();
     }
 
     private processNeighbors(gridSubject: BehaviorSubject<Grid | undefined>, params: ProcessNeighborsParams) {

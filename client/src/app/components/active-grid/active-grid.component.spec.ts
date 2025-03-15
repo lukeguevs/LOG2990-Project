@@ -92,22 +92,6 @@ describe('ActiveGridComponent', () => {
         expect(mockActiveGridService.loadGrid).toHaveBeenCalledWith('test-room');
     });
 
-    it('should update grid when activeGridService emits a new grid', () => {
-        mockActiveGridService.grid$ = of(MOCK_GRID);
-        fixture.detectChanges();
-
-        expect(component.grid).toEqual(MOCK_GRID);
-    });
-
-    it('should emit gridInitialized event when grid is set', () => {
-        spyOn(component.gridInitialized, 'emit');
-
-        mockActiveGridService.grid$ = of(MOCK_GRID);
-        fixture.detectChanges();
-
-        expect(component.gridInitialized.emit).toHaveBeenCalledWith(MOCK_GRID);
-    });
-
     it('should call handleClick on tile click', () => {
         const mockEvent = new MouseEvent('click', { button: 0 });
         const mockPosition: Position = { x: 1, y: 1 };

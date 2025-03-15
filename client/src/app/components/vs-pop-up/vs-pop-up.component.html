@@ -1,11 +1,15 @@
-<div class="vs-popup-container" style="pointer-events: none;" [ngClass]="{ 'show': isVisible }" [style.backgroundImage]="'url(' + fireBackgroundPath + ')'">
+@if(isVisible) {
+<div class="vs-popup-container" style="pointer-events: none" [style.backgroundImage]="'url(' + fireBackgroundPath + ')'">
     <div class="vs-content">
         <div class="fighter left">
-            <img *ngIf="combatInitiater?.avatar" [src]="getAvatarAnimation(combatInitiater?.avatar)" alt="Joueur 1">
+            @if(combatInitiater?.avatar){
+            <img [src]="getAvatarAnimation(combatInitiater?.avatar)" alt="Joueur 1" />}
         </div>
         <div class="vs-animation">VS</div>
         <div class="fighter right">
-            <img *ngIf="attackedPlayer?.avatar" [src]="getAvatarAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored">
+            @if(attackedPlayer?.avatar){
+            <img [src]="getAvatarAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored" />}
         </div>
     </div>
-  </div>
+</div>
+}
