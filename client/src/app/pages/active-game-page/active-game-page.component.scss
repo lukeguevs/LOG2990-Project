@@ -14,11 +14,10 @@
     left: 25%;
 }
 
-.timer{
+.timer {
     position: absolute;
     right: 10%;
     top: 2%;
-
 }
 
 .chat-panel {
@@ -31,50 +30,48 @@
     position: absolute;
 }
 
-#finish{
+#finish {
     position: absolute;
     left: 2%;
     top: 85%;
 }
-#action{
+#action {
     position: absolute;
     left: 14%;
     top: 85%;
-
 }
-#combat{
+#combat {
     position: absolute;
     left: 14%;
     top: 70%;
-
 }
 
-.transparent{
+.transparent {
     opacity: 0.3;
 }
 
-button:disabled:hover{
-    cursor: not-allowed; 
+button:disabled:hover {
+    cursor: not-allowed;
     background-color: white;
     border: 0.5vmin solid #0056b3;
 }
 
-.active-game{
+.active-game {
     width: 10%;
     height: 5%;
 }
 
-#quit{
+#quit {
     position: absolute;
     width: 15%;
     top: 85%;
     left: 80%;
 }
-#quit:hover{
+#quit:hover {
     background-color: red;
 }
 
-.your-turn{
+.your-turn {
     position: fixed;
     top: 40%;
     left: 50%;
@@ -91,11 +88,11 @@ button:disabled:hover{
     font-family: 'Press Start 2P', sans-serif;
 }
 
-.combat-pop-up{
+.combat-pop-up {
     z-index: 1001;
 }
-.list{
+.list {
     position: absolute;
-    top:40%;
-    left:79%;
+    top: 40%;
+    left: 79%;
 }
