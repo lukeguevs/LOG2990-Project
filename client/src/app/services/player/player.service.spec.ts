@@ -7,11 +7,12 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { HttpMessage } from '@common/http-message';
-import { SocketResponse } from '@common/interfaces';
+import { RoomData, SocketResponse } from '@common/interfaces';
 import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
 import { AVATARS } from '@common/avatar';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4, mockPlayers } from '@common/constants.spec';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -243,5 +244,25 @@ describe('PlayerService', () => {
             const result = service.getAvatarImagePath('');
             expect(result).toBe('assets/avatar_png/yang.png');
         });
+    });
+    it('should update the player', () => {
+        service.player = mockPlayers[0];
+        const roomData: RoomData = {
+            mapId: 'test-map',
+            playerMax: MAX_PLAYERS_4,
+            playerMin: MAX_PLAYERS_2,
+            players: [mockPlayers[0]],
+            selectedAvatars: [],
+            isLocked: true,
+        };
+        socketServiceMock.on.and.callFake((event, callback) => {
+            if (event === 'roomUpdateResponse') (callback as (data: RoomData) => void)(roomData);
+        });
+
+        socketServiceMock.on.calls.allArgs().forEach(([event, callback]) => {
+            if (event === 'roomUpdateResponse') callback(roomData);
+        });
+
+        expect(service.player).toEqual(mockPlayers[0]);
     });
 });
