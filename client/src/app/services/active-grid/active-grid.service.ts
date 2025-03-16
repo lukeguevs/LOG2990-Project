@@ -1,14 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
 import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { TurnService } from '@app/services/turn/turn-service';
 
 @Injectable({
     providedIn: 'root',
