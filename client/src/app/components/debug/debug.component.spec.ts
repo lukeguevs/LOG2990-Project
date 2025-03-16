@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DebugComponent } from './debug.component';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { DebugState } from '@app/enums/Debug';
+import { DebugState } from '@app/enums/debug-enums';
 import { BehaviorSubject } from 'rxjs';
 
 describe('DebugComponent', () => {

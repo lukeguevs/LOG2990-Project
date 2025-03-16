@@ -1,6 +1,5 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -11,7 +10,7 @@ import { Directions, ItemId, ItemTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
-import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Component({
     selector: 'app-active-grid',
@@ -23,7 +22,6 @@ import { RightClickPopupComponent } from '@app/components/right-click-popup/righ
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    private _dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     private _grid: Grid;
     private _activeGrid: Subscription;
 
@@ -32,7 +30,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private combatService: CombatService,
         private turnService: TurnService,
-        private popUp: MatDialog,
+        private alertService: AlertService,
     ) {}
 
     get grid() {
@@ -123,20 +121,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     private openInfo(data: string, event: MouseEvent) {
-        if (!this._dialogRef) {
-            this._dialogRef = this.popUp.open(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data,
-                position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
-            });
-        }
-        this._dialogRef.afterClosed().subscribe(() => {
-            this._dialogRef = undefined;
-        });
-
-        this._dialogRef.backdropClick().subscribe(() => {
-            if (this._dialogRef) this._dialogRef.close();
-        });
+        this.alertService.tileInfo(data, event);
     }
 
     protected readonly ItemTypes = ItemTypes;

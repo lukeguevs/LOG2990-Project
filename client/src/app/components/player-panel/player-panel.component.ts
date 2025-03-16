@@ -5,7 +5,7 @@ import { Player, PlayerNextPosition, TurnUpdate } from '@common/interfaces';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { MAX_STAT } from '@common/constants';
-import { IconPaths } from '@app/enums/PlayerPanelEnum';
+import { IconPaths } from '@app/enums/player-panel-enums';
 
 @Component({
     selector: 'app-player-panel',
