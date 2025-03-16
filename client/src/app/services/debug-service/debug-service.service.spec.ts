@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DebugService } from './debug-service.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { DebugEvents } from '@common/gateway-events';
+import { DebugResponse } from '@common/interfaces';
 import { Subject } from 'rxjs';
 
 describe('DebugService', () => {
@@ -10,26 +11,25 @@ describe('DebugService', () => {
     let disconnectSubject: Subject<boolean>;
 
     beforeEach(() => {
-        // Create a spy object for SocketService with the required methods
         mockSocketService = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off', 'isConnected']);
 
-        // Mock isConnected to return a new Subject for each test
         disconnectSubject = new Subject<boolean>();
         mockSocketService.isConnected.and.returnValue(disconnectSubject);
 
-        // Configure the TestBed with the DebugService and the mocked SocketService
         TestBed.configureTestingModule({
             providers: [DebugService, { provide: SocketService, useValue: mockSocketService }],
         });
 
-        // Inject the service
         service = TestBed.inject(DebugService);
     });
 
     afterEach(() => {
-        // Clean up the disconnectSubject
         disconnectSubject.complete();
     });
+    const triggerDebugToggle = (response: DebugResponse) => {
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === DebugEvents.ToggleDebug)?.[1];
+        if (handler) handler(response);
+    };
 
     it('should be created', () => {
         expect(service).toBeTruthy();
@@ -39,9 +39,20 @@ describe('DebugService', () => {
         expect(mockSocketService.on).toHaveBeenCalledWith(DebugEvents.ToggleDebug, jasmine.any(Function));
     });
 
-    it('should not initialize the debug listener again if already initialized', () => {
+    it('should call debugListener when init is called and isInitialized is false', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const debugListenerSpy = spyOn(service as any, 'debugListener');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).isInitialized = false;
+        service.init();
+        expect(debugListenerSpy).toHaveBeenCalled();
+    });
+
+    it('should not call debugListener when init is called and isInitialized is true', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const debugListenerSpy = spyOn(service as any, 'debugListener');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).isInitialized = true;
         service.init();
         expect(debugListenerSpy).not.toHaveBeenCalled();
     });
@@ -50,6 +61,15 @@ describe('DebugService', () => {
         const roomId = 'room1';
         service.toggleDebug(roomId);
         expect(mockSocketService.sendMessage).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { roomId });
+    });
+
+    it('should update the debug status when receiving a ToggleDebug event', (done) => {
+        const debugResponse: DebugResponse = { isDebug: true };
+        triggerDebugToggle(debugResponse);
+        service.isDebug.subscribe((isDebug) => {
+            expect(isDebug).toBe(true);
+            done();
+        });
     });
 
     it('should reset the service when the socket disconnects', () => {
@@ -62,12 +82,12 @@ describe('DebugService', () => {
     it('should reset the service and clean up resources', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const resetSpy = spyOn(service as any, 'reset').and.callThrough();
-        service['reset']();
-
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).reset();
         expect(mockSocketService.off).toHaveBeenCalledWith(DebugEvents.ToggleDebug);
-
         expect(resetSpy).toHaveBeenCalled();
     });
+
     it('should return the correct debug status with isDebug', (done) => {
         service.isDebug.subscribe((isDebug) => {
             expect(isDebug).toBe(false);

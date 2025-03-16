@@ -24,6 +24,13 @@
             (mouseleave)="onTileUnhovered($event)">
             <img alt="" [ngSrc]="getTileImage(rowIndex, colIndex)" draggable="false" fill/>
 
+            @if (grid.board[rowIndex][colIndex].item) {
+                @if (grid.board[rowIndex][colIndex].item.name.includes(itemId.ITEM_STARTING_POINT_RED)) {
+                    <img alt=""
+                    [ngSrc]="itemImageMap[itemId.ITEM_STARTING_POINT_RED]"
+                    fill />
+                }
+            }
             @if (grid.board[rowIndex][colIndex].player) {
                 <img class="player-avatar" alt=""
                     [ngSrc]="getPlayerAvatar(rowIndex, colIndex)"
@@ -33,6 +40,7 @@
                     }"
                     draggable="false" fill/>
             }
+
         </div>
         }
     </div>

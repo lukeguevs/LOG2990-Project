@@ -111,7 +111,7 @@ export class PlayerService implements OnDestroy {
                 if (response.roomId) {
                     this._roomId = response.roomId;
                     this.joinGame(this.roomId, true);
-                    this.router.navigate(['/stats/', this.roomId]).then();
+                    this.router.navigate(['/stats']).then();
                 }
             },
             error: (error: HttpErrorResponse) => {

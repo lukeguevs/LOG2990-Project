@@ -116,7 +116,7 @@ describe('PlayerService', () => {
         setupHttpMock(`${environment.serverUrl}/game-room/create`, 'POST', { roomId });
 
         expect(service.roomId).toBe(roomId);
-        expect(routerMock.navigate).toHaveBeenCalledWith(['/stats/', roomId]);
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/stats']);
     }));
 
     it('should handle error when creating game', fakeAsync(() => {

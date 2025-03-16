@@ -5,8 +5,8 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
-import { TILE_IMAGES } from '@common/constants';
-import { Directions, TileTypes } from '@common/enums';
+import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
+import { Directions, ItemId, TileTypes } from '@common/enums';
 import { Grid, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
@@ -23,6 +23,9 @@ import { ActiveGameEvents } from '@common/gateway-events';
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
+    // protected readonly ItemTypes = ItemTypes;
+    protected readonly itemId = ItemId;
+    protected readonly itemImageMap = ITEM_IMAGE_MAP;
     private _grid: Grid;
     private _activeGrid: Subscription;
 
@@ -56,7 +59,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this._activeGrid.unsubscribe();
         }
         this.activeGridService.ngOnDestroy();
-        this.socketService.off('doorUpdated');
+        this.socketService.off(ActiveGameEvents.DoorUpdate);
     }
 
     toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {

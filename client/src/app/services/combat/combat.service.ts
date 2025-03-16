@@ -3,11 +3,11 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { Actions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, Grid, Player, PlayerAction } from '@common/interfaces';
-import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import { Actions, TileTypes } from '@common/enums';
+import { Position } from '@common/types';
 
 @Injectable({
     providedIn: 'root',

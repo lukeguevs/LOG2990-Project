@@ -30,7 +30,7 @@ describe('TurnService', () => {
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
 
         timeSubject = new BehaviorSubject<number>(TURN_DELAY);
-        mockTimeService = jasmine.createSpyObj('TimeService', ['init', 'resetTimer', 'getTimeObservable']);
+        mockTimeService = jasmine.createSpyObj('TimeService', ['stopTimer', 'init', 'resetTimer', 'getTimeObservable']);
         mockTimeService.getTimeObservable.and.returnValue(timeSubject.asObservable());
     };
 
@@ -190,5 +190,10 @@ describe('TurnService', () => {
     it('should call alert from alertService', () => {
         turnService.alert('Hello');
         expect(mockAlertService.alert).toHaveBeenCalledWith('Hello');
+    });
+    it('should call stopTimer on TimeService when freezeTurn is called', () => {
+        mockTimeService.stopTimer = jasmine.createSpy('stopTimer');
+        turnService.freezeTurn();
+        expect(mockTimeService.stopTimer).toHaveBeenCalled();
     });
 });
