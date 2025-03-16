@@ -68,9 +68,9 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this.combatService.isCombat = !!cell.canCombat;
     }
 
-    isDefined() {
-        return this._grid;
-    }
+    isDefined(): boolean {
+        return this._grid !== undefined;
+    }    
 
     getTileImage(rowIndex: number, colIndex: number) {
         return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
