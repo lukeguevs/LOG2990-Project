@@ -16,7 +16,7 @@ export class CharacterStatsComponent {
     @Output() isValidChange = new EventEmitter<boolean>();
 
     protected readonly statsType = StatsType;
-    private _stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT, maxSpeed: BASE_STAT};
+    private _stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT, maxSpeed: BASE_STAT };
     private max: number = MAX_STAT;
     private isValid: boolean = false;
 

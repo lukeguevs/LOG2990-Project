@@ -15,8 +15,8 @@ import { IconPaths } from '@app/enums/PlayerPanelEnum';
     styleUrls: ['./player-panel.component.scss'],
 })
 export class PlayerPanelComponent implements OnInit, OnDestroy {
-    player: Player;
-    protected readonly iconPaths = IconPaths;
+    private _player: Player;
+    private _iconPaths = IconPaths;
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
@@ -26,10 +26,18 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         return this.playerService.player.stats?.maxLife || MAX_STAT;
     }
 
+    get iconPaths() {
+        return this._iconPaths;
+    }
+
+    get player() {
+        return this._player;
+    }
+
     ngOnInit(): void {
-        this.player = this.playerService.player;
+        this._player = this.playerService.player;
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
-            if (this.playerService.player.id === data.player.id) this.player = data.player;
+            if (this.playerService.player.id === data.player.id) this._player = data.player;
         });
         this.socketService.on<TurnUpdate>(ActiveGameEvents.TurnUpdate, (data) => {
             if (data.player.id !== this.player.id && this.player.stats && this.player.stats.maxSpeed) {
@@ -45,6 +53,4 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
     getAvatarImagePath(avatarName: string): string {
         return this.playerService.getAvatarImagePath(avatarName);
     }
-
-    protected readonly IconPaths = IconPaths;
 }

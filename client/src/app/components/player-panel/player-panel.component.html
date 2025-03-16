@@ -7,7 +7,7 @@
               <h3>{{ player.name }}</h3>
             </div>
             <div class="avatar-container">
-              <img [src]="getAvatarImagePath(player.avatar ?? 'Yang')" alt="{{ player.name }}'s avatar" class="avatar" />
+              <img [src]="getAvatarImagePath(player.avatar || 'Yang')" alt="{{ player.name }}'s avatar" class="avatar" />
             </div>
           </div>
           <div class="inventory-container">
@@ -36,18 +36,18 @@
               <img draggable="false" [src]="iconPaths.Sword" alt="Attack" class="stat-icon" />
               Attaque: {{ player.stats?.attack }}
               @if (player.stats?.attack === 4) {
-                <img draggable="false" [src]="IconPaths.Dice4Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
-                <img draggable="false" [src]="IconPaths.Dice6Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Dice6Face" alt="Attack" class="stat-icon" />
               }
             </li>
             <li>
-              <img draggable="false" [src]="IconPaths.Shield" alt="Defense" class="stat-icon" />
+              <img draggable="false" [src]="iconPaths.Shield" alt="Defense" class="stat-icon" />
               Defense: {{ player.stats?.defense }}
               @if (player.stats?.defense === 4) {
-                <img draggable="false" [src]="IconPaths.Dice4Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
-                <img draggable="false" [src]="IconPaths.Dice6Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Dice6Face" alt="Attack" class="stat-icon" />
               }
             </li>
               <li>

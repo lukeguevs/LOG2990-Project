@@ -4,5 +4,5 @@ export enum IconPaths {
     Shield = 'assets/player_pannel_icons/shield.png',
     Sword = 'assets/player_pannel_icons/sword.png',
     Dice4Face = 'assets/4_face.png',
-    Dice6Face = 'assets/6_face.png'
+    Dice6Face = 'assets/6_face.png',
 }
