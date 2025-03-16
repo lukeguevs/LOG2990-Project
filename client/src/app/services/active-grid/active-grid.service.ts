@@ -9,7 +9,6 @@ import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition } from
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { TurnService } from '@app/services/turn/turn-service';
 import { TILE_COST } from '@common/constants';
 
 @Injectable({
