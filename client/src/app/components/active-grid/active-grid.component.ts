@@ -11,7 +11,7 @@ import { Directions, ItemId, ItemTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
-import { RightClickPopupComponent } from '../right-click-popup/right-click-popup.component';
+import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 
 @Component({
     selector: 'app-active-grid',
@@ -65,23 +65,23 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     onRightClick(event: MouseEvent, position: Position) {
         event.preventDefault();
         const data = this.tileClick(event, position);
+        if (data) {
+            if (!this.dialogRef) {
+                this.dialogRef = this.popUp.open(RightClickPopupComponent, {
+                    hasBackdrop: false,
+                    data,
+                    position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
+                });
+            }
 
-        if (!this.dialogRef) {
-            this.dialogRef = this.popUp.open(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data: data,
-                position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
+            this.dialogRef.afterClosed().subscribe(() => {
+                this.dialogRef = undefined;
+            });
+
+            this.dialogRef.backdropClick().subscribe(() => {
+                if (this.dialogRef) this.dialogRef.close();
             });
         }
-
-        this.dialogRef.afterClosed().subscribe(() => {
-            this.dialogRef = undefined;
-        });
-        
-        this.dialogRef.backdropClick().subscribe(() => {
-            if (this.dialogRef) this.dialogRef.close();
-        });
-
     }
 
     onTileDoubleClick(event: Position) {
