@@ -19,7 +19,7 @@
 
 .main-grid {
     position: absolute;
-    left: 25%;
+    left: 23%;
 }
 
 .timer {
@@ -43,27 +43,22 @@
 }
 
 #finish {
+    font-size: 2vmin;
     grid-row: 3;
     grid-column: 1;
-    width:15vmin;
+    width:20vmin;
     position: relative;
-    left: 2vmin;
+    left: 22%;
+    top: 30%;
 }
 #action {
+    font-size: 2vmin;
     grid-row: 3;
     grid-column: 1;
-    width:15vmin;
+    width:20vmin;
     position: relative;
-    left: 20vmin;
-}
-
-#combat {
-    grid-row:3;
-    grid-column: 1;
-    width: 15vmin;
-    position: relative;
-    left: 23%;
-    top:40%;
+    left:22%;
+    bottom: 20%;
 }
 
 .transparent {
@@ -119,4 +114,5 @@ button:disabled:hover {
     position: relative;
     bottom:200%;
     padding-right: 1vmin;
+    padding-left: 2vmin;
 }
