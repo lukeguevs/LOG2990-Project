@@ -77,7 +77,8 @@ describe('StartGameService', () => {
             expect.objectContaining(mockPlayers[1]),
         );
 
-        expect(game.board[0][2].item).toBeUndefined();
+        expect(game.board[0][2].item.name).toBe('');
+        expect(game.board[0][2].item.description).toBe('');
     });
     describe('shuffleArray', () => {
         it('should shuffle the array and maintain all elements', () => {

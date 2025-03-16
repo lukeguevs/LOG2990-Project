@@ -59,7 +59,8 @@ export class StartGameService {
 
         for (let i = playerStarters.players.length; i < playerStarters.startingPoints.length; i++) {
             const point = playerStarters.startingPoints[i];
-            board[point.row][point.col].item = undefined;
+            board[point.row][point.col].item.name = '';
+            board[point.row][point.col].item.description = '';
         }
     }
 }

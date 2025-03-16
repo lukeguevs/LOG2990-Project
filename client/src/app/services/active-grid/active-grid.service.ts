@@ -207,7 +207,9 @@ export class ActiveGridService implements OnDestroy {
                     if (grid) {
                         for (const row of grid.board) {
                             for (const cell of row) {
-                                if (cell.player && cell.player.id === playerId) {
+                                if (cell.player && cell.player.id === playerId && cell.player.startingPoint) {
+                                    grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.name = '';
+                                    grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.description = '';
                                     cell.player = undefined;
                                 }
                             }
