@@ -10,6 +10,7 @@ import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { TILE_COST } from '@common/constants';
+import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
 
 @Injectable({
     providedIn: 'root',
@@ -100,28 +101,22 @@ export class ActiveGridService implements OnDestroy {
         });
     }
 
-    handleClick(event: MouseEvent, position: Position, grid: Grid, isCurrentTurn: (x: number, y: number) => boolean) {
-        if (!grid) return;
+    handleClick(activeClick: ActiveClick, isCurrentTurn: (x: number, y: number) => boolean) {
+        if (!activeClick.grid) return;
 
-        const cell = grid.board[position.x][position.y];
-        const isPlayerTurn = isCurrentTurn(position.x, position.y);
+        const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
+        const isPlayerTurn = isCurrentTurn(activeClick.position.x, activeClick.position.y);
 
-        if (event.button === 0) {
+        if (activeClick.event.button === 0) {
             if (this.isPlayerSelectable(cell, isPlayerTurn)) {
-                this.selectPlayer(position);
+                this.selectPlayer(activeClick.position);
             } else if (this._selectedPlayer) {
-                const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, position);
+                const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
                 this.moveSelectedPlayer(path);
             }
-        } else if (event.button === 2) {
-            console.log(
-                this._isDebug + 'this._isDebug',
-                this._selectedPlayer + 'this._selectedPlayer',
-                this.playerMovementService.isValidMove(this._gridSubject, position) +
-                    'this.playerMovementService.isValidMove(this._gridSubject, position)',
-            );
-            if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, position)) {
-                const path = { positions: [position], cost: 0, turns: 0 };
+        } else if (activeClick.event.button === 2) {
+            if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
+                const path = { positions: [activeClick.position], cost: 0, turns: 0 };
                 this.moveSelectedPlayer(path);
                 return;
             } else if (cell) {

@@ -21,9 +21,9 @@ import { RightClickPopupComponent } from '@app/components/right-click-popup/righ
     imports: [NgStyle, NgOptimizedImage, CommonModule],
 })
 export class ActiveGridComponent implements OnInit, OnDestroy {
-    private dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
+    private dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     private _grid: Grid;
     private _activeGrid: Subscription;
 
@@ -59,7 +59,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     tileClick(event: MouseEvent, position: Position) {
-        return this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
+        return this.activeGridService.handleClick({ event, position, grid: this._grid }, this.isCurrentTurn.bind(this));
     }
 
     onRightClick(event: MouseEvent, position: Position) {
