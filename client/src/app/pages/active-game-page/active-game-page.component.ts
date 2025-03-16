@@ -85,16 +85,17 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     startCombat() {
+        // this.turnService.freezeTurn();
         this.combatService.sendCombatInit(this.playerService.roomId, this.currentActivePlayer as Player, Actions.START_COMBAT);
         this.vsPopUpComponent.initiateFight();
     }
 
     escapeAction() {
-        this.combatService.sendCombatAction(this.playerService.roomId, this.currentActivePlayer as Player, Actions.ESCAPE);
+        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ESCAPE);
     }
 
     attackAction() {
-        this.combatService.sendCombatAction(this.playerService.roomId, this.currentActivePlayer as Player, Actions.ATTACK);
+        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ATTACK);
     }
 
     showTurnPopup() {

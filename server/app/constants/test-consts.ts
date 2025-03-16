@@ -6,6 +6,5 @@ export const MOCK_PLAYERS = [
 ];
 
 export const STARTING_POINT1 = { x: 4, y: 1 };
-export const STARTING_POINT2 = { x: 9, y: 0 };
 
 export const MOCK_ROOMS = new Map([[MOCK_ROOM_ID, { players: MOCK_PLAYERS, mapId: MOCK_MAP_ID }]]);

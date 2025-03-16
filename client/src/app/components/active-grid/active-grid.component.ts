@@ -6,8 +6,8 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
-import { TILE_IMAGES } from '@common/constants';
-import { Directions } from '@common/enums';
+import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
+import { Directions, ItemId, ItemTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
@@ -48,13 +48,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 this._grid = grid;
             }
         });
+        this.activeGridService.init();
     }
 
     ngOnDestroy() {
         if (this._activeGrid) {
             this._activeGrid.unsubscribe();
         }
-        this.activeGridService.reset();
+        this.activeGridService.ngOnDestroy();
     }
 
     tileClick(event: MouseEvent, position: Position) {
@@ -89,8 +90,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this.combatService.isCombat = !!cell.canCombat;
     }
 
-    isDefined() {
-        return this._grid;
+    isDefined(): boolean {
+        return this._grid !== undefined;
     }
 
     getTileImage(rowIndex: number, colIndex: number) {
@@ -135,7 +136,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
     }
 
-
-
-
+    protected readonly ItemTypes = ItemTypes;
+    protected readonly ItemId = ItemId;
+    protected readonly ITEM_IMAGE_MAP = ITEM_IMAGE_MAP;
 }

@@ -26,7 +26,7 @@ export class GameRoomController {
     validateCode(@Param('roomId') roomId: string) {
         if (this.gameRoomService.hasRoom(roomId)) {
             if (this.gameRoomService.isLocked(roomId)) {
-                throw new HttpException({ message: 'La partie est verrouillée' }, HttpStatus.FORBIDDEN);
+                throw new HttpException({ message: "La partie n'existe pas" }, HttpStatus.FORBIDDEN);
             }
             return;
         } else {

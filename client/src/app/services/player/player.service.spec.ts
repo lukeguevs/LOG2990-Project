@@ -7,10 +7,12 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { HttpMessage } from '@common/http-message';
-import { SocketResponse } from '@common/interfaces';
+import { RoomData, SocketResponse } from '@common/interfaces';
 import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
+import { AVATARS } from '@common/avatar';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4, mockPlayers } from '@common/constants.spec';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -114,7 +116,7 @@ describe('PlayerService', () => {
         setupHttpMock(`${environment.serverUrl}/game-room/create`, 'POST', { roomId });
 
         expect(service.roomId).toBe(roomId);
-        expect(routerMock.navigate).toHaveBeenCalledWith(['/stats/', roomId]);
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/stats']);
     }));
 
     it('should handle error when creating game', fakeAsync(() => {
@@ -224,5 +226,60 @@ describe('PlayerService', () => {
         });
 
         tick();
+    }));
+    describe('getAvatarImagePath', () => {
+        it('should return the correct image path for an existing avatar', () => {
+            const existingAvatar = AVATARS[0];
+            const result = service.getAvatarImagePath(existingAvatar.name);
+            expect(result).toBe(existingAvatar.image);
+        });
+
+        it('should return the default image path for a non-existing avatar', () => {
+            const nonExistingAvatarName = 'NonExistingAvatar';
+            const result = service.getAvatarImagePath(nonExistingAvatarName);
+            expect(result).toBe('assets/avatar_png/yang.png');
+        });
+
+        it('should return the default image path for an empty avatar name', () => {
+            const result = service.getAvatarImagePath('');
+            expect(result).toBe('assets/avatar_png/yang.png');
+        });
+    });
+    it('should update the player', () => {
+        service.player = mockPlayers[0];
+        const roomData: RoomData = {
+            mapId: 'test-map',
+            playerMax: MAX_PLAYERS_4,
+            playerMin: MAX_PLAYERS_2,
+            players: [mockPlayers[0]],
+            selectedAvatars: [],
+            isLocked: true,
+        };
+        socketServiceMock.on.and.callFake((event, callback) => {
+            if (event === 'roomUpdateResponse') (callback as (data: RoomData) => void)(roomData);
+        });
+
+        socketServiceMock.on.calls.allArgs().forEach(([event, callback]) => {
+            if (event === 'roomUpdateResponse') callback(roomData);
+        });
+
+        expect(service.player).toEqual(mockPlayers[0]);
+    });
+    it('should call setupListeners when createGame is called and isInitialized is false', fakeAsync(() => {
+        service['isInitialized'] = false;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const setupListenersSpy = spyOn(service as any, 'setupListeners');
+        service.createGame('game1');
+        setupHttpMock(`${environment.serverUrl}/game-room/create`, 'POST', { roomId });
+        expect(setupListenersSpy).toHaveBeenCalled();
+    }));
+    it('should call setupListeners when validateRoomId is called and isInitialized is false', fakeAsync(() => {
+        service['isInitialized'] = false;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const setupListenersSpy = spyOn(service as any, 'setupListeners');
+        service.validateRoomId().then(() => {
+            expect(setupListenersSpy).toHaveBeenCalled(); // Ensure setupListeners is called
+        });
+        setupHttpMock(`${environment.serverUrl}/game-room/validate/${roomId}`, 'GET', {});
     }));
 });

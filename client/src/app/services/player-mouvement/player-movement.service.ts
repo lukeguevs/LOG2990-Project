@@ -50,11 +50,8 @@ export class PlayerMovementService {
     isValidMove(gridSubject: BehaviorSubject<Grid | undefined>, position: Position): boolean {
         const grid = gridSubject.getValue();
         if (!grid) return false;
-        const gridSize = Number(grid.gridSize);
 
-        if (position.x < 0 || position.y < 0 || position.x >= gridSize || position.y >= gridSize) {
-            return false;
-        }
+        if (!this.isPositionValid(grid, position)) return false;
 
         return (
             grid.board[position.x][position.y].tile !== TileTypes.WALL &&
@@ -150,10 +147,10 @@ export class PlayerMovementService {
         return { reachableTiles };
     }
 
-    private getNextTile(queue: QueueItem[]): QueueItem | null {
-        if (queue.length === 0) return null;
+    private getNextTile(queue: QueueItem[]): QueueItem | undefined {
+        if (queue.length === 0) return undefined;
         queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
-        return queue.shift() || null;
+        return queue.shift();
     }
 
     private processNeighbors(gridSubject: BehaviorSubject<Grid | undefined>, params: ProcessNeighborsParams) {

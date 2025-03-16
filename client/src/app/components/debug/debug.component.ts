@@ -18,6 +18,7 @@ export class DebugComponent implements OnDestroy {
         private debugService: DebugService,
         private playerService: PlayerService,
     ) {
+        this.debugService.init();
         this.debugService.isDebug.pipe(takeUntil(this.destroy$)).subscribe((isDebug) => {
             this.debug = isDebug ? DebugState.ON : DebugState.OFF;
         });

@@ -1,11 +1,12 @@
 import { BoardService } from '@app/services/board/board.service';
-import { MOCK_PLAYERS, STARTING_POINT1 } from '@app/services/test-consts';
+import { MOCK_PLAYERS, STARTING_POINT1 } from '@app/constants/test-consts';
 import { BASE_STAT, MAX_STAT } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
 import { GameRoomService } from './game-room.service';
+import { mockPlayers } from '@common/constants.spec';
 
 describe('GameRoomService', () => {
     let service: GameRoomService;
@@ -28,7 +29,7 @@ describe('GameRoomService', () => {
     });
 
     const roomId = 'room1';
-    const player = { id: 'player1', name: 'Player1', avatar: 'avatar1', isHost: false };
+    const player = mockPlayers[0];
 
     function setupRoom(players = [], selectedAvatars = [], isLocked = false) {
         service.rooms.set(roomId, { players, selectedAvatars, mapId: 'game1', playerMax: 4, playerMin: 1, isLocked });
@@ -73,7 +74,7 @@ describe('GameRoomService', () => {
         });
 
         it('should not allow selecting an already chosen avatar', () => {
-            setupRoom([], ['avatar1']);
+            setupRoom([], ['avatar1.png']);
             const result = service.selectAvatar(roomId, player);
 
             expect(result).toBe(false);
@@ -159,6 +160,7 @@ describe('GameRoomService', () => {
 
     describe('removeClientFromRooms', () => {
         it('should remove a client from room', () => {
+            player.isHost = false;
             const client2 = { id: 'client2' } as Socket;
             const player2 = { id: client2.id, name: 'Player 2', avatar: 'avatar2', isHost: true };
             setupRoom([player, player2], [player.avatar]);
@@ -169,7 +171,8 @@ describe('GameRoomService', () => {
 
         it('should return correct host status when removing a client', () => {
             const client = { id: 'player1' } as Socket;
-            setupRoom([player], [player.avatar]);
+            const mockPlayer = { id: 'player1', name: 'Player1', avatar: 'avatar1', isHost: true };
+            setupRoom([mockPlayer], [mockPlayer.avatar]);
 
             const result = service.removeClientFromRooms(client);
 
@@ -193,7 +196,7 @@ describe('GameRoomService', () => {
 
         it('should add suffix if player name already exists', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            expect((service as any).generateUniqueName(player.name, service.rooms.get(roomId))).toEqual('Player1-2');
+            expect((service as any).generateUniqueName(player.name, service.rooms.get(roomId))).toEqual('Player 1-2');
         });
 
         it('should generate random stats', () => {
@@ -205,6 +208,8 @@ describe('GameRoomService', () => {
                 speed: MAX_STAT,
                 attack: BASE_STAT,
                 defense: MAX_STAT,
+                maxSpeed: MAX_STAT,
+                maxLife: BASE_STAT,
             });
             jest.spyOn(Math, 'random').mockReturnValue(1);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -214,6 +219,8 @@ describe('GameRoomService', () => {
                 speed: BASE_STAT,
                 attack: MAX_STAT,
                 defense: BASE_STAT,
+                maxSpeed: BASE_STAT,
+                maxLife: MAX_STAT,
             });
             jest.spyOn(Math, 'random').mockRestore();
         });
@@ -224,7 +231,6 @@ describe('GameRoomService', () => {
     });
 
     it('should set starting point for the player and update position', () => {
-        // Mock rooms map
         setupRoom(MOCK_PLAYERS);
 
         service.setStartingPoints(roomId, STARTING_POINT1, MOCK_PLAYERS[0]);

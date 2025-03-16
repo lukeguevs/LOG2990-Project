@@ -1,156 +1,235 @@
 // import { ComponentFixture, TestBed } from '@angular/core/testing';
 // import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-// import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+// import { CombatService } from '@app/services/combat/combat.service';
 // import { PlayerService } from '@app/services/player/player.service';
-// import { TileTypes } from '@common/enums';
-// import { BoardCell, Grid, ItemCell } from '@common/interfaces';
-// import { of } from 'rxjs';
-// import { ActiveGridComponent } from './active-grid.component';
+// import { TurnService } from '@app/services/turn/turn-service';
+// import { AVATARS } from '@common/avatar';
+// import { TILE_IMAGES } from '@common/constants';
+// import { GAME_DATA } from '@common/constants.spec';
+// import { Directions, TileTypes } from '@common/enums';
+// import { Grid, Player } from '@common/interfaces';
 // import { Position } from '@common/types';
-
-// const MOCK_PLAYER = {
-//     id: 'player1',
-//     name: 'Test Player',
-//     avatar: 'warrior',
-//     lastDirection: 'right',
-// };
-
-// const MOCK_ITEM: ItemCell = {
-//     name: 'Test Item',
-//     description: '',
-// };
-
-// const MOCK_GRID: Grid = {
-//     _id: 'mock-grid-id',
-//     name: 'Test Grid',
-//     description: 'A mock grid for testing purposes',
-//     gameMode: 'Standard',
-//     isHidden: false,
-//     gridSize: 5,
-//     imagePayload: '',
-//     lastModified: new Date().toISOString(),
-//     board: createMockBoard(5),
-// };
-
-// function createMockBoard(size: number): BoardCell[][] {
-//     return Array.from({ length: size }, (_, rowIndex) =>
-//         Array.from(
-//             { length: size },
-//             (_, colIndex) =>
-//                 ({
-//                     tile: getRandomTile(),
-//                     item: MOCK_ITEM,
-//                     position: { x: rowIndex, y: colIndex },
-//                     player: rowIndex === 2 && colIndex === 2 ? MOCK_PLAYER : null,
-//                 }) as BoardCell,
-//         ),
-//     );
-// }
-
-// function getRandomTile(): TileTypes {
-//     const tiles = [TileTypes.DEFAULT, TileTypes.WATER, TileTypes.ICE, TileTypes.WALL, TileTypes.OPENED_DOOR, TileTypes.DOOR];
-//     return tiles[Math.floor(Math.random() * tiles.length)];
-// }
-
+// import { BehaviorSubject } from 'rxjs';
+// import { ActiveGridComponent } from './active-grid.component';
+//
 // describe('ActiveGridComponent', () => {
 //     let component: ActiveGridComponent;
 //     let fixture: ComponentFixture<ActiveGridComponent>;
 //     let mockActiveGridService: jasmine.SpyObj<ActiveGridService>;
 //     let mockPlayerService: jasmine.SpyObj<PlayerService>;
-//     let mockPlayerMovementService: jasmine.SpyObj<PlayerMovementService>;
-
+//     let mockCombatService: jasmine.SpyObj<CombatService>;
+//     let mockTurnService: jasmine.SpyObj<TurnService>;
+//     let gridSubject: BehaviorSubject<Grid | undefined>;
+//
 //     beforeEach(async () => {
-//         mockActiveGridService = jasmine.createSpyObj('ActiveGridService', ['loadGrid', 'handleClick', 'getReachableTile', 'getHighlightedTile'], {
-//             grid$: of(null),
+//         gridSubject = new BehaviorSubject<Grid | undefined>(GAME_DATA as Grid);
+//         mockActiveGridService = jasmine.createSpyObj('ActiveGridService', [
+//             'loadGrid',
+//             'reset',
+//             'handleClick',
+//             'handleHovered',
+//             'handleUnhovered',
+//             'getReachableTile',
+//             'getHighlightedTile'
+//         ], {
+//             grid$: gridSubject.asObservable()
 //         });
-//         mockPlayerService = jasmine.createSpyObj('PlayerService', ['player'], { roomId: 'test-room', player: { id: 'player1' } });
-//         mockPlayerMovementService = jasmine.createSpyObj('PlayerMovementService', ['getShortestPath'], {
-//             highlightedPath: { positions: [], cost: 0, turns: 0 },
-//         });
-
+//         mockPlayerService = jasmine.createSpyObj('PlayerService', [], { player: { id: 'player1' }, roomId: 'room123' });
+//         mockCombatService = jasmine.createSpyObj('CombatService', ['onCombatStarted', 'onCombatUpdate'], { isCombat: false });
+//         mockTurnService = jasmine.createSpyObj('TurnService', ['isMyTurn']);
+//
 //         await TestBed.configureTestingModule({
 //             imports: [ActiveGridComponent],
 //             providers: [
 //                 { provide: ActiveGridService, useValue: mockActiveGridService },
 //                 { provide: PlayerService, useValue: mockPlayerService },
-//                 { provide: PlayerMovementService, useValue: mockPlayerMovementService },
-//             ],
+//                 { provide: CombatService, useValue: mockCombatService },
+//                 { provide: TurnService, useValue: mockTurnService }
+//             ]
 //         }).compileComponents();
 //     });
-
+//
 //     beforeEach(() => {
 //         fixture = TestBed.createComponent(ActiveGridComponent);
 //         component = fixture.componentInstance;
 //         fixture.detectChanges();
 //     });
-
-//     it('should create the component', () => {
+//
+//     it('should create', () => {
 //         expect(component).toBeTruthy();
 //     });
-
-//     it('should initialize the grid on init', () => {
-//         expect(mockActiveGridService.loadGrid).toHaveBeenCalledWith('test-room');
+//
+//     it('should call combat service methods on init', () => {
+//         expect(mockCombatService.onCombatStarted).toHaveBeenCalled();
+//         expect(mockCombatService.onCombatUpdate).toHaveBeenCalled();
 //     });
-
-//     it('should update grid when activeGridService emits a new grid', () => {
-//         mockActiveGridService.grid$ = of(MOCK_GRID);
+//
+//     it('should load the grid on init', () => {
+//         expect(mockActiveGridService.loadGrid).toHaveBeenCalledWith('room123');
+//     });
+//
+//     it('should return true if grid is defined', () => {
+//         const testGrid = { gridSize: 10 } as Grid;
+//         gridSubject.next(testGrid);
 //         fixture.detectChanges();
-
-//         expect(component.grid).toEqual(MOCK_GRID);
+//
+//         expect(component.isDefined()).toBeTruthy();
 //     });
-
-//     it('should emit gridInitialized event when grid is set', () => {
-//         spyOn(component.gridInitialized, 'emit');
-
-//         mockActiveGridService.grid$ = of(MOCK_GRID);
-//         fixture.detectChanges();
-
-//         expect(component.gridInitialized.emit).toHaveBeenCalledWith(MOCK_GRID);
+//
+//     it('should reset the grid on destroy', () => {
+//         component.ngOnDestroy();
+//         expect(mockActiveGridService.reset).toHaveBeenCalled();
 //     });
-
-//     it('should call handleClick on tile click', () => {
-//         const mockEvent = new MouseEvent('click', { button: 0 });
-//         const mockPosition: Position = { x: 1, y: 1 };
-//         component.tileClick(mockEvent, mockPosition);
+//
+//     it('should handle tile clicks', () => {
+//         const event = new MouseEvent('click');
+//         const position = { x: 1, y: 1 };
+//         component.tileClick(event, position);
+//         expect(mockActiveGridService.handleClick).toHaveBeenCalledWith(event, position, component.grid, jasmine.any(Function));
+//     });
+//
+//     it('should prevent default action on right click and call tileClick', () => {
+//         const event = new MouseEvent('contextmenu');
+//         spyOn(event, 'preventDefault');
+//         const position = { x: 1, y: 1 };
+//         component.onRightClick(event, position);
+//         expect(event.preventDefault).toHaveBeenCalled();
 //         expect(mockActiveGridService.handleClick).toHaveBeenCalled();
 //     });
-
-//     it('should return the correct tile image', () => {
-//         component['_grid'] = MOCK_GRID;
-
-//         expect(component.getTileImage(0, 0)).toBeDefined();
+//
+//     it('should return the correct avatar image if the player has an avatar', () => {
+//         const testAvatar = AVATARS[0].name;
+//         const testGrid = {
+//             board: [[{ player: { avatar: testAvatar } }]],
+//             gridSize: 10
+//         } as Grid;
+//
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//
+//         expect(component.getPlayerAvatar(0, 0)).toBe('assets/avatar_png/archer.png');
 //     });
-
-//     it('should return the correct player avatar', () => {
-//         component['_grid'] = MOCK_GRID;
-
-//         expect(component.getPlayerAvatar(0, 0)).toBeDefined();
+//
+//     it('should return default avatar if the player has no avatar', () => {
+//         const testGrid = {
+//             board: [[{ player: {} }]],
+//             gridSize: 10
+//         } as Grid;
+//
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//
+//         expect(component.getPlayerAvatar(0, 0)).toBe(AVATARS[0].image);
 //     });
-
-//     it('should return empty string if no player is present on the tile', () => {
-//         component['_grid'] = MOCK_GRID;
-//         expect(component.getPlayerAvatar(0, 0)).toBe('');
+//
+//     it('should return default avatar if no player is on the tile', () => {
+//         const testGrid = {
+//             board: [[{}]],
+//             gridSize: 10
+//         } as Grid;
+//
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//
+//         expect(component.getPlayerAvatar(0, 0)).toBe(AVATARS[0].image);
 //     });
-
-//     it('should call getShortestPath when a tile is hovered', () => {
-//         component.onTileHovered({ x: 1, y: 1 });
-//         expect(mockPlayerMovementService.getShortestPath).toHaveBeenCalled();
+//
+//     it('should return default avatar if grid is undefined', () => {
+//         gridSubject.next(undefined);
+//         fixture.detectChanges();
+//
+//         expect(component.getPlayerAvatar(0, 0)).toBe(AVATARS[0].image);
 //     });
-
-//     it('should clear highlighted path on tile unhover', () => {
-//         component.onTileUnhovered();
-//         expect(mockPlayerMovementService.highlightedPath.positions.length).toBe(0);
-//     });
-
-//     it('should correctly determine if current user is a player on a tile', () => {
-//         component['_grid'] = MOCK_GRID;
-
+//
+//     it('should check if a player is the current user', async () => {
+//         const testGrid = {
+//             board: [[{ player: { id: 'player1', avatar: 'avatar1' } }]]
+//         } as Grid;
+//
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//
+//         await fixture.whenStable();
+//
 //         expect(component.isCurrentUserPlayer(0, 0)).toBeTrue();
 //     });
-
-//     it('should return default direction if player has no lastDirection', () => {
-//         component['_grid'] = MOCK_GRID;
-
-//         expect(component.getPlayerLastDirection(0, 0)).toBe('right');
+//
+//     it('should return the correct tile image', () => {
+//         const testGrid = {
+//             gridSize: 10,
+//             board: [[{ tile: TileTypes.DEFAULT }]],
+//         } as Grid;
+//
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//
+//         spyOn(TILE_IMAGES, 'get').and.returnValue('./assets/images/ground_tile.png');
+//
+//         expect(component.getTileImage(0, 0)).toBe('./assets/images/ground_tile.png');
+//     });
+//
+//     it('should return the correct tile size', () => {
+//         const testGrid = { gridSize: 10 } as Grid;
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//         expect(component.getTileSize()).toBe('calc(97vmin / 10)');
+//     });
+//
+//     it('should call handleHovered on tile hover', () => {
+//         const position: Position = { x: 1, y: 1 };
+//         component.onTileHovered(position);
+//         expect(mockActiveGridService.handleHovered).toHaveBeenCalledWith(position);
+//     });
+//
+//     it('should call handleUnhovered on tile unhover', () => {
+//         const event = new MouseEvent('mouseleave');
+//         component.onTileUnhovered(event);
+//         expect(mockActiveGridService.handleUnhovered).toHaveBeenCalledWith(event);
+//     });
+//
+//     it('should return reachable tile from activeGridService', () => {
+//         const position = { x: 1, y: 1 };
+//         mockActiveGridService.getReachableTile.and.returnValue(position);
+//         expect(component.getReachableTile(position)).toBe(position);
+//     });
+//
+//     it('should return highlighted tile from activeGridService', () => {
+//         const position = { x: 1, y: 1 };
+//         mockActiveGridService.getHighlightedTile.and.returnValue(position);
+//         expect(component.getHighlightedTile(position)).toBe(position);
+//     });
+//
+//     it('should determine if it is the players turn', () => {
+//         mockTurnService.isMyTurn.and.returnValue(true);
+//
+//         const player = { id: 'player1', avatar: 'avatar1' };
+//         const testGrid = { board: [[{ player: player }]] } as Grid;
+//
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//
+//         expect(component.isCurrentTurn(0, 0)).toBeTrue();
+//     });
+//
+//     it('should return player last direction', () => {
+//         const testGrid = {
+//             board: [[{ player: { lastDirection: Directions.LEFT } as Player }]],
+//         } as Grid;
+//
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//
+//         expect(component.getPlayerLastDirection(0, 0)).toBe(Directions.LEFT);
+//     });
+//
+//     it('should return RIGHT if no last direction is found', () => {
+//         const testGrid = {
+//             board: [[{ player: {} }]],
+//         } as Grid;
+//
+//         gridSubject.next(testGrid);
+//         fixture.detectChanges();
+//
+//         expect(component.getPlayerLastDirection(0, 0)).toBe(Directions.RIGHT);
 //     });
 // });
