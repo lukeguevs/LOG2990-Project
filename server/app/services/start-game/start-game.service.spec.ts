@@ -60,7 +60,7 @@ describe('StartGameService', () => {
             { id: '2', name: 'Player2' },
         ];
         gameRoom.rooms.get = jest.fn().mockReturnValue({ players: mockPlayers });
-
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         jest.spyOn(service as any, 'shuffleArray').mockImplementation((arr) => arr);
 
         await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
@@ -83,6 +83,7 @@ describe('StartGameService', () => {
         it('should shuffle the array and maintain all elements', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const originalArray = [1, 2, 3, 4, 5];
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const shuffledArray = (service as any).shuffleArray([...originalArray]);
             expect(shuffledArray.length).toBe(originalArray.length);
             originalArray.forEach((element) => {
@@ -92,12 +93,14 @@ describe('StartGameService', () => {
 
         it('should return an empty array when given an empty array', () => {
             const emptyArray: number[] = [];
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const result = (service as any).shuffleArray(emptyArray);
             expect(result).toEqual([]);
         });
 
         it('should return the same array when given an array with one element', () => {
             const singleElementArray = [1];
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const result = (service as any).shuffleArray(singleElementArray);
             expect(result).toEqual(singleElementArray);
         });
