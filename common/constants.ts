@@ -70,7 +70,8 @@ export const HOUR_CHANGE = 5;
 export const GAME_ROOM_URL = `${environment.serverUrl}/game-room`;
 export const VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
 export const TURN_TIME = 30;
-
+export const COMBAT_TURN_TIME = 50;
+export const REDUCED_COMBAT_TIME = 30;
 const STARTING_IMAGE_PATH = './assets/items/';
 
 export const ITEM_IMAGE_MAP: Record<ItemId, string> = {

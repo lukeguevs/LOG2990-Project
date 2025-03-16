@@ -1,5 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
-import { interval, Subscription } from 'rxjs';
+import { TimeService } from '@app/services/time/time.service';
+import { Subscription } from 'rxjs';
+
 
 @Component({
     selector: 'app-combat-choice',
@@ -10,9 +12,11 @@ import { interval, Subscription } from 'rxjs';
 export class CombatChoiceComponent implements OnDestroy {
     private _isVisible: boolean = false;
     private _timeLeft: number = 0;
-    private _interval: Subscription;
     private _actionTaken: boolean = false;
     private _totalTime: number = 0;
+    private _timeSubscription!: Subscription;
+
+    constructor(private timeService: TimeService) {}
 
     get isVisible(): boolean {
         return this._isVisible;
@@ -27,55 +31,42 @@ export class CombatChoiceComponent implements OnDestroy {
     }
 
     startCombat(seconds: number): void {
-        this._isVisible = true;
+        this.isVisible = true;
         this._actionTaken = false;
         this._totalTime = seconds * 1000;
-        this._timeLeft = this._totalTime;
-        this.startCountdown();
-    }
+        this.timeService.startTimer(seconds * 10, true);
 
-    ngOnDestroy(): void {
-        this.stopInterval();
+        this._timeSubscription = this.timeService.getTimeObservable().subscribe(time => {
+            if (typeof time === 'number') {
+                this._timeLeft = time * 100;
+                if (this._timeLeft <= 0 && !this._actionTaken) {
+                    this.attack();
+                }
+            }
+        });
     }
 
     attack(): void {
         if (!this._actionTaken) {
             this._actionTaken = true;
-            this.stopInterval();
+            this.timeService.stopTimer(true);
             console.log("Attaque exécutée !");
-            this._isVisible = false;
+            // this.isVisible = false;
         }
     }
 
     flee(): void {
         if (!this._actionTaken) {
             this._actionTaken = true;
-            this.stopInterval();
+            this.timeService.stopTimer(true);
             console.log("Fuite exécutée !");
-            this._isVisible = false;
+            // this.isVisible = false;
         }
     }
 
-    private startCountdown(): void {
-        this._interval = interval(100).subscribe(() => {
-            if (this._timeLeft > 0) {
-                this._timeLeft -= 100;
-            } else {
-                this.executeAttack();
-            }
-        });
-    }
-
-    private executeAttack(): void {
-        if (!this._actionTaken) {
-            console.log("Temps écoulé, attaque automatique !");
-            this.attack();
-        }
-    }
-
-    private stopInterval(): void {
-        if (this._interval) {
-            this._interval.unsubscribe();
+    ngOnDestroy(): void {
+        if (this._timeSubscription) {
+            this._timeSubscription.unsubscribe();
         }
     }
 }

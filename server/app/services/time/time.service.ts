@@ -1,41 +1,47 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { TimerEvents } from '@common/gateway-events';
-import { TURN_TIME } from '@common/constants';
+import { TURN_TIME, COMBAT_TURN_TIME } from '@common/constants';
 import { Timers } from '@app/services/time/timer-interface';
+import { TimerInfo } from '@common/interfaces';
 
 @Injectable()
 export class TimerService implements OnModuleDestroy {
-    private timers = new Map<string, Timers>();
-    private readonly tick = 1000;
+    protected timers = new Map<string, Timers>();
+    protected tick = 1000;
+    protected combatTick = 100;
 
-    startTimer(roomId: string, server: Server, startValue: number = TURN_TIME) {
+    startTimer(info: TimerInfo, server: Server) {
+        const { roomId, startValue = TURN_TIME, isCombat = false } = info;
+        const tickRate = isCombat ? this.combatTick : this.tick;
+
         if (this.timers.has(roomId)) return;
 
         let counter = startValue;
         const interval = setInterval(() => {
             counter--;
-            server.to(roomId).emit(TimerEvents.TimerUpdate, { roomId, timeLeft: counter });
+            server.to(roomId).emit(TimerEvents.TimerUpdate, { roomId, timeLeft: counter, isCombat });
 
             if (counter === 0) {
                 clearInterval(interval);
                 this.timers.delete(roomId);
                 const turnEnd = startValue === TURN_TIME;
                 setTimeout(() => {
-                    server.to(roomId).emit(TimerEvents.TimerEnd, { roomId, turnEnd });
-                }, this.tick);
+                    server.to(roomId).emit(TimerEvents.TimerEnd, { roomId, isCombat, turnEnd});
+                }, tickRate);
             }
-        }, this.tick);
+        }, tickRate);
 
         this.timers.set(roomId, { counter, interval });
     }
 
-    resetTimer(roomId: string, server: Server, startValue: number = TURN_TIME) {
-        this.stopTimer(roomId);
-        this.startTimer(roomId, server, startValue);
+    resetTimer(info: TimerInfo, server: Server) {
+        this.stopTimer(info);
+        this.startTimer(info, server);
     }
 
-    stopTimer(roomId: string) {
+    stopTimer(info: TimerInfo) {
+        const { roomId } = info;
         const timer = this.timers.get(roomId);
         if (timer) {
             clearInterval(timer.interval);

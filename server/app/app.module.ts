@@ -44,7 +44,7 @@ import { StartGameService } from './services/start-game/start-game.service';
         CombatService,
         TurnService,
         DebugService,
-        MovementService,
+        MovementService
     ],
 })
 export class AppModule {}

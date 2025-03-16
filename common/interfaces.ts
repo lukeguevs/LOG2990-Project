@@ -150,12 +150,21 @@ export interface SelectAvatarPayload extends SocketPayload {
 export interface TimerUpdatePayload extends SocketPayload {
     timeLeft: number;
     roomId: string;
+    isCombat?: boolean;
 }
 
 export interface TimerEndPayload extends SocketPayload {
     message: string;
     roomId: string;
     turnEnd?: boolean;
+    isCombat?: boolean;
+}
+
+
+export interface TimerInfo {
+    roomId: string;
+    startValue?: number;
+    isCombat?: boolean;
 }
 
 export interface Coords {

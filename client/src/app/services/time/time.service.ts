@@ -1,10 +1,15 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { TURN_TIME } from '@common/constants';
+import { TURN_TIME, COMBAT_TURN_TIME } from '@common/constants';
 import { TimerEvents } from '@common/gateway-events';
-import { TimerUpdatePayload } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
+
+interface TimerUpdatePayload {
+    roomId: string;
+    timeLeft: number;
+    isCombat: boolean;
+}
 
 @Injectable({
     providedIn: 'root',
@@ -21,24 +26,32 @@ export class TimeService implements OnDestroy {
         this.setupListeners();
     }
 
-    startTimer(startValue: number = TURN_TIME) {
+    startTimer(startValue?: number, isCombat: boolean = false) {
         const roomId = this.playerService.roomId;
         if (roomId) {
-            this.socketService.sendMessage(TimerEvents.StartTimer, { roomId, startValue });
+            this.socketService.sendMessage(TimerEvents.StartTimer, {
+                roomId,
+                startValue: startValue ?? (isCombat ? COMBAT_TURN_TIME : TURN_TIME),
+                isCombat
+            });
         }
     }
 
-    stopTimer() {
+    stopTimer(isCombat: boolean = false) {
         const roomId = this.playerService.roomId;
         if (roomId) {
-            this.socketService.sendMessage(TimerEvents.StopTimer, { roomId });
+            this.socketService.sendMessage(TimerEvents.StopTimer, { roomId, isCombat });
         }
     }
 
-    resetTimer(time?: number) {
+    resetTimer(time?: number, isCombat: boolean = false) {
         const roomId = this.playerService.roomId;
         if (roomId) {
-            this.socketService.sendMessage(TimerEvents.ResetTimer, { roomId, startValue: time });
+            this.socketService.sendMessage(TimerEvents.ResetTimer, {
+                roomId,
+                startValue: time ?? (isCombat ? COMBAT_TURN_TIME : TURN_TIME),
+                isCombat
+            });
         }
     }
 
