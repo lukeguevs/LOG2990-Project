@@ -7,9 +7,11 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
 import { Directions, TileTypes } from '@common/enums';
-import { Grid } from '@common/interfaces';
+import { Grid, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import { SocketService } from '@app/services/socket/socket.service';
+import { ActiveGameEvents } from '@common/gateway-events';
 
 @Component({
     selector: 'app-active-grid',
@@ -29,6 +31,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private combatService: CombatService,
         private turnService: TurnService,
+        private socketService: SocketService,
     ) {}
 
     get grid() {
@@ -53,12 +56,13 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this._activeGrid.unsubscribe();
         }
         this.activeGridService.ngOnDestroy();
+        this.socketService.off('doorUpdated');
     }
 
-    toggleDoorListener(gridSubject:BehaviorSubject<Grid | undefined>){
-        if(this._grid){
-            this.combatService.onToggledDoor(gridSubject);
-        }
+    toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
+        this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
+            this.combatService.onToggledDoor(gridSubject, data);
+        });
     }
 
     tileClick(event: MouseEvent, position: Position) {
@@ -74,30 +78,30 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
         console.log(this.combatService.actionClicked);
-        if(this.combatService.actionClicked){
+        if (this.combatService.actionClicked) {
             if (this.isDoor(x, y)) {
                 const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
                 console.log(newState);
-                this.combatService.sendToggledDoor({x,y},this.playerService.roomId,newState);
+                this.combatService.sendToggledDoor({ x, y }, this.playerService.roomId, newState);
             } else {
                 this.combatService.isCombat = !!cell.canCombat;
             }
         }
     }
 
-    getAdjacentPlayers(rowIndex:number, colIndex:number){
-        return this.combatService.isSpecificPlayerAdjacent(rowIndex,colIndex,this.playerService.player.id, this._grid);
+    getAdjacentPlayers(rowIndex: number, colIndex: number) {
+        return this.combatService.isSpecificPlayerAdjacent(rowIndex, colIndex, this.playerService.player.id, this._grid);
     }
-    
-    isDefined(): boolean {
-        return this._grid !== undefined;
-    }    
+
+    isDefined() {
+        return this._grid;
+    }
 
     isDoor(rowIndex: number, colIndex: number) {
         const tile = this._grid.board[rowIndex][colIndex].tile;
         return tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR;
     }
-    
+
     getTileImage(rowIndex: number, colIndex: number) {
         return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
     }
@@ -136,11 +140,11 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         return this.turnService.isMyTurn() && this.isCurrentUserPlayer(rowIndex, colIndex);
     }
 
-    isMyTurn(){
+    isMyTurn() {
         return this.turnService.isMyTurn();
     }
 
-    getIsAction(){
+    getIsAction() {
         return this.combatService.actionClicked;
     }
 

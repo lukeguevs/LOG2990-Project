@@ -7,8 +7,9 @@ import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class CombatService {
-    constructor(private gameRoomService: GameRoomService,
-        private logger:Logger
+    constructor(
+        private gameRoomService: GameRoomService,
+        private logger: Logger,
     ) {}
 
     // handleOpenDoor(targetPosition?: Position) {
@@ -55,8 +56,8 @@ export class CombatService {
     startCombat(attackerId: string, defenderId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return { error: 'Room not found' };
-        this.isIce(attackerId,roomId);
-        this.isIce(defenderId,roomId);
+        this.isIce(attackerId, roomId);
+        this.isIce(defenderId, roomId);
         const attacker = room.players.find((p) => p.id === attackerId);
         this.logger.log(attacker.stats.attack);
         const defender = room.players.find((p) => p.id === defenderId);
@@ -64,39 +65,38 @@ export class CombatService {
         if (!attacker || !defender) return { error: 'Combatants not found' };
 
         if (!room.gameState) {
-            room.gameState = { players: [attacker,defender] };
+            room.gameState = { players: [attacker, defender] };
         }
 
         const firstTurnPlayer =
-        attacker.stats.maxSpeed > defender.stats.maxSpeed
-        ? attackerId
-        : defender.stats.maxSpeed > attacker.stats.maxSpeed
-        ? defenderId
-        : attackerId; 
+            attacker.stats.maxSpeed > defender.stats.maxSpeed
+                ? attackerId
+                : defender.stats.maxSpeed > attacker.stats.maxSpeed
+                ? defenderId
+                : attackerId;
 
-        const secondTurnPlayer = firstTurnPlayer === attackerId ? defenderId : attackerId; 
+        const secondTurnPlayer = firstTurnPlayer === attackerId ? defenderId : attackerId;
 
         room.gameState.combat = {
-            attacker: firstTurnPlayer, 
+            attacker: firstTurnPlayer,
             defender: secondTurnPlayer,
             turn: firstTurnPlayer,
             initialStats: {
                 attacker: { life: firstTurnPlayer === attackerId ? attacker.stats.life : defender.stats.life },
                 defender: { life: secondTurnPlayer === attackerId ? attacker.stats.life : defender.stats.life },
             },
-            
         };
 
         return { success: 'Combat started', gameState: room.gameState };
     }
 
-    processCombatAction( action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
+    processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
 
         const attacker = room.players.find((p) => p.id === combat.attacker);
         const defender = room.players.find((p) => p.id === combat.defender);
-        
+
         if (action === Actions.ATTACK) {
             const attackResult = this.attack(attacker, defender);
             if (attackResult.success === false) {
@@ -104,10 +104,10 @@ export class CombatService {
                 combat.attacker = defender.id;
                 combat.defender = attacker.id;
                 combat.turn = defender.id;
-                return { success: 'Attack succeeded, player not defeated', gameState: room.gameState, damage: attackResult.damage }; 
+                return { success: 'Attack succeeded, player not defeated', gameState: room.gameState, damage: attackResult.damage };
             }
             if (defender.stats.life <= 0) {
-                this.endCombat(roomId,attacker.id, defender.id);
+                this.endCombat(roomId, attacker.id, defender.id);
                 attacker.victories += 1;
                 return { success: 'Attack succeeded, player defeated', gameState: room.gameState };
             }
@@ -121,7 +121,7 @@ export class CombatService {
             if (escapeResult.success) {
                 attacker.escapeAttempts = escapeCount + 1;
 
-                this.endCombat(roomId,null, null);
+                this.endCombat(roomId, null, null);
                 return { success: 'Escape succeeded, no winner', gameState: room.gameState };
             } else {
                 combat.attacker = defender.id;
@@ -143,16 +143,15 @@ export class CombatService {
         return damage > 0 ? { success: true, damage } : { success: false, damage };
     }
 
-    isIce(playerId: string, roomId:string){
+    isIce(playerId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const board = room.map.board;
-        for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
-            for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-                const cell = board[rowIndex][colIndex];
-                if(cell.tile === TileTypes.ICE && cell.player?.id === playerId){
+        for (const row of board) {
+            for (const cell of row) {
+                if (cell.tile === TileTypes.ICE && cell.player?.id === playerId) {
                     const player = room.players.find((p) => p.id === playerId);
-                    player.stats.attack-=2;
-                    player.stats.defense-=2;
+                    player.stats.attack -= 2;
+                    player.stats.defense -= 2;
                 }
             }
         }
@@ -167,13 +166,13 @@ export class CombatService {
         return escapeChance ? { success: true } : { success: false };
     }
 
-    endCombat(roomId:string,winnerId: string | null, loserId: string | null) {
+    endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
         if (combat && winnerId && loserId) {
             const winner = room.players.find((p) => p.id === winnerId);
             const loser = room.players.find((p) => p.id === loserId);
-            if(winner.victories >= 3){
+            if (winner.victories >= 3) {
                 room.gameState.combat.finished = true;
             }
             if (winner && loser) {
@@ -182,7 +181,7 @@ export class CombatService {
 
                 winner.stats.life = initialAttackerLife;
                 loser.stats.life = initialDefenderLife;
-                room.gameState.players = [winner,loser]
+                room.gameState.players = [winner, loser];
             }
         }
         room.gameState.combat = undefined;

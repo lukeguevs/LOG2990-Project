@@ -236,3 +236,8 @@ export interface GameDisconnect {
 export interface TurnUpdate {
     player: Player;
 }
+
+export interface ToggleDoor {
+    position: Position;
+    isOpened: boolean
+}
