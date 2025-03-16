@@ -18,7 +18,7 @@ export class ActiveGridService implements OnDestroy {
     private _destroy$ = new Subject<void>();
     private _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     private _grid$ = this._gridSubject.asObservable();
-    private selectedPosition: Position | undefined;
+    private _selectedPosition: Position | undefined;
     private _selectedPlayer: Player | undefined;
     private _isMoving: boolean;
     private isFirstMove = true;
@@ -146,33 +146,33 @@ export class ActiveGridService implements OnDestroy {
         if (!grid) return;
 
         const cell = grid.board[position.x][position.y];
-        if (cell.player && !this.selectedPosition && cell.player.stats) {
+        if (cell.player && !this._selectedPosition && cell.player.stats) {
             if (!cell.player.stats.maxSpeed) cell.player.stats.maxSpeed = cell.player.stats.speed;
             if (this.isFirstMove && cell.player.stats && cell.player.stats.maxSpeed) {
                 cell.player.stats.speed = cell.player.stats.maxSpeed;
                 this.isFirstMove = false;
             }
             this._selectedPlayer = cell.player;
-            this.selectedPosition = position;
+            this._selectedPosition = position;
             this.playerMovementService.getReachableTiles(this._gridSubject, this._selectedPlayer);
         }
     }
 
     private deselectPlayer() {
         this._selectedPlayer = undefined;
-        this.selectedPosition = undefined;
+        this._selectedPosition = undefined;
         this.playerMovementService.reachableTiles = [];
         this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
     }
 
     private moveSelectedPlayer(path: Path): void {
-        if (!this._selectedPlayer || !this.selectedPosition) return;
+        if (!this._selectedPlayer || !this._selectedPosition) return;
 
         const grid = this._gridSubject.value;
         if (!grid) return;
 
         this.playerMovementService.reachableTiles = [];
-        this.selectedPosition = undefined;
+        this._selectedPosition = undefined;
 
         this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
             roomId: this._roomId,
@@ -185,7 +185,7 @@ export class ActiveGridService implements OnDestroy {
     }
 
     private isPlayerSelectable(cell: BoardCell, isPlayerTurn: boolean) {
-        return cell.player && !this.selectedPosition && !this._isMoving && isPlayerTurn;
+        return cell.player && !this._selectedPosition && !this._isMoving && isPlayerTurn;
     }
 
     private setLogicListeners() {
