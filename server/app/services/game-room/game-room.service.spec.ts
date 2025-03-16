@@ -74,7 +74,7 @@ describe('GameRoomService', () => {
         });
 
         it('should not allow selecting an already chosen avatar', () => {
-            setupRoom([], ['avatar1.png']);
+            setupRoom([], ['Archer']);
             const result = service.selectAvatar(roomId, player);
 
             expect(result).toBe(false);

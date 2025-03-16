@@ -1,15 +1,17 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
 import { Directions, ItemId, ItemTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
-import { TurnService } from '@app/services/turn/turn-service';
+import { RightClickPopupComponent } from '../right-click-popup/right-click-popup.component';
 
 @Component({
     selector: 'app-active-grid',
@@ -19,6 +21,7 @@ import { TurnService } from '@app/services/turn/turn-service';
     imports: [NgStyle, NgOptimizedImage, CommonModule],
 })
 export class ActiveGridComponent implements OnInit, OnDestroy {
+    private dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
     private _grid: Grid;
@@ -29,6 +32,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private combatService: CombatService,
         private turnService: TurnService,
+        private popUp: MatDialog,
     ) {}
 
     get grid() {
@@ -55,12 +59,29 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     tileClick(event: MouseEvent, position: Position) {
-        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
+        return this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
     }
 
     onRightClick(event: MouseEvent, position: Position) {
         event.preventDefault();
-        this.tileClick(event, position);
+        const data = this.tileClick(event, position);
+
+        if (!this.dialogRef) {
+            this.dialogRef = this.popUp.open(RightClickPopupComponent, {
+                hasBackdrop: false,
+                data: data,
+                position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
+            });
+        }
+
+        this.dialogRef.afterClosed().subscribe(() => {
+            this.dialogRef = undefined;
+        });
+        
+        this.dialogRef.backdropClick().subscribe(() => {
+            if (this.dialogRef) this.dialogRef.close();
+        });
+
     }
 
     onTileDoubleClick(event: Position) {
