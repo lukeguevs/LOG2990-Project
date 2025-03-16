@@ -9,7 +9,7 @@ import { AVATARS } from '@common/avatar'; // Assuming you have this for avatars
   styleUrls: ['./right-click-popup.component.scss']
 })
 export class RightClickPopupComponent implements OnInit {
-  playerImage: string | null = null;
+  playerImage: string | undefined = undefined;
   displayText: string | undefined = undefined;
 
 
