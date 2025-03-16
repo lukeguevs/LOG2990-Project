@@ -9,6 +9,7 @@ import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition } from
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { TILE_COST } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -113,11 +114,25 @@ export class ActiveGridService implements OnDestroy {
                 this.moveSelectedPlayer(path);
             }
         } else if (event.button === 2) {
+            console.log(
+                this._isDebug + 'this._isDebug',
+                this._selectedPlayer + 'this._selectedPlayer',
+                this.playerMovementService.isValidMove(this._gridSubject, position) +
+                    'this.playerMovementService.isValidMove(this._gridSubject, position)',
+            );
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, position)) {
                 const path = { positions: [position], cost: 0, turns: 0 };
                 this.moveSelectedPlayer(path);
+                return;
+            } else if (cell) {
+                if (cell.player) {
+                    return cell.player;
+                } else {
+                    return `Tuile: ${cell.tile} \n Coùt de déplacement: ${TILE_COST.get(cell.tile)}`;
+                }
             }
         }
+        return;
     }
 
     handleHovered(position: Position) {
