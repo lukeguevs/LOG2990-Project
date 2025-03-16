@@ -45,13 +45,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 this._grid = grid;
             }
         });
+        this.activeGridService.init();
     }
 
     ngOnDestroy() {
         if (this._activeGrid) {
             this._activeGrid.unsubscribe();
         }
-        this.activeGridService.reset();
+        this.activeGridService.ngOnDestroy();
     }
 
     toggleDoorListener(gridSubject:BehaviorSubject<Grid | undefined>){
@@ -88,9 +89,9 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         return this.combatService.isSpecificPlayerAdjacent(rowIndex,colIndex,this.playerService.player.id, this._grid);
     }
     
-    isDefined() {
-        return this._grid;
-    }
+    isDefined(): boolean {
+        return this._grid !== undefined;
+    }    
 
     isDoor(rowIndex: number, colIndex: number) {
         const tile = this._grid.board[rowIndex][colIndex].tile;

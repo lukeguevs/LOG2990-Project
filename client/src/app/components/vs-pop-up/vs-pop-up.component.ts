@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
+import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choice.component';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
 import { Player } from '@common/interfaces';
@@ -7,26 +8,49 @@ import { Player } from '@common/interfaces';
 @Component({
     selector: 'app-vs-pop-up',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, CombatChoiceComponent],
     templateUrl: './vs-pop-up.component.html',
     styleUrl: './vs-pop-up.component.scss',
 })
 export class VsPopUpComponent {
-    fireBackgroundPath: string = '/assets/fire-background.gif';
-    isVisible: boolean = false;
-    combatInitiater: Player | undefined;
-    attackedPlayer: Player | undefined;
+    @ViewChild(CombatChoiceComponent) private combatChoice!: CombatChoiceComponent;
+
+    private fireBackgroundPath: string = '/assets/fire-background.gif';
+    private isVisible: boolean = false;
+    private combatInitiater?: Player;
+    private attackedPlayer?: Player;
 
     constructor(private combatService: CombatService) {}
 
-    initiateFight() {
+    get backgroundPath(): string {
+        return this.fireBackgroundPath;
+    }
+
+    get visible(): boolean {
+        return this.isVisible;
+    }
+
+    get initiater(): Player | undefined {
+        return this.combatInitiater;
+    }
+
+    get opponent(): Player | undefined {
+        return this.attackedPlayer;
+    }
+
+    initiateFight(): void {
         this.combatInitiater = this.combatService.combatInitiater;
         this.attackedPlayer = this.combatService.attackedPlayer;
-        console.log(this.combatInitiater);
-        console.log(this.attackedPlayer);
-
         this.isVisible = true;
+        setTimeout(() => {
+            if (this.combatChoice) {
+                this.combatChoice.visible = true;
+            } else {
+                console.error("CombatChoiceComponent n'est pas encore chargé.");
+            }
+        }, 0);
     }
+
     getAvatarAnimation(avatarName: string | undefined): string {
         if (avatarName) {
             const avatar = AVATARS.find((a) => a.name === avatarName);
@@ -34,7 +58,6 @@ export class VsPopUpComponent {
                 return avatar.animation;
             }
         }
-
         return 'assets/avatar_gif/archer.gif';
     }
 }

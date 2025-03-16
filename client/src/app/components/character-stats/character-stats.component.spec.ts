@@ -34,6 +34,7 @@ describe('CharacterStatsComponent', () => {
             speed: BASE_STAT,
             attack: BASE_STAT,
             defense: BASE_STAT,
+            maxSpeed: BASE_STAT,
         });
     });
 

@@ -1,12 +1,20 @@
 .game-layout {
-    gap: 2vmin;
-    height: 100vmin;
-    width: 100vmin;
-    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 100vh;
+    padding: 20px;
+}
+
+.side-panel {
+    width: 250px;
+    flex-shrink: 0;
+    margin-right: 20px;
 }
 
 .main-grid {
-    position: absolute;
+    flex-grow: 1;
+    display: flex;
     justify-content: center;
     align-items: center;
     height: fit-content;
@@ -21,14 +29,11 @@
 }
 
 .chat-panel {
-    position: absolute;
-    left: 5%;
-    top: 10%;
-    flex-direction: column;
-    align-items: center;
-    gap: 2vmin;
-    position: absolute;
+    width: 300px;
+    flex-shrink: 0;
+    margin-left: 20px;
 }
+
 
 #finish {
     position: absolute;
@@ -93,4 +98,3 @@ button:disabled:hover {
     top: 40%;
     left: 79%;
 }
-

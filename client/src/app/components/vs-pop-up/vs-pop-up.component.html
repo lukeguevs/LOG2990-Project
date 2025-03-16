@@ -1,15 +1,16 @@
-@if(isVisible) {
-<div class="vs-popup-container" [style.backgroundImage]="'url(' + fireBackgroundPath + ')'">
-    <div class="vs-content">
-        <div class="fighter left">
-            @if(combatInitiater?.avatar){
-            <img [src]="getAvatarAnimation(combatInitiater?.avatar)" alt="Joueur 1" />}
-        </div>
-        <div class="vs-animation">VS</div>
-        <div class="fighter right">
-            @if(attackedPlayer?.avatar){
-            <img [src]="getAvatarAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored" />}
+@if(visible) {
+    <div class="vs-popup-container" [style.backgroundImage]="'url(' + backgroundPath + ')'">
+        <app-combat-choice class = "pop-up"></app-combat-choice>
+        <div class="vs-content">
+            <div class="fighter left">
+                @if(initiater?.avatar){
+                <img [src]="getAvatarAnimation(initiater?.avatar)" alt="Joueur 1" /> }
+            </div>
+            <div class="vs-animation">VS</div>
+            <div class="fighter right">
+                @if(opponent?.avatar){
+                <img [src]="getAvatarAnimation(opponent?.avatar)" alt="Joueur 2" class="mirrored" /> }
+            </div>
         </div>
     </div>
-</div>
-}
+}  

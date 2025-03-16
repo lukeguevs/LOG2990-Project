@@ -4,6 +4,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TURN_TIME } from '@common/constants';
 import { TimerEvents } from '@common/gateway-events';
+import { take } from 'rxjs';
 
 describe('TimeService', () => {
     let service: TimeService;
@@ -19,6 +20,7 @@ describe('TimeService', () => {
 
         service = TestBed.inject(TimeService);
         socketServiceSpy = TestBed.inject(SocketService) as jasmine.SpyObj<SocketService>;
+        service.init();
     });
 
     const triggerTimeUpdate = (payload: unknown) => {
@@ -51,10 +53,13 @@ describe('TimeService', () => {
     });
 
     it('should return time observable', (done) => {
-        service.getTimeObservable().subscribe((time) => {
-            expect(time).toBe('--');
-            done();
-        });
+        service
+            .getTimeObservable()
+            .pipe(take(1))
+            .subscribe((time) => {
+                expect(time).toBe('--');
+                done();
+            });
     });
     it('should update time on TimerUpdate event', () => {
         const timeUpdatePayload = { timeLeft: 50 };

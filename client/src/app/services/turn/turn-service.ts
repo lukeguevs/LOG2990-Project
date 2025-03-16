@@ -24,13 +24,16 @@ export class TurnService implements OnDestroy {
         private playerService: PlayerService,
         private alertService: AlertService,
         private timeService: TimeService,
-    ) {
-        this.setupTurnListener();
-        this.setupTimerListener();
-    }
+    ) {}
 
     get blockPlaying(): Observable<boolean> {
         return this.blockPlaying$.asObservable();
+    }
+
+    init() {
+        this.setupTurnListener();
+        this.setupTimerListener();
+        this.timeService.init();
     }
 
     ngOnDestroy() {
@@ -54,6 +57,10 @@ export class TurnService implements OnDestroy {
 
     isMyTurn(): boolean {
         return this.currentTurn$.value?.id === this.playerService.player.id;
+    }
+
+    freezeTurn() {
+        this.timeService.stopTimer();
     }
 
     alert(message: string) {
