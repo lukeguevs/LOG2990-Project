@@ -117,11 +117,7 @@ export class ActiveGridService implements OnDestroy {
 
     handleHovered(position: Position) {
         if (!this.selectedPlayer || this.isMoving) return;
-        this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(
-            this.gridSubject,
-            this.selectedPlayer,
-            position,
-        );
+        this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(this.gridSubject, this.selectedPlayer, position);
     }
 
     handleUnhovered(event?: MouseEvent) {

@@ -37,63 +37,65 @@ describe('PlayerMovementService', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should get reachable tiles', async () => {
-        await service.getReachableTiles(gridSubject, player);
-        expect(service.reachableTiles.length).toBeDefined();
-    });
+    describe('main methods', () => {
+        it('should get reachable tiles', async () => {
+            await service.getReachableTiles(gridSubject, player);
+            expect(service.reachableTiles.length).toBeDefined();
+        });
 
-    it('should get the shortest path', () => {
-        const target = { x: 2, y: 2 };
-        const path = service.getShortestPath(gridSubject, player, target);
-        expect(path.positions.length).toBeDefined();
-    });
+        it('should get the shortest path', () => {
+            const target = { x: 2, y: 2 };
+            const path = service.getShortestPath(gridSubject, player, target);
+            expect(path.positions.length).toBeDefined();
+        });
 
-    it('should move the player', async () => {
-        player.position = { x: 2, y: 2 };
-        const nextPosition = { x: 3, y: 2 };
-        await service.movePlayer(gridSubject, player, nextPosition);
+        it('should move the player', async () => {
+            player.position = { x: 2, y: 2 };
+            const nextPosition = { x: 3, y: 2 };
+            await service.movePlayer(gridSubject, player, nextPosition);
 
-        const updatedGrid = gridSubject.getValue();
-        expect(updatedGrid?.board[nextPosition.x][nextPosition.y].player).toEqual(
-            jasmine.objectContaining({
-                id: player.id,
-                position: nextPosition,
-            }),
-        );
-    });
+            const updatedGrid = gridSubject.getValue();
+            expect(updatedGrid?.board[nextPosition.x][nextPosition.y].player).toEqual(
+                jasmine.objectContaining({
+                    id: player.id,
+                    position: nextPosition,
+                }),
+            );
+        });
 
-    it('should validate a move', () => {
-        const position = { x: 1, y: 1 };
-        const isValid = service.isValidMove(gridSubject, position);
-        expect(isValid).toBeTrue();
-    });
+        it('should validate a move', () => {
+            const position = { x: 1, y: 1 };
+            const isValid = service.isValidMove(gridSubject, position);
+            expect(isValid).toBeTrue();
+        });
 
-    it('should invalidate a move outside the grid', () => {
-        const position = { x: -1, y: -1 };
-        const isValid = service.isValidMove(gridSubject, position);
-        expect(isValid).toBeFalse();
-    });
+        it('should invalidate a move outside the grid', () => {
+            const position = { x: -1, y: -1 };
+            const isValid = service.isValidMove(gridSubject, position);
+            expect(isValid).toBeFalse();
+        });
 
-    it('should set and get reachableTiles', () => {
-        const positions = [
-            { x: 1, y: 1 },
-            { x: 2, y: 2 },
-        ];
-        service.reachableTiles = positions;
-        expect(service.reachableTiles).toEqual(positions);
-    });
-
-    it('should set and get highlightedPath', () => {
-        const path = {
-            positions: [
+        it('should set and get reachableTiles', () => {
+            const positions = [
                 { x: 1, y: 1 },
                 { x: 2, y: 2 },
-            ],
-            cost: 5,
-            turns: 2,
-        };
-        service.highlightedPath = path;
-        expect(service.highlightedPath).toEqual(path);
+            ];
+            service.reachableTiles = positions;
+            expect(service.reachableTiles).toEqual(positions);
+        });
+
+        it('should set and get highlightedPath', () => {
+            const path = {
+                positions: [
+                    { x: 1, y: 1 },
+                    { x: 2, y: 2 },
+                ],
+                cost: 5,
+                turns: 2,
+            };
+            service.highlightedPath = path;
+            expect(service.highlightedPath).toEqual(path);
+        });
     });
 
     describe('Undefined grid branches', () => {
@@ -398,9 +400,9 @@ describe('PlayerMovementService', () => {
             const result = service['getBestPath'](allPaths, reachableTiles);
             expect(result).toEqual({
                 path: {
+                    // eslint-disable-next-line max-lines
                     positions: [{ x: 2, y: 2 }],
                     cost: 3,
-                    // eslint-disable-next-line max-lines
                     turns: 1,
                 },
                 reachableTiles,
