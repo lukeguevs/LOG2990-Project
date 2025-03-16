@@ -11,10 +11,10 @@ describe('RightClickPopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MatDialogModule],  // Importing necessary modules
+      imports: [MatDialogModule],  
       providers: [
-        { provide: MAT_DIALOG_DATA, useValue: mockPlayer },  // Mock data for the component
-        { provide: MatDialogRef, useValue: {} }  // Mock MatDialogRef
+        { provide: MAT_DIALOG_DATA, useValue: mockPlayer },  
+        { provide: MatDialogRef, useValue: {} }  
       ]
     }).compileComponents();
 
@@ -52,5 +52,38 @@ describe('RightClickPopupComponent', () => {
     component.dialogRef = dialogRefSpy;
     component.onBackdropClick();
     expect(dialogRefSpy.close).toHaveBeenCalled();
+  });
+
+  it('should return AVATARS[0].icon when player.avatar is undefined', () => {
+    const player = { ...mockPlayer, avatar: undefined };
+    expect(component.getPlayerImage(player)).toBe(AVATARS[0].icon);
+  })
+
+  describe('getPlayerImage', () => {
+
+
+    it('should correctly set player image and name when data is a player', () => {
+      expect(component.playerImage).toBe(AVATARS.find((avatar) => avatar.name === mockPlayer.avatar)?.icon);
+      expect(component.displayText).toBe(mockPlayer.name);
+    });
+
+    it('should return the default avatar image when player.avatar does not match any avatar name', () => {
+      const wrongPlayer = {
+        ...mockPlayer,
+        avatar: 'WrongAvatarName'
+      };
+  
+      expect(component.getPlayerImage(wrongPlayer)).toBe(AVATARS[0].icon);  
+    });
+  
+    it('should return the default avatar image when player.avatar is undefined', () => {
+      const wrongPlayer = {
+        ...mockPlayer,
+        avatar: undefined
+      }
+  
+      expect(component.getPlayerImage(wrongPlayer)).toBe(AVATARS[0].icon);
+    });
+  
   });
 });

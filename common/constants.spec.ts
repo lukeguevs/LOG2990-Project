@@ -185,7 +185,7 @@ export const mockPlayers: Player[] = [
     id: 'player1000',
     isHost: true,
     name: 'Player 1',
-    avatar: 'avatar1.png',
+    avatar: 'Archer',
     stats: {
       life: 100,
       speed: 10,
@@ -201,7 +201,7 @@ export const mockPlayers: Player[] = [
     id: 'player2',
     isHost: false,
     name: 'Player 2',
-    avatar: 'avatar2.png',
+    avatar: 'Golden Punch',
     stats: {
       life: 80,
       speed: 12,
@@ -217,7 +217,7 @@ export const mockPlayers: Player[] = [
     id: 'player3',
     isHost: false,
     name: 'Player 3',
-    avatar: 'avatar3.png',
+    avatar: 'IceWolf',
     stats: {
         life: 90,
         speed: 11,
