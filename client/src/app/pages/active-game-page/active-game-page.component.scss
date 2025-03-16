@@ -1,54 +1,69 @@
 .game-layout {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 1fr 3fr 1fr;
+    grid-template-rows: 1fr 3fr 1fr;
     height: 100vh;
-    padding: 20px;
+    width: 100vw;
 }
 
-.side-panel {
-    width: 250px;
-    flex-shrink: 0;
-    margin-right: 20px;
+.game-info{
+    grid-column:1;
+    grid-row: 2;
+}
+
+
+.player-panel{
+    grid-column: 1;
+    grid-row:1;
 }
 
 .main-grid {
-    flex-grow: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: fit-content;
-    bottom: 1%;
+    position: absolute;
     left: 25%;
 }
 
 .timer {
-    position: absolute;
-    right: 10%;
-    top: 2%;
+    grid-column: 3;
+    grid-row: 1;
+    margin-left: 5vmin;
+    padding-top: 5vmin;
+    padding-right: 5vmin;
+    padding-left: 4vmin;
+    position: relative;
+    right: 15vmin;
 }
 
 .chat-panel {
-    width: 300px;
-    flex-shrink: 0;
-    margin-left: 20px;
+    width: 20vmin;
+    grid-column: 3;
+    grid-row: 1;
+    padding-top: 5vmin;
+    position: relative;
+    left: 8vmin;
 }
-
 
 #finish {
-    position: absolute;
-    left: 2%;
-    top: 85%;
+    grid-row: 3;
+    grid-column: 1;
+    width:15vmin;
+    position: relative;
+    left: 2vmin;
 }
 #action {
-    position: absolute;
-    left: 14%;
-    top: 85%;
+    grid-row: 3;
+    grid-column: 1;
+    width:15vmin;
+    position: relative;
+    left: 20vmin;
 }
+
 #combat {
-    position: absolute;
-    left: 14%;
-    top: 70%;
+    grid-row:3;
+    grid-column: 1;
+    width: 15vmin;
+    position: relative;
+    left: 23%;
+    top:40%;
 }
 
 .transparent {
@@ -66,11 +81,16 @@ button:disabled:hover {
     height: 5%;
 }
 
+.game-info{
+    grid-column:1;
+}
+
 #quit {
-    position: absolute;
-    width: 15%;
-    top: 85%;
-    left: 80%;
+    grid-column: 3;
+    grid-row:3;
+    width: 25vmin;
+    position: relative;
+    left: 15%;
 }
 #quit:hover {
     background-color: red;
@@ -94,7 +114,9 @@ button:disabled:hover {
 }
 
 .list {
-    position: absolute;
-    top: 40%;
-    left: 79%;
+    grid-column: 3;
+    grid-row: 3;
+    position: relative;
+    bottom:200%;
+    padding-right: 1vmin;
 }

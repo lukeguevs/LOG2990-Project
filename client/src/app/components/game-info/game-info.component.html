@@ -1,6 +1,7 @@
 <div class="game-info">
-  <h2>{{ gameTitle }}</h2>
-  <p>{{ grid.gridSize }}</p>
-  <p>Nombre de joueurs connectés:{{ numberOfplayers }}</p>
-  <p>C'est le tour à {{ playerNameTurn }}</p>
+  <h2>Informations de partie</h2>
+  <p>Taille de la grille: {{ grid.gridSize }}</p>
+  <p>Joueurs connectés: {{ numberOfplayers }}</p>
+  <p>C'est le tour de: <span style="color: red"> {{ playerNameTurn }}</span></p>
+  <app-debug class="debug"></app-debug>
 </div>

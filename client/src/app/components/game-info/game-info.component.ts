@@ -9,17 +9,17 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { Grid, GameDisconnect} from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
+import { DebugComponent } from '../debug/debug.component';
 
 
 @Component({
     selector: 'app-game-info',
-    imports: [CommonModule],
+    imports: [CommonModule, DebugComponent],
     templateUrl: './game-info.component.html',
     styleUrls: ['./game-info.component.scss'],
     standalone: true,
 })
 export class GameInfoComponent {
-    gameTitle: string = "Informations de partie";
     playerNameTurn: String | undefined;
     grid: Grid;
     private destroy$ = new Subject<void>();
