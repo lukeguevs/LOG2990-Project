@@ -1,14 +1,13 @@
-@if(visible) {
+@if(isVisible) {
     <div class="combat-choice-popup">
         <h2>Faites votre choix</h2>
-    
+
         <div class="progress-container">
             <div class="progress-bar" [style.width.%]="timeLeftPercentage"></div>
         </div>
-    
+
         <button (click)="attack()">Attaquer</button>
         <button (click)="flee()">Fuir</button>
         <button (click)="startCombat(5)">commencer countdown</button>
     </div>
     }
-    

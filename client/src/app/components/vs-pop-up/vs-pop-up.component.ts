@@ -15,38 +15,36 @@ import { Player } from '@common/interfaces';
 export class VsPopUpComponent {
     @ViewChild(CombatChoiceComponent) private combatChoice!: CombatChoiceComponent;
 
-    private fireBackgroundPath: string = '/assets/fire-background.gif';
-    private isVisible: boolean = false;
-    private combatInitiater?: Player;
-    private attackedPlayer?: Player;
+    private readonly _fireBackgroundPath: string = '/assets/fire-background.gif';
+    private _isVisible: boolean = false;
+    private _combatInitiator?: Player;
+    private _attackedPlayer?: Player;
 
     constructor(private combatService: CombatService) {}
 
     get backgroundPath(): string {
-        return this.fireBackgroundPath;
+        return this._fireBackgroundPath;
     }
 
-    get visible(): boolean {
-        return this.isVisible;
+    get isVisible(): boolean {
+        return this._isVisible;
     }
 
-    get initiater(): Player | undefined {
-        return this.combatInitiater;
+    get combatInitiator(): Player | undefined {
+        return this._combatInitiator;
     }
 
-    get opponent(): Player | undefined {
-        return this.attackedPlayer;
+    get attackedPlayer(): Player | undefined {
+        return this._attackedPlayer;
     }
 
     initiateFight(): void {
-        this.combatInitiater = this.combatService.combatInitiater;
-        this.attackedPlayer = this.combatService.attackedPlayer;
-        this.isVisible = true;
+        this._combatInitiator = this.combatService.combatInitiator;
+        this._attackedPlayer = this.combatService.attackedPlayer;
+        this._isVisible = true;
         setTimeout(() => {
             if (this.combatChoice) {
-                this.combatChoice.visible = true;
-            } else {
-                console.error("CombatChoiceComponent n'est pas encore chargé.");
+                this.combatChoice.isVisible = true;
             }
         }, 0);
     }

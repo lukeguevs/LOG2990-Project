@@ -12,7 +12,7 @@ import { Subscription } from 'rxjs';
 })
 export class CombatService {
     isCombat: boolean = false;
-    combatInitiater: Player | undefined = undefined;
+    combatInitiator: Player | undefined = undefined;
     attackedPlayer: Player | undefined = undefined;
     private hasAdjacentPlayer: boolean = false;
     private gridSubscription: Subscription | undefined = undefined;
@@ -28,7 +28,7 @@ export class CombatService {
     getCurrentPlayer() {
         this.turnService.getCurrentTurn().subscribe((player) => {
             if (player) {
-                this.combatInitiater = player;
+                this.combatInitiator = player;
             }
         });
     }
@@ -79,7 +79,7 @@ export class CombatService {
         const playerPosition = this.getPlayerPosition(grid);
         if (!playerPosition) {
             this.hasAdjacentPlayer = false;
-            this.combatInitiater = undefined;
+            this.combatInitiator = undefined;
             this.attackedPlayer = undefined;
             return;
         }
