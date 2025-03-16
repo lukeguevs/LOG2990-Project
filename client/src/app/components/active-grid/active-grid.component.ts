@@ -3,13 +3,13 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/cor
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { TILE_IMAGES } from '@common/constants';
 import { Directions } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
-import { TurnService } from '@app/services/turn/turn-service';
 
 @Component({
     selector: 'app-active-grid',
@@ -54,7 +54,13 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     tileClick(event: MouseEvent, position: Position) {
-        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
+        const rightClickPopup = this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
+        if (rightClickPopup) {
+            if (typeof (rightClickPopup) === 'object') {
+                alert("player");
+            }
+            else alert("tile");
+        }
     }
 
     onRightClick(event: MouseEvent, position: Position) {
@@ -113,4 +119,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
     }
+
+
+
+
 }
