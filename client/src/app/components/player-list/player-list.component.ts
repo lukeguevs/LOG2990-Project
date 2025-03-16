@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { mockPlayers } from '@common/constants.spec';
 import { Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 
