@@ -11,7 +11,7 @@ import { Server } from 'socket.io';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
-export class GameLocigGateway {
+export class GameLogicGateway {
     @WebSocketServer()
     server: Server;
 

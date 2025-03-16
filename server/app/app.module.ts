@@ -9,7 +9,7 @@ import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TurnService } from 'app/services/turns/turn-service';
-import { GameLocigGateway } from './gateways/game-logic/game-logic.gateway';
+import { GameLogicGateway } from './gateways/game-logic/game-logic.gateway';
 import { GameRoomGateway } from './gateways/game-room/game-room.gateway';
 import { TimerGateway } from './gateways/timer/timer.gateway';
 import { CombatService } from './services/combat-logic/combat-logic.service';
@@ -38,13 +38,13 @@ import { StartGameService } from './services/start-game/start-game.service';
         GameRoomGateway,
         GameRoomService,
         StartGameService,
-        GameLocigGateway,
+        GameLogicGateway,
         TimerService,
         TimerGateway,
         CombatService,
         TurnService,
         DebugService,
-        MovementService
+        MovementService,
     ],
 })
 export class AppModule {}
