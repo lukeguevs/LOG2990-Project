@@ -43,7 +43,7 @@ describe('DebugService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const debugListenerSpy = spyOn(service as any, 'debugListener');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (service as any).isInitialized = false;
+        (service as any)._isInitialized = false;
         service.init();
         expect(debugListenerSpy).toHaveBeenCalled();
     });
