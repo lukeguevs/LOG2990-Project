@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -22,12 +22,14 @@ export class CombatService {
     private gridSubscription: Subscription | undefined = undefined;
     private grid: Grid;
 
+    onNewTurn = new EventEmitter<void>();
+
     constructor(
         private activeGrid: ActiveGridService,
         private playerService: PlayerService,
         private socketService: SocketService,
         private turnService: TurnService,
-    ) {}
+    ) {this.listenForTurnChanges();}
 
 
     getCurrentPlayer() {
@@ -113,7 +115,12 @@ export class CombatService {
         return false; 
     }
     
-        
+    private listenForTurnChanges() {
+        this.turnService.onNewTurn.subscribe(() => {
+            console.log("Turn changed! Resetting combat state.");
+            this.noMoreActions = false; 
+        });
+    }
 
     private checkAdjacentPlayersOrDoors(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);

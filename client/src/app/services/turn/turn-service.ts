@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { EventEmitter, Injectable, OnDestroy } from '@angular/core';
 import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -17,11 +17,13 @@ export class TurnService implements OnDestroy {
     private blockPlaying$ = new BehaviorSubject<boolean>(false);
     private currentTimerSubscription: Subscription;
     private isTurn: boolean = false;
+    onNewTurn = new EventEmitter<void>(); 
+
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
         private alertService: AlertService,
-        private timeService: TimeService
+        private timeService: TimeService,
     ) {
         this.setupTurnListener();
         this.setupTimerListener();
@@ -76,6 +78,7 @@ export class TurnService implements OnDestroy {
 
                 this.currentTimerSubscription = this.timeService.getTimeObservable().subscribe((timeLeft) => {
                     if (timeLeft === 0 && this.isTurn) {
+                        this.onNewTurn.emit();
                         if (this.currentTimerSubscription) {
                             this.currentTimerSubscription.unsubscribe();
                         }
