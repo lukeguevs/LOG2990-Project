@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatTooltip } from '@angular/material/tooltip';
-import { GameSizes } from '@common/constants';
+import { GameSizes } from '@common/enums';
 
 @Component({
     selector: 'app-map-settings',
@@ -17,10 +17,11 @@ export class MapSettingsComponent {
 
     constructor(private router: Router) {}
 
-    async onSubmit(): Promise<void> {
+    @HostListener('document:keydown.enter', ['$event'])
+    onSubmit() {
         sessionStorage.clear();
         const gameToEdit = { gridSize: this.mapSize, gameMode: this.gameMode };
         sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
-        await this.router.navigate(['map-editor']);
+        this.router.navigate(['map-editor']);
     }
 }

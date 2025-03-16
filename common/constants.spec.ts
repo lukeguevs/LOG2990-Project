@@ -1,5 +1,7 @@
-import { TileTypes } from './constants';
-import { Game } from './interfaces';
+import { Directions, TileTypes } from './enums';
+import { Game } from './types';
+import { MAX_PLAYER } from './constants';
+import { Player, RoomData } from './interfaces';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
@@ -120,7 +122,7 @@ export const GAME_DATA = {
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
         ],
         [
-            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: 'StartingPoint', description: '' } },
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
@@ -178,3 +180,85 @@ export const GAME_ARRAY_1: Game[] = [
     },
 ];
 
+export const mockPlayers: Player[] = [
+  {
+    id: 'player1000',
+    isHost: true,
+    name: 'Player 1',
+    avatar: 'avatar1.png',
+    stats: {
+      life: 100,
+      speed: 10,
+      attack: 15,
+      defense: 5,
+      maxSpeed: 20,
+    },
+    victories: 5,
+    position: { x: 0, y: 0 },
+    lastDirection: Directions.RIGHT,
+  },
+  {
+    id: 'player2',
+    isHost: false,
+    name: 'Player 2',
+    avatar: 'avatar2.png',
+    stats: {
+      life: 80,
+      speed: 12,
+      attack: 18,
+      defense: 8,
+      maxSpeed: 25,
+    },
+    victories: 5,
+    position: { x: 1, y: 1 },
+    lastDirection: Directions.RIGHT,
+  },
+  {
+    id: 'player3',
+    isHost: false,
+    name: 'Player 3',
+    avatar: 'avatar3.png',
+    stats: {
+        life: 90,
+        speed: 11,
+        attack: 14,
+        defense: 6,
+        maxSpeed: 22,
+    },
+    victories: 3,
+    position: { x: 2, y: 2 },
+    lastDirection: Directions.LEFT,
+  },
+];
+
+
+export const mockRoom: RoomData = {
+    mapId: 'map1',
+    playerMax: 4,
+    playerMin: 2,
+    players: mockPlayers,
+    selectedAvatars: ['avatar1.png', 'avatar2.png', 'avatar3.png'],
+    isLocked: false,
+    currentTurn: mockPlayers[0],
+    map:  {
+        _id: 'string',
+        board: [[]],
+        description: 'string',
+        gameMode: 'string',
+        gridSize: 0,
+        imagePayload: 'string',
+        isHidden: false,
+        lastModified: 'string',
+        name: 'string',
+    },
+};
+
+export const RANDOM_FRACTION1 = 0.4;
+export const RANDOM_FRACTION2 = 0.6;
+
+export const TIME_BELOW_THRESHOLD = 3;
+export const TIME_ABOVE_THRESHOLD = 6;
+
+export const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
+export const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];
+export const MAX_PLAYERS_6 = Array.from(MAX_PLAYER.entries())[2][1];

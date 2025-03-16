@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { EditorService } from '@app/services/editor.service';
+import { AlertService } from '@app/services/alert/alert.service';
+import { EditorService } from '@app/services/editor/editor.service';
 import { Grid } from '@common/interfaces';
 import { firstValueFrom } from 'rxjs';
-import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
     selector: 'app-description',
@@ -19,7 +19,7 @@ export class DescriptionComponent implements OnInit {
     private _gameObject: Grid;
 
     constructor(
-        private errorMessage: MatSnackBar,
+        private alertService: AlertService,
         private router: Router,
         private editorService: EditorService,
     ) {}
@@ -31,12 +31,30 @@ export class DescriptionComponent implements OnInit {
         this._gameObject = gameObject;
     }
 
-    showError(message: string) {
-        this.errorMessage.open(message, 'Close', {
-            duration: 3000,
-            panelClass: ['error-snackbar'],
-            verticalPosition: 'top',
-        });
+    @HostListener('document:keydown.enter', ['$event'])
+    async onSubmit() {
+        if (this.gameObject.name && this.gameObject.description) {
+            try {
+                await this.validate();
+                await this.router.navigate(['/admin']);
+                sessionStorage.clear();
+            } catch (error) {
+                if (error instanceof HttpErrorResponse) {
+                    if (error.error instanceof Array) {
+                        const errors: string[] = [];
+                        error.error.forEach((message) => errors.push(message + '\n'));
+                        this.alertService.alert(errors.join(''));
+                        this.visibilityChange.emit(false);
+                    } else if (error.error === 'Jeu non conforme') {
+                        this.alertService.alert("Erreur d'enregistrement : nom déjà utilisé");
+                    } else {
+                        this.alertService.alert("Erreur avec l'enregistrement, essayez plus tard");
+                    }
+                }
+            }
+        } else {
+            this.setColor();
+        }
     }
 
     ngOnInit() {
@@ -53,7 +71,26 @@ export class DescriptionComponent implements OnInit {
             input.style.border = '5pt solid cornflowerblue';
         }
     }
-    setColor() {
+    back() {
+        this.visibilityChange.emit(false);
+    }
+    async validate() {
+        this.gameObject.name = this.removeExtraSpaces(this.gameObject.name as string);
+        this.gameObject.description = this.removeExtraSpaces(this.gameObject.description as string);
+        if (!(this.gameObject.name && /\S/.test(this.gameObject.name)) || !(this.gameObject.description && /\S/.test(this.gameObject.description))) {
+            this.alertService.alert('Le nom et la description doivent contenir des caractères visibles');
+            throw new Error();
+        }
+        if (this.gameObject._id) {
+            await firstValueFrom(this.editorService.updateGame(this.gameObject));
+        } else {
+            await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
+        }
+    }
+    private removeExtraSpaces(input: string): string {
+        return input.replace(/\s{2,}/g, ' ').trim();
+    }
+    private setColor() {
         if (!this.gameObject.description) {
             const description = document.getElementById('description');
             if (description) {
@@ -67,50 +104,6 @@ export class DescriptionComponent implements OnInit {
                 name.style.color = 'red';
                 name.style.border = '5pt solid red';
             }
-        }
-    }
-    removeExtraSpaces(input: string): string {
-        return input.replace(/\s{2,}/g, ' ').trim();
-    }
-    back() {
-        this.visibilityChange.emit(false);
-    }
-    async validate() {
-        this.gameObject.name = this.removeExtraSpaces(this.gameObject.name as string);
-        this.gameObject.description = this.removeExtraSpaces(this.gameObject.description as string);
-        if (!(this.gameObject.name && /\S/.test(this.gameObject.name)) || !(this.gameObject.description && /\S/.test(this.gameObject.description))) {
-            this.showError('Le nom et la description doivent contenir des caractères visibles');
-            throw new Error();
-        }
-        if (this.gameObject._id) {
-            await firstValueFrom(this.editorService.updateGame(this.gameObject));
-        } else {
-            await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
-        }
-    }
-
-    async onSubmit() {
-        if (this.gameObject.name !== undefined && this.gameObject.description !== undefined) {
-            try {
-                await this.validate();
-                await this.router.navigate(['/admin']);
-                sessionStorage.clear();
-            } catch (error) {
-                if (error instanceof HttpErrorResponse) {
-                    if (error.error instanceof Array) {
-                        const errors: string[] = [];
-                        error.error.forEach((message) => errors.push(message + '\n'));
-                        this.showError(errors.join(''));
-                        this.visibilityChange.emit(false);
-                    } else if (error.error === 'Jeu non conforme') {
-                        this.showError("Erreur d'enregistrement : nom déjà utilisé");
-                    } else {
-                        this.showError("Erreur avec l'enregistrement, essayez plus tard");
-                    }
-                }
-            }
-        } else {
-            this.setColor();
         }
     }
 }

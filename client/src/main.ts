@@ -13,6 +13,8 @@ import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { StatsPageComponent } from '@app/pages/stats-page/stats-page.component';
 import { environment } from './environments/environment';
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
+import { ActiveGamePageComponent } from '@app/pages/active-game-page/active-game-page.component';
+
 
 if (environment.production) {
     enableProdMode();
@@ -26,8 +28,10 @@ const routes: Routes = [
     { path: 'admin', component: AdminPageComponent },
     { path: 'settings-editor', component: EditorCreatorPageComponent },
     { path: 'map-editor', component: EditorPageComponent },
-    { path: 'stats/:id', component: StatsPageComponent },
+    { path: 'stats', component: StatsPageComponent },
     { path: 'join', component: JoinPageComponent },
+    { path: 'stats', component: StatsPageComponent },
+    { path: 'game', component: ActiveGamePageComponent},
     { path: '**', redirectTo: '/home' },
 ];
 

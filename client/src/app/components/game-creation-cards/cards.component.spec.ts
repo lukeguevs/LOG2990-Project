@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CardsComponent } from './cards.component';
-import { AdminService } from '@app/services/admin-service';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
+import { AdminService } from '@app/services/admin-service/admin-service';
+import { AlertService } from '@app/services/alert/alert.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { GameModes, GameSizes, Players } from '@common/enums';
+import { HttpMessage } from '@common/http-message';
+import { Game } from '@common/types';
 import { of, throwError } from 'rxjs';
-import { Game } from '@common/interfaces';
-import { GameSizes, Players } from '@common/constants';
-import { HttpMessage } from '@common/httpMessage';
-import { AlertService } from '@app/services/alert.service';
+import { CardsComponent } from './cards.component';
 
 describe('CardsComponent', () => {
     let component: CardsComponent;
@@ -38,7 +38,7 @@ describe('CardsComponent', () => {
 
         fixture = TestBed.createComponent(CardsComponent);
         component = fixture.componentInstance;
-        component.gameData = { _id: '1', gameMode: 'CTF', gridSize: GameSizes.SMALL } as Game;
+        component.gameData = { _id: '1', gameMode: GameModes.CTF, gridSize: GameSizes.SMALL } as Game;
         mockSocketService.isConnected.and.returnValue(of(true));
         fixture.detectChanges();
     });
@@ -53,14 +53,14 @@ describe('CardsComponent', () => {
     });
 
     it('should return correct game mode image', () => {
-        expect(component.getGameModeImage('CTF')).toBe('assets/ctf.png');
-        expect(component.getGameModeImage('classique')).toBe('assets/classic.png');
+        expect(component.getGameModeImage(GameModes.CTF)).toBe('assets/ctf.png');
+        expect(component.getGameModeImage(GameModes.CLASSIC)).toBe('assets/classic.png');
         expect(component.getGameModeImage('unknown')).toBe('assets/classic.png');
     });
 
     it('should return correct max players', () => {
         expect(component.getMaxPlayers(GameSizes.SMALL)).toBe(Players.SMALL_MAP);
-        expect(component.getMaxPlayers(GameSizes.MED)).toBe(Players.MED_MAP);
+        expect(component.getMaxPlayers(GameSizes.MEDIUM)).toBe(Players.MED_MAP);
         expect(component.getMaxPlayers(GameSizes.BIG)).toBe(Players.BIG_MAP);
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(component.getMaxPlayers(999)).toBe(Players.SMALL_MAP);

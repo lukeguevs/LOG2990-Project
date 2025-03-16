@@ -1,0 +1,82 @@
+.grid {
+    position: relative;
+    justify-self: center;
+    justify-content: center;
+    display: grid;
+    justify-items: center;
+    z-index: 1;
+}
+
+.tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #aaa;
+    box-sizing: border-box;
+    text-align: center;
+    user-select: none;
+    z-index: 0;
+    overflow: visible;
+    position: relative;
+}
+
+.tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tile:hover {
+    border: 0.3vmin solid darkred;
+}
+
+.player-avatar {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.facing-left {
+    transform: rotateY(180deg);
+}
+
+.facing-right {
+    transform: rotateY(0deg);
+}
+
+.reachable {
+    border: 0.3vmin solid #00FF7F;
+}
+
+.highlight-path {
+    border: 0.3vmin solid #ffc400 !important;
+}
+
+.highlight-self {
+    border: 0.3vmin solid #1E90FF !important;
+}
+
+.highlight-other {
+    border: 0.3vmin solid #DC143C !important;
+}
+.tile.can-combat {
+    cursor: pointer;
+    animation: flickerShadow 1s infinite; 
+}
+
+@keyframes flickerShadow {
+    0% {
+        box-shadow: 0 0 0 4px red; 
+    }
+    50% {
+        box-shadow: 0 0 0 2px transparent; 
+    }
+    100% {
+        box-shadow: 0 0 0 4px red; 
+    }
+}
+
+.can-combat:hover {
+    background-color: darkred; 
+}
+

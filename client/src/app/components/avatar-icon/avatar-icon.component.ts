@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
 import { Avatar, AVATARS } from '@common/avatar';
-import { PlayerService } from '@app/services/player.service';
 
 @Component({
     selector: 'app-avatar-icon',

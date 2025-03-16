@@ -1,0 +1,100 @@
+.game-layout {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 100vh;
+    padding: 20px;
+}
+
+.side-panel {
+    width: 250px;
+    flex-shrink: 0;
+    margin-right: 20px;
+}
+
+.main-grid {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: fit-content;
+    bottom: 1%;
+    left: 25%;
+}
+
+.timer {
+    position: absolute;
+    right: 10%;
+    top: 2%;
+}
+
+.chat-panel {
+    width: 300px;
+    flex-shrink: 0;
+    margin-left: 20px;
+}
+
+
+#finish {
+    position: absolute;
+    left: 2%;
+    top: 85%;
+}
+#action {
+    position: absolute;
+    left: 14%;
+    top: 85%;
+}
+#combat {
+    position: absolute;
+    left: 14%;
+    top: 70%;
+}
+
+.transparent {
+    opacity: 0.3;
+}
+
+button:disabled:hover {
+    cursor: not-allowed;
+    background-color: white;
+    border: 0.5vmin solid #0056b3;
+}
+
+.active-game {
+    width: 10%;
+    height: 5%;
+}
+
+#quit {
+    position: absolute;
+    width: 15%;
+    top: 85%;
+    left: 80%;
+}
+#quit:hover {
+    background-color: red;
+}
+
+.your-turn {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 2vmin 4vmin;
+    font-size: 4vmin;
+    border-radius: 1vmin;
+    text-align: center;
+    z-index: 1000;
+    opacity: 1;
+    animation: fadeOut 5s ease-in-out forwards;
+    font-family: 'Press Start 2P', sans-serif;
+}
+
+.list {
+    position: absolute;
+    top: 40%;
+    left: 79%;
+}

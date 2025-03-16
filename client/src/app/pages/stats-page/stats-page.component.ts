@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { AvatarIconComponent } from '@app/components/avatar-icon/avatar-icon.component';
 import { CharacterStatsComponent } from '@app/components/character-stats/character-stats.component';
 import { PlayerNameSelectionComponent } from '@app/components/player-name-selection/player-name-selection.component';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { Avatar, AVATARS } from '@common/avatar';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
+import { SelectedAvatars } from '@common/interfaces';
 @Component({
     selector: 'app-stats-page',
     imports: [CommonModule, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
@@ -23,16 +25,17 @@ export class StatsPageComponent implements OnInit {
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
+        private router: Router,
     ) {}
 
     ngOnInit(): void {
-        if (this.playerService.player.name === '') {
+        if (this.playerService.roomId !== '' && this.playerService.player.name === '') {
             this.setupRoomUpdateListener();
             this.playerService.updateAvatars();
             this.selectedAvatar = AVATARS.find((avatar) => this.isAvailable(avatar)) || AVATARS[0];
             this.playerService.player.avatar = this.selectedAvatar.name;
         } else {
-            this.playerService.quitGame();
+            this.router.navigate(['/home']).then(() => this.socketService.disconnect());
         }
     }
 
@@ -56,12 +59,9 @@ export class StatsPageComponent implements OnInit {
         return foundAvatar ? foundAvatar.isAvailable : false;
     }
     private setupRoomUpdateListener() {
-        this.socketService.on('avatarUpdate', (data: unknown) => {
-            const updateData = data as { selectedAvatars: string[] };
-            if (updateData && Array.isArray(updateData.selectedAvatars)) {
-                this.updateAvatarsAvailability(updateData.selectedAvatars);
-                this.selectFirstAvailableAvatar();
-            }
+        this.socketService.on<SelectedAvatars>('avatarUpdate', (data) => {
+            this.updateAvatarsAvailability(data.selectedAvatars);
+            this.selectFirstAvailableAvatar();
         });
     }
     private updateAvatarsAvailability(selectedAvatars: string[]) {

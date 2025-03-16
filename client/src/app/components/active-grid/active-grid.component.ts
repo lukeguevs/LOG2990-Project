@@ -1,0 +1,121 @@
+import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { CombatService } from '@app/services/combat/combat.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { AVATARS } from '@common/avatar';
+import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
+import { Directions, ItemId, ItemTypes } from '@common/enums';
+import { Grid } from '@common/interfaces';
+import { Position } from '@common/types';
+import { Subscription } from 'rxjs';
+import { TurnService } from '@app/services/turn/turn-service';
+
+@Component({
+    selector: 'app-active-grid',
+    standalone: true,
+    templateUrl: './active-grid.component.html',
+    styleUrls: ['./active-grid.component.scss'],
+    imports: [NgStyle, NgOptimizedImage, CommonModule],
+})
+export class ActiveGridComponent implements OnInit, OnDestroy {
+    @Output() gridInitialized = new EventEmitter<Grid>();
+    @Output() visibilityChange = new EventEmitter<boolean>();
+    private _grid: Grid;
+    private _activeGrid: Subscription;
+
+    constructor(
+        private activeGridService: ActiveGridService,
+        private playerService: PlayerService,
+        private combatService: CombatService,
+        private turnService: TurnService,
+    ) {}
+
+    get grid() {
+        return this._grid;
+    }
+
+    ngOnInit() {
+        this.combatService.onCombatStarted();
+        this.combatService.onCombatUpdate();
+        this.activeGridService.loadGrid(this.playerService.roomId);
+        this.activeGridService.grid$.subscribe((grid) => {
+            if (grid) {
+                this._grid = grid;
+            }
+        });
+        this.activeGridService.init();
+    }
+
+    ngOnDestroy() {
+        if (this._activeGrid) {
+            this._activeGrid.unsubscribe();
+        }
+        this.activeGridService.ngOnDestroy();
+    }
+
+    tileClick(event: MouseEvent, position: Position) {
+        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
+    }
+
+    onRightClick(event: MouseEvent, position: Position) {
+        event.preventDefault();
+        this.tileClick(event, position);
+    }
+
+    onTileDoubleClick(event: Position) {
+        const { x, y } = event;
+        const cell = this._grid.board[x][y];
+        this.combatService.isCombat = !!cell.canCombat;
+    }
+
+    isDefined(): boolean {
+        return this._grid !== undefined;
+    }
+
+    getTileImage(rowIndex: number, colIndex: number) {
+        return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
+    }
+
+    getPlayerAvatar(rowIndex: number, colIndex: number): string {
+        const player = this._grid?.board[rowIndex][colIndex]?.player;
+        return player?.avatar ? AVATARS.find((avatar) => avatar.name === player.avatar)?.image ?? AVATARS[0].image : AVATARS[0].image;
+    }
+
+    getTileSize() {
+        return `calc(97vmin / ${this._grid?.gridSize})`;
+    }
+
+    onTileHovered(position: Position) {
+        this.activeGridService.handleHovered(position);
+    }
+
+    onTileUnhovered(event?: MouseEvent) {
+        this.activeGridService.handleUnhovered(event);
+    }
+
+    getReachableTile(position: Position) {
+        return this.activeGridService.getReachableTile(position);
+    }
+
+    getHighlightedTile(position: Position) {
+        return this.activeGridService.getHighlightedTile(position);
+    }
+
+    isCurrentUserPlayer(rowIndex: number, colIndex: number): boolean {
+        const player = this.grid?.board[rowIndex][colIndex]?.player;
+        return player?.id === this.playerService.player.id;
+    }
+
+    isCurrentTurn(rowIndex: number, colIndex: number) {
+        return this.turnService.isMyTurn() && this.isCurrentUserPlayer(rowIndex, colIndex);
+    }
+
+    getPlayerLastDirection(rowIndex: number, colIndex: number): string {
+        return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
+    }
+
+    protected readonly ItemTypes = ItemTypes;
+    protected readonly ItemId = ItemId;
+    protected readonly ITEM_IMAGE_MAP = ITEM_IMAGE_MAP;
+}

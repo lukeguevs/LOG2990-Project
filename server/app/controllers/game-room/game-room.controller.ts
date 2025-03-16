@@ -1,6 +1,6 @@
 import { Controller, Post, Body, Get, Param, HttpCode, HttpStatus, HttpException, Logger } from '@nestjs/common';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { CreateGameResponse, Player } from '@common/interfaces';
+import { CreateGameResponse, SelectAvatarPayload } from '@common/interfaces';
 
 @Controller('game-room')
 export class GameRoomController {
@@ -26,7 +26,7 @@ export class GameRoomController {
     validateCode(@Param('roomId') roomId: string) {
         if (this.gameRoomService.hasRoom(roomId)) {
             if (this.gameRoomService.isLocked(roomId)) {
-                throw new HttpException({ message: 'La partie est verrouillée' }, HttpStatus.FORBIDDEN);
+                throw new HttpException({ message: "La partie n'existe pas" }, HttpStatus.FORBIDDEN);
             }
             return;
         } else {
@@ -35,7 +35,7 @@ export class GameRoomController {
     }
     @Post('selectAvatar')
     @HttpCode(HttpStatus.CREATED)
-    selectAvatar(@Body() payload: { roomId: string; player: Player }) {
+    selectAvatar(@Body() payload: SelectAvatarPayload) {
         const player = this.gameRoomService.selectAvatar(payload.roomId, payload.player);
         if (player) {
             return {
@@ -43,6 +43,16 @@ export class GameRoomController {
             };
         } else {
             throw new HttpException("L'avatar est déjà pris!", HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @Get(':roomId/players')
+    @HttpCode(HttpStatus.OK)
+    getPlayers(@Param('roomId') roomId: string) {
+        try {
+            return this.gameRoomService.getPlayers(roomId);
+        } catch (error) {
+            throw new HttpException(error.message, HttpStatus.NOT_FOUND);
         }
     }
 }

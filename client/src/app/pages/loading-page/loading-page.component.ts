@@ -1,18 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { PlayerService } from '@app/services/player.service';
-import { SocketService } from '@app/services/socket.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS } from '@common/avatar';
-import { Player, RoomData, VirtualPlayerTypes } from '@common/interfaces';
-import { LockResponse, SocketResponse } from '@app/interfaces/socket-responses';
+import { MAX_N_COLUMNS, LOADING_DOTS_INTERVAL, N_LOADING_DOTS } from '@common/constants';
+import { Players, VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
-import { AlertService } from '@app/services/alert.service';
-
-const MAX_PLAYERS = 6;
-const MAX_N_COLUMNS = 3;
-const LOADING_DOTS_INTERVAL = 500;
-const N_LOADING_DOTS = 3;
+import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfaces';
+import { interval, Subscription } from 'rxjs';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Component({
     selector: 'app-loading-page',
@@ -31,35 +29,42 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     isVirtualPlayerTypeVisible: boolean;
 
     protected readonly avatars = AVATARS;
-
+    private loadingDotsSubscription: Subscription;
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
+        private router: Router,
         private alertService: AlertService,
-    ) {
-        setInterval(() => {
-            this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
-        }, LOADING_DOTS_INTERVAL);
-    }
+    ) {}
 
     get gridColumns(): string {
-        if (this.maxPlayers !== MAX_PLAYERS || this.players.length <= MAX_N_COLUMNS) {
+        if (this.maxPlayers !== Players.BIG_MAP || this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
         } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
     }
 
     ngOnInit() {
+        if (this.playerService.roomId === '') {
+            this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+        }
         this.playerService.updateRoom();
         this.setupRoomUpdateListener();
+        this.loadingDotsSubscription = interval(LOADING_DOTS_INTERVAL).subscribe(() => {
+            this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
+        });
     }
     ngOnDestroy() {
         this.socketService.off<SocketResponse>(GameRoomEvents.RoomUpdate);
         this.socketService.off<SocketResponse>(GameRoomEvents.ToggleLock);
+        this.socketService.off(GameRoomEvents.StartGame);
+        if (this.loadingDotsSubscription) {
+            this.loadingDotsSubscription.unsubscribe();
+        }
     }
 
     checkLoadingState() {
         this.isLoading = this.players.length < this.maxPlayers && !this.isLocked;
-        if (!this.isLoading) this.isVirtualPlayerTypeVisible = false;
+        this.isVirtualPlayerTypeVisible = this.isLoading ? this.isVirtualPlayerTypeVisible : false;
     }
 
     addVirtualPlayer(): void {
@@ -75,7 +80,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     }
 
     startGame(): void {
-        this.alertService.alert(JSON.stringify(this.players));
+        this.playerService.startGame();
     }
 
     leaveGame(): void {
@@ -116,6 +121,9 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
                 this.isLocked = data.isLocked;
                 this.checkLoadingState();
             }
+        });
+        this.socketService.on<GameRoomEvents.StartGame>(GameRoomEvents.StartGame, () => {
+            this.router.navigate(['/game']).then();
         });
     }
 }

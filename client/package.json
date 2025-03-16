@@ -29,13 +29,13 @@
         "zone.js": "0.15.0"
     },
     "devDependencies": {
-        "@angular-devkit/build-angular": "19.0.4",
+        "@angular-devkit/build-angular": "^19.2.0",
         "@angular-eslint/builder": "18.2.0",
         "@angular-eslint/eslint-plugin": "18.2.0",
         "@angular-eslint/eslint-plugin-template": "18.2.0",
         "@angular-eslint/schematics": "18.2.0",
         "@angular-eslint/template-parser": "18.2.0",
-        "@angular/cli": "^19.0.4",
+        "@angular/cli": "^19.1.7",
         "@angular/compiler-cli": "19.0.4",
         "@types/jasmine": "4.3.5",
         "@types/node": "22.10.2",
@@ -55,6 +55,7 @@
         "karma-jasmine": "5.1.0",
         "karma-jasmine-html-reporter": "2.1.0",
         "prettier": "3.0.1",
+        "socket.io": "^4.8.1",
         "typescript": "5.5.4"
     }
 }

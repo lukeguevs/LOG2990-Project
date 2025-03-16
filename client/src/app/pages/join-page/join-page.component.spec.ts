@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { PlayerService } from '@app/services/player.service';
+import { PlayerService } from '@app/services/player/player.service';
 import { JoinPageComponent } from './join-page.component';
 
 describe('JoinPageComponent', () => {
@@ -62,7 +62,7 @@ describe('JoinPageComponent', () => {
 
         expect(playerServiceMock.validateRoomId).toHaveBeenCalledWith('1234');
         expect(playerServiceMock.joinGame).toHaveBeenCalledWith('1234', false);
-        expect(routerMock.navigate).toHaveBeenCalledWith(['/stats/', '1234']);
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/stats']);
 
         // Set the roomId property of the playerServiceMock
         Object.defineProperty(playerServiceMock, 'roomId', {

@@ -1,14 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { Player, RoomData, Stats, VirtualPlayerTypes } from '@common/interfaces';
+import { BoardService } from '@app/services/board/board.service';
 import { AVATARS } from '@common/avatar';
-import { BASE_STAT, MAX_STAT, MIN_PLAYER, MAX_PLAYER } from '@common/constants';
-import { BoardService } from '@app/services/game/game.service';
+import { BASE_STAT, DIGIT_MULTIPLIER, HALF_PERCENTAGE, ID_LENGTH, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
+import { VirtualPlayerTypes } from '@common/enums';
+import { Player, PlayerDisconnect, RoomData, Stats } from '@common/interfaces';
+import { Position } from '@common/types';
+import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
-
-const DIGIT_MULTIPLIER = 10;
-const ID_LENGTH = 4;
-const HALF_PERCENTAGE = 0.5;
 
 @Injectable()
 export class GameRoomService {
@@ -19,6 +17,19 @@ export class GameRoomService {
     get rooms() {
         return this._rooms;
     }
+
+    getPlayers(roomId: string): Player[] {
+        const room = this._rooms.get(roomId);
+        return room.players;
+    }
+
+    setStartingPoints(roomId: string, startingPoint: Position, player: Player): void {
+        const room = this._rooms.get(roomId);
+        const playerIndex = room.players.findIndex((p) => p.id === player.id);
+        room.players[playerIndex].startingPoint = startingPoint;
+        room.players[playerIndex].position = startingPoint;
+    }
+
     async createGameRoom(gameId: string): Promise<string> {
         const size = (await this.gameService.getGameById(gameId)).gridSize;
         const roomId = this.generateUniqueRoomId();
@@ -29,15 +40,17 @@ export class GameRoomService {
             playerMax: MAX_PLAYER.get(size),
             playerMin: MIN_PLAYER,
             isLocked: false,
+            currentTurn: null,
         });
         return roomId;
     }
     selectAvatar(roomId: string, player: Player) {
         const room = this._rooms.get(roomId);
         if (room.selectedAvatars.includes(player.avatar)) return false;
-        if (!player) return false;
-
+        player.victories = 0;
         player.name = this.generateUniqueName(player.name, room);
+        player.stats.maxSpeed = player.stats.speed;
+        player.stats.maxLife = player.stats.life;
         room.selectedAvatars.push(player.avatar);
         room.players.push(player);
 
@@ -67,6 +80,7 @@ export class GameRoomService {
             avatar: this.getRandomAvailableAvatar(room),
             type,
             stats: this.generateRandomStats(),
+            victories: 0,
         };
         room.players.push(virtualPlayer);
         room.selectedAvatars.push(virtualPlayer.avatar);
@@ -93,7 +107,7 @@ export class GameRoomService {
     removeRoom(roomId: string) {
         this._rooms.delete(roomId);
     }
-    removeClientFromRooms(client: Socket) {
+    removeClientFromRooms(client: Socket): PlayerDisconnect {
         for (const [roomId, room] of this._rooms.entries()) {
             const index = room.players.findIndex((player) => player.id === client.id);
             if (index !== -1) {
@@ -141,19 +155,20 @@ export class GameRoomService {
         const allAvatars = AVATARS.map((avatar) => avatar.name);
         const availableAvatars = allAvatars.filter((avatar) => !room.selectedAvatars.includes(avatar));
 
-        if (availableAvatars.length === 0) return undefined;
-
         const randomIndex = Math.floor(Math.random() * availableAvatars.length);
         return availableAvatars[randomIndex];
     }
     private generateRandomStats(): Stats {
         const isLifeFour = Math.random() < HALF_PERCENTAGE;
         const isAttackFour = Math.random() < HALF_PERCENTAGE;
-        return {
+        const stats: Stats = {
             life: isLifeFour ? BASE_STAT : MAX_STAT,
             speed: isLifeFour ? MAX_STAT : BASE_STAT,
             attack: isAttackFour ? BASE_STAT : MAX_STAT,
             defense: isAttackFour ? MAX_STAT : BASE_STAT,
         };
+        stats.maxLife = stats.life;
+        stats.maxSpeed = stats.speed;
+        return stats;
     }
 }

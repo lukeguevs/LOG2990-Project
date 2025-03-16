@@ -18,12 +18,14 @@
     height: 4.5vmin;
     font-size: 1.6vmin;
     text-decoration-color: rgb(255, 243, 243);
-    cursor: pointer;
+    cursor: not-allowed;
     border: 0.2vmin solid black;
     background: rgb(34, 209, 34);
     font-family: 'Press Start 2P', cursive;
     opacity: 0.5;
+    pointer-events: none; 
 }
+
 .popup-box {
     padding: 2vmin;
     border-radius: 1vmin;
