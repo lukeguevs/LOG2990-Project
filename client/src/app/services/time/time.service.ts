@@ -28,7 +28,7 @@ export class TimeService implements OnDestroy {
             this.socketService.sendMessage(TimerEvents.StartTimer, {
                 roomId,
                 startValue: startValue ?? (isCombat ? COMBAT_TURN_TIME : TURN_TIME),
-                isCombat
+                isCombat,
             });
         }
     }
@@ -46,7 +46,7 @@ export class TimeService implements OnDestroy {
             this.socketService.sendMessage(TimerEvents.ResetTimer, {
                 roomId,
                 startValue: time ?? (isCombat ? COMBAT_TURN_TIME : TURN_TIME),
-                isCombat
+                isCombat,
             });
         }
     }
