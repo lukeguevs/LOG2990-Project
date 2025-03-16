@@ -1,0 +1,157 @@
+.player-panel {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px;
+}
+
+.player-card {
+    background-color: #2d2d2d;
+    color: white;
+    border-radius: 8px;
+    overflow: hidden;
+    width: 250px;
+    height: 250px;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    padding: 12px;
+}
+
+.top-section {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.name-avatar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 50%;
+}
+
+.name-container {
+    margin-bottom: 8px;
+}
+
+h3 {
+    font-size: 1rem;
+    color: #ffa500;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.avatar-container {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.avatar {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.inventory-container {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.inventory {
+    width: 60px;
+    height: 60px;
+    border: 2px solid white;
+    background-color: transparent;
+}
+
+.player-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Stats container */
+.stats-container {
+    margin-top: 10px;
+}
+
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+/* Aligning the stat icons and text */
+ul li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 0;
+    font-size: 0.8rem;
+    color: #ddd;
+    border-bottom: 1px solid #444;
+}
+
+ul li:last-child {
+    border-bottom: none;
+}
+
+/* Icon styling */
+.stat-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+/* Styling for Speed and Remaining Speed */
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+    .player-card {
+        width: 100%;
+        height: auto;
+    }
+
+    .avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+    .name-container {
+        margin-bottom: 6px;
+    }
+
+    .stats-container {
+        margin-top: 8px;
+    }
+
+    h3 {
+        font-size: 0.9rem;
+    }
+
+    ul li {
+        padding: 4px 0;
+    }
+}

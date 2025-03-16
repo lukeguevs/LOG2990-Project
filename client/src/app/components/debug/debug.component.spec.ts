@@ -14,7 +14,7 @@ describe('DebugComponent', () => {
 
     beforeEach(async () => {
         debugStateSubject = new BehaviorSubject<boolean>(false);
-        mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug'], {
+        mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug', 'init'], {
             isDebug: debugStateSubject.asObservable(),
         });
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {

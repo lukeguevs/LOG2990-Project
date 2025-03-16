@@ -44,13 +44,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 this._grid = grid;
             }
         });
+        this.activeGridService.init();
     }
 
     ngOnDestroy() {
         if (this._activeGrid) {
             this._activeGrid.unsubscribe();
         }
-        this.activeGridService.reset();
+        this.activeGridService.ngOnDestroy();
     }
 
     tileClick(event: MouseEvent, position: Position) {

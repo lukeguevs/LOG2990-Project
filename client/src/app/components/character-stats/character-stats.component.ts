@@ -16,7 +16,7 @@ export class CharacterStatsComponent {
     @Output() isValidChange = new EventEmitter<boolean>();
 
     protected readonly statsType = StatsType;
-    private _stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT };
+    private _stats: Stats = { life: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT, defense: BASE_STAT, maxSpeed: BASE_STAT };
     private max: number = MAX_STAT;
     private isValid: boolean = false;
 
@@ -27,7 +27,7 @@ export class CharacterStatsComponent {
         return this._stats;
     }
     set stats(stats: Stats) {
-        this._stats = stats;
+        this._stats = { ...stats, maxSpeed: stats.speed };
     }
     canValidate(): boolean {
         return this.isLifeOrSpeedMax() && this.isAttackOrDefenseMax();
@@ -50,6 +50,10 @@ export class CharacterStatsComponent {
     private boostStat(currentStat: number, oppositeStat: keyof Stats, statType: keyof Stats) {
         if (currentStat < MAX_STAT) {
             this.stats[statType] = Math.min(MAX_STAT, currentStat + BOOST);
+
+            if (statType === StatsType.SPEED) {
+                this.stats.maxSpeed = this.stats.speed;
+            }
 
             if (this.stats[statType] === MAX_STAT) {
                 this.stats[oppositeStat] = BASE_STAT;
