@@ -1,5 +1,6 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -12,6 +13,7 @@ import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
+import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 
 @Component({
     selector: 'app-active-grid',
@@ -23,9 +25,9 @@ import { ActiveGameEvents } from '@common/gateway-events';
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    // protected readonly ItemTypes = ItemTypes;
     protected readonly itemId = ItemId;
     protected readonly itemImageMap = ITEM_IMAGE_MAP;
+    private _dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     private _grid: Grid;
     private _activeGrid: Subscription;
 
@@ -34,6 +36,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private combatService: CombatService,
         private turnService: TurnService,
+        private popUp: MatDialog,
         private socketService: SocketService,
     ) {}
 
@@ -69,12 +72,15 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     tileClick(event: MouseEvent, position: Position) {
-        this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
+        return this.activeGridService.handleClick({ event, position, grid: this._grid }, this.isCurrentTurn.bind(this));
     }
 
     onRightClick(event: MouseEvent, position: Position) {
         event.preventDefault();
-        this.tileClick(event, position);
+        const data = this.tileClick(event, position);
+        if (data) {
+            this.openInfo(data as string, event);
+        }
     }
 
     onTileDoubleClick(event: Position) {
@@ -153,5 +159,22 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
+    }
+
+    private openInfo(data: string, event: MouseEvent) {
+        if (!this._dialogRef) {
+            this._dialogRef = this.popUp.open(RightClickPopupComponent, {
+                hasBackdrop: false,
+                data,
+                position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
+            });
+        }
+        this._dialogRef.afterClosed().subscribe(() => {
+            this._dialogRef = undefined;
+        });
+
+        this._dialogRef.backdropClick().subscribe(() => {
+            if (this._dialogRef) this._dialogRef.close();
+        });
     }
 }

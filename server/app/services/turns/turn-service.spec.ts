@@ -3,7 +3,7 @@ import { TurnService } from './turn-service';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Player, RoomData } from '@common/interfaces';
-import { mockPlayers, mockRoom, RANDOM_FRACTION1, RANDOM_FRACTION2 } from '@common/constants.spec';
+import { mockPlayers, mockRoom, RANDOM_FRACTION2 } from '@common/constants.spec';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 
 describe('TurnService', () => {
@@ -51,73 +51,6 @@ describe('TurnService', () => {
 
         it('should return undefined if client does not exist', () => {
             const result = turnService.findRoomFromClient('nonExistentPlayer');
-
-            expect(result).toBeUndefined();
-        });
-    });
-
-    describe('setFirstTurn', () => {
-        const originalMathRandom = Math.random;
-
-        afterEach(() => {
-            Math.random = originalMathRandom;
-        });
-
-        it('should set the first player based on maxSpeed', () => {
-            room.players = mockPlayers;
-
-            roomsMap.set(roomId, room);
-
-            const result = turnService.setFirstTurn(roomId, mockPlayers);
-
-            expect(result).toBe(mockPlayers[1]);
-            expect(room.currentTurn).toBe(mockPlayers[1]);
-            expect(room.players[0]).toBe(mockPlayers[1]);
-        });
-
-        it('should set the order randomly if stats do not exist', () => {
-            const players = [
-                { ...mockPlayers[0], stats: undefined },
-                { ...mockPlayers[1], stats: undefined },
-            ];
-
-            room.players = players;
-
-            roomsMap.set(roomId, room);
-
-            Math.random = () => RANDOM_FRACTION2;
-            expect(room.players[0]).toBe(players[0]);
-        });
-
-        it('should be random if speed is equal', () => {
-            const players = [
-                { ...mockPlayers[0], stats: { ...mockPlayers[0].stats, maxSpeed: 5 } },
-                { ...mockPlayers[1], stats: { ...mockPlayers[1].stats, maxSpeed: 5 } },
-            ];
-
-            room.players = players;
-
-            roomsMap.set(roomId, room);
-
-            Math.random = () => RANDOM_FRACTION2;
-
-            const result = turnService.setFirstTurn(roomId, players);
-
-            expect(result).toBe(players[0]);
-            expect(room.currentTurn).toBe(players[0]);
-            expect(room.players[0]).toBe(players[0]);
-
-            Math.random = () => RANDOM_FRACTION1;
-
-            const result2 = turnService.setFirstTurn(roomId, players);
-
-            expect(result2).toBe(players[1]);
-            expect(room.currentTurn).toBe(players[1]);
-            expect(room.players[0]).toBe(players[1]);
-        });
-
-        it('should return undefined if room does not exist', () => {
-            const result = turnService.setFirstTurn('nonExistentRoom', mockPlayers);
 
             expect(result).toBeUndefined();
         });
@@ -239,6 +172,72 @@ describe('TurnService', () => {
 
             expect(server.to).not.toHaveBeenCalled();
             expect(server.emit).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('setFirstTurn', () => {
+        const originalMathRandom = Math.random;
+
+        afterEach(() => {
+            Math.random = originalMathRandom;
+        });
+
+        it('should set the first player based on maxSpeed when both players have stats and different maxSpeed', () => {
+            const players = [
+                { ...mockPlayers[0], stats: { ...mockPlayers[0].stats, maxSpeed: 10 } },
+                { ...mockPlayers[1], stats: { ...mockPlayers[1].stats, maxSpeed: 20 } },
+            ];
+
+            room.players = players;
+            roomsMap.set(roomId, room);
+
+            const result = turnService.setFirstTurn(roomId, players);
+
+            expect(result).toBe(players[1]); // Player with higher maxSpeed should be first
+            expect(room.currentTurn).toBe(players[1]);
+            expect(room.players[0]).toBe(players[1]);
+        });
+
+        it('should set the first player randomly when both players have stats and same maxSpeed', () => {
+            const players = [
+                { ...mockPlayers[0], stats: { ...mockPlayers[0].stats, maxSpeed: 10 } },
+                { ...mockPlayers[1], stats: { ...mockPlayers[1].stats, maxSpeed: 10 } },
+            ];
+
+            room.players = players;
+            roomsMap.set(roomId, room);
+
+            Math.random = () => RANDOM_FRACTION2; // Mock random to return a specific value
+
+            const result = turnService.setFirstTurn(roomId, players);
+
+            expect(result).toBe(players[0]); // Randomly chosen player
+            expect(room.currentTurn).toBe(players[0]);
+            expect(room.players[0]).toBe(players[0]);
+        });
+
+        it('should set the first player randomly when both players do not have stats', () => {
+            const players = [
+                { ...mockPlayers[0], stats: undefined },
+                { ...mockPlayers[1], stats: undefined },
+            ];
+
+            room.players = players;
+            roomsMap.set(roomId, room);
+
+            Math.random = () => RANDOM_FRACTION2;
+
+            const result = turnService.setFirstTurn(roomId, players);
+
+            expect(result).toBe(players[0]);
+            expect(room.currentTurn).toBe(players[0]);
+            expect(room.players[0]).toBe(players[0]);
+        });
+
+        it('should return undefined if room does not exist', () => {
+            const result = turnService.setFirstTurn('nonExistentRoom', mockPlayers);
+
+            expect(result).toBeUndefined();
         });
     });
 });

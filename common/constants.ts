@@ -146,6 +146,6 @@ export const ESCAPE_PERCENTAGE = 0.3;
 export const ERROR_CODE_MONGODB = 11000;
 export const POPUP_LENGTH = 2000;
 export const SNACKBAR_TIME = 3000;
-export const TURN_DELAY = 4;
+export const TURN_DELAY = 3;
 export const RANDOMIZER = 0.5;
 export const LONGER_SNACKBAR_TIME = 20000;
