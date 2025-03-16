@@ -93,16 +93,15 @@ describe('TurnService', () => {
     it('should wait for the player to stop moving before sending the NextTurn event', () => {
         turnService['_isPlayerMoving'].next(true);
         const roomId = mockRoomId;
-    
+
         turnService.nextTurn();
-    
+
         expect(mockSocketService.sendMessage).not.toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId });
-    
+
         turnService['_isPlayerMoving'].next(false);
-    
+
         expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId });
     });
-
 
     it("should not send NextTurn event if it is not the current player's turn", () => {
         turnService['_currentTurn$'].next(mockPlayers[1]);
@@ -214,20 +213,19 @@ describe('TurnService', () => {
     it('should set _isPlayerMoving to true when PlayerStartedMoving event is received', () => {
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerStartedMoving)?.[1];
         if (handler) {
-            handler({}); 
+            handler({});
         }
         expect(turnService['_isPlayerMoving'].value).toBe(true);
     });
-    
+
     it('should set _isPlayerMoving to false when PlayerStoppedMoving event is received', () => {
         turnService['_isPlayerMoving'].next(true);
 
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerStoppedMoving)?.[1];
         if (handler) {
-            handler({}); 
+            handler({});
         }
-    
+
         expect(turnService['_isPlayerMoving'].value).toBe(false);
     });
-    
 });

@@ -32,7 +32,7 @@ export class TurnService implements OnDestroy {
     init() {
         this.setupTurnListener();
         this.setupTimerListener();
-        this.setupPlayerMovingListener()
+        this.setupPlayerMovingListener();
         this.timeService.init();
     }
 
@@ -74,7 +74,7 @@ export class TurnService implements OnDestroy {
                 this._isPlayerMoving
                     .pipe(
                         filter((isMoving) => !isMoving),
-                        take(1)
+                        take(1),
                     )
                     .subscribe(() => {
                         this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId });
@@ -114,7 +114,7 @@ export class TurnService implements OnDestroy {
 
     private setupPlayerMovingListener() {
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
-                    this._isPlayerMoving.next(true);
+            this._isPlayerMoving.next(true);
         });
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
