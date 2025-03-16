@@ -66,4 +66,8 @@ describe('TimeService', () => {
         triggerTimeUpdate(timeUpdatePayload);
         expect(service['time$'].value).toBe(timeUpdatePayload.timeLeft);
     });
+    it('should reset the timer to --', () => {
+        service.reset();
+        expect(service['time$'].value).toBe('--');
+    });
 });

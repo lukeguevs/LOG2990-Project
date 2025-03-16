@@ -11,7 +11,7 @@ describe('TimerComponent', () => {
     let mockTimeService: jasmine.SpyObj<TimeService>;
 
     beforeEach(async () => {
-        mockTimeService = jasmine.createSpyObj('TimeService', ['getTimeObservable', 'startTimer', 'stopTimer']);
+        mockTimeService = jasmine.createSpyObj('TimeService', ['reset', 'getTimeObservable', 'startTimer', 'stopTimer']);
         mockTimeService.getTimeObservable.and.returnValue(of(TURN_TIME));
 
         await TestBed.configureTestingModule({

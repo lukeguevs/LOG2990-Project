@@ -47,9 +47,12 @@ export class TimeService implements OnDestroy {
     }
 
     ngOnDestroy() {
-        this.time$.next('--');
         this.stopTimer();
         this.socketService.off(TimerEvents.TimerUpdate);
+    }
+
+    reset() {
+        this.time$.next('--');
     }
 
     private setupListeners() {
