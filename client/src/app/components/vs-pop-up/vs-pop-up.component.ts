@@ -49,7 +49,6 @@ export class VsPopUpComponent {
                 console.error("CombatChoiceComponent n'est pas encore chargé.");
             }
         }, 0);
-        
     }
 
     getAvatarAnimation(avatarName: string | undefined): string {

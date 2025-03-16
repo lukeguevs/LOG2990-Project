@@ -267,6 +267,7 @@ describe('PlayerService', () => {
     });
     it('should call setupListeners when createGame is called and isInitialized is false', fakeAsync(() => {
         service['isInitialized'] = false;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const setupListenersSpy = spyOn(service as any, 'setupListeners');
         service.createGame('game1');
         setupHttpMock(`${environment.serverUrl}/game-room/create`, 'POST', { roomId });
@@ -274,6 +275,7 @@ describe('PlayerService', () => {
     }));
     it('should call setupListeners when validateRoomId is called and isInitialized is false', fakeAsync(() => {
         service['isInitialized'] = false;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const setupListenersSpy = spyOn(service as any, 'setupListeners');
         service.validateRoomId().then(() => {
             expect(setupListenersSpy).toHaveBeenCalled(); // Ensure setupListeners is called
