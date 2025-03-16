@@ -3,6 +3,7 @@ import { TimerInfo } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { TimerService } from './time.service';
+import { TURN_TIME } from '@common/constants';
 
 describe('TimerService', () => {
     let service: TimerService;
@@ -36,21 +37,23 @@ describe('TimerService', () => {
         });
 
         it('should stop the timer and emit TimerEnd event when time reaches 0', () => {
-            const info: TimerInfo = { roomId: 'room1', startValue: 2, isCombat: false };
+            const info: TimerInfo = { roomId: 'room1', startValue: TURN_TIME, isCombat: false };
             jest.useFakeTimers();
             service.startTimer(info, mockServer as Server);
         
             jest.advanceTimersByTime(1000);
-            expect(mockEmit).toHaveBeenCalledWith(TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 1, isCombat: false });
+            expect(mockEmit).toHaveBeenNthCalledWith(1, TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 29, isCombat: false });
+        
+            jest.advanceTimersByTime(29000);
+            expect(mockEmit).toHaveBeenNthCalledWith(30, TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 0, isCombat: false });
         
             jest.advanceTimersByTime(1000);
-            expect(mockEmit).toHaveBeenCalledWith(TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 0, isCombat: false });
-            
-            jest.advanceTimersByTime(1000);
-            expect(mockEmit).toHaveBeenCalledWith(TimerEvents.TimerEnd, { roomId: 'room1', isCombat: false, turnEnd: true });
+            expect(mockEmit).toHaveBeenNthCalledWith(31, TimerEvents.TimerEnd, { roomId: 'room1', isCombat: false, turnEnd: true });
         
-            expect(mockEmit).toHaveBeenCalledTimes(3);
-        });        
+            expect(mockEmit).toHaveBeenCalledTimes(31);
+        });
+        
+        
 
         it('should not start a new timer for the same roomId', () => {
             const info: TimerInfo = { roomId: 'room1', startValue: 5, isCombat: false };
