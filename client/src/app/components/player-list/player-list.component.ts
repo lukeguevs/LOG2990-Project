@@ -14,7 +14,7 @@ import { Subscription } from 'rxjs';
     standalone: true,
 })
 export class PlayerListComponent implements OnDestroy, OnInit {
-    players: Player[] = mockPlayers;
+    players: Player[] = [];
     disconnectedPlayers: Player[] = [];
     currentTurn: Player | undefined;
     subscription: Subscription = new Subscription();
