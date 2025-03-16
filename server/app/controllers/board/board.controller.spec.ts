@@ -3,7 +3,7 @@ import { getValidFakeGame } from '@app/services/board/board-service-constants';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
-import { MOCK_ROOMS } from '@app/services/test-consts';
+import { MOCK_ROOMS } from '@app/constants/test-consts';
 import { GAME_DATA, validGameId } from '@common/constants.spec';
 import { HttpStatus, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';

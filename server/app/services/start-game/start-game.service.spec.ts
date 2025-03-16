@@ -1,6 +1,6 @@
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { MOCK_ROOM_ID, MOCK_ROOMS } from '@app/services/test-consts';
+import { MOCK_ROOM_ID, MOCK_ROOMS } from '@app/constants/test-consts';
 import { GAME_DATA } from '@common/constants.spec';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StartGameService } from './start-game.service';

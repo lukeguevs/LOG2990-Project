@@ -1,5 +1,5 @@
 import { BoardService } from '@app/services/board/board.service';
-import { MOCK_PLAYERS, STARTING_POINT1 } from '@app/services/test-consts';
+import { MOCK_PLAYERS, STARTING_POINT1 } from '@app/constants/test-consts';
 import { BASE_STAT, MAX_STAT } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
 import { Logger } from '@nestjs/common';
