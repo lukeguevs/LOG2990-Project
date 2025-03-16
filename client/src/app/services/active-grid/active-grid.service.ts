@@ -1,14 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
 import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { TurnService } from '@app/services/turn/turn-service';
+import { TILE_COST } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -113,11 +114,25 @@ export class ActiveGridService implements OnDestroy {
                 this.moveSelectedPlayer(path);
             }
         } else if (event.button === 2) {
+            console.log(
+                this._isDebug + 'this._isDebug',
+                this._selectedPlayer + 'this._selectedPlayer',
+                this.playerMovementService.isValidMove(this._gridSubject, position) +
+                    'this.playerMovementService.isValidMove(this._gridSubject, position)',
+            );
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, position)) {
                 const path = { positions: [position], cost: 0, turns: 0 };
                 this.moveSelectedPlayer(path);
+                return;
+            } else if (cell) {
+                if (cell.player) {
+                    return cell.player;
+                } else {
+                    return `Tuile: ${cell.tile} \n Coùt de déplacement: ${TILE_COST.get(cell.tile)}`;
+                }
             }
         }
+        return;
     }
 
     handleHovered(position: Position) {
