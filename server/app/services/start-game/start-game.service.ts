@@ -3,6 +3,8 @@ import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ItemTypes } from '@common/enums';
 import { Injectable } from '@nestjs/common';
+import { BoardCell, Coords } from '@common/interfaces';
+import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
 
 @Injectable()
 export class StartGameService {
@@ -19,26 +21,22 @@ export class StartGameService {
 
     async placePlayersOnStartingPoints(roomId: string): Promise<CreateGameDto | null> {
         const game = await this.getGame(roomId);
-
         const board = game.board;
         const roomPlayers = this.gameRoom.rooms.get(roomId).players;
-
         const shuffledPlayers = this.shuffleArray(Array.from(roomPlayers));
 
+        const startingPoints: Coords[] = [];
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
-            const row = board[rowIndex];
-            for (let colIndex = 0; colIndex < row.length; colIndex++) {
-                const cell = row[colIndex];
-                const item = cell.item;
-                if (item.name.includes(ItemTypes.STARTING_POINT) && shuffledPlayers.length > 0) {
-                    const player = shuffledPlayers.shift();
-                    if (player) {
-                        cell.player = player;
-                        this.gameRoom.setStartingPoints(roomId, { x: rowIndex, y: colIndex }, player);
-                    }
+            for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
+                if (board[rowIndex][colIndex].item.name.includes(ItemTypes.STARTING_POINT)) {
+                    startingPoints.push({ row: rowIndex, col: colIndex });
                 }
             }
         }
+
+        const shuffledStartingPoints = this.shuffleArray(startingPoints);
+
+        this.removeUnusedStartingPoints(board, { players: shuffledPlayers, startingPoints: shuffledStartingPoints }, roomId);
 
         return game;
     }
@@ -49,5 +47,19 @@ export class StartGameService {
             [array[i], array[j]] = [array[j], array[i]];
         }
         return array;
+    }
+
+    private removeUnusedStartingPoints(board: BoardCell[][], playerStarters: PlayersStarters, roomId: string): void {
+        for (let i = 0; i < playerStarters.players.length && i < playerStarters.startingPoints.length; i++) {
+            const player = playerStarters.players[i];
+            const point = playerStarters.startingPoints[i];
+            board[point.row][point.col].player = player;
+            this.gameRoom.setStartingPoints(roomId, { x: point.row, y: point.col }, player);
+        }
+
+        for (let i = playerStarters.players.length; i < playerStarters.startingPoints.length; i++) {
+            const point = playerStarters.startingPoints[i];
+            board[point.row][point.col].item = undefined;
+        }
     }
 }

@@ -4,8 +4,8 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { AVATARS } from '@common/avatar';
-import { TILE_IMAGES } from '@common/constants';
-import { Directions } from '@common/enums';
+import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
+import { Directions, ItemId, ItemTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
@@ -71,7 +71,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     isDefined(): boolean {
         return this._grid !== undefined;
-    }    
+    }
 
     getTileImage(rowIndex: number, colIndex: number) {
         return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;
@@ -114,4 +114,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
     }
+
+    protected readonly ItemTypes = ItemTypes;
+    protected readonly ItemId = ItemId;
+    protected readonly ITEM_IMAGE_MAP = ITEM_IMAGE_MAP;
 }
