@@ -14,8 +14,8 @@
                 'highlight-path': getHighlightedTile({ x: rowIndex, y: colIndex }),
                 'highlight-self': isCurrentUserPlayer(rowIndex, colIndex),
                 'highlight-other': !isCurrentUserPlayer(rowIndex, colIndex) && grid.board[rowIndex][colIndex].player,
-                'can-combat': grid.board[rowIndex][colIndex].canCombat && grid.board[rowIndex][colIndex].player && getIsAction(),
-                'is-door': isDoor(rowIndex,colIndex) && isMyTurn() && getIsAction(),
+                'can-combat': grid.board[rowIndex][colIndex].canCombat && grid.board[rowIndex][colIndex].player && isMyTurn() && getIsAction(),
+                'is-door': isDoor(rowIndex,colIndex) && isMyTurn() && !grid.board[rowIndex][colIndex].player && getIsAction() && getAdjacentPlayers(rowIndex,colIndex),
             }"
             (click)="tileClick($event, { x: rowIndex, y: colIndex })"
             (contextmenu)="onRightClick($event, { x: rowIndex, y: colIndex })"

@@ -1,12 +1,12 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
-import { GameDisconnect, Player, TimerEndPayload, TurnUpdate } from '@common/interfaces';
-import { SocketService } from '@app/services/socket/socket.service';
-import { PlayerService } from '@app/services/player/player.service';
 import { AlertService } from '@app/services/alert/alert.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TURN_DELAY, TURN_TIME } from '@common/constants';
+import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
+import { GameDisconnect, Player, TimerEndPayload, TurnUpdate } from '@common/interfaces';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -21,7 +21,7 @@ export class TurnService implements OnDestroy {
         private socketService: SocketService,
         private playerService: PlayerService,
         private alertService: AlertService,
-        private timeService: TimeService,
+        private timeService: TimeService
     ) {
         this.setupTurnListener();
         this.setupTimerListener();

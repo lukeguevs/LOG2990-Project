@@ -67,17 +67,19 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     onTileDoubleClick(event: Position) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
-        console.log(this.isDoor(x,y));
-        if (this.isDoor(x, y)) {
-            const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
-            this.combatService.sendToggledDoor({x,y},this.playerService.roomId,newState);
-        } else {
-            this.combatService.isCombat = !!cell.canCombat;
+        console.log(this.combatService.actionClicked);
+        if(this.combatService.actionClicked){
+            if (this.isDoor(x, y)) {
+                const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
+                this.combatService.sendToggledDoor({x,y},this.playerService.roomId,newState);
+            } else {
+                this.combatService.isCombat = !!cell.canCombat;
+            }
         }
     }
 
-    getAdjacentPlayers(){
-        this.combatService.getAdjacentPlayerOrDoor();
+    getAdjacentPlayers(rowIndex:number, colIndex:number){
+        return this.combatService.isSpecificPlayerAdjacent(rowIndex,colIndex,this.playerService.player.id, this._grid);
     }
     
     isDefined() {
@@ -132,6 +134,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     getIsAction(){
+        console.log(this.combatService.actionClicked);
         return this.combatService.actionClicked;
     }
 

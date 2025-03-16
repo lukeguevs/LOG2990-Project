@@ -118,6 +118,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     nextTurn() {
+        this.combatService.noMoreActions = false;
         this.turnService.nextTurn();
     }
 }

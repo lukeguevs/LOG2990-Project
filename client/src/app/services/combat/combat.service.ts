@@ -69,13 +69,12 @@ export class CombatService {
     }
 
     sendToggledDoor(position:Position ,roomId:string, state:TileTypes){
-        this.socketService.sendMessage(ActiveGameEvents.ToggledDoor,{position,roomId,state});
+        this.socketService.sendMessage(ActiveGameEvents.ToggledDoor,{position, roomId, state});
     }
 
     onToggledDoor(grid:Grid){
         this.socketService.on('doorUpdated', (data: { position:Position; newState: TileTypes }) => {
             grid.board[data.position.x][data.position.y].tile = (data.newState);
-            this.actionClicked = false;
             this.noMoreActions = true;
         });
     }
@@ -83,7 +82,6 @@ export class CombatService {
     onCombatUpdate() {
         this.socketService.on<CombatAction>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
-            this.actionClicked = false;
             this.noMoreActions = true;
         });
     }
@@ -91,10 +89,32 @@ export class CombatService {
     onCombatStarted() {
         this.socketService.on<PlayerAction>(ActiveGameEvents.CombatInitiated, (data) => {
             console.log('Combat event received:', data);
-            this.actionClicked = false;
             this.noMoreActions = true;
         });
     }
+
+    isSpecificPlayerAdjacent(rowIndex: number, colIndex: number, playerId: string, grid: Grid): boolean {
+        const adjacentPositions = [
+            { row: rowIndex - 1, col: colIndex },
+            { row: rowIndex + 1, col: colIndex }, 
+            { row: rowIndex, col: colIndex - 1 }, 
+            { row: rowIndex, col: colIndex + 1 },
+        ];
+    
+        for (const pos of adjacentPositions) {
+            if (this.isValidPosition(pos.row, pos.col, grid)) {
+                const player = grid.board[pos.row][pos.col].player;
+                if (player && player.id === playerId) {
+                    return true; 
+                }
+            }
+        }
+    
+        return false; 
+    }
+    
+        
+
     private checkAdjacentPlayersOrDoors(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
         if (!playerPosition) {
@@ -116,7 +136,6 @@ export class CombatService {
     
         this.getCurrentPlayer();
         this.isAction = false; 
-        this.actionClicked = false;
     
         adjacentPositions.forEach((pos) => {
             if (this.isValidPosition(pos.row, pos.col, grid)) {
