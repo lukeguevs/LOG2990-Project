@@ -41,8 +41,14 @@ describe('VsPopUpComponent', () => {
 
         it('should make combatChoice visible after a short timeout', (done) => {
             const mockCombatChoiceComponent = {
-                isVisible: false,
-            } as CombatChoiceComponent;
+                _isVisible: false,
+                get isVisible() {
+                    return this._isVisible;
+                },
+                set isVisible(value: boolean) {
+                    this._isVisible = value;
+                },
+            } as { _isVisible: boolean; isVisible: boolean };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any).combatChoice = mockCombatChoiceComponent;
             spyOnProperty(mockCombatChoiceComponent, 'isVisible', 'set').and.callThrough();
