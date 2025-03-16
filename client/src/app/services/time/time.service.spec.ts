@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TimeService } from './time.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { TURN_TIME } from '@common/constants';
+import { TURN_TIME, COMBAT_TURN_TIME } from '@common/constants';
 import { TimerEvents } from '@common/gateway-events';
 import { take } from 'rxjs';
 
@@ -12,7 +12,7 @@ describe('TimeService', () => {
 
     beforeEach(() => {
         const socketSpy = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off']);
-        const playerSpy = jasmine.createSpyObj('PlayerService', ['roomId'], { roomId: 'testRoomId' });
+        const playerSpy = jasmine.createSpyObj('PlayerService', [], { roomId: 'testRoomId' });
 
         TestBed.configureTestingModule({
             providers: [TimeService, { provide: SocketService, useValue: socketSpy }, { provide: PlayerService, useValue: playerSpy }],
@@ -27,47 +27,129 @@ describe('TimeService', () => {
         const handler = socketServiceSpy.on.calls.allArgs().find((args) => args[0] === TimerEvents.TimerUpdate)?.[1];
         if (handler) handler(payload);
     };
+
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should start the timer', () => {
-        service.startTimer();
-        expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.StartTimer, { roomId: 'testRoomId', startValue: TURN_TIME });
-    });
-
-    it('should stop the timer', () => {
-        service.stopTimer();
-        expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.StopTimer, { roomId: 'testRoomId' });
-    });
-
-    it('should reset the timer with default time', () => {
-        service.resetTimer();
-        expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.ResetTimer, { roomId: 'testRoomId', startValue: undefined });
-    });
-
-    it('should reset the timer with specified time', () => {
-        const resetTime = 30;
-        service.resetTimer(resetTime);
-        expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.ResetTimer, { roomId: 'testRoomId', startValue: resetTime });
-    });
-
-    it('should return time observable', (done) => {
-        service
-            .getTimeObservable()
-            .pipe(take(1))
-            .subscribe((time) => {
-                expect(time).toBe('--');
-                done();
+    describe('startTimer', () => {
+        it('should start the timer with default TURN_TIME', () => {
+            service.startTimer();
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.StartTimer, {
+                roomId: 'testRoomId',
+                startValue: TURN_TIME,
+                isCombat: false,
             });
+        });
+
+        it('should start the timer with custom startValue', () => {
+            const customTime = 30;
+            service.startTimer(customTime);
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.StartTimer, {
+                roomId: 'testRoomId',
+                startValue: customTime,
+                isCombat: false,
+            });
+        });
+
+        it('should start the timer with COMBAT_TURN_TIME when isCombat is true', () => {
+            service.startTimer(undefined, true);
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.StartTimer, {
+                roomId: 'testRoomId',
+                startValue: COMBAT_TURN_TIME,
+                isCombat: true,
+            });
+        });
     });
-    it('should update time on TimerUpdate event', () => {
-        const timeUpdatePayload = { timeLeft: 50 };
-        triggerTimeUpdate(timeUpdatePayload);
-        expect(service['time$'].value).toBe(timeUpdatePayload.timeLeft);
+
+    describe('stopTimer', () => {
+        it('should stop the timer', () => {
+            service.stopTimer();
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.StopTimer, {
+                roomId: 'testRoomId',
+                isCombat: false,
+            });
+        });
+
+        it('should stop the timer with isCombat set to true', () => {
+            service.stopTimer(true);
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.StopTimer, {
+                roomId: 'testRoomId',
+                isCombat: true,
+            });
+        });
     });
-    it('should reset the timer to --', () => {
-        service.reset();
-        expect(service['time$'].value).toBe('--');
+
+    describe('resetTimer', () => {
+        it('should reset the timer with default TURN_TIME', () => {
+            service.resetTimer();
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.ResetTimer, {
+                roomId: 'testRoomId',
+                startValue: TURN_TIME,
+                isCombat: false,
+            });
+        });
+
+        it('should reset the timer with custom startValue', () => {
+            const customTime = 30;
+            service.resetTimer(customTime);
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.ResetTimer, {
+                roomId: 'testRoomId',
+                startValue: customTime,
+                isCombat: false,
+            });
+        });
+
+        it('should reset the timer with COMBAT_TURN_TIME when isCombat is true', () => {
+            service.resetTimer(undefined, true);
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.ResetTimer, {
+                roomId: 'testRoomId',
+                startValue: COMBAT_TURN_TIME,
+                isCombat: true,
+            });
+        });
+    });
+
+    describe('getTimeObservable', () => {
+        it('should return time observable with initial value "--"', (done) => {
+            service
+                .getTimeObservable()
+                .pipe(take(1))
+                .subscribe((time) => {
+                    expect(time).toBe('--');
+                    done();
+                });
+        });
+
+        it('should update time observable on TimerUpdate event', (done) => {
+            const timeUpdatePayload = { timeLeft: 50 };
+            triggerTimeUpdate(timeUpdatePayload);
+
+            service
+                .getTimeObservable()
+                .pipe(take(1))
+                .subscribe((time) => {
+                    expect(time).toBe(timeUpdatePayload.timeLeft);
+                    done();
+                });
+        });
+    });
+
+    describe('reset', () => {
+        it('should reset the timer to "--"', () => {
+            service.reset();
+            expect(service['time$'].value).toBe('--');
+        });
+    });
+
+    describe('ngOnDestroy', () => {
+        it('should stop the timer and remove listeners on destroy', () => {
+            service.ngOnDestroy();
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(TimerEvents.StopTimer, {
+                roomId: 'testRoomId',
+                isCombat: false,
+            });
+            expect(socketServiceSpy.off).toHaveBeenCalledWith(TimerEvents.TimerUpdate);
+        });
     });
 });
