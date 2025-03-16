@@ -113,7 +113,7 @@ export interface ProcessNeighborsParams {
     lastDirection?: string;
     costs: Map<string, number>;
     queue: QueueItem[];
-    maxSpeed: number;
+    speed: number;
 }
 
 export interface AddToQueueParams {
