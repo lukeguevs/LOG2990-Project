@@ -107,7 +107,6 @@ export class ActiveGridService implements OnDestroy {
         const isPlayerTurn = isCurrentTurn(position.x, position.y);
 
         if (event.button === 0) {
-            console.log("HERE")
             if (this.isPlayerSelectable(cell, isPlayerTurn)) {
                 this.selectPlayer(position);
             } else if (this._selectedPlayer) {
@@ -115,17 +114,20 @@ export class ActiveGridService implements OnDestroy {
                 this.moveSelectedPlayer(path);
             }
         } else if (event.button === 2) {
-            console.log(this._isDebug + "this._isDebug", this._selectedPlayer + "this._selectedPlayer", this.playerMovementService.isValidMove(this._gridSubject, position) + "this.playerMovementService.isValidMove(this._gridSubject, position)");
+            console.log(
+                this._isDebug + 'this._isDebug',
+                this._selectedPlayer + 'this._selectedPlayer',
+                this.playerMovementService.isValidMove(this._gridSubject, position) +
+                    'this.playerMovementService.isValidMove(this._gridSubject, position)',
+            );
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, position)) {
                 const path = { positions: [position], cost: 0, turns: 0 };
                 this.moveSelectedPlayer(path);
                 return;
-            }
-            else if (cell) {
+            } else if (cell) {
                 if (cell.player) {
                     return cell.player;
-                }
-                else {
+                } else {
                     return `Tuile: ${cell.tile} \n Coùt de déplacement: ${TILE_COST.get(cell.tile)}`;
                 }
             }
