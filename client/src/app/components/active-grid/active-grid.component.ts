@@ -11,7 +11,7 @@ import { Directions, ItemId, ItemTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
-import { RightClickPopupComponent } from '../right-click-popup/right-click-popup.component';
+import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 
 @Component({
     selector: 'app-active-grid',
@@ -21,9 +21,9 @@ import { RightClickPopupComponent } from '../right-click-popup/right-click-popup
     imports: [NgStyle, NgOptimizedImage, CommonModule],
 })
 export class ActiveGridComponent implements OnInit, OnDestroy {
-    private dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
+    private _dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     private _grid: Grid;
     private _activeGrid: Subscription;
 
@@ -59,28 +59,15 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     tileClick(event: MouseEvent, position: Position) {
-        return this.activeGridService.handleClick(event, position, this._grid, this.isCurrentTurn.bind(this));
+        return this.activeGridService.handleClick({ event, position, grid: this._grid }, this.isCurrentTurn.bind(this));
     }
 
     onRightClick(event: MouseEvent, position: Position) {
         event.preventDefault();
         const data = this.tileClick(event, position);
-
-        if (!this.dialogRef) {
-            this.dialogRef = this.popUp.open(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data,
-                position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
-            });
+        if (data) {
+            this.openInfo(data as string, event);
         }
-
-        this.dialogRef.afterClosed().subscribe(() => {
-            this.dialogRef = undefined;
-        });
-
-        this.dialogRef.backdropClick().subscribe(() => {
-            if (this.dialogRef) this.dialogRef.close();
-        });
     }
 
     onTileDoubleClick(event: Position) {
@@ -133,6 +120,23 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
+    }
+
+    private openInfo(data: string, event: MouseEvent) {
+        if (!this._dialogRef) {
+            this._dialogRef = this.popUp.open(RightClickPopupComponent, {
+                hasBackdrop: false,
+                data,
+                position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
+            });
+        }
+        this._dialogRef.afterClosed().subscribe(() => {
+            this._dialogRef = undefined;
+        });
+
+        this._dialogRef.backdropClick().subscribe(() => {
+            if (this._dialogRef) this._dialogRef.close();
+        });
     }
 
     protected readonly ItemTypes = ItemTypes;
