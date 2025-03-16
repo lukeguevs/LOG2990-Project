@@ -121,7 +121,7 @@ export class ActiveGridService implements OnDestroy {
                     return cell.player;
                 }
                 else {
-                    return `Tuile ${cell.tile} \n Coùt de déplacement: ${TILE_COST.get(cell.tile)}`;
+                    return `Tuile: ${cell.tile} \n Coùt de déplacement: ${TILE_COST.get(cell.tile)}`;
                 }
             }
         }
