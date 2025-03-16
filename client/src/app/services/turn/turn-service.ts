@@ -54,6 +54,10 @@ export class TurnService implements OnDestroy {
         return this.currentTurn$.value?.id === this.playerService.player.id;
     }
 
+    freezeTurn(){
+        this.timeService.stopTimer();
+    }
+
     alert(message: string) {
         this.alertService.alert(message);
     }
