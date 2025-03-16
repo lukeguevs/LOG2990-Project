@@ -14,11 +14,21 @@ import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { combineLatest, Subscription } from 'rxjs';
+import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, DebugComponent, PlayerListComponent, VsPopUpComponent],
+    imports: [
+        ActiveGridComponent,
+        GameChatComponent,
+        TimerComponent,
+        PlayerPanelComponent,
+        DebugComponent,
+        PlayerListComponent,
+        VsPopUpComponent,
+        GameInfoComponent,
+    ],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {

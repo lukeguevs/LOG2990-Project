@@ -1,7 +1,7 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Player } from '@common/interfaces';
-import { AVATARS } from '@common/avatar'; // Assuming you have this for avatars
+import { AVATARS } from '@common/avatar';
 
 @Component({
     selector: 'app-right-click-popup',
