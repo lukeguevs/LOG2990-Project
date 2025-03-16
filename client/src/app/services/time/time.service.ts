@@ -3,19 +3,15 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TURN_TIME, COMBAT_TURN_TIME } from '@common/constants';
 import { TimerEvents } from '@common/gateway-events';
+import { TimerUpdatePayload } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
-
-interface TimerUpdatePayload {
-    roomId: string;
-    timeLeft: number;
-    isCombat: boolean;
-}
 
 @Injectable({
     providedIn: 'root',
 })
 export class TimeService implements OnDestroy {
     private time$ = new BehaviorSubject<number | string>('--');
+    private combatTime$ = new BehaviorSubject<number>(5);
 
     constructor(
         private socketService: SocketService,
@@ -59,6 +55,10 @@ export class TimeService implements OnDestroy {
         return this.time$.asObservable();
     }
 
+    getCombatTimeObservable(): Observable<number | string> {
+        return this.combatTime$.asObservable();
+    }
+
     ngOnDestroy() {
         this.stopTimer();
         this.socketService.off(TimerEvents.TimerUpdate);
@@ -70,7 +70,11 @@ export class TimeService implements OnDestroy {
 
     private setupListeners() {
         this.socketService.on<TimerUpdatePayload>(TimerEvents.TimerUpdate, (data) => {
-            this.time$.next(data.timeLeft);
+            if (data.isCombat) {
+                this.combatTime$.next(data.timeLeft);
+            } else {
+                this.time$.next(data.timeLeft);
+            }
         });
     }
 }
