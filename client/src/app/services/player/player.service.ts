@@ -11,6 +11,7 @@ import {
     CreateGameResponse,
     KickPayload,
     Player,
+    RoomData,
     SelectAvatarResponse,
     SocketPayload,
     SocketResponse,
@@ -32,6 +33,7 @@ export class PlayerService implements OnDestroy {
 
     private _roomId: string = '';
     private destroy$ = new Subject<void>();
+    private isInitialized = false;
 
     constructor(
         private socketService: SocketService,
@@ -40,6 +42,7 @@ export class PlayerService implements OnDestroy {
         private http: HttpClient,
     ) {
         this.setupListeners();
+        this.isInitialized = true;
     }
     get player() {
         return this._player;
@@ -69,8 +72,13 @@ export class PlayerService implements OnDestroy {
         this.destroy$.next();
         this.destroy$.complete();
         this.socketService.off(GameRoomEvents.KickUpdate);
+        this.socketService.off(GameRoomEvents.RoomUpdate);
     }
     async validateRoomId(roomId = this.roomId): Promise<string> {
+        if (!this.isInitialized) {
+            this.isInitialized = !this.isInitialized;
+            this.setupListeners();
+        }
         return new Promise((resolve, reject) => {
             this.http.get(`${GAME_ROOM_URL}/validate/${roomId}`).subscribe({
                 next: () => resolve(roomId),
@@ -94,12 +102,16 @@ export class PlayerService implements OnDestroy {
         });
     }
     createGame(gameId: string): void {
+        if (!this.isInitialized) {
+            this.isInitialized = !this.isInitialized;
+            this.setupListeners();
+        }
         this.http.post<CreateGameResponse>(`${GAME_ROOM_URL}/create`, { gameId }).subscribe({
             next: (response) => {
                 if (response.roomId) {
                     this._roomId = response.roomId;
                     this.joinGame(this.roomId, true);
-                    this.router.navigate(['/stats/', this.roomId]).then();
+                    this.router.navigate(['/stats']).then();
                 }
             },
             error: (error: HttpErrorResponse) => {
@@ -157,6 +169,15 @@ export class PlayerService implements OnDestroy {
             this.reset();
             if (data.message) this.router.navigate(['/home']).then(() => this.alertService.alert(data.message as string));
         });
+        this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (room) => {
+            if (room.players) {
+                for (const player of room.players) {
+                    if (this.player.id === player.id) {
+                        this.player = player;
+                    }
+                }
+            }
+        });
     }
     private reset() {
         this._roomId = '';
@@ -167,5 +188,7 @@ export class PlayerService implements OnDestroy {
             avatar: AVATARS[0].name,
             stats: undefined,
         };
+        this.ngOnDestroy();
+        this.isInitialized = false;
     }
 }

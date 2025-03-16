@@ -30,11 +30,6 @@ export class GameRoomService {
         room.players[playerIndex].position = startingPoint;
     }
 
-    // setGameState(roomId: string){
-    //     const room = this.rooms.get(roomId);
-    //     room.gameState.players = [...this.getPlayers(roomId)];
-    // }
-
     async createGameRoom(gameId: string): Promise<string> {
         const size = (await this.gameService.getGameById(gameId)).gridSize;
         const roomId = this.generateUniqueRoomId();
@@ -54,6 +49,8 @@ export class GameRoomService {
         if (room.selectedAvatars.includes(player.avatar)) return false;
         player.victories = 0;
         player.name = this.generateUniqueName(player.name, room);
+        player.stats.maxSpeed = player.stats.speed;
+        player.stats.maxLife = player.stats.life;
         room.selectedAvatars.push(player.avatar);
         room.players.push(player);
 
@@ -169,7 +166,8 @@ export class GameRoomService {
             speed: isLifeFour ? MAX_STAT : BASE_STAT,
             attack: isAttackFour ? BASE_STAT : MAX_STAT,
             defense: isAttackFour ? MAX_STAT : BASE_STAT,
-        }
+        };
+        stats.maxLife = stats.life;
         stats.maxSpeed = stats.speed;
         return stats;
     }

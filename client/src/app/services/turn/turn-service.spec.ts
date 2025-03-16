@@ -30,7 +30,7 @@ describe('TurnService', () => {
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
 
         timeSubject = new BehaviorSubject<number>(TURN_DELAY);
-        mockTimeService = jasmine.createSpyObj('TimeService', ['resetTimer', 'getTimeObservable']);
+        mockTimeService = jasmine.createSpyObj('TimeService', ['stopTimer', 'init', 'resetTimer', 'getTimeObservable']);
         mockTimeService.getTimeObservable.and.returnValue(timeSubject.asObservable());
     };
 
@@ -45,6 +45,7 @@ describe('TurnService', () => {
             ],
         });
         turnService = TestBed.inject(TurnService);
+        turnService.init();
     };
 
     const triggerTurnUpdate = (player: Player) => {
@@ -65,7 +66,7 @@ describe('TurnService', () => {
     beforeEach(() => {
         setupMocks();
         setupService();
-        turnService['currentTurn$'].next(mockPlayers[0]);
+        turnService['_currentTurn$'].next(mockPlayers[0]);
     });
 
     it('should initially have blockPlaying as false', (done) => {
@@ -89,8 +90,21 @@ describe('TurnService', () => {
         expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId: mockRoomId });
     });
 
+    it('should wait for the player to stop moving before sending the NextTurn event', () => {
+        turnService['_isPlayerMoving'].next(true);
+        const roomId = mockRoomId;
+
+        turnService.nextTurn();
+
+        expect(mockSocketService.sendMessage).not.toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId });
+
+        turnService['_isPlayerMoving'].next(false);
+
+        expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.NextTurn, { roomId });
+    });
+
     it("should not send NextTurn event if it is not the current player's turn", () => {
-        turnService['currentTurn$'].next(mockPlayers[1]);
+        turnService['_currentTurn$'].next(mockPlayers[1]);
 
         turnService.nextTurn();
         expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
@@ -106,7 +120,7 @@ describe('TurnService', () => {
     });
 
     it("should not call nextTurn if it is not the current player's turn when TimerEnd is received", () => {
-        turnService['currentTurn$'].next(mockPlayers[1]);
+        turnService['_currentTurn$'].next(mockPlayers[1]);
         triggerTurnUpdate(mockPlayers[1]);
         timeSubject.next(0);
         timeSubject.next(0);
@@ -142,7 +156,7 @@ describe('TurnService', () => {
     it('should unsubscribe from currentTimerSubscription in ngOnDestroy', () => {
         triggerTurnUpdate(mockPlayers[1]);
 
-        const unsubscribeSpy = spyOn(turnService['currentTimerSubscription'], 'unsubscribe');
+        const unsubscribeSpy = spyOn(turnService['_currentTimerSubscription'], 'unsubscribe');
 
         turnService.ngOnDestroy();
         expect(unsubscribeSpy).toHaveBeenCalled();
@@ -189,5 +203,29 @@ describe('TurnService', () => {
     it('should call alert from alertService', () => {
         turnService.alert('Hello');
         expect(mockAlertService.alert).toHaveBeenCalledWith('Hello');
+    });
+    it('should call stopTimer on TimeService when freezeTurn is called', () => {
+        mockTimeService.stopTimer = jasmine.createSpy('stopTimer');
+        turnService.freezeTurn();
+        expect(mockTimeService.stopTimer).toHaveBeenCalled();
+    });
+
+    it('should set _isPlayerMoving to true when PlayerStartedMoving event is received', () => {
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerStartedMoving)?.[1];
+        if (handler) {
+            handler({});
+        }
+        expect(turnService['_isPlayerMoving'].value).toBe(true);
+    });
+
+    it('should set _isPlayerMoving to false when PlayerStoppedMoving event is received', () => {
+        turnService['_isPlayerMoving'].next(true);
+
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerStoppedMoving)?.[1];
+        if (handler) {
+            handler({});
+        }
+
+        expect(turnService['_isPlayerMoving'].value).toBe(false);
     });
 });

@@ -1,6 +1,5 @@
-@if (players.length > 0) {
+@if (player) {
   <div class="player-panel">
-    @for (player of players; track player.id) {
       <div class="player-card">
         <div class="top-section">
           <div class="name-avatar-container">
@@ -8,7 +7,7 @@
               <h3>{{ player.name }}</h3>
             </div>
             <div class="avatar-container">
-              <img [src]="getAvatarImagePath(player.avatar ?? 'Yang')" alt="{{ player.name }}'s avatar" class="avatar" />
+              <img [src]="getAvatarImagePath(player.avatar || 'Yang')" alt="{{ player.name }}'s avatar" class="avatar" />
             </div>
           </div>
           <div class="inventory-container">
@@ -20,40 +19,42 @@
         <div class="stats-container">
           <ul>
             <li>
-              <img draggable="false" [src]="heartIcon" alt="Life" class="stat-icon" />
-              Life: {{ player.stats?.life }}
+              <img draggable="false" [src]="iconPaths.Heart" alt="Life" class="stat-icon" />
+              Vie: {{ player.stats?.life }} / {{ maxLife }}
             </li>
             <li class="stat-row">
               <div class="stat-item">
-                <img draggable="false" [src]="bootsIcon" alt="Speed" class="stat-icon" />
-                Speed: {{ player.stats?.maxSpeed }}
+                <img draggable="false" [src]="iconPaths.Boots" alt="Speed" class="stat-icon" />
+                Vitesse: {{ player.stats?.maxSpeed }}
               </div>
               <div class="stat-item">
-                <img draggable="false" [src]="bootsIcon" alt="Remaining Speed" class="stat-icon" />
-                Remaining: {{ player.stats?.speed }}
+                <img draggable="false" [src]="iconPaths.Boots" alt="Remaining Speed" class="stat-icon" />
+                Restant: {{ player.stats?.speed }}
               </div>
             </li>
             <li>
-              <img draggable="false" [src]="swordIcon" alt="Attack" class="stat-icon" />
-              Attack: {{ player.stats?.attack }}
+              <img draggable="false" [src]="iconPaths.Sword" alt="Attack" class="stat-icon" />
+              Attaque: {{ player.stats?.attack }}
               @if (player.stats?.attack === 4) {
-                <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
-                <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Dice6Face" alt="Attack" class="stat-icon" />
               }
             </li>
             <li>
-              <img draggable="false" [src]="shieldIcon" alt="Defense" class="stat-icon" />
+              <img draggable="false" [src]="iconPaths.Shield" alt="Defense" class="stat-icon" />
               Defense: {{ player.stats?.defense }}
               @if (player.stats?.defense === 4) {
-                <img draggable="false" [src]="dice4Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
-                <img draggable="false" [src]="dice6Face" alt="Attack" class="stat-icon" />
+                <img draggable="false" [src]="iconPaths.Dice6Face" alt="Attack" class="stat-icon" />
               }
             </li>
+              <li>
+                  Nombre d'actions restantes :
+              </li>
           </ul>
         </div>
       </div>
-    }
   </div>
 }

@@ -1,4 +1,3 @@
-/* General styling for the player panel */
 .player-panel {
     display: flex;
     flex-wrap: wrap;
@@ -7,7 +6,6 @@
     padding: 15px;
 }
 
-/* Styling for each player card */
 .player-card {
     background-color: #2d2d2d;
     color: white;
@@ -78,13 +76,6 @@ h3 {
     background-color: transparent;
 }
 
-/* Hover effect */
-.player-card:hover {
-    transform: scale(1.05);
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
-}
-
-/* Stats container */
 .stats-container {
     margin-top: 10px;
 }
@@ -94,7 +85,6 @@ ul {
     padding: 0;
 }
 
-/* Aligning the stat icons and text */
 ul li {
     display: flex;
     align-items: center;
@@ -109,14 +99,12 @@ ul li:last-child {
     border-bottom: none;
 }
 
-/* Icon styling */
 .stat-icon {
     width: 16px;
     height: 16px;
     object-fit: contain;
 }
 
-/* Styling for Speed and Remaining Speed */
 .stat-row {
     display: flex;
     justify-content: space-between;
@@ -130,7 +118,6 @@ ul li:last-child {
     gap: 5px;
 }
 
-/* Responsive design */
 @media (max-width: 600px) {
     .player-card {
         width: 100%;

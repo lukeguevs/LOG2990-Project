@@ -28,7 +28,7 @@ const routes: Routes = [
     { path: 'admin', component: AdminPageComponent },
     { path: 'settings-editor', component: EditorCreatorPageComponent },
     { path: 'map-editor', component: EditorPageComponent },
-    { path: 'stats/:id', component: StatsPageComponent },
+    { path: 'stats', component: StatsPageComponent },
     { path: 'join', component: JoinPageComponent },
     { path: 'stats', component: StatsPageComponent },
     { path: 'game', component: ActiveGamePageComponent},

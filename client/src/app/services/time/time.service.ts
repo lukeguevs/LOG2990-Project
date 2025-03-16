@@ -15,7 +15,9 @@ export class TimeService implements OnDestroy {
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
-    ) {
+    ) {}
+
+    init() {
         this.setupListeners();
     }
 
@@ -45,7 +47,12 @@ export class TimeService implements OnDestroy {
     }
 
     ngOnDestroy() {
+        this.stopTimer();
         this.socketService.off(TimerEvents.TimerUpdate);
+    }
+
+    reset() {
+        this.time$.next('--');
     }
 
     private setupListeners() {
