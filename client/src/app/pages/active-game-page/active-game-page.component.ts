@@ -49,9 +49,18 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         event.preventDefault();
     }
 
-    getAdjacentPlayer() {
-        return this.combatService.getAdjacentPlayer();
+    isAction(){
+        this.combatService.actionClicked = true;
     }
+
+    noMoreActions(){
+        return this.combatService.noMoreActions;
+    }
+
+    getAdjacentPlayerOrDoor() {
+        return this.combatService.getAdjacentPlayerOrDoor();
+    }
+
     getIsCombat() {
         return this.combatService.isCombat;
     }

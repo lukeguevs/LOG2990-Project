@@ -23,6 +23,7 @@ export enum ActiveGameEvents {
     GameOver = 'gameOver',
     NoMorePlayers = 'noMorePlayers',
     PlayerDisconnect = 'playerDisconnect',
+    ToggledDoor = "toggledDoor",
 }
 
 export enum TimerEvents{

@@ -2,9 +2,10 @@ import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
-import { Directions } from '@common/enums';
+import { Directions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, MovePlayer, PlayerAction, SocketPayload } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -34,6 +35,12 @@ export class GameLocigGateway {
         this.logger.log(`Action for attacking player: ${data.action}`);
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
+    }
+
+    @SubscribeMessage(ActiveGameEvents.ToggledDoor)
+    handleDoorToggle(@MessageBody() data: { position:Position, newState: TileTypes }) {
+        this.logger.log(`Door toggled at: ${data.position}`);
+        this.server.emit('doorUpdated', data);
     }
 
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
