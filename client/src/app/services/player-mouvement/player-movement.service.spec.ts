@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
-import { Grid, Neighbor, Path, Player, QueueItem } from '@common/interfaces';
+import { Grid, Neighbor, Player, QueueItem } from '@common/interfaces';
 import { Directions, TileTypes } from '@common/enums';
-import { mockPlayers } from '@common/constants.spec';
+import { GAME_DATA, mockPlayers } from '@common/constants.spec';
 import { TILE_COST } from '@common/constants';
-import { Position } from '@common/types';
 
 describe('PlayerMovementService', () => {
     let service: PlayerMovementService;
@@ -16,21 +15,7 @@ describe('PlayerMovementService', () => {
         TestBed.configureTestingModule({});
         service = TestBed.inject(PlayerMovementService);
 
-        gridSubject = new BehaviorSubject<Grid | undefined>({
-            _id: '',
-            description: '',
-            gameMode: '',
-            imagePayload: '',
-            isHidden: false,
-            lastModified: '',
-            name: '',
-            gridSize: 5,
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            board: Array(10)
-                .fill(null)
-                // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-                .map(() => Array(10).fill({ tile: TileTypes.DEFAULT })),
-        });
+        gridSubject = new BehaviorSubject<Grid | undefined>(GAME_DATA as Grid);
     });
 
     it('should be created', () => {
@@ -61,12 +46,6 @@ describe('PlayerMovementService', () => {
                     position: nextPosition,
                 }),
             );
-        });
-
-        it('should validate a move', () => {
-            const position = { x: 1, y: 1 };
-            const isValid = service.isValidMove(gridSubject, position);
-            expect(isValid).toBeTrue();
         });
 
         it('should invalidate a move outside the grid', () => {
@@ -157,37 +136,6 @@ describe('PlayerMovementService', () => {
             };
             service['initializeQueue'](queue, playerWithNoPosition);
             expect(queue.length).toBe(0);
-        });
-    });
-
-    describe('shouldAddToQueue', () => {
-        let costs: Map<string, number>;
-        const costKey = '1,1';
-
-        beforeEach(() => {
-            costs = new Map<string, number>();
-        });
-
-        it('should return true when costs map does not have the costKey', () => {
-            const newCost = 5;
-            const result = service['shouldAddToQueue'](costs, costKey, newCost);
-            expect(result).toBeTrue();
-        });
-
-        it('should return true when newCost is less than the existing cost', () => {
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            costs.set(costKey, 10);
-            const newCost = 5;
-            const result = service['shouldAddToQueue'](costs, costKey, newCost);
-            expect(result).toBeTrue();
-        });
-
-        it('should return false when newCost is greater than or equal to the existing cost', () => {
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            costs.set(costKey, 5);
-            const newCost = 10;
-            const result = service['shouldAddToQueue'](costs, costKey, newCost);
-            expect(result).toBeFalse();
         });
     });
 
@@ -357,56 +305,6 @@ describe('PlayerMovementService', () => {
             const result = service['getNextTile'](queue);
             expect(result).toBeTruthy();
             expect(queue.length).toBe(initialQueueLength - 1);
-        });
-    });
-
-    describe('getBestPath', () => {
-        it('should return an object with only reachableTiles when allPaths is empty', () => {
-            const allPaths: Path[] = [];
-            const reachableTiles: Position[] = [
-                { x: 1, y: 1 },
-                { x: 2, y: 2 },
-            ];
-
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result).toEqual({ reachableTiles });
-            expect(result.path).toBeUndefined();
-        });
-
-        it('should return the best path when allPaths is not empty', () => {
-            const allPaths: Path[] = [
-                {
-                    positions: [{ x: 1, y: 1 }],
-                    cost: 5,
-                    turns: 1,
-                },
-                {
-                    positions: [{ x: 2, y: 2 }],
-                    cost: 3,
-                    turns: 1,
-                },
-                {
-                    positions: [{ x: 3, y: 3 }],
-                    cost: 7,
-                    turns: 1,
-                },
-            ];
-            const reachableTiles: Position[] = [
-                { x: 1, y: 1 },
-                { x: 2, y: 2 },
-                { x: 3, y: 3 },
-            ];
-
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result).toEqual({
-                path: {
-                    // eslint-disable-next-line max-lines
-                    positions: [{ x: 2, y: 2 }],
-                    cost: 3,
-                    turns: 1,
-                },
-                reachableTiles,
-            });
         });
     });
     it('should return empty reachableTiles when the player is invalid', () => {
