@@ -23,7 +23,7 @@ import { RightClickPopupComponent } from '@app/components/right-click-popup/righ
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    private dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
+    private _dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     private _grid: Grid;
     private _activeGrid: Subscription;
 
@@ -66,21 +66,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         event.preventDefault();
         const data = this.tileClick(event, position);
         if (data) {
-            if (!this.dialogRef) {
-                this.dialogRef = this.popUp.open(RightClickPopupComponent, {
-                    hasBackdrop: false,
-                    data,
-                    position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
-                });
-            }
-
-            this.dialogRef.afterClosed().subscribe(() => {
-                this.dialogRef = undefined;
-            });
-
-            this.dialogRef.backdropClick().subscribe(() => {
-                if (this.dialogRef) this.dialogRef.close();
-            });
+            this.openInfo(data as string, event);
         }
     }
 
@@ -134,6 +120,23 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
+    }
+
+    private openInfo(data: string, event: MouseEvent) {
+        if (!this._dialogRef) {
+            this._dialogRef = this.popUp.open(RightClickPopupComponent, {
+                hasBackdrop: false,
+                data,
+                position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
+            });
+        }
+        this._dialogRef.afterClosed().subscribe(() => {
+            this._dialogRef = undefined;
+        });
+
+        this._dialogRef.backdropClick().subscribe(() => {
+            if (this._dialogRef) this._dialogRef.close();
+        });
     }
 
     protected readonly ItemTypes = ItemTypes;
