@@ -7,7 +7,7 @@ import { TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, Grid, Player, PlayerAction } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Subscription } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -74,9 +74,11 @@ export class CombatService {
         this.socketService.sendMessage(ActiveGameEvents.ToggledDoor,{position, roomId, state});
     }
 
-    onToggledDoor(grid:Grid){
+    onToggledDoor(gridSubject:BehaviorSubject<Grid | undefined>){
+        const grid = gridSubject.getValue() as Grid;
         this.socketService.on('doorUpdated', (data: { position:Position; newState: TileTypes }) => {
             grid.board[data.position.x][data.position.y].tile = (data.newState);
+            gridSubject.next(grid);
             this.noMoreActions = true;
         });
     }
