@@ -33,6 +33,7 @@ export class PlayerService implements OnDestroy {
 
     private _roomId: string = '';
     private destroy$ = new Subject<void>();
+    private isInitialized = false;
 
     constructor(
         private socketService: SocketService,
@@ -41,6 +42,7 @@ export class PlayerService implements OnDestroy {
         private http: HttpClient,
     ) {
         this.setupListeners();
+        this.isInitialized = true;
     }
     get player() {
         return this._player;
@@ -73,6 +75,10 @@ export class PlayerService implements OnDestroy {
         this.socketService.off(GameRoomEvents.RoomUpdate);
     }
     async validateRoomId(roomId = this.roomId): Promise<string> {
+        if (!this.isInitialized) {
+            this.isInitialized = !this.isInitialized;
+            this.setupListeners();
+        }
         return new Promise((resolve, reject) => {
             this.http.get(`${GAME_ROOM_URL}/validate/${roomId}`).subscribe({
                 next: () => resolve(roomId),
@@ -96,6 +102,10 @@ export class PlayerService implements OnDestroy {
         });
     }
     createGame(gameId: string): void {
+        if (!this.isInitialized) {
+            this.isInitialized = !this.isInitialized;
+            this.setupListeners();
+        }
         this.http.post<CreateGameResponse>(`${GAME_ROOM_URL}/create`, { gameId }).subscribe({
             next: (response) => {
                 if (response.roomId) {
@@ -178,5 +188,7 @@ export class PlayerService implements OnDestroy {
             avatar: AVATARS[0].name,
             stats: undefined,
         };
+        this.ngOnDestroy();
+        this.isInitialized = false;
     }
 }

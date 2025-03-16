@@ -44,13 +44,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 this._grid = grid;
             }
         });
+        this.activeGridService.init();
     }
 
     ngOnDestroy() {
         if (this._activeGrid) {
             this._activeGrid.unsubscribe();
         }
-        this.activeGridService.reset();
+        this.activeGridService.ngOnDestroy();
     }
 
     tileClick(event: MouseEvent, position: Position) {
@@ -68,9 +69,9 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this.combatService.isCombat = !!cell.canCombat;
     }
 
-    isDefined() {
-        return this._grid;
-    }
+    isDefined(): boolean {
+        return this._grid !== undefined;
+    }    
 
     getTileImage(rowIndex: number, colIndex: number) {
         return TILE_IMAGES.get(this._grid.board[rowIndex][colIndex].tile) as string;

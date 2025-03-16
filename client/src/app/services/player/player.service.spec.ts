@@ -265,4 +265,19 @@ describe('PlayerService', () => {
 
         expect(service.player).toEqual(mockPlayers[0]);
     });
+    it('should call setupListeners when createGame is called and isInitialized is false', fakeAsync(() => {
+        service['isInitialized'] = false;
+        const setupListenersSpy = spyOn(service as any, 'setupListeners');
+        service.createGame('game1');
+        setupHttpMock(`${environment.serverUrl}/game-room/create`, 'POST', { roomId });
+        expect(setupListenersSpy).toHaveBeenCalled();
+    }));
+    it('should call setupListeners when validateRoomId is called and isInitialized is false', fakeAsync(() => {
+        service['isInitialized'] = false;
+        const setupListenersSpy = spyOn(service as any, 'setupListeners');
+        service.validateRoomId().then(() => {
+            expect(setupListenersSpy).toHaveBeenCalled(); // Ensure setupListeners is called
+        });
+        setupHttpMock(`${environment.serverUrl}/game-room/validate/${roomId}`, 'GET', {});
+    }));
 });

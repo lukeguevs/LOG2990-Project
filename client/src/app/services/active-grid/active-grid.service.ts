@@ -59,6 +59,10 @@ export class ActiveGridService implements OnDestroy {
 
     ngOnDestroy() {
         this.removeListeners();
+        this.reset();
+    }
+    init() {
+        this.turnService.init();
     }
 
     reset() {
@@ -71,6 +75,7 @@ export class ActiveGridService implements OnDestroy {
                 this.socketService.disconnect();
             }
         }
+        this.turnService.ngOnDestroy();
     }
 
     loadGrid(roomId: string): void {
