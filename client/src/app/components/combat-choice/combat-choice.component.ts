@@ -42,7 +42,7 @@ export class CombatChoiceComponent implements OnDestroy {
         if (!this._actionTaken) {
             this._actionTaken = true;
             this.stopInterval();
-            console.log("Attaque exécutée !");
+            console.log('Attaque exécutée !');
             this._isVisible = false;
         }
     }
@@ -51,7 +51,7 @@ export class CombatChoiceComponent implements OnDestroy {
         if (!this._actionTaken) {
             this._actionTaken = true;
             this.stopInterval();
-            console.log("Fuite exécutée !");
+            console.log('Fuite exécutée !');
             this._isVisible = false;
         }
     }
@@ -68,7 +68,7 @@ export class CombatChoiceComponent implements OnDestroy {
 
     private executeAttack(): void {
         if (!this._actionTaken) {
-            console.log("Temps écoulé, attaque automatique !");
+            console.log('Temps écoulé, attaque automatique !');
             this.attack();
         }
     }

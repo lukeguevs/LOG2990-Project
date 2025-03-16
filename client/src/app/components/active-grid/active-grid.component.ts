@@ -69,7 +69,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         if (!this.dialogRef) {
             this.dialogRef = this.popUp.open(RightClickPopupComponent, {
                 hasBackdrop: false,
-                data: data,
+                data,
                 position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
             });
         }
@@ -77,11 +77,10 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this.dialogRef.afterClosed().subscribe(() => {
             this.dialogRef = undefined;
         });
-        
+
         this.dialogRef.backdropClick().subscribe(() => {
             if (this.dialogRef) this.dialogRef.close();
         });
-
     }
 
     onTileDoubleClick(event: Position) {

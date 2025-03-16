@@ -1,16 +1,13 @@
 import { ActiveGameEvents } from '@common/gateway-events';
-
-//import { ActiveGridComponent } from './../active-grid/active-grid.component';
 import { CommonModule } from '@angular/common';
-import { Component} from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { TurnService } from '@app/services/turn/turn-service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-import { Grid, GameDisconnect} from '@common/interfaces';
+import { Grid, GameDisconnect } from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
-import { DebugComponent } from '../debug/debug.component';
-
+import { DebugComponent } from '@app/components/debug/debug.component';
 
 @Component({
     selector: 'app-game-info',
@@ -19,53 +16,52 @@ import { DebugComponent } from '../debug/debug.component';
     styleUrls: ['./game-info.component.scss'],
     standalone: true,
 })
-export class GameInfoComponent {
-    playerNameTurn: String | undefined;
+export class GameInfoComponent implements OnInit, OnDestroy {
+    playerNameTurn: string | undefined;
     grid: Grid;
-    private destroy$ = new Subject<void>();
-    numberOfplayers: number=0;
-    
+    numberOfplayers: number = 0;
+    private _destroy$ = new Subject<void>();
 
     constructor(
-        private turnService : TurnService,
+        private turnService: TurnService,
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
-        private socketService: SocketService
-    ) {
-    
-    }
+        private socketService: SocketService,
+    ) {}
 
     ngOnInit(): void {
-        this.activeGridService.gridSubject.pipe(takeUntil(this.destroy$)).subscribe((grid) => {
-            if( grid) {
+        this.activeGridService.gridSubject.pipe(takeUntil(this._destroy$)).subscribe((grid) => {
+            if (grid) {
                 this.grid = grid;
             }
-            this.playerService.getPlayers().pipe(takeUntil(this.destroy$)).subscribe({
-                next: (players) => {
-                    this.numberOfplayers = players.length;
-                }
-            });
+            this.playerService
+                .getPlayers()
+                .pipe(takeUntil(this._destroy$))
+                .subscribe({
+                    next: (players) => {
+                        this.numberOfplayers = players.length;
+                    },
+                });
 
-            this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
+            this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, () => {
                 this.numberOfplayers--;
             });
 
-            this.turnService.getCurrentTurn().pipe(takeUntil(this.destroy$)).subscribe({
-                next: (playerWithTurn) => {
-                    if (playerWithTurn){
-                        this.playerNameTurn = playerWithTurn.name;
-                    }
-                }
-            });
+            this.turnService
+                .getCurrentTurn()
+                .pipe(takeUntil(this._destroy$))
+                .subscribe({
+                    next: (playerWithTurn) => {
+                        if (playerWithTurn) {
+                            this.playerNameTurn = playerWithTurn.name;
+                        }
+                    },
+                });
         });
     }
-    
+
     ngOnDestroy() {
-        this.destroy$.next();
-        this.destroy$.complete();
+        this._destroy$.next();
+        this._destroy$.complete();
     }
-
-
-
-
 }
