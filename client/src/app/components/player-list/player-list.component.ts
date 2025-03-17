@@ -70,7 +70,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
                 if (player?.victories) {
                     player.victories++;
                 }
-            })
+            }),
         );
     }
 }
