@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { MOCK_PLAYERS } from '@common/constants.spec';
@@ -11,15 +12,21 @@ describe('PlayerListComponent', () => {
     let fixture: ComponentFixture<PlayerListComponent>;
     let mockTurnService: jasmine.SpyObj<TurnService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
+    let combatWinnerSubject: Subject<string | undefined>
 
     let currentTurnSubject: Subject<Player | undefined>;
     let playersSubject: Subject<Player[]>;
     let quittingPlayerIdSubject: Subject<string | undefined>;
+    let mockCombatService: jasmine.SpyObj<CombatService>;
 
     beforeEach(() => {
         currentTurnSubject = new Subject<Player | undefined>();
         playersSubject = new Subject<Player[]>();
         quittingPlayerIdSubject = new Subject<string | undefined>();
+        combatWinnerSubject = new Subject<string | undefined>();
+        mockCombatService = jasmine.createSpyObj('CombatService', ['getCombatWinner']);
+        mockCombatService.getCombatWinner.and.returnValue(combatWinnerSubject.asObservable());
+
 
         mockTurnService = jasmine.createSpyObj('TurnService', ['getCurrentTurn', 'getQuittingPlayerId']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['getPlayers']);
@@ -33,6 +40,7 @@ describe('PlayerListComponent', () => {
             providers: [
                 { provide: TurnService, useValue: mockTurnService },
                 { provide: PlayerService, useValue: mockPlayerService },
+                { provide: CombatService, useValue: mockCombatService }
             ],
         }).compileComponents();
 
@@ -52,14 +60,14 @@ describe('PlayerListComponent', () => {
     it('should initialize players on first emission from playerService', () => {
         playersSubject.next(MOCK_PLAYERS);
 
-        expect(component.players).toEqual(MOCK_PLAYERS);
+        expect(component.staticPlayers).toEqual(MOCK_PLAYERS);
     });
 
     it('should not update players after initial load', () => {
         playersSubject.next(MOCK_PLAYERS);
         playersSubject.next([{ id: 'new-player', name: 'New Player', victories: 0, isHost: false }]);
 
-        expect(component.players).toEqual(MOCK_PLAYERS);
+        expect(component.staticPlayers).toEqual(MOCK_PLAYERS);
     });
 
     it('should update the current turn when getCurrentTurn emits', () => {
@@ -85,7 +93,7 @@ describe('PlayerListComponent', () => {
     });
 
     it('should return true from isPlayerDisconnected if player is disconnected', () => {
-        component.players = MOCK_PLAYERS;
+        component.staticPlayers = MOCK_PLAYERS;
         component.disconnectedPlayers = [MOCK_PLAYERS[0]];
 
         expect(component.isPlayerDisconnected(MOCK_PLAYERS[0].id)).toBeTrue();
@@ -104,14 +112,24 @@ describe('PlayerListComponent', () => {
     });
 
     it('should not update players if players list is empty', () => {
-        expect(component.players.length).toBe(0);
+        expect(component.staticPlayers.length).toBe(0);
 
         playersSubject.next(MOCK_PLAYERS);
-        expect(component.players).toEqual(MOCK_PLAYERS);
+        expect(component.staticPlayers).toEqual(MOCK_PLAYERS);
 
         const newPlayers = [{ id: 'new-id', name: 'New Player', victories: 0, isHost: false }];
         playersSubject.next(newPlayers);
 
-        expect(component.players).toEqual(MOCK_PLAYERS);
+        expect(component.staticPlayers).toEqual(MOCK_PLAYERS);
     });
+
+    it('should increment victories when combat winner is announced', () => {
+        const player = { id: 'player1', name: 'Player 1', victories: 2, isHost: false };
+        component.staticPlayers = [player];
+    
+        combatWinnerSubject.next('player1');
+    
+        expect(player.victories).toBe(3);
+    });
+
 });
