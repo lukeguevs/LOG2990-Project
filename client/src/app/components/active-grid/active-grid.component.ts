@@ -87,8 +87,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     onTileDoubleClick(event: Position) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
-        console.log(this.combatService.actionClicked);
-        if (this.combatService.actionClicked) {
+        if (this.combatService.isActionClicked) {
             if (this.isDoor(x, y)) {
                 const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
                 console.log(newState);
@@ -162,7 +161,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     getIsAction() {
-        return this.combatService.actionClicked;
+        return this.combatService.isActionClicked;
     }
 
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
