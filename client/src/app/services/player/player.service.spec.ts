@@ -4,8 +4,6 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AlertService } from '@app/services/alert/alert.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { AVATARS } from '@common/avatar';
-import { MAX_PLAYERS_2, MAX_PLAYERS_4, MOCK_PLAYERS } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { HttpMessage } from '@common/http-message';
@@ -13,6 +11,8 @@ import { RoomData, SocketResponse } from '@common/interfaces';
 import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
+import { AVATARS } from '@common/avatar';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4, mockPlayers } from '@common/constants.spec';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -246,12 +246,13 @@ describe('PlayerService', () => {
         });
     });
     it('should update the player', () => {
-        service.player = MOCK_PLAYERS[0];
+        mockPlayers[0].avatar = '';
+        service.player = mockPlayers[0];
         const roomData: RoomData = {
             mapId: 'test-map',
             playerMax: MAX_PLAYERS_4,
             playerMin: MAX_PLAYERS_2,
-            players: [MOCK_PLAYERS[0]],
+            players: [mockPlayers[0]],
             selectedAvatars: [],
             isLocked: true,
         };
@@ -263,7 +264,7 @@ describe('PlayerService', () => {
             if (event === 'roomUpdateResponse') callback(roomData);
         });
 
-        expect(service.player).toEqual(MOCK_PLAYERS[0]);
+        expect(service.player).toEqual(mockPlayers[0]);
     });
     it('should call setupListeners when createGame is called and isInitialized is false', fakeAsync(() => {
         service['isInitialized'] = false;
@@ -278,7 +279,7 @@ describe('PlayerService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const setupListenersSpy = spyOn(service as any, 'setupListeners');
         service.validateRoomId().then(() => {
-            expect(setupListenersSpy).toHaveBeenCalled(); // Ensure setupListeners is called
+            expect(setupListenersSpy).toHaveBeenCalled();
         });
         setupHttpMock(`${environment.serverUrl}/game-room/validate/${roomId}`, 'GET', {});
     }));
