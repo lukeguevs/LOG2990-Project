@@ -161,8 +161,8 @@ export class CombatService {
                 }
 
                 if (startingPlayer === this.playerService.player.id) {
-                    console.log('choice popup');
                     setTimeout(() => {
+                        console.log('choice popup');
                         this.choicePopUp.emit();
                     }, 0);
                 }

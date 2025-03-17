@@ -53,6 +53,7 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
                     this.attack();
                 }
             });
+        this._isVisible = true;
         this.timeService.startTimer(COMBAT_TURN_TIME, true);
     }
 
