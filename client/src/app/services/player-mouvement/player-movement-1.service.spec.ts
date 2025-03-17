@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { TILE_COST } from '@common/constants';
+import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { Directions, TileTypes } from '@common/enums';
+import { Grid, Neighbor, Player, QueueItem } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
-import { Grid, Neighbor, Player, QueueItem } from '@common/interfaces';
-import { Directions, TileTypes } from '@common/enums';
-import { GAME_DATA, mockPlayers } from '@common/constants.spec';
-import { TILE_COST } from '@common/constants';
 
 describe('PlayerMovementService', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
-    let player: Player = mockPlayers[0];
+    let player: Player = MOCK_PLAYERS[0];
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
@@ -79,7 +79,7 @@ describe('PlayerMovementService', () => {
 
     describe('Undefined grid branches', () => {
         beforeEach(() => {
-            player = mockPlayers[0];
+            player = MOCK_PLAYERS[0];
             gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
         });
 
@@ -131,7 +131,7 @@ describe('PlayerMovementService', () => {
         it('should return early when player has no position', () => {
             const queue: QueueItem[] = [];
             const playerWithNoPosition: Player = {
-                ...mockPlayers[0],
+                ...MOCK_PLAYERS[0],
                 position: undefined,
             };
             service['initializeQueue'](queue, playerWithNoPosition);

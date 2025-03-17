@@ -1,12 +1,12 @@
+import { STARTING_POINT1 } from '@app/constants/test-consts';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 import { BoardService } from '@app/services/board/board.service';
-import { MOCK_PLAYERS, STARTING_POINT1 } from '@app/constants/test-consts';
 import { BASE_STAT, MAX_STAT } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
 import { GameRoomService } from './game-room.service';
-import { mockPlayers } from '@common/constants.spec';
 
 describe('GameRoomService', () => {
     let service: GameRoomService;
@@ -29,7 +29,7 @@ describe('GameRoomService', () => {
     });
 
     const roomId = 'room1';
-    const player = mockPlayers[0];
+    const player = MOCK_PLAYERS[0];
 
     function setupRoom(players = [], selectedAvatars = [], isLocked = false) {
         service.rooms.set(roomId, { players, selectedAvatars, mapId: 'game1', playerMax: 4, playerMin: 1, isLocked });

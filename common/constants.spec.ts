@@ -180,7 +180,7 @@ export const GAME_ARRAY_1: Game[] = [
     },
 ];
 
-export const mockPlayers: Player[] = [
+export const MOCK_PLAYERS: Player[] = [
   {
     id: 'player1000',
     isHost: true,
@@ -228,55 +228,7 @@ export const mockPlayers: Player[] = [
     victories: 3,
     position: { x: 2, y: 2 },
     lastDirection: Directions.LEFT,
-    },
-    {
-    id: 'player1000',
-    isHost: true,
-    name: 'Player 1',
-    avatar: 'Archer',
-    stats: {
-        life: 100,
-        speed: 10,
-        attack: 15,
-        defense: 5,
-        maxSpeed: 20,
-    },
-    victories: 5,
-    position: { x: 0, y: 0 },
-    lastDirection: Directions.RIGHT,
-    },
-    {
-    id: 'player2',
-    isHost: false,
-    name: 'Player 2',
-    avatar: 'Golden Punch',
-    stats: {
-        life: 80,
-        speed: 12,
-        attack: 18,
-        defense: 8,
-        maxSpeed: 25,
-    },
-    victories: 5,
-    position: { x: 1, y: 1 },
-    lastDirection: Directions.RIGHT,
-    },
-    {
-    id: 'player3',
-    isHost: false,
-    name: 'Player 3',
-    avatar: 'IceWolf',
-    stats: {
-        life: 90,
-        speed: 11,
-        attack: 14,
-        defense: 6,
-        maxSpeed: 22,
-    },
-    victories: 3,
-    position: { x: 2, y: 2 },
-    lastDirection: Directions.LEFT,
-    },
+    }
 ];
 
 
@@ -284,10 +236,10 @@ export const mockRoom: RoomData = {
     mapId: 'map1',
     playerMax: 4,
     playerMin: 2,
-    players: mockPlayers,
+    players: MOCK_PLAYERS,
     selectedAvatars: ['avatar1.png', 'avatar2.png', 'avatar3.png'],
     isLocked: false,
-    currentTurn: mockPlayers[0],
+    currentTurn: MOCK_PLAYERS[0],
     map:  {
         _id: 'string',
         board: [[]],

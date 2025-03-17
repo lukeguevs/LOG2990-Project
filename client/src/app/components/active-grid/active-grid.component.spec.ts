@@ -16,7 +16,7 @@
 //     let component: ActiveGridComponent;
 //     let fixture: ComponentFixture<ActiveGridComponent>;
 //     let mockActiveGridService: jasmine.SpyObj<ActiveGridService>;
-//     let mockPlayerService: jasmine.SpyObj<PlayerService>;
+//     let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
 //     let mockCombatService: jasmine.SpyObj<CombatService>;
 //     let mockTurnService: jasmine.SpyObj<TurnService>;
 //     let gridSubject: BehaviorSubject<Grid | undefined>;
@@ -35,7 +35,7 @@
 //         ], {
 //             grid$: gridSubject.asObservable()
 //         });
-//         mockPlayerService = jasmine.createSpyObj('PlayerService', [], { player: { id: 'player1' }, roomId: 'room123' });
+//         MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', [], { player: { id: 'player1' }, roomId: 'room123' });
 //         mockCombatService = jasmine.createSpyObj('CombatService', ['onCombatStarted', 'onCombatUpdate'], { isCombat: false });
 //         mockTurnService = jasmine.createSpyObj('TurnService', ['isMyTurn']);
 
@@ -43,7 +43,7 @@
 //             imports: [ActiveGridComponent],
 //             providers: [
 //                 { provide: ActiveGridService, useValue: mockActiveGridService },
-//                 { provide: PlayerService, useValue: mockPlayerService },
+//                 { provide: PlayerService, useValue: MOCK_PLAYERService },
 //                 { provide: CombatService, useValue: mockCombatService },
 //                 { provide: TurnService, useValue: mockTurnService }
 //             ]

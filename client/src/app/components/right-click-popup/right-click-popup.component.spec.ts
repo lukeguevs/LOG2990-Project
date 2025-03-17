@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RightClickPopupComponent } from './right-click-popup.component';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { mockPlayers } from '@common/constants.spec';
 import { AVATARS } from '@common/avatar';
+import { MOCK_PLAYERS } from '@common/constants.spec';
+import { RightClickPopupComponent } from './right-click-popup.component';
 
 describe('RightClickPopupComponent', () => {
     let component: RightClickPopupComponent;
     let fixture: ComponentFixture<RightClickPopupComponent>;
-    const mockPlayer = mockPlayers[0];
+    const mockPlayer = MOCK_PLAYERS[0];
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({

@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DebugComponent } from './debug.component';
+import { DebugState } from '@app/enums/debug-enums';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { DebugState } from '@app/enums/debug-enums';
 import { BehaviorSubject } from 'rxjs';
+import { DebugComponent } from './debug.component';
 
 describe('DebugComponent', () => {
     let component: DebugComponent;
     let fixture: ComponentFixture<DebugComponent>;
     let mockDebugService: jasmine.SpyObj<DebugService>;
-    let mockPlayerService: jasmine.SpyObj<PlayerService>;
+    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
     let debugStateSubject: BehaviorSubject<boolean>;
 
     beforeEach(async () => {
@@ -17,7 +17,7 @@ describe('DebugComponent', () => {
         mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug', 'init'], {
             isDebug: debugStateSubject.asObservable(),
         });
-        mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
+        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', [], {
             player: { isHost: true },
             roomId: 'room1',
         });
@@ -26,7 +26,7 @@ describe('DebugComponent', () => {
             imports: [DebugComponent],
             providers: [
                 { provide: DebugService, useValue: mockDebugService },
-                { provide: PlayerService, useValue: mockPlayerService },
+                { provide: PlayerService, useValue: MOCK_PLAYERService },
             ],
         }).compileComponents();
 
@@ -48,7 +48,7 @@ describe('DebugComponent', () => {
     });
 
     it('should not toggle debug mode if the player is not the host', () => {
-        mockPlayerService.player.isHost = false;
+        MOCK_PLAYERService.player.isHost = false;
         component.toggleDebug();
         expect(mockDebugService.toggleDebug).not.toHaveBeenCalled();
     });
