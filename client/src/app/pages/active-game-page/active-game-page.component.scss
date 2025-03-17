@@ -48,7 +48,7 @@
     width:20vmin;
     position: relative;
     left: 22%;
-    top: 30%;
+    bottom: 15%;
 }
 #action {
     font-size: 2vmin;
@@ -57,7 +57,7 @@
     width:20vmin;
     position: relative;
     left: 22%;
-    top: 10%;
+    bottom: 90%;
 }
 
 .transparent {
@@ -85,7 +85,7 @@ button:disabled:hover {
     width: 25vmin;
     position: relative;
     left: 15%;
-    top: 35%;
+    bottom: 15%;
 }
 #quit:hover {
     background-color: red;
@@ -112,7 +112,7 @@ button:disabled:hover {
     grid-column: 3;
     grid-row: 3;
     position: relative;
-    bottom: 70%;
+    bottom: 300%;
     padding-right: 1vmin;
     padding-left: 2vmin;
 }
