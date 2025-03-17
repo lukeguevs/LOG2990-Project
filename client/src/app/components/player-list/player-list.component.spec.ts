@@ -12,7 +12,7 @@ describe('PlayerListComponent', () => {
     let fixture: ComponentFixture<PlayerListComponent>;
     let mockTurnService: jasmine.SpyObj<TurnService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
-    let combatWinnerSubject: Subject<string | undefined>
+    let combatWinnerSubject: Subject<string | undefined>;
 
     let currentTurnSubject: Subject<Player | undefined>;
     let playersSubject: Subject<Player[]>;
@@ -27,7 +27,6 @@ describe('PlayerListComponent', () => {
         mockCombatService = jasmine.createSpyObj('CombatService', ['getCombatWinner']);
         mockCombatService.getCombatWinner.and.returnValue(combatWinnerSubject.asObservable());
 
-
         mockTurnService = jasmine.createSpyObj('TurnService', ['getCurrentTurn', 'getQuittingPlayerId']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['getPlayers']);
 
@@ -40,7 +39,7 @@ describe('PlayerListComponent', () => {
             providers: [
                 { provide: TurnService, useValue: mockTurnService },
                 { provide: PlayerService, useValue: mockPlayerService },
-                { provide: CombatService, useValue: mockCombatService }
+                { provide: CombatService, useValue: mockCombatService },
             ],
         }).compileComponents();
 
@@ -126,10 +125,9 @@ describe('PlayerListComponent', () => {
     it('should increment victories when combat winner is announced', () => {
         const player = { id: 'player1', name: 'Player 1', victories: 2, isHost: false };
         component.staticPlayers = [player];
-    
+
         combatWinnerSubject.next('player1');
-    
+
         expect(player.victories).toBe(3);
     });
-
 });
