@@ -11,7 +11,6 @@ import { RoomData, SocketResponse } from '@common/interfaces';
 import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
-import { AVATARS } from '@common/avatar';
 import { MAX_PLAYERS_2, MAX_PLAYERS_4, MOCK_PLAYERS } from '@common/constants.spec';
 
 describe('PlayerService', () => {
@@ -227,24 +226,6 @@ describe('PlayerService', () => {
 
         tick();
     }));
-    describe('getAvatarImagePath', () => {
-        it('should return the correct image path for an existing avatar', () => {
-            const existingAvatar = AVATARS[0];
-            const result = service.getAvatarImagePath(existingAvatar.name);
-            expect(result).toBe(existingAvatar.image);
-        });
-
-        it('should return the default image path for a non-existing avatar', () => {
-            const nonExistingAvatarName = 'NonExistingAvatar';
-            const result = service.getAvatarImagePath(nonExistingAvatarName);
-            expect(result).toBe('assets/avatar_png/yang.png');
-        });
-
-        it('should return the default image path for an empty avatar name', () => {
-            const result = service.getAvatarImagePath('');
-            expect(result).toBe('assets/avatar_png/yang.png');
-        });
-    });
     it('should update the player', () => {
         MOCK_PLAYERS[0].avatar = '';
         service.player = MOCK_PLAYERS[0];
@@ -283,4 +264,9 @@ describe('PlayerService', () => {
         });
         setupHttpMock(`${environment.serverUrl}/game-room/validate/${roomId}`, 'GET', {});
     }));
+    it('should return avatar', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any)._avatar = '123';
+        expect(service.avatar).toBe('123');
+    });
 });

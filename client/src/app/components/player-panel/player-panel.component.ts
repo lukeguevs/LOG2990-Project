@@ -8,6 +8,7 @@ import { MAX_STAT } from '@common/constants';
 import { CombatService } from '@app/services/combat/combat.service';
 import { Subject, takeUntil } from 'rxjs';
 import { IconPaths } from '@app/enums/player-panel-enums';
+import { AVATARS } from '@common/avatar';
 
 @Component({
     selector: 'app-player-panel',
@@ -43,8 +44,13 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         return this._actionsLeft;
     }
 
+    get playerAvatar() {
+        return AVATARS.find((avatar) => {
+            return this.playerService.avatar === avatar.name;
+        })?.image;
+    }
     ngOnInit(): void {
-        this._player = this.playerService.player;
+        this._player = { ...this.playerService.player };
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
             if (this.playerService.player.id === data.player.id) this._player = data.player;
         });
@@ -66,9 +72,5 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this._destroy$.next();
         this._destroy$.complete();
-    }
-
-    getAvatarImagePath(avatarName: string): string {
-        return this.playerService.getAvatarImagePath(avatarName);
     }
 }
