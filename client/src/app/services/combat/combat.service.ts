@@ -99,12 +99,14 @@ export class CombatService {
 
     sendCombatInit(roomId: string, player: Player, action: string) {
         const defender = this._attackedPlayer;
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, targetPosition: defender?.position });
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, target: defender });
     }
 
     sendToggledDoor(position: Position, roomId: string, state: TileTypes) {
-        const isOpened = state === TileTypes.OPENED_DOOR;
-        this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
+        if (this._hasActionLeftSubject.value) {
+            const isOpened = state === TileTypes.OPENED_DOOR;
+            this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
+        }
     }
 
     onToggledDoor(gridSubject: BehaviorSubject<Grid | undefined>, data: { position: Position; isOpened: boolean }) {
@@ -199,7 +201,7 @@ export class CombatService {
 
     private listenForTurnChanges() {
         this.turnService.onNewTurn.subscribe(() => {
-            this._hasActionLeftSubject.next(false);
+            this._hasActionLeftSubject.next(true);
         });
     }
 

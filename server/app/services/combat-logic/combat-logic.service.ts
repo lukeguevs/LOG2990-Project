@@ -2,7 +2,6 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
 import { Actions, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
-import { Position } from '@common/types';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
@@ -41,15 +40,13 @@ export class CombatService {
     //     }
     // }
 
-    handleStartCombat(playerId: string, roomId: string, targetPosition?: Position) {
-        if (!targetPosition) return { error: 'Target position is required' };
+    handleStartCombat(playerId: string, roomId: string, target?: Player) {
         const room = this.gameRoomService.rooms.get(roomId);
-        const enemy = room.players.find((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
-        if (enemy && enemy.id !== playerId) {
-            const result = this.startCombat(playerId, enemy.id, roomId);
+        if (target && target.id !== playerId) {
+            const result = this.startCombat(playerId, target.id, roomId);
             return { success: 'Combat Started', result };
         } else {
-            return { error: 'No adjacent enemy found' };
+            return { error: 'No target found' };
         }
     }
 

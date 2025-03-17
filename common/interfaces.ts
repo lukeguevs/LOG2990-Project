@@ -216,7 +216,7 @@ export interface PlayerAction extends SocketPayload {
     roomId: string;
     playerId: string;
     action: Actions;
-    targetPosition: Position;
+    target: Player;
 }
 
 export interface CombatUpdate extends SocketPayload {

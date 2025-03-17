@@ -265,7 +265,8 @@ describe('PlayerService', () => {
         setupHttpMock(`${environment.serverUrl}/game-room/validate/${roomId}`, 'GET', {});
     }));
     it('should return avatar', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (service as any)._avatar = '123';
         expect(service.avatar).toBe('123');
-    })
+    });
 });
