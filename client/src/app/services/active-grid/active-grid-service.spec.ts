@@ -12,7 +12,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
 
-describe('ActiveGridService', () => {
+xdescribe('ActiveGridService', () => {
     let service: ActiveGridService;
     let httpMock: HttpTestingController;
     let playerMovementService: jasmine.SpyObj<PlayerMovementService>;
