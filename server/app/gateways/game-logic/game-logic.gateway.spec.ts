@@ -84,12 +84,12 @@ describe('GameLogicGateway', () => {
                 action: Actions.ATTACK,
                 target: MOCK_PLAYERS[0],
             };
-    
-            const result = { error: 'yes' };
+
+            const result = { message: 'yes' };
             jest.spyOn(gateway['combatService'], 'handleStartCombat').mockReturnValue(result);
-    
+
             gateway.handlePlayerAction(data);
-    
+
             expect(gateway['combatService'].handleStartCombat).toHaveBeenCalledWith(
                 data.playerId,
                 data.roomId,
@@ -107,7 +107,7 @@ describe('GameLogicGateway', () => {
                 roomId: 'room1',
                 action: Actions.ATTACK,
             };
-    
+
             const result: GameState = {
                 players: MOCK_PLAYERS,
                 combat: {
@@ -136,9 +136,9 @@ describe('GameLogicGateway', () => {
 
             };
             jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(result);
-    
+
             gateway.handleCombatAction(data);
-    
+
             expect(gateway['combatService'].processCombatAction).toHaveBeenCalledWith(
                 data.action,
                 data.roomId,
@@ -172,21 +172,21 @@ describe('GameLogicGateway', () => {
         });
 
         it('should return if the path is empty', async () => {
-            
+
             movePlayerData.path.positions = [
                 undefined,
                 undefined,
             ]
-        
+
             await gateway.handleMovePlayer(movePlayerData);
 
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
             expect(server.emit).not.toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
-        
-           
+
+
         });
         it('should emit PlayerStartedMoving and move the player correctly', async () => {
-            
+
             await gateway.handleMovePlayer(movePlayerData);
 
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
