@@ -117,6 +117,14 @@ export class CombatService {
     onCombatUpdate() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
+            const startingPlayer = data.gameState?.combat?.turn;
+            console.log(data.success);
+            console.log(startingPlayer);
+            if (startingPlayer === this.playerService.player.id) {
+                console.log("skibidi? rizz?")
+                    this.choicePopUp.emit();
+            }
+            
             this._hasActionLeftSubject.next(false);
         });
     }
@@ -191,7 +199,6 @@ export class CombatService {
 
     private listenForTurnChanges() {
         this.turnService.onNewTurn.subscribe(() => {
-            console.log('Turn changed! Resetting combat state.');
             this._hasActionLeftSubject.next(false);
         });
     }
