@@ -119,7 +119,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
         this.activeGridService.deselectPlayer();
-        if (this.combatService.isActionClicked) {
+        if (this.combatService.isActionClicked && !this.activeGridService.isMoving) {
             if (this.isDoor(x, y)) {
                 const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
                 this.combatService.sendToggledDoor({ x, y }, this.playerService.roomId, newState);
