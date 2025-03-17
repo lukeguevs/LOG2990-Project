@@ -19,14 +19,14 @@
 
 .main-grid {
     position: absolute;
-    left: 23%;
+    left: 25%;
 }
 
 .timer {
     grid-column: 3;
     grid-row: 1;
     position: relative;
-    left: 35%;
+    left: 27%;
     top: 45%;
     width: 10vmin;
     height: 10vmin;
@@ -57,7 +57,7 @@
     width:20vmin;
     position: relative;
     left: 22%;
-    bottom: 70%;
+    bottom: 80%;
 }
 
 .transparent {
@@ -84,7 +84,7 @@ button:disabled:hover {
     grid-row:3;
     width: 25vmin;
     position: relative;
-    left: 20%;
+    left: 10%;
     bottom: 15%;
 }
 #quit:hover {
@@ -113,7 +113,6 @@ button:disabled:hover {
     grid-row: 3;
     position: absolute;
     top: 40%;
-    left: 81%;
-    padding-right: 1vmin;
+    left: 78%;
     padding-left: 2vmin;
 }
