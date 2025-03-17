@@ -166,6 +166,13 @@ export class ActiveGridService implements OnDestroy {
         this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
     }
 
+    isOpposingPlayer(position: Position) {
+        const grid = this._gridSubject.value;
+        if (!grid) return false;
+        const player = grid.board[position.x][position.y].player;
+        return player && player.id !== this.turnService.playerId;
+    }
+
     private selectPlayer(position: Position): void {
         const grid = this._gridSubject.value;
         if (!grid) return;

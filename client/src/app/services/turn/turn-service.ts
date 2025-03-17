@@ -39,6 +39,10 @@ export class TurnService implements OnDestroy {
         return this._playerLastPosition;
     }
 
+    get playerId() {
+        return this.playerService.player.id;
+    }
+
     get timeLeft(): number {
         let timeLeft = 0;
         this.timeService

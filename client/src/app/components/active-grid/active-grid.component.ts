@@ -123,7 +123,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             if (this.isDoor(x, y)) {
                 const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
                 this.combatService.sendToggledDoor({ x, y }, this.playerService.roomId, newState);
-            } else {
+            } else if (this.activeGridService.isOpposingPlayer(event)) {
                 this.combatService.isCombat = !!cell.canCombat;
                 this.startCombat();
             }
