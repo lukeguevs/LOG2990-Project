@@ -28,9 +28,9 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     private _isMyTurn: boolean = false;
     private _isTurnPopupVisible: boolean = false;
     private _isCombatStarted: boolean = false;
-
-    private turnSubscription: Subscription;
-    private gameOverSubscription: Subscription;
+    private _combatSubscription: Subscription;
+    private _turnSubscription: Subscription;
+    private _gameOverSubscription: Subscription;
 
     constructor(
         private combatService: CombatService,
@@ -72,7 +72,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         return this.combatService.getAdjacentPlayerOrDoor();
     }
     ngOnInit() {
-        this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
+        this._turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
             // We want current turn events but not the argument given
             // eslint-disable-next-line no-unused-vars
             ([_, blockPlaying]) => {
@@ -83,7 +83,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
                 }
             },
         );
-        this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
+        this._gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
             },
@@ -94,17 +94,20 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
-        if (this.turnSubscription) {
-            this.turnSubscription.unsubscribe();
+        if (this._turnSubscription) {
+            this._turnSubscription.unsubscribe();
         }
-        if (this.gameOverSubscription) {
-            this.gameOverSubscription.unsubscribe();
+        if (this._gameOverSubscription) {
+            this._gameOverSubscription.unsubscribe();
+        }
+        if (this._combatSubscription) {
+            this._combatSubscription.unsubscribe();
         }
         this.combatService.stopTrackingGrid();
     }
 
     listenerStartCombat() {
-        this.combatService.onCombatStart.subscribe(() => {
+        this._combatSubscription = this.combatService.onCombatStart.subscribe(() => {
             console.log('Initiated fight');
             this._isCombatStarted = true;
             this.vsPopUpComponent.initiateFight();
