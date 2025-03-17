@@ -151,3 +151,4 @@ export const RANDOMIZER = 0.5;
 export const LONGER_SNACKBAR_TIME = 20000;
 export const COMBAT_TIME = 5;
 export const WINNING_CONDITION = 3;
+export const DEBOUNCE_TIME = 100;

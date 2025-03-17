@@ -6,7 +6,7 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
-import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
+import { DEBOUNCE_TIME, ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
 import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
@@ -210,7 +210,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this.hasBeenCalled = true;
             setTimeout(() => {
                 this.hasBeenCalled = false;
-            }, 100);
+            }, DEBOUNCE_TIME);
         }
     }
 }
