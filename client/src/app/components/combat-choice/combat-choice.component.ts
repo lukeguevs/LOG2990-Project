@@ -18,13 +18,14 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
     private _totalTime: number = COMBAT_TURN_TIME;
     private _timeSubscription!: Subscription;
     private _choicePopUpSubscription!: Subscription;
+    private _escapePopUpSubscription!:Subscription;
+    isFleeDisabled:boolean = false;
 
     constructor(
         private timeService: TimeService,
         private combatService: CombatService,
         private playerService: PlayerService,
     ) {}
-
 
     get isVisible(): boolean {
         return this._isVisible;
@@ -40,9 +41,17 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
     
     ngOnInit(): void {
         this.listenerStartCombat();
+        this.listenerEscapes();
+    }
+
+    listenerEscapes(){
+        this._escapePopUpSubscription = this.combatService.cancelEscapes.subscribe(()=>{
+            this.isFleeDisabled = true;
+        })
     }
 
     startCombat(): void {
+        this.isFleeDisabled = false;
         if (this._timeSubscription) {
             this._timeSubscription.unsubscribe();
         }
@@ -79,6 +88,9 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
         }
         if (this._timeSubscription) {
             this._timeSubscription.unsubscribe();
+        }
+        if (this._escapePopUpSubscription) {
+            this._escapePopUpSubscription.unsubscribe();
         }
     }
 

@@ -11,11 +11,15 @@ export class DebugService {
         return room;
     }
 
-    hostLeft(roomId: string) {
+    hasHostLeft(roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
-        if (room && room.isDebug) {
-            room.isDebug = false;
-            return true;
+        if (room) {
+            const isHostStillThere = room.players.find((player) => player.isHost) !== undefined;
+            if (!isHostStillThere && room.isDebug) {
+                room.isDebug = !room.isDebug;
+                return !isHostStillThere;
+            }
+            return isHostStillThere;
         }
         return false;
     }

@@ -91,4 +91,9 @@ button {
     background: $button-active;
     box-shadow: none;
   }
+
+  &:disabled{
+    background: #555;
+    cursor: not-allowed;
+  }
 }

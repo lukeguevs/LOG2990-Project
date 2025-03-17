@@ -3,6 +3,7 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { LONGER_SNACKBAR_TIME } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Grid, Player, ToggleDoor } from '@common/interfaces';
@@ -17,6 +18,7 @@ export class CombatService {
     onCombatStart = new EventEmitter<void>();
     onCombatEnded = new EventEmitter<void>();
     choicePopUp = new EventEmitter<void>();
+    cancelEscapes = new EventEmitter<void>();
     private _isCombat: boolean = false;
     private _isActionClicked: boolean = false;
     private _isAction: boolean = false;
@@ -136,9 +138,23 @@ export class CombatService {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
             const startingPlayer = data.gameState?.combat?.turn;
-            if (startingPlayer === this.playerService.player.id) {
+            if(data.message === CombatResults.ESCAPE_FAILED){
+                setTimeout(() => {
+                    this.alertService.notify(`Fugue non reussie pour joueur ${data.gameState?.players[0].name}`);
+                }, LONGER_SNACKBAR_TIME);
+                if (startingPlayer === this.playerService.player.id) {
+                    this.choicePopUp.emit();
+                }
+            } else if(data.message === CombatResults.NO_MORE_ESCAPES){
+                this.cancelEscapes.emit();
+                setTimeout(() => {
+                    this.alertService.notify(`Plus de tentative de fugue pour: ${data.gameState?.players[0].name}`);
+                }, LONGER_SNACKBAR_TIME);
+
+            } else if (startingPlayer === this.playerService.player.id) {
                 this.choicePopUp.emit();
             }
+            
             
             this.combatEnded(data);
             this._hasActionLeftSubject.next(false);
@@ -175,16 +191,17 @@ export class CombatService {
     }
 
     combatEnded(data:CombatUpdate){
+        this._combatInitiator = undefined;
+        this._attackedPlayer  = undefined;
         if(data.message === CombatResults.ATTACK_DEFEATED){
             this.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
-            this.alertService.announceWinner(`Winner is: ${data.gameState?.players[0].name}`)
+            this.alertService.announceWinner(`Gagnant du combat est: ${data.gameState?.players[0].name}`)
         } else if(data.message === CombatResults.ESCAPE_SUCCEEDED){
+            this.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
-            // this.alertService.notify(`${data.}`);
-            this.onCombatEnded.emit()
+            this.alertService.notify(`Fugue par joueur ${data.gameState?.players[0].name} est reussie`);
         }
-
     }
 
     toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
