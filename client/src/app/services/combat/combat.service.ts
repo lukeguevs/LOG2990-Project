@@ -22,6 +22,8 @@ export class CombatService {
     private _attackedPlayer: Player | undefined = undefined;
     private _hasActionLeftSubject = new BehaviorSubject<boolean>(true);
     private _gridSubscription: Subscription | undefined = undefined;
+    private _turnSubscription: Subscription;
+    private _newTurnSubscription: Subscription;
     private _grid: Grid;
 
     constructor(
@@ -29,9 +31,7 @@ export class CombatService {
         private playerService: PlayerService,
         private socketService: SocketService,
         private turnService: TurnService,
-    ) {
-        this.listenForTurnChanges();
-    }
+    ) {}
 
     get isCombat() {
         return this._isCombat;
@@ -65,7 +65,7 @@ export class CombatService {
     }
 
     getCurrentPlayer() {
-        this.turnService.getCurrentTurn().subscribe((player) => {
+        this._turnSubscription = this.turnService.getCurrentTurn().subscribe((player) => {
             if (player) {
                 this._combatInitiator = player;
             }
@@ -85,6 +85,12 @@ export class CombatService {
         if (this._gridSubscription) {
             this._gridSubscription.unsubscribe();
             this._gridSubscription = undefined;
+        }
+        if (this._turnSubscription) {
+            this._turnSubscription.unsubscribe();
+        }
+        if (this._newTurnSubscription) {
+            this._newTurnSubscription.unsubscribe();
         }
     }
 
@@ -163,6 +169,7 @@ export class CombatService {
     }
 
     setupListeners(gridSubject: BehaviorSubject<Grid | undefined>) {
+        this.listenForTurnChanges();
         this.onCombatStarted();
         this.onCombatUpdate();
         this.toggleDoorListener(gridSubject);
@@ -195,7 +202,7 @@ export class CombatService {
     }
 
     private listenForTurnChanges() {
-        this.turnService.onNewTurn.subscribe(() => {
+        this._newTurnSubscription = this.turnService.onNewTurn.subscribe(() => {
             this._hasActionLeftSubject.next(true);
         });
     }

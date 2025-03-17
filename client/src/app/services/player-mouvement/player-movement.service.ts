@@ -40,8 +40,9 @@ export class PlayerMovementService {
         if (!player.position) return;
         const prevPosition = player.position;
 
-        const lastTile = this._highlightedPath.positions[this._highlightedPath.positions.length - 1];
-        this._highlightedPath.positions = lastTile ? [lastTile] : [];
+        this._highlightedPath.positions = this._highlightedPath.positions.filter(
+            (position) => position.x !== nextPosition.x || position.y !== nextPosition.y
+        );
 
         this.updateGridCell(gridSubject, prevPosition, null);
         this.setPlayerPosition(gridSubject, player, nextPosition);

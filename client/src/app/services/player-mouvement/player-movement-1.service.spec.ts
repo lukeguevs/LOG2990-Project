@@ -119,13 +119,13 @@ describe('PlayerMovementService', () => {
             expect(updateSpy).not.toHaveBeenCalled();
         });
 
-        it('should set _highlightedPath.positions to [lastTile] when lastTile exists', async () => {
-            const lastTile = { x: 3, y: 3 };
-            service['_highlightedPath'] = { positions: [{ x: 1, y: 1 }, { x: 2, y: 2 }, lastTile], cost: 1, turns: 1 };
-
-            await service.movePlayer(gridSubject, { ...player, position: { x: 2, y: 2 } }, { x: 4, y: 4 });
-
-            expect(service['_highlightedPath'].positions).toEqual([lastTile]);
+        it('should remove the nextPosition from _highlightedPath.positions when nextPosition exists', async () => {
+            const nextPosition = { x: 1, y: 0 };
+            service['_highlightedPath'] = { positions: [nextPosition, { x: 2, y: 0 }, { x: 3, y: 0 }], cost: 2, turns: 0 };
+        
+            await service.movePlayer(gridSubject, { ...player, position: nextPosition }, nextPosition);
+        
+            expect(service['_highlightedPath'].positions).toEqual([ { x: 2, y: 0 }, { x: 3, y: 0 } ]);
         });
 
         it('should return early when player has no position', () => {
