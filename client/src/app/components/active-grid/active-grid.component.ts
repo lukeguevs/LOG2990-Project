@@ -57,7 +57,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 this.turnService.isMyTurn() &&
                 !hasActionsLeft &&
                 !this.activeGridService.canStillMove.getValue() &&
-                !this.activeGridService.getIsIceAdjacent()
+                !this.activeGridService.getIsIceAdjacent() &&
+                !(this.turnService.timeLeft === 0)
             ) {
                 if (!this.hasBeenCalled) {
                     this.combatService.hasActionLeftSubject.next(true);
@@ -76,7 +77,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 this.turnService.isMyTurn() &&
                 !canStillMove &&
                 !this.combatService.getAdjacentPlayerOrDoor() &&
-                !this.activeGridService.getIsIceAdjacent()
+                !this.activeGridService.getIsIceAdjacent() &&
+                !(this.turnService.timeLeft === 0)
             ) {
                 if (!this.hasBeenCalled) {
                     this.combatService.hasActionLeftSubject.next(true);
