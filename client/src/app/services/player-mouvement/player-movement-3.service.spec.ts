@@ -22,28 +22,28 @@ describe('PlayerMovementService - findPaths', () => {
         const visited = new Set<string>();
         const reachableTiles: Position[] = [];
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(service, 'initializeQueue').and.callFake((q: QueueItem[], p: Player) => {
             if (p.position) {
                 q.push({ position: p.position, cost: 0, path: { positions: [], cost: 0, turns: 0 }, turns: 0, lastDirection: '' });
             }
         });
 
-        spyOn<any>(service, 'processNeighbors').and.callFake((args: any) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(service, 'processNeighbors').and.callFake(() => {
             reachableTiles.push({ x: 3, y: 3 });
             costs.set('3,3', 1);
             visited.add('3,3');
         });
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(service, 'getNextTile').and.callFake((queue: QueueItem[]) => {
             return queue.pop();
         });
 
-        spyOn<any>(service, 'isTileVisited').and.callFake((visited: Set<string>, position: Position) => {
-            return visited.has(`${position.x},${position.y}`);
-        });
-
-        spyOn<any>(service, 'isTargetPosition').and.callFake((position: Position, target: Position) => {
-            return false;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        spyOn<any>(service, 'isTileVisited').and.callFake((allVisited: Set<string>, position: Position) => {
+            return allVisited.has(`${position.x},${position.y}`);
         });
 
         gridSubject.next(GAME_DATA as Grid);
@@ -62,6 +62,7 @@ describe('PlayerMovementService - findPaths', () => {
     it('should handle an empty queue gracefully', () => {
         const player: Player = { position: { x: 2, y: 3 }, stats: { speed: 5 } } as Player;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(service, 'initializeQueue').and.callFake((queue: QueueItem[]) => {
             queue.length = 0;
         });
@@ -72,11 +73,12 @@ describe('PlayerMovementService - findPaths', () => {
 
     it('should continue when getNextTile returns undefined', () => {
         const player: Player = { position: { x: 2, y: 3 }, stats: { speed: 5 } } as Player;
-    
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(service, 'getNextTile').and.returnValue(undefined);
-    
+
         const result = service['findPaths'](gridSubject, player);
-    
+
         expect(result.reachableTiles.length).toBe(0);
     });
 });

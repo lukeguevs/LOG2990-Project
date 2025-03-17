@@ -1,19 +1,16 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { AlertService } from '@app/services/alert/alert.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
 import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, ToggleDoor } from '@common/interfaces';
+import { Grid} from '@common/interfaces';
 import { Position } from '@common/types';
-import { BehaviorSubject, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-active-grid',
@@ -27,7 +24,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() visibilityChange = new EventEmitter<boolean>();
     protected readonly itemId = ItemId;
     protected readonly itemImageMap = ITEM_IMAGE_MAP;
-    private _dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     private _grid: Grid;
     private _activeGrid: Subscription;
   
@@ -37,8 +33,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private combatService: CombatService,
         private turnService: TurnService,
-        private popUp: MatDialog,
-        private socketService: SocketService,
+        private alertService: AlertService,
     ) {}
 
     get grid() {
@@ -46,9 +41,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.combatService.onCombatStarted();
-        this.combatService.onCombatUpdate();
-        this.toggleDoorListener(this.activeGridService.gridSubject);
+        this.combatService.setupListeners(this.activeGridService.gridSubject);
         this.activeGridService.loadGrid(this.playerService.roomId);
         this.activeGridService.grid$.subscribe((grid) => {
             if (grid) {
@@ -63,15 +56,10 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this._activeGrid.unsubscribe();
         }
         this.activeGridService.ngOnDestroy();
-        this.socketService.off(ActiveGameEvents.DoorUpdate);
+        this.combatService.turnOffListeners();
     }
 
-    toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
-        this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
-            this.combatService.onToggledDoor(gridSubject, data);
-        });
-    }
-
+    
     tileClick(event: MouseEvent, position: Position) {
         return this.activeGridService.handleClick({ event, position, grid: this._grid }, this.isCurrentTurn.bind(this));
     }
@@ -169,19 +157,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     private openInfo(data: string, event: MouseEvent) {
-        if (!this._dialogRef) {
-            this._dialogRef = this.popUp.open(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data,
-                position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
-            });
-        }
-        this._dialogRef.afterClosed().subscribe(() => {
-            this._dialogRef = undefined;
-        });
-
-        this._dialogRef.backdropClick().subscribe(() => {
-            if (this._dialogRef) this._dialogRef.close();
-        });
+        this.alertService.tileInfo(data, event);
     }
 }

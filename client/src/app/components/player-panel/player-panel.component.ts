@@ -5,7 +5,9 @@ import { Player, PlayerNextPosition, TurnUpdate } from '@common/interfaces';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { MAX_STAT } from '@common/constants';
-import { IconPaths } from '@app/enums/PlayerPanelEnum';
+import { CombatService } from '@app/services/combat/combat.service';
+import { Subject, takeUntil } from 'rxjs';
+import { IconPaths } from '@app/enums/player-panel-enums';
 
 @Component({
     selector: 'app-player-panel',
@@ -17,9 +19,12 @@ import { IconPaths } from '@app/enums/PlayerPanelEnum';
 export class PlayerPanelComponent implements OnInit, OnDestroy {
     private _player: Player;
     private _iconPaths = IconPaths;
+    private _actionsLeft = 1;
+    private _destroy$ = new Subject<void>();
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
+        private combatService: CombatService,
     ) {}
 
     get maxLife() {
@@ -34,6 +39,10 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         return this._player;
     }
 
+    get actionsLeft() {
+        return this._actionsLeft;
+    }
+
     ngOnInit(): void {
         this._player = this.playerService.player;
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
@@ -44,10 +53,19 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
                 this.player.stats.speed = this.player.stats.maxSpeed;
             }
         });
+        // this.socketService.on<CombatAction>(ActiveGameEvents.CombatUpdate, (data) => {
+        //     data.playerId;
+        // });
+        this.combatService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
+            this._actionsLeft = hasActionsLeft ? 1 : 0;
+        });
     }
     ngOnDestroy(): void {
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.TurnUpdate);
+        this.socketService.off(ActiveGameEvents.CombatUpdate);
+        this._destroy$.next();
+        this._destroy$.complete();
     }
 
     getAvatarImagePath(avatarName: string): string {

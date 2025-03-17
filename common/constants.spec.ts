@@ -1,7 +1,7 @@
-import { Directions, TileTypes } from './enums';
-import { Game } from './types';
 import { MAX_PLAYER } from './constants';
+import { Directions, TileTypes } from './enums';
 import { Player, RoomData } from './interfaces';
+import { Game } from './types';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
@@ -180,7 +180,7 @@ export const GAME_ARRAY_1: Game[] = [
     },
 ];
 
-export const mockPlayers: Player[] = [
+export const MOCK_PLAYERS: Player[] = [
   {
     id: 'player1000',
     isHost: true,
@@ -228,7 +228,7 @@ export const mockPlayers: Player[] = [
     victories: 3,
     position: { x: 2, y: 2 },
     lastDirection: Directions.LEFT,
-  },
+    }
 ];
 
 
@@ -236,10 +236,10 @@ export const mockRoom: RoomData = {
     mapId: 'map1',
     playerMax: 4,
     playerMin: 2,
-    players: mockPlayers,
+    players: MOCK_PLAYERS,
     selectedAvatars: ['avatar1.png', 'avatar2.png', 'avatar3.png'],
     isLocked: false,
-    currentTurn: mockPlayers[0],
+    currentTurn: MOCK_PLAYERS[0],
     map:  {
         _id: 'string',
         board: [[]],
@@ -252,8 +252,6 @@ export const mockRoom: RoomData = {
         name: 'string',
     },
 };
-
-export const RANDOM_FRACTION1 = 0.4;
 export const RANDOM_FRACTION2 = 0.6;
 
 export const TIME_BELOW_THRESHOLD = 3;

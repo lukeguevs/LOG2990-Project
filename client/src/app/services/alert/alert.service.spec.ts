@@ -4,6 +4,10 @@ import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AlertService } from './alert.service';
 import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME } from '@common/constants';
+import { MatDialog } from '@angular/material/dialog';
+import { TileTypes } from '@common/enums';
+import { TILE_INFO } from '@app/services/alert/tile-info-const';
+import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 
 describe('AlertService', () => {
     let service: AlertService;
@@ -11,6 +15,7 @@ describe('AlertService', () => {
     let routerMock: jasmine.SpyObj<Router>;
     let routerEvents: Subject<unknown>;
     let snackBarRefMock: jasmine.SpyObj<MatSnackBarRef<TextOnlySnackBar>>;
+    let dialogMock: jasmine.SpyObj<MatDialog>;
 
     beforeEach(() => {
         snackBarRefMock = jasmine.createSpyObj('MatSnackBarRef', ['dismiss']);
@@ -18,9 +23,15 @@ describe('AlertService', () => {
         snackBarMock.open.and.returnValue(snackBarRefMock);
         routerEvents = new Subject();
         routerMock = jasmine.createSpyObj('Router', [], { events: routerEvents.asObservable() });
+        dialogMock = jasmine.createSpyObj('MatDialog', ['closeAll', 'open']);
 
         TestBed.configureTestingModule({
-            providers: [AlertService, { provide: MatSnackBar, useValue: snackBarMock }, { provide: Router, useValue: routerMock }],
+            providers: [
+                AlertService,
+                { provide: MatSnackBar, useValue: snackBarMock },
+                { provide: Router, useValue: routerMock },
+                { provide: MatDialog, useValue: dialogMock },
+            ],
         });
         service = TestBed.inject(AlertService);
     });
@@ -81,6 +92,45 @@ describe('AlertService', () => {
             panelClass: ['winner-snackbar'],
             verticalPosition: 'top',
             duration: LONGER_SNACKBAR_TIME,
+        });
+    });
+
+    describe('tileInfo', () => {
+        it('should replace message with TILE_INFO value if message is a valid TileTypes', () => {
+            const tileType = TileTypes.ICE;
+            const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
+
+            service.tileInfo(tileType, mockEvent);
+
+            expect(dialogMock.closeAll).toHaveBeenCalled();
+            expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
+                hasBackdrop: false,
+                data: TILE_INFO[tileType],
+                position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
+            });
+        });
+
+        it('should pass message as-is if it is not a valid TileTypes', () => {
+            const message = 'Custom message';
+            const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
+
+            service.tileInfo(message, mockEvent);
+
+            expect(dialogMock.closeAll).toHaveBeenCalled();
+            expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
+                hasBackdrop: false,
+                data: message,
+                position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
+            });
+        });
+
+        it('should call closeAll before opening the popup', () => {
+            const message = 'Custom message';
+            const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
+
+            service.tileInfo(message, mockEvent);
+
+            expect(dialogMock.closeAll).toHaveBeenCalledBefore(dialogMock.open);
         });
     });
 });

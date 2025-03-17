@@ -5,7 +5,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { Actions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, Grid, Player, PlayerAction } from '@common/interfaces';
+import { CombatAction, Grid, Player, PlayerAction, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
 
@@ -55,11 +55,11 @@ export class CombatService {
         return this._hasActionLeftSubject;
     }
 
-    set isActionClicked(isClicked:boolean){
+    set isActionClicked(isClicked: boolean) {
         this._isActionClicked = isClicked;
     }
 
-    set isCombat(isCombat:boolean){
+    set isCombat(isCombat: boolean) {
         this._isCombat = isCombat;
     }
 
@@ -125,6 +125,24 @@ export class CombatService {
             console.log('Combat event received:', data);
             this._hasActionLeftSubject.next(false);
         });
+    }
+
+    toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
+        this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
+        this.onToggledDoor(gridSubject, data);
+        });
+    }
+
+    setupListeners(gridSubject: BehaviorSubject<Grid | undefined>){
+        this.onCombatStarted();
+        this.onCombatUpdate();
+        this.toggleDoorListener(gridSubject);
+    }
+
+    turnOffListeners(){
+        this.socketService.off(ActiveGameEvents.DoorUpdate);
+        this.socketService.off(ActiveGameEvents.CombatInitiated);
+        this.socketService.off(ActiveGameEvents.CombatUpdate);
     }
 
     isSpecificPlayerAdjacent(rowIndex: number, colIndex: number, playerId: string, grid: Grid): boolean {

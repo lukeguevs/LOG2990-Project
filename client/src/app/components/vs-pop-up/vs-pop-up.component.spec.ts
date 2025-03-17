@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { VsPopUpComponent } from './vs-pop-up.component';
+import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choice.component';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { mockPlayers } from '@common/constants.spec';
-import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choice.component';
+import { MOCK_PLAYERS } from '@common/constants.spec';
+import { VsPopUpComponent } from './vs-pop-up.component';
 
 describe('VsPopUpComponent', () => {
     let component: VsPopUpComponent;
@@ -12,8 +12,8 @@ describe('VsPopUpComponent', () => {
 
     beforeEach(() => {
         mockCombatService = jasmine.createSpyObj('CombatService', [], {
-            combatInitiator: mockPlayers[0],
-            attackedPlayer: mockPlayers[1],
+            combatInitiator: MOCK_PLAYERS[0],
+            attackedPlayer: MOCK_PLAYERS[1],
         });
 
         TestBed.configureTestingModule({
@@ -34,8 +34,8 @@ describe('VsPopUpComponent', () => {
         it('should initialize combatInitiator, attackedPlayer, and set isVisible to true', () => {
             component.initiateFight();
 
-            expect(component.combatInitiator).toEqual(mockPlayers[0]);
-            expect(component.attackedPlayer).toEqual(mockPlayers[1]);
+            expect(component.combatInitiator).toEqual(MOCK_PLAYERS[0]);
+            expect(component.attackedPlayer).toEqual(MOCK_PLAYERS[1]);
             expect(component.isVisible).toBeTrue();
         });
 
@@ -109,12 +109,12 @@ describe('VsPopUpComponent', () => {
 
         it('should return the correct combat initiator', () => {
             component.initiateFight();
-            expect(component.combatInitiator).toEqual(mockPlayers[0]);
+            expect(component.combatInitiator).toEqual(MOCK_PLAYERS[0]);
         });
 
         it('should return the correct attacked player', () => {
             component.initiateFight();
-            expect(component.attackedPlayer).toEqual(mockPlayers[1]);
+            expect(component.attackedPlayer).toEqual(MOCK_PLAYERS[1]);
         });
         it('should set combatChoice.visible to true after setTimeout', (done) => {
             const mockCombatChoiceComponent = {
