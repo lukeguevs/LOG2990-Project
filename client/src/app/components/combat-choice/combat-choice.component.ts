@@ -50,7 +50,6 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
     }
 
     startCombat(): void {
-
         if (this._timeSubscription) {
             this._timeSubscription.unsubscribe();
         }
@@ -67,22 +66,18 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
     }
 
     attack(): void {
-        
-            this.timeService.stopTimer(true);
-            this.isVisible = false;
-            setTimeout(() => {
-                this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ATTACK);
-            }, 0);
-        }
-
+        this.timeService.stopTimer(true);
+        this.isVisible = false;
+        setTimeout(() => {
+            this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ATTACK);
+        }, 0);
+    }
 
     flee(): void {
-        
-            this.timeService.stopTimer(true);
-            this.isVisible = false;
-            this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ESCAPE);
-        }
-    
+        this.timeService.stopTimer(true);
+        this.isVisible = false;
+        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ESCAPE);
+    }
 
     ngOnDestroy(): void {
         console.log('GROSSE CORVETTE PTITE KEKETTE');

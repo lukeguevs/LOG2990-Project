@@ -41,7 +41,7 @@ export class PlayerMovementService {
         const prevPosition = player.position;
 
         this._highlightedPath.positions = this._highlightedPath.positions.filter(
-            (position) => position.x !== nextPosition.x || position.y !== nextPosition.y
+            (position) => position.x !== nextPosition.x || position.y !== nextPosition.y,
         );
 
         this.updateGridCell(gridSubject, prevPosition, null);
@@ -67,11 +67,11 @@ export class PlayerMovementService {
 
         const adjacentPositions = [
             { x: position.x - 1, y: position.y },
-            { x: position.x + 1, y: position.y},
+            { x: position.x + 1, y: position.y },
             { x: position.x, y: position.y - 1 },
             { x: position.x, y: position.y + 1 },
         ];
-        
+
         for (const adjPos of adjacentPositions) {
             if (
                 adjPos.x >= 0 &&
@@ -113,7 +113,7 @@ export class PlayerMovementService {
 
         if (!grid || speed === undefined || !player.position) {
             return { reachableTiles: [] };
-        };
+        }
         if (!this.isPlayerValid(player)) {
             if (!this.getIsIceAdjacent(gridSubject, player.position)) {
                 return { reachableTiles: [] };

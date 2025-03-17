@@ -91,12 +91,13 @@ describe('PlayerMovementService - findPaths', () => {
                 [defaultTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
-            ]
+            ],
         } as Grid;
         gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
 
         const player: Player = { position: { x: 1, y: 1 }, stats: { speed: 5 } } as Player;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(service, 'isPlayerValid').and.returnValue(false);
         spyOn(service, 'getIsIceAdjacent').and.returnValue(false);
 
@@ -113,12 +114,13 @@ describe('PlayerMovementService - findPaths', () => {
                 [iceTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
-            ]
+            ],
         } as Grid;
         gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
 
         const player: Player = { position: { x: 0, y: 1 }, stats: { speed: 5 } } as Player;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(service, 'isPlayerValid').and.returnValue(false);
         spyOn(service, 'getIsIceAdjacent').and.returnValue(true);
 
@@ -145,7 +147,7 @@ describe('PlayerMovementService - getIsIceAdjacent', () => {
                 [defaultTile, iceTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
-            ]
+            ],
         } as Grid;
         gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
 
@@ -161,7 +163,7 @@ describe('PlayerMovementService - getIsIceAdjacent', () => {
                 [defaultTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
-            ]
+            ],
         } as Grid;
         gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
 
@@ -185,7 +187,7 @@ describe('PlayerMovementService - getIsIceAdjacent', () => {
                 [iceTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
                 [defaultTile, defaultTile, defaultTile],
-            ]
+            ],
         } as Grid;
         gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
 

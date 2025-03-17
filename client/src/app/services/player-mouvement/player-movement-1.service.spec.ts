@@ -122,10 +122,13 @@ describe('PlayerMovementService', () => {
         it('should remove the nextPosition from _highlightedPath.positions when nextPosition exists', async () => {
             const nextPosition = { x: 1, y: 0 };
             service['_highlightedPath'] = { positions: [nextPosition, { x: 2, y: 0 }, { x: 3, y: 0 }], cost: 2, turns: 0 };
-        
+
             await service.movePlayer(gridSubject, { ...player, position: nextPosition }, nextPosition);
-        
-            expect(service['_highlightedPath'].positions).toEqual([ { x: 2, y: 0 }, { x: 3, y: 0 } ]);
+
+            expect(service['_highlightedPath'].positions).toEqual([
+                { x: 2, y: 0 },
+                { x: 3, y: 0 },
+            ]);
         });
 
         it('should return early when player has no position', () => {

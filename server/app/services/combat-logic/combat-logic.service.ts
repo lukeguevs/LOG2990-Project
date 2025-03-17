@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
+import { BASE_STAT, ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
@@ -12,7 +12,6 @@ export class CombatService {
     ) {}
 
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
-        const room = this.gameRoomService.rooms.get(roomId);
         if (target && target.id !== playerId) {
             const result = this.startCombat(playerId, target.id, roomId);
             return { message: CombatResults.COMBAT_STARTED, result };
@@ -61,17 +60,16 @@ export class CombatService {
         const defender = room.players.find((p) => p.id === combat.defender);
 
         if (action === Actions.ATTACK) {
-            const attackResult = this.attack(attacker, defender, roomId);
+            const attackResult = this.attack(defender, roomId);
             this.logger.log(attackResult);
             if (attackResult.defenderLife) {
                 defender.stats.life = attackResult.defenderLife;
                 combat.attacker = defender.id;
                 combat.defender = attacker.id;
-                [combat.initialStats.attacker, combat.initialStats.defender] = 
-                [combat.initialStats.defender, combat.initialStats.attacker];            
+                [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
                 combat.turn = defender.id;
                 return { message: CombatResults.ATTACK_NOT_DEFEATED, gameState: room.gameState, damage: attackResult.damage };
-            }else{
+            } else {
                 this.endCombat(roomId, attacker.id, defender.id);
                 attacker.victories += 1;
                 attacker.escapeAttempts = 0;
@@ -103,23 +101,24 @@ export class CombatService {
         return room.gameState;
     }
 
-    attack(attacker: Player, defender: Player, roomId: string) {
+    private attack(defender: Player, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const initialAttack = room.gameState.combat.initialStats.attacker.attack;
         const initialDefense = room.gameState.combat.initialStats.defender.defense;
+        const initialDefenderLife =  defender.stats.life;
         const attackValue = this.rollDice(initialAttack);
         const defenseValue = this.rollDice(initialDefense);
-        const damage = attackValue + attacker.stats.attack;
-        const defenderLife = Math.max(0, defenseValue + defender.stats.defense - damage);
+        const damage = attackValue + BASE_STAT;
+        const defenderLife = Math.max(0, defenseValue + BASE_STAT + initialDefenderLife  - damage);
         return { damage, defenderLife };
     }
 
-    isIce(playerId: string, roomId: string) {
+    private isIce(playerId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-    
-        if (!player || player.isIceApplied) return; 
-    
+
+        if (!player || player.isIceApplied) return;
+
         const board = room.map.board;
         for (const row of board) {
             for (const cell of row) {
@@ -131,31 +130,27 @@ export class CombatService {
             }
         }
     }
-    
 
-    rollDice(numDice: number): number {
+    private rollDice(numDice: number): number {
         return Math.floor(Math.random() * numDice) + 1;
     }
 
-    escape() {
+    private escape() {
         const escapeChance = Math.random() < ESCAPE_PERCENTAGE;
         return escapeChance ? { success: true } : { success: false };
     }
 
-    endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
+    private endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
-        const winner = room.players.find((p) => p.id === winnerId);
-        const loser = room.players.find((p) => p.id === loserId);
         room.players.forEach((player) => {
-            if(player.isIceApplied){
-                player.stats.attack +=2;
-                player.stats.defense +=2;
+            if (player.isIceApplied) {
+                player.stats.attack += 2;
+                player.stats.defense += 2;
             }
-            player.isIceApplied = false; 
-        
+            player.isIceApplied = false;
         });
-    
+
         if (combat && winnerId && loserId) {
             const winner = room.players.find((p) => p.id === winnerId);
             const loser = room.players.find((p) => p.id === loserId);

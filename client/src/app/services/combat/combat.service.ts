@@ -3,23 +3,26 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { Actions, TileTypes } from '@common/enums';
+import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Grid, Player, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import { AlertService } from '../alert/alert.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class CombatService {
     onCombatStart = new EventEmitter<void>();
+    onCombatEnded = new EventEmitter<void>();
     choicePopUp = new EventEmitter<void>();
     private _isCombat: boolean = false;
     private _isActionClicked: boolean = false;
     private _isAction: boolean = false;
     private _combatInitiator: Player | undefined = undefined;
     private _attackedPlayer: Player | undefined = undefined;
+    private _combatWinner = new BehaviorSubject<string | undefined>(undefined);
     private _hasActionLeftSubject = new BehaviorSubject<boolean>(true);
     private _gridSubscription: Subscription | undefined = undefined;
     private _turnSubscription: Subscription;
@@ -31,6 +34,7 @@ export class CombatService {
         private playerService: PlayerService,
         private socketService: SocketService,
         private turnService: TurnService,
+        private alertService: AlertService
     ) {}
 
     get isCombat() {
@@ -70,6 +74,10 @@ export class CombatService {
                 this._combatInitiator = player;
             }
         });
+    }
+
+    getCombatWinner() {
+        return this._combatWinner.asObservable();
     }
 
     startTrackingGrid(): void {
@@ -129,6 +137,7 @@ export class CombatService {
             if (startingPlayer === this.playerService.player.id) {
                 this.choicePopUp.emit();
             }
+            this.combatEnded(data);
             this._hasActionLeftSubject.next(false);
         });
     }
@@ -162,9 +171,27 @@ export class CombatService {
         });
     }
 
+    combatEnded(data:CombatUpdate){
+        if(data.message === CombatResults.ATTACK_DEFEATED){
+            this.turnService.unfreezeTurn(false);
+            this.alertService.announceWinner(`Winner is: ${data.gameState?.players[0].name}`)
+            this.onCombatEnded.emit();
+        }
+
+    }
+
     toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
             this.onToggledDoor(gridSubject, data);
+        });
+    }
+
+    setupCombatWinnerListener() {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+            if (data.message === CombatResults.ATTACK_DEFEATED) {
+                const winnerId = data.gameState?.players[0].id;
+                this._combatWinner.next(winnerId);
+            }
         });
     }
 
