@@ -39,8 +39,6 @@ export class VsPopUpComponent {
     initiateFight(): void {
         this._combatInitiator = this.combatService.combatInitiator;
         this._attackedPlayer = this.combatService.attackedPlayer;
-        console.log(this._combatInitiator);
-        console.log(this.attackedPlayer);
         this._isVisible = true;
     }
 

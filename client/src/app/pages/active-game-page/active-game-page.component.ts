@@ -26,6 +26,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
     private _isMyTurn: boolean = false;
     private _isTurnPopupVisible: boolean = false;
+    private _isCombatStarted: boolean = false;
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
@@ -50,6 +51,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         return this.activeGridService.isMoving;
     }
 
+    get isCombatStarted() {
+        return this._isCombatStarted;
+    }
+
     onContextMenu(event: MouseEvent) {
         event.preventDefault();
     }
@@ -64,10 +69,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
 
     getAdjacentPlayerOrDoor() {
         return this.combatService.getAdjacentPlayerOrDoor();
-    }
-
-    getIsCombat() {
-        return this.combatService.isCombat;
     }
     ngOnInit() {
         this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
@@ -104,8 +105,13 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     listenerStartCombat() {
         this.combatService.onCombatStart.subscribe(() => {
             console.log('Initiated fight');
+            this._isCombatStarted = true;
             this.vsPopUpComponent.initiateFight();
         });
+    }
+
+    listenerTriggerNextTurn() {
+        this.hasActionLeft()
     }
 
     escapeAction() {
