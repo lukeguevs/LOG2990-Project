@@ -17,13 +17,11 @@ describe('GameInfoComponent', () => {
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockActiveGridService: jasmine.SpyObj<ActiveGridService>;
 
-    // Mock BehaviorSubjects
     let mockGridSubject: BehaviorSubject<Grid>;
     let mockPlayersSubject: BehaviorSubject<Player[]>;
     let mockCurrentTurnSubject: BehaviorSubject<Player>;
 
     beforeEach(async () => {
-        // Initialize mock BehaviorSubjects
         mockGridSubject = new BehaviorSubject<Grid>(GAME_DATA as Grid);
         mockPlayersSubject = new BehaviorSubject<Player[]>(MOCK_PLAYERS);
         mockCurrentTurnSubject = new BehaviorSubject<Player>(MOCK_PLAYERS[0]);
