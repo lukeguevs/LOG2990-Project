@@ -12,7 +12,7 @@ import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
 import { AVATARS } from '@common/avatar';
-import { MAX_PLAYERS_2, MAX_PLAYERS_4, mockPlayers } from '@common/constants.spec';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4, MOCK_PLAYERS } from '@common/constants.spec';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -246,13 +246,13 @@ describe('PlayerService', () => {
         });
     });
     it('should update the player', () => {
-        mockPlayers[0].avatar = '';
-        service.player = mockPlayers[0];
+        MOCK_PLAYERS[0].avatar = '';
+        service.player = MOCK_PLAYERS[0];
         const roomData: RoomData = {
             mapId: 'test-map',
             playerMax: MAX_PLAYERS_4,
             playerMin: MAX_PLAYERS_2,
-            players: [mockPlayers[0]],
+            players: [MOCK_PLAYERS[0]],
             selectedAvatars: [],
             isLocked: true,
         };
@@ -264,7 +264,7 @@ describe('PlayerService', () => {
             if (event === 'roomUpdateResponse') callback(roomData);
         });
 
-        expect(service.player).toEqual(mockPlayers[0]);
+        expect(service.player).toEqual(MOCK_PLAYERS[0]);
     });
     it('should call setupListeners when createGame is called and isInitialized is false', fakeAsync(() => {
         service['isInitialized'] = false;

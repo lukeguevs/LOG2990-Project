@@ -100,7 +100,7 @@ describe('StatsPageComponent', () => {
         });
 
         it('should return false when avatar is not found', () => {
-            const nonExistentAvatar: Avatar = { name: 'NonExistent', image: 'nonexistent.png', icon: '', animation: '' };
+            const nonExistentAvatar: Avatar = { name: 'NonExistent', image: 'nonexistent.png', icon: '', animation: '', idle: '' };
             expect(component.isAvailable(nonExistentAvatar)).toBeFalse();
         });
     });
