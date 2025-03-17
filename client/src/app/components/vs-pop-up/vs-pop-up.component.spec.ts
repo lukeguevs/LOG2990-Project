@@ -94,4 +94,11 @@ describe('VsPopUpComponent', () => {
             expect(component.attackedPlayer).toEqual(MOCK_PLAYERS[1]);
         });
     });
+
+    it('should reset attributes on end fight', () => {
+        component.endFight();
+        expect(component.combatInitiator).toEqual(undefined);
+        expect(component.attackedPlayer).toEqual(undefined);
+        expect(component.isVisible).toEqual(false)
+    });
 });
