@@ -56,7 +56,7 @@ export class TimeService implements OnDestroy {
         return this.time$.asObservable();
     }
 
-    getCombatTimeObservable(): Observable<number | string> {
+    getCombatTimeObservable(): Observable<number> {
         return this.combatTime$.asObservable();
     }
 

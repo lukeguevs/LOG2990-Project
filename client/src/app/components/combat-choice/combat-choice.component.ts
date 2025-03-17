@@ -25,7 +25,7 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
     ) {}
 
-    
+
     get isVisible(): boolean {
         return this._isVisible;
     }
@@ -39,32 +39,31 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
     }
     
     ngOnInit(): void {
-        console.log('WAAAAW');
         this.listenerStartCombat();
     }
-    
+
     startCombat(): void {
         if (this._timeSubscription) {
             this._timeSubscription.unsubscribe();
         }
         this._timeSubscription = this.timeService.getCombatTimeObservable().subscribe((time) => {
-            if (typeof time === 'number') {
                 this._timeLeft = time;
-                if (this._timeLeft <= 0) {
+                if (this._timeLeft <= 0 && this._isVisible) {
+                    this._timeLeft = COMBAT_TURN_TIME;
                     this.attack();
                 }
-            }
-        });
-        this.isVisible = true;
+            });
         this.timeService.startTimer(COMBAT_TURN_TIME, true);
     }
 
     attack(): void {
         this.timeService.stopTimer(true);
+        if (this._timeSubscription) {
+            this._timeSubscription.unsubscribe();
+        }
         this.isVisible = false;
-        setTimeout(() => {
-            this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ATTACK);
-        }, 0);
+
+        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ATTACK);
     }
     
     flee(): void {
@@ -74,7 +73,6 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
     }
     
     ngOnDestroy(): void {
-        console.log('GROSSE CORVETTE PTITE KEKETTE');
         if (this._choicePopUpSubscription) {
             this._choicePopUpSubscription.unsubscribe();
         }
