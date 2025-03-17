@@ -62,25 +62,25 @@ export class PlayerMovementService {
 
     getIsIceAdjacent(gridSubject: BehaviorSubject<Grid | undefined>, position: Position) {
         const grid = gridSubject.getValue();
-        if (grid && position) {
-            const adjacentPositions = [
-                { x: position.x - 1, y: position.y },
-                { x: position.x + 1, y: position.y},
-                { x: position.x, y: position.y - 1 },
-                { x: position.x, y: position.y + 1 },
-            ];
-            for (const adjPos of adjacentPositions) {
-                if (
-                    adjPos.x >= 0 &&
-                    adjPos.x < grid.gridSize &&
-                    adjPos.y >= 0 &&
-                    adjPos.y < grid.gridSize &&
-                    grid.board[adjPos.x][adjPos.y].tile === TileTypes.ICE
-                ) {
-                    return true;
-                }
+        if (!grid || !position) return false;
+
+        const adjacentPositions = [
+            { x: position.x - 1, y: position.y },
+            { x: position.x + 1, y: position.y},
+            { x: position.x, y: position.y - 1 },
+            { x: position.x, y: position.y + 1 },
+        ];
+        
+        for (const adjPos of adjacentPositions) {
+            if (
+                adjPos.x >= 0 &&
+                adjPos.x < grid.gridSize &&
+                adjPos.y >= 0 &&
+                adjPos.y < grid.gridSize &&
+                grid.board[adjPos.x][adjPos.y].tile === TileTypes.ICE
+            ) {
+                return true;
             }
-            return false;
         }
         return false;
     }
