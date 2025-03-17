@@ -103,8 +103,10 @@ export class CombatService {
     }
 
     sendToggledDoor(position: Position, roomId: string, state: TileTypes) {
-        const isOpened = state === TileTypes.OPENED_DOOR;
-        this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
+        if (this._hasActionLeftSubject.value) {
+            const isOpened = state === TileTypes.OPENED_DOOR;
+            this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
+        }
     }
 
     onToggledDoor(gridSubject: BehaviorSubject<Grid | undefined>, data: { position: Position; isOpened: boolean }) {
@@ -192,7 +194,7 @@ export class CombatService {
     private listenForTurnChanges() {
         this.turnService.onNewTurn.subscribe(() => {
             console.log('Turn changed! Resetting combat state.');
-            this._hasActionLeftSubject.next(false);
+            this._hasActionLeftSubject.next(true);
         });
     }
 
