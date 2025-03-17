@@ -1,6 +1,6 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
-import { Actions, TileTypes } from '@common/enums';
+import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -15,20 +15,16 @@ export class CombatService {
         const room = this.gameRoomService.rooms.get(roomId);
         if (target && target.id !== playerId) {
             const result = this.startCombat(playerId, target.id, roomId);
-            return { success: 'Combat Started', result };
+            return { message: CombatResults.COMBAT_STARTED, result };
         } else {
-            return { error: 'No target found' };
+            return { message: 'No target found' };
         }
     }
 
     startCombat(attackerId: string, defenderId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
-        if (!room) return { error: 'Room not found' };
         const attacker = room.players.find((p) => p.id === attackerId);
         const defender = room.players.find((p) => p.id === defenderId);
-
-        if (!attacker || !defender) return { error: 'Combatants not found' };
-
         if (!room.gameState) {
             room.gameState = { players: [attacker, defender] };
         }
@@ -54,7 +50,7 @@ export class CombatService {
         this.isIce(attacker.id, roomId);
         this.isIce(defender.id, roomId);
 
-        return { success: 'Combat started', gameState: room.gameState };
+        return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
     }
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
@@ -74,18 +70,18 @@ export class CombatService {
                 [combat.initialStats.attacker, combat.initialStats.defender] = 
                 [combat.initialStats.defender, combat.initialStats.attacker];            
                 combat.turn = defender.id;
-                return { success: 'Attack not defeated', gameState: room.gameState, damage: attackResult.damage };
+                return { message: CombatResults.ATTACK_NOT_DEFEATED, gameState: room.gameState, damage: attackResult.damage };
             }else{
                 this.endCombat(roomId, attacker.id, defender.id);
                 attacker.victories += 1;
                 attacker.escapeAttempts = 0;
                 defender.escapeAttempts = 0;
-                return { success: 'Attack defeated', gameState: room.gameState };
+                return { message: CombatResults.ATTACK_DEFEATED, gameState: room.gameState };
             }
         } else if (action === Actions.ESCAPE) {
             const escapeCount = attacker.escapeAttempts || 0;
             if (escapeCount >= 2) {
-                return { error: 'Escape attempts exceeded, try again next combat' };
+                return { message: CombatResults.NO_MORE_ESCAPES };
             }
 
             const escapeResult = this.escape();
@@ -94,12 +90,12 @@ export class CombatService {
                 attacker.escapeAttempts = 0;
                 defender.escapeAttempts = 0;
                 this.endCombat(roomId, null, null);
-                return { success: 'Escape succeeded', gameState: room.gameState };
+                return { message: CombatResults.ESCAPE_SUCCEEDED, gameState: room.gameState };
             } else {
                 combat.attacker = defender.id;
                 combat.defender = attacker.id;
                 combat.turn = defender.id;
-                return { error: 'Escape failed', gameState: room.gameState };
+                return { message: CombatResults.ESCAPE_FAILED, gameState: room.gameState };
             }
         }
 

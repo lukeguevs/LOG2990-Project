@@ -120,13 +120,9 @@ export class CombatService {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
             const startingPlayer = data.gameState?.combat?.turn;
-            console.log(data.success);
-            console.log(startingPlayer);
             if (startingPlayer === this.playerService.player.id) {
-                console.log("skibidi? rizz?")
-                    this.choicePopUp.emit();
+                this.choicePopUp.emit();
             }
-            
             this._hasActionLeftSubject.next(false);
         });
     }
@@ -140,7 +136,6 @@ export class CombatService {
             this._combatInitiator = players.find((player) => player.id === combatInitiator);
             const attackedPlayer = data.result?.gameState.combat?.defender;
             this._attackedPlayer = players.find((player) => player.id === attackedPlayer);
-            console.log(startingPlayer);
             if (players && this.playerService.player.id) {
                 const isPlayerInGame = players.some((player) => player.id === this.playerService.player.id);
 

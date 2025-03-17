@@ -87,3 +87,13 @@ export enum Actions {
     CLOSE_DOOR = 'closeDoor',
     START_COMBAT = 'startCombat'
 }
+
+export enum CombatResults {
+    ATTACK_DEFEATED = 'attackDefeated',
+    ATTACK_NOT_DEFEATED = 'attackNotDefeated',
+    ESCAPE_SUCCEEDED = 'escapeSucceeded',
+    ESCAPE_FAILED = 'escapeFailed',
+    NO_MORE_ESCAPES = 'noMoreEscapes',
+    COMBAT_STARTED = 'combatStarted'
+
+}

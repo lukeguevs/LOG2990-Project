@@ -220,8 +220,7 @@ export interface PlayerAction extends SocketPayload {
 }
 
 export interface CombatUpdate extends SocketPayload {
-    success?: string;
-    error?: string;
+    message?: string;
     gameState?: GameState;
     damage?: number;
     result?: {gameState:GameState, success: string}
