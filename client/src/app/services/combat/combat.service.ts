@@ -55,11 +55,11 @@ export class CombatService {
         return this._hasActionLeftSubject;
     }
 
-    set isActionClicked(isClicked:boolean){
+    set isActionClicked(isClicked: boolean) {
         this._isActionClicked = isClicked;
     }
 
-    set isCombat(isCombat:boolean){
+    set isCombat(isCombat: boolean) {
         this._isCombat = isCombat;
     }
 
