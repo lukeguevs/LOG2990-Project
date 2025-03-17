@@ -32,6 +32,7 @@ export class DebugComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
+        this.debugService.reset();
         this._destroy$.next();
         this._destroy$.complete();
     }

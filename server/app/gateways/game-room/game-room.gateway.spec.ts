@@ -37,7 +37,7 @@ describe('GameRoomGateway', () => {
 
         mockDebug = {
             toggleDebug: jest.fn(),
-            hostLeft: jest.fn(),
+            hasHostLeft: jest.fn(),
         } as unknown as jest.Mocked<DebugService>;
 
         mockServer = {
@@ -166,7 +166,6 @@ describe('GameRoomGateway', () => {
             mockDebug.toggleDebug.mockReturnValue(room);
 
             gateway.handleToggleDebug(payload);
-
             expect(mockDebug.toggleDebug).toHaveBeenCalledWith(payload.roomId);
             expect(mockServer.to).toHaveBeenCalledWith(payload.roomId);
             expect(mockServer.to(payload.roomId).emit).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
@@ -174,15 +173,19 @@ describe('GameRoomGateway', () => {
 
         it('should handle host leaving the room', () => {
             gameRoomService.rooms.set(roomId, room);
-            gameRoomService.removeClientFromRooms.mockReturnValue({ isHost: true, roomId });
-            mockDebug.hostLeft.mockReturnValue(true);
-            jest.spyOn(gameRoomService.rooms, 'get').mockReturnValue(room);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn((gateway as any).turnService, 'findRoomFromClient').mockReturnValue(roomId);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn((gateway as any).turnService, 'handlePlayerQuit').mockReturnValue(true);
+            mockDebug.hasHostLeft.mockReturnValue(true);
 
             gateway.handleDisconnect(client);
 
-            expect(mockDebug.hostLeft).toHaveBeenCalledWith(roomId);
-            expect(mockServer.to).toHaveBeenCalledWith(roomId);
-            expect(mockServer.to(roomId).emit).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { isDebug: false });
+            expect(mockDebug.hasHostLeft).toHaveBeenCalledWith(roomId);
+            expect(client.broadcast.to).toHaveBeenCalledWith(roomId);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const emitMock = (client.broadcast.to(roomId) as any).emit;
+            expect(emitMock).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { isDebug: false });
         });
 
         it('should log after init', () => {
