@@ -38,18 +38,22 @@ export class GameOverService {
             setTimeout(() => {
                 this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
             }, 1);
-        } else if (isGameOver === ActiveGameEvents.GameOver && winner) {
-            let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
-            if (currentPlayer.id === winner.id) {
-                snackBarRef = this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
-            } else {
-                snackBarRef = this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
-            }
+        }
+        
+        if (isGameOver === ActiveGameEvents.GameOver && winner?.victories) {
+            if (winner?.victories >=3 ) {
+                let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
+                if (currentPlayer.id === winner.id) {
+                    snackBarRef = this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+                } else {
+                    snackBarRef = this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
+                }
 
-            snackBarRef.afterDismissed().subscribe(() => {
-                this.resetGameOverState();
-                this.socketService.disconnect();
-            });
+                snackBarRef.afterDismissed().subscribe(() => {
+                    this.resetGameOverState();
+                    this.socketService.disconnect();
+                });
+            }
         }
     }
 
