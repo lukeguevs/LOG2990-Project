@@ -60,6 +60,31 @@ export class PlayerMovementService {
         );
     }
 
+    getIsIceAdjacent(gridSubject: BehaviorSubject<Grid | undefined>, position: Position) {
+        const grid = gridSubject.getValue();
+        if (grid && position) {
+            const adjacentPositions = [
+                { x: position.x - 1, y: position.y },
+                { x: position.x + 1, y: position.y},
+                { x: position.x, y: position.y - 1 },
+                { x: position.x, y: position.y + 1 },
+            ];
+            for (const adjPos of adjacentPositions) {
+                if (
+                    adjPos.x >= 0 &&
+                    adjPos.x < grid.gridSize &&
+                    adjPos.y >= 0 &&
+                    adjPos.y < grid.gridSize &&
+                    grid.board[adjPos.x][adjPos.y].tile === TileTypes.ICE
+                ) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        return false;
+    }
+
     private setPlayerPosition(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, position: Position) {
         const updatedPlayer = { ...player, position };
         this.updateGridCell(gridSubject, position, updatedPlayer);
@@ -85,7 +110,14 @@ export class PlayerMovementService {
         const reachableTiles: Position[] = [];
         const allPaths: Path[] = [];
 
-        if (!this.isPlayerValid(player) || !grid || !speed) return { reachableTiles: [] };
+        if (!grid || speed === undefined || !player.position) {
+            return { reachableTiles: [] };
+        };
+        if (!this.isPlayerValid(player)) {
+            if (!this.getIsIceAdjacent(gridSubject, player.position)) {
+                return { reachableTiles: [] };
+            }
+        }
 
         this.initializeQueue(queue, player);
 

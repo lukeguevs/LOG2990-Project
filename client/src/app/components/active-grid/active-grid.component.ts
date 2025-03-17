@@ -56,12 +56,13 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 !this.turnService.isBlocking &&
                 this.turnService.isMyTurn() &&
                 !hasActionsLeft &&
-                !this.activeGridService.canStillMove.getValue()
+                !this.activeGridService.canStillMove.getValue() &&
+                !this.activeGridService.getIsIceAdjacent()
             ) {
                 if (!this.hasBeenCalled) {
                     this.combatService.hasActionLeftSubject.next(true);
                     this.turnService.nextTurn();
-                    this.hasBeenCalled = true;
+                    this.activeGridService.canStillMove.next(true);
                     setTimeout(() => {
                         this.hasBeenCalled = false;
                     }, 100);
@@ -74,11 +75,13 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 !this.turnService.isBlocking &&
                 this.turnService.isMyTurn() &&
                 !canStillMove &&
-                !this.combatService.getAdjacentPlayerOrDoor()
+                !this.combatService.getAdjacentPlayerOrDoor() &&
+                !this.activeGridService.getIsIceAdjacent()
             ) {
                 if (!this.hasBeenCalled) {
                     this.combatService.hasActionLeftSubject.next(true);
                     this.turnService.nextTurn();
+                    this.activeGridService.canStillMove.next(true);
                     this.hasBeenCalled = true;
                     setTimeout(() => {
                         this.hasBeenCalled = false;
@@ -113,6 +116,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     onTileDoubleClick(event: Position) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
+        this.activeGridService.deselectPlayer();
         if (this.combatService.isActionClicked) {
             if (this.isDoor(x, y)) {
                 const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;

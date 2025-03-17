@@ -10,6 +10,7 @@ import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
+
 @Injectable({
     providedIn: 'root',
 })
@@ -154,6 +155,17 @@ export class ActiveGridService implements OnDestroy {
         return this.playerMovementService.highlightedPath.positions.find((t) => t.x === position.x && t.y === position.y);
     }
 
+    getIsIceAdjacent() {
+        return this.playerMovementService.getIsIceAdjacent(this.gridSubject, this.turnService.playerLastPosition);
+    }
+
+    deselectPlayer() {
+        this._selectedPlayer = undefined;
+        this._selectedPosition = undefined;
+        this.playerMovementService.reachableTiles = [];
+        this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
+    }
+
     private selectPlayer(position: Position): void {
         const grid = this._gridSubject.value;
         if (!grid) return;
@@ -169,13 +181,6 @@ export class ActiveGridService implements OnDestroy {
             this._selectedPosition = position;
             this.playerMovementService.getReachableTiles(this._gridSubject, this._selectedPlayer);
         }
-    }
-
-    private deselectPlayer() {
-        this._selectedPlayer = undefined;
-        this._selectedPosition = undefined;
-        this.playerMovementService.reachableTiles = [];
-        this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
     }
 
     private moveSelectedPlayer(path: Path): void {
