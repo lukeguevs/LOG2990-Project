@@ -68,6 +68,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
             this.combatService.getCombatWinner().subscribe((winnerId) => {
                 const player = this.staticPlayers.find((p) => p.id === winnerId);
                 if (player) {
+                    console.log(player);
                     player.victories = (player.victories ?? 0) + 1;
                     this.staticPlayers = [...this.staticPlayers];
                 }

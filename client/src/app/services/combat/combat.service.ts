@@ -195,6 +195,7 @@ export class CombatService {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             if (data.message === CombatResults.ATTACK_DEFEATED) {
                 const winnerId = data.gameState?.players[0].id;
+                console.log(winnerId);
                 this._combatWinner.next(winnerId);
             }
         });
