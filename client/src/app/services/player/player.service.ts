@@ -11,7 +11,6 @@ import {
     CreateGameResponse,
     KickPayload,
     Player,
-    RoomData,
     SelectAvatarResponse,
     SocketPayload,
     SocketResponse,
@@ -23,6 +22,7 @@ import { Observable, Subject, takeUntil } from 'rxjs';
     providedIn: 'root',
 })
 export class PlayerService implements OnDestroy {
+    private _avatar: string;
     private _player: Player = {
         name: '',
         id: '',
@@ -43,6 +43,9 @@ export class PlayerService implements OnDestroy {
     ) {
         this.setupListeners();
         this.isInitialized = true;
+    }
+    get avatar() {
+        return this._avatar;
     }
     get player() {
         return this._player;
@@ -93,6 +96,7 @@ export class PlayerService implements OnDestroy {
         this.http.post<SelectAvatarResponse>(`${GAME_ROOM_URL}/selectAvatar`, { roomId: this._roomId, player: this._player }).subscribe({
             next: (response) => {
                 this._player = response.player;
+                if (response.player.avatar) this._avatar = response.player.avatar;
                 this.updateAvatars();
                 this.router.navigate(['/loading/', this.roomId]).then();
             },
@@ -124,10 +128,6 @@ export class PlayerService implements OnDestroy {
     }
     updateAvatars() {
         this.socketService.sendMessage<SocketPayload>(GameRoomEvents.AvatarUpdate, { roomId: this._roomId });
-    }
-    getAvatarImagePath(avatarName: string): string {
-        const playerAvatar = AVATARS.find((avatar) => avatar.name === avatarName);
-        return playerAvatar ? playerAvatar.image : 'assets/avatar_png/yang.png';
     }
     kickPlayer(player: string) {
         this.socketService.sendMessage<KickPayload>(GameRoomEvents.KickPlayer, { player, roomId: this._roomId });
@@ -168,15 +168,6 @@ export class PlayerService implements OnDestroy {
         this.socketService.on<SocketResponse>(GameRoomEvents.KickUpdate, (data) => {
             this.reset();
             if (data.message) this.router.navigate(['/home']).then(() => this.alertService.alert(data.message as string));
-        });
-        this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (room) => {
-            if (room.players) {
-                for (const player of room.players) {
-                    if (!this._player.avatar && this._player.id === player.id) {
-                        this._player = player;
-                    }
-                }
-            }
         });
     }
     private reset() {

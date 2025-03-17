@@ -153,16 +153,6 @@ describe('PlayerPanelComponent', () => {
         expect(component.maxLife).toEqual(MAX_STAT);
     });
 
-    it('should get avatar image path from playerService', () => {
-        const avatarName = 'test-avatar';
-        mockPlayerService.getAvatarImagePath.and.returnValue('path/to/avatar.png');
-
-        const result = component.getAvatarImagePath(avatarName);
-
-        expect(mockPlayerService.getAvatarImagePath).toHaveBeenCalledWith(avatarName);
-        expect(result).toBe('path/to/avatar.png');
-    });
-
     it('should update actionsLeft when combatService emits hasActionLeftSubject', () => {
         mockCombatService.hasActionLeftSubject.next(true);
         expect(component.actionsLeft).toBe(1);
