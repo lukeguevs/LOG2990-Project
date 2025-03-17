@@ -13,13 +13,13 @@ import { LoadingPageComponent } from './loading-page.component';
 describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;
     let fixture: ComponentFixture<LoadingPageComponent>;
-    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
     let mockRouter: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
-        MOCK_PLAYERService = jasmine.createSpyObj(
+        mockPlayerService = jasmine.createSpyObj(
             'PlayerService',
             ['startGame', 'updateRoom', 'toggleLock', 'quitGame', 'addVirtualPlayer', 'kickPlayer'],
             {
@@ -35,7 +35,7 @@ describe('LoadingPageComponent', () => {
         await TestBed.configureTestingModule({
             imports: [PlayerCardComponent, LoadingPageComponent],
             providers: [
-                { provide: PlayerService, useValue: MOCK_PLAYERService },
+                { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: Router, useValue: mockRouter },
                 { provide: AlertService, useValue: mockAlertService },
@@ -65,11 +65,11 @@ describe('LoadingPageComponent', () => {
     it('should toggle lock state on calling onLock()', () => {
         component.isLocked = false;
         component.onLock();
-        expect(MOCK_PLAYERService.toggleLock).toHaveBeenCalled();
+        expect(mockPlayerService.toggleLock).toHaveBeenCalled();
     });
 
     it('should navigate to home and disconnect if roomId is empty on ngOnInit', fakeAsync(() => {
-        Object.defineProperty(MOCK_PLAYERService, 'roomId', { get: () => '' });
+        Object.defineProperty(mockPlayerService, 'roomId', { get: () => '' });
         component.ngOnInit();
         tick();
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
@@ -105,7 +105,7 @@ describe('LoadingPageComponent', () => {
     it('should update players list when kicking a player', () => {
         component.players = [{ id: '1' }, { id: '2' }] as Player[];
         component.onKick({ id: '1' } as Player);
-        expect(MOCK_PLAYERService.kickPlayer).toHaveBeenCalledWith('1');
+        expect(mockPlayerService.kickPlayer).toHaveBeenCalledWith('1');
     });
 
     it('should listen to room updates and apply changes', () => {
@@ -147,16 +147,16 @@ describe('LoadingPageComponent', () => {
         component.players = [];
         component.maxPlayers = MAX_PLAYERS_4;
         component.onChooseVirtualPlayerType(VirtualPlayerTypes.AGRESSIVE as VirtualPlayerTypes);
-        expect(MOCK_PLAYERService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.AGRESSIVE);
+        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.AGRESSIVE);
     });
 
     it('should call playerService.quitGame() when leaveGame() is called', () => {
         component.leaveGame();
-        expect(MOCK_PLAYERService.quitGame).toHaveBeenCalled();
+        expect(mockPlayerService.quitGame).toHaveBeenCalled();
     });
     it('should call playerService.startGame() when startGame() is called', () => {
         component.startGame();
-        expect(MOCK_PLAYERService.startGame).toHaveBeenCalled();
+        expect(mockPlayerService.startGame).toHaveBeenCalled();
     });
     it('should handle startGame event', fakeAsync(() => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

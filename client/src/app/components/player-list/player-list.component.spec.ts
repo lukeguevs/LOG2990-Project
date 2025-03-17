@@ -10,7 +10,7 @@ describe('PlayerListComponent', () => {
     let component: PlayerListComponent;
     let fixture: ComponentFixture<PlayerListComponent>;
     let mockTurnService: jasmine.SpyObj<TurnService>;
-    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
 
     let currentTurnSubject: Subject<Player | undefined>;
     let playersSubject: Subject<Player[]>;
@@ -22,17 +22,17 @@ describe('PlayerListComponent', () => {
         quittingPlayerIdSubject = new Subject<string | undefined>();
 
         mockTurnService = jasmine.createSpyObj('TurnService', ['getCurrentTurn', 'getQuittingPlayerId']);
-        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', ['getPlayers']);
+        mockPlayerService = jasmine.createSpyObj('PlayerService', ['getPlayers']);
 
         mockTurnService.getCurrentTurn.and.returnValue(currentTurnSubject.asObservable());
-        MOCK_PLAYERService.getPlayers.and.returnValue(playersSubject.asObservable());
+        mockPlayerService.getPlayers.and.returnValue(playersSubject.asObservable());
         mockTurnService.getQuittingPlayerId.and.returnValue(quittingPlayerIdSubject.asObservable());
 
         TestBed.configureTestingModule({
             imports: [PlayerListComponent],
             providers: [
                 { provide: TurnService, useValue: mockTurnService },
-                { provide: PlayerService, useValue: MOCK_PLAYERService },
+                { provide: PlayerService, useValue: mockPlayerService },
             ],
         }).compileComponents();
 

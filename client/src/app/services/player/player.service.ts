@@ -172,8 +172,8 @@ export class PlayerService implements OnDestroy {
         this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (room) => {
             if (room.players) {
                 for (const player of room.players) {
-                    if (this.player.id === player.id) {
-                        this.player = player;
+                    if (!this._player.avatar && this._player.id === player.id) {
+                        this._player = player;
                     }
                 }
             }

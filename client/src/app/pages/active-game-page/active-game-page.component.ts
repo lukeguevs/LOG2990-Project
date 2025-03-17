@@ -81,7 +81,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.startTrackingGrid();
         this.listenerStartCombat();
     }
-    
+
     ngOnDestroy() {
         if (this.turnSubscription) {
             this.turnSubscription.unsubscribe();
@@ -92,13 +92,13 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.stopTrackingGrid();
     }
 
-    listenerStartCombat(){
+    listenerStartCombat() {
         this.combatService.onCombatStart.subscribe(() => {
             console.log('Initiated fight');
             this.vsPopUpComponent.initiateFight();
         });
     }
-    
+
     escapeAction() {
         this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ESCAPE);
     }

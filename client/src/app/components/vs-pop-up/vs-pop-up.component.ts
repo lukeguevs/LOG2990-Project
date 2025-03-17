@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choice.component';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
@@ -13,8 +13,6 @@ import { Player } from '@common/interfaces';
     styleUrl: './vs-pop-up.component.scss',
 })
 export class VsPopUpComponent {
-    @ViewChild(CombatChoiceComponent) private combatChoice!: CombatChoiceComponent;
-
     private readonly _fireBackgroundPath: string = '/assets/fire-background.gif';
     private _isVisible: boolean = false;
     private _combatInitiator?: Player;
@@ -41,12 +39,9 @@ export class VsPopUpComponent {
     initiateFight(): void {
         this._combatInitiator = this.combatService.combatInitiator;
         this._attackedPlayer = this.combatService.attackedPlayer;
+        console.log(this._combatInitiator);
+        console.log(this.attackedPlayer);
         this._isVisible = true;
-        setTimeout(() => {
-            if (this.combatChoice) {
-                this.combatChoice.startCombat();
-            }
-        }, 0);
     }
 
     getAvatarIdleAnimation(avatarName: string | undefined): string {

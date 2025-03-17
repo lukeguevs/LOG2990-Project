@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ESCAPE_PERCENTAGE } from '@common/constants';
+import { ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
 import { Actions, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
@@ -139,14 +139,14 @@ export class CombatService {
         return room.gameState;
     }
 
-    attack(attacker: Player, defender: Player, roomId:string) {
+    attack(attacker: Player, defender: Player, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const initialAttack = room.gameState.combat.initialStats.attacker.attack;
-        const initialDefense =  room.gameState.combat.initialStats.defender.defense;
+        const initialDefense = room.gameState.combat.initialStats.defender.defense;
         const attackValue = this.rollDice(initialAttack);
         const defenseValue = this.rollDice(initialDefense);
         const damage = attackValue + attacker.stats.attack;
-        const defenderLife = Math.max(0,defenseValue + defender.stats.defense - damage);
+        const defenderLife = Math.max(0, defenseValue + defender.stats.defense - damage);
         return { damage, defenderLife };
     }
 
@@ -193,7 +193,9 @@ export class CombatService {
         });
     
         if (combat && winnerId && loserId) {
-            if (winner.victories >= 3) {
+            const winner = room.players.find((p) => p.id === winnerId);
+            const loser = room.players.find((p) => p.id === loserId);
+            if (winner.victories >= WINNING_CONDITION) {
                 room.gameState.combat.finished = true;
             }
             if (winner && loser) {

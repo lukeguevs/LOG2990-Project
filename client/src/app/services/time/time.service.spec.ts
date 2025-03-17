@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { TimeService } from './time.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { TURN_TIME, COMBAT_TURN_TIME } from '@common/constants';
+import { TURN_TIME, COMBAT_TURN_TIME, COMBAT_TIME } from '@common/constants';
 import { TimerEvents } from '@common/gateway-events';
+import { TimerUpdatePayload } from '@common/interfaces';
 import { take } from 'rxjs';
 
 describe('TimeService', () => {
@@ -23,7 +24,7 @@ describe('TimeService', () => {
         service.init();
     });
 
-    const triggerTimeUpdate = (payload: unknown) => {
+    const triggerTimeUpdate = (payload: TimerUpdatePayload) => {
         const handler = socketServiceSpy.on.calls.allArgs().find((args) => args[0] === TimerEvents.TimerUpdate)?.[1];
         if (handler) handler(payload);
     };
@@ -122,7 +123,7 @@ describe('TimeService', () => {
         });
 
         it('should update time observable on TimerUpdate event', (done) => {
-            const timeUpdatePayload = { timeLeft: 50 };
+            const timeUpdatePayload: TimerUpdatePayload = { roomId: '', timeLeft: 50, isCombat: false };
             triggerTimeUpdate(timeUpdatePayload);
 
             service
@@ -130,6 +131,31 @@ describe('TimeService', () => {
                 .pipe(take(1))
                 .subscribe((time) => {
                     expect(time).toBe(timeUpdatePayload.timeLeft);
+                    done();
+                });
+        });
+    });
+
+    describe('getCombatTimeObservable', () => {
+        it('should return combat time observable with initial value as COMBAT_TIME', (done) => {
+            service
+                .getCombatTimeObservable()
+                .pipe(take(1))
+                .subscribe((time) => {
+                    expect(time).toBe(COMBAT_TIME);
+                    done();
+                });
+        });
+
+        it('should update combat time observable on TimerUpdate event', (done) => {
+            const combatTimeUpdatePayload: TimerUpdatePayload = { roomId: '', timeLeft: 30, isCombat: true };
+            triggerTimeUpdate(combatTimeUpdatePayload);
+
+            service
+                .getCombatTimeObservable()
+                .pipe(take(1))
+                .subscribe((time) => {
+                    expect(time).toBe(combatTimeUpdatePayload.timeLeft);
                     done();
                 });
         });
