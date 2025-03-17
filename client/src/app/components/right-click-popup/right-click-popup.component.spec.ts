@@ -7,7 +7,7 @@ import { RightClickPopupComponent } from './right-click-popup.component';
 describe('RightClickPopupComponent', () => {
     let component: RightClickPopupComponent;
     let fixture: ComponentFixture<RightClickPopupComponent>;
-    const mockPlayer = MOCK_PLAYERS[0];
+    const mockPlayer = { ...MOCK_PLAYERS[0] };
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -42,6 +42,7 @@ describe('RightClickPopupComponent', () => {
 
     it('should close the dialog when onClose is called', () => {
         const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (component as any).dialogRef = dialogRefSpy;
         component.onClose();
         expect(dialogRefSpy.close).toHaveBeenCalled();
@@ -49,6 +50,7 @@ describe('RightClickPopupComponent', () => {
 
     it('should close the dialog when backdrop is clicked', () => {
         const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (component as any).dialogRef = dialogRefSpy;
         component.onBackdropClick();
         expect(dialogRefSpy.close).toHaveBeenCalled();
