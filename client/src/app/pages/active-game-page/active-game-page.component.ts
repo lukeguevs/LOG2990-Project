@@ -49,12 +49,12 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         event.preventDefault();
     }
 
-    isAction(){
+    isAction() {
         this.combatService.actionClicked = true;
     }
 
-    noMoreActions(){
-        return this.combatService.noMoreActions;
+    hasActionLeft() {
+        return this.combatService.hasActionLeft;
     }
 
     getAdjacentPlayerOrDoor() {
@@ -119,7 +119,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     nextTurn() {
-        this.combatService.noMoreActions = false;
+        this.combatService.hasActionLeftSubject.next(false);
         this.turnService.nextTurn();
     }
 }
