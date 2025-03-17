@@ -123,11 +123,17 @@ describe('PlayerListComponent', () => {
     });
 
     it('should increment victories when combat winner is announced', () => {
-        const player = { id: 'player1', name: 'Player 1', victories: 2, isHost: false };
+        
+        const player = { id: 'player2', name: 'Player 2', victories: undefined, isHost: false };
         component.staticPlayers = [player];
-
-        combatWinnerSubject.next('player1');
-
-        expect(player.victories).toBe(3);
+        combatWinnerSubject.next('player2');
+    
+        expect(component.staticPlayers[0].victories).toBe(1);
+    
+        player.victories = undefined;
+    
+        combatWinnerSubject.next('player2');
+    
+        expect(component.staticPlayers[0].victories).toBe(1);
     });
 });
