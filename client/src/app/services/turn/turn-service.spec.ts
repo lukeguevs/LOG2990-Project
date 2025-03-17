@@ -210,6 +210,13 @@ describe('TurnService', () => {
         expect(mockTimeService.stopTimer).toHaveBeenCalled();
     });
 
+    it('should call startTimer when unFreezeTurn is called', () => {
+        mockTimeService.startTimer = jasmine.createSpy('startTimer');
+        turnService.unfreezeTurn(true);
+        expect(mockTimeService.startTimer).toHaveBeenCalledWith(3, true, true);
+
+    });
+
     it('should set _isPlayerMoving to true when PlayerStartedMoving event is received', () => {
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerStartedMoving)?.[1];
         if (handler) {
