@@ -210,22 +210,26 @@ export class ActiveGridService implements OnDestroy {
             .getQuittingPlayerId()
             .pipe(takeUntil(this._destroy$))
             .subscribe((playerId) => {
-                if (playerId) {
-                    const grid = this._gridSubject.value;
-                    if (grid) {
-                        for (const row of grid.board) {
-                            for (const cell of row) {
-                                if (cell.player && cell.player.id === playerId && cell.player.startingPoint) {
-                                    grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.name = '';
-                                    grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.description = '';
-                                    cell.player = undefined;
-                                }
-                            }
+                if (playerId) this.removeStartingPoint(playerId);
+            });
+    }
+
+    private removeStartingPoint(playerId: string) {
+        if (playerId) {
+            const grid = this._gridSubject.value;
+            if (grid) {
+                for (const row of grid.board) {
+                    for (const cell of row) {
+                        if (cell.player && cell.player.id === playerId && cell.player.startingPoint) {
+                            grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.name = '';
+                            grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.description = '';
+                            cell.player = undefined;
                         }
-                        this._gridSubject.next(grid);
                     }
                 }
-            });
+                this._gridSubject.next(grid);
+            }
+        }
     }
 
     private setUpMovementListeners() {
