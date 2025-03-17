@@ -51,7 +51,13 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         });
         this.activeGridService.init();
         this.combatService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
-            if (!this.turnService.isBlocking && this.turnService.isMyTurn() && !hasActionsLeft && !this.activeGridService.canStillMove.getValue()) {
+            if (
+                !this.combatService.isCombat &&
+                !this.turnService.isBlocking &&
+                this.turnService.isMyTurn() &&
+                !hasActionsLeft &&
+                !this.activeGridService.canStillMove.getValue()
+            ) {
                 if (!this.hasBeenCalled) {
                     this.combatService.hasActionLeftSubject.next(true);
                     this.turnService.nextTurn();
@@ -64,6 +70,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         });
         this.activeGridService.canStillMove.pipe(takeUntil(this._destroy$)).subscribe((canStillMove) => {
             if (
+                !this.combatService.isCombat &&
                 !this.turnService.isBlocking &&
                 this.turnService.isMyTurn() &&
                 !canStillMove &&
