@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { TURN_TIME, COMBAT_TURN_TIME } from '@common/constants';
+import { TURN_TIME, COMBAT_TURN_TIME, COMBAT_TIME } from '@common/constants';
 import { TimerEvents } from '@common/gateway-events';
 import { TimerUpdatePayload } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -11,7 +11,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class TimeService implements OnDestroy {
     private time$ = new BehaviorSubject<number | string>('--');
-    private combatTime$ = new BehaviorSubject<number>(5);
+    private combatTime$ = new BehaviorSubject<number>(COMBAT_TIME);
 
     constructor(
         private socketService: SocketService,
