@@ -43,7 +43,7 @@
     <div class="right-actions">
         <button class="button add-player"
             (click)="addVirtualPlayer()"
-            [disabled]="isLocked"
+            [disabled]="isLocked || true"
         >Ajouter joueur virtuel</button>
         @if (isVirtualPlayerTypeVisible) {
             <div class="type-prompt game-text">
