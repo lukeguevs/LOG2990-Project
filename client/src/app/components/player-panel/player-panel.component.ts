@@ -20,7 +20,7 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
     private _player: Player;
     private _iconPaths = IconPaths;
     private _actionsLeft = 1;
-    private _destroy$: Subject<void>;
+    private _destroy$ = new Subject<void>();
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
