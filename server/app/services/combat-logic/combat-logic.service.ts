@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { BASE_STAT, ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
+import { BASE_STAT, ESCAPE_PERCENTAGE, MAX_STAT, WINNING_CONDITION } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
@@ -49,7 +49,7 @@ export class CombatService {
         this.isIce(attacker.id, roomId);
         this.isIce(defender.id, roomId);
 
-        return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
+        return { gameState: room.gameState };
     }
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
@@ -60,10 +60,13 @@ export class CombatService {
         const defender = room.players.find((p) => p.id === combat.defender);
 
         if (action === Actions.ATTACK) {
-            const attackResult = this.attack(defender, roomId);
+            const attackResult = this.attack(attacker,defender, roomId);
             this.logger.log(attackResult);
-            if (attackResult.defenderLife) {
-                defender.stats.life = attackResult.defenderLife;
+            if (attackResult.attackResult) {
+                defender.stats.life =
+                attackResult.attackResult > room.gameState.combat.initialStats.defender.life
+                    ? room.gameState.combat.initialStats.defender.life
+                    : attackResult.attackResult;
                 combat.attacker = defender.id;
                 combat.defender = attacker.id;
                 [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
@@ -87,6 +90,7 @@ export class CombatService {
             if (escapeResult.success) {
                 attacker.escapeAttempts = 0;
                 defender.escapeAttempts = 0;
+                room.gameState.players = [attacker, defender];
                 this.endCombat(roomId, null, null);
                 return { message: CombatResults.ESCAPE_SUCCEEDED, gameState: room.gameState };
             } else {
@@ -101,16 +105,21 @@ export class CombatService {
         return room.gameState;
     }
 
-    private attack(defender: Player, roomId: string) {
+    private attack(attacker:Player ,defender: Player, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
-        const initialAttack = room.gameState.combat.initialStats.attacker.attack;
-        const initialDefense = room.gameState.combat.initialStats.defender.defense;
+        const isDebug = room.isDebug;
+        const initialAttack = attacker.stats.attack;
+        const initialDefense = defender.stats.defense;
         const initialDefenderLife =  defender.stats.life;
-        const attackValue = this.rollDice(initialAttack);
-        const defenseValue = this.rollDice(initialDefense);
+        const attackValue = this.rollDice(initialAttack,isDebug,true);
+        const defenseValue = this.rollDice(initialDefense,isDebug, false);
+        this.logger.log(`Life of defender: ${initialDefenderLife}`);
+        this.logger.log(`Attack dice: ${attackValue}`);
+        this.logger.log(`defense dice: ${defenseValue}`);
         const damage = attackValue + BASE_STAT;
-        const defenderLife = Math.max(0, defenseValue + BASE_STAT + initialDefenderLife  - damage);
-        return { damage, defenderLife };
+        const defenderLife = defenseValue + BASE_STAT + initialDefenderLife;
+        const attackResult = defenderLife - damage;
+        return { damage, defenderLife, attackResult };
     }
 
     private isIce(playerId: string, roomId: string) {
@@ -131,7 +140,14 @@ export class CombatService {
         }
     }
 
-    private rollDice(numDice: number): number {
+    private rollDice(numDice: number, isDebug:boolean, isAttack:boolean): number {
+        if(isDebug){
+            if(isAttack){
+                return MAX_STAT;
+            }else{
+                return 1;
+            }
+        }
         return Math.floor(Math.random() * numDice) + 1;
     }
 

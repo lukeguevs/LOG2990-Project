@@ -137,6 +137,7 @@ export class CombatService {
             if (startingPlayer === this.playerService.player.id) {
                 this.choicePopUp.emit();
             }
+            
             this.combatEnded(data);
             this._hasActionLeftSubject.next(false);
         });
@@ -173,9 +174,13 @@ export class CombatService {
 
     combatEnded(data:CombatUpdate){
         if(data.message === CombatResults.ATTACK_DEFEATED){
+            this.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
             this.alertService.announceWinner(`Winner is: ${data.gameState?.players[0].name}`)
-            this.onCombatEnded.emit();
+        } else if(data.message === CombatResults.ESCAPE_SUCCEEDED){
+            this.turnService.unfreezeTurn(false);
+            // this.alertService.notify(`${data.}`);
+            this.onCombatEnded.emit()
         }
 
     }
