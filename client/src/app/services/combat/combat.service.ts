@@ -99,7 +99,7 @@ export class CombatService {
 
     sendCombatInit(roomId: string, player: Player, action: string) {
         const defender = this._attackedPlayer;
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, targetPosition: defender?.position });
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, target: defender });
     }
 
     sendToggledDoor(position: Position, roomId: string, state: TileTypes) {
