@@ -67,11 +67,10 @@ export class CombatService {
                 defender.stats.life = attackResult.defenderLife;
                 combat.attacker = defender.id;
                 combat.defender = attacker.id;
-                [combat.initialStats.attacker, combat.initialStats.defender] = 
-                [combat.initialStats.defender, combat.initialStats.attacker];            
+                [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
                 combat.turn = defender.id;
                 return { message: CombatResults.ATTACK_NOT_DEFEATED, gameState: room.gameState, damage: attackResult.damage };
-            }else{
+            } else {
                 this.endCombat(roomId, attacker.id, defender.id);
                 attacker.victories += 1;
                 attacker.escapeAttempts = 0;
@@ -117,9 +116,9 @@ export class CombatService {
     isIce(playerId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-    
-        if (!player || player.isIceApplied) return; 
-    
+
+        if (!player || player.isIceApplied) return;
+
         const board = room.map.board;
         for (const row of board) {
             for (const cell of row) {
@@ -131,7 +130,6 @@ export class CombatService {
             }
         }
     }
-    
 
     rollDice(numDice: number): number {
         return Math.floor(Math.random() * numDice) + 1;
@@ -148,14 +146,13 @@ export class CombatService {
         const winner = room.players.find((p) => p.id === winnerId);
         const loser = room.players.find((p) => p.id === loserId);
         room.players.forEach((player) => {
-            if(player.isIceApplied){
-                player.stats.attack +=2;
-                player.stats.defense +=2;
+            if (player.isIceApplied) {
+                player.stats.attack += 2;
+                player.stats.defense += 2;
             }
-            player.isIceApplied = false; 
-        
+            player.isIceApplied = false;
         });
-    
+
         if (combat && winnerId && loserId) {
             const winner = room.players.find((p) => p.id === winnerId);
             const loser = room.players.find((p) => p.id === loserId);
