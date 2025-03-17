@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TimeService } from '@app/services/time/time.service';
@@ -12,7 +12,7 @@ import { Subscription } from 'rxjs';
     templateUrl: './combat-choice.component.html',
     styleUrl: './combat-choice.component.scss',
 })
-export class CombatChoiceComponent implements OnDestroy {
+export class CombatChoiceComponent implements OnInit, OnDestroy {
     private _isVisible: boolean = false;
     private _timeLeft: number = COMBAT_TURN_TIME;
     private _actionTaken: boolean = false;
@@ -24,6 +24,11 @@ export class CombatChoiceComponent implements OnDestroy {
         private combatService: CombatService,
         private playerService: PlayerService,
     ) {}
+
+    ngOnInit(): void {
+        console.log("WAAAAW");
+        this.listenerStartCombat();
+    }
 
     get isVisible(): boolean {
         return this._isVisible;
