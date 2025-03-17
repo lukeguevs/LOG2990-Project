@@ -121,17 +121,23 @@ describe('GameOverService', () => {
         });
     });
 
-    it('should reset game over state', () => {
+    it('should reset game over state', fakeAsync(() => {
+        const mockSnackbarRef = jasmine.createSpyObj<MatSnackBarRef<TextOnlySnackBar>>('MatSnackBarRef', ['afterDismissed']);
+        mockSnackbarRef.afterDismissed.and.returnValue(of({ dismissedByAction: true }));
+        mockAlertService.announceWinner.and.returnValue(mockSnackbarRef);
+    
         service.handleGameOver(ActiveGameEvents.GameOver, MOCK_PLAYER, MOCK_PLAYERS[0]);
-
+    
         expect(mockSocketService.disconnect).toHaveBeenCalled();
-
+    
+        tick();
+    
         service.getGameOverStatus().subscribe((status) => {
             expect(status).toBeUndefined();
         });
-
+    
         service.getWinner().subscribe((winner) => {
             expect(winner).toBeUndefined();
         });
-    });
+    }));
 });
