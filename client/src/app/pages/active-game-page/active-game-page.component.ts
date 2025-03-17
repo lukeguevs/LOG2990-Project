@@ -14,6 +14,7 @@ import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { combineLatest, Subscription } from 'rxjs';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
@@ -34,6 +35,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private turnService: TurnService,
         private gameOverService: GameOverService,
         private playerService: PlayerService,
+        private activeGridService: ActiveGridService,
     ) {}
 
     get isTurnPopupVisible() {
@@ -42,6 +44,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
 
     get isMyTurn() {
         return this._isMyTurn;
+    }
+
+    get isMoving() {
+        return this.activeGridService.isMoving;
     }
 
     onContextMenu(event: MouseEvent) {
@@ -65,8 +71,11 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
     ngOnInit() {
         this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
+            // eslint-disable-next-line no-unused-vars
             ([currentPlayer, blockPlaying]) => {
-                this._isMyTurn = this.turnService.isMyTurn();
+                if (currentPlayer && this.playerService.player.id === currentPlayer.id) {
+                    this._isMyTurn = true;
+                }
                 if (this._isMyTurn && !blockPlaying) {
                     this.showTurnPopup();
                 }
