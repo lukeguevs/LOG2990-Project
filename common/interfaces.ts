@@ -167,6 +167,7 @@ export interface TimerInfo {
     roomId: string;
     startValue?: number;
     isCombat?: boolean;
+    isCombatOver?: boolean;
 }
 
 export interface Coords {

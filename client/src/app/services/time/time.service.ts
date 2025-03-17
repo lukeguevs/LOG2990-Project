@@ -22,13 +22,14 @@ export class TimeService implements OnDestroy {
         this.setupListeners();
     }
 
-    startTimer(startValue?: number, isCombat: boolean = false) {
+    startTimer(startValue?: number, isCombat: boolean = false, isCombatOver?: boolean) {
         const roomId = this.playerService.roomId;
         if (roomId) {
             this.socketService.sendMessage(TimerEvents.StartTimer, {
                 roomId,
                 startValue: startValue ?? (isCombat ? COMBAT_TURN_TIME : TURN_TIME),
                 isCombat,
+                isCombatOver,
             });
         }
     }

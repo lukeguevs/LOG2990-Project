@@ -10,7 +10,7 @@ export class TimerService implements OnModuleDestroy {
     protected timers = new Map<string, Timers>();
 
     startTimer(info: TimerInfo, server: Server) {
-        const { roomId, startValue = TURN_TIME, isCombat = false } = info;
+        const { roomId, startValue = TURN_TIME, isCombat = false, isCombatOver } = info;
         const tickRate = isCombat ? COMBAT_TICK : TICK_TIME;
 
         if (this.timers.has(roomId)) return;
@@ -23,7 +23,7 @@ export class TimerService implements OnModuleDestroy {
             if (counter === 0) {
                 clearInterval(interval);
                 this.timers.delete(roomId);
-                const turnEnd = startValue === TURN_TIME;
+                const turnEnd = startValue === TURN_TIME || isCombatOver;
                 setTimeout(() => {
                     server.to(roomId).emit(TimerEvents.TimerEnd, { roomId, isCombat, turnEnd });
                 }, tickRate);
