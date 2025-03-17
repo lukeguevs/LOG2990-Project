@@ -36,14 +36,6 @@ export enum TimerEvents{
     ResetTimer = 'reset-timer',
 }
 
-export enum CombatTimerEvents{
-    StartTimer = 'combat-start-timer',
-    StopTimer = 'combat-stop-timer',
-    TimerUpdate = 'combat-timer-update',
-    TimerEnd = 'combat-timer-end',
-    ResetTimer = 'combat-reset-timer',
-}
-
 export enum DebugEvents {
     ToggleDebug = 'debug',
 }
