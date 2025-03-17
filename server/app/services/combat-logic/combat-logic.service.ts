@@ -12,7 +12,6 @@ export class CombatService {
     ) {}
 
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
-        const room = this.gameRoomService.rooms.get(roomId);
         if (target && target.id !== playerId) {
             const result = this.startCombat(playerId, target.id, roomId);
             return { message: CombatResults.COMBAT_STARTED, result };
@@ -143,8 +142,6 @@ export class CombatService {
     endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
-        const winner = room.players.find((p) => p.id === winnerId);
-        const loser = room.players.find((p) => p.id === loserId);
         room.players.forEach((player) => {
             if (player.isIceApplied) {
                 player.stats.attack += 2;
