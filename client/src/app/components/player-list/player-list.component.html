@@ -1,7 +1,7 @@
 <div class="player-list-container">
     <span>Joueurs</span>
     <div class="player-list">
-        @for (player of players; track player.id;) {
+        @for (player of staticPlayers; track player.id;) {
             <div class="player-status">
                 <span class="currentTurn" [ngClass]="{'hidden': player.id !== currentTurn?.id}">Actif</span>
             </div>

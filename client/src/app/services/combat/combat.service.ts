@@ -73,6 +73,10 @@ export class CombatService {
         });
     }
 
+    getCombatWinner() {
+        return this._combatWinner.asObservable();
+    }
+
     startTrackingGrid(): void {
         this._gridSubscription = this.activeGrid.grid$.subscribe((grid) => {
             if (grid) {
@@ -169,8 +173,11 @@ export class CombatService {
     }
 
     setupCombatWinnerListener() {
-        this.socketService.on<string>(ActiveGameEvents.CombatWin, (data) => {
-            this._combatWinner.next(data);
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+            if (data.success === 'attackDefeated') {
+                const winnerId = data.gameState?.players[0].id;
+                this._combatWinner.next(winnerId);
+            }
         });
     }
 
