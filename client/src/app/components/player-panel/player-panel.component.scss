@@ -9,11 +9,12 @@
 }
 
 .player-card {
-    color: solid white;
-    border-radius: 1vmin;
+    color: white;
+    border: 2px solid white; /* White border */
+    border-radius: 3vmin;
     overflow: hidden;
-    width: 40vmin;
-    height: 43vmin;
+    width: 36vmin;
+    height: 37vmin;
     display: flex;
     flex-direction: column;
     text-align: left;
