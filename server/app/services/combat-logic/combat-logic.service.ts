@@ -11,35 +11,6 @@ export class CombatService {
         private logger: Logger,
     ) {}
 
-    // handleOpenDoor(targetPosition?: Position) {
-    //     if (!targetPosition) return { error: 'Target position is required' };
-
-    //     const door = this.gameState.doors.find((d) => d.position.x === targetPosition.x && d.position.y === targetPosition.y);
-    //     if (door && door.state === DoorState.CLOSED) {
-    //         door.state = DoorState.OPEN;
-    //         return { success: 'Door opened', gameState: this.gameState };
-    //     } else {
-    //         return { error: 'No door at this position or already open' };
-    //     }
-    // }
-
-    // handleCloseDoor(targetPosition?: Position) {
-    //     if (!targetPosition) return { error: 'Target position is required' };
-
-    //     const door = this.gameState.doors.find((d) => d.position.x === targetPosition.x && d.position.y === targetPosition.y);
-    //     if (door && door.state === DoorState.OPEN) {
-    //         const playersAtDoor = this.gameState.players.filter((p) => p.position.x === targetPosition.x && p.position.y === targetPosition.y);
-    //         if (playersAtDoor.length === 0) {
-    //             door.state = DoorState.CLOSED;
-    //             return { success: 'Door closed', gameState: this.gameState };
-    //         } else {
-    //             return { error: 'Cannot close door, players are on this tile' };
-    //         }
-    //     } else {
-    //         return { error: 'No open door at this position' };
-    //     }
-    // }
-
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
         const room = this.gameRoomService.rooms.get(roomId);
         if (target && target.id !== playerId) {
