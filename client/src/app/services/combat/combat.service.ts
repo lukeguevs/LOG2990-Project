@@ -20,6 +20,7 @@ export class CombatService {
     private _isAction: boolean = false;
     private _combatInitiator: Player | undefined = undefined;
     private _attackedPlayer: Player | undefined = undefined;
+    private _combatWinner = new BehaviorSubject<string | undefined>(undefined);
     private _hasActionLeftSubject = new BehaviorSubject<boolean>(true);
     private _gridSubscription: Subscription | undefined = undefined;
     private _turnSubscription: Subscription;
@@ -70,6 +71,10 @@ export class CombatService {
                 this._combatInitiator = player;
             }
         });
+    }
+
+    getCombatWinner() {
+        return this._combatWinner.asObservable();
     }
 
     startTrackingGrid(): void {
@@ -165,6 +170,15 @@ export class CombatService {
     toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
             this.onToggledDoor(gridSubject, data);
+        });
+    }
+
+    setupCombatWinnerListener() {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+            if (data.success === 'attackDefeated') {
+                const winnerId = data.gameState?.players[0].id;
+                this._combatWinner.next(winnerId);
+            }
         });
     }
 

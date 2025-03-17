@@ -24,7 +24,8 @@ export enum ActiveGameEvents {
     NoMorePlayers = 'noMorePlayers',
     PlayerDisconnect = 'playerDisconnect',
     ToggledDoor = "toggledDoor",
-    DoorUpdate = 'doorUpdated'
+    DoorUpdate = 'doorUpdated',
+    CombatWin = 'combatWin'
 }
 
 export enum TimerEvents{

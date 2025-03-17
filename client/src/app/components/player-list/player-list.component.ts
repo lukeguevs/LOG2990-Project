@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { Player } from '@common/interfaces';
@@ -13,12 +14,13 @@ import { Subscription } from 'rxjs';
     standalone: true,
 })
 export class PlayerListComponent implements OnDestroy, OnInit {
-    players: Player[] = [];
+    staticPlayers: Player[] = [];
     disconnectedPlayers: Player[] = [];
     currentTurn: Player | undefined;
     subscription: Subscription = new Subscription();
 
     constructor(
+        private combatService: CombatService,
         private turnService: TurnService,
         private playerService: PlayerService,
     ) {}
@@ -32,7 +34,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
     }
 
     isPlayerDisconnected(playerId: string): boolean {
-        if (!this.players.length) return false;
+        if (!this.staticPlayers.length) return false;
         return this.disconnectedPlayers.some((p) => p.id === playerId);
     }
 
@@ -46,20 +48,29 @@ export class PlayerListComponent implements OnDestroy, OnInit {
         );
         this.subscription.add(
             this.playerService.getPlayers().subscribe({
-                next: (players) => {
-                    if (this.players.length === 0) {
-                        this.players = [...players];
+                next: (staticPlayers) => {
+                    if (this.staticPlayers.length === 0) {
+                        this.staticPlayers = [...staticPlayers];
                     }
                 },
             }),
         );
         this.subscription.add(
             this.turnService.getQuittingPlayerId().subscribe((playerId) => {
-                const player = this.players.find((p) => p.id === playerId);
+                const player = this.staticPlayers.find((p) => p.id === playerId);
                 if (player) {
                     this.disconnectedPlayers.push(player);
                 }
             }),
+        );
+
+        this.subscription.add(
+            this.combatService.getCombatWinner().subscribe((winnerId) => {
+                const player = this.staticPlayers.find((p) => p.id === winnerId);
+                if (player?.victories) {
+                    player.victories++;
+                }
+            })
         );
     }
 }
