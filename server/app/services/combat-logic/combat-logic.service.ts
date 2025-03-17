@@ -107,7 +107,7 @@ export class CombatService {
         return room.gameState;
     }
 
-    attack(attacker: Player, defender: Player, roomId: string) {
+    private attack(attacker: Player, defender: Player, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const initialAttack = room.gameState.combat.initialStats.attacker.attack;
         const initialDefense = room.gameState.combat.initialStats.defender.defense;
@@ -118,7 +118,7 @@ export class CombatService {
         return { damage, defenderLife };
     }
 
-    isIce(playerId: string, roomId: string) {
+    private isIce(playerId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
     
@@ -137,16 +137,16 @@ export class CombatService {
     }
     
 
-    rollDice(numDice: number): number {
+    private rollDice(numDice: number): number {
         return Math.floor(Math.random() * numDice) + 1;
     }
 
-    escape() {
+    private escape() {
         const escapeChance = Math.random() < ESCAPE_PERCENTAGE;
         return escapeChance ? { success: true } : { success: false };
     }
 
-    endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
+    private endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
         const winner = room.players.find((p) => p.id === winnerId);

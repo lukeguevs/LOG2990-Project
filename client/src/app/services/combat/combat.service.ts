@@ -20,6 +20,7 @@ export class CombatService {
     private _isAction: boolean = false;
     private _combatInitiator: Player | undefined = undefined;
     private _attackedPlayer: Player | undefined = undefined;
+    private _combatWinner = new BehaviorSubject<string | undefined>(undefined);
     private _hasActionLeftSubject = new BehaviorSubject<boolean>(true);
     private _gridSubscription: Subscription | undefined = undefined;
     private _grid: Grid;
@@ -164,6 +165,12 @@ export class CombatService {
     toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
             this.onToggledDoor(gridSubject, data);
+        });
+    }
+
+    setupCombatWinnerListener() {
+        this.socketService.on<string>(ActiveGameEvents.CombatWin, (data) => {
+            this._combatWinner.next(data);
         });
     }
 
