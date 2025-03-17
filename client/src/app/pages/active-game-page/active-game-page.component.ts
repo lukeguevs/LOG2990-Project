@@ -73,13 +73,16 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
     ngOnInit() {
         this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
+            // We want current turn events but not the argument given
+            // eslint-disable-next-line no-unused-vars
             ([_, blockPlaying]) => {
-            this._isMyTurn = this.turnService.isMyTurn();
-            if (this._isMyTurn && !blockPlaying) {
-                this.resetSpeed(this.turnService.playerLastPosition);
-                this.showTurnPopup();
-            }
-        });
+                this._isMyTurn = this.turnService.isMyTurn();
+                if (this._isMyTurn && !blockPlaying) {
+                    this.resetSpeed(this.turnService.playerLastPosition);
+                    this.showTurnPopup();
+                }
+            },
+        );
         this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
