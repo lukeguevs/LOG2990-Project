@@ -4,12 +4,12 @@
         <div class="vs-content">
             <div class="fighter left">
                 @if(combatInitiator?.avatar){
-                <img [src]="getAvatarAnimation(combatInitiator?.avatar)" alt="Joueur 1" /> }
+                <img [src]="getAvatarIdleAnimation(combatInitiator?.avatar)" alt="Joueur 1" /> }
             </div>
             <div class="vs-animation">VS</div>
             <div class="fighter right">
                 @if(attackedPlayer?.avatar){
-                <img [src]="getAvatarAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored" /> }
+                <img [src]="getAvatarIdleAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored" /> }
             </div>
         </div>
     </div>

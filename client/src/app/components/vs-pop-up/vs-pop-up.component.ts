@@ -44,18 +44,18 @@ export class VsPopUpComponent {
         this._isVisible = true;
         setTimeout(() => {
             if (this.combatChoice) {
-                this.combatChoice.isVisible = true;
+                this.combatChoice.startCombat();
             }
         }, 0);
     }
 
-    getAvatarAnimation(avatarName: string | undefined): string {
+    getAvatarIdleAnimation(avatarName: string | undefined): string {
         if (avatarName) {
             const avatar = AVATARS.find((a) => a.name === avatarName);
             if (avatar) {
-                return avatar.animation;
+                return avatar.idle;
             }
         }
-        return 'assets/avatar_gif/archer.gif';
+        return 'assets/avatar_idle/archer.gif';
     }
 }
