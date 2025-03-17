@@ -4,12 +4,10 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { AlertService } from '@app/services/alert/alert.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
 import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
-import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid} from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
