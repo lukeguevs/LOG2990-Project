@@ -99,7 +99,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     isDoor(rowIndex: number, colIndex: number) {
         const tile = this._grid.board[rowIndex][colIndex].tile;
-        return tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR;
+        return (
+            (tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR) &&
+            this.isMyTurn() &&
+            !this.grid.board[rowIndex][colIndex].player &&
+            this.getIsAction() &&
+            this.getAdjacentPlayers(rowIndex, colIndex) &&
+            this.hasActionsLeft()
+        );
     }
 
     getTileImage(rowIndex: number, colIndex: number) {
@@ -150,6 +157,21 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
         return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
+    }
+
+    hasActionsLeft() {
+        return this.combatService.hasActionLeft;
+    }
+
+    canCombat(rowIndex: number, colIndex: number) {
+        return (
+            this.grid.board[rowIndex][colIndex].canCombat &&
+            this.grid.board[rowIndex][colIndex].player &&
+            this.isMyTurn() &&
+            this.getIsAction() &&
+            this.getAdjacentPlayers(rowIndex, colIndex) &&
+            this.hasActionsLeft()
+        );
     }
 
     private openInfo(data: string, event: MouseEvent) {
