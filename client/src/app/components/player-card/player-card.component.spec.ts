@@ -7,19 +7,19 @@ import { PlayerCardComponent } from './player-card.component';
 describe('PlayerCardComponent', () => {
     let component: PlayerCardComponent;
     let fixture: ComponentFixture<PlayerCardComponent>;
-    let mockPlayerService: jasmine.SpyObj<PlayerService>;
+    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
 
     beforeEach(async () => {
         spyOn(window, 'alert').and.callFake(() => {
             return;
         });
-        mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
+        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', [], {
             player: { isHost: false, name: 'TestPlayer' },
         });
 
         await TestBed.configureTestingModule({
             imports: [PlayerCardComponent],
-            providers: [{ provide: PlayerService, useValue: mockPlayerService }],
+            providers: [{ provide: PlayerService, useValue: MOCK_PLAYERService }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(PlayerCardComponent);
@@ -67,7 +67,7 @@ describe('PlayerCardComponent', () => {
 
     it('should check if current player is host', () => {
         expect(component.isHost()).toBeFalse();
-        mockPlayerService.player.isHost = true;
+        MOCK_PLAYERService.player.isHost = true;
         expect(component.isHost()).toBeTrue();
     });
 

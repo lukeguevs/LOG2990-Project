@@ -1,10 +1,10 @@
+import { MOCK_ROOM_ID, MOCK_ROOMS } from '@app/constants/test-consts';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { MOCK_ROOM_ID, MOCK_ROOMS } from '@app/constants/test-consts';
 import { GAME_DATA } from '@common/constants.spec';
+import { ItemTypes, TileTypes } from '@common/enums';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StartGameService } from './start-game.service';
-import { ItemTypes, TileTypes } from '@common/enums';
 
 describe('StartGameService', () => {
     let service: StartGameService;
@@ -55,11 +55,11 @@ describe('StartGameService', () => {
         ];
         boardService.getGameById = jest.fn().mockResolvedValue(game);
 
-        const mockPlayers = [
+        const MOCK_PLAYERS = [
             { id: '1', name: 'Player1' },
             { id: '2', name: 'Player2' },
         ];
-        gameRoom.rooms.get = jest.fn().mockReturnValue({ players: mockPlayers });
+        gameRoom.rooms.get = jest.fn().mockReturnValue({ players: MOCK_PLAYERS });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         jest.spyOn(service as any, 'shuffleArray').mockImplementation((arr) => arr);
 
@@ -69,12 +69,12 @@ describe('StartGameService', () => {
         expect(gameRoom.setStartingPoints).toHaveBeenCalledWith(
             MOCK_ROOM_ID,
             expect.objectContaining({ x: 0, y: 0 }),
-            expect.objectContaining(mockPlayers[0]),
+            expect.objectContaining(MOCK_PLAYERS[0]),
         );
         expect(gameRoom.setStartingPoints).toHaveBeenCalledWith(
             MOCK_ROOM_ID,
             expect.objectContaining({ x: 0, y: 1 }),
-            expect.objectContaining(mockPlayers[1]),
+            expect.objectContaining(MOCK_PLAYERS[1]),
         );
 
         expect(game.board[0][2].item.name).toBe('');

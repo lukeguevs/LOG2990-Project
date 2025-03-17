@@ -1,10 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { TurnService } from './turn-service';
-import { Server } from 'socket.io';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { MOCK_PLAYERS, mockRoom, RANDOM_FRACTION2 } from '@common/constants.spec';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Player, RoomData } from '@common/interfaces';
-import { mockPlayers, mockRoom, RANDOM_FRACTION2 } from '@common/constants.spec';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server } from 'socket.io';
+import { TurnService } from './turn-service';
 
 describe('TurnService', () => {
     let turnService: TurnService;
@@ -42,7 +42,7 @@ describe('TurnService', () => {
 
     describe('findRoomFromClient', () => {
         it('should return roomId if client exists', () => {
-            const playerId = mockPlayers[0].id;
+            const playerId = MOCK_PLAYERS[0].id;
 
             const result = turnService.findRoomFromClient(playerId);
 
@@ -58,8 +58,8 @@ describe('TurnService', () => {
 
     describe('nextTurn', () => {
         it('should change the turn to the next player', () => {
-            const player1: Player = mockPlayers[0];
-            const player2: Player = mockPlayers[1];
+            const player1: Player = MOCK_PLAYERS[0];
+            const player2: Player = MOCK_PLAYERS[1];
             room.players = [player1, player2];
             room.currentTurn = player1;
 
@@ -72,15 +72,15 @@ describe('TurnService', () => {
         });
 
         it('should loop to the first player if the last player finishes their turn', () => {
-            room.players = [mockPlayers[0], mockPlayers[1]];
-            room.currentTurn = mockPlayers[1];
+            room.players = [MOCK_PLAYERS[0], MOCK_PLAYERS[1]];
+            room.currentTurn = MOCK_PLAYERS[1];
 
             roomsMap.set(roomId, room);
 
             const result = turnService.nextTurn(roomId);
 
-            expect(result).toBe(mockPlayers[0]);
-            expect(room.currentTurn).toBe(mockPlayers[0]);
+            expect(result).toBe(MOCK_PLAYERS[0]);
+            expect(room.currentTurn).toBe(MOCK_PLAYERS[0]);
         });
 
         it('should return undefined if room does not exist', () => {
@@ -90,7 +90,7 @@ describe('TurnService', () => {
         });
 
         it('should return undefined if no current turn is set', () => {
-            room.players = [...mockPlayers];
+            room.players = [...MOCK_PLAYERS];
             room.currentTurn = null;
 
             roomsMap.set(roomId, room);
@@ -103,64 +103,64 @@ describe('TurnService', () => {
 
     describe('handlePlayerQuit', () => {
         it('should remove player from the room and emit events', () => {
-            room.players = mockPlayers;
-            room.currentTurn = mockPlayers[0];
+            room.players = MOCK_PLAYERS;
+            room.currentTurn = MOCK_PLAYERS[0];
 
             roomsMap.set(roomId, room);
 
-            const result = turnService.handlePlayerQuit(roomId, mockPlayers[2].id, server);
+            const result = turnService.handlePlayerQuit(roomId, MOCK_PLAYERS[2].id, server);
 
             expect(result).toBe(true);
             expect(room.players.length).toBe(2);
-            expect(room.players[0]).toBe(mockPlayers[0]);
+            expect(room.players[0]).toBe(MOCK_PLAYERS[0]);
             expect(server.to).toHaveBeenCalledWith(roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
-            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerDisconnect, { playerId: mockPlayers[2].id });
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerDisconnect, { playerId: MOCK_PLAYERS[2].id });
         });
 
         it('should return false if the roomId does not exist', () => {
             roomsMap.delete('room1');
-            const result = turnService.handlePlayerQuit('room1', mockPlayers[0].id, server);
+            const result = turnService.handlePlayerQuit('room1', MOCK_PLAYERS[0].id, server);
             expect(result).toBe(false);
         });
 
         it('should delete the room and emit NoMorePlayers if only 1 player remains', () => {
-            room.players = [mockPlayers[0], mockPlayers[1]];
-            room.currentTurn = mockPlayers[0];
+            room.players = [MOCK_PLAYERS[0], MOCK_PLAYERS[1]];
+            room.currentTurn = MOCK_PLAYERS[0];
 
             roomsMap.set(roomId, room);
 
-            turnService.handlePlayerQuit(roomId, mockPlayers[1].id, server);
+            turnService.handlePlayerQuit(roomId, MOCK_PLAYERS[1].id, server);
 
             expect(roomsMap.has(roomId)).toBeFalsy();
             expect(server.to).toHaveBeenCalledWith(roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.NoMorePlayers, {
-                player: mockPlayers[0],
+                player: MOCK_PLAYERS[0],
             });
         });
 
         it('should not trigger next turn if the currentTurn id does not exist', () => {
-            room.players = mockPlayers;
+            room.players = MOCK_PLAYERS;
             room.currentTurn = undefined;
 
             roomsMap.set(roomId, room);
 
             const nextTurnSpy = jest.spyOn(turnService, 'nextTurn');
 
-            turnService.handlePlayerQuit(roomId, mockPlayers[0].id, server);
+            turnService.handlePlayerQuit(roomId, MOCK_PLAYERS[0].id, server);
 
             expect(nextTurnSpy).not.toHaveBeenCalled();
         });
 
         it('should trigger next turn if the quitting player was the current player', () => {
-            room.players = mockPlayers;
-            room.currentTurn = mockPlayers[0];
+            room.players = MOCK_PLAYERS;
+            room.currentTurn = MOCK_PLAYERS[0];
 
             roomsMap.set(roomId, room);
 
             const nextTurnSpy = jest.spyOn(turnService, 'nextTurn');
 
-            turnService.handlePlayerQuit(roomId, mockPlayers[0].id, server);
+            turnService.handlePlayerQuit(roomId, MOCK_PLAYERS[0].id, server);
 
             expect(nextTurnSpy).toHaveBeenCalledWith(roomId);
             expect(server.to).toHaveBeenCalledWith(roomId);
@@ -168,7 +168,7 @@ describe('TurnService', () => {
         });
 
         it('should do nothing if room does not exist', () => {
-            turnService.handlePlayerQuit('nonExistentRoom', mockPlayers[0].id, server);
+            turnService.handlePlayerQuit('nonExistentRoom', MOCK_PLAYERS[0].id, server);
 
             expect(server.to).not.toHaveBeenCalled();
             expect(server.emit).not.toHaveBeenCalled();
@@ -184,8 +184,8 @@ describe('TurnService', () => {
 
         it('should set the first player based on maxSpeed when both players have stats and different maxSpeed', () => {
             const players = [
-                { ...mockPlayers[0], stats: { ...mockPlayers[0].stats, maxSpeed: 10 } },
-                { ...mockPlayers[1], stats: { ...mockPlayers[1].stats, maxSpeed: 20 } },
+                { ...MOCK_PLAYERS[0], stats: { ...MOCK_PLAYERS[0].stats, maxSpeed: 10 } },
+                { ...MOCK_PLAYERS[1], stats: { ...MOCK_PLAYERS[1].stats, maxSpeed: 20 } },
             ];
 
             room.players = players;
@@ -200,8 +200,8 @@ describe('TurnService', () => {
 
         it('should set the first player randomly when both players have stats and same maxSpeed', () => {
             const players = [
-                { ...mockPlayers[0], stats: { ...mockPlayers[0].stats, maxSpeed: 10 } },
-                { ...mockPlayers[1], stats: { ...mockPlayers[1].stats, maxSpeed: 10 } },
+                { ...MOCK_PLAYERS[0], stats: { ...MOCK_PLAYERS[0].stats, maxSpeed: 10 } },
+                { ...MOCK_PLAYERS[1], stats: { ...MOCK_PLAYERS[1].stats, maxSpeed: 10 } },
             ];
 
             room.players = players;
@@ -218,8 +218,8 @@ describe('TurnService', () => {
 
         it('should set the first player randomly when both players do not have stats', () => {
             const players = [
-                { ...mockPlayers[0], stats: undefined },
-                { ...mockPlayers[1], stats: undefined },
+                { ...MOCK_PLAYERS[0], stats: undefined },
+                { ...MOCK_PLAYERS[1], stats: undefined },
             ];
 
             room.players = players;
@@ -235,7 +235,7 @@ describe('TurnService', () => {
         });
 
         it('should return undefined if room does not exist', () => {
-            const result = turnService.setFirstTurn('nonExistentRoom', mockPlayers);
+            const result = turnService.setFirstTurn('nonExistentRoom', MOCK_PLAYERS);
 
             expect(result).toBeUndefined();
         });

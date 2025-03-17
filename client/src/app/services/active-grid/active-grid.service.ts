@@ -9,9 +9,7 @@ import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition } from
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { TILE_COST } from '@common/constants';
 import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
-
 @Injectable({
     providedIn: 'root',
 })
@@ -123,7 +121,7 @@ export class ActiveGridService implements OnDestroy {
                 if (cell.player) {
                     return cell.player;
                 } else {
-                    return `Tuile: ${cell.tile} \n Coùt de déplacement: ${TILE_COST.get(cell.tile)}`;
+                    return cell.tile;
                 }
             }
         }

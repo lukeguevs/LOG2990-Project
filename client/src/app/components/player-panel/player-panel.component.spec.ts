@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PlayerPanelComponent } from './player-panel.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { Player } from '@common/interfaces';
-import { ActiveGameEvents } from '@common/gateway-events';
 import { MAX_STAT } from '@common/constants';
 import { Directions } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { Player } from '@common/interfaces';
+import { PlayerPanelComponent } from './player-panel.component';
 
 describe('PlayerPanelComponent', () => {
     let component: PlayerPanelComponent;
     let fixture: ComponentFixture<PlayerPanelComponent>;
-    let mockPlayerService: jasmine.SpyObj<PlayerService>;
+    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockPlayer: Player;
 
@@ -34,7 +34,7 @@ describe('PlayerPanelComponent', () => {
             escapeAttempts: 0,
         };
 
-        mockPlayerService = jasmine.createSpyObj('PlayerService', ['getAvatarImagePath'], {
+        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', ['getAvatarImagePath'], {
             player: mockPlayer,
         });
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
@@ -42,7 +42,7 @@ describe('PlayerPanelComponent', () => {
         await TestBed.configureTestingModule({
             imports: [PlayerPanelComponent],
             providers: [
-                { provide: PlayerService, useValue: mockPlayerService },
+                { provide: PlayerService, useValue: MOCK_PLAYERService },
                 { provide: SocketService, useValue: mockSocketService },
             ],
         }).compileComponents();
@@ -138,8 +138,8 @@ describe('PlayerPanelComponent', () => {
     });
 
     it('should return MAX_STAT when maxLife is not defined', () => {
-        mockPlayerService.player = mockPlayer;
-        if (mockPlayerService.player.stats) mockPlayerService.player.stats.maxLife = undefined;
+        MOCK_PLAYERService.player = mockPlayer;
+        if (MOCK_PLAYERService.player.stats) MOCK_PLAYERService.player.stats.maxLife = undefined;
 
         fixture.detectChanges();
 
@@ -148,11 +148,11 @@ describe('PlayerPanelComponent', () => {
 
     it('should get avatar image path from playerService', () => {
         const avatarName = 'test-avatar';
-        mockPlayerService.getAvatarImagePath.and.returnValue('path/to/avatar.png');
+        MOCK_PLAYERService.getAvatarImagePath.and.returnValue('path/to/avatar.png');
 
         const result = component.getAvatarImagePath(avatarName);
 
-        expect(mockPlayerService.getAvatarImagePath).toHaveBeenCalledWith(avatarName);
+        expect(MOCK_PLAYERService.getAvatarImagePath).toHaveBeenCalledWith(avatarName);
         expect(result).toBe('path/to/avatar.png');
     });
 });
