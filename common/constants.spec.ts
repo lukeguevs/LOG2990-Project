@@ -252,8 +252,6 @@ export const mockRoom: RoomData = {
         name: 'string',
     },
 };
-
-export const RANDOM_FRACTION1 = 0.4;
 export const RANDOM_FRACTION2 = 0.6;
 
 export const TIME_BELOW_THRESHOLD = 3;
