@@ -23,6 +23,7 @@ export class ActiveGridService implements OnDestroy {
     private _isMoving: boolean;
     private isFirstMove = true;
     private _isDebug = false;
+    private _canStillMove = new BehaviorSubject<boolean>(true);
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
@@ -51,6 +52,10 @@ export class ActiveGridService implements OnDestroy {
 
     get isDebug() {
         return this._isDebug;
+    }
+
+    get canStillMove() {
+        return this._canStillMove;
     }
 
     set isDebug(isDebug: boolean) {
@@ -238,7 +243,11 @@ export class ActiveGridService implements OnDestroy {
         });
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
-            this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition);
+            this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition).then(() => {
+                if (data.player.stats) {
+                    this._canStillMove.next(data.player.stats?.speed !== 0 || this.playerMovementService.reachableTiles.length !== 0);
+                }
+            });
         });
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {

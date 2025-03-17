@@ -7,6 +7,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { AlertService } from '@app/services/alert/alert.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TURN_DELAY, TURN_TIME } from '@common/constants';
+import { Position } from '@common/types';
 
 @Injectable({
     providedIn: 'root',
@@ -19,6 +20,7 @@ export class TurnService implements OnDestroy {
     private _blockPlaying$ = new BehaviorSubject<boolean>(false);
     private _currentTimerSubscription: Subscription;
     private _isTurn: boolean = false;
+    private _playerLastPosition: Position;
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
@@ -26,8 +28,15 @@ export class TurnService implements OnDestroy {
         private timeService: TimeService,
     ) {}
 
+    get isBlocking() {
+        return this._blockPlaying$.getValue();
+    }
     get blockPlaying(): Observable<boolean> {
         return this._blockPlaying$.asObservable();
+    }
+
+    get playerLastPosition() {
+        return this._playerLastPosition;
     }
 
     init() {
@@ -81,8 +90,9 @@ export class TurnService implements OnDestroy {
                         this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId });
                     });
                 return;
+            } else {
+                this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId });
             }
-            this.socketService.sendMessage(ActiveGameEvents.NextTurn, { roomId });
         }
     }
     private setupTurnListener() {
@@ -117,6 +127,10 @@ export class TurnService implements OnDestroy {
     private setupPlayerMovingListener() {
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
             this._isPlayerMoving.next(true);
+        });
+
+        this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
+            this._playerLastPosition = data.nextPosition;
         });
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {

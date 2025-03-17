@@ -15,6 +15,7 @@ import { Player } from '@common/interfaces';
 import { combineLatest, Subscription } from 'rxjs';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { Position } from '@common/types';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
@@ -72,16 +73,13 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
     ngOnInit() {
         this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
-            // eslint-disable-next-line no-unused-vars
-            ([currentPlayer, blockPlaying]) => {
-                if (currentPlayer && this.playerService.player.id === currentPlayer.id) {
-                    this._isMyTurn = true;
-                }
-                if (this._isMyTurn && !blockPlaying) {
-                    this.showTurnPopup();
-                }
-            },
-        );
+            ([_, blockPlaying]) => {
+            this._isMyTurn = this.turnService.isMyTurn();
+            if (this._isMyTurn && !blockPlaying) {
+                this.resetSpeed(this.turnService.playerLastPosition);
+                this.showTurnPopup();
+            }
+        });
         this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
@@ -110,10 +108,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         });
     }
 
-    listenerTriggerNextTurn() {
-        this.hasActionLeft()
-    }
-
     escapeAction() {
         this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ESCAPE);
     }
@@ -134,7 +128,20 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     nextTurn() {
-        this.combatService.hasActionLeftSubject.next(false);
+        this.combatService.hasActionLeftSubject.next(true);
         this.turnService.nextTurn();
+    }
+    private resetSpeed(position: Position) {
+        if (!position) {
+            return;
+        }
+        const grid = this.activeGridService.gridSubject.getValue();
+        if (grid && grid.board[position.x][position.y].player) {
+            const player = grid.board[position.x][position.y].player;
+            if (player && player.stats && player.stats.maxSpeed) {
+                player.stats.speed = player.stats.maxSpeed;
+                grid.board[position.x][position.y].player = player;
+            }
+        }
     }
 }

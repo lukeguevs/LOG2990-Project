@@ -10,7 +10,7 @@ import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
 import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-active-grid',
@@ -26,6 +26,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     protected readonly itemImageMap = ITEM_IMAGE_MAP;
     private _grid: Grid;
     private _activeGrid: Subscription;
+    private _destroy$ = new Subject<void>();
+    private hasBeenCalled = false;
 
     constructor(
         private activeGridService: ActiveGridService,
@@ -48,12 +50,43 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             }
         });
         this.activeGridService.init();
+        this.combatService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
+            if (!this.turnService.isBlocking && this.turnService.isMyTurn() && !hasActionsLeft && !this.activeGridService.canStillMove.getValue()) {
+                if (!this.hasBeenCalled) {
+                    this.combatService.hasActionLeftSubject.next(true);
+                    this.turnService.nextTurn();
+                    this.hasBeenCalled = true;
+                    setTimeout(() => {
+                        this.hasBeenCalled = false;
+                    }, 100);
+                }
+            }
+        });
+        this.activeGridService.canStillMove.pipe(takeUntil(this._destroy$)).subscribe((canStillMove) => {
+            if (
+                !this.turnService.isBlocking &&
+                this.turnService.isMyTurn() &&
+                !canStillMove &&
+                !this.combatService.getAdjacentPlayerOrDoor()
+            ) {
+                if (!this.hasBeenCalled) {
+                    this.combatService.hasActionLeftSubject.next(true);
+                    this.turnService.nextTurn();
+                    this.hasBeenCalled = true;
+                    setTimeout(() => {
+                        this.hasBeenCalled = false;
+                    }, 100);
+                }
+            }
+        });
     }
 
     ngOnDestroy() {
         if (this._activeGrid) {
             this._activeGrid.unsubscribe();
         }
+        this._destroy$.next();
+        this._destroy$.complete();
         this.activeGridService.ngOnDestroy();
         this.combatService.turnOffListeners();
     }
