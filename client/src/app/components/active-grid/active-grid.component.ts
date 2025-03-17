@@ -51,44 +51,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         });
         this.activeGridService.init();
         this.combatService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
-            if (
-                !this.combatService.isCombat &&
-                !this.turnService.isBlocking &&
-                this.turnService.isMyTurn() &&
-                !hasActionsLeft &&
-                !this.activeGridService.canStillMove.getValue() &&
-                !this.activeGridService.getIsIceAdjacent() &&
-                !(this.turnService.timeLeft === 0)
-            ) {
-                if (!this.hasBeenCalled) {
-                    this.combatService.hasActionLeftSubject.next(true);
-                    this.turnService.nextTurn();
-                    this.activeGridService.canStillMove.next(true);
-                    setTimeout(() => {
-                        this.hasBeenCalled = false;
-                    }, 100);
-                }
+            if (this.shouldEndTurn(hasActionsLeft)) {
+                this.handleEndTurn();
             }
         });
+    
         this.activeGridService.canStillMove.pipe(takeUntil(this._destroy$)).subscribe((canStillMove) => {
-            if (
-                !this.combatService.isCombat &&
-                !this.turnService.isBlocking &&
-                this.turnService.isMyTurn() &&
-                !canStillMove &&
-                !this.combatService.getAdjacentPlayerOrDoor() &&
-                !this.activeGridService.getIsIceAdjacent() &&
-                !(this.turnService.timeLeft === 0)
-            ) {
-                if (!this.hasBeenCalled) {
-                    this.combatService.hasActionLeftSubject.next(true);
-                    this.turnService.nextTurn();
-                    this.activeGridService.canStillMove.next(true);
-                    this.hasBeenCalled = true;
-                    setTimeout(() => {
-                        this.hasBeenCalled = false;
-                    }, 100);
-                }
+            if (this.shouldEndTurn(canStillMove)) {
+                this.handleEndTurn();
             }
         });
     }
@@ -222,5 +192,30 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     private openInfo(data: string, event: MouseEvent) {
         this.alertService.tileInfo(data, event);
+    }
+
+    private shouldEndTurn(condition: boolean): boolean {
+        return (
+            !condition &&
+            !this.combatService.isCombat &&
+            !this.turnService.isBlocking &&
+            this.turnService.isMyTurn() &&
+            !this.activeGridService.getIsIceAdjacent() &&
+            !this.combatService.getAdjacentPlayerOrDoor() &&
+            !(this.turnService.timeLeft === 0)
+        );
+    }
+
+    private handleEndTurn(): void {
+        if (!this.hasBeenCalled) {
+            this.combatService.hasActionLeftSubject.next(true);
+            this.turnService.nextTurn();
+            this.activeGridService.canStillMove.next(true);
+            this.hasBeenCalled = true;
+    
+            setTimeout(() => {
+                this.hasBeenCalled = false;
+            }, 100);
+        }
     }
 }
