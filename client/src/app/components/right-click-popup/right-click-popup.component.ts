@@ -7,6 +7,7 @@ import { AVATARS } from '@common/avatar';
     selector: 'app-right-click-popup',
     templateUrl: './right-click-popup.component.html',
     styleUrls: ['./right-click-popup.component.scss'],
+    standalone: true,
 })
 export class RightClickPopupComponent implements OnInit {
     playerImage: string | undefined = undefined;
