@@ -9,7 +9,6 @@ import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition } from
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { TILE_COST } from '@common/constants';
 import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
 
 @Injectable({
@@ -25,6 +24,7 @@ export class ActiveGridService implements OnDestroy {
     private _isMoving: boolean;
     private isFirstMove = true;
     private _isDebug = false;
+    private _canStillMove = new BehaviorSubject<boolean>(true);
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
@@ -53,6 +53,10 @@ export class ActiveGridService implements OnDestroy {
 
     get isDebug() {
         return this._isDebug;
+    }
+
+    get canStillMove() {
+        return this._canStillMove;
     }
 
     set isDebug(isDebug: boolean) {
@@ -123,7 +127,7 @@ export class ActiveGridService implements OnDestroy {
                 if (cell.player) {
                     return cell.player;
                 } else {
-                    return `Tuile: ${cell.tile} \n Coùt de déplacement: ${TILE_COST.get(cell.tile)}`;
+                    return cell.tile;
                 }
             }
         }
@@ -151,6 +155,24 @@ export class ActiveGridService implements OnDestroy {
         return this.playerMovementService.highlightedPath.positions.find((t) => t.x === position.x && t.y === position.y);
     }
 
+    getIsIceAdjacent() {
+        return this.playerMovementService.getIsIceAdjacent(this.gridSubject, this.turnService.playerLastPosition);
+    }
+
+    deselectPlayer() {
+        this._selectedPlayer = undefined;
+        this._selectedPosition = undefined;
+        this.playerMovementService.reachableTiles = [];
+        this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
+    }
+
+    isOpposingPlayer(position: Position) {
+        const grid = this._gridSubject.value;
+        if (!grid) return false;
+        const player = grid.board[position.x][position.y].player;
+        return player && player.id !== this.turnService.playerId;
+    }
+
     private selectPlayer(position: Position): void {
         const grid = this._gridSubject.value;
         if (!grid) return;
@@ -166,13 +188,6 @@ export class ActiveGridService implements OnDestroy {
             this._selectedPosition = position;
             this.playerMovementService.getReachableTiles(this._gridSubject, this._selectedPlayer);
         }
-    }
-
-    private deselectPlayer() {
-        this._selectedPlayer = undefined;
-        this._selectedPosition = undefined;
-        this.playerMovementService.reachableTiles = [];
-        this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
     }
 
     private moveSelectedPlayer(path: Path): void {
@@ -212,22 +227,26 @@ export class ActiveGridService implements OnDestroy {
             .getQuittingPlayerId()
             .pipe(takeUntil(this._destroy$))
             .subscribe((playerId) => {
-                if (playerId) {
-                    const grid = this._gridSubject.value;
-                    if (grid) {
-                        for (const row of grid.board) {
-                            for (const cell of row) {
-                                if (cell.player && cell.player.id === playerId && cell.player.startingPoint) {
-                                    grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.name = '';
-                                    grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.description = '';
-                                    cell.player = undefined;
-                                }
-                            }
+                if (playerId) this.removeStartingPoint(playerId);
+            });
+    }
+
+    private removeStartingPoint(playerId: string) {
+        if (playerId) {
+            const grid = this._gridSubject.value;
+            if (grid) {
+                for (const row of grid.board) {
+                    for (const cell of row) {
+                        if (cell.player && cell.player.id === playerId && cell.player.startingPoint) {
+                            grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.name = '';
+                            grid.board[cell.player.startingPoint.x][cell.player.startingPoint.y].item.description = '';
+                            cell.player = undefined;
                         }
-                        this._gridSubject.next(grid);
                     }
                 }
-            });
+                this._gridSubject.next(grid);
+            }
+        }
     }
 
     private setUpMovementListeners() {
@@ -236,7 +255,11 @@ export class ActiveGridService implements OnDestroy {
         });
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
-            this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition);
+            this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition).then(() => {
+                if (data.player.stats) {
+                    this._canStillMove.next(data.player.stats?.speed !== 0 || this.playerMovementService.reachableTiles.length !== 0);
+                }
+            });
         });
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {

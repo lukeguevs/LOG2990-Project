@@ -20,29 +20,29 @@ describe('GameLogicGateway', () => {
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
-        providers: [
-            GameLogicGateway,
-            {
-                provide: CombatService,
-                useValue: {
-                // Mock methods of CombatService if needed
+            providers: [
+                GameLogicGateway,
+                {
+                    provide: CombatService,
+                    useValue: {
+                        // Mock methods of CombatService if needed
+                    },
                 },
-            },
-            {
-                provide: MovementService,
-                useValue: { 
-                    delay: jest.fn(),
-                    decreaseSpeed: jest.fn(),
+                {
+                    provide: MovementService,
+                    useValue: {
+                        delay: jest.fn(),
+                        decreaseSpeed: jest.fn(),
+                    },
                 },
-            },
-            {
-                provide: TurnService,
-                useValue: { 
-                    nextTurn: jest.fn(),
+                {
+                    provide: TurnService,
+                    useValue: {
+                        nextTurn: jest.fn(),
+                    },
                 },
-            },
-            Logger,
-        ],
+                Logger,
+            ],
         }).compile();
 
         gateway = module.get<GameLogicGateway>(GameLogicGateway);
@@ -83,14 +83,20 @@ describe('GameLogicGateway', () => {
                 grid,
             };
 
-        await gateway.handleMovePlayer(movePlayerData);
+            await gateway.handleMovePlayer(movePlayerData);
 
-        expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
-        expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, { player: movePlayerData.player, nextPosition: movePlayerData.path.positions[0] });
-        expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, { player: movePlayerData.player, nextPosition: movePlayerData.path.positions[1] });
-        expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, {
+                player: movePlayerData.player,
+                nextPosition: movePlayerData.path.positions[0],
+            });
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, {
+                player: movePlayerData.player,
+                nextPosition: movePlayerData.path.positions[1],
+            });
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
 
-        expect(movePlayerData.player.lastDirection).toBe(Directions.RIGHT);
+            expect(movePlayerData.player.lastDirection).toBe(Directions.RIGHT);
         });
 
         it('should call movement delay and decreaseSpeed for each position', async () => {
@@ -120,13 +126,13 @@ describe('GameLogicGateway', () => {
             },
             grid,
         } as MovePlayer;
-    
+
         jest.spyOn(movementService, 'delay').mockResolvedValue(null);
-    
+
         await gateway.handleMovePlayer(data);
-    
+
         expect(data.player.lastDirection).toBe(Directions.LEFT);
-    });    
+    });
 
     describe('handleEndTurn', () => {
         it('should emit TurnUpdate with the next player', () => {
@@ -142,9 +148,9 @@ describe('GameLogicGateway', () => {
 
         it('should log a warning if no active player is found', () => {
             const socketPayload = { roomId: 'room1' };
-            
+
             gateway.handleEndTurn(socketPayload);
-            
+
             expect(Logger.prototype.warn).toHaveBeenCalledWith('No active player found for room room1');
         });
     });

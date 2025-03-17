@@ -3,25 +3,26 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, Grid, Player, PlayerAction } from '@common/interfaces';
-import { BehaviorSubject, Subscription } from 'rxjs';
 import { Actions, TileTypes } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatUpdate, Grid, Player, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class CombatService {
-    isCombat: boolean = false;
-    actionClicked: boolean = false;
-    noMoreActions: boolean = false;
-    isAction: boolean = false;
-    combatInitiator: Player | undefined = undefined;
-    attackedPlayer: Player | undefined = undefined;
-    onNewTurn = new EventEmitter<void>();
-    private gridSubscription: Subscription | undefined = undefined;
-    private grid: Grid;
+    onCombatStart = new EventEmitter<void>();
+    choicePopUp = new EventEmitter<void>();
+    private _isCombat: boolean = false;
+    private _isActionClicked: boolean = false;
+    private _isAction: boolean = false;
+    private _combatInitiator: Player | undefined = undefined;
+    private _attackedPlayer: Player | undefined = undefined;
+    private _hasActionLeftSubject = new BehaviorSubject<boolean>(true);
+    private _gridSubscription: Subscription | undefined = undefined;
+    private _grid: Grid;
 
     constructor(
         private activeGrid: ActiveGridService,
@@ -32,33 +33,64 @@ export class CombatService {
         this.listenForTurnChanges();
     }
 
+    get isCombat() {
+        return this._isCombat;
+    }
+    get isActionClicked() {
+        return this._isActionClicked;
+    }
+
+    get combatInitiator() {
+        return this._combatInitiator;
+    }
+
+    get attackedPlayer() {
+        return this._attackedPlayer;
+    }
+
+    get hasActionLeft() {
+        return this._hasActionLeftSubject.getValue();
+    }
+
+    get hasActionLeftSubject() {
+        return this._hasActionLeftSubject;
+    }
+
+    set isActionClicked(isClicked: boolean) {
+        this._isActionClicked = isClicked;
+    }
+
+    set isCombat(isCombat: boolean) {
+        this._isCombat = isCombat;
+    }
+
     getCurrentPlayer() {
         this.turnService.getCurrentTurn().subscribe((player) => {
             if (player) {
-                this.combatInitiator = player;
+                this._combatInitiator = player;
             }
         });
     }
 
     startTrackingGrid(): void {
-        this.gridSubscription = this.activeGrid.grid$.subscribe((grid) => {
+        this._gridSubscription = this.activeGrid.grid$.subscribe((grid) => {
             if (grid) {
-                this.grid = grid;
+                this._grid = grid;
                 this.checkAdjacentPlayersOrDoors(grid);
             }
         });
     }
 
     stopTrackingGrid(): void {
-        if (this.gridSubscription) {
-            this.gridSubscription.unsubscribe();
-            this.gridSubscription = undefined;
+        if (this._gridSubscription) {
+            this._gridSubscription.unsubscribe();
+            this._gridSubscription = undefined;
         }
     }
 
     getAdjacentPlayerOrDoor(): boolean {
-        this.checkAdjacentPlayersOrDoors(this.grid);
-        return this.isAction;
+        this.checkAdjacentPlayersOrDoors(this._grid);
+        return this._isAction;
     }
 
     sendCombatAction(roomId: string, player: Player, action: Actions.ATTACK | Actions.ESCAPE) {
@@ -66,34 +98,85 @@ export class CombatService {
     }
 
     sendCombatInit(roomId: string, player: Player, action: string) {
-        const defender = this.attackedPlayer;
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, targetPosition: defender?.position });
+        const defender = this._attackedPlayer;
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, target: defender });
     }
 
     sendToggledDoor(position: Position, roomId: string, state: TileTypes) {
-        const isOpened = state === TileTypes.OPENED_DOOR;
-        this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
+        if (this._hasActionLeftSubject.value) {
+            const isOpened = state === TileTypes.OPENED_DOOR;
+            this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
+        }
     }
 
     onToggledDoor(gridSubject: BehaviorSubject<Grid | undefined>, data: { position: Position; isOpened: boolean }) {
         const grid = gridSubject.getValue() as Grid;
         grid.board[data.position.x][data.position.y].tile = data.isOpened ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
         gridSubject.next(grid);
-        this.noMoreActions = true;
+        this._hasActionLeftSubject.next(false);
     }
 
     onCombatUpdate() {
-        this.socketService.on<CombatAction>(ActiveGameEvents.CombatUpdate, (data) => {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
-            this.noMoreActions = true;
+            const startingPlayer = data.gameState?.combat?.turn;
+            console.log(data.success);
+            console.log(startingPlayer);
+            if (startingPlayer === this.playerService.player.id) {
+                console.log("skibidi? rizz?")
+                    this.choicePopUp.emit();
+            }
+            
+            this._hasActionLeftSubject.next(false);
         });
     }
 
     onCombatStarted() {
-        this.socketService.on<PlayerAction>(ActiveGameEvents.CombatInitiated, (data) => {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
             console.log('Combat event received:', data);
-            this.noMoreActions = true;
+            const startingPlayer = data.result?.gameState?.combat?.turn;
+            const players = data.result?.gameState?.players as Player[];
+            const combatInitiator = data.result?.gameState.combat?.attacker;
+            this._combatInitiator = players.find((player) => player.id === combatInitiator);
+            const attackedPlayer = data.result?.gameState.combat?.defender;
+            this._attackedPlayer = players.find((player) => player.id === attackedPlayer);
+            console.log(startingPlayer);
+            if (players && this.playerService.player.id) {
+                const isPlayerInGame = players.some((player) => player.id === this.playerService.player.id);
+
+                if (isPlayerInGame) {
+                    console.log('message emitted');
+                    this.onCombatStart.emit();
+                }
+
+                if (startingPlayer === this.playerService.player.id) {
+                    console.log('choice popup');
+                    setTimeout(() => {
+                        this.choicePopUp.emit();
+                    }, 0);
+                }
+            }
+
+            this._hasActionLeftSubject.next(false);
         });
+    }
+
+    toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
+        this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
+            this.onToggledDoor(gridSubject, data);
+        });
+    }
+
+    setupListeners(gridSubject: BehaviorSubject<Grid | undefined>) {
+        this.onCombatStarted();
+        this.onCombatUpdate();
+        this.toggleDoorListener(gridSubject);
+    }
+
+    turnOffListeners() {
+        this.socketService.off(ActiveGameEvents.DoorUpdate);
+        this.socketService.off(ActiveGameEvents.CombatInitiated);
+        this.socketService.off(ActiveGameEvents.CombatUpdate);
     }
 
     isSpecificPlayerAdjacent(rowIndex: number, colIndex: number, playerId: string, grid: Grid): boolean {
@@ -118,18 +201,17 @@ export class CombatService {
 
     private listenForTurnChanges() {
         this.turnService.onNewTurn.subscribe(() => {
-            console.log("Turn changed! Resetting combat state.");
-            this.noMoreActions = false;
+            this._hasActionLeftSubject.next(true);
         });
     }
 
     private checkAdjacentPlayersOrDoors(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
         if (!playerPosition) {
-            this.combatInitiator = undefined;
-            this.attackedPlayer = undefined;
-            this.isAction = false;
-            this.actionClicked = false;
+            this._combatInitiator = undefined;
+            this._attackedPlayer = undefined;
+            this._isAction = false;
+            this._isActionClicked = false;
             return;
         }
 
@@ -143,7 +225,7 @@ export class CombatService {
         ];
 
         this.getCurrentPlayer();
-        this.isAction = false;
+        this._isAction = false;
 
         adjacentPositions.forEach((pos) => {
             if (this.isValidPosition(pos.row, pos.col, grid)) {
@@ -152,20 +234,20 @@ export class CombatService {
                 const hasDoor = tile.tile === TileTypes.DOOR || tile.tile === TileTypes.OPENED_DOOR;
 
                 if (hasPlayer) {
-                    this.attackedPlayer = tile.player as Player;
+                    this._attackedPlayer = tile.player as Player;
                     tile.canCombat = true;
-                    this.isAction = true;
+                    this._isAction = true;
                 }
 
                 if (hasDoor) {
-                    this.isAction = true;
+                    this._isAction = true;
                 }
             }
         });
 
-        if (!this.isAction) {
-            this.isCombat = false;
-            this.attackedPlayer = undefined;
+        if (!this._isAction) {
+            this._isCombat = false;
+            this._attackedPlayer = undefined;
         }
     }
 

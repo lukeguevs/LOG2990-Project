@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { Directions, TileTypes } from '@common/enums';
+import { AddToQueueParams, Grid, Neighbor, Path, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
+import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
-import { AddToQueueParams, Grid, Neighbor, Path, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
-import { Directions, TileTypes } from '@common/enums';
-import { GAME_DATA, mockPlayers } from '@common/constants.spec';
-import { Position } from '@common/types';
 
 describe('PlayerMovementService - Specific Function Tests', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
-    const player: Player = mockPlayers[0];
+    const player: Player = MOCK_PLAYERS[0];
 
     beforeEach(() => {
         TestBed.configureTestingModule({});

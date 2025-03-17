@@ -1,14 +1,14 @@
+import { TILE_COST } from '@common/constants';
+import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { TileTypes } from '@common/enums';
+import { Grid } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MovementService } from './movement-logic.service';
-import { TILE_COST } from '@common/constants';
-import { Grid } from '@common/interfaces';
-import { TileTypes } from '@common/enums';
-import { GAME_DATA, mockPlayers } from '@common/constants.spec';
 
 describe('MovementService', () => {
     let service: MovementService;
     const grid = GAME_DATA as Grid;
-    let player = mockPlayers[0];
+    let player = MOCK_PLAYERS[0];
     const position = { x: 0, y: 0 };
 
     beforeEach(async () => {
@@ -17,7 +17,7 @@ describe('MovementService', () => {
         }).compile();
 
         service = module.get<MovementService>(MovementService);
-        player = mockPlayers[0];
+        player = MOCK_PLAYERS[0];
     });
 
     describe('decreaseSpeed', () => {

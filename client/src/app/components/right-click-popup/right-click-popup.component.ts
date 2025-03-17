@@ -1,19 +1,20 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Player } from '@common/interfaces';
-import { AVATARS } from '@common/avatar'; // Assuming you have this for avatars
+import { AVATARS } from '@common/avatar';
 
 @Component({
     selector: 'app-right-click-popup',
     templateUrl: './right-click-popup.component.html',
     styleUrls: ['./right-click-popup.component.scss'],
+    standalone: true,
 })
 export class RightClickPopupComponent implements OnInit {
     playerImage: string | undefined = undefined;
     displayText: string | undefined = undefined;
 
     constructor(
-        public dialogRef: MatDialogRef<RightClickPopupComponent>,
+        private dialogRef: MatDialogRef<RightClickPopupComponent>,
         @Inject(MAT_DIALOG_DATA) public data: string | Player,
     ) {}
 
