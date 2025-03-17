@@ -84,7 +84,7 @@ button:disabled:hover {
     grid-row:3;
     width: 25vmin;
     position: relative;
-    left: 15%;
+    left: 20%;
     bottom: 15%;
 }
 #quit:hover {
@@ -111,8 +111,9 @@ button:disabled:hover {
 .list {
     grid-column: 3;
     grid-row: 3;
-    position: relative;
-    bottom: 300%;
+    position: absolute;
+    top: 40%;
+    left: 81%;
     padding-right: 1vmin;
     padding-left: 2vmin;
 }
