@@ -27,18 +27,18 @@ export interface Door {
     position: Position;
 }
 export interface Combat {
-  attacker: string;
-  defender: string;
-  turn: string;
-  initialStats: {
-      attacker: { life: number };
-      defender: { life: number };
-  };
-  finished?: boolean;
+    attacker: string;
+    defender: string;
+    turn: string;
+    initialStats: {
+        attacker: { life: number };
+        defender: { life: number };
+    };
+    finished?: boolean;
 }
 export interface GameState {
-  players: Player[];
-  combat?: Combat;
+    players: Player[];
+    combat?: Combat;
 }
 
 export interface RoomData {
@@ -160,7 +160,6 @@ export interface TimerEndPayload extends SocketPayload {
     isCombat?: boolean;
 }
 
-
 export interface TimerInfo {
     roomId: string;
     startValue?: number;
@@ -210,11 +209,19 @@ export interface SelectAvatarResponse {
     player: Player;
 }
 
-export interface PlayerAction extends SocketPayload{
+export interface PlayerAction extends SocketPayload {
     roomId: string;
     playerId: string;
     action: Actions;
     targetPosition: Position;
+}
+
+export interface CombatUpdate extends SocketPayload {
+    success?: string;
+    error?: string;
+    gameState?: GameState;
+    damage?: number;
+    result?: {gameState:GameState, success: string} 
 }
 
 export interface CombatAction {
@@ -248,5 +255,5 @@ export interface TurnUpdate {
 
 export interface ToggleDoor {
     position: Position;
-    isOpened: boolean
+    isOpened: boolean;
 }

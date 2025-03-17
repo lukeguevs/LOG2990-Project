@@ -5,7 +5,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { Actions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, Grid, Player, PlayerAction, ToggleDoor } from '@common/interfaces';
+import { CombatUpdate, Grid, Player, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
 
@@ -14,6 +14,7 @@ import { BehaviorSubject, Subscription } from 'rxjs';
 })
 export class CombatService {
     onCombatStart = new EventEmitter<void>();
+    choicePopUp = new EventEmitter<void>();
     private _isCombat: boolean = false;
     private _isActionClicked: boolean = false;
     private _isAction: boolean = false;
@@ -114,32 +115,50 @@ export class CombatService {
     }
 
     onCombatUpdate() {
-        this.socketService.on<CombatAction>(ActiveGameEvents.CombatUpdate, (data) => {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
             this._hasActionLeftSubject.next(false);
         });
     }
 
     onCombatStarted() {
-        this.socketService.on<PlayerAction>(ActiveGameEvents.CombatInitiated, (data) => {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
             console.log('Combat event received:', data);
+            const startingPlayer = data.result?.gameState?.combat?.turn;
+            const players = data.result?.gameState?.players;
+            console.log(players);
+            console.log(startingPlayer);
+            if (players && this.playerService.player.id) {
+                const isPlayerInGame = players.some((player) => player.id === this.playerService.player.id);
+
+                if (isPlayerInGame) {
+                    console.log('message emitted');
+                    this.onCombatStart.emit();
+                }
+
+                if (startingPlayer === this.playerService.player.id) {
+                    console.log('choice popup');
+                    this.choicePopUp.emit();
+                }
+            }
+
             this._hasActionLeftSubject.next(false);
         });
     }
 
     toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
-        this.onToggledDoor(gridSubject, data);
+            this.onToggledDoor(gridSubject, data);
         });
     }
 
-    setupListeners(gridSubject: BehaviorSubject<Grid | undefined>){
+    setupListeners(gridSubject: BehaviorSubject<Grid | undefined>) {
         this.onCombatStarted();
         this.onCombatUpdate();
         this.toggleDoorListener(gridSubject);
     }
 
-    turnOffListeners(){
+    turnOffListeners() {
         this.socketService.off(ActiveGameEvents.DoorUpdate);
         this.socketService.off(ActiveGameEvents.CombatInitiated);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
@@ -167,7 +186,7 @@ export class CombatService {
 
     private listenForTurnChanges() {
         this.turnService.onNewTurn.subscribe(() => {
-            console.log("Turn changed! Resetting combat state.");
+            console.log('Turn changed! Resetting combat state.');
             this._hasActionLeftSubject.next(false);
         });
     }
