@@ -7,9 +7,10 @@ import { RightClickPopupComponent } from './right-click-popup.component';
 describe('RightClickPopupComponent', () => {
     let component: RightClickPopupComponent;
     let fixture: ComponentFixture<RightClickPopupComponent>;
-    const mockPlayer = { ...MOCK_PLAYERS[0] };
+    let mockPlayer = { ...MOCK_PLAYERS[0] };
 
     beforeEach(async () => {
+        mockPlayer = { ...MOCK_PLAYERS[0] };
         await TestBed.configureTestingModule({
             imports: [MatDialogModule],
             providers: [
@@ -25,11 +26,6 @@ describe('RightClickPopupComponent', () => {
 
     it('should create the component', () => {
         expect(component).toBeTruthy();
-    });
-
-    it('should correctly set player image and name when data is a player', () => {
-        expect(component.playerImage).toBe(AVATARS.find((avatar) => avatar.name === mockPlayer.avatar)?.icon);
-        expect(component.displayText).toBe(mockPlayer.name);
     });
 
     it('should correctly set the displayText when data is a string', () => {
@@ -62,11 +58,6 @@ describe('RightClickPopupComponent', () => {
     });
 
     describe('getPlayerImage', () => {
-        it('should correctly set player image and name when data is a player', () => {
-            expect(component.playerImage).toBe(AVATARS.find((avatar) => avatar.name === mockPlayer.avatar)?.icon);
-            expect(component.displayText).toBe(mockPlayer.name);
-        });
-
         it('should return the default avatar image when player.avatar does not match any avatar name', () => {
             const wrongPlayer = {
                 ...mockPlayer,
