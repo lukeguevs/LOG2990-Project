@@ -6,13 +6,14 @@ import { CombatUpdate, Player } from '@common/interfaces';
 import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { AlertService } from '@app/services/alert/alert.service';
 import { MOCK_PLAYERS } from '@common/constants.spec';
+import { CombatResults } from '@common/enums';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GameOverService {
-    private gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
-    private winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
+    private _gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
+    private _winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
 
     constructor(
         private socketService: SocketService,
@@ -23,11 +24,11 @@ export class GameOverService {
     }
 
     getGameOverStatus() {
-        return this.gameOverSubject.asObservable();
+        return this._gameOverSubject.asObservable();
     }
 
     getWinner() {
-        return this.winnerSubject.asObservable();
+        return this._winnerSubject.asObservable();
     }
 
     handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
@@ -53,19 +54,22 @@ export class GameOverService {
     }
 
     private resetGameOverState() {
-        this.gameOverSubject.next(undefined);
-        this.winnerSubject.next(undefined);
+        this._gameOverSubject.next(undefined);
+        this._winnerSubject.next(undefined);
     }
 
     private listenForNoMorePlayers() {
         this.socketService.on<{ player: Player }>(ActiveGameEvents.NoMorePlayers, () => {
-            this.gameOverSubject.next(ActiveGameEvents.NoMorePlayers);
+            this._gameOverSubject.next(ActiveGameEvents.NoMorePlayers);
         });
     }
 
     private listenForWinner() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            
+            if (data.message === CombatResults.ATTACK_DEFEATED) {
+                const winner = data.gameState?.players[0];
+                this._winnerSubject.next(winner);
+            }
         });
     }
 }
