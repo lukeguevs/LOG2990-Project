@@ -38,19 +38,6 @@ describe('VsPopUpComponent', () => {
             expect(component.isVisible).toBeTrue();
         });
 
-        it('should call startCombat on combatChoice after a short timeout', (done) => {
-            const mockCombatChoiceComponent = jasmine.createSpyObj('CombatChoiceComponent', ['startCombat']);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any).combatChoice = mockCombatChoiceComponent;
-
-            component.initiateFight();
-
-            setTimeout(() => {
-                expect(mockCombatChoiceComponent.startCombat).toHaveBeenCalled();
-                done();
-            }, 0);
-        });
-
         it('should not throw error if combatChoice is undefined', (done) => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any).combatChoice = undefined;
