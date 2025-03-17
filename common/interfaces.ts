@@ -31,8 +31,8 @@ export interface Combat {
   defender: string;
   turn: string;
   initialStats: {
-      attacker: { life: number };
-      defender: { life: number };
+      attacker: Stats;
+      defender: Stats;
   };
   finished?: boolean;
 }
