@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ESCAPE_PERCENTAGE } from '@common/constants';
+import { ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
 import { Actions, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
@@ -56,8 +56,6 @@ export class CombatService {
     startCombat(attackerId: string, defenderId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room) return { error: 'Room not found' };
-        this.isIce(attackerId, roomId);
-        this.isIce(defenderId, roomId);
         const attacker = room.players.find((p) => p.id === attackerId);
         this.logger.log(attacker.stats.attack);
         const defender = room.players.find((p) => p.id === defenderId);
@@ -82,10 +80,12 @@ export class CombatService {
             defender: secondTurnPlayer,
             turn: firstTurnPlayer,
             initialStats: {
-                attacker: { life: firstTurnPlayer === attackerId ? attacker.stats.life : defender.stats.life },
-                defender: { life: secondTurnPlayer === attackerId ? attacker.stats.life : defender.stats.life },
+                attacker: firstTurnPlayer === attackerId ? attacker.stats : defender.stats,
+                defender: secondTurnPlayer === attackerId ? attacker.stats : defender.stats,
             },
         };
+        this.isIce(attacker.id, roomId);
+        this.isIce(defender.id, roomId);
 
         return { success: 'Combat started', gameState: room.gameState };
     }
@@ -98,9 +98,10 @@ export class CombatService {
         const defender = room.players.find((p) => p.id === combat.defender);
 
         if (action === Actions.ATTACK) {
-            const attackResult = this.attack(attacker, defender);
-            if (attackResult.success === false) {
-                defender.stats.life -= attackResult.damage;
+            const attackResult = this.attack(attacker, defender, roomId);
+            this.logger.log(attackResult);
+            if (attackResult.defenderLife) {
+                defender.stats.life = attackResult.defenderLife;
                 combat.attacker = defender.id;
                 combat.defender = attacker.id;
                 combat.turn = defender.id;
@@ -109,6 +110,8 @@ export class CombatService {
             if (defender.stats.life <= 0) {
                 this.endCombat(roomId, attacker.id, defender.id);
                 attacker.victories += 1;
+                attacker.escapeAttempts = 0;
+                defender.escapeAttempts = 0;
                 return { success: 'Attack succeeded, player defeated', gameState: room.gameState };
             }
         } else if (action === Actions.ESCAPE) {
@@ -118,9 +121,10 @@ export class CombatService {
             }
 
             const escapeResult = this.escape();
+            attacker.escapeAttempts = escapeCount + 1;
             if (escapeResult.success) {
-                attacker.escapeAttempts = escapeCount + 1;
-
+                attacker.escapeAttempts = 0;
+                defender.escapeAttempts = 0;
                 this.endCombat(roomId, null, null);
                 return { success: 'Escape succeeded, no winner', gameState: room.gameState };
             } else {
@@ -135,12 +139,15 @@ export class CombatService {
         return room.gameState;
     }
 
-    attack(attacker: Player, defender: Player) {
-        const attackValue = this.rollDice(attacker.stats.attack);
-        const defenseValue = this.rollDice(defender.stats.defense);
-        const damage = attackValue - defenseValue;
-
-        return damage > 0 ? { success: true, damage } : { success: false, damage };
+    attack(attacker: Player, defender: Player, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const initialAttack = room.gameState.combat.initialStats.attacker.attack;
+        const initialDefense = room.gameState.combat.initialStats.defender.defense;
+        const attackValue = this.rollDice(initialAttack);
+        const defenseValue = this.rollDice(initialDefense);
+        const damage = attackValue + attacker.stats.attack;
+        const defenderLife = Math.max(0, defenseValue + defender.stats.defense - damage);
+        return { damage, defenderLife };
     }
 
     isIce(playerId: string, roomId: string) {
@@ -172,7 +179,7 @@ export class CombatService {
         if (combat && winnerId && loserId) {
             const winner = room.players.find((p) => p.id === winnerId);
             const loser = room.players.find((p) => p.id === loserId);
-            if (winner.victories >= 3) {
+            if (winner.victories >= WINNING_CONDITION) {
                 room.gameState.combat.finished = true;
             }
             if (winner && loser) {

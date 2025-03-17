@@ -7,13 +7,14 @@ import { AVATARS } from '@common/avatar';
     selector: 'app-right-click-popup',
     templateUrl: './right-click-popup.component.html',
     styleUrls: ['./right-click-popup.component.scss'],
+    standalone: true,
 })
 export class RightClickPopupComponent implements OnInit {
     playerImage: string | undefined = undefined;
     displayText: string | undefined = undefined;
 
     constructor(
-        public dialogRef: MatDialogRef<RightClickPopupComponent>,
+        private dialogRef: MatDialogRef<RightClickPopupComponent>,
         @Inject(MAT_DIALOG_DATA) public data: string | Player,
     ) {}
 

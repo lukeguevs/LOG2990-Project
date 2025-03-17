@@ -17,9 +17,9 @@ import { DebugComponent } from '@app/components/debug/debug.component';
     standalone: true,
 })
 export class GameInfoComponent implements OnInit, OnDestroy {
-    playerNameTurn: string | undefined;
-    grid: Grid;
-    numberOfplayers: number = 0;
+    private _playerNameTurn: string | undefined;
+    private _grid: Grid;
+    private _numberOfPlayers: number = 0;
     private _destroy$ = new Subject<void>();
 
     constructor(
@@ -29,38 +29,51 @@ export class GameInfoComponent implements OnInit, OnDestroy {
         private socketService: SocketService,
     ) {}
 
+    get playerNameTurn() {
+        return this._playerNameTurn;
+    }
+
+    get numberOfPlayers() {
+        return this._numberOfPlayers;
+    }
+
+    get grid() {
+        return this._grid;
+    }
+
     ngOnInit(): void {
         this.activeGridService.gridSubject.pipe(takeUntil(this._destroy$)).subscribe((grid) => {
             if (grid) {
-                this.grid = grid;
+                this._grid = grid;
             }
-            this.playerService
-                .getPlayers()
-                .pipe(takeUntil(this._destroy$))
-                .subscribe({
-                    next: (players) => {
-                        this.numberOfplayers = players.length;
-                    },
-                });
-
-            this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, () => {
-                this.numberOfplayers--;
+        });
+        this.playerService
+            .getPlayers()
+            .pipe(takeUntil(this._destroy$))
+            .subscribe({
+                next: (players) => {
+                    this._numberOfPlayers = players.length;
+                },
             });
 
-            this.turnService
-                .getCurrentTurn()
-                .pipe(takeUntil(this._destroy$))
-                .subscribe({
-                    next: (playerWithTurn) => {
-                        if (playerWithTurn) {
-                            this.playerNameTurn = playerWithTurn.name;
-                        }
-                    },
-                });
+        this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, () => {
+            this._numberOfPlayers--;
         });
+
+        this.turnService
+            .getCurrentTurn()
+            .pipe(takeUntil(this._destroy$))
+            .subscribe({
+                next: (playerWithTurn) => {
+                    if (playerWithTurn) {
+                        this._playerNameTurn = playerWithTurn.name;
+                    }
+                },
+            });
     }
 
     ngOnDestroy() {
+        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
         this._destroy$.next();
         this._destroy$.complete();
     }

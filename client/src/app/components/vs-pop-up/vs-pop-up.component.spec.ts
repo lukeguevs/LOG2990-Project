@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choice.component';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
 import { MOCK_PLAYERS } from '@common/constants.spec';
@@ -39,24 +38,15 @@ describe('VsPopUpComponent', () => {
             expect(component.isVisible).toBeTrue();
         });
 
-        it('should make combatChoice visible after a short timeout', (done) => {
-            const mockCombatChoiceComponent = {
-                _isVisible: false,
-                get isVisible() {
-                    return this._isVisible;
-                },
-                set isVisible(value: boolean) {
-                    this._isVisible = value;
-                },
-            } as { _isVisible: boolean; isVisible: boolean };
+        it('should call startCombat on combatChoice after a short timeout', (done) => {
+            const mockCombatChoiceComponent = jasmine.createSpyObj('CombatChoiceComponent', ['startCombat']);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any).combatChoice = mockCombatChoiceComponent;
-            spyOnProperty(mockCombatChoiceComponent, 'isVisible', 'set').and.callThrough();
 
             component.initiateFight();
 
             setTimeout(() => {
-                expect(mockCombatChoiceComponent.isVisible).toBeTrue();
+                expect(mockCombatChoiceComponent.startCombat).toHaveBeenCalled();
                 done();
             }, 0);
         });
@@ -72,27 +62,27 @@ describe('VsPopUpComponent', () => {
         });
     });
 
-    describe('getAvatarAnimation', () => {
+    describe('getAvatarIdleAnimation', () => {
         it('should return the correct animation for a known avatar', () => {
             const avatarName = 'Yang';
             const avatar = AVATARS.find((a) => a.name === avatarName);
 
             expect(avatar).toBeDefined();
             if (avatar) {
-                const result = component.getAvatarAnimation(avatarName);
-                expect(result).toBe(avatar.animation);
+                const result = component.getAvatarIdleAnimation(avatarName);
+                expect(result).toBe(avatar.idle);
             }
         });
 
         it('should return default animation if avatar name is not found', () => {
             const avatarName = 'nonexistentAvatar';
-            const result = component.getAvatarAnimation(avatarName);
-            expect(result).toBe('assets/avatar_gif/archer.gif');
+            const result = component.getAvatarIdleAnimation(avatarName);
+            expect(result).toBe('assets/avatar_idle/archer.gif');
         });
 
         it('should return default animation if avatar name is undefined', () => {
-            const result = component.getAvatarAnimation(undefined);
-            expect(result).toBe('assets/avatar_gif/archer.gif');
+            const result = component.getAvatarIdleAnimation(undefined);
+            expect(result).toBe('assets/avatar_idle/archer.gif');
         });
     });
 
@@ -115,22 +105,6 @@ describe('VsPopUpComponent', () => {
         it('should return the correct attacked player', () => {
             component.initiateFight();
             expect(component.attackedPlayer).toEqual(MOCK_PLAYERS[1]);
-        });
-        it('should set combatChoice.visible to true after setTimeout', (done) => {
-            const mockCombatChoiceComponent = {
-                isVisible: false,
-            } as CombatChoiceComponent;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any).combatChoice = mockCombatChoiceComponent;
-
-            component.initiateFight();
-
-            expect(mockCombatChoiceComponent.isVisible).toBeFalse();
-
-            setTimeout(() => {
-                expect(mockCombatChoiceComponent.isVisible).toBeTrue();
-                done();
-            }, 1);
         });
     });
 });

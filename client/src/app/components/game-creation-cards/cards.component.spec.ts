@@ -13,7 +13,7 @@ describe('CardsComponent', () => {
     let component: CardsComponent;
     let fixture: ComponentFixture<CardsComponent>;
     let mockAdminService: jasmine.SpyObj<AdminService>;
-    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
 
@@ -22,7 +22,7 @@ describe('CardsComponent', () => {
             return;
         });
         mockAdminService = jasmine.createSpyObj('AdminService', ['getGameById']);
-        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', ['createGame']);
+        mockPlayerService = jasmine.createSpyObj('PlayerService', ['createGame']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['isConnected', 'connect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert']);
 
@@ -30,7 +30,7 @@ describe('CardsComponent', () => {
             imports: [CardsComponent],
             providers: [
                 { provide: AdminService, useValue: mockAdminService },
-                { provide: PlayerService, useValue: MOCK_PLAYERService },
+                { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: AlertService, useValue: mockAlertService },
             ],
@@ -69,7 +69,7 @@ describe('CardsComponent', () => {
     it('should handle card click for visible game', () => {
         mockAdminService.getGameById.and.returnValue(of({ isHidden: false, _id: '1' } as Game));
         component.onCardClick();
-        expect(MOCK_PLAYERService.createGame).toHaveBeenCalledWith('1');
+        expect(mockPlayerService.createGame).toHaveBeenCalledWith('1');
     });
 
     it('should handle card click for hidden game', () => {
