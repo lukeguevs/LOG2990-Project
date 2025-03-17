@@ -3,7 +3,7 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { Actions, TileTypes } from '@common/enums';
+import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Grid, Player, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
@@ -175,7 +175,7 @@ export class CombatService {
 
     setupCombatWinnerListener() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            if (data.success === 'attackDefeated') {
+            if (data.message === CombatResults.ATTACK_DEFEATED) {
                 const winnerId = data.gameState?.players[0].id;
                 this._combatWinner.next(winnerId);
             }
