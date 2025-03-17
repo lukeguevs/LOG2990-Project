@@ -33,6 +33,10 @@ export class GameInfoComponent implements OnInit, OnDestroy {
         return this._playerNameTurn;
     }
 
+    get numberOfPlayers() {
+        return this._numberOfPlayers;
+    }
+
     get grid() {
         return this._grid;
     }
@@ -42,30 +46,30 @@ export class GameInfoComponent implements OnInit, OnDestroy {
             if (grid) {
                 this._grid = grid;
             }
-            this.playerService
-                .getPlayers()
-                .pipe(takeUntil(this._destroy$))
-                .subscribe({
-                    next: (players) => {
-                        this._numberOfPlayers = players.length;
-                    },
-                });
-
-            this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, () => {
-                this._numberOfPlayers--;
+        });
+        this.playerService
+            .getPlayers()
+            .pipe(takeUntil(this._destroy$))
+            .subscribe({
+                next: (players) => {
+                    this._numberOfPlayers = players.length;
+                },
             });
 
-            this.turnService
-                .getCurrentTurn()
-                .pipe(takeUntil(this._destroy$))
-                .subscribe({
-                    next: (playerWithTurn) => {
-                        if (playerWithTurn) {
-                            this._playerNameTurn = playerWithTurn.name;
-                        }
-                    },
-                });
+        this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, () => {
+            this._numberOfPlayers--;
         });
+
+        this.turnService
+            .getCurrentTurn()
+            .pipe(takeUntil(this._destroy$))
+            .subscribe({
+                next: (playerWithTurn) => {
+                    if (playerWithTurn) {
+                        this._playerNameTurn = playerWithTurn.name;
+                    }
+                },
+            });
     }
 
     ngOnDestroy() {
