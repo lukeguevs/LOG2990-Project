@@ -8,7 +8,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
 import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
-import { Grid} from '@common/interfaces';
+import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
 
@@ -26,7 +26,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     protected readonly itemImageMap = ITEM_IMAGE_MAP;
     private _grid: Grid;
     private _activeGrid: Subscription;
-  
 
     constructor(
         private activeGridService: ActiveGridService,
@@ -59,7 +58,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this.combatService.turnOffListeners();
     }
 
-    
     tileClick(event: MouseEvent, position: Position) {
         return this.activeGridService.handleClick({ event, position, grid: this._grid }, this.isCurrentTurn.bind(this));
     }

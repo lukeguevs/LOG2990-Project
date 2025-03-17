@@ -129,17 +129,17 @@ export class CombatService {
 
     toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
-        this.onToggledDoor(gridSubject, data);
+            this.onToggledDoor(gridSubject, data);
         });
     }
 
-    setupListeners(gridSubject: BehaviorSubject<Grid | undefined>){
+    setupListeners(gridSubject: BehaviorSubject<Grid | undefined>) {
         this.onCombatStarted();
         this.onCombatUpdate();
         this.toggleDoorListener(gridSubject);
     }
 
-    turnOffListeners(){
+    turnOffListeners() {
         this.socketService.off(ActiveGameEvents.DoorUpdate);
         this.socketService.off(ActiveGameEvents.CombatInitiated);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
@@ -167,7 +167,7 @@ export class CombatService {
 
     private listenForTurnChanges() {
         this.turnService.onNewTurn.subscribe(() => {
-            console.log("Turn changed! Resetting combat state.");
+            console.log('Turn changed! Resetting combat state.');
             this._hasActionLeftSubject.next(false);
         });
     }

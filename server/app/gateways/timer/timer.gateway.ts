@@ -1,6 +1,5 @@
 import { TimerService } from '@app/services/time/time.service';
 import { TimerEvents } from '@common/gateway-events';
-import { SocketPayload } from '@common/interfaces';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 

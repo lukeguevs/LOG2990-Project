@@ -6,7 +6,6 @@ import { Actions } from '@common/enums';
 import { Subscription } from 'rxjs';
 import { COMBAT_TURN_TIME } from '@common/constants';
 
-
 @Component({
     selector: 'app-combat-choice',
     standalone: true,
@@ -20,8 +19,11 @@ export class CombatChoiceComponent implements OnDestroy {
     private _totalTime: number = 5000;
     private _timeSubscription!: Subscription;
 
-    constructor(private timeService: TimeService, private combatService: CombatService, 
-        private playerService: PlayerService) {}
+    constructor(
+        private timeService: TimeService,
+        private combatService: CombatService,
+        private playerService: PlayerService,
+    ) {}
 
     get isVisible(): boolean {
         return this._isVisible;
@@ -42,25 +44,24 @@ export class CombatChoiceComponent implements OnDestroy {
 
         if (this._timeSubscription) {
             this._timeSubscription.unsubscribe();
-        } 
-            this._timeSubscription = this.timeService.getCombatTimeObservable().subscribe(time => {
-                if (typeof time === 'number') {
-                    this._timeLeft = time * 100; 
-                    if (this._timeLeft <= 0 && !this._actionTaken) {
-                        this.attack();
-                    }
+        }
+        this._timeSubscription = this.timeService.getCombatTimeObservable().subscribe((time) => {
+            if (typeof time === 'number') {
+                this._timeLeft = time * 100;
+                if (this._timeLeft <= 0 && !this._actionTaken) {
+                    this.attack();
                 }
-            });
+            }
+        });
         this.isVisible = true;
         this.timeService.startTimer(COMBAT_TURN_TIME, true);
     }
-    
 
     attack(): void {
         if (!this._actionTaken) {
             this._actionTaken = true;
             this.timeService.stopTimer(true);
-            this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player ,Actions.ATTACK);
+            this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ATTACK);
             this.isVisible = false;
         }
     }
@@ -69,7 +70,7 @@ export class CombatChoiceComponent implements OnDestroy {
         if (!this._actionTaken) {
             this._actionTaken = true;
             this.timeService.stopTimer(true);
-            this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player ,Actions.ESCAPE);
+            this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ESCAPE);
             this.isVisible = false;
         }
     }

@@ -85,7 +85,7 @@ export class PlayerMovementService {
         const reachableTiles: Position[] = [];
         const allPaths: Path[] = [];
 
-        if (!this.isPlayerValid(player) || !grid || !speed) return { reachableTiles: [] }
+        if (!this.isPlayerValid(player) || !grid || !speed) return { reachableTiles: [] };
 
         this.initializeQueue(queue, player);
 
