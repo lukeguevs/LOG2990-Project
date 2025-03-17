@@ -1,6 +1,7 @@
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 import { Actions, Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, GameState, Grid, MovePlayer, Path, Player, SocketPayload, ToggleDoor } from '@common/interfaces';
@@ -8,7 +9,6 @@ import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { GameLogicGateway } from './game-logic.gateway';
-import { MOCK_PLAYERS } from '@common/constants.spec';
 
 describe('GameLogicGateway', () => {
     let gateway: GameLogicGateway;
@@ -85,7 +85,7 @@ describe('GameLogicGateway', () => {
                 target: MOCK_PLAYERS[0],
             };
     
-            const result = { error: 'yes' };
+            const result = { message: 'yes' };
             jest.spyOn(gateway['combatService'], 'handleStartCombat').mockReturnValue(result);
     
             gateway.handlePlayerAction(data);

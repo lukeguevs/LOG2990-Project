@@ -42,6 +42,12 @@ export class VsPopUpComponent {
         this._isVisible = true;
     }
 
+    endFight(){
+        this._combatInitiator = undefined;
+        this._attackedPlayer = undefined;
+        this._isVisible = false;
+    }
+
     getAvatarIdleAnimation(avatarName: string | undefined): string {
         if (avatarName) {
             const avatar = AVATARS.find((a) => a.name === avatarName);

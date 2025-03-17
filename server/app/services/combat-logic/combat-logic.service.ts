@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
+import { BASE_STAT, ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
@@ -61,7 +61,7 @@ export class CombatService {
         const defender = room.players.find((p) => p.id === combat.defender);
 
         if (action === Actions.ATTACK) {
-            const attackResult = this.attack(attacker, defender, roomId);
+            const attackResult = this.attack(defender, roomId);
             this.logger.log(attackResult);
             if (attackResult.defenderLife) {
                 defender.stats.life = attackResult.defenderLife;
@@ -103,14 +103,15 @@ export class CombatService {
         return room.gameState;
     }
 
-    attack(attacker: Player, defender: Player, roomId: string) {
+    attack(defender: Player, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const initialAttack = room.gameState.combat.initialStats.attacker.attack;
         const initialDefense = room.gameState.combat.initialStats.defender.defense;
+        const initialDefenderLife =  defender.stats.life;
         const attackValue = this.rollDice(initialAttack);
         const defenseValue = this.rollDice(initialDefense);
-        const damage = attackValue + attacker.stats.attack;
-        const defenderLife = Math.max(0, defenseValue + defender.stats.defense - damage);
+        const damage = attackValue + BASE_STAT;
+        const defenderLife = Math.max(0, defenseValue + BASE_STAT + initialDefenderLife  - damage);
         return { damage, defenderLife };
     }
 

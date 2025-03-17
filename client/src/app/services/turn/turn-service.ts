@@ -1,13 +1,13 @@
-import { Injectable, OnDestroy, EventEmitter } from '@angular/core';
-import { BehaviorSubject, filter, Observable, Subscription, take } from 'rxjs';
-import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
-import { GameDisconnect, Player, PlayerNextPosition, TimerEndPayload, TurnUpdate } from '@common/interfaces';
-import { SocketService } from '@app/services/socket/socket.service';
-import { PlayerService } from '@app/services/player/player.service';
+import { EventEmitter, Injectable, OnDestroy } from '@angular/core';
 import { AlertService } from '@app/services/alert/alert.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TURN_DELAY, TURN_TIME } from '@common/constants';
+import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
+import { GameDisconnect, Player, PlayerNextPosition, TimerEndPayload, TurnUpdate } from '@common/interfaces';
 import { Position } from '@common/types';
+import { BehaviorSubject, filter, Observable, Subscription, take } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -88,6 +88,12 @@ export class TurnService implements OnDestroy {
 
     freezeTurn() {
         this.timeService.stopTimer();
+    }
+
+    unfreezeTurn(isCombat:boolean){
+        const startValue = this.timeLeft;
+        console.log(startValue);
+        this.timeService.startTimer(startValue, isCombat);
     }
 
     alert(message: string) {
