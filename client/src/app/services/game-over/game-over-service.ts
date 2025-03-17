@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { SocketService } from '@app/services/socket/socket.service';
 import { BehaviorSubject } from 'rxjs';
-import { Player } from '@common/interfaces';
+import { CombatUpdate, Player } from '@common/interfaces';
 import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { AlertService } from '@app/services/alert/alert.service';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 
 @Injectable({
     providedIn: 'root',
@@ -18,6 +19,7 @@ export class GameOverService {
         private alertService: AlertService,
     ) {
         this.listenForNoMorePlayers();
+        this.listenForWinner();
     }
 
     getGameOverStatus() {
@@ -35,7 +37,7 @@ export class GameOverService {
             setTimeout(() => {
                 this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
             }, 1);
-        } else if (isGameOver && winner) {
+        } else if (isGameOver === ActiveGameEvents.GameOver && winner) {
             let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
             if (currentPlayer.id === winner.id) {
                 snackBarRef = this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
@@ -50,15 +52,20 @@ export class GameOverService {
         }
     }
 
-    resetGameOverState() {
+    private resetGameOverState() {
         this.gameOverSubject.next(undefined);
         this.winnerSubject.next(undefined);
     }
 
     private listenForNoMorePlayers() {
-        this.socketService.on<{ player: Player }>(ActiveGameEvents.NoMorePlayers, (data) => {
+        this.socketService.on<{ player: Player }>(ActiveGameEvents.NoMorePlayers, () => {
             this.gameOverSubject.next(ActiveGameEvents.NoMorePlayers);
-            this.winnerSubject.next(data.player);
+        });
+    }
+
+    private listenForWinner() {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+            
         });
     }
 }
