@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ESCAPE_PERCENTAGE, WINNING_CONDITION} from '@common/constants';
+import { ESCAPE_PERCENTAGE, WINNING_CONDITION } from '@common/constants';
 import { Actions, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
