@@ -1,9 +1,10 @@
-import { TimerEvents } from '@common/gateway-events';
-import { TimerInfo } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Server } from 'socket.io';
 import { TimerService } from './time.service';
+import { Server } from 'socket.io';
+import { TimerEvents } from '@common/gateway-events';
 import { TURN_TIME } from '@common/constants';
+import { TICK_TIME } from '@app/services/time/timer-utils';
+import { TimerInfo } from '@common/interfaces';
 
 describe('TimerService', () => {
     let service: TimerService;
@@ -25,13 +26,51 @@ describe('TimerService', () => {
         expect(service).toBeDefined();
     });
 
-    describe('startTimer', () => {
+    describe('startTimer - destructuring behavior', () => {
+        it('should use provided roomId, startValue, and isCombat', () => {
+            const info: TimerInfo = { roomId: 'room1', startValue: 10, isCombat: true };
+            jest.useFakeTimers();
+            service.startTimer(info, mockServer as Server);
+
+            jest.advanceTimersByTime(TICK_TIME);
+            expect(mockEmit).toHaveBeenCalledWith(TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 9, isCombat: true });
+        });
+
+        it('should use default startValue (TURN_TIME) when not provided', () => {
+            const info: TimerInfo = { roomId: 'room1', isCombat: true };
+            jest.useFakeTimers();
+            service.startTimer(info, mockServer as Server);
+
+            jest.advanceTimersByTime(TICK_TIME);
+            expect(mockEmit).toHaveBeenCalledWith(TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: TURN_TIME - 1, isCombat: true });
+        });
+
+        it('should use default isCombat (false) when not provided', () => {
+            const info: TimerInfo = { roomId: 'room1', startValue: 5 };
+            jest.useFakeTimers();
+            service.startTimer(info, mockServer as Server);
+
+            jest.advanceTimersByTime(TICK_TIME);
+            expect(mockEmit).toHaveBeenCalledWith(TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 4, isCombat: false });
+        });
+
+        it('should use default startValue and isCombat when only roomId is provided', () => {
+            const info: TimerInfo = { roomId: 'room1' };
+            jest.useFakeTimers();
+            service.startTimer(info, mockServer as Server);
+
+            jest.advanceTimersByTime(TICK_TIME);
+            expect(mockEmit).toHaveBeenCalledWith(TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: TURN_TIME - 1, isCombat: false });
+        });
+    });
+
+    describe('startTimer - timer behavior', () => {
         it('should start a timer and emit updates', () => {
             const info: TimerInfo = { roomId: 'room1', startValue: 5, isCombat: false };
             jest.useFakeTimers();
             service.startTimer(info, mockServer as Server);
 
-            jest.advanceTimersByTime(1000);
+            jest.advanceTimersByTime(TICK_TIME);
             expect(mockEmit).toHaveBeenCalledWith(TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 4, isCombat: false });
             expect(mockEmit).toHaveBeenCalledTimes(1);
         });
@@ -40,32 +79,33 @@ describe('TimerService', () => {
             const info: TimerInfo = { roomId: 'room1', startValue: TURN_TIME, isCombat: false };
             jest.useFakeTimers();
             service.startTimer(info, mockServer as Server);
-        
-            jest.advanceTimersByTime(1000);
+
+            jest.advanceTimersByTime(TICK_TIME);
             expect(mockEmit).toHaveBeenNthCalledWith(1, TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 29, isCombat: false });
-        
+
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.advanceTimersByTime(29000);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(mockEmit).toHaveBeenNthCalledWith(30, TimerEvents.TimerUpdate, { roomId: 'room1', timeLeft: 0, isCombat: false });
-        
-            jest.advanceTimersByTime(1000);
+
+            jest.advanceTimersByTime(TICK_TIME);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(mockEmit).toHaveBeenNthCalledWith(31, TimerEvents.TimerEnd, { roomId: 'room1', isCombat: false, turnEnd: true });
-        
+
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(mockEmit).toHaveBeenCalledTimes(31);
         });
-        
-        
 
         it('should not start a new timer for the same roomId', () => {
             const info: TimerInfo = { roomId: 'room1', startValue: 5, isCombat: false };
             jest.useFakeTimers();
-            
+
             service.startTimer(info, mockServer as Server);
-            jest.advanceTimersByTime(1000);
+            jest.advanceTimersByTime(TICK_TIME);
             service.startTimer(info, mockServer as Server);
-        
+
             expect(mockEmit).toHaveBeenCalledTimes(1);
         });
-        
     });
 
     describe('resetTimer', () => {
@@ -74,12 +114,12 @@ describe('TimerService', () => {
             jest.useFakeTimers();
             service.startTimer(info, mockServer as Server);
 
-            jest.advanceTimersByTime(1000);
+            jest.advanceTimersByTime(TICK_TIME);
             expect(mockEmit).toHaveBeenCalledTimes(1);
 
             service.resetTimer(info, mockServer as Server);
 
-            jest.advanceTimersByTime(1000);
+            jest.advanceTimersByTime(TICK_TIME);
             expect(mockEmit).toHaveBeenCalledTimes(2);
         });
     });

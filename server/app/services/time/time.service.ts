@@ -1,19 +1,17 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { TimerEvents } from '@common/gateway-events';
-import { TURN_TIME, COMBAT_TURN_TIME } from '@common/constants';
-import { Timers } from '@app/services/time/timer-interface';
+import { TURN_TIME } from '@common/constants';
+import { COMBAT_TICK, TICK_TIME, Timers } from '@app/services/time/timer-utils';
 import { TimerInfo } from '@common/interfaces';
 
 @Injectable()
 export class TimerService implements OnModuleDestroy {
     protected timers = new Map<string, Timers>();
-    protected tick = 1000;
-    protected combatTick = 100;
 
     startTimer(info: TimerInfo, server: Server) {
         const { roomId, startValue = TURN_TIME, isCombat = false } = info;
-        const tickRate = isCombat ? this.combatTick : this.tick;
+        const tickRate = isCombat ? COMBAT_TICK : TICK_TIME;
 
         if (this.timers.has(roomId)) return;
 
@@ -27,7 +25,7 @@ export class TimerService implements OnModuleDestroy {
                 this.timers.delete(roomId);
                 const turnEnd = startValue === TURN_TIME;
                 setTimeout(() => {
-                    server.to(roomId).emit(TimerEvents.TimerEnd, { roomId, isCombat, turnEnd});
+                    server.to(roomId).emit(TimerEvents.TimerEnd, { roomId, isCombat, turnEnd });
                 }, tickRate);
             }
         }, tickRate);
