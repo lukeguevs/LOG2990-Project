@@ -5,7 +5,6 @@ import { BehaviorSubject } from 'rxjs';
 import { CombatUpdate, Player } from '@common/interfaces';
 import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { AlertService } from '@app/services/alert/alert.service';
-import { MOCK_PLAYERS } from '@common/constants.spec';
 import { CombatResults } from '@common/enums';
 
 @Injectable({
