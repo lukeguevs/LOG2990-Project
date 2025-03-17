@@ -13,7 +13,7 @@ import { TurnService } from './turn-service';
 describe('TurnService', () => {
     let turnService: TurnService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
-    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
     let mockTimeService: jasmine.SpyObj<TimeService>;
     let timeSubject: BehaviorSubject<number>;
@@ -23,7 +23,7 @@ describe('TurnService', () => {
 
     const setupMocks = () => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage', 'off']);
-        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', [], {
+        mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
             player: MOCK_PLAYERS[0],
             roomId: mockRoomId,
         });
@@ -39,7 +39,7 @@ describe('TurnService', () => {
             providers: [
                 TurnService,
                 { provide: SocketService, useValue: mockSocketService },
-                { provide: PlayerService, useValue: MOCK_PLAYERService },
+                { provide: PlayerService, useValue: mockPlayerService },
                 { provide: AlertService, useValue: mockAlertService },
                 { provide: TimeService, useValue: mockTimeService },
             ],
