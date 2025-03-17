@@ -122,8 +122,9 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     listenerEndCombat() {
         this._endCombatSubscription = this.combatService.onCombatEnded.subscribe(() => {
             console.log('Ended fight');
-            this._isCombatStarted = false;
             this.vsPopUpComponent.endFight();
+            this._isCombatStarted = false;
+            
         });
     }
 
