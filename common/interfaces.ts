@@ -21,6 +21,7 @@ export interface Player {
     lastDirection?: Directions.LEFT | Directions.RIGHT;
     startingPoint?: Position;
     escapeAttempts?: number;
+    isIceApplied?: boolean;
 }
 export interface Door {
     state: DoorState.OPEN | DoorState.CLOSED;

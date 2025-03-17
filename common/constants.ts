@@ -141,7 +141,7 @@ export const MAX_N_COLUMNS = 3;
 export const LOADING_DOTS_INTERVAL = 500;
 export const N_LOADING_DOTS = 3;
 
-export const ESCAPE_PERCENTAGE = 0.3;
+export const ESCAPE_PERCENTAGE = 1;
 
 export const ERROR_CODE_MONGODB = 11000;
 export const POPUP_LENGTH = 2000;
