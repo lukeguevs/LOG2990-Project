@@ -26,13 +26,21 @@ export interface Door {
     state: DoorState.OPEN | DoorState.CLOSED;
     position: Position;
 }
+export interface Attacker {
+    life: number,
+    attack: number,
+}
+export interface Defender {
+    life: number,
+    defense: number,
+}
 export interface Combat {
     attacker: string;
     defender: string;
     turn: string;
     initialStats: {
-        attacker: { life: number };
-        defender: { life: number };
+        attacker: Attacker;
+        defender: Defender;
     };
     finished?: boolean;
 }
@@ -221,7 +229,7 @@ export interface CombatUpdate extends SocketPayload {
     error?: string;
     gameState?: GameState;
     damage?: number;
-    result?: {gameState:GameState, success: string} 
+    result?: {gameState:GameState, success: string}
 }
 
 export interface CombatAction {
