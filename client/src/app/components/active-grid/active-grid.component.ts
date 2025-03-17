@@ -1,19 +1,19 @@
 import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
-import { Directions, ItemId, TileTypes } from '@common/enums';
+import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
-import { SocketService } from '@app/services/socket/socket.service';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 
 @Component({
     selector: 'app-active-grid',
@@ -30,6 +30,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     private _dialogRef: MatDialogRef<RightClickPopupComponent> | undefined = undefined;
     private _grid: Grid;
     private _activeGrid: Subscription;
+  
 
     constructor(
         private activeGridService: ActiveGridService,
@@ -94,8 +95,15 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
                 this.combatService.sendToggledDoor({ x, y }, this.playerService.roomId, newState);
             } else {
                 this.combatService.isCombat = !!cell.canCombat;
+                this.startCombat();
             }
         }
+    }
+
+    startCombat() {
+        this.turnService.freezeTurn();
+        this.combatService.onCombatStart.emit();
+        this.combatService.sendCombatInit(this.playerService.roomId, this.playerService.player, Actions.START_COMBAT);
     }
 
     getAdjacentPlayers(rowIndex: number, colIndex: number) {

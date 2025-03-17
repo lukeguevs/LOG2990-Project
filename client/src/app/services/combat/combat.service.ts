@@ -3,11 +3,11 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { Actions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, Grid, Player, PlayerAction } from '@common/interfaces';
-import { BehaviorSubject, Subscription } from 'rxjs';
-import { Actions, TileTypes } from '@common/enums';
 import { Position } from '@common/types';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -19,7 +19,7 @@ export class CombatService {
     isAction: boolean = false;
     combatInitiator: Player | undefined = undefined;
     attackedPlayer: Player | undefined = undefined;
-    onNewTurn = new EventEmitter<void>();
+    onCombatStart = new EventEmitter<void>();
     private gridSubscription: Subscription | undefined = undefined;
     private grid: Grid;
 

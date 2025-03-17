@@ -25,7 +25,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
     private _isMyTurn: boolean = false;
     private _isTurnPopupVisible: boolean = false;
-    private currentActivePlayer: Player | undefined;
 
     private turnSubscription: Subscription;
     private gameOverSubscription: Subscription;
@@ -67,7 +66,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
             ([currentPlayer, blockPlaying]) => {
-                this.currentActivePlayer = currentPlayer;
                 this._isMyTurn = this.turnService.isMyTurn();
                 if (this._isMyTurn && !blockPlaying) {
                     this.showTurnPopup();
@@ -81,8 +79,9 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         );
 
         this.combatService.startTrackingGrid();
+        this.listenerStartCombat();
     }
-
+    
     ngOnDestroy() {
         if (this.turnSubscription) {
             this.turnSubscription.unsubscribe();
@@ -93,12 +92,13 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.stopTrackingGrid();
     }
 
-    startCombat() {
-        this.turnService.freezeTurn();
-        this.combatService.sendCombatInit(this.playerService.roomId, this.currentActivePlayer as Player, Actions.START_COMBAT);
-        this.vsPopUpComponent.initiateFight();
+    listenerStartCombat(){
+        this.combatService.onCombatStart.subscribe(() => {
+            console.log('Initiated fight');
+            this.vsPopUpComponent.initiateFight();
+        });
     }
-
+    
     escapeAction() {
         this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ESCAPE);
     }
