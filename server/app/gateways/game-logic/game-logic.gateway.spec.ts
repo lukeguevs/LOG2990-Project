@@ -85,16 +85,13 @@ describe('GameLogicGateway', () => {
                 target: MOCK_PLAYERS[0],
             };
     
+
             const result = { message: 'yes' };
             jest.spyOn(gateway['combatService'], 'handleStartCombat').mockReturnValue(result);
-    
+
             gateway.handlePlayerAction(data);
-    
-            expect(gateway['combatService'].handleStartCombat).toHaveBeenCalledWith(
-                data.playerId,
-                data.roomId,
-                data.target
-            );
+
+            expect(gateway['combatService'].handleStartCombat).toHaveBeenCalledWith(data.playerId, data.roomId, data.target);
             expect(server.to).toHaveBeenCalledWith(data.roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatInitiated, result);
         });
@@ -102,18 +99,18 @@ describe('GameLogicGateway', () => {
 
     describe('handleCombatAction', () => {
         it('should emit CombatInitiated with the result from combatService', () => {
-            const data : CombatAction = {
+            const data: CombatAction = {
                 playerId: 'player1',
                 roomId: 'room1',
                 action: Actions.ATTACK,
             };
-    
+
             const result: GameState = {
                 players: MOCK_PLAYERS,
                 combat: {
-                    attacker: "player1",
-                    defender: "player2",
-                    turn: "yes",
+                    attacker: 'player1',
+                    defender: 'player2',
+                    turn: 'yes',
                     initialStats: {
                         attacker: {
                             life: 10,
@@ -121,7 +118,7 @@ describe('GameLogicGateway', () => {
                             attack: 10,
                             defense: 10,
                             maxSpeed: 10,
-                            maxLife: 10
+                            maxLife: 10,
                         },
                         defender: {
                             life: 10,
@@ -130,24 +127,19 @@ describe('GameLogicGateway', () => {
                             defense: 10,
                             maxSpeed: 10,
                             maxLife: 10,
-                        }
+                        },
                     },
-                }
-
+                },
             };
             jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(result);
-    
+
             gateway.handleCombatAction(data);
-    
-            expect(gateway['combatService'].processCombatAction).toHaveBeenCalledWith(
-                data.action,
-                data.roomId,
-            );
+
+            expect(gateway['combatService'].processCombatAction).toHaveBeenCalledWith(data.action, data.roomId);
             expect(server.to).toHaveBeenCalledWith(data.roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, result);
         });
     });
-
 
     describe('handleDoorToggle', () => {
         it('should emit CombatInitiated with the result from combatService', () => {
@@ -172,21 +164,14 @@ describe('GameLogicGateway', () => {
         });
 
         it('should return if the path is empty', async () => {
-            
-            movePlayerData.path.positions = [
-                undefined,
-                undefined,
-            ]
-        
+            movePlayerData.path.positions = [undefined, undefined];
+
             await gateway.handleMovePlayer(movePlayerData);
 
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
             expect(server.emit).not.toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
-        
-           
         });
         it('should emit PlayerStartedMoving and move the player correctly', async () => {
-            
             await gateway.handleMovePlayer(movePlayerData);
 
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
@@ -204,7 +189,6 @@ describe('GameLogicGateway', () => {
         });
 
         it('should call movement delay and decreaseSpeed for each position', async () => {
-
             await gateway.handleMovePlayer(movePlayerData);
 
             expect(movementService.delay).toHaveBeenCalledTimes(2);
