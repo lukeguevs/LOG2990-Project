@@ -205,8 +205,6 @@ export class ActiveGridService implements OnDestroy {
             player: this._selectedPlayer,
             path,
         });
-
-        this._selectedPlayer = undefined;
     }
 
     private isPlayerSelectable(cell: BoardCell, isPlayerTurn: boolean) {
@@ -264,6 +262,7 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
+            this.deselectPlayer();
         });
     }
 
