@@ -42,14 +42,14 @@ describe('RightClickPopupComponent', () => {
 
     it('should close the dialog when onClose is called', () => {
         const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
-        component.dialogRef = dialogRefSpy;
+        (component as any).dialogRef = dialogRefSpy;
         component.onClose();
         expect(dialogRefSpy.close).toHaveBeenCalled();
     });
 
     it('should close the dialog when backdrop is clicked', () => {
         const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
-        component.dialogRef = dialogRefSpy;
+        (component as any).dialogRef = dialogRefSpy;
         component.onBackdropClick();
         expect(dialogRefSpy.close).toHaveBeenCalled();
     });

@@ -17,9 +17,9 @@ import { DebugComponent } from '@app/components/debug/debug.component';
     standalone: true,
 })
 export class GameInfoComponent implements OnInit, OnDestroy {
-    playerNameTurn: string | undefined;
-    grid: Grid;
-    numberOfplayers: number = 0;
+    private _playerNameTurn: string | undefined;
+    private _grid: Grid;
+    private _numberOfPlayers: number = 0;
     private _destroy$ = new Subject<void>();
 
     constructor(
@@ -29,22 +29,30 @@ export class GameInfoComponent implements OnInit, OnDestroy {
         private socketService: SocketService,
     ) {}
 
+    get playerNameTurn() {
+        return this._playerNameTurn;
+    }
+
+    get grid() {
+        return this._grid;
+    }
+
     ngOnInit(): void {
         this.activeGridService.gridSubject.pipe(takeUntil(this._destroy$)).subscribe((grid) => {
             if (grid) {
-                this.grid = grid;
+                this._grid = grid;
             }
             this.playerService
                 .getPlayers()
                 .pipe(takeUntil(this._destroy$))
                 .subscribe({
                     next: (players) => {
-                        this.numberOfplayers = players.length;
+                        this._numberOfPlayers = players.length;
                     },
                 });
 
             this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, () => {
-                this.numberOfplayers--;
+                this._numberOfPlayers--;
             });
 
             this.turnService
@@ -53,7 +61,7 @@ export class GameInfoComponent implements OnInit, OnDestroy {
                 .subscribe({
                     next: (playerWithTurn) => {
                         if (playerWithTurn) {
-                            this.playerNameTurn = playerWithTurn.name;
+                            this._playerNameTurn = playerWithTurn.name;
                         }
                     },
                 });
@@ -61,6 +69,7 @@ export class GameInfoComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
+        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
         this._destroy$.next();
         this._destroy$.complete();
     }

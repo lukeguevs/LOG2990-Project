@@ -14,7 +14,7 @@ export class RightClickPopupComponent implements OnInit {
     displayText: string | undefined = undefined;
 
     constructor(
-        public dialogRef: MatDialogRef<RightClickPopupComponent>,
+        private dialogRef: MatDialogRef<RightClickPopupComponent>,
         @Inject(MAT_DIALOG_DATA) public data: string | Player,
     ) {}
 
