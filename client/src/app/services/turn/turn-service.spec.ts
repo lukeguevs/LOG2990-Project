@@ -7,7 +7,7 @@ import { TURN_DELAY, TURN_TIME } from '@common/constants';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
 import { Player } from '@common/interfaces';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { TurnService } from './turn-service';
 
 describe('TurnService', () => {
@@ -227,5 +227,38 @@ describe('TurnService', () => {
         }
 
         expect(turnService['_isPlayerMoving'].value).toBe(false);
+    });
+
+    it('should return the current value of _blockPlaying$ with isBlocking', () => {
+        turnService['_blockPlaying$'].next(true);
+        expect(turnService.isBlocking).toBe(true);
+
+        turnService['_blockPlaying$'].next(false);
+        expect(turnService.isBlocking).toBe(false);
+    });
+
+    it('should return the current value of _playerLastPosition with playerLastPosition', () => {
+        const mockPosition = { x: 10, y: 20 };
+        turnService['_playerLastPosition'] = mockPosition;
+        expect(turnService.playerLastPosition).toEqual(mockPosition);
+    });
+
+    it('should return the player ID from the player service with playerId', () => {
+        mockPlayerService.player = { ...MOCK_PLAYERS[0] };
+        expect(turnService.playerId).toBe(MOCK_PLAYERS[0].id);
+    });
+
+    it('should return the time left from the timeService with timeLeft', () => {
+        const mockTime = 30;
+        mockTimeService.getTimeObservable.and.returnValue(of(mockTime));
+        expect(turnService.timeLeft).toBe(mockTime);
+    });
+
+    it('should update _playerLastPosition when PlayerNextPosition event is received', () => {
+        const mockNextPosition = { x: 10, y: 20 };
+        const mockEventData = { nextPosition: mockNextPosition };
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerNextPosition)?.[1];
+        if (handler) handler(mockEventData);
+        expect(turnService['_playerLastPosition']).toEqual(mockNextPosition);
     });
 });
