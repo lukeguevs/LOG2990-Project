@@ -1,7 +1,7 @@
-import { Directions, TileTypes } from './enums';
-import { Game } from './types';
 import { MAX_PLAYER } from './constants';
+import { Directions, TileTypes } from './enums';
 import { Player, RoomData } from './interfaces';
+import { Game } from './types';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
@@ -228,7 +228,55 @@ export const mockPlayers: Player[] = [
     victories: 3,
     position: { x: 2, y: 2 },
     lastDirection: Directions.LEFT,
-  },
+    },
+    {
+    id: 'player1000',
+    isHost: true,
+    name: 'Player 1',
+    avatar: 'Archer',
+    stats: {
+        life: 100,
+        speed: 10,
+        attack: 15,
+        defense: 5,
+        maxSpeed: 20,
+    },
+    victories: 5,
+    position: { x: 0, y: 0 },
+    lastDirection: Directions.RIGHT,
+    },
+    {
+    id: 'player2',
+    isHost: false,
+    name: 'Player 2',
+    avatar: 'Golden Punch',
+    stats: {
+        life: 80,
+        speed: 12,
+        attack: 18,
+        defense: 8,
+        maxSpeed: 25,
+    },
+    victories: 5,
+    position: { x: 1, y: 1 },
+    lastDirection: Directions.RIGHT,
+    },
+    {
+    id: 'player3',
+    isHost: false,
+    name: 'Player 3',
+    avatar: 'IceWolf',
+    stats: {
+        life: 90,
+        speed: 11,
+        attack: 14,
+        defense: 6,
+        maxSpeed: 22,
+    },
+    victories: 3,
+    position: { x: 2, y: 2 },
+    lastDirection: Directions.LEFT,
+    },
 ];
 
 

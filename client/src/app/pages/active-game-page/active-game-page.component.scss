@@ -25,12 +25,11 @@
 .timer {
     grid-column: 3;
     grid-row: 1;
-    margin-left: 5vmin;
-    padding-top: 5vmin;
-    padding-right: 5vmin;
-    padding-left: 4vmin;
     position: relative;
-    right: 15vmin;
+    left: 35%;
+    top: 45%;
+    width: 10vmin;
+    height: 10vmin;
 }
 
 .chat-panel {
@@ -57,8 +56,8 @@
     grid-column: 1;
     width:20vmin;
     position: relative;
-    left:22%;
-    bottom: 20%;
+    left: 22%;
+    top: 10%;
 }
 
 .transparent {
@@ -86,6 +85,7 @@ button:disabled:hover {
     width: 25vmin;
     position: relative;
     left: 15%;
+    top: 35%;
 }
 #quit:hover {
     background-color: red;
@@ -112,7 +112,7 @@ button:disabled:hover {
     grid-column: 3;
     grid-row: 3;
     position: relative;
-    bottom:200%;
+    bottom: 70%;
     padding-right: 1vmin;
     padding-left: 2vmin;
 }
