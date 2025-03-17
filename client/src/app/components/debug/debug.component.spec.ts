@@ -9,7 +9,7 @@ describe('DebugComponent', () => {
     let component: DebugComponent;
     let fixture: ComponentFixture<DebugComponent>;
     let mockDebugService: jasmine.SpyObj<DebugService>;
-    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let debugStateSubject: BehaviorSubject<boolean>;
 
     beforeEach(async () => {
@@ -17,7 +17,7 @@ describe('DebugComponent', () => {
         mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug', 'init'], {
             isDebug: debugStateSubject.asObservable(),
         });
-        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', [], {
+        mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
             player: { isHost: true },
             roomId: 'room1',
         });
@@ -26,7 +26,7 @@ describe('DebugComponent', () => {
             imports: [DebugComponent],
             providers: [
                 { provide: DebugService, useValue: mockDebugService },
-                { provide: PlayerService, useValue: MOCK_PLAYERService },
+                { provide: PlayerService, useValue: mockPlayerService },
             ],
         }).compileComponents();
 
@@ -48,7 +48,7 @@ describe('DebugComponent', () => {
     });
 
     it('should not toggle debug mode if the player is not the host', () => {
-        MOCK_PLAYERService.player.isHost = false;
+        mockPlayerService.player.isHost = false;
         component.toggleDebug();
         expect(mockDebugService.toggleDebug).not.toHaveBeenCalled();
     });

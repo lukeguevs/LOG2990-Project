@@ -11,12 +11,12 @@ import { StatsPageComponent } from './stats-page.component';
 describe('StatsPageComponent', () => {
     let component: StatsPageComponent;
     let fixture: ComponentFixture<StatsPageComponent>;
-    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockRouter: jasmine.SpyObj<Router>;
 
     beforeEach(async () => {
-        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', ['updateAvatars'], {
+        mockPlayerService = jasmine.createSpyObj('PlayerService', ['updateAvatars'], {
             player: { name: '', avatar: '' },
         });
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect']);
@@ -26,7 +26,7 @@ describe('StatsPageComponent', () => {
         await TestBed.configureTestingModule({
             imports: [StatsPageComponent, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
             providers: [
-                { provide: PlayerService, useValue: MOCK_PLAYERService },
+                { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: Router, useValue: mockRouter },
             ],
@@ -42,21 +42,21 @@ describe('StatsPageComponent', () => {
 
     describe('ngOnInit', () => {
         it('should setup room and update avatars when roomId is not empty and player name is empty', () => {
-            Object.defineProperty(MOCK_PLAYERService, 'roomId', { get: () => '1234' });
-            MOCK_PLAYERService.player.name = '';
+            Object.defineProperty(mockPlayerService, 'roomId', { get: () => '1234' });
+            mockPlayerService.player.name = '';
             // eslint-disable-next-line  @typescript-eslint/no-explicit-any
             spyOn(component as any, 'setupRoomUpdateListener');
             spyOn(component, 'isAvailable').and.returnValue(false);
             component.ngOnInit();
             expect(component['setupRoomUpdateListener']).toHaveBeenCalled();
-            expect(MOCK_PLAYERService.updateAvatars).toHaveBeenCalled();
+            expect(mockPlayerService.updateAvatars).toHaveBeenCalled();
             expect(component.selectedAvatar).toBe(AVATARS[0]);
-            expect(MOCK_PLAYERService.player.avatar).toBe(AVATARS[0].name);
+            expect(mockPlayerService.player.avatar).toBe(AVATARS[0].name);
         });
 
         it('should navigate to home and disconnect when roomId is empty or player name is not empty', fakeAsync(() => {
-            Object.defineProperty(MOCK_PLAYERService, 'roomId', { get: () => '' });
-            MOCK_PLAYERService.player.name = 'Player';
+            Object.defineProperty(mockPlayerService, 'roomId', { get: () => '' });
+            mockPlayerService.player.name = 'Player';
             component.ngOnInit();
             tick();
             expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
@@ -134,14 +134,14 @@ describe('StatsPageComponent', () => {
             component.avatars[1].isAvailable = true;
             component['selectFirstAvailableAvatar']();
             expect(component.selectedAvatar).toBe(component.avatars[1]);
-            expect(MOCK_PLAYERService.player.avatar).toBe(component.avatars[1].name);
+            expect(mockPlayerService.player.avatar).toBe(component.avatars[1].name);
         });
 
         it('should select first avatar if no avatars are available', () => {
             component.avatars.forEach((a) => (a.isAvailable = false));
             component['selectFirstAvailableAvatar']();
             expect(component.selectedAvatar).toBe(AVATARS[0]);
-            expect(MOCK_PLAYERService.player.avatar).toBe(AVATARS[0].name);
+            expect(mockPlayerService.player.avatar).toBe(AVATARS[0].name);
         });
     });
 });

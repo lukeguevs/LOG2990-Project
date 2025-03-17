@@ -7,16 +7,16 @@ import { CharacterStatsComponent } from './character-stats.component';
 describe('CharacterStatsComponent', () => {
     let component: CharacterStatsComponent;
     let fixture: ComponentFixture<CharacterStatsComponent>;
-    let MOCK_PLAYERService: jasmine.SpyObj<PlayerService>;
+    let mockPlayerService: jasmine.SpyObj<PlayerService>;
 
     beforeEach(async () => {
-        MOCK_PLAYERService = jasmine.createSpyObj('PlayerService', [], {
+        mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
             player: { stats: {} },
         });
 
         await TestBed.configureTestingModule({
             imports: [CharacterStatsComponent],
-            providers: [{ provide: PlayerService, useValue: MOCK_PLAYERService }],
+            providers: [{ provide: PlayerService, useValue: mockPlayerService }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(CharacterStatsComponent);
@@ -39,7 +39,7 @@ describe('CharacterStatsComponent', () => {
     });
 
     it('should set player stats in constructor', () => {
-        expect(MOCK_PLAYERService.player.stats).toEqual(component.stats);
+        expect(mockPlayerService.player.stats).toEqual(component.stats);
     });
 
     describe('canValidate', () => {
@@ -90,6 +90,6 @@ describe('CharacterStatsComponent', () => {
 
     it('should update player service stats when stats are updated', () => {
         component.toggleStat(StatsType.LIFE);
-        expect(MOCK_PLAYERService.player.stats).toEqual(component.stats);
+        expect(mockPlayerService.player.stats).toEqual(component.stats);
     });
 });
