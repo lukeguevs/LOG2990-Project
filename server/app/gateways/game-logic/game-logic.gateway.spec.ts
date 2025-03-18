@@ -9,11 +9,13 @@ import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { GameLogicGateway } from './game-logic.gateway';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 
 describe('GameLogicGateway', () => {
     let gateway: GameLogicGateway;
     let movementService: MovementService;
     let turnService: TurnService;
+    let mockGameRoomService: GameRoomService;
     let server: Server;
     let player: Player;
     let path: Path;
@@ -38,6 +40,12 @@ describe('GameLogicGateway', () => {
                     },
                 },
                 {
+                    provide: GameRoomService,
+                    useValue: {
+                        getPlayers: jest.fn(),
+                    }
+                },
+                {
                     provide: TurnService,
                     useValue: {
                         nextTurn: jest.fn(),
@@ -47,6 +55,7 @@ describe('GameLogicGateway', () => {
             ],
         }).compile();
 
+        mockGameRoomService = module.get<GameRoomService>(GameRoomService);
         gateway = module.get<GameLogicGateway>(GameLogicGateway);
         movementService = module.get<MovementService>(MovementService);
         turnService = module.get<TurnService>(TurnService);

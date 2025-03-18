@@ -55,6 +55,14 @@ export class CombatService {
 
         if (!currentPosition) return null;
         const players = this.gameRoomService.getPlayers(roomId);
+
+        const isCurrentPositionOccupied = players.some(
+            (p) => p.position?.x === currentPosition.x && p.position?.y === currentPosition.y
+        );
+    
+        if (!isCurrentPositionOccupied) {
+            return currentPosition;
+        }
     
         const directions = [
             { x: 1, y: 0 }, 
@@ -79,7 +87,6 @@ export class CombatService {
     }
 
     private isValidPosition(x: number, y: number, roomId: string): boolean {
-        const players = this.gameRoomService.getPlayers(roomId);
         const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize
         return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
