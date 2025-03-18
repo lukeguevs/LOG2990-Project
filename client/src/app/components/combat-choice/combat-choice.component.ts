@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TimeService } from '@app/services/time/time.service';
-import { COMBAT_TURN_TIME } from '@common/constants';
+import { COMBAT_TURN_TIME, FULL_PERCENT, REDUCED_COMBAT_TIME } from '@common/constants';
 import { Actions } from '@common/enums';
 import { Subscription } from 'rxjs';
 
@@ -18,8 +18,8 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
     private _totalTime: number = COMBAT_TURN_TIME;
     private _timeSubscription!: Subscription;
     private _choicePopUpSubscription!: Subscription;
-    private _escapePopUpSubscription!:Subscription;
-    isFleeDisabled:boolean = false;
+    private _escapePopUpSubscription!: Subscription;
+    isFleeDisabled: boolean = false;
 
     constructor(
         private timeService: TimeService,
@@ -30,40 +30,40 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
     get isVisible(): boolean {
         return this._isVisible;
     }
-    
+
     get timeLeftPercentage(): number {
-        return (this._timeLeft / this._totalTime) * 100;
+        return (this._timeLeft / this._totalTime) * FULL_PERCENT;
     }
 
     set isVisible(value: boolean) {
         this._isVisible = value;
     }
-    
+
     ngOnInit(): void {
         this.listenerStartCombat();
         this.listenerEscapes();
     }
 
-    listenerEscapes(){
-        this._escapePopUpSubscription = this.combatService.cancelEscapes.subscribe(()=>{
+    listenerEscapes() {
+        this._escapePopUpSubscription = this.combatService.cancelEscapes.subscribe(() => {
             this.isFleeDisabled = true;
-        })
+        });
     }
 
     startCombat(): void {
-        this.isFleeDisabled = false;
         if (this._timeSubscription) {
             this._timeSubscription.unsubscribe();
         }
         this._timeSubscription = this.timeService.getCombatTimeObservable().subscribe((time) => {
-                this._timeLeft = time;
-                if (this._timeLeft <= 0 && this._isVisible) {
-                    this._timeLeft = COMBAT_TURN_TIME;
-                    this.attack();
-                }
-            });
+            this._timeLeft = time;
+            if (this._timeLeft <= 0 && this._isVisible) {
+                this.attack();
+            }
+        });
+        const turnTime: number = this.isFleeDisabled ? REDUCED_COMBAT_TIME : COMBAT_TURN_TIME;
+        this._totalTime = this.isFleeDisabled ? REDUCED_COMBAT_TIME : COMBAT_TURN_TIME;
+        this.timeService.startTimer(turnTime, true);
         this._isVisible = true;
-        this.timeService.startTimer(COMBAT_TURN_TIME, true);
     }
 
     attack(): void {
@@ -75,13 +75,13 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
 
         this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ATTACK);
     }
-    
+
     flee(): void {
         this.timeService.stopTimer(true);
         this.isVisible = false;
         this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ESCAPE);
     }
-    
+
     ngOnDestroy(): void {
         if (this._choicePopUpSubscription) {
             this._choicePopUpSubscription.unsubscribe();

@@ -35,7 +35,7 @@ export class CombatService {
         private playerService: PlayerService,
         private socketService: SocketService,
         private turnService: TurnService,
-        private alertService: AlertService
+        private alertService: AlertService,
     ) {
         this.setupCombatWinnerListener();
     }
@@ -137,18 +137,23 @@ export class CombatService {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
             const startingPlayer = data.gameState?.combat?.turn;
-            if(data.message === CombatResults.ESCAPE_FAILED){
+
+            if (data.message === CombatResults.ESCAPE_FAILED) {
                 if (startingPlayer === this.playerService.player.id) {
                     this.choicePopUp.emit();
                 }
-            } else if(data.message === CombatResults.NO_MORE_ESCAPES){
-                this.cancelEscapes.emit();
-
             } else if (startingPlayer === this.playerService.player.id) {
                 this.choicePopUp.emit();
             }
-            
-            
+
+            const playerHasMaxEscapeAttempts = data.gameState?.players?.some(
+                (player) => player.id === this.playerService.player.id && player.escapeAttempts === 2,
+            );
+
+            if (playerHasMaxEscapeAttempts) {
+                this.cancelEscapes.emit();
+            }
+
             this.combatEnded(data);
             if(!this._hasActionLeftSubject.getValue()){
                 this._hasActionLeftSubject.next(false);
@@ -185,7 +190,7 @@ export class CombatService {
         });
     }
 
-    combatEnded(data:CombatUpdate){
+    combatEnded(data: CombatUpdate) {
         this._combatInitiator = undefined;
         this._attackedPlayer  = undefined;
         const players = data.gameState?.players as Player[];
