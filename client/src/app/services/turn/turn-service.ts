@@ -79,8 +79,7 @@ export class TurnService implements OnDestroy {
     }
 
     getPlayer() {
-
-        const player = { ...this.playerService.player, avatar: this.playerService.avatar}
+        const player = { ...this.playerService.player, avatar: this.playerService.avatar };
 
         return player;
     }
@@ -93,9 +92,9 @@ export class TurnService implements OnDestroy {
         this.timeService.stopTimer();
     }
 
-    unfreezeTurn(isCombat: boolean){
+    unfreezeTurn(isCombat: boolean) {
         let startValue = this.timeLeft;
-        if(startValue === 0){
+        if (startValue === 0) {
             startValue = 1;
         }
         this.timeService.startTimer(startValue, isCombat, true);
