@@ -218,7 +218,7 @@ export class CombatService {
                             combatWinner.victories = (combatWinner.victories ?? 0) + 1;
                             console.log('victories:', combatWinner.victories);
                             this.onCombatEnded.emit();
-                            this.alertService.announceWinner(`VOUS AVEZ GAGNE LE COMBAT`);
+                            this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
                         } else {
                             this.alertService.announceWinner(`Gagnant du combat est: ${combatWinner.name}`);
                         }
@@ -256,7 +256,7 @@ export class CombatService {
             if (isPlayerInGame) {
                 if ((winner.victories as number) <= 2) {
                     if (this.playerService.player.id === winner.id) {
-                        this.alertService.announceWinner(`VOUS AVEZ GAGNE LE COMBAT`);
+                        this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
                     } else {
                         this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
                     }
