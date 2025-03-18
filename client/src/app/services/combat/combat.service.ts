@@ -196,9 +196,8 @@ export class CombatService {
             this.turnService.unfreezeTurn(false);
             if(isPlayerInGame){
                 if(!data.gameState?.combat?.finished){
-                     setTimeout(() => {
-                        this.alertService.announceWinner(`Gagnant du combat est: ${data.gameState?.players[0].name}`);
-                    }, POPUP_LENGTH);
+
+                    this.alertService.announceWinner(`Gagnant du combat est: ${data.gameState?.players[0].name}`);
                     this.checkTurn(data);
                 }
             }
