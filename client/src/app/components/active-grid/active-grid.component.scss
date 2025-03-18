@@ -5,20 +5,32 @@
     display: grid;
     justify-items: center;
     z-index: 1;
+    width: 97vmin;
+    height: 97vmin;
 }
 
 .tile {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: center;    
     border: 1px solid #aaa;
     box-sizing: border-box;
     text-align: center;
     user-select: none;
     overflow: visible;
-    position: relative;
     transition: filter 0.3s ease;
+}
+
+.tile-image {
+    pointer-events: auto;
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
 }
 
 .tile:hover {
@@ -29,6 +41,14 @@
     position: absolute;
     object-fit: contain;
     height: 100% !important;
+    z-index: 3;
+}
+
+.item-icon {
+    position: absolute;
+    z-index: 2;
+    object-position: center;
+    object-fit: cover;
 }
 
 .facing-left {
