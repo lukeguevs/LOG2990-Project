@@ -232,7 +232,7 @@ export const MOCK_PLAYERS: Player[] = [
 ];
 
 
-export const mockRoom: RoomData = {
+export const MOCK_ROOM: RoomData = {
     mapId: 'map1',
     playerMax: 4,
     playerMin: 2,

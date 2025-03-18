@@ -15,7 +15,6 @@ export class StartGameService {
 
     async getGame(roomId: string) {
         const roomData = this.gameRoom.rooms.get(roomId);
-        // this.gameRoom.setGameState(roomId);
         return await this.boardService.getGameById(roomData.mapId);
     }
 

@@ -55,6 +55,7 @@ export class GameOverService {
                 } else {
                     this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
                 }
+                this.turnService.freezeTurn();
                 setTimeout(() => {
                     this.socketService.disconnect();
                     this.resetGameOverState();
