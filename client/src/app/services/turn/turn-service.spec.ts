@@ -210,6 +210,15 @@ describe('TurnService', () => {
         expect(mockTimeService.stopTimer).toHaveBeenCalled();
     });
 
+    it('should start timer with 1 if timeLeft is 0', () => {
+        mockTimeService.getTimeObservable.and.returnValue(of(0));
+        mockTimeService.startTimer = jasmine.createSpy('startTimer');
+    
+        turnService.unfreezeTurn(true);
+    
+        expect(mockTimeService.startTimer).toHaveBeenCalledWith(1, true, true);
+    });
+
     it('should call startTimer when unFreezeTurn is called', () => {
         mockTimeService.startTimer = jasmine.createSpy('startTimer');
         turnService.unfreezeTurn(true);
