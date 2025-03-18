@@ -51,9 +51,18 @@ export class CombatService {
         return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
     }
 
-    findNextPlayerPosition(playerId: string, newStartingPosition: Position, roomId: string): Position | null {
+    findNextPlayerPosition(newStartingPosition: Position, roomId: string): Position | null {
         if (!newStartingPosition) return null;
         const players = this.gameRoomService.getPlayers(roomId);
+
+
+        const isCurrentPositionOccupied = players.some(
+            (p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y
+        );
+    
+        if (!isCurrentPositionOccupied) {
+            return newStartingPosition;
+        }
     
         const directions = [
             { x: 1, y: 0 },

@@ -44,7 +44,7 @@ handleCombatAction(@MessageBody() data: CombatAction) {
                 const player = result.gameState.players[1];
                 const nextPosition = (player.position === player.startingPoint)
                     ? player.startingPoint
-                    : this.combatService.findNextPlayerPosition(data.playerId, player.startingPoint, data.roomId);
+                    : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
 
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
             }
