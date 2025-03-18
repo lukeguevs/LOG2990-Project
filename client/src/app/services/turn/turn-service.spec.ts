@@ -163,7 +163,7 @@ describe('TurnService', () => {
     });
 
     it('should return the current player with getPlayer()', () => {
-        const player = turnService.getPlayer();
+        const player = turnService.getPlayer() as Player;
         expect(player).toEqual(mockPlayer);
     });
 
@@ -186,7 +186,7 @@ describe('TurnService', () => {
     });
 
     it('should return the player from the player service', () => {
-        expect(turnService.getPlayer()).toEqual(mockPlayer);
+        expect(turnService.getPlayer() as Player).toEqual(mockPlayer);
     });
 
     it('should update quittingPlayerId when a PlayerDisconnect event is received', (done) => {

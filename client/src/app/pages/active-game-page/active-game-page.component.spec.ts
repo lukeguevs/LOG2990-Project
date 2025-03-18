@@ -21,7 +21,7 @@ import { GameInfoComponent } from '@app/components/game-info/game-info.component
 import { EventEmitter } from '@angular/core';
 import { ActiveGameEvents } from '@common/gateway-events';
 
-fdescribe('ActiveGamePageComponent', () => {
+describe('ActiveGamePageComponent', () => {
     let component: ActiveGamePageComponent;
     let fixture: ComponentFixture<ActiveGamePageComponent>;
     let combatService: jasmine.SpyObj<CombatService>;
