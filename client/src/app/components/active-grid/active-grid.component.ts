@@ -51,6 +51,9 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         });
         this.activeGridService.init();
         this.combatService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
+            if (!hasActionsLeft && this.turnService.isMyTurn()) {
+                this.activeGridService.findAndSelectPlayer();
+            }
             this.checkAndProcessTurnEnd(hasActionsLeft || this.activeGridService.canStillMove.getValue());
         });
         this.activeGridService.canStillMove.pipe(takeUntil(this._destroy$)).subscribe((canStillMove) => {

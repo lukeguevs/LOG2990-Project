@@ -92,6 +92,7 @@ export class CombatService {
     }
 
     startTrackingGrid(): void {
+        this._hasActionLeftSubject.next(true);
         this._gridSubscription = this.activeGridService.grid$.subscribe((grid) => {
             if (grid) {
                 this._grid = grid;
@@ -128,7 +129,7 @@ export class CombatService {
     }
 
     sendToggledDoor(position: Position, roomId: string, state: TileTypes) {
-        if (this._hasActionLeftSubject.value) {
+        if (this._hasActionLeftSubject.getValue()) {
             const isOpened = state === TileTypes.OPENED_DOOR;
             this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
         }
@@ -138,7 +139,9 @@ export class CombatService {
         const grid = gridSubject.getValue() as Grid;
         grid.board[data.position.x][data.position.y].tile = data.isOpened ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
         gridSubject.next(grid);
-        this._hasActionLeftSubject.next(false);
+        if (this.turnService.isMyTurn()) {
+            this._hasActionLeftSubject.next(false);
+        }
     }
 
     onCombatUpdate() {
@@ -172,9 +175,6 @@ export class CombatService {
             }
 
             this.combatEnded(data);
-            if (!this._hasActionLeftSubject.getValue()) {
-                this._hasActionLeftSubject.next(false);
-            }
         });
     }
 
@@ -200,10 +200,6 @@ export class CombatService {
                         this.choicePopUp.emit();
                     }, 0);
                 }
-            }
-
-            if (!this._hasActionLeftSubject.getValue()) {
-                this._hasActionLeftSubject.next(false);
             }
         });
     }
@@ -282,6 +278,9 @@ export class CombatService {
         } else if (data.message === CombatResults.ESCAPE_SUCCEEDED) {
             this.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
+        }
+        if (this._hasActionLeftSubject.getValue()) {
+            this._hasActionLeftSubject.next(false);
         }
     }
 

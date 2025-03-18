@@ -33,6 +33,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     private _endCombatSubscription: Subscription;
     private _turnSubscription: Subscription;
     private _gameOverSubscription: Subscription;
+    private _combatActionSubscription : Subscription;
 
     constructor(
         private combatService: CombatService,
@@ -71,7 +72,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         if (this.combatService.isActionClicked) {
             this.activeGridService.deselectPlayer();
         } else {
-            //this.activeGridService.findAndSelectPlayer();
+            this.activeGridService.findAndSelectPlayer();
         }
     }
 
@@ -99,10 +100,11 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
             },
         );
-        // this.combatActionSubscription =
-        this.combatService.hasActionLeftSubject.subscribe((hasActionLeft) => {
-            if (!hasActionLeft) this.activeGridService.findAndSelectPlayer();
-            console.log(3);
+        this._combatActionSubscription = this.combatService.hasActionLeftSubject.subscribe((hasActionLeft) => {
+            if (!hasActionLeft && this._isMyTurn) {
+                console.log(2);
+                this.activeGridService.findAndSelectPlayer();
+            };
         });
         this.combatService.startTrackingGrid();
         this.gameOverService.init();
@@ -122,6 +124,9 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         }
         if (this._endCombatSubscription) {
             this._endCombatSubscription.unsubscribe();
+        }
+        if (this._combatActionSubscription) {
+            this._combatActionSubscription.unsubscribe();
         }
         this.combatService.stopTrackingGrid();
         this.gameOverService.turnOffListeners();
