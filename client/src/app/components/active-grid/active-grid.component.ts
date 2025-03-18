@@ -41,6 +41,10 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         return this._grid;
     }
 
+    get isActionClicked() {
+        return this.combatService.isActionClicked;
+    }
+
     ngOnInit() {
         this.combatService.setupListeners(this.activeGridService.gridSubject);
         this.activeGridService.loadGrid(this.playerService.roomId);
@@ -120,7 +124,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this.getIsAction() &&
             this.getAdjacentPlayers(rowIndex, colIndex) &&
             this.hasActionsLeft()
-        ); //à regarder pour QA, logique trop complexe
+        );
     }
 
     getTileImage(rowIndex: number, colIndex: number) {

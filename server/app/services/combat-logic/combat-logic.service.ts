@@ -2,6 +2,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BASE_STAT, ESCAPE_PERCENTAGE, MAX_STAT, WINNING_CONDITION } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
@@ -50,9 +51,43 @@ export class CombatService {
         return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
     }
 
+    findNextPlayerPosition(currentPosition: Position, roomId: string): Position | null {
+
+        if (!currentPosition) return null;
+        const players = this.gameRoomService.getPlayers(roomId);
+    
+        const directions = [
+            { x: 1, y: 0 }, 
+            { x: -1, y: 0 }, 
+            { x: 0, y: 1 }, 
+            { x: 0, y: -1 }, 
+        ];
+    
+        for (let direction of directions) {
+            let newX = currentPosition.x + direction.x;
+            let newY = currentPosition.y + direction.y;
+    
+            if (this.isValidPosition(newX, newY, roomId)) {
+                const isOccupied = players.some((p) => p.position?.x === newX && p.position?.y === newY);
+    
+                if (!isOccupied) {
+                    return { x: newX, y: newY };
+                }
+            }
+        }
+        return currentPosition;
+    }
+
+    private isValidPosition(x: number, y: number, roomId: string): boolean {
+        const players = this.gameRoomService.getPlayers(roomId);
+        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize
+        return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
+    }
+
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
+        if(!combat){return;}
 
         const attacker = room.players.find((p) => p.id === combat.attacker);
         const defender = room.players.find((p) => p.id === combat.defender);
@@ -117,6 +152,7 @@ export class CombatService {
         const initialAttack = attacker.stats.attack;
         const initialDefense = defender.stats.defense;
         const initialDefenderLife = defender.stats.life;
+        this.logger.log(`DEFENDER LIFE: ${initialDefenderLife}`);
         const diceAttackValue = this.rollDice(initialAttack, isDebug, true);
         const diceDefenseValue = this.rollDice(initialDefense, isDebug, false);
         const damage = diceDefenseValue + BASE_STAT - (diceAttackValue + BASE_STAT);
@@ -191,4 +227,6 @@ export class CombatService {
         }
         room.gameState.combat = undefined;
     }
+
+
 }
