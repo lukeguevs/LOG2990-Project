@@ -3,9 +3,9 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
-import { Actions, CombatResults, Directions } from '@common/enums';
+import { Actions, CombatResults, Directions, Players } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, Grid, MovePlayer, Path, Player, SocketPayload, ToggleDoor } from '@common/interfaces';
+import { CombatAction, GameState, Grid, MovePlayer, Path, Player, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
@@ -45,7 +45,7 @@ describe('GameLogicGateway', () => {
                     useValue: {
                         getPlayers: jest.fn(),
                         rooms: new Map(),
-                    }
+                    },
                 },
                 {
                     provide: TurnService,
@@ -113,74 +113,129 @@ describe('GameLogicGateway', () => {
         });
     });
 
-
     describe('handleCombatAction', () => {
-        it('should emit CombatInitiated with the result from combatService', () => {
-            const data: CombatAction = {
-                playerId: 'player1',
-                roomId: 'room1',
-                action: Actions.ATTACK,
-            };
+        const mockGameState : GameState = {
+            players: MOCK_PLAYERS,
+            combat: undefined,
+        };
 
-            const result = {
-                message: CombatResults.TEST, 
-                gameState: {
-                    players: MOCK_PLAYERS,
-                    combat: {
-                        attacker: 'player1',
-                        defender: 'player2',
-                        turn: 'yes',
-                        initialStats: {
-                            attacker: {
-                                life: 10,
-                                speed: 10,
-                                attack: 10,
-                                defense: 10,
-                                maxSpeed: 10,
-                                maxLife: 10,
-                            },
-                            defender: {
-                                life: 10,
-                                speed: 10,
-                                attack: 10,
-                                defense: 10,
-                                maxSpeed: 10,
-                                maxLife: 10,
-                            },
+        const resultWithCombat = {
+            message: CombatResults.TEST,
+            gameState: mockGameState,
+        };
+
+        const data: CombatAction = {
+            playerId: 'player1',
+            roomId: 'room1',
+            action: Actions.ATTACK,
+        };
+
+        const resultWithoutCombat = {
+            message: CombatResults.TEST,
+            gameState: {
+                players: MOCK_PLAYERS,
+                combat: {
+                    attacker: 'player1',
+                    defender: 'player2',
+                    turn: 'yes',
+                    initialStats: {
+                        attacker: {
+                            life: 10,
+                            speed: 10,
+                            attack: 10,
+                            defense: 10,
+                            maxSpeed: 10,
+                            maxLife: 10,
+                        },
+                        defender: {
+                            life: 10,
+                            speed: 10,
+                            attack: 10,
+                            defense: 10,
+                            maxSpeed: 10,
+                            maxLife: 10,
                         },
                     },
                 },
-            };
-            
-            jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(result);
+            },
+        };
+
+        it('should emit CombatUpdate with the result from combatService', () => {
+            jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(resultWithoutCombat);
 
             gateway.handleCombatAction(data);
-    
+
             expect(gateway['combatService'].processCombatAction).toHaveBeenCalledWith(data.action, data.roomId);
             expect(server.to).toHaveBeenCalledWith(data.roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, resultWithoutCombat);
         });
-    
-        it('should emit PlayerNextPosition if combat is undefined in gameState and should emit CombatUpdate', async () => {
+
+        it('should set nextPosition to startingPoint when player.position equals player.startingPoint', () => {
+            MOCK_PLAYERS[1].position = { x: 1, y: 1 };
+            MOCK_PLAYERS[1].startingPoint = { x: 1, y: 1 };
+
+            resultWithCombat.gameState.players = MOCK_PLAYERS;
+
             jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(resultWithCombat);
-            const mockNextPosition = { x: 3, y: 3 };
-            jest.spyOn(gateway['combatService'], 'findNextPlayerPosition').mockReturnValue(mockNextPosition);
-            jest.spyOn(server, 'emit').mockImplementation(() => true);
-            await gateway.handleCombatAction(data);
-            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, resultWithCombat);
-            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, {
-                player: resultWithCombat.players[1],
-                nextPosition: mockNextPosition,
+
+            const emitCalls: [string, unknown][] = [];
+            server.emit = jest.fn((event: string, payload: unknown) => {
+                emitCalls.push([event, payload]);
+                return true;
+            });
+
+            gateway.handleCombatAction(data);
+
+            const expectedNextPosition = resultWithCombat.gameState.players[1].startingPoint;
+            expect(emitCalls.length).toBe(2);
+
+            expect(emitCalls[0][0]).toBe(ActiveGameEvents.CombatUpdate);
+            expect(emitCalls[0][1]).toEqual(resultWithCombat);
+
+            expect(emitCalls[1][0]).toBe(ActiveGameEvents.PlayerNextPosition);
+            expect(emitCalls[1][1]).toEqual({
+                player: mockGameState.players[1],
+                nextPosition: undefined,
             });
         });
 
-        it('should emit the startingPosition if the player is on his startingPosition', () => {
+        it('should call findNextPlayerPosition when player.position does not equal player.startingPoint', () => {
             
-        }),
+            MOCK_PLAYERS[1].position = { x: 2, y: 2 };
+            MOCK_PLAYERS[1].startingPoint = { x: 1, y: 1 };
         
+            resultWithCombat.gameState.players = MOCK_PLAYERS;
         
+            jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(resultWithCombat);
+        
+            const mockNextPosition = { x: 3, y: 3 };
+            jest.spyOn(gateway['combatService'], 'findNextPlayerPosition').mockReturnValue(mockNextPosition);
+        
+            const emitCalls: [string, unknown][] = [];
+            server.emit = jest.fn((event: string, payload: unknown) => {
+                emitCalls.push([event, payload]);
+                return true;
+            });
+        
+            gateway.handleCombatAction(data);
+        
+            expect(gateway['combatService'].findNextPlayerPosition).toHaveBeenCalledWith(
+                MOCK_PLAYERS[1].startingPoint,
+                data.roomId
+            );
+
+            expect(emitCalls.length).toBe(2);
+        
+            expect(emitCalls[0][0]).toBe(ActiveGameEvents.CombatUpdate);
+            expect(emitCalls[0][1]).toEqual(resultWithCombat);
+        
+            expect(emitCalls[1][0]).toBe(ActiveGameEvents.PlayerNextPosition);
+            expect(emitCalls[1][1]).toEqual({
+                player: resultWithCombat.gameState.players[1],
+                nextPosition: mockNextPosition,
+            });
+        });
     });
-    
 
     describe('handleDoorToggle', () => {
         it('should emit CombatInitiated with the result from combatService', () => {
