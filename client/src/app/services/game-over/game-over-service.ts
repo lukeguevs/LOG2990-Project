@@ -31,16 +31,20 @@ export class GameOverService {
     }
 
     handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
+
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
+
             this.resetGameOverState();
             this.socketService.disconnect();
             setTimeout(() => {
                 this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
             }, 1);
+            return;
         }
-        
-        if (isGameOver === ActiveGameEvents.GameOver && winner?.victories) {
-            if (winner?.victories >=3 ) {
+
+        if (isGameOver === ActiveGameEvents.CombatUpdate && winner?.victories) {
+            if (winner.victories >= 3) {
+                console.log("VICTORY");
                 let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
                 if (currentPlayer.id === winner.id) {
                     snackBarRef = this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
@@ -49,11 +53,17 @@ export class GameOverService {
                 }
 
                 snackBarRef.afterDismissed().subscribe(() => {
-                    this.resetGameOverState();
                     this.socketService.disconnect();
+                    this.resetGameOverState();
                 });
             }
+            return;
         }
+    }
+
+    turnOffListeners() {
+        this.socketService.off(ActiveGameEvents.CombatUpdate);
+        this.socketService.off(ActiveGameEvents.NoMorePlayers);
     }
 
     private resetGameOverState() {
@@ -72,6 +82,7 @@ export class GameOverService {
             if (data.message === CombatResults.ATTACK_DEFEATED) {
                 const winner = data.gameState?.players[0];
                 this._winnerSubject.next(winner);
+                this._gameOverSubject.next(ActiveGameEvents.CombatUpdate);
             }
         });
     }
