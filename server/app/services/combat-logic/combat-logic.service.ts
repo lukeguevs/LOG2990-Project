@@ -14,7 +14,7 @@ export class CombatService {
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
         if (target && target.id !== playerId) {
             const result = this.startCombat(playerId, target.id, roomId);
-            return { message: CombatResults.COMBAT_STARTED, result };
+            return result;
         } else {
             return { message: 'No target found' };
         }
@@ -24,9 +24,8 @@ export class CombatService {
         const room = this.gameRoomService.rooms.get(roomId);
         const attacker = room.players.find((p) => p.id === attackerId);
         const defender = room.players.find((p) => p.id === defenderId);
-        if (!room.gameState) {
-            room.gameState = { players: [attacker, defender] };
-        }
+        room.gameState = { players: [attacker, defender] };
+        
 
         const firstTurnPlayer =
             attacker.stats.maxSpeed > defender.stats.maxSpeed
@@ -49,7 +48,7 @@ export class CombatService {
         this.isIce(attacker.id, roomId);
         this.isIce(defender.id, roomId);
 
-        return { gameState: room.gameState };
+        return {  message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
     }
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {

@@ -164,11 +164,11 @@ export class CombatService {
     onCombatStarted() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
             console.log('Combat event received:', data);
-            const startingPlayer = data.result?.gameState?.combat?.turn;
-            const players = data.result?.gameState?.players as Player[];
-            const combatInitiator = data.result?.gameState.combat?.attacker;
+            const startingPlayer = data.gameState?.combat?.turn;
+            const players = data.gameState?.players as Player[];
+            const combatInitiator = data.gameState?.combat?.attacker;
             this._combatInitiator = players.find((player) => player.id === combatInitiator);
-            const attackedPlayer = data.result?.gameState.combat?.defender;
+            const attackedPlayer = data.gameState?.combat?.defender;
             this._attackedPlayer = players.find((player) => player.id === attackedPlayer);
             if (players && this.playerService.player.id) {
                 const isPlayerInGame = players.some((player) => player.id === this.playerService.player.id);
