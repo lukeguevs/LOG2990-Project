@@ -180,7 +180,6 @@ export class CombatService {
 
     onCombatStarted() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
-            console.log('Combat event received:', data);
             this._combatUpdateData = data;
             const startingPlayer = data.gameState?.combat?.turn;
             const players = data.gameState?.players as Player[];

@@ -80,3 +80,30 @@
     top:2vmin;
     z-index: 2;
  }
+
+.player-info {
+    z-index: 6;
+    position: absolute;
+    width: 25vmin;
+    height: 10vmin;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    text-align: center;
+    font-size: 2vmin;
+    font-weight: bold;
+    padding: 1vmin;
+    border-radius: 1vmin;
+    border: 0.3vmin solid white;
+    box-shadow: 0 0 1vmin rgba(255, 255, 255, 0.5);
+    font-family: 'Press Start 2P', cursive;
+}
+
+.left-info {
+    top: 3vmin;
+    left: 3vmin;
+}
+
+.right-info {
+    top: 3vmin;
+    right: 3vmin;
+}

@@ -96,7 +96,6 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
 
     private listenerStartCombat() {
         this._choicePopUpSubscription = this.combatService.choicePopUp.subscribe(() => {
-            console.log('POP UP');
             this.startCombat();
         });
     }

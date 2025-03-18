@@ -5,8 +5,8 @@ import { BehaviorSubject } from 'rxjs';
 import { CombatUpdate, Player } from '@common/interfaces';
 import { AlertService } from '@app/services/alert/alert.service';
 import { CombatResults } from '@common/enums';
-import { TurnService } from '../turn/turn-service';
-import { LONGER_SNACKBAR_TIME } from '@common/constants';
+import { TurnService } from '@app/services/turn/turn-service';
+import { LONGER_SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -47,7 +47,7 @@ export class GameOverService {
         }
 
         if (isGameOver === ActiveGameEvents.CombatUpdate && winner?.victories) {
-            if (winner.victories >= 3) {
+            if (winner.victories >= WINNING_CONDITION) {
                 this._isVictory = true;
                 this.turnService.removeListeners();
                 if (currentPlayer.id === winner.id) {
@@ -89,6 +89,5 @@ export class GameOverService {
                 this._gameOverSubject.next(ActiveGameEvents.CombatUpdate);
             }
         });
-        
     }
 }

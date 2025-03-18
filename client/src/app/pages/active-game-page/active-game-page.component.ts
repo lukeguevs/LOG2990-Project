@@ -33,7 +33,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     private _endCombatSubscription: Subscription;
     private _turnSubscription: Subscription;
     private _gameOverSubscription: Subscription;
-    private _combatActionSubscription : Subscription;
+    private _combatActionSubscription: Subscription;
 
     constructor(
         private combatService: CombatService,
@@ -102,9 +102,8 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         );
         this._combatActionSubscription = this.combatService.hasActionLeftSubject.subscribe((hasActionLeft) => {
             if (!hasActionLeft && this._isMyTurn) {
-                console.log(2);
                 this.activeGridService.findAndSelectPlayer();
-            };
+            }
         });
         this.combatService.startTrackingGrid();
         this.gameOverService.init();
@@ -128,13 +127,13 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         if (this._combatActionSubscription) {
             this._combatActionSubscription.unsubscribe();
         }
+        this.turnService.removeListeners();
         this.combatService.stopTrackingGrid();
         this.gameOverService.turnOffListeners();
     }
 
     listenerStartCombat() {
         this._startCombatSubscription = this.combatService.onCombatStart.subscribe(() => {
-            console.log('Initiated fight');
             this._isCombatStarted = true;
             this.vsPopUpComponent.initiateFight();
         });
@@ -142,7 +141,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
 
     listenerEndCombat() {
         this._endCombatSubscription = this.combatService.onCombatEnded.subscribe(() => {
-            console.log('Ended fight');
             this.vsPopUpComponent.endFight();
             this._isCombatStarted = false;
             this.showEndCombatPopup();
