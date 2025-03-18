@@ -204,22 +204,24 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
-    movePlayerAfterCombat(path: Path): void {
-        if (!path) return;
+    // movePlayerAfterCombat(path: Path): void {
+    //     if (!path) return;
 
-        const grid = this._gridSubject.value;
-        if (!grid) return;
+    //     const grid = this._gridSubject.value;
+    //     if (!grid) return;
 
-        console.log(this.turnService.getPlayer());
+    //     console.log(this.turnService.getPlayer());
+    //     console.log(this._roomId);
+    //     console.log(path);
 
-        this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
-            roomId: this._roomId,
-            grid, 
-            player: this.turnService.getPlayer(),
-            path,
-        });
-        console.log("PLAYERMOVED");
-    }
+    //     this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
+    //         roomId: this._roomId,
+    //         grid, 
+    //         player: this.turnService.getPlayer(),
+    //         path,
+    //     });
+    //     console.log("PLAYERMOVED");
+    // }
 
     moveSelectedPlayer(path: Path): void {
         if (!this._selectedPlayer || !this._selectedPosition) return;

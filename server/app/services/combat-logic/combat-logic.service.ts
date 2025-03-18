@@ -20,7 +20,7 @@ export class CombatService {
         }
     }
 
-    startCombat(attackerId: string, defenderId: string, roomId: string) {
+    private startCombat(attackerId: string, defenderId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const attacker = room.players.find((p) => p.id === attackerId);
         const defender = room.players.find((p) => p.id === defenderId);
