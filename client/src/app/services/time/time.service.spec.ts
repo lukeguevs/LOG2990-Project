@@ -10,6 +10,7 @@ import { take } from 'rxjs';
 describe('TimeService', () => {
     let service: TimeService;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
+    let playerServiceSpy: jasmine.SpyObj<PlayerService>;
 
     beforeEach(() => {
         const socketSpy = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off']);
@@ -21,6 +22,7 @@ describe('TimeService', () => {
 
         service = TestBed.inject(TimeService);
         socketServiceSpy = TestBed.inject(SocketService) as jasmine.SpyObj<SocketService>;
+        playerServiceSpy = TestBed.inject(PlayerService) as jasmine.SpyObj<PlayerService>;
         service.init();
     });
 
@@ -40,6 +42,7 @@ describe('TimeService', () => {
                 roomId: 'testRoomId',
                 startValue: TURN_TIME,
                 isCombat: false,
+                isCombatOver: undefined,
             });
         });
 
@@ -50,6 +53,7 @@ describe('TimeService', () => {
                 roomId: 'testRoomId',
                 startValue: customTime,
                 isCombat: false,
+                isCombatOver: undefined,
             });
         });
 
@@ -59,7 +63,15 @@ describe('TimeService', () => {
                 roomId: 'testRoomId',
                 startValue: COMBAT_TURN_TIME,
                 isCombat: true,
+                isCombatOver: undefined,
             });
+        });
+
+        it('should not start the timer if roomId is not set', () => {
+            // Simulate no roomId
+            Object.defineProperty(playerServiceSpy, 'roomId', { get: () => null });
+            service.startTimer();
+            expect(socketServiceSpy.sendMessage).not.toHaveBeenCalled();
         });
     });
 
@@ -78,6 +90,13 @@ describe('TimeService', () => {
                 roomId: 'testRoomId',
                 isCombat: true,
             });
+        });
+
+        it('should not stop the timer if roomId is not set', () => {
+            // Simulate no roomId
+            Object.defineProperty(playerServiceSpy, 'roomId', { get: () => null });
+            service.stopTimer();
+            expect(socketServiceSpy.sendMessage).not.toHaveBeenCalled();
         });
     });
 
@@ -108,6 +127,13 @@ describe('TimeService', () => {
                 startValue: COMBAT_TURN_TIME,
                 isCombat: true,
             });
+        });
+
+        it('should not reset the timer if roomId is not set', () => {
+            // Simulate no roomId
+            Object.defineProperty(playerServiceSpy, 'roomId', { get: () => null });
+            service.resetTimer();
+            expect(socketServiceSpy.sendMessage).not.toHaveBeenCalled();
         });
     });
 
