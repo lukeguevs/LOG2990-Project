@@ -51,29 +51,30 @@ export class CombatService {
         return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
     }
 
-    findNextPlayerPosition(currentPosition: Position, roomId: string): Position | null {
-
-        if (!currentPosition) return null;
+    findNextPlayerPosition(playerId: string, newStartingPosition: Position, roomId: string): Position | null {
+        if (!newStartingPosition) return null;
         const players = this.gameRoomService.getPlayers(roomId);
-
-        const isCurrentPositionOccupied = players.some(
-            (p) => p.position?.x === currentPosition.x && p.position?.y === currentPosition.y
+    
+        const isPlayerAtnewStartingPosition = players.some(
+            (p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y && p.id === playerId
         );
     
-        if (!isCurrentPositionOccupied) {
-            return currentPosition;
+        if (!players.some(
+            (p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y
+        ) || isPlayerAtnewStartingPosition) {
+            return newStartingPosition;
         }
     
         const directions = [
-            { x: 1, y: 0 }, 
-            { x: -1, y: 0 }, 
-            { x: 0, y: 1 }, 
-            { x: 0, y: -1 }, 
+            { x: 1, y: 0 },
+            { x: -1, y: 0 },
+            { x: 0, y: 1 },
+            { x: 0, y: -1 },
         ];
     
         for (let direction of directions) {
-            let newX = currentPosition.x + direction.x;
-            let newY = currentPosition.y + direction.y;
+            let newX = newStartingPosition.x + direction.x;
+            let newY = newStartingPosition.y + direction.y;
     
             if (this.isValidPosition(newX, newY, roomId)) {
                 const isOccupied = players.some((p) => p.position?.x === newX && p.position?.y === newY);
@@ -83,7 +84,7 @@ export class CombatService {
                 }
             }
         }
-        return currentPosition;
+        return newStartingPosition;
     }
 
     private isValidPosition(x: number, y: number, roomId: string): boolean {

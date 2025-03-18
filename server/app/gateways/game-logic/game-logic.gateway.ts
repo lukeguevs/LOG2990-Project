@@ -41,7 +41,7 @@ export class GameLogicGateway {
             const combat = result.gameState.combat;
             this.logger.log(combat);
             if (combat === undefined) {
-                const nextPosition = this.combatService.findNextPlayerPosition(result.gameState.players[1].startingPoint, data.roomId);
+                const nextPosition = this.combatService.findNextPlayerPosition(data.playerId, result.gameState.players[1].startingPoint, data.roomId);
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: result.gameState.players[1], nextPosition: nextPosition });
             }
         }
