@@ -169,6 +169,24 @@ export class ActiveGridService implements OnDestroy {
         return player && player.id !== this.turnService.playerId;
     }
 
+    findAndSelectPlayer() {
+        const grid = this._gridSubject.getValue();
+        if (!grid) return;
+        let playerPosition: Position | undefined;
+        for (let row = 0; row < grid.board.length; row++) {
+            for (let col = 0; col < grid.board[row].length; col++) {
+                if (grid.board[row][col].player?.id === this.turnService.playerId) {
+                    playerPosition = { x: row, y: col };
+                    break;
+                }
+            }
+            if (playerPosition) break;
+        }
+        if (playerPosition) {
+            this.selectPlayer(playerPosition);
+        }
+    }
+
     private selectPlayer(position: Position): void {
         const grid = this._gridSubject.value;
         if (!grid) return;
@@ -226,6 +244,7 @@ export class ActiveGridService implements OnDestroy {
         this.turnService.blockPlaying.pipe(takeUntil(this._destroy$)).subscribe((isBlocking) => {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
+                console.log(1);
                 this.findAndSelectPlayer();
             }
             if (isBlocking && !this.isMoving) this.deselectPlayer();
@@ -259,24 +278,6 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
-    findAndSelectPlayer() {
-        const grid = this._gridSubject.getValue();
-        if (!grid) return;
-        let playerPosition: Position | undefined;
-        for (let row = 0; row < grid.board.length; row++) {
-            for (let col = 0; col < grid.board[row].length; col++) {
-                if (grid.board[row][col].player?.id === this.turnService.playerId) {
-                    playerPosition = { x: row, y: col };
-                    break;
-                }
-            }
-            if (playerPosition) break;
-        }
-        if (playerPosition) {
-            this.selectPlayer(playerPosition);
-        }
-    }
-
     private setUpMovementListeners() {
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
             this._isMoving = true;
@@ -292,7 +293,9 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
-            this.findAndSelectPlayer();
+            if (this.turnService.isMyTurn()) {
+                this.findAndSelectPlayer();
+            }
         });
     }
 

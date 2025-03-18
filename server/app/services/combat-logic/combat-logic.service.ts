@@ -70,25 +70,31 @@ export class CombatService {
                 combat.defender = attacker.id;
                 [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
                 combat.turn = defender.id;
-                return { message: CombatResults.ATTACK_NOT_DEFEATED, gameState: room.gameState, damage: attackResult.damage };
+                return {
+                    message: CombatResults.ATTACK_NOT_DEFEATED,
+                    gameState: room.gameState,
+                    damage: attackResult.damage,
+                    diceAttack: attackResult.diceAttackValue,
+                    diceDefense: attackResult.diceDefenseValue,
+                };
             } else {
                 this.endCombat(roomId, attacker.id, defender.id);
                 attacker.victories += 1;
-                attacker.escapeAttempts = 0;
-                defender.escapeAttempts = 0;
+                attacker.escapeAttempts = 2;
+                defender.escapeAttempts = 2;
                 return { message: CombatResults.ATTACK_DEFEATED, gameState: room.gameState };
             }
         } else if (action === Actions.ESCAPE) {
-            const escapeCount = attacker.escapeAttempts || 0;
-            if (escapeCount >= 2) {
+            const escapeCount = attacker.escapeAttempts || 2;
+            if (escapeCount <= 0) {
                 return { message: CombatResults.NO_MORE_ESCAPES, gameState: room.gameState };
             }
 
             const escapeResult = this.escape();
-            attacker.escapeAttempts = escapeCount + 1;
+            attacker.escapeAttempts = escapeCount - 1;
             if (escapeResult.success) {
-                attacker.escapeAttempts = 0;
-                defender.escapeAttempts = 0;
+                attacker.escapeAttempts = 2;
+                defender.escapeAttempts = 2;
                 room.gameState.players = [attacker, defender];
                 this.endCombat(roomId, null, null);
                 return { message: CombatResults.ESCAPE_SUCCEEDED, gameState: room.gameState };
@@ -111,19 +117,16 @@ export class CombatService {
         const initialAttack = attacker.stats.attack;
         const initialDefense = defender.stats.defense;
         const initialDefenderLife = defender.stats.life;
-        const attackValue = this.rollDice(initialAttack, isDebug, true);
-        const defenseValue = this.rollDice(initialDefense, isDebug, false);
-        this.logger.log(`Life of defender: ${initialDefenderLife}`);
-        this.logger.log(`Attack dice: ${attackValue}`);
-        this.logger.log(`defense dice: ${defenseValue}`);
-        const damage = defenseValue + BASE_STAT - (attackValue + BASE_STAT);
+        const diceAttackValue = this.rollDice(initialAttack, isDebug, true);
+        const diceDefenseValue = this.rollDice(initialDefense, isDebug, false);
+        const damage = diceDefenseValue + BASE_STAT - (diceAttackValue + BASE_STAT);
         if (damage < 0) {
             attackResult = initialDefenderLife + damage;
         } else {
             attackResult = initialDefenderLife;
         }
 
-        return { damage, attackResult };
+        return { damage, attackResult, diceAttackValue, diceDefenseValue };
     }
 
     private isIce(playerId: string, roomId: string) {

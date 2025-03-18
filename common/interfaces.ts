@@ -28,7 +28,6 @@ export interface Door {
     position: Position;
 }
 
-
 export interface Combat {
     attacker: string;
     defender: string;
@@ -224,7 +223,8 @@ export interface CombatUpdate extends SocketPayload {
     message?: string;
     gameState?: GameState;
     damage?: number;
-    result?: {gameState:GameState, success: string}
+    diceAttack?: number;
+    diceDefense?: number;
 }
 
 export interface CombatAction {
