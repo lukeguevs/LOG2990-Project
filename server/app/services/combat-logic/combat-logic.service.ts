@@ -25,7 +25,6 @@ export class CombatService {
         const attacker = room.players.find((p) => p.id === attackerId);
         const defender = room.players.find((p) => p.id === defenderId);
         room.gameState = { players: [attacker, defender] };
-        
 
         const firstTurnPlayer =
             attacker.stats.maxSpeed > defender.stats.maxSpeed
@@ -48,7 +47,7 @@ export class CombatService {
         this.isIce(attacker.id, roomId);
         this.isIce(defender.id, roomId);
 
-        return {  message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
+        return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
     }
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
@@ -59,14 +58,14 @@ export class CombatService {
         const defender = room.players.find((p) => p.id === combat.defender);
 
         if (action === Actions.ATTACK) {
-            const attackResult = this.attack(attacker,defender, roomId);
+            const attackResult = this.attack(attacker, defender, roomId);
             this.logger.log(attackResult);
             if (attackResult.attackResult > 0) {
-                defender.stats.life = 
-                attackResult.attackResult > room.gameState.combat.initialStats.defender.life
-                    ? room.gameState.combat.initialStats.defender.life
-                    : attackResult.attackResult;
-                
+                defender.stats.life =
+                    attackResult.attackResult > room.gameState.combat.initialStats.defender.life
+                        ? room.gameState.combat.initialStats.defender.life
+                        : attackResult.attackResult;
+
                 combat.attacker = defender.id;
                 combat.defender = attacker.id;
                 [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
@@ -82,7 +81,7 @@ export class CombatService {
         } else if (action === Actions.ESCAPE) {
             const escapeCount = attacker.escapeAttempts || 0;
             if (escapeCount >= 2) {
-                return { message: CombatResults.NO_MORE_ESCAPES };
+                return { message: CombatResults.NO_MORE_ESCAPES, gameState: room.gameState };
             }
 
             const escapeResult = this.escape();
@@ -105,25 +104,25 @@ export class CombatService {
         return room.gameState;
     }
 
-    private attack(attacker:Player ,defender: Player, roomId: string) {
+    private attack(attacker: Player, defender: Player, roomId: string) {
         let attackResult = 0;
         const room = this.gameRoomService.rooms.get(roomId);
         const isDebug = room.isDebug;
         const initialAttack = attacker.stats.attack;
         const initialDefense = defender.stats.defense;
-        const initialDefenderLife =  defender.stats.life;
-        const attackValue = this.rollDice(initialAttack,isDebug,true);
-        const defenseValue = this.rollDice(initialDefense,isDebug, false);
+        const initialDefenderLife = defender.stats.life;
+        const attackValue = this.rollDice(initialAttack, isDebug, true);
+        const defenseValue = this.rollDice(initialDefense, isDebug, false);
         this.logger.log(`Life of defender: ${initialDefenderLife}`);
         this.logger.log(`Attack dice: ${attackValue}`);
         this.logger.log(`defense dice: ${defenseValue}`);
         const damage = defenseValue + BASE_STAT - (attackValue + BASE_STAT);
-        if(damage < 0){
+        if (damage < 0) {
             attackResult = initialDefenderLife + damage;
-        }else{
+        } else {
             attackResult = initialDefenderLife;
         }
-        
+
         return { damage, attackResult };
     }
 
@@ -145,11 +144,11 @@ export class CombatService {
         }
     }
 
-    private rollDice(numDice: number, isDebug:boolean, isAttack:boolean): number {
-        if(isDebug){
-            if(isAttack){
+    private rollDice(numDice: number, isDebug: boolean, isAttack: boolean): number {
+        if (isDebug) {
+            if (isAttack) {
                 return MAX_STAT;
-            }else{
+            } else {
                 return 1;
             }
         }
