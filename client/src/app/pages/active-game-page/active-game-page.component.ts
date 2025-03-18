@@ -114,6 +114,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             this._endCombatSubscription.unsubscribe();
         }
         this.combatService.stopTrackingGrid();
+        this.gameOverService.turnOffListeners();
     }
 
     listenerStartCombat() {

@@ -66,6 +66,12 @@ export class TurnService {
             this.gameRoomService.rooms.delete(roomId);
             return true;
         }
+        if (room.gameState && room.gameState.combat) {
+            if (!(room.gameState.combat.attacker === quittingPlayerId || room.gameState.combat.attacker === quittingPlayerId)) {
+                server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId });
+                return true;
+            }
+        }
         if (room.currentTurn?.id === quittingPlayerId) {
             this.nextTurn(roomId);
         }

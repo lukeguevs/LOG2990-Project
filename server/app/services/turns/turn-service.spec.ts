@@ -1,7 +1,7 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MOCK_PLAYERS, mockRoom, RANDOM_FRACTION2 } from '@common/constants.spec';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Player, RoomData } from '@common/interfaces';
+import { GameState, Player, RoomData } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { TurnService } from './turn-service';
@@ -182,20 +182,27 @@ describe('TurnService', () => {
             Math.random = originalMathRandom;
         });
 
+        const setupRoomWithPlayers = (players: Player[]) => {
+            room.players = players;
+            roomsMap.set(roomId, room);
+        };
+
+        const assertFirstTurn = (players: Player[], expectedPlayer: Player) => {
+            const result = turnService.setFirstTurn(roomId, players);
+
+            expect(result).toBe(expectedPlayer);
+            expect(room.currentTurn).toBe(expectedPlayer);
+            expect(room.players[0]).toBe(expectedPlayer);
+        };
+
         it('should set the first player based on maxSpeed when both players have stats and different maxSpeed', () => {
             const players = [
                 { ...MOCK_PLAYERS[0], stats: { ...MOCK_PLAYERS[0].stats, maxSpeed: 10 } },
                 { ...MOCK_PLAYERS[1], stats: { ...MOCK_PLAYERS[1].stats, maxSpeed: 20 } },
             ];
 
-            room.players = players;
-            roomsMap.set(roomId, room);
-
-            const result = turnService.setFirstTurn(roomId, players);
-
-            expect(result).toBe(players[1]); // Player with higher maxSpeed should be first
-            expect(room.currentTurn).toBe(players[1]);
-            expect(room.players[0]).toBe(players[1]);
+            setupRoomWithPlayers(players);
+            assertFirstTurn(players, players[1]);
         });
 
         it('should set the first player randomly when both players have stats and same maxSpeed', () => {
@@ -204,16 +211,10 @@ describe('TurnService', () => {
                 { ...MOCK_PLAYERS[1], stats: { ...MOCK_PLAYERS[1].stats, maxSpeed: 10 } },
             ];
 
-            room.players = players;
-            roomsMap.set(roomId, room);
+            setupRoomWithPlayers(players);
+            Math.random = () => RANDOM_FRACTION2;
 
-            Math.random = () => RANDOM_FRACTION2; // Mock random to return a specific value
-
-            const result = turnService.setFirstTurn(roomId, players);
-
-            expect(result).toBe(players[0]); // Randomly chosen player
-            expect(room.currentTurn).toBe(players[0]);
-            expect(room.players[0]).toBe(players[0]);
+            assertFirstTurn(players, players[0]);
         });
 
         it('should set the first player randomly when both players do not have stats', () => {
@@ -222,16 +223,27 @@ describe('TurnService', () => {
                 { ...MOCK_PLAYERS[1], stats: undefined },
             ];
 
-            room.players = players;
-            roomsMap.set(roomId, room);
-
+            setupRoomWithPlayers(players);
             Math.random = () => RANDOM_FRACTION2;
 
-            const result = turnService.setFirstTurn(roomId, players);
+            assertFirstTurn(players, players[0]);
+        });
 
-            expect(result).toBe(players[0]);
-            expect(room.currentTurn).toBe(players[0]);
-            expect(room.players[0]).toBe(players[0]);
+        it('should return true if the game is in combat state', () => {
+            room.gameState = {
+                players: MOCK_PLAYERS,
+                combat: { attacker: MOCK_PLAYERS[0].id, defender: MOCK_PLAYERS[1].id },
+            } as unknown as GameState;
+            room.players = MOCK_PLAYERS;
+            room.currentTurn = MOCK_PLAYERS[0];
+
+            roomsMap.set(roomId, room);
+
+            const result = turnService.handlePlayerQuit(roomId, MOCK_PLAYERS[2].id, server);
+
+            expect(result).toBe(true);
+            expect(server.to).toHaveBeenCalledWith(roomId);
+            expect(server.emit).toHaveBeenCalled();
         });
 
         it('should return undefined if room does not exist', () => {

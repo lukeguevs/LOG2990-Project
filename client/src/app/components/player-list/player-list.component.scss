@@ -1,18 +1,29 @@
 .player-list-container {
-    font-family: 'Press Start 2P', sans-serif!important;
+    font-family: 'Press Start 2P', sans-serif !important;
     text-align: center;
     color: white;
     font-size: 3vmin;
-    width:36vmin;
+    width: 100%; // Make it take up the full width of the right panel
+    max-width: none; // Remove any max-width constraints
+    margin: 0 auto; // Center the container within the right panel
+    overflow-x: hidden; // Prevent horizontal scrolling
+    padding: 0; // Remove padding to allow the player list to take full width
+    background-color: inherit; // Inherit the background color from the right panel
+    box-sizing: border-box; // Ensure padding is included in the width
 }
 
 .player-list {
     background-color: black;
-    margin: 0 auto; 
+    margin: 0 auto;
     padding: 1%;
     border-radius: 2%;
     box-shadow: 0 2% 4% rgba(0, 0, 0, 0.1);
     text-align: center;
+    width: 100%; // Ensure the list takes up the full width of its container
+    overflow-y: auto; // Allow vertical scrolling if needed
+    overflow-x: hidden; // Prevent horizontal scrolling
+    max-height: 60vh; // Optional: Set a max height to prevent it from taking too much space
+    box-sizing: border-box; // Ensure padding is included in the width
 }
 
 .player-list-individual {
@@ -21,38 +32,47 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 2%; 
-    border: 0.2vmin solid white;
+    padding: 2%;
+    border: 0.2vmin solid white; // Border for individual player items (optional)
     border-radius: 1vmin;
     font-weight: bold;
     transition: background-color 0.3s ease, transform 0.3s ease;
+    width: 100%; // Ensure each player item takes up the full width of the list
+    box-sizing: border-box; // Ensure padding and border are included in the width
+    overflow: hidden; // Prevent content from overflowing horizontally
+    max-width: 100%; // Ensure it doesn't exceed the container's width
 }
 
-
 .barred {
-    text-decoration: line-through; 
-    opacity: 0.6; 
+    text-decoration: line-through;
+    opacity: 0.6;
     text-decoration-thickness: 30%;
 }
 
-
 .player-list-individual span {
     font-size: 80%;
+    white-space: nowrap; // Prevent text from wrapping
+    overflow: hidden; // Hide overflow
+    text-overflow: ellipsis; // Add ellipsis if text overflows
+    max-width: 100%; // Ensure text doesn't exceed the container's width
 }
 
 .victories {
     font-weight: bold;
-    color:rgb(0, 149, 255) ; 
+    color: rgb(0, 149, 255);
     text-shadow: 0 0 1vmin rgb(0, 149, 255), 0 0 2vmin rgb(0, 149, 255), 0 0 3vmin rgb(0, 149, 255);
 }
 
 .host {
-    color: red;
-    font-weight: bold;
-    text-shadow: 0 0 0.5vmin red, 0 0 1vmin red, 0 0 1vmin red;
+    font-size: 1vmin; // Match the font size of "Actif"
+    font-weight: bold; // Match the font weight of "Actif"
+    text-shadow: 0 0 1vmin red, 0 0 2vmin red, 0 0 3vmin red; // Match the text shadow style but with red color
+    color: red; // Keep the red color for "Hôte"
+    margin-left: auto; // Push the host label to the right
+    padding-left: 1vmin; // Add some spacing between "Actif" and "Hôte"
 }
 
-.currentTurn{
+.currentTurn {
     font-size: 1vmin;
     color: rgb(0, 255, 0);
     font-weight: bold;
@@ -64,8 +84,8 @@
     height: 2vmin;
     display: flex;
     align-items: center;
+    max-width: 100%;
 }
-
 
 .hidden {
     visibility: hidden;
