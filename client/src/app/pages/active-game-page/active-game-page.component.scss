@@ -1,78 +1,104 @@
 .game-layout {
     display: grid;
-    grid-template-columns: 1fr 3fr 1fr;
-    grid-template-rows: 1fr 3fr 1fr;
+    grid-template-columns: 1fr 2fr 1fr; // Left, Middle, Right sections
     height: 100vh;
     width: 100vw;
 }
 
-.game-info{
-    grid-row: 2;
-}
-
-.player-panel,
-.game-info {
-    grid-column: 1;
-    width: 100%; 
+/* LEFT PANEL */
+.left-panel {
     display: flex;
     flex-direction: column;
-    align-items: center; 
-    justify-content: center;
+    align-items: center;
+    justify-content: space-evenly;
+    height: 100vh;
+    width: 100%; 
+    grid-column: 1; // Ensures it stays in the first column
 }
 
-
-.player-panel{
-    grid-row:1;
-}
-
+/* MIDDLE: MAIN GRID */
 .main-grid {
-    position: absolute;
-    left: 25%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100%;
+    grid-column: 2; // Ensures it stays in the middle column
 }
 
-.timer {
-    grid-column: 3;
-    grid-row: 1;
-    position: relative;
-    left: 27%;
-    top: 45%;
-    width: 10vmin;
-    height: 10vmin;
+/* RIGHT PANEL */
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100vh;
+    width: 100%; // Ensure the right panel takes up the full width of its container
+    grid-column: 3; // Ensures it stays in the third column
+    padding: 2vmin; // Adjust padding as needed
+    background-color: #000000;
+}
+.chat-panel-container {
+    border-style: solid;
+    border-color: rgb(255, 255, 255);
+    border-width: 0.5vmin;
+    border-radius: 1vmin;
+    width: 30vmin;
+    height: 15vmin;
+    background-color: #000000;
+    padding: 1vmin;
+    box-shadow: 1vmin 1vmin 2vmin rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 4vmin; // Space between chat panel and player list
 }
 
+/* Chat Panel */
 .chat-panel {
-    width: 20vmin;
-    grid-column: 3;
-    grid-row: 1;
-    padding-top: 5vmin;
-    position: relative;
-    left: 8vmin;
+    width: 100%;
+    margin-bottom: 2vmin;  // Adds spacing between elements
 }
 
-#finish {
-    font-size: 2vmin;
-    grid-row: 3;
-    grid-column: 1;
-    width:20vmin;
-    position: relative;
-    left: 22%;
-    bottom: 15%;
-}
-#action {
-    font-size: 2vmin;
-    grid-row: 3;
-    grid-column: 1;
-    width:20vmin;
-    position: relative;
-    left: 22%;
-    bottom: 80%;
+/* Player List */
+.player-list-right {
+    width: 80%;
+    flex-grow: 1; // Allow player list to grow and shrink as needed
+    overflow-y: auto; // Add scroll if content overflows
+    margin-bottom: 2vmin; // Space between player list and timer
+    background-color: #0056b3;
 }
 
+/* Timer */
+.timer {
+    width: 8vmin;
+    height: 8vmin;
+    margin-bottom: 2vmin; // Space between timer and abandonner button
+    flex-shrink: 0; // Prevent timer from shrinking
+}
+
+.button{
+    width: 30vmin
+}
+
+/* Quit Button */
+#quit {
+    width: 30vmin;
+    background-color: red;
+    color: white;
+    flex-shrink: 0; // Prevent button from shrinking
+    &:hover {
+        background-color: darkred;
+    }
+}
+
+/* Transparent Effect */
 .transparent {
     opacity: 0.3;
 }
 
-button:disabled:hover {
+button:disabled {
     cursor: not-allowed;
     background-color: white;
     border: 0.5vmin solid #0056b3;
