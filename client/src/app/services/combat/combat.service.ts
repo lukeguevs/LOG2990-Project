@@ -8,7 +8,7 @@ import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Grid, Player, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, firstValueFrom, Subscription } from 'rxjs';
-import { AlertService } from '../alert/alert.service';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Injectable({
     providedIn: 'root',
@@ -36,9 +36,7 @@ export class CombatService {
         private socketService: SocketService,
         private turnService: TurnService,
         private alertService: AlertService,
-    ) {
-        this.setupCombatWinnerListener();
-    }
+    ) {}
 
     get isCombat() {
         return this._isCombat;
@@ -142,6 +140,9 @@ export class CombatService {
                 if (startingPlayer === this.playerService.player.id) {
                     this.choicePopUp.emit();
                 }
+            } else if(data.message === CombatResults.NO_MORE_ESCAPES){
+                this.cancelEscapes.emit();
+
             } else if (startingPlayer === this.playerService.player.id) {
                 this.choicePopUp.emit();
             }
@@ -155,7 +156,7 @@ export class CombatService {
             }
 
             this.combatEnded(data);
-            if(!this._hasActionLeftSubject.getValue()){
+            if (!this._hasActionLeftSubject.getValue()) {
                 this._hasActionLeftSubject.next(false);
             }
         });
@@ -205,8 +206,6 @@ export class CombatService {
                     this.checkTurn(data);
                 }
             }
-            
-            
         } else if(data.message === CombatResults.ESCAPE_SUCCEEDED){
             this.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
@@ -238,6 +237,7 @@ export class CombatService {
     }
 
     setupListeners(gridSubject: BehaviorSubject<Grid | undefined>) {
+        this.setupCombatWinnerListener();
         this.listenForTurnChanges();
         this.onCombatStarted();
         this.onCombatUpdate();
