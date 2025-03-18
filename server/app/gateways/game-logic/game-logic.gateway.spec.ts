@@ -30,6 +30,7 @@ describe('GameLogicGateway', () => {
                     useValue: {
                         handleStartCombat: jest.fn(),
                         processCombatAction: jest.fn(),
+                        findNextPlayerPosition: jest.fn(),
                     },
                 },
                 {
@@ -43,6 +44,7 @@ describe('GameLogicGateway', () => {
                     provide: GameRoomService,
                     useValue: {
                         getPlayers: jest.fn(),
+                        rooms: new Map(),
                     }
                 },
                 {
@@ -62,9 +64,14 @@ describe('GameLogicGateway', () => {
         server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as unknown as Server;
         gateway.server = server;
         jest.spyOn(Logger.prototype, 'warn').mockImplementation(jest.fn());
-        
-        mockGameRoomService.rooms.set('room1', MOCK_ROOM);
-        player = { id: 'player1', isHost: true, position: { x: 0, y: 0 }, lastDirection: Directions.RIGHT };
+        Object.defineProperty(mockGameRoomService, 'rooms', {
+            value: new Map([['room1', MOCK_ROOM]]),
+            writable: true,
+        });
+        Object.defineProperty(mockGameRoomService, 'getPlayers', {
+            value: jest.fn().mockReturnValue(MOCK_PLAYERS),
+        });
+        player = MOCK_PLAYERS[0];
         path = {
             positions: [
                 { x: 1, y: 0 },
@@ -105,6 +112,7 @@ describe('GameLogicGateway', () => {
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatInitiated, result);
         });
     });
+
 
     describe('handleCombatAction', () => {
         it('should emit CombatInitiated with the result from combatService', () => {
@@ -147,12 +155,32 @@ describe('GameLogicGateway', () => {
             jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(result);
 
             gateway.handleCombatAction(data);
-
+    
             expect(gateway['combatService'].processCombatAction).toHaveBeenCalledWith(data.action, data.roomId);
             expect(server.to).toHaveBeenCalledWith(data.roomId);
-            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, result);
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, resultWithoutCombat);
         });
+    
+        it('should emit PlayerNextPosition if combat is undefined in gameState and should emit CombatUpdate', async () => {
+            jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(resultWithCombat);
+            const mockNextPosition = { x: 3, y: 3 };
+            jest.spyOn(gateway['combatService'], 'findNextPlayerPosition').mockReturnValue(mockNextPosition);
+            jest.spyOn(server, 'emit').mockImplementation(() => true);
+            await gateway.handleCombatAction(data);
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, resultWithCombat);
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, {
+                player: resultWithCombat.players[1],
+                nextPosition: mockNextPosition,
+            });
+        });
+
+        it('should emit the startingPosition if the player is on his startingPosition', () => {
+            
+        }),
+        
+        
     });
+    
 
     describe('handleDoorToggle', () => {
         it('should emit CombatInitiated with the result from combatService', () => {
