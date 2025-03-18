@@ -209,6 +209,7 @@ export class CombatService {
     private endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
+        room.gameState.combat = null;
         room.players.forEach((player) => {
             if (player.isIceApplied) {
                 player.stats.attack += 2;
@@ -230,9 +231,11 @@ export class CombatService {
                 winner.stats = initialAttackerStats;
                 loser.stats = initialDefenderStats;
                 room.gameState.players = [winner, loser];
+                room.gameState.combat = undefined;
             }
         }
-        room.gameState.combat = undefined;
+        
+        
     }
 
 

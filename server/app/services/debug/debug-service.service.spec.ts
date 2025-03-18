@@ -1,14 +1,14 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { DebugService } from './debug-service.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { RoomData } from '@common/interfaces';
+import { Test, TestingModule } from '@nestjs/testing';
+import { DebugService } from './debug-service.service';
 
 describe('DebugService', () => {
     let service: DebugService;
     let gameRoomService: jest.Mocked<GameRoomService>;
 
     beforeEach(async () => {
-        const mockRoom: RoomData = {
+        const MOCK_ROOM: RoomData = {
             players: [
                 { id: 'player1', name: 'Player 1', isHost: true },
                 { id: 'player2', name: 'Player 2', isHost: false },
@@ -21,7 +21,7 @@ describe('DebugService', () => {
         };
 
         gameRoomService = {
-            rooms: new Map([['room1', mockRoom]]),
+            rooms: new Map([['room1', MOCK_ROOM]]),
         } as unknown as jest.Mocked<GameRoomService>;
 
         const module: TestingModule = await Test.createTestingModule({
