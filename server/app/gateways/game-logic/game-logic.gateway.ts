@@ -33,7 +33,7 @@ export class GameLogicGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
-handleCombatAction(@MessageBody() data: CombatAction) {
+    handleCombatAction(@MessageBody() data: CombatAction) {
     this.logger.log(`Action for attacking player: ${data.action}`);
 
     const result = this.combatService.processCombatAction(data.action, data.roomId);

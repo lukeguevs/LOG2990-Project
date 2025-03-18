@@ -243,8 +243,6 @@ export class CombatService {
                 room.gameState.combat = undefined;
             }
         }
-        
-        
     }
 
 
