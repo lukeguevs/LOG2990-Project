@@ -213,8 +213,8 @@ describe('TurnService', () => {
     it('should call startTimer when unFreezeTurn is called', () => {
         mockTimeService.startTimer = jasmine.createSpy('startTimer');
         turnService.unfreezeTurn(true);
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         expect(mockTimeService.startTimer).toHaveBeenCalledWith(3, true, true);
-
     });
 
     it('should set _isPlayerMoving to true when PlayerStartedMoving event is received', () => {

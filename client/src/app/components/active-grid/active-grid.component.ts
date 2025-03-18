@@ -69,13 +69,13 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     tileClick(event: MouseEvent, position: Position) {
-        return this.activeGridService.handleClick({ event, position, grid: this._grid }, this.isCurrentTurn.bind(this));
+        return this.activeGridService.handleClick({ event, position, grid: this._grid });
     }
 
     onRightClick(event: MouseEvent, position: Position) {
         event.preventDefault();
         const data = this.tileClick(event, position);
-        if (data) {
+        if (data && !this.activeGridService.isDebug) {
             this.openInfo(data as string, event);
         }
     }
@@ -153,10 +153,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     isCurrentUserPlayer(rowIndex: number, colIndex: number): boolean {
         const player = this.grid?.board[rowIndex][colIndex]?.player;
         return player?.id === this.playerService.player.id;
-    }
-
-    isCurrentTurn(rowIndex: number, colIndex: number) {
-        return this.turnService.isMyTurn() && this.isCurrentUserPlayer(rowIndex, colIndex);
     }
 
     isMyTurn() {

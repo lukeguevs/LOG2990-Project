@@ -1,14 +1,14 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, Grid, Player, ToggleDoor } from '@common/interfaces';
+import { CombatUpdate, GameDisconnect, Grid, Player, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
-import { BehaviorSubject, firstValueFrom, Subscription } from 'rxjs';
-import { AlertService } from '@app/services/alert/alert.service';
+import { BehaviorSubject, firstValueFrom, Observable, Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -29,6 +29,8 @@ export class CombatService {
     private _turnSubscription: Subscription;
     private _newTurnSubscription: Subscription;
     private _grid: Grid;
+    private _combatUpdateData: CombatUpdate | undefined;
+    private _gameRoomPlayers: Player[] | undefined;
 
     constructor(
         private activeGrid: ActiveGridService,
@@ -135,14 +137,13 @@ export class CombatService {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log('Combat Action received:', data);
             const startingPlayer = data.gameState?.combat?.turn;
+            this._combatUpdateData = data;
+            console.log('updated data:',this._combatUpdateData);
 
             if (data.message === CombatResults.ESCAPE_FAILED) {
                 if (startingPlayer === this.playerService.player.id) {
                     this.choicePopUp.emit();
                 }
-            } else if(data.message === CombatResults.NO_MORE_ESCAPES){
-                this.cancelEscapes.emit();
-
             } else if (startingPlayer === this.playerService.player.id) {
                 this.choicePopUp.emit();
             }
@@ -165,6 +166,7 @@ export class CombatService {
     onCombatStarted() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
             console.log('Combat event received:', data);
+            this._combatUpdateData = data;
             const startingPlayer = data.gameState?.combat?.turn;
             const players = data.gameState?.players as Player[];
             const combatInitiator = data.gameState?.combat?.attacker;
@@ -187,7 +189,43 @@ export class CombatService {
                 }
             }
 
-            this._hasActionLeftSubject.next(false);
+            if (!this._hasActionLeftSubject.getValue()) {
+                this._hasActionLeftSubject.next(false);
+            }
+        });
+    }
+
+    onPlayerDisconnect() {
+        this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
+            const combatData = this._combatUpdateData as CombatUpdate;
+            console.log(combatData);
+            this.fetchPlayers(this.playerService.getPlayers()).then(() => {
+                const disconnectedPlayerId = data.playerId;
+                const players = combatData.gameState?.players as Player[];
+                const isPlayerInGame = players.some((player) => player.id === disconnectedPlayerId);
+                const combatWinner = players.find((player) => player.id !== disconnectedPlayerId) as Player;
+                const roomPlayers = this._gameRoomPlayers as Player[];
+
+                if (isPlayerInGame && roomPlayers.length >= 2) {
+                    if (this.playerService.player.id === combatWinner.id) {
+                        combatWinner.victories = (combatWinner.victories ?? 0) + 1;
+                        console.log('victories:', combatWinner.victories);
+                        this.onCombatEnded.emit();
+                        this.alertService.announceWinner(`VOUS AVEZ GAGNE LE COMBAT`);
+                    }else{
+                        this.alertService.announceWinner(`Gagnant du combat est: ${combatWinner.name}`);
+                    }
+                    this.turnService.unfreezeTurn(false);
+                    this._combatWinner.next(combatWinner.id);
+                    this._combatUpdateData = undefined;
+                    this._gameRoomPlayers = undefined;
+                    if (!this._hasActionLeftSubject.getValue()) {
+                        this._hasActionLeftSubject.next(false);
+                    }
+                }
+            }).catch((error) => {
+                console.error('Failed to fetch players:', error);
+            });
         });
     }
 
@@ -196,14 +234,20 @@ export class CombatService {
         this._attackedPlayer  = undefined;
         const players = data.gameState?.players as Player[];
         const isPlayerInGame = players.some((player) => player.id === this.playerService.player.id);
+        const winner = data.gameState?.players[0] as Player;
         if(data.message === CombatResults.ATTACK_DEFEATED){
             this.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
             if(isPlayerInGame){
-                if(data.gameState?.combat?.finished){
-                    this.alertService.announceWinner(`Gagnant du combat est: ${data.gameState?.players[0].name}`);
+                if(winner.victories as number <= 2){
+                    if (this.playerService.player.id === winner.id) {
+                        this.alertService.announceWinner(`VOUS AVEZ GAGNE LE COMBAT`);
+                    }else{
+                        this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
+                    }
                     this.checkTurn(data);
                 }
+
             }
         } else if(data.message === CombatResults.ESCAPE_SUCCEEDED){
             this.onCombatEnded.emit();
@@ -217,6 +261,11 @@ export class CombatService {
         if (data.gameState?.players[0].id !== currentTurn.id) {
             this.turnService.nextTurn();
         }
+    }
+
+    async fetchPlayers(playerObservable:Observable<Player[]>) {
+        const players = await firstValueFrom(playerObservable);
+        this._gameRoomPlayers = players;
     }
 
     toggleDoorListener(gridSubject: BehaviorSubject<Grid | undefined>) {
@@ -241,12 +290,14 @@ export class CombatService {
         this.onCombatStarted();
         this.onCombatUpdate();
         this.toggleDoorListener(gridSubject);
+        this.onPlayerDisconnect();
     }
 
     turnOffListeners() {
         this.socketService.off(ActiveGameEvents.DoorUpdate);
         this.socketService.off(ActiveGameEvents.CombatInitiated);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
+        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
     }
 
     isSpecificPlayerAdjacent(rowIndex: number, colIndex: number, playerId: string, grid: Grid): boolean {

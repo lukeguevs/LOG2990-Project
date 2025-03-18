@@ -5,7 +5,7 @@ import { PlayerMovementService } from '@app/services/player-mouvement/player-mov
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
-import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
+import { DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -105,16 +105,12 @@ export class ActiveGridService implements OnDestroy {
         });
     }
 
-    handleClick(activeClick: ActiveClick, isCurrentTurn: (x: number, y: number) => boolean) {
+    handleClick(activeClick: ActiveClick) {
         if (!activeClick.grid) return;
-
         const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
-        const isPlayerTurn = isCurrentTurn(activeClick.position.x, activeClick.position.y);
 
         if (activeClick.event.button === 0) {
-            if (this.isPlayerSelectable(cell, isPlayerTurn)) {
-                this.selectPlayer(activeClick.position);
-            } else if (this._selectedPlayer) {
+            if (this._selectedPlayer) {
                 const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
                 this.moveSelectedPlayer(path);
             }
@@ -122,6 +118,7 @@ export class ActiveGridService implements OnDestroy {
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
                 const path = { positions: [activeClick.position], cost: 0, turns: 0 };
                 this.moveSelectedPlayer(path);
+                activeClick.event.stopPropagation();
                 return;
             } else if (cell) {
                 if (cell.player) {
@@ -207,14 +204,11 @@ export class ActiveGridService implements OnDestroy {
         });
     }
 
-    private isPlayerSelectable(cell: BoardCell, isPlayerTurn: boolean) {
-        return cell.player && !this._selectedPosition && !this._isMoving && isPlayerTurn;
-    }
-
     private setLogicListeners() {
         this.turnService.blockPlaying.pipe(takeUntil(this._destroy$)).subscribe((isBlocking) => {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
+                this.findAndSelectPlayer();
             }
             if (isBlocking && !this.isMoving) this.deselectPlayer();
         });
@@ -247,6 +241,24 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
+    private findAndSelectPlayer() {
+        const grid = this._gridSubject.getValue();
+        if (!grid) return;
+        let playerPosition: Position | undefined;
+        for (let row = 0; row < grid.board.length; row++) {
+            for (let col = 0; col < grid.board[row].length; col++) {
+                if (grid.board[row][col].player?.id === this.turnService.playerId) {
+                    playerPosition = { x: row, y: col };
+                    break;
+                }
+            }
+            if (playerPosition) break;
+        }
+        if (playerPosition) {
+            this.selectPlayer(playerPosition);
+        }
+    }
+
     private setUpMovementListeners() {
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStartedMoving, () => {
             this._isMoving = true;
@@ -262,7 +274,7 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
-            this.deselectPlayer();
+            this.findAndSelectPlayer();
         });
     }
 
