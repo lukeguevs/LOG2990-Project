@@ -164,7 +164,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.hasActionLeftSubject.next(true);
         this.turnService.nextTurn();
     }
-    private resetSpeed(position: Position) {
+    private resetSpeed(position: Position | undefined) {
         if (!position) {
             return;
         }
