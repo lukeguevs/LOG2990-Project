@@ -1,14 +1,14 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameRoomGateway } from './game-room.gateway';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { Logger } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
-import { GameRoomEvents, DebugEvents } from '@common/gateway-events';
-import { VirtualPlayerTypes } from '@common/enums';
-import { TurnService } from '@app/services/turns/turn-service';
-import { TimerService } from '@app/services/time/time.service';
-import { mockRoom } from '@common/constants.spec';
 import { DebugService } from '@app/services/debug/debug-service.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { TimerService } from '@app/services/time/time.service';
+import { TurnService } from '@app/services/turns/turn-service';
+import { MOCK_ROOM } from '@common/constants.spec';
+import { VirtualPlayerTypes } from '@common/enums';
+import { DebugEvents, GameRoomEvents } from '@common/gateway-events';
+import { Logger } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server, Socket } from 'socket.io';
+import { GameRoomGateway } from './game-room.gateway';
 
 describe('GameRoomGateway', () => {
     let gateway: GameRoomGateway;
@@ -154,7 +154,7 @@ describe('GameRoomGateway', () => {
         it('should handle start game', () => {
             gameRoomService.hasRoom.mockReturnValue(true);
 
-            gameRoomService.rooms.set(payload.roomId, mockRoom);
+            gameRoomService.rooms.set(payload.roomId, MOCK_ROOM);
 
             gateway.handleStartGame(payload);
 

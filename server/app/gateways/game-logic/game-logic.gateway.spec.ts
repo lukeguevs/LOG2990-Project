@@ -1,7 +1,7 @@
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
-import { MOCK_PLAYERS } from '@common/constants.spec';
+import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
 import { Actions, Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, GameState, Grid, MovePlayer, Path, Player, SocketPayload, ToggleDoor } from '@common/interfaces';
@@ -9,11 +9,13 @@ import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { GameLogicGateway } from './game-logic.gateway';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 
 describe('GameLogicGateway', () => {
     let gateway: GameLogicGateway;
     let movementService: MovementService;
     let turnService: TurnService;
+    let mockGameRoomService: GameRoomService;
     let server: Server;
     let player: Player;
     let path: Path;
@@ -38,6 +40,12 @@ describe('GameLogicGateway', () => {
                     },
                 },
                 {
+                    provide: GameRoomService,
+                    useValue: {
+                        getPlayers: jest.fn(),
+                    }
+                },
+                {
                     provide: TurnService,
                     useValue: {
                         nextTurn: jest.fn(),
@@ -47,13 +55,15 @@ describe('GameLogicGateway', () => {
             ],
         }).compile();
 
+        mockGameRoomService = module.get<GameRoomService>(GameRoomService);
         gateway = module.get<GameLogicGateway>(GameLogicGateway);
         movementService = module.get<MovementService>(MovementService);
         turnService = module.get<TurnService>(TurnService);
         server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as unknown as Server;
         gateway.server = server;
         jest.spyOn(Logger.prototype, 'warn').mockImplementation(jest.fn());
-
+        
+        mockGameRoomService.rooms.set('room1', MOCK_ROOM);
         player = { id: 'player1', isHost: true, position: { x: 0, y: 0 }, lastDirection: Directions.RIGHT };
         path = {
             positions: [
@@ -84,7 +94,6 @@ describe('GameLogicGateway', () => {
                 action: Actions.ATTACK,
                 target: MOCK_PLAYERS[0],
             };
-    
 
             const result = { message: 'yes' };
             jest.spyOn(gateway['combatService'], 'handleStartCombat').mockReturnValue(result);

@@ -50,21 +50,29 @@ export class CombatService {
         return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
     }
 
-    findNextPlayerPosition(currentPosition: Position, roomId: string): Position | null {
-
-        if (!currentPosition) return null;
+    findNextPlayerPosition(newStartingPosition: Position, roomId: string): Position | null {
+        if (!newStartingPosition) return null;
         const players = this.gameRoomService.getPlayers(roomId);
+
+
+        const isCurrentPositionOccupied = players.some(
+            (p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y
+        );
+    
+        if (!isCurrentPositionOccupied) {
+            return newStartingPosition;
+        }
     
         const directions = [
-            { x: 1, y: 0 }, 
-            { x: -1, y: 0 }, 
-            { x: 0, y: 1 }, 
-            { x: 0, y: -1 }, 
+            { x: 1, y: 0 },
+            { x: -1, y: 0 },
+            { x: 0, y: 1 },
+            { x: 0, y: -1 },
         ];
     
         for (let direction of directions) {
-            let newX = currentPosition.x + direction.x;
-            let newY = currentPosition.y + direction.y;
+            let newX = newStartingPosition.x + direction.x;
+            let newY = newStartingPosition.y + direction.y;
     
             if (this.isValidPosition(newX, newY, roomId)) {
                 const isOccupied = players.some((p) => p.position?.x === newX && p.position?.y === newY);
@@ -74,11 +82,10 @@ export class CombatService {
                 }
             }
         }
-        return currentPosition;
+        return newStartingPosition;
     }
 
     private isValidPosition(x: number, y: number, roomId: string): boolean {
-        const players = this.gameRoomService.getPlayers(roomId);
         const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize
         return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
@@ -211,6 +218,7 @@ export class CombatService {
     private endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
+        room.gameState.combat = null;
         room.players.forEach((player) => {
             if (player.isIceApplied) {
                 player.stats.attack += ICE_DEBUFF;
@@ -232,9 +240,11 @@ export class CombatService {
                 winner.stats = initialAttackerStats;
                 loser.stats = initialDefenderStats;
                 room.gameState.players = [winner, loser];
+                room.gameState.combat = undefined;
             }
         }
-        room.gameState.combat = undefined;
+        
+        
     }
 
 

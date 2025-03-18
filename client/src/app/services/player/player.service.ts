@@ -17,6 +17,7 @@ import {
     VirtualPlayerPayload,
 } from '@common/interfaces';
 import { Observable, Subject, takeUntil } from 'rxjs';
+import { Window } from '@app/classes/wrapper/wrappers';
 
 @Injectable({
     providedIn: 'root',
@@ -158,6 +159,7 @@ export class PlayerService implements OnDestroy {
                     if (this._roomId) {
                         this.reset();
                         this.router.navigate(['/home']).then(() => {
+                            Window.reload();
                             this.alertService.alert('Vous avez quitté la partie');
                         });
                     }

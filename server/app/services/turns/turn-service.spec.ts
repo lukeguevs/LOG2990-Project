@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { MOCK_PLAYERS, mockRoom, RANDOM_FRACTION2 } from '@common/constants.spec';
+import { MOCK_PLAYERS, MOCK_ROOM, RANDOM_FRACTION2 } from '@common/constants.spec';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { GameState, Player, RoomData } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -31,7 +31,7 @@ describe('TurnService', () => {
             emit: jest.fn(),
         } as unknown as Server;
 
-        roomsMap.set(roomId, { ...mockRoom });
+        roomsMap.set(roomId, { ...MOCK_ROOM });
 
         room = roomsMap.get(roomId);
     });

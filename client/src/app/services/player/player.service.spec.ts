@@ -12,6 +12,7 @@ import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
 import { MAX_PLAYERS_2, MAX_PLAYERS_4, MOCK_PLAYERS } from '@common/constants.spec';
+import { Window } from '@app/classes/wrapper/wrappers';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -32,6 +33,8 @@ describe('PlayerService', () => {
         alertServiceMock = jasmine.createSpyObj('AlertService', ['alert']);
         routerMock = jasmine.createSpyObj('Router', ['navigate']);
         routerMock.navigate.and.returnValue(Promise.resolve(true));
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-empty-function
+        spyOn(Window, 'reload').and.callFake(() => {});
 
         TestBed.configureTestingModule({
             providers: [
