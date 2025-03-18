@@ -64,9 +64,12 @@
 }
 
 .host {
-    color: red;
-    font-weight: bold;
-    text-shadow: 0 0 0.5vmin red, 0 0 1vmin red, 0 0 1vmin red;
+    font-size: 1vmin; // Match the font size of "Actif"
+    font-weight: bold; // Match the font weight of "Actif"
+    text-shadow: 0 0 1vmin red, 0 0 2vmin red, 0 0 3vmin red; // Match the text shadow style but with red color
+    color: red; // Keep the red color for "Hôte"
+    margin-left: auto; // Push the host label to the right
+    padding-left: 1vmin; // Add some spacing between "Actif" and "Hôte"
 }
 
 .currentTurn {
