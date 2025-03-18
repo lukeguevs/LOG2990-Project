@@ -3,9 +3,10 @@ import { ActiveGameEvents } from '@common/gateway-events';
 import { SocketService } from '@app/services/socket/socket.service';
 import { BehaviorSubject } from 'rxjs';
 import { CombatUpdate, Player } from '@common/interfaces';
-import { MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { AlertService } from '@app/services/alert/alert.service';
 import { CombatResults } from '@common/enums';
+import { TimeService } from '../time/time.service';
+// import { POPUP_LENGTH } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
@@ -17,7 +18,10 @@ export class GameOverService {
     constructor(
         private socketService: SocketService,
         private alertService: AlertService,
-    ) {
+        private timerService: TimeService
+    ) {}
+
+    init() {
         this.listenForNoMorePlayers();
         this.listenForWinner();
     }
@@ -31,9 +35,7 @@ export class GameOverService {
     }
 
     handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
-
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
-
             this.resetGameOverState();
             this.socketService.disconnect();
             setTimeout(() => {
@@ -44,18 +46,16 @@ export class GameOverService {
 
         if (isGameOver === ActiveGameEvents.CombatUpdate && winner?.victories) {
             if (winner.victories >= 3) {
-                console.log("VICTORY");
-                let snackBarRef: MatSnackBarRef<TextOnlySnackBar>;
+                this.timerService.stopTimer(true);
                 if (currentPlayer.id === winner.id) {
-                    snackBarRef = this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+                    this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
                 } else {
-                    snackBarRef = this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
+                    this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
                 }
-
-                snackBarRef.afterDismissed().subscribe(() => {
+                setTimeout(() => {
                     this.socketService.disconnect();
                     this.resetGameOverState();
-                });
+                },10000);
             }
             return;
         }

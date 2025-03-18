@@ -90,7 +90,7 @@ export class TurnService implements OnDestroy {
         this.timeService.stopTimer();
     }
 
-    unfreezeTurn(isCombat: boolean){
+    unfreezeTurn(isCombat: boolean) {
         const startValue = this.timeLeft;
         this.timeService.startTimer(startValue, isCombat, true);
     }
@@ -169,6 +169,7 @@ export class TurnService implements OnDestroy {
     }
 
     private removeListeners() {
+        this._currentTurn$.next(undefined);
         this.socketService.off(TimerEvents.TimerEnd);
         this.socketService.off(ActiveGameEvents.PlayerDisconnect);
         this.socketService.off(ActiveGameEvents.TurnUpdate);
