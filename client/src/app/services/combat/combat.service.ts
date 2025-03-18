@@ -262,15 +262,6 @@ export class CombatService {
                         this.alertService.announceWinner(`VOUS AVEZ GAGNE LE COMBAT`);
                     } else {
                         this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
-                        this.fetchPlayers(this.playerService.getPlayers()).then(() => {
-                            const player = this._gameRoomPlayers?.find((player) => player.id === this.playerService.player.id);
-                            console.log(player?.startingPoint);
-                            // this.activeGridService.moveSelectedPlayer({
-                            //     positions: [ player?.startingPoint as Position],
-                            //     cost: 0,
-                            //     turns: 0,
-                            // });
-                        })
                     }
                     this.checkTurn(data);
                 }

@@ -2,6 +2,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { BASE_STAT, ESCAPE_PERCENTAGE, MAX_STAT, WINNING_CONDITION } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
@@ -48,6 +49,39 @@ export class CombatService {
         this.isIce(defender.id, roomId);
 
         return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
+    }
+
+    findNextPlayerPosition(currentPosition: Position, roomId: string): Position | null {
+
+        if (!currentPosition) return null;
+        const players = this.gameRoomService.getPlayers(roomId);
+    
+        const directions = [
+            { x: 1, y: 0 }, 
+            { x: -1, y: 0 }, 
+            { x: 0, y: 1 }, 
+            { x: 0, y: -1 }, 
+        ];
+    
+        for (let direction of directions) {
+            let newX = currentPosition.x + direction.x;
+            let newY = currentPosition.y + direction.y;
+    
+            if (this.isValidPosition(newX, newY, roomId)) {
+                const isOccupied = players.some((p) => p.position?.x === newX && p.position?.y === newY);
+    
+                if (!isOccupied) {
+                    return { x: newX, y: newY };
+                }
+            }
+        }
+        return currentPosition;
+    }
+
+    private isValidPosition(x: number, y: number, roomId: string): boolean {
+        const players = this.gameRoomService.getPlayers(roomId);
+        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize
+        return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
@@ -191,4 +225,6 @@ export class CombatService {
         }
         room.gameState.combat = undefined;
     }
+
+
 }

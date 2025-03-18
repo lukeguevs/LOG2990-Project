@@ -1,4 +1,5 @@
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
@@ -17,6 +18,7 @@ export class GameLogicGateway {
     server: Server;
 
     constructor(
+        private gameRoomService: GameRoomService,
         private combatService: CombatService,
         private movementService: MovementService,
         private readonly logger: Logger,
@@ -38,7 +40,8 @@ export class GameLogicGateway {
         if ('gameState' in result) {
             const combat = result.gameState.combat;
             if (!combat) {
-                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: result.gameState.players[1], nextPosition: result.gameState.players[1].startingPoint  });
+                const nextPosition = this.combatService.findNextPlayerPosition(result.gameState.players[1].startingPoint, data.roomId);
+                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: result.gameState.players[1], nextPosition: nextPosition });
             }
         }
     }
@@ -52,11 +55,12 @@ export class GameLogicGateway {
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
         const movingPlayer = data.player;
+        let nextPosition;
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
 
         for (let i = 0; i < data.path.positions.length; i++) {
-            const nextPosition = data.path.positions[i];
+            nextPosition = data.path.positions[i];
             const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
             movingPlayer.position = prevPosition;
 
@@ -70,6 +74,10 @@ export class GameLogicGateway {
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+        }
+        const playerInRoom = this.gameRoomService.getPlayers(data.roomId).find((player) => player.id === movingPlayer.id);
+        if (playerInRoom) {
+            playerInRoom.position = nextPosition;
         }
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
