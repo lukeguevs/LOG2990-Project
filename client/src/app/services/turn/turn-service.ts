@@ -90,8 +90,11 @@ export class TurnService implements OnDestroy {
         this.timeService.stopTimer();
     }
 
-    unfreezeTurn(isCombat: boolean) {
-        const startValue = this.timeLeft;
+    unfreezeTurn(isCombat: boolean){
+        let startValue = this.timeLeft;
+        if(startValue === 0){
+            startValue = 1;
+        }
         this.timeService.startTimer(startValue, isCombat, true);
     }
 
