@@ -233,7 +233,7 @@ export class CombatService {
                         }
                     }
                     this.turnService.unfreezeTurn(false);
-                    this._combatWinner.next(combatWinner.id); //a fix
+                    this._combatWinner.next(combatWinner.id);
                     this._combatUpdateData = undefined;
                     this._gameRoomPlayers = undefined;
                     if (!this._hasActionLeftSubject.getValue()) {
