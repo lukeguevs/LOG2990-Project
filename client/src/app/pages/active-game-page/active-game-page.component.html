@@ -1,6 +1,9 @@
 <div class="game-layout">
     @if(isTurnPopupVisible){
-    <div class="your-turn">C'est à votre tour</div>
+    <div class="gameInfoPopup">C'est à votre tour</div>
+    }
+    @if(isEndCombatPopupVisible){
+        <div class="gameInfoPopup">Fin du combat</div>
     }
     <app-vs-pop-up #vsPopup class = "combat-pop-up"></app-vs-pop-up>
 
