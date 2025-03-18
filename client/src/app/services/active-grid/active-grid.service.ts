@@ -67,6 +67,7 @@ export class ActiveGridService implements OnDestroy {
         this.removeListeners();
         this.reset();
     }
+    
     init() {
         this.turnService.init();
     }
@@ -138,7 +139,7 @@ export class ActiveGridService implements OnDestroy {
     handleUnhovered(event?: MouseEvent) {
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
 
-        if (event && !this.isMoving) {
+        if (!this.isMoving) {
             this.playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
         }
     }
