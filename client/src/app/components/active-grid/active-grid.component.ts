@@ -109,6 +109,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     isDoor(rowIndex: number, colIndex: number) {
+        console.log("lisez le comment");
         const tile = this._grid.board[rowIndex][colIndex].tile;
         return (
             (tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR) &&
@@ -117,7 +118,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this.getIsAction() &&
             this.getAdjacentPlayers(rowIndex, colIndex) &&
             this.hasActionsLeft()
-        );
+        ); //à regarder pour QA, logique trop complexe
     }
 
     getTileImage(rowIndex: number, colIndex: number) {

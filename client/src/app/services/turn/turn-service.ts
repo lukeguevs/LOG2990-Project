@@ -117,6 +117,14 @@ export class TurnService implements OnDestroy {
             }
         }
     }
+
+    removeListeners() {
+        this._currentTurn$.next(undefined);
+        this.socketService.off(TimerEvents.TimerEnd);
+        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
+        this.socketService.off(ActiveGameEvents.TurnUpdate);
+    }
+
     private setupTurnListener() {
         this.socketService.on<TurnUpdate>(ActiveGameEvents.TurnUpdate, (data) => {
             if (this._currentTurn$.value?.id !== data.player.id) {
@@ -166,12 +174,5 @@ export class TurnService implements OnDestroy {
                 this.nextTurn();
             }
         });
-    }
-
-    private removeListeners() {
-        this._currentTurn$.next(undefined);
-        this.socketService.off(TimerEvents.TimerEnd);
-        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
-        this.socketService.off(ActiveGameEvents.TurnUpdate);
     }
 }

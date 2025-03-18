@@ -5,20 +5,21 @@ import { BehaviorSubject } from 'rxjs';
 import { CombatUpdate, Player } from '@common/interfaces';
 import { AlertService } from '@app/services/alert/alert.service';
 import { CombatResults } from '@common/enums';
-import { TimeService } from '../time/time.service';
-// import { POPUP_LENGTH } from '@common/constants';
+import { TurnService } from '../turn/turn-service';
+import { LONGER_SNACKBAR_TIME } from '@common/constants';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GameOverService {
+    private _isVictory: boolean = false;
     private _gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
     private _winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
 
     constructor(
         private socketService: SocketService,
         private alertService: AlertService,
-        private timerService: TimeService
+        private turnService: TurnService,
     ) {}
 
     init() {
@@ -36,6 +37,7 @@ export class GameOverService {
 
     handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
+            if (this._isVictory) return;
             this.resetGameOverState();
             this.socketService.disconnect();
             setTimeout(() => {
@@ -46,7 +48,8 @@ export class GameOverService {
 
         if (isGameOver === ActiveGameEvents.CombatUpdate && winner?.victories) {
             if (winner.victories >= 3) {
-                this.timerService.stopTimer(true);
+                this._isVictory = true;
+                this.turnService.removeListeners();
                 if (currentPlayer.id === winner.id) {
                     this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
                 } else {
@@ -55,7 +58,8 @@ export class GameOverService {
                 setTimeout(() => {
                     this.socketService.disconnect();
                     this.resetGameOverState();
-                },10000);
+                    this._isVictory = false;
+                }, LONGER_SNACKBAR_TIME);
             }
             return;
         }
