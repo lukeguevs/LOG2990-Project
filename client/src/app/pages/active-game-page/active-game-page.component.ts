@@ -94,7 +94,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
             },
         );
-
+        this.gameOverService.setupListeners();
         this.combatService.startTrackingGrid();
         this.listenerStartCombat();
         this.listenerEndCombat();
