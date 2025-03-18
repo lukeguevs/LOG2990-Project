@@ -3,7 +3,6 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { POPUP_LENGTH } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Grid, Player, ToggleDoor } from '@common/interfaces';
