@@ -703,24 +703,24 @@
 
 //=====================================================================================================================================
 
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { BehaviorSubject } from 'rxjs';
-import { ActiveGridService } from './active-grid.service';
-import { SocketService } from '@app/services/socket/socket.service';
-import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { TileTypes } from '@common/enums';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
 import { Grid, Path, Player } from '@common/interfaces';
 import { Position } from '@common/types';
+import { BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators'; // Import the take operator
-import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
-import { TileTypes } from '@common/enums';
+import { ActiveGridService } from './active-grid.service';
 
-fdescribe('ActiveGridService', () => {
+describe('ActiveGridService', () => {
     let service: ActiveGridService;
     let httpMock: HttpTestingController;
     let socketServiceMock: jasmine.SpyObj<SocketService>;
