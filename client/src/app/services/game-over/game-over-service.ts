@@ -18,16 +18,16 @@ export class GameOverService {
     constructor(
         private socketService: SocketService,
         private alertService: AlertService,
-        private timerService: TimeService,
+        private timerService: TimeService
     ) {}
+
+    init() {
+        this.listenForNoMorePlayers();
+        this.listenForWinner();
+    }
 
     getGameOverStatus() {
         return this._gameOverSubject.asObservable();
-    }
-
-    setupListeners(){
-        this.listenForNoMorePlayers();
-        this.listenForWinner();
     }
 
     getWinner() {
@@ -35,16 +35,14 @@ export class GameOverService {
     }
 
     handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
-
-        // if (isGameOver === ActiveGameEvents.NoMorePlayers) {
-
-        //     this.resetGameOverState();
-        //     this.socketService.disconnect();
-        //     setTimeout(() => {
-        //         this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
-        //     }, 1);
-        //     return;
-        // }
+        if (isGameOver === ActiveGameEvents.NoMorePlayers) {
+            this.resetGameOverState();
+            this.socketService.disconnect();
+            setTimeout(() => {
+                this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
+            }, 1);
+            return;
+        }
 
         if (isGameOver === ActiveGameEvents.CombatUpdate && winner?.victories) {
             if (winner.victories >= 3) {
