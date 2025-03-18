@@ -112,9 +112,11 @@ describe('CombatChoiceComponent', () => {
         });
 
         it('should compute timeLeftPercentage correctly', () => {
+            /* eslint-disable @typescript-eslint/no-magic-numbers */
             component['_timeLeft'] = 25;
             component['_totalTime'] = 50;
             expect(component.timeLeftPercentage).toBe((25 / 50) * FULL_PERCENT);
+            /* enable-disable @typescript-eslint/no-magic-numbers */
         });
 
         it('should disable fleeing when escape is cancelled', () => {
