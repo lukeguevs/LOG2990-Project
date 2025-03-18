@@ -4,10 +4,11 @@ import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
 import { Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
+import { CombatAction, GameState, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
+import { RESERVED_EVENTS } from 'socket.io/dist/socket-types';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -34,6 +35,12 @@ export class GameLogicGateway {
         this.logger.log(`Action for attacking player: ${data.action}`);
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
+        if ('gameState' in result) {
+            const combat = result.gameState.combat;
+            if (!combat) {
+                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: result.gameState.players[1], nextPosition: result.gameState.players[1].startingPoint  });
+            }
+        }
     }
 
     @SubscribeMessage(ActiveGameEvents.ToggledDoor)
@@ -68,7 +75,7 @@ export class GameLogicGateway {
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 
-    
+
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: SocketPayload) {
