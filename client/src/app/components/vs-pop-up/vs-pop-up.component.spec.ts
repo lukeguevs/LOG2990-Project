@@ -99,6 +99,6 @@ describe('VsPopUpComponent', () => {
         component.endFight();
         expect(component.combatInitiator).toEqual(undefined);
         expect(component.attackedPlayer).toEqual(undefined);
-        expect(component.isVisible).toEqual(false)
+        expect(component.isVisible).toEqual(false);
     });
 });

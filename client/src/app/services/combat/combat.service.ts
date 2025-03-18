@@ -202,10 +202,10 @@ export class CombatService {
             this.fetchPlayers(this.playerService.getPlayers()).then(() => {
                 const disconnectedPlayerId = data.playerId;
                 const players = combatData.gameState?.players as Player[];
-                const isPlayerInGame = players.some((player) => player.id === disconnectedPlayerId);    
+                const isPlayerInGame = players.some((player) => player.id === disconnectedPlayerId);
                 const combatWinner = players.find((player) => player.id !== disconnectedPlayerId) as Player;
                 const roomPlayers = this._gameRoomPlayers as Player[];
-    
+
                 if (isPlayerInGame && roomPlayers.length >= 2) {
                     if (this.playerService.player.id === combatWinner.id) {
                         combatWinner.victories = (combatWinner.victories ?? 0) + 1;
@@ -247,7 +247,7 @@ export class CombatService {
                     }
                     this.checkTurn(data);
                 }
-                
+
             }
         } else if(data.message === CombatResults.ESCAPE_SUCCEEDED){
             this.onCombatEnded.emit();

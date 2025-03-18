@@ -51,12 +51,15 @@ describe('CombatChoiceComponent', () => {
     });
 
     it('should initialize listeners on init', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn(component as any, 'listenerStartCombat');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn(component as any, 'listenerEscapes');
 
         component.ngOnInit();
-
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect((component as any).listenerStartCombat).toHaveBeenCalled();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect((component as any).listenerEscapes).toHaveBeenCalled();
     });
 
@@ -72,11 +75,7 @@ describe('CombatChoiceComponent', () => {
             spyOn(component['_timeSubscription'], 'unsubscribe');
             component.attack();
             expect(mockTimeService.stopTimer).toHaveBeenCalledWith(true);
-            expect(mockCombatService.sendCombatAction).toHaveBeenCalledWith(
-                mockPlayerService.roomId,
-                mockPlayerService.player,
-                Actions.ATTACK
-            );
+            expect(mockCombatService.sendCombatAction).toHaveBeenCalledWith(mockPlayerService.roomId, mockPlayerService.player, Actions.ATTACK);
             expect(component.isVisible).toBeFalse();
             expect(component['_timeSubscription'].unsubscribe).toHaveBeenCalled();
         });
@@ -84,11 +83,7 @@ describe('CombatChoiceComponent', () => {
         it('should flee and stop timer', () => {
             component.flee();
             expect(mockTimeService.stopTimer).toHaveBeenCalledWith(true);
-            expect(mockCombatService.sendCombatAction).toHaveBeenCalledWith(
-                mockPlayerService.roomId,
-                mockPlayerService.player,
-                Actions.ESCAPE
-            );
+            expect(mockCombatService.sendCombatAction).toHaveBeenCalledWith(mockPlayerService.roomId, mockPlayerService.player, Actions.ESCAPE);
             expect(component.isVisible).toBeFalse();
         });
 
@@ -97,7 +92,6 @@ describe('CombatChoiceComponent', () => {
             combatTimeSubject.next(0);
             expect(component.attack).toHaveBeenCalled();
         });
-
     });
 
     describe('Timer Management', () => {
@@ -115,6 +109,7 @@ describe('CombatChoiceComponent', () => {
             /* eslint-disable @typescript-eslint/no-magic-numbers */
             component['_timeLeft'] = 25;
             component['_totalTime'] = 50;
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.timeLeftPercentage).toBe((25 / 50) * FULL_PERCENT);
             /* enable-disable @typescript-eslint/no-magic-numbers */
         });
@@ -159,6 +154,4 @@ describe('CombatChoiceComponent', () => {
         component.attack();
         expect(component['_timeSubscription'].unsubscribe).toHaveBeenCalled();
     });
-
 });
-

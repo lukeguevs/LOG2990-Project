@@ -42,7 +42,7 @@ export class VsPopUpComponent {
         this._isVisible = true;
     }
 
-    endFight(){
+    endFight() {
         this._combatInitiator = undefined;
         this._attackedPlayer = undefined;
         this._isVisible = false;
