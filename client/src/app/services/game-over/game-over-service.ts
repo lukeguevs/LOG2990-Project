@@ -17,7 +17,9 @@ export class GameOverService {
     constructor(
         private socketService: SocketService,
         private alertService: AlertService,
-    ) {
+    ) {}
+
+    init() {
         this.listenForNoMorePlayers();
         this.listenForWinner();
     }
@@ -31,9 +33,7 @@ export class GameOverService {
     }
 
     handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
-
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
-
             this.resetGameOverState();
             this.socketService.disconnect();
             setTimeout(() => {
