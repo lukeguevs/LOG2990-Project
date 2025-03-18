@@ -33,7 +33,7 @@ export class CombatService {
     private _gameRoomPlayers: Player[] | undefined;
 
     constructor(
-        private activeGrid: ActiveGridService,
+        private activeGridService: ActiveGridService,
         private playerService: PlayerService,
         private socketService: SocketService,
         private turnService: TurnService,
@@ -84,7 +84,7 @@ export class CombatService {
     }
 
     startTrackingGrid(): void {
-        this._gridSubscription = this.activeGrid.grid$.subscribe((grid) => {
+        this._gridSubscription = this.activeGridService.grid$.subscribe((grid) => {
             if (grid) {
                 this._grid = grid;
                 this.checkAdjacentPlayersOrDoors(grid);
@@ -103,6 +103,7 @@ export class CombatService {
         if (this._newTurnSubscription) {
             this._newTurnSubscription.unsubscribe();
         }
+
     }
 
     getAdjacentPlayerOrDoor(): boolean {
@@ -216,7 +217,7 @@ export class CombatService {
                         this.alertService.announceWinner(`Gagnant du combat est: ${combatWinner.name}`);
                     }
                     this.turnService.unfreezeTurn(false);
-                    this._combatWinner.next(combatWinner.id);
+                    this._combatWinner.next(combatWinner.id); //a fix
                     this._combatUpdateData = undefined;
                     this._gameRoomPlayers = undefined;
                     if (!this._hasActionLeftSubject.getValue()) {
@@ -244,6 +245,16 @@ export class CombatService {
                         this.alertService.announceWinner(`VOUS AVEZ GAGNE LE COMBAT`);
                     }else{
                         this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
+                        this.fetchPlayers(this.playerService.getPlayers()).then(() => {
+
+                            const player = this._gameRoomPlayers?.find((player) => player.id === this.playerService.player.id);
+                            console.log(player?.startingPoint);
+                            this.activeGridService.movePlayerAfterCombat({
+                                positions: [ player?.startingPoint as Position],
+                                cost: 0,
+                                turns: 0,
+                            });
+                        })
                     }
                     this.checkTurn(data);
                 }

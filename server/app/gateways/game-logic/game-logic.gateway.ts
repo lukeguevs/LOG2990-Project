@@ -68,6 +68,8 @@ export class GameLogicGateway {
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 
+    
+
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: SocketPayload) {
         const currentPlayer = this.turnService.nextTurn(data.roomId);
