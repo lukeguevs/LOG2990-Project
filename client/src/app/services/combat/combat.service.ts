@@ -152,10 +152,8 @@ export class CombatService {
                 attackingPlayerId: data.gameState?.combat?.attacker as string,
                 defendingPlayerId: data.gameState?.combat?.defender as string,
             });
-            console.log('Combat Action received:', data);
             const startingPlayer = data.gameState?.combat?.turn;
             this._combatUpdateData = data;
-            console.log('updated data:', this._combatUpdateData);
 
             if (data.message === CombatResults.ESCAPE_FAILED) {
                 this.updateEscapeAttempts(startingPlayer);

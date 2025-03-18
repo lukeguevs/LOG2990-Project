@@ -152,3 +152,5 @@ export const LONGER_SNACKBAR_TIME = 8000;
 export const COMBAT_TIME = 5;
 export const WINNING_CONDITION = 3;
 export const DEBOUNCE_TIME = 100;
+export const ICE_DEBUFF = 2;
+export const MAX_ESCAPE_ATTEMPTS = 2;
