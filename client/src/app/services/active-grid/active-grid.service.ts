@@ -118,7 +118,6 @@ export class ActiveGridService implements OnDestroy {
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
                 const path = { positions: [activeClick.position], cost: 0, turns: 0 };
                 this.moveSelectedPlayer(path);
-                activeClick.event.stopPropagation();
                 return;
             } else if (cell) {
                 if (cell.player) {
@@ -187,7 +186,24 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
-    private moveSelectedPlayer(path: Path): void {
+    movePlayerAfterCombat(path: Path): void {
+        if (!path) return;
+
+        const grid = this._gridSubject.value;
+        if (!grid) return;
+
+        console.log(this.turnService.getPlayer());
+
+        this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
+            roomId: this._roomId,
+            grid, 
+            player: this.turnService.getPlayer(),
+            path,
+        });
+        console.log("PLAYERMOVED");
+    }
+
+    moveSelectedPlayer(path: Path): void {
         if (!this._selectedPlayer || !this._selectedPosition) return;
 
         const grid = this._gridSubject.value;
