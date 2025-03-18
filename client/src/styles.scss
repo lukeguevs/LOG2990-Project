@@ -168,6 +168,7 @@ input {
     display: flex;
 }
 .settings-tooltip{
+    z-index: 4;
     background-color: #000000 !important;
     color: #ffa500 !important;
     font-family: 'Press Start 2P', sans-serif!important;

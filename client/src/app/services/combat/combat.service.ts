@@ -37,7 +37,9 @@ export class CombatService {
         private socketService: SocketService,
         private turnService: TurnService,
         private alertService: AlertService
-    ) {}
+    ) {
+        this.setupCombatWinnerListener();
+    }
 
     get isCombat() {
         return this._isCombat;
