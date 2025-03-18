@@ -55,16 +55,6 @@ export class CombatService {
         if (!newStartingPosition) return null;
         const players = this.gameRoomService.getPlayers(roomId);
     
-        const isPlayerAtnewStartingPosition = players.some(
-            (p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y && p.id === playerId
-        );
-    
-        if (!players.some(
-            (p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y
-        ) || isPlayerAtnewStartingPosition) {
-            return newStartingPosition;
-        }
-    
         const directions = [
             { x: 1, y: 0 },
             { x: -1, y: 0 },

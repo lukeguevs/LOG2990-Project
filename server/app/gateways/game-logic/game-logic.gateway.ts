@@ -33,19 +33,23 @@ export class GameLogicGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
-    handleCombatAction(@MessageBody() data: CombatAction) {
-        this.logger.log(`Action for attacking player: ${data.action}`);
-        const result = this.combatService.processCombatAction(data.action, data.roomId);
-        this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
+handleCombatAction(@MessageBody() data: CombatAction) {
+    this.logger.log(`Action for attacking player: ${data.action}`);
+
+    const result = this.combatService.processCombatAction(data.action, data.roomId);
+    this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
         if ('gameState' in result) {
-            const combat = result.gameState.combat;
-            this.logger.log(combat);
+            const combat = result?.gameState?.combat;
             if (combat === undefined) {
-                const nextPosition = this.combatService.findNextPlayerPosition(data.playerId, result.gameState.players[1].startingPoint, data.roomId);
-                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: result.gameState.players[1], nextPosition: nextPosition });
+                const player = result.gameState.players[1];
+                const nextPosition = (player.position === player.startingPoint)
+                    ? player.startingPoint
+                    : this.combatService.findNextPlayerPosition(data.playerId, player.startingPoint, data.roomId);
+
+                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
             }
         }
-    }
+}
 
     @SubscribeMessage(ActiveGameEvents.ToggledDoor)
     handleDoorToggle(@MessageBody() data: ToggleDoor) {
