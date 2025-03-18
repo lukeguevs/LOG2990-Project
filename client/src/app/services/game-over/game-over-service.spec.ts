@@ -87,13 +87,13 @@ describe('GameOverService', () => {
 
     it('should handle "NoMorePlayers" event', fakeAsync(() => {
         socketEventSubject.next({ player: MOCK_PLAYERS[0] });
-    
+
         gameOverSubject.next(ActiveGameEvents.NoMorePlayers);
         service.handleGameOver(ActiveGameEvents.NoMorePlayers, undefined, MOCK_PLAYERS[0]);
-    
+
         expect(mockSocketService.disconnect).toHaveBeenCalled();
         tick(1);
-    
+
         expect(mockAlertService.alert).toHaveBeenCalledWith('Vous avez été déconnecté, vous étiez le dernier joueur!');
     }));
 
@@ -108,7 +108,7 @@ describe('GameOverService', () => {
     }));
 
     it('should announce winner with other player winning', fakeAsync(() => {
-        
+
         service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[1], MOCK_PLAYERS[0]);
 
         tick(8000);
@@ -119,9 +119,9 @@ describe('GameOverService', () => {
 
     it('should handle "NoMorePlayers" event and update state', () => {
         service.init();
-    
+
         socketEventSubject.next({ player: MOCK_PLAYER });
-    
+
         service.getGameOverStatus().subscribe((status) => {
             expect(status).toBe(ActiveGameEvents.NoMorePlayers);
         });
@@ -129,9 +129,9 @@ describe('GameOverService', () => {
 
     it('should not process game over if _isVictory is true', () => {
         service['_isVictory'] = true;
-    
+
         service.handleGameOver(ActiveGameEvents.NoMorePlayers, undefined, MOCK_PLAYER);
-    
+
         expect(mockSocketService.disconnect).not.toHaveBeenCalled();
         expect(mockAlertService.alert).not.toHaveBeenCalled();
     });
@@ -143,38 +143,38 @@ describe('GameOverService', () => {
         const combatUpdateData: CombatUpdate = {
             message: CombatResults.ATTACK_DEFEATED,
             gameState: {
-                players: [MOCK_PLAYERS[0]], 
+                players: [MOCK_PLAYERS[0]],
             },
             roomId: 'room1'
         };
-    
+
         socketEventSubject.next(combatUpdateData);
 
         service.getGameOverStatus().subscribe((status) => {
-            expect(status).toBe(ActiveGameEvents.CombatUpdate); 
+            expect(status).toBe(ActiveGameEvents.CombatUpdate);
         });
-    
+
         service.getWinner().subscribe((winner) => {
             console.log(winner);
-            expect(winner).toEqual(MOCK_PLAYERS[0]); 
+            expect(winner).toEqual(MOCK_PLAYERS[0]);
         });
-    
+
     });
 
     it('should reset game over state', fakeAsync(() => {
-        
+
         MOCK_PLAYERS[0].victories = 3;
 
         service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[0], MOCK_PLAYERS[0]);
-        
+
         tick(8000);
-    
+
         expect(mockSocketService.disconnect).toHaveBeenCalled();
-    
+
         service.getGameOverStatus().subscribe((status) => {
             expect(status).toBeUndefined();
         });
-    
+
         service.getWinner().subscribe((winner) => {
             expect(winner).toBeUndefined();
         });

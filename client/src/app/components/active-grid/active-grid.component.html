@@ -14,7 +14,7 @@
                 'highlight-path': getHighlightedTile({ x: rowIndex, y: colIndex }),
                 'highlight-self': isCurrentUserPlayer(rowIndex, colIndex),
                 'highlight-other': !isCurrentUserPlayer(rowIndex, colIndex) && grid.board[rowIndex][colIndex].player,
-                'can-combat': canCombat(rowIndex, colIndex),
+                'can-combat': canCombat(rowIndex, colIndex) && isActionClicked,
                 'is-door': isDoor(rowIndex,colIndex),
             }"
             (click)="tileClick($event, { x: rowIndex, y: colIndex })"
