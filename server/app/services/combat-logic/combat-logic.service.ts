@@ -53,6 +53,7 @@ export class CombatService {
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
+        if(!combat){return;}
 
         const attacker = room.players.find((p) => p.id === combat.attacker);
         const defender = room.players.find((p) => p.id === combat.defender);
@@ -117,6 +118,7 @@ export class CombatService {
         const initialAttack = attacker.stats.attack;
         const initialDefense = defender.stats.defense;
         const initialDefenderLife = defender.stats.life;
+        this.logger.log(`DEFENDER LIFE: ${initialDefenderLife}`);
         const diceAttackValue = this.rollDice(initialAttack, isDebug, true);
         const diceDefenseValue = this.rollDice(initialDefense, isDebug, false);
         const damage = diceDefenseValue + BASE_STAT - (diceAttackValue + BASE_STAT);
