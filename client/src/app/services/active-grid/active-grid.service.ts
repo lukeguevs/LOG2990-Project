@@ -235,7 +235,7 @@ export class ActiveGridService implements OnDestroy {
         this.socketService.sendMessage(ActiveGameEvents.MovePlayer, {
             roomId: this._roomId,
             grid,
-            player: this.turnService.getPlayer(),
+            player: this._selectedPlayer,
             path,
         });
     }
