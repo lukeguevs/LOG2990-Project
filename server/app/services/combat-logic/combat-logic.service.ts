@@ -62,11 +62,12 @@ export class CombatService {
         if (action === Actions.ATTACK) {
             const attackResult = this.attack(attacker,defender, roomId);
             this.logger.log(attackResult);
-            if (attackResult.attackResult) {
-                defender.stats.life =
+            if (attackResult.attackResult > 0) {
+                defender.stats.life = 
                 attackResult.attackResult > room.gameState.combat.initialStats.defender.life
                     ? room.gameState.combat.initialStats.defender.life
                     : attackResult.attackResult;
+                
                 combat.attacker = defender.id;
                 combat.defender = attacker.id;
                 [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
@@ -106,6 +107,7 @@ export class CombatService {
     }
 
     private attack(attacker:Player ,defender: Player, roomId: string) {
+        let attackResult = 0;
         const room = this.gameRoomService.rooms.get(roomId);
         const isDebug = room.isDebug;
         const initialAttack = attacker.stats.attack;
@@ -116,10 +118,14 @@ export class CombatService {
         this.logger.log(`Life of defender: ${initialDefenderLife}`);
         this.logger.log(`Attack dice: ${attackValue}`);
         this.logger.log(`defense dice: ${defenseValue}`);
-        const damage = attackValue + BASE_STAT;
-        const defenderLife = defenseValue + BASE_STAT + initialDefenderLife;
-        const attackResult = defenderLife - damage;
-        return { damage, defenderLife, attackResult };
+        const damage = defenseValue + BASE_STAT - (attackValue + BASE_STAT);
+        if(damage < 0){
+            attackResult = initialDefenderLife + damage;
+        }else{
+            attackResult = initialDefenderLife;
+        }
+        
+        return { damage, attackResult };
     }
 
     private isIce(playerId: string, roomId: string) {
