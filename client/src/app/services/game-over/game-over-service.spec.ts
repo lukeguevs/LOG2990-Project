@@ -1,18 +1,19 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { SocketService } from '@app/services/socket/socket.service';
 import { AlertService } from '@app/services/alert/alert.service';
 import { GameOverService } from '@app/services/game-over/game-over-service'
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatResults } from '@common/enums';
 import { CombatUpdate, Player } from '@common/interfaces';
-import { MatSnackBarDismiss, MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { MOCK_PLAYERS } from '@common/constants.spec';
+import { TurnService } from '../turn/turn-service';
 
 describe('GameOverService', () => {
     let service: GameOverService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
+    let mockTurnService: jasmine.SpyObj<TurnService>
     let gameOverSubject: BehaviorSubject<ActiveGameEvents | undefined>;
     let winnerSubject: BehaviorSubject<Player | undefined>;
     let socketEventSubject: Subject<any>;
@@ -24,7 +25,8 @@ describe('GameOverService', () => {
         winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
         socketEventSubject = new Subject<any>();
 
-        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect']);
+        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners']);
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'announceWinner']);
 
         mockSocketService.on.and.callFake((event, callback) => socketEventSubject.subscribe(callback));
@@ -34,6 +36,7 @@ describe('GameOverService', () => {
                 GameOverService,
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: AlertService, useValue: mockAlertService },
+                { provide: TurnService, useValue: mockTurnService},
             ],
         });
 
@@ -52,6 +55,12 @@ describe('GameOverService', () => {
         expect(service).toBeTruthy();
     });
 
+    it('should initialize socket listeners for game over events', () => {
+        service.init();
+        expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.NoMorePlayers, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, jasmine.any(Function));
+    });
+
     it('should return game over status from observable', (done) => {
         service.getGameOverStatus().subscribe((status) => {
             expect(status).toBe(ActiveGameEvents.NoMorePlayers);
@@ -59,6 +68,12 @@ describe('GameOverService', () => {
         });
 
         gameOverSubject.next(ActiveGameEvents.NoMorePlayers);
+    });
+
+    it('should turn off listeners for game over events', () => {
+        service.turnOffListeners();
+        expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate);
+        expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.NoMorePlayers);
     });
 
     it('should return winner from observable', (done) => {
@@ -82,55 +97,79 @@ describe('GameOverService', () => {
         expect(mockAlertService.alert).toHaveBeenCalledWith('Vous avez été déconnecté, vous étiez le dernier joueur!');
     }));
 
-    it('should handle "GameOver" event and announce winner', () => {
-        const mockSnackbarRef = jasmine.createSpyObj<MatSnackBarRef<TextOnlySnackBar>>('MatSnackBarRef', ['afterDismissed']);
-        const mockDismiss: MatSnackBarDismiss = { dismissedByAction: false };
-        mockSnackbarRef.afterDismissed.and.returnValue(of(mockDismiss));
-        mockAlertService.announceWinner.and.returnValue(mockSnackbarRef);
+    it('should handle "GameOver" event and announce winner', fakeAsync(() => {
+        MOCK_PLAYERS[0].victories = 3;
+        service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[0], MOCK_PLAYERS[0]);
 
-        service.handleGameOver(ActiveGameEvents.GameOver, MOCK_PLAYERS[0], MOCK_PLAYERS[0]);
+        tick(8000);
 
         expect(mockAlertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNÉ!!!');
         expect(mockSocketService.disconnect).toHaveBeenCalled();
-    });
+    }));
 
-    it('should announce winner with other player winning', () => {
-        const otherPlayer: Player = { id: 'player2', name: 'Player 2', victories: 3, isHost: false, position: { x: 0, y: 0 } };
-        const mockSnackbarRef = jasmine.createSpyObj<MatSnackBarRef<TextOnlySnackBar>>('MatSnackBarRef', ['afterDismissed']);
-        const mockDismiss: MatSnackBarDismiss = { dismissedByAction: false };
-        mockSnackbarRef.afterDismissed.and.returnValue(of(mockDismiss));
-        mockAlertService.announceWinner.and.returnValue(mockSnackbarRef);
+    it('should announce winner with other player winning', fakeAsync(() => {
+        
+        service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[1], MOCK_PLAYERS[0]);
 
-        service.handleGameOver(ActiveGameEvents.GameOver, otherPlayer, MOCK_PLAYERS[0]);
+        tick(8000);
 
         expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, le gagnant est: Player 2!');
         expect(mockSocketService.disconnect).toHaveBeenCalled();
-    });
+    }));
 
-    it('should handle socket events and update state correctly', () => {
-        const combatUpdate: CombatUpdate = {
-            message: CombatResults.ATTACK_DEFEATED,
-            gameState: { players: [MOCK_PLAYER] },
-            roomId: 'room1',
-        };
-
-        socketEventSubject.next(combatUpdate);
-
-        service.getWinner().subscribe((winner) => {
-            expect(winner).toEqual(MOCK_PLAYER);
+    it('should handle "NoMorePlayers" event and update state', () => {
+        service.init();
+    
+        socketEventSubject.next({ player: MOCK_PLAYER });
+    
+        service.getGameOverStatus().subscribe((status) => {
+            expect(status).toBe(ActiveGameEvents.NoMorePlayers);
         });
     });
 
-    it('should reset game over state', fakeAsync(() => {
-        const mockSnackbarRef = jasmine.createSpyObj<MatSnackBarRef<TextOnlySnackBar>>('MatSnackBarRef', ['afterDismissed']);
-        mockSnackbarRef.afterDismissed.and.returnValue(of({ dismissedByAction: true }));
-        mockAlertService.announceWinner.and.returnValue(mockSnackbarRef);
+    it('should not process game over if _isVictory is true', () => {
+        service['_isVictory'] = true;
     
-        service.handleGameOver(ActiveGameEvents.GameOver, MOCK_PLAYER, MOCK_PLAYERS[0]);
+        service.handleGameOver(ActiveGameEvents.NoMorePlayers, undefined, MOCK_PLAYER);
+    
+        expect(mockSocketService.disconnect).not.toHaveBeenCalled();
+        expect(mockAlertService.alert).not.toHaveBeenCalled();
+    });
+
+    it('should handle socket events and update state correctly', () => {
+
+        service.init();
+
+        const combatUpdateData: CombatUpdate = {
+            message: CombatResults.ATTACK_DEFEATED,
+            gameState: {
+                players: [MOCK_PLAYERS[0]], 
+            },
+            roomId: 'room1'
+        };
+    
+        socketEventSubject.next(combatUpdateData);
+
+        service.getGameOverStatus().subscribe((status) => {
+            expect(status).toBe(ActiveGameEvents.CombatUpdate); 
+        });
+    
+        service.getWinner().subscribe((winner) => {
+            console.log(winner);
+            expect(winner).toEqual(MOCK_PLAYERS[0]); 
+        });
+    
+    });
+
+    it('should reset game over state', fakeAsync(() => {
+        
+        MOCK_PLAYERS[0].victories = 3;
+
+        service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[0], MOCK_PLAYERS[0]);
+        
+        tick(8000);
     
         expect(mockSocketService.disconnect).toHaveBeenCalled();
-    
-        tick();
     
         service.getGameOverStatus().subscribe((status) => {
             expect(status).toBeUndefined();

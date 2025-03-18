@@ -89,5 +89,6 @@ export class GameOverService {
                 this._gameOverSubject.next(ActiveGameEvents.CombatUpdate);
             }
         });
+        
     }
 }
