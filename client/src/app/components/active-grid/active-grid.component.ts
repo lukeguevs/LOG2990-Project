@@ -112,7 +112,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     isDefined() {
-        return this._grid;
+        return !!this._grid;
     }
 
     isDoor(rowIndex: number, colIndex: number) {
@@ -133,7 +133,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     getPlayerAvatar(rowIndex: number, colIndex: number): string {
         const player = this._grid?.board[rowIndex][colIndex]?.player;
-        return player?.avatar ? AVATARS.find((avatar) => avatar.name === player.avatar)?.idle ?? AVATARS[0].image : AVATARS[0].image;
+        return player?.avatar ? AVATARS.find((avatar) => avatar.name === player.avatar)?.idle ?? AVATARS[0].idle : AVATARS[0].idle;
     }
 
     getTileSize() {
