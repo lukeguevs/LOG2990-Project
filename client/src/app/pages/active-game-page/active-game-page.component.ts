@@ -67,7 +67,12 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     isAction() {
-        this.combatService.isActionClicked = true;
+        this.combatService.isActionClicked = !this.combatService.isActionClicked;
+        if (this.combatService.isActionClicked) {
+            this.activeGridService.deselectPlayer();
+        } else {
+            //this.activeGridService.findAndSelectPlayer();
+        }
     }
 
     hasActionLeft() {
@@ -94,6 +99,11 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
             },
         );
+        // this.combatActionSubscription =
+        this.combatService.hasActionLeftSubject.subscribe((hasActionLeft) => {
+            if (!hasActionLeft) this.activeGridService.findAndSelectPlayer();
+            console.log(3);
+        });
         this.combatService.startTrackingGrid();
         this.gameOverService.init();
         this.listenerStartCombat();
