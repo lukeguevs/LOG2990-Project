@@ -27,7 +27,7 @@ describe('GameOverService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         socketEventSubject = new Subject<any>();
 
-        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners']);
+        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners', 'freezeTurn']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'announceWinner']);
 
