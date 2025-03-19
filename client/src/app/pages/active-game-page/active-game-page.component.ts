@@ -16,11 +16,15 @@ import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { combineLatest, Subscription } from 'rxjs';
+import { TimeService } from '@app/services/time/time.service';
+import { DebugService } from '@app/services/debug-service/debug-service.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
     imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent],
+    providers: [CombatService, TimeService, TurnService, ActiveGridService, GameOverService, DebugService, PlayerMovementService],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {

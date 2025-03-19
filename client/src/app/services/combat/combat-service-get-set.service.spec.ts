@@ -5,8 +5,9 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AlertService } from '@app/services/alert/alert.service';
-import { BehaviorSubject } from 'rxjs';
-import { MOCK_PLAYERS } from '@common/constants.spec';
+import { BehaviorSubject, Subscription } from 'rxjs';
+import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { Grid } from '@common/interfaces';
 
 describe('CombatService', () => {
     let combatService: CombatService;
@@ -147,4 +148,33 @@ describe('CombatService', () => {
             expect(result).toBeUndefined();
         });
     });
+    describe('stopTrackingGrid', () => {
+  it('should unsubscribe from _newTurnSubscription', () => {
+    // Create a mock subscription for _newTurnSubscription
+    combatService['_newTurnSubscription'] = new Subscription();
+
+    // Spy on the unsubscribe method
+    spyOn(combatService['_newTurnSubscription'], 'unsubscribe');
+
+    // Call the method
+    combatService.stopTrackingGrid();
+
+    // Verify that unsubscribe was called
+    expect(combatService['_newTurnSubscription'].unsubscribe).toHaveBeenCalled();
+  });
+});
+
+describe('getAdjacentPlayerOrDoor', () => {
+  it('should call checkAdjacentPlayersOrDoors and return _isAction', () => {
+    const mockGrid = GAME_DATA as Grid;
+    combatService['_grid'] = mockGrid;
+
+    spyOn(combatService as any, 'checkAdjacentPlayersOrDoors');
+    combatService['_isAction'] = true;
+
+    const result = combatService.getAdjacentPlayerOrDoor();
+    expect(combatService['checkAdjacentPlayersOrDoors']).toHaveBeenCalledWith(mockGrid);
+    expect(result).toBeTrue();
+  });
+});
 });

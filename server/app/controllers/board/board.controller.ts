@@ -38,7 +38,7 @@ export class BoardController {
                 response.status(HttpStatus.OK).json(room.map);
             } else {
                 try {
-                    this.logger.log(`Initialisation du jeu pour la salle: ${roomId}`);
+                    this.logger.log(`Initialized game for room: ${roomId}`);
                     room.map = (await this.startGameService.placePlayersOnStartingPoints(roomId)) as Grid;
 
                     response.status(HttpStatus.OK).json(room.map);
