@@ -43,7 +43,7 @@ describe('GameLogicGateway', () => {
                     provide: GameRoomService,
                     useValue: {
                         getPlayers: jest.fn(),
-                    }
+                    },
                 },
                 {
                     provide: TurnService,
@@ -62,7 +62,7 @@ describe('GameLogicGateway', () => {
         server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as unknown as Server;
         gateway.server = server;
         jest.spyOn(Logger.prototype, 'warn').mockImplementation(jest.fn());
-        
+
         mockGameRoomService.rooms.set('room1', MOCK_ROOM);
         player = { id: 'player1', isHost: true, position: { x: 0, y: 0 }, lastDirection: Directions.RIGHT };
         path = {
@@ -115,7 +115,7 @@ describe('GameLogicGateway', () => {
             };
 
             const result = {
-                message: CombatResults.TEST, 
+                message: CombatResults.TEST,
                 gameState: {
                     players: MOCK_PLAYERS,
                     combat: {
@@ -143,7 +143,7 @@ describe('GameLogicGateway', () => {
                     },
                 },
             };
-            
+
             jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(result);
 
             gateway.handleCombatAction(data);

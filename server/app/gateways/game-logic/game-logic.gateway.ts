@@ -5,11 +5,10 @@ import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
 import { Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, GameState, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
+import { CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
-import { RESERVED_EVENTS } from 'socket.io/dist/socket-types';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -34,22 +33,23 @@ export class GameLogicGateway {
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: CombatAction) {
-    this.logger.log(`Action for attacking player: ${data.action}`);
+        this.logger.log(`Action for attacking player: ${data.action}`);
 
-    const result = this.combatService.processCombatAction(data.action, data.roomId);
-    this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
+        const result = this.combatService.processCombatAction(data.action, data.roomId);
+        this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
         if ('gameState' in result) {
             const combat = result?.gameState?.combat;
             if (combat === undefined) {
                 const player = result.gameState.players[1];
-                const nextPosition = (player.position === player.startingPoint)
-                    ? player.startingPoint
-                    : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
+                const nextPosition =
+                    player.position === player.startingPoint
+                        ? player.startingPoint
+                        : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
 
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
             }
         }
-}
+    }
 
     @SubscribeMessage(ActiveGameEvents.ToggledDoor)
     handleDoorToggle(@MessageBody() data: ToggleDoor) {
@@ -87,8 +87,6 @@ export class GameLogicGateway {
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
-
-
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: SocketPayload) {

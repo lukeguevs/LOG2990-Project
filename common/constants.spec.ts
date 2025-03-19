@@ -1,10 +1,45 @@
-import { MAX_PLAYER } from './constants';
+import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
 import { Directions, TileTypes } from './enums';
 import { Player, RoomData } from './interfaces';
 import { Game } from './types';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
+    export const ROOM_ID = 'room1';
+    export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0} };
+    export const PLAYER_2: Player = { id: 'player2', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:1} };
+    export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:1} };
+    export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:0} };
+    export const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars:[] };
+    export const DEFAULT_ROOM_MOCK: RoomData = {
+        ...NON_DEBUG_ROOM,
+        gameState: {
+            combat: {
+                attacker: 'player1',
+                defender: 'player2',
+                turn: 'player1',
+                initialStats: {
+                    attacker: { ...PLAYER_1.stats },
+                    defender: { ...PLAYER_2.stats },
+                },
+            },
+            players: [PLAYER_1, PLAYER_2],
+        },
+        map: {
+            board: [
+                [{ tile: TileTypes.DEFAULT, player: PLAYER_1, item: { name: '', description: '' } }],
+            ],
+            name: 'test',
+            description: 'test',
+            imagePayload: 'test',
+            gameMode: 'CTF',
+            gridSize: 10,
+            isHidden: true,
+            lastModified: '',
+            _id: FAKE_ID,
+        },
+        isDebug: false,
+    };
 
 export const GAME_DATA = {
     name: 'test',

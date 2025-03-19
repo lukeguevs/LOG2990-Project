@@ -1,51 +1,15 @@
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ESCAPE_PERCENTAGE, MAX_ESCAPE_ATTEMPTS, MAX_STAT } from '@common/constants';
-import { FAKE_ID } from '@common/constants.spec';
+import { DEFAULT_ROOM_MOCK, FAKE_ID, NON_DEBUG_ROOM, PLAYER_1, PLAYER_2, PLAYER_3, PLAYER_5, ROOM_ID } from '@common/constants.spec';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
-import { GameState, Player, RoomData } from '@common/interfaces';
+import { GameState, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { cloneDeep } from 'lodash';
 
 describe('CombatService', () => {
     let combatService: CombatService;
     let gameRoomService: GameRoomService;
-
-    const GRID_SIZE = 10;
-    const ROOM_ID = 'room1';
-    const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 100, attack: 10, defense: 10 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0} };
-    const PLAYER_2: Player = { id: 'player2', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 5, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:1} };
-    const DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: true, playerMax:4,playerMin:2,isLocked:false ,selectedAvatars:[] };
-    const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars:[] };
-    const DEFAULT_ROOM_MOCK: RoomData = {
-        ...NON_DEBUG_ROOM,
-        gameState: {
-            combat: {
-                attacker: 'player1',
-                defender: 'player2',
-                turn: 'player1',
-                initialStats: {
-                    attacker: { ...PLAYER_1.stats },
-                    defender: { ...PLAYER_2.stats },
-                },
-            },
-            players: [PLAYER_1, PLAYER_2],
-        },
-        map: {
-            board: [
-                [{ tile: TileTypes.DEFAULT, player: PLAYER_1, item: { name: '', description: '' } }],
-            ],
-            name: 'test',
-            description: 'test',
-            imagePayload: 'test',
-            gameMode: 'CTF',
-            gridSize: 10,
-            isHidden: true,
-            lastModified: '',
-            _id: FAKE_ID,
-        },
-        isDebug: false,
-    };
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -70,9 +34,9 @@ describe('CombatService', () => {
         gameRoomService.rooms.set(ROOM_ID, DEFAULT_ROOM_MOCK);
     });
 
-    afterEach(async()=>{
+    afterEach(async () => {
         gameRoomService.rooms.set(ROOM_ID, DEFAULT_ROOM_MOCK);
-    })
+    });
 
     it('should be defined', () => {
         expect(combatService).toBeDefined();
@@ -86,7 +50,7 @@ describe('CombatService', () => {
 
         it('should start combat if a target is found', () => {
             const result = combatService.handleStartCombat('player1', ROOM_ID, PLAYER_2);
-        
+
             if ('gameState' in result) {
                 expect(result.message).toBe(CombatResults.COMBAT_STARTED);
                 expect(result.gameState.players).toEqual([PLAYER_1, PLAYER_2]);
@@ -119,8 +83,8 @@ describe('CombatService', () => {
             const result = combatService.processCombatAction(Actions.ESCAPE, ROOM_ID) as {
                 message: CombatResults;
                 gameState: GameState;
-            };;
-            expect([CombatResults.ESCAPE_SUCCEEDED, CombatResults.ESCAPE_FAILED]).toContain(result.message) ;
+            };
+            expect([CombatResults.ESCAPE_SUCCEEDED, CombatResults.ESCAPE_FAILED]).toContain(result.message);
         });
     });
 
@@ -138,9 +102,8 @@ describe('CombatService', () => {
                             defender: { ...PLAYER_2.stats },
                         },
                     },
-                    players:[PLAYER_1,PLAYER_2]
+                    players: [PLAYER_1, PLAYER_2],
                 },
-               
             });
 
             const result = combatService.handleAttack(PLAYER_1, PLAYER_2, ROOM_ID);
@@ -161,17 +124,21 @@ describe('CombatService', () => {
                             defender: { ...weakPlayer.stats },
                         },
                     },
-                    players:[PLAYER_1,weakPlayer]
+                    players: [PLAYER_1, weakPlayer],
                 },
-            })
+            });
 
             const result = combatService.handleAttack(PLAYER_1, weakPlayer, ROOM_ID);
             expect(result.message).toBe(CombatResults.ATTACK_DEFEATED);
         });
     });
-
+    let attacker: Player;
+    let defender: Player;
     describe('handleEscape', () => {
-        it('should handle escape successfully', () => {
+        beforeEach(() => {
+            attacker = cloneDeep(PLAYER_1);
+            defender = cloneDeep(PLAYER_2);
+
             gameRoomService.rooms.set(ROOM_ID, {
                 ...NON_DEBUG_ROOM,
                 gameState: {
@@ -184,40 +151,32 @@ describe('CombatService', () => {
                             defender: { ...PLAYER_2.stats },
                         },
                     },
-                    players:[PLAYER_1,PLAYER_2]
+                    players: [attacker, defender],
                 },
             });
+        });
 
+        it('should handle escape successfully', () => {
             jest.spyOn(Math, 'random').mockReturnValue(ESCAPE_PERCENTAGE - 0.1);
-            const result = combatService.handleEscape(PLAYER_1, PLAYER_2, ROOM_ID);
+            const result = combatService.handleEscape(attacker, defender, ROOM_ID);
             expect(result.message).toBe(CombatResults.ESCAPE_SUCCEEDED);
         });
 
         it('should handle escape failure', () => {
-            gameRoomService.rooms.set(ROOM_ID, {
-                ...NON_DEBUG_ROOM,
-                gameState: {
-                    combat: {
-                        attacker: 'player1',
-                        defender: 'player2',
-                        turn: 'player1',
-                        initialStats: {
-                            attacker: { ...PLAYER_1.stats },
-                            defender: { ...PLAYER_2.stats },
-                        },
-                    },
-                    players:[PLAYER_1,PLAYER_2]
-                },
-            });
-
             jest.spyOn(Math, 'random').mockReturnValue(ESCAPE_PERCENTAGE + 0.1);
-            const result = combatService.handleEscape(PLAYER_1, PLAYER_2, ROOM_ID);
+            const result = combatService.handleEscape(attacker, defender, ROOM_ID);
             expect(result.message).toBe(CombatResults.ESCAPE_FAILED);
         });
     });
 
     describe('attack', () => {
-        it('should calculate attack result correctly', () => {
+        let attacker: Player;
+        let defender: Player;
+
+        beforeEach(() => {
+            attacker = cloneDeep(PLAYER_1);
+            defender = cloneDeep(PLAYER_2);
+
             gameRoomService.rooms.set(ROOM_ID, {
                 ...NON_DEBUG_ROOM,
                 gameState: {
@@ -230,79 +189,152 @@ describe('CombatService', () => {
                             defender: { ...PLAYER_2.stats },
                         },
                     },
-                    players:[PLAYER_1,PLAYER_2]
+                    players: [attacker, defender],
                 },
             });
+        });
 
+        it('should calculate attack result correctly', () => {
             jest.spyOn(Math, 'random').mockReturnValue(0.5);
 
-            const result = combatService['attack'](PLAYER_1, PLAYER_2, ROOM_ID);
+            const result = combatService['attack'](attacker, defender, ROOM_ID);
             expect(result.damage).toBeDefined();
             expect(result.attackResult).toBeDefined();
             expect(result.diceAttackValue).toBeDefined();
             expect(result.diceDefenseValue).toBeDefined();
         });
+
+        it('should calculate negative damage correctly', () => {
+            jest.spyOn(Math, 'random').mockReturnValueOnce(0.9).mockReturnValueOnce(0.1);
+
+            const result = combatService['attack'](attacker, defender, ROOM_ID);
+            expect(result.damage).toBeLessThan(0);
+            expect(result.attackResult).toBeLessThan(defender.stats.life);
+        });
+
+        it('should calculate non-negative damage correctly', () => {
+            jest.spyOn(Math, 'random').mockReturnValueOnce(0).mockReturnValueOnce(1);
+
+            const result = combatService['attack'](attacker, defender, ROOM_ID);
+            expect(result.damage).toBeGreaterThanOrEqual(0);
+        });
     });
 
     describe('isIce', () => {
+        it('should not apply ice debuff if player is not on ice tile', () => {
+            const player1 = cloneDeep(PLAYER_1);
+            const player2 = cloneDeep(PLAYER_2);
+            const room = cloneDeep(NON_DEBUG_ROOM);
+            gameRoomService.rooms.set(ROOM_ID, {
+                ...room,
+                gameState: {
+                    players: [player1, player2],
+                },
+                map: {
+                    board: [[{ tile: TileTypes.ICE, player: player2, item: { name: '', description: '' } }]],
+                    name: 'test',
+                    description: 'test',
+                    imagePayload: 'test',
+                    gameMode: 'CTF',
+                    gridSize: 10,
+                    isHidden: true,
+                    lastModified: '',
+                    _id: FAKE_ID,
+                },
+                isDebug: false,
+            });
+
+            combatService.startCombat(player1.id, PLAYER_2.id, ROOM_ID);
+            const roomPlayer1 = room.players.find((player) => player.id === player1.id);
+            expect(roomPlayer1.stats.attack).toBe(10);
+            expect(roomPlayer1.stats.defense).toBe(5);
+        });
         it('should apply ice debuff if player is on ice tile', () => {
             const player1 = cloneDeep(PLAYER_1);
             const room = cloneDeep(NON_DEBUG_ROOM);
+            room.players.push(player1);
             gameRoomService.rooms.set(ROOM_ID, {
                 ...room,
                 gameState: {
-                    players:[player1, PLAYER_2],
+                    players: [player1, PLAYER_2],
                 },
                 map: {
-                    board: [
-                        [{ tile: TileTypes.ICE, player: player1, item:{name:'', description:''} }],
-                    ],
+                    board: [[{ tile: TileTypes.ICE, player: player1, item: { name: '', description: '' } }]],
                     name: 'test',
                     description: 'test',
                     imagePayload: 'test',
                     gameMode: 'CTF',
                     gridSize: 10,
                     isHidden: true,
-                    lastModified:'',
-                    _id:FAKE_ID,
-
+                    lastModified: '',
+                    _id: FAKE_ID,
                 },
                 isDebug: false,
             });
-            
-            combatService.startCombat(player1.id,PLAYER_2.id, ROOM_ID);
-            const roomPlayer1 = room.players.find((player)=>player.id === player1.id);
-            expect(roomPlayer1.isIceApplied).toBe(true);
+
+            combatService.startCombat(player1.id, PLAYER_2.id, ROOM_ID);
+            expect(player1.isIceApplied).toBe(true);
         });
 
-        it('should not apply ice debuff if player is not on ice tile', () => {
-            const player1 = cloneDeep(PLAYER_1);
+        it('should not apply ice debuff if player already has ice applied', () => {
+            const player1 = {
+                id: 'player1',
+                stats: { speed: 10, maxSpeed: 10, life: 100, attack: 10, defense: 5 },
+                victories: 0,
+                escapeAttempts: MAX_ESCAPE_ATTEMPTS,
+                isIceApplied: true,
+                isHost: true,
+                position: { x: 0, y: 0 },
+            };
+            const room = cloneDeep(NON_DEBUG_ROOM);
+            room.players.push(player1);
+            gameRoomService.rooms.set(ROOM_ID, {
+                ...room,
+                gameState: {
+                    players: [player1],
+                },
+                map: {
+                    board: [[{ tile: TileTypes.ICE, player: player1, item: { name: '', description: '' } }]],
+                    name: 'test',
+                    description: 'test',
+                    imagePayload: 'test',
+                    gameMode: 'CTF',
+                    gridSize: 10,
+                    isHidden: true,
+                    lastModified: '',
+                    _id: FAKE_ID,
+                },
+                isDebug: false,
+            });
+
+            combatService.startCombat(player1.id, PLAYER_2.id, ROOM_ID);
+            const roomPlayer1 = room.players.find((player) => player.id === player1.id);
+            expect(roomPlayer1.stats.attack).toBe(10);
+            expect(roomPlayer1.stats.defense).toBe(5);
+        });
+
+        it('should not apply ice debuff if player is null', () => {
             const room = cloneDeep(NON_DEBUG_ROOM);
             gameRoomService.rooms.set(ROOM_ID, {
                 ...room,
                 gameState: {
-                    players:[player1],
+                    players: [],
                 },
                 map: {
-                    board: [
-                        [{ tile: TileTypes.DEFAULT, player: player1, item:{name:'', description:''} }],
-                    ],
+                    board: [[{ tile: TileTypes.ICE, player: null, item: { name: '', description: '' } }]],
                     name: 'test',
                     description: 'test',
                     imagePayload: 'test',
                     gameMode: 'CTF',
                     gridSize: 10,
                     isHidden: true,
-                    lastModified:'',
-                    _id:FAKE_ID,
-
+                    lastModified: '',
+                    _id: FAKE_ID,
                 },
                 isDebug: false,
             });
 
-            combatService.startCombat(player1.id,PLAYER_2.id, ROOM_ID);
-            const roomPlayer1 = room.players.find((player)=>player.id === player1.id);
-            expect(roomPlayer1.isIceApplied).toBe(false);
+            combatService['isIce']('non-existent-player', ROOM_ID);
         });
     });
 
@@ -338,10 +370,11 @@ describe('CombatService', () => {
     });
 
     describe('endCombat', () => {
-        it('should end combat and reset stats', () => {
+        it('should reset stats and end combat if there is a winner and loser', () => {
             const playerWithIce = { ...PLAYER_1, isIceApplied: true };
             const room = cloneDeep(NON_DEBUG_ROOM);
             room.players.push(playerWithIce);
+
             gameRoomService.rooms.set(ROOM_ID, {
                 ...room,
                 gameState: {
@@ -360,10 +393,27 @@ describe('CombatService', () => {
             });
 
             combatService['endCombat'](ROOM_ID, 'player1', 'player2');
-            const roomPlayerWithIce = room.players.find((player)=>player.id === playerWithIce.id);
+            const roomPlayerWithIce = room.players.find((player) => player.id === playerWithIce.id);
             expect(roomPlayerWithIce.stats.attack).toBe(10);
-            expect(roomPlayerWithIce.stats.defense).toBe(10);
+            expect(roomPlayerWithIce.stats.defense).toBe(5);
             expect(roomPlayerWithIce.isIceApplied).toBe(false);
+        });
+
+        it('should not reset stats if combat, winnerId, or loserId is null', () => {
+            const playerWithIce = { ...PLAYER_1, isIceApplied: true };
+            const room = cloneDeep(DEFAULT_ROOM_MOCK);
+            room.players.push(playerWithIce);
+            gameRoomService.rooms.set(ROOM_ID, {
+                ...room,
+                gameState: {
+                    combat: null,
+                    players: [playerWithIce, PLAYER_2],
+                },
+            });
+
+            combatService['endCombat'](ROOM_ID, null, null);
+            const roomPlayerWithIce = room.players.find((player) => player.id === playerWithIce.id);
+            expect(roomPlayerWithIce.stats.attack).toBe(12);
         });
     });
 
@@ -373,37 +423,42 @@ describe('CombatService', () => {
             const result = combatService.findNextPlayerPosition(newStartingPosition, ROOM_ID);
             expect(result).toEqual(newStartingPosition);
         });
-    
+
         it('should return a new position if the starting position is occupied', () => {
             const newStartingPosition = { x: 1, y: 1 };
-            const occupiedPlayer = { ...PLAYER_1};
+            const occupiedPlayer = { ...PLAYER_1 };
             gameRoomService.rooms.set(ROOM_ID, {
                 ...DEFAULT_ROOM_MOCK,
                 gameState: {
                     players: [occupiedPlayer, PLAYER_2],
                 },
             });
-    
+
             const result = combatService.findNextPlayerPosition(newStartingPosition, ROOM_ID);
             expect(result).not.toEqual(newStartingPosition);
         });
-    
+
         it('should return null if the starting position is null or undefined', () => {
             expect(combatService.findNextPlayerPosition(null, ROOM_ID)).toBeNull();
             expect(combatService.findNextPlayerPosition(undefined, ROOM_ID)).toBeNull();
         });
-    
-        it('should return a valid position even if some directions are out of bounds', () => {
+
+        it('should return the original position if all adjacent positions are occupied or invalid', () => {
             const newStartingPosition = { x: 0, y: 0 };
+            const room = cloneDeep(DEFAULT_ROOM_MOCK);
+            room.players.push(PLAYER_1);
+            room.players.push(PLAYER_3);
+            room.players.push(PLAYER_5);
+
             gameRoomService.rooms.set(ROOM_ID, {
-                ...DEFAULT_ROOM_MOCK,
+                ...room,
                 gameState: {
-                    players: [PLAYER_1],
+                    players: [PLAYER_1, PLAYER_3, PLAYER_5],
                 },
             });
-    
+
             const result = combatService.findNextPlayerPosition(newStartingPosition, ROOM_ID);
-            expect(result).toEqual({ x: 1, y: 0 });
+            expect(result).toEqual(newStartingPosition);
         });
     });
 });
