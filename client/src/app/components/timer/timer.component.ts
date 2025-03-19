@@ -24,14 +24,6 @@ export class TimerComponent implements OnInit, OnDestroy {
         });
     }
 
-    startTimer() {
-        this.timeService.startTimer();
-    }
-
-    stopTimer() {
-        this.timeService.stopTimer();
-    }
-
     isLowTime(): boolean {
         return typeof this.time === 'number' && this.time <= this.lowTime;
     }

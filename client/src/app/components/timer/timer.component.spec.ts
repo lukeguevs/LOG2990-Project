@@ -32,16 +32,6 @@ describe('TimerComponent', () => {
         expect(component.time).toBe(TURN_TIME);
     });
 
-    it('should call startTimer() on TimeService when startTimer() is triggered', () => {
-        component.startTimer();
-        expect(mockTimeService.startTimer).toHaveBeenCalled();
-    });
-
-    it('should call stopTimer() on TimeService when stopTimer() is triggered', () => {
-        component.stopTimer();
-        expect(mockTimeService.stopTimer).toHaveBeenCalled();
-    });
-
     it('should return true for isLowTime() if time <= 5', () => {
         component.time = TIME_BELOW_THRESHOLD;
         expect(component.isLowTime()).toBeTrue();

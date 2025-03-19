@@ -1,7 +1,7 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { DebugState } from '@app/enums/Debug';
+import { DebugState } from '@app/enums/debug-enums';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -32,6 +32,7 @@ export class DebugComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
+        this.debugService.reset();
         this._destroy$.next();
         this._destroy$.complete();
     }

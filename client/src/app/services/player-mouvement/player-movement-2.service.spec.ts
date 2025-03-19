@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { Directions, TileTypes } from '@common/enums';
+import { AddToQueueParams, Grid, Neighbor, Path, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
+import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
-import { AddToQueueParams, Grid, Neighbor, Path, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
-import { Directions, TileTypes } from '@common/enums';
-import { GAME_DATA, mockPlayers } from '@common/constants.spec';
-import { Position } from '@common/types';
 
 describe('PlayerMovementService - Specific Function Tests', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
-    const player: Player = mockPlayers[0];
+    const player: Player = MOCK_PLAYERS[0];
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
@@ -124,7 +124,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
                 lastDirection: Directions.RIGHT,
                 costs: new Map<string, number>(),
                 queue: [],
-                maxSpeed: 10,
+                speed: 10,
             };
         });
         it('should process valid neighbors and add them to the queue', () => {
@@ -133,21 +133,21 @@ describe('PlayerMovementService - Specific Function Tests', () => {
                 expect(params.queue.length).toBeGreaterThan(0);
             }
         });
-        it('should skip a neighbor if the new cost exceeds maxSpeed', () => {
+        it('should skip a neighbor if the new cost exceeds speed', () => {
             grid.board[2][1] = { tile: TileTypes.WALL, item: { name: '1', description: '1' } };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn(service as any, 'isCostExceedsMaxSpeed').and.returnValue(true);
+            spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(true);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'shouldSkipNeighbor').and.returnValue(false);
             service['processNeighbors'](gridSubject, params);
             expect(params.queue.length).toBe(0);
         });
 
-        it('should add a neighbor to the queue if the new cost does not exceed maxSpeed', () => {
+        it('should add a neighbor to the queue if the new cost does not exceed speed', () => {
             grid.board[2][1] = { tile: TileTypes.DEFAULT, item: { name: '1', description: '1' } };
             const neighbor: Neighbor = { position: { x: 2, y: 1 }, direction: Directions.RIGHT };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn(service as any, 'isCostExceedsMaxSpeed').and.returnValue(false);
+            spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'shouldSkipNeighbor').and.returnValue(false);
             service['processNeighbors'](gridSubject, params);
@@ -160,7 +160,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
         it('should skip a neighbor if shouldSkipNeighbor returns true', () => {
             grid.board[2][1] = { tile: TileTypes.DEFAULT, item: { name: '1', description: '1' } };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            spyOn(service as any, 'isCostExceedsMaxSpeed').and.returnValue(false);
+            spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'shouldSkipNeighbor').and.returnValue(true);
 

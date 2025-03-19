@@ -21,24 +21,26 @@ export interface Player {
     lastDirection?: Directions.LEFT | Directions.RIGHT;
     startingPoint?: Position;
     escapeAttempts?: number;
+    isIceApplied?: boolean;
 }
 export interface Door {
     state: DoorState.OPEN | DoorState.CLOSED;
     position: Position;
 }
+
 export interface Combat {
-  attacker: string;
-  defender: string;
-  turn: string;
-  initialStats: {
-      attacker: { life: number };
-      defender: { life: number };
-  };
-  finished?: boolean;
+    attacker: string;
+    defender: string;
+    turn: string;
+    initialStats: {
+        attacker: Stats;
+        defender: Stats;
+    };
+    finished?: boolean;
 }
 export interface GameState {
-  players: Player[];
-  combat?: Combat;
+    players: Player[];
+    combat?: Combat;
 }
 
 export interface RoomData {
@@ -113,7 +115,7 @@ export interface ProcessNeighborsParams {
     lastDirection?: string;
     costs: Map<string, number>;
     queue: QueueItem[];
-    maxSpeed: number;
+    speed: number;
 }
 
 export interface AddToQueueParams {
@@ -150,12 +152,21 @@ export interface SelectAvatarPayload extends SocketPayload {
 export interface TimerUpdatePayload extends SocketPayload {
     timeLeft: number;
     roomId: string;
+    isCombat?: boolean;
 }
 
 export interface TimerEndPayload extends SocketPayload {
     message: string;
     roomId: string;
     turnEnd?: boolean;
+    isCombat?: boolean;
+}
+
+export interface TimerInfo {
+    roomId: string;
+    startValue?: number;
+    isCombat?: boolean;
+    isCombatOver?: boolean;
 }
 
 export interface Coords {
@@ -201,11 +212,19 @@ export interface SelectAvatarResponse {
     player: Player;
 }
 
-export interface PlayerAction extends SocketPayload{
+export interface PlayerAction extends SocketPayload {
     roomId: string;
     playerId: string;
     action: Actions;
-    targetPosition: Position;
+    target: Player;
+}
+
+export interface CombatUpdate extends SocketPayload {
+    message?: string;
+    gameState?: GameState;
+    damage?: number;
+    diceAttack?: number;
+    diceDefense?: number;
 }
 
 export interface CombatAction {
@@ -235,4 +254,9 @@ export interface GameDisconnect {
 
 export interface TurnUpdate {
     player: Player;
+}
+
+export interface ToggleDoor {
+    position: Position;
+    isOpened: boolean;
 }

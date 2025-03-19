@@ -1,11 +1,12 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
-import { DebugComponent } from '@app/components/debug/debug.component';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
+import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
 import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
 import { PlayerService } from '@app/services/player/player.service';
@@ -13,29 +14,38 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
+import { Position } from '@common/types';
 import { combineLatest, Subscription } from 'rxjs';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, DebugComponent, PlayerListComponent, VsPopUpComponent],
+    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
     @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
+    private _isEndCombatPopupVisible: boolean = false;
     private _isMyTurn: boolean = false;
     private _isTurnPopupVisible: boolean = false;
-    private currentActivePlayer: Player | undefined;
-
-    private turnSubscription: Subscription;
-    private gameOverSubscription: Subscription;
+    private _isCombatStarted: boolean = false;
+    private _startCombatSubscription: Subscription;
+    private _endCombatSubscription: Subscription;
+    private _turnSubscription: Subscription;
+    private _gameOverSubscription: Subscription;
+    private _combatActionSubscription: Subscription;
 
     constructor(
         private combatService: CombatService,
         private turnService: TurnService,
         private gameOverService: GameOverService,
         private playerService: PlayerService,
+        private activeGridService: ActiveGridService,
     ) {}
+
+    get isEndCombatPopupVisible() {
+        return this._isEndCombatPopupVisible;
+    }
 
     get isTurnPopupVisible() {
         return this._isTurnPopupVisible;
@@ -45,49 +55,96 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         return this._isMyTurn;
     }
 
+    get isMoving() {
+        return this.activeGridService.isMoving;
+    }
+
+    get isCombatStarted() {
+        return this._isCombatStarted;
+    }
+
     onContextMenu(event: MouseEvent) {
         event.preventDefault();
     }
 
-    getAdjacentPlayer() {
-        return this.combatService.getAdjacentPlayer();
+    isAction() {
+        this.combatService.isActionClicked = !this.combatService.isActionClicked;
+        if (this.combatService.isActionClicked) {
+            this.activeGridService.deselectPlayer();
+        } else {
+            this.activeGridService.findAndSelectPlayer();
+        }
     }
-    getIsCombat() {
-        return this.combatService.isCombat;
+
+    hasActionLeft() {
+        return this.combatService.hasActionLeft;
+    }
+
+    getAdjacentPlayerOrDoor() {
+        return this.combatService.getAdjacentPlayerOrDoor();
     }
     ngOnInit() {
-        this.turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
-            ([currentPlayer, blockPlaying]) => {
-                this.currentActivePlayer = currentPlayer;
+        this._turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
+            // We want current turn events but not the argument given
+            // eslint-disable-next-line no-unused-vars
+            ([_, blockPlaying]) => {
                 this._isMyTurn = this.turnService.isMyTurn();
                 if (this._isMyTurn && !blockPlaying) {
+                    this.resetSpeed(this.turnService.playerLastPosition);
                     this.showTurnPopup();
                 }
             },
         );
-        this.gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
+        this._gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
             },
         );
-
+        this._combatActionSubscription = this.combatService.hasActionLeftSubject.subscribe((hasActionLeft) => {
+            if (!hasActionLeft && this._isMyTurn) {
+                this.activeGridService.findAndSelectPlayer();
+            }
+        });
         this.combatService.startTrackingGrid();
+        this.gameOverService.init();
+        this.listenerStartCombat();
+        this.listenerEndCombat();
     }
 
     ngOnDestroy() {
-        if (this.turnSubscription) {
-            this.turnSubscription.unsubscribe();
+        if (this._turnSubscription) {
+            this._turnSubscription.unsubscribe();
         }
-        if (this.gameOverSubscription) {
-            this.gameOverSubscription.unsubscribe();
+        if (this._gameOverSubscription) {
+            this._gameOverSubscription.unsubscribe();
         }
+        if (this._startCombatSubscription) {
+            this._startCombatSubscription.unsubscribe();
+        }
+        if (this._endCombatSubscription) {
+            this._endCombatSubscription.unsubscribe();
+        }
+        if (this._combatActionSubscription) {
+            this._combatActionSubscription.unsubscribe();
+        }
+        this.turnService.ngOnDestroy();
         this.combatService.stopTrackingGrid();
+        this.gameOverService.turnOffListeners();
     }
 
-    startCombat() {
-        // this.turnService.freezeTurn();
-        this.combatService.sendCombatInit(this.playerService.roomId, this.currentActivePlayer as Player, Actions.START_COMBAT);
-        this.vsPopUpComponent.initiateFight();
+    listenerStartCombat() {
+        this._startCombatSubscription = this.combatService.onCombatStart.subscribe(() => {
+            this._isCombatStarted = true;
+            this.vsPopUpComponent.initiateFight();
+        });
+    }
+
+    listenerEndCombat() {
+        this._endCombatSubscription = this.combatService.onCombatEnded.subscribe(() => {
+            this.vsPopUpComponent.endFight();
+            this._isCombatStarted = false;
+            this.showEndCombatPopup();
+        });
     }
 
     escapeAction() {
@@ -105,11 +162,32 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         }, POPUP_LENGTH);
     }
 
+    showEndCombatPopup() {
+        this._isEndCombatPopupVisible = true;
+        setTimeout(() => {
+            this._isEndCombatPopupVisible = false;
+        }, POPUP_LENGTH);
+    }
+
     quitGame() {
         this.playerService.quitGame();
     }
 
     nextTurn() {
+        this.combatService.hasActionLeftSubject.next(true);
         this.turnService.nextTurn();
+    }
+    private resetSpeed(position: Position | undefined) {
+        if (!position) {
+            return;
+        }
+        const grid = this.activeGridService.gridSubject.getValue();
+        if (grid && grid.board[position.x][position.y].player) {
+            const player = grid.board[position.x][position.y].player;
+            if (player && player.stats && player.stats.maxSpeed) {
+                player.stats.speed = player.stats.maxSpeed;
+                grid.board[position.x][position.y].player = player;
+            }
+        }
     }
 }

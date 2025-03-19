@@ -70,7 +70,8 @@ export const HOUR_CHANGE = 5;
 export const GAME_ROOM_URL = `${environment.serverUrl}/game-room`;
 export const VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
 export const TURN_TIME = 30;
-
+export const COMBAT_TURN_TIME = 50;
+export const REDUCED_COMBAT_TIME = 31;
 const STARTING_IMAGE_PATH = './assets/items/';
 
 export const ITEM_IMAGE_MAP: Record<ItemId, string> = {
@@ -145,6 +146,11 @@ export const ESCAPE_PERCENTAGE = 0.3;
 export const ERROR_CODE_MONGODB = 11000;
 export const POPUP_LENGTH = 2000;
 export const SNACKBAR_TIME = 3000;
-export const TURN_DELAY = 4;
+export const TURN_DELAY = 3;
 export const RANDOMIZER = 0.5;
-export const LONGER_SNACKBAR_TIME = 20000;
+export const LONGER_SNACKBAR_TIME = 8000;
+export const COMBAT_TIME = 5;
+export const WINNING_CONDITION = 3;
+export const DEBOUNCE_TIME = 100;
+export const ICE_DEBUFF = 2;
+export const MAX_ESCAPE_ATTEMPTS = 2;

@@ -5,26 +5,32 @@
     display: grid;
     justify-items: center;
     z-index: 1;
+    width: 97vmin;
+    height: 97vmin;
 }
 
 .tile {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: center;    
     border: 1px solid #aaa;
     box-sizing: border-box;
     text-align: center;
     user-select: none;
-    z-index: 0;
     overflow: visible;
-    position: relative;
+    transition: filter 0.3s ease;
 }
 
-.tile img {
+.tile-image {
+    pointer-events: auto;
+    display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
 }
 
 .tile:hover {
@@ -32,8 +38,17 @@
 }
 
 .player-avatar {
-    width: 100% !important;
+    position: absolute;
+    object-fit: contain;
     height: 100% !important;
+    z-index: 3;
+}
+
+.item-icon {
+    position: absolute;
+    z-index: 2;
+    object-position: center;
+    object-fit: cover;
 }
 
 .facing-left {
@@ -49,11 +64,28 @@
 }
 
 .highlight-path {
-    border: 0.3vmin solid #ffc400 !important;
+    position: relative;
+}
+
+.highlight-path::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 196, 0, 0.5);
+    pointer-events: none;
+    z-index: 1;
 }
 
 .highlight-self {
     border: 0.3vmin solid #1E90FF !important;
+}
+
+.highlight-self.highlight-path::after {
+    content: none;
+    background-color: transparent;
 }
 
 .highlight-other {
@@ -62,6 +94,15 @@
 .tile.can-combat {
     cursor: pointer;
     animation: flickerShadow 1s infinite; 
+}
+
+.tile.is-door {
+    cursor: pointer;
+    animation: flickerShadow 1s infinite; 
+}
+
+.is-door:hover {
+    background-color: darkred; 
 }
 
 @keyframes flickerShadow {

@@ -1,5 +1,10 @@
-import { Component, OnDestroy } from '@angular/core';
-import { interval, Subscription } from 'rxjs';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CombatService } from '@app/services/combat/combat.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { TimeService } from '@app/services/time/time.service';
+import { COMBAT_TURN_TIME, FULL_PERCENT, REDUCED_COMBAT_TIME } from '@common/constants';
+import { Actions } from '@common/enums';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-combat-choice',
@@ -7,75 +12,94 @@ import { interval, Subscription } from 'rxjs';
     templateUrl: './combat-choice.component.html',
     styleUrl: './combat-choice.component.scss',
 })
-export class CombatChoiceComponent implements OnDestroy {
+export class CombatChoiceComponent implements OnInit, OnDestroy {
+    private _isFleeDisabled: boolean = false;
     private _isVisible: boolean = false;
-    private _timeLeft: number = 0;
-    private _interval: Subscription;
-    private _actionTaken: boolean = false;
-    private _totalTime: number = 0;
+    private _timeLeft: number = COMBAT_TURN_TIME;
+    private _totalTime: number = COMBAT_TURN_TIME;
+    private _timeSubscription!: Subscription;
+    private _choicePopUpSubscription!: Subscription;
+    private _escapePopUpSubscription!: Subscription;
 
+    constructor(
+        private timeService: TimeService,
+        private combatService: CombatService,
+        private playerService: PlayerService,
+    ) {}
+
+    get isFleeDisabled(): boolean {
+        return this._isFleeDisabled;
+    }
     get isVisible(): boolean {
         return this._isVisible;
     }
 
     get timeLeftPercentage(): number {
-        return (this._timeLeft / this._totalTime) * 100;
+        return (this._timeLeft / this._totalTime) * FULL_PERCENT;
     }
 
     set isVisible(value: boolean) {
         this._isVisible = value;
     }
 
-    startCombat(seconds: number): void {
-        this._isVisible = true;
-        this._actionTaken = false;
-        this._totalTime = seconds * 1000;
-        this._timeLeft = this._totalTime;
-        this.startCountdown();
+    ngOnInit(): void {
+        this.listenerStartCombat();
+        this.listenerEscapes();
     }
 
-    ngOnDestroy(): void {
-        this.stopInterval();
-    }
-
-    attack(): void {
-        if (!this._actionTaken) {
-            this._actionTaken = true;
-            this.stopInterval();
-            console.log("Attaque exécutée !");
-            this._isVisible = false;
-        }
-    }
-
-    flee(): void {
-        if (!this._actionTaken) {
-            this._actionTaken = true;
-            this.stopInterval();
-            console.log("Fuite exécutée !");
-            this._isVisible = false;
-        }
-    }
-
-    private startCountdown(): void {
-        this._interval = interval(100).subscribe(() => {
-            if (this._timeLeft > 0) {
-                this._timeLeft -= 100;
-            } else {
-                this.executeAttack();
-            }
+    listenerEscapes() {
+        this._escapePopUpSubscription = this.combatService.cancelEscapes.subscribe(() => {
+            this._isFleeDisabled = true;
         });
     }
 
-    private executeAttack(): void {
-        if (!this._actionTaken) {
-            console.log("Temps écoulé, attaque automatique !");
-            this.attack();
+    startCombat(): void {
+        if (this._timeSubscription) {
+            this._timeSubscription.unsubscribe();
+        }
+        this._timeSubscription = this.timeService.getCombatTimeObservable().subscribe((time) => {
+            this._timeLeft = time;
+            if (this._timeLeft <= 0 && this._isVisible) {
+                this.attack();
+            }
+        });
+        const turnTime: number = this._isFleeDisabled ? REDUCED_COMBAT_TIME : COMBAT_TURN_TIME;
+        this._totalTime = this._isFleeDisabled ? REDUCED_COMBAT_TIME : COMBAT_TURN_TIME;
+        this.timeService.startTimer(turnTime, true);
+        this._isVisible = true;
+    }
+
+    attack(): void {
+        this.timeService.stopTimer(true);
+        if (this._timeSubscription) {
+            this._timeSubscription.unsubscribe();
+        }
+        this.isVisible = false;
+
+        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ATTACK);
+    }
+
+    flee(): void {
+        this.timeService.stopTimer(true);
+        this.isVisible = false;
+        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ESCAPE);
+    }
+
+    ngOnDestroy(): void {
+        if (this._choicePopUpSubscription) {
+            this._choicePopUpSubscription.unsubscribe();
+        }
+        if (this._timeSubscription) {
+            this._timeSubscription.unsubscribe();
+        }
+        if (this._escapePopUpSubscription) {
+            this._escapePopUpSubscription.unsubscribe();
         }
     }
 
-    private stopInterval(): void {
-        if (this._interval) {
-            this._interval.unsubscribe();
-        }
+    private listenerStartCombat() {
+        this._choicePopUpSubscription = this.combatService.choicePopUp.subscribe(() => {
+            this.startCombat();
+        });
     }
 }

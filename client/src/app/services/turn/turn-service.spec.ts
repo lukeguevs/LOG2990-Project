@@ -4,10 +4,10 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TURN_DELAY, TURN_TIME } from '@common/constants';
-import { mockPlayers } from '@common/constants.spec';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
 import { Player } from '@common/interfaces';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { TurnService } from './turn-service';
 
 describe('TurnService', () => {
@@ -18,14 +18,15 @@ describe('TurnService', () => {
     let mockTimeService: jasmine.SpyObj<TimeService>;
     let timeSubject: BehaviorSubject<number>;
 
-    const mockPlayer: Player = mockPlayers[0];
+    const mockPlayer: Player = MOCK_PLAYERS[0];
     const mockRoomId = 'room1';
 
     const setupMocks = () => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage', 'off']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
-            player: mockPlayers[0],
+            player: MOCK_PLAYERS[0],
             roomId: mockRoomId,
+            avatar: '',
         });
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
 
@@ -66,7 +67,7 @@ describe('TurnService', () => {
     beforeEach(() => {
         setupMocks();
         setupService();
-        turnService['_currentTurn$'].next(mockPlayers[0]);
+        turnService['_currentTurn$'].next(MOCK_PLAYERS[0]);
     });
 
     it('should initially have blockPlaying as false', (done) => {
@@ -104,7 +105,7 @@ describe('TurnService', () => {
     });
 
     it("should not send NextTurn event if it is not the current player's turn", () => {
-        turnService['_currentTurn$'].next(mockPlayers[1]);
+        turnService['_currentTurn$'].next(MOCK_PLAYERS[1]);
 
         turnService.nextTurn();
         expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
@@ -120,8 +121,8 @@ describe('TurnService', () => {
     });
 
     it("should not call nextTurn if it is not the current player's turn when TimerEnd is received", () => {
-        turnService['_currentTurn$'].next(mockPlayers[1]);
-        triggerTurnUpdate(mockPlayers[1]);
+        turnService['_currentTurn$'].next(MOCK_PLAYERS[1]);
+        triggerTurnUpdate(MOCK_PLAYERS[1]);
         timeSubject.next(0);
         timeSubject.next(0);
 
@@ -130,13 +131,13 @@ describe('TurnService', () => {
     });
 
     it('should return the current turn correctly with getCurrentTurn()', (done) => {
-        triggerTurnUpdate(mockPlayers[1]);
+        triggerTurnUpdate(MOCK_PLAYERS[1]);
         timeSubject.next(0);
         timeSubject.next(0);
 
         turnService.getCurrentTurn().subscribe((player) => {
             if (player) {
-                expect(player).toEqual(mockPlayers[1]);
+                expect(player).toEqual(MOCK_PLAYERS[1]);
                 done();
             }
         });
@@ -154,7 +155,7 @@ describe('TurnService', () => {
     });
 
     it('should unsubscribe from currentTimerSubscription in ngOnDestroy', () => {
-        triggerTurnUpdate(mockPlayers[1]);
+        triggerTurnUpdate(MOCK_PLAYERS[1]);
 
         const unsubscribeSpy = spyOn(turnService['_currentTimerSubscription'], 'unsubscribe');
 
@@ -163,12 +164,18 @@ describe('TurnService', () => {
     });
 
     it('should return the current player with getPlayer()', () => {
-        const player = turnService.getPlayer();
+        Object.defineProperty(mockPlayerService, 'player', {
+            get: () => mockPlayer,
+        });
+        Object.defineProperty(mockPlayerService, 'avatar', {
+            get: () => mockPlayer.avatar,
+        });
+        const player = turnService.getPlayer() as Player;
         expect(player).toEqual(mockPlayer);
     });
 
     it('should reset the timer with TURN_TIME after delay completes', () => {
-        triggerTurnUpdate(mockPlayers[1]);
+        triggerTurnUpdate(MOCK_PLAYERS[1]);
 
         expect(mockTimeService.resetTimer).toHaveBeenCalledWith(TURN_DELAY);
 
@@ -181,20 +188,16 @@ describe('TurnService', () => {
     });
 
     it('should notify when a turn update occurs', () => {
-        triggerTurnUpdate(mockPlayers[1]);
-        expect(mockAlertService.notify).toHaveBeenCalledWith(`C'est le tour de ${mockPlayers[1].name}!`);
-    });
-
-    it('should return the player from the player service', () => {
-        expect(turnService.getPlayer()).toEqual(mockPlayer);
+        triggerTurnUpdate(MOCK_PLAYERS[1]);
+        expect(mockAlertService.notify).toHaveBeenCalledWith(`C'est le tour de ${MOCK_PLAYERS[1].name}!`);
     });
 
     it('should update quittingPlayerId when a PlayerDisconnect event is received', (done) => {
-        triggerPlayerDisconnect(mockPlayers[0].id);
+        triggerPlayerDisconnect(MOCK_PLAYERS[0].id);
 
         turnService.getQuittingPlayerId().subscribe((id) => {
             if (id) {
-                expect(id).toEqual(mockPlayers[0].id);
+                expect(id).toEqual(MOCK_PLAYERS[0].id);
                 done();
             }
         });
@@ -208,6 +211,22 @@ describe('TurnService', () => {
         mockTimeService.stopTimer = jasmine.createSpy('stopTimer');
         turnService.freezeTurn();
         expect(mockTimeService.stopTimer).toHaveBeenCalled();
+    });
+
+    it('should start timer with 1 if timeLeft is 0', () => {
+        mockTimeService.getTimeObservable.and.returnValue(of(0));
+        mockTimeService.startTimer = jasmine.createSpy('startTimer');
+
+        turnService.unfreezeTurn(true);
+
+        expect(mockTimeService.startTimer).toHaveBeenCalledWith(1, true, true);
+    });
+
+    it('should call startTimer when unFreezeTurn is called', () => {
+        mockTimeService.startTimer = jasmine.createSpy('startTimer');
+        turnService.unfreezeTurn(true);
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        expect(mockTimeService.startTimer).toHaveBeenCalledWith(3, true, true);
     });
 
     it('should set _isPlayerMoving to true when PlayerStartedMoving event is received', () => {
@@ -227,5 +246,38 @@ describe('TurnService', () => {
         }
 
         expect(turnService['_isPlayerMoving'].value).toBe(false);
+    });
+
+    it('should return the current value of _blockPlaying$ with isBlocking', () => {
+        turnService['_blockPlaying$'].next(true);
+        expect(turnService.isBlocking).toBe(true);
+
+        turnService['_blockPlaying$'].next(false);
+        expect(turnService.isBlocking).toBe(false);
+    });
+
+    it('should return the current value of _playerLastPosition with playerLastPosition', () => {
+        const mockPosition = { x: 10, y: 20 };
+        turnService['_playerLastPosition'] = mockPosition;
+        expect(turnService.playerLastPosition).toEqual(mockPosition);
+    });
+
+    it('should return the player ID from the player service with playerId', () => {
+        mockPlayerService.player = { ...MOCK_PLAYERS[0] };
+        expect(turnService.playerId).toBe(MOCK_PLAYERS[0].id);
+    });
+
+    it('should return the time left from the timeService with timeLeft', () => {
+        const mockTime = 30;
+        mockTimeService.getTimeObservable.and.returnValue(of(mockTime));
+        expect(turnService.timeLeft).toBe(mockTime);
+    });
+
+    it('should update _playerLastPosition when PlayerNextPosition event is received', () => {
+        const mockNextPosition = { x: 10, y: 20 };
+        const mockEventData = { nextPosition: mockNextPosition };
+        const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerNextPosition)?.[1];
+        if (handler) handler(mockEventData);
+        expect(turnService['_playerLastPosition']).toEqual(mockNextPosition);
     });
 });

@@ -1,4 +1,3 @@
-import { NgOptimizedImage } from '@angular/common';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
@@ -40,7 +39,7 @@ describe('GameGridComponent', () => {
         const routerSpyObj = jasmine.createSpyObj('router', ['navigate']);
 
         await TestBed.configureTestingModule({
-            imports: [GameGridComponent, NgOptimizedImage, MatTooltipModule],
+            imports: [GameGridComponent, MatTooltipModule],
             providers: [
                 { provide: GridService, useValue: gridServiceSpyObj },
                 { provide: AlertService, useValue: alertSpyObj },

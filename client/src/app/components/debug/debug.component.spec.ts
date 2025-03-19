@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DebugComponent } from './debug.component';
+import { DebugState } from '@app/enums/debug-enums';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { DebugState } from '@app/enums/Debug';
 import { BehaviorSubject } from 'rxjs';
+import { DebugComponent } from './debug.component';
 
 describe('DebugComponent', () => {
     let component: DebugComponent;
@@ -14,7 +14,7 @@ describe('DebugComponent', () => {
 
     beforeEach(async () => {
         debugStateSubject = new BehaviorSubject<boolean>(false);
-        mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug', 'init'], {
+        mockDebugService = jasmine.createSpyObj('DebugService', ['toggleDebug', 'init', 'reset'], {
             isDebug: debugStateSubject.asObservable(),
         });
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
@@ -35,6 +35,10 @@ describe('DebugComponent', () => {
         fixture.detectChanges();
     });
 
+    afterEach(() => {
+        fixture.destroy();
+    });
+
     it('should create', () => {
         expect(component).toBeTruthy();
     });
@@ -42,28 +46,42 @@ describe('DebugComponent', () => {
     it('should toggle debug mode when toggleDebug is called', () => {
         expect(component.getDebug()).toBe(DebugState.OFF);
         component.toggleDebug();
+        expect(mockDebugService.toggleDebug).toHaveBeenCalledWith('room1');
         debugStateSubject.next(true);
         fixture.detectChanges();
         expect(component.getDebug()).toBe(DebugState.ON);
     });
 
     it('should not toggle debug mode if the player is not the host', () => {
-        mockPlayerService.player.isHost = false;
-        component.toggleDebug();
-        expect(mockDebugService.toggleDebug).not.toHaveBeenCalled();
+        // Simulate player not being the host
+        Object.defineProperty(mockPlayerService, 'player', {
+            get: () => ({ isHost: false }),
+        });
+        component.toggleDebug(); // Call toggleDebug
+        expect(mockDebugService.toggleDebug).not.toHaveBeenCalled(); // Verify service not called
     });
 
     it('should update debug status correctly', () => {
-        expect(component.getDebug()).toBe(DebugState.OFF);
-        debugStateSubject.next(true);
-        fixture.detectChanges();
-        expect(component.getDebug()).toBe(DebugState.ON);
+        expect(component.getDebug()).toBe(DebugState.OFF); // Initial state
+        debugStateSubject.next(true); // Simulate debug mode being turned on
+        fixture.detectChanges(); // Trigger change detection
+        expect(component.getDebug()).toBe(DebugState.ON); // Verify debug state
     });
 
     it('should listen for "d" key press and toggle debug mode', () => {
-        spyOn(component, 'toggleDebug');
-        const event = new KeyboardEvent('keydown', { key: 'd' });
-        document.dispatchEvent(event);
+        spyOn(component, 'toggleDebug'); // Spy on toggleDebug method
+        const event = new KeyboardEvent('keydown', { key: 'd' }); // Create keydown event
+        document.dispatchEvent(event); // Dispatch the event
         expect(component.toggleDebug).toHaveBeenCalled();
+    });
+
+    it('should call init on ngOnInit', () => {
+        component.ngOnInit();
+        expect(mockDebugService.init).toHaveBeenCalled();
+    });
+
+    it('should call reset on ngOnDestroy', () => {
+        component.ngOnDestroy();
+        expect(mockDebugService.reset).toHaveBeenCalled();
     });
 });

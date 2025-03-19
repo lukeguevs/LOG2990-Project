@@ -1,21 +1,23 @@
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
 import { Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, MovePlayer, PlayerAction, SocketPayload } from '@common/interfaces';
+import { CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
-export class GameLocigGateway {
+export class GameLogicGateway {
     @WebSocketServer()
     server: Server;
 
     constructor(
+        private gameRoomService: GameRoomService,
         private combatService: CombatService,
         private movementService: MovementService,
         private readonly logger: Logger,
@@ -25,25 +27,43 @@ export class GameLocigGateway {
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
         this.logger.log(`Combat Started by: ${data.playerId}`);
-        const result = this.combatService.handleStartCombat(data.playerId, data.roomId, data.targetPosition);
+        const result = this.combatService.handleStartCombat(data.playerId, data.roomId, data.target);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
     handleCombatAction(@MessageBody() data: CombatAction) {
         this.logger.log(`Action for attacking player: ${data.action}`);
+
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
+        if ('gameState' in result) {
+            if (result.gameState?.combat === undefined) {
+                const player = result.gameState.players[1];
+                const nextPosition =
+                    player.position === player.startingPoint
+                        ? player.startingPoint
+                        : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
+                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
+            }
+        }
+    }
+
+    @SubscribeMessage(ActiveGameEvents.ToggledDoor)
+    handleDoorToggle(@MessageBody() data: ToggleDoor) {
+        this.logger.log(`Door toggled at: ${data.position}`);
+        this.server.emit(ActiveGameEvents.DoorUpdate, data);
     }
 
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
         const movingPlayer = data.player;
+        let nextPosition;
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
 
         for (let i = 0; i < data.path.positions.length; i++) {
-            const nextPosition = data.path.positions[i];
+            nextPosition = data.path.positions[i];
             const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
             movingPlayer.position = prevPosition;
 
@@ -57,6 +77,10 @@ export class GameLocigGateway {
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+        }
+        const playerInRoom = this.gameRoomService.getPlayers(data.roomId).find((player) => player.id === movingPlayer.id);
+        if (playerInRoom) {
+            playerInRoom.position = nextPosition;
         }
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);

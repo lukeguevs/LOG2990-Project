@@ -7,7 +7,7 @@
               <h3>{{ player.name }}</h3>
             </div>
             <div class="avatar-container">
-              <img [src]="getAvatarImagePath(player.avatar || 'Yang')" alt="{{ player.name }}'s avatar" class="avatar" />
+              <img [src]="playerAvatar" alt="{{ player.name }}'s avatar" class="avatar" />
             </div>
           </div>
           <div class="inventory-container">
@@ -20,7 +20,7 @@
           <ul>
             <li>
               <img draggable="false" [src]="iconPaths.Heart" alt="Life" class="stat-icon" />
-              Vie: {{ player.stats?.life }} / {{ maxLife }}
+              Vie: {{ player.stats?.life }} / {{ player.stats?.maxLife }}
             </li>
             <li class="stat-row">
               <div class="stat-item">
@@ -34,7 +34,7 @@
             </li>
             <li>
               <img draggable="false" [src]="iconPaths.Sword" alt="Attack" class="stat-icon" />
-              Attaque: {{ player.stats?.attack }}
+              Attaque: 1d{{ player.stats?.attack }}
               @if (player.stats?.attack === 4) {
                 <img draggable="false" [src]="iconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
@@ -43,7 +43,7 @@
             </li>
             <li>
               <img draggable="false" [src]="iconPaths.Shield" alt="Defense" class="stat-icon" />
-              Defense: {{ player.stats?.defense }}
+              Defense: 1d{{ player.stats?.defense }}
               @if (player.stats?.defense === 4) {
                 <img draggable="false" [src]="iconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
@@ -51,7 +51,7 @@
               }
             </li>
               <li>
-                  Nombre d'actions restantes :
+                  Actions restantes : {{ actionsLeft }}
               </li>
           </ul>
         </div>

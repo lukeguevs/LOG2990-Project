@@ -1,201 +1,278 @@
-// import { TestBed } from '@angular/core/testing';
-// import { provideHttpClient } from '@angular/common/http';
-// import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-// import { Router } from '@angular/router';
-// import { SocketService } from '@app/services/socket/socket.service';
-// import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
-// import { TurnService } from '@app/services/turn/turn-service';
-// import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
-// import { Grid, Path, Player } from '@common/interfaces';
-// import { Position } from '@common/types';
-// import { BehaviorSubject } from 'rxjs';
-// import { environment } from 'src/environments/environment';
-// import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-// import { GAME_DATA } from '@common/constants.spec';
-//
-// describe('ActiveGridService', () => {
-//     let service: ActiveGridService;
-//     let httpMock: HttpTestingController;
-//     let mockSocketService: jasmine.SpyObj<SocketService>;
-//     let mockPlayerMovementService: jasmine.SpyObj<PlayerMovementService>;
-//     let mockTurnService: jasmine.SpyObj<TurnService>;
-//     let mockRouter: jasmine.SpyObj<Router>;
-//     let gridSubject: BehaviorSubject<Grid | undefined>;
-//
-//     const mockGrid: Grid = GAME_DATA as Grid;
-//
-//     beforeEach(() => {
-//         mockSocketService = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off', 'disconnect']);
-//         mockPlayerMovementService = jasmine.createSpyObj('PlayerMovementService', [
-//             'getShortestPath',
-//             'getReachableTiles',
-//             'movePlayer',
-//             'highlightedPath',
-//             'reachableTiles',
-//         ]);
-//         mockTurnService = jasmine.createSpyObj('TurnService', ['init', 'ngOnDestroy', 'blockPlaying', 'isMyTurn', 'getQuittingPlayerId', 'alert']);
-//         mockRouter = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation']);
-//
-//         // Configure TestBed
-//         TestBed.configureTestingModule({
-//             providers: [
-//                 provideHttpClient(), // Use provideHttpClient
-//                 provideHttpClientTesting(), // Use provideHttpClientTesting
-//                 ActiveGridService,
-//                 { provide: SocketService, useValue: mockSocketService },
-//                 { provide: PlayerMovementService, useValue: mockPlayerMovementService },
-//                 { provide: TurnService, useValue: mockTurnService },
-//                 { provide: Router, useValue: mockRouter },
-//             ],
-//         });
-//
-//         // Inject services
-//         service = TestBed.inject(ActiveGridService);
-//         httpMock = TestBed.inject(HttpTestingController);
-//
-//         // Initialize grid subject
-//         gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
-//         service['_gridSubject'] = gridSubject;
-//     });
-//
-//     afterEach(() => {
-//         httpMock.verify(); // Ensure no outstanding HTTP requests
-//     });
-//
-//     it('should be created', () => {
-//         expect(service).toBeTruthy();
-//     });
-//
-//     it('should initialize the turn service on init', () => {
-//         service.init();
-//         expect(mockTurnService.init).toHaveBeenCalled();
-//     });
-//
-//     it('should reset the service and navigate to home if roomId is empty', () => {
-//         service.loadGrid('');
-//         expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
-//         expect(mockTurnService.alert).toHaveBeenCalledWith('Vous avez quitter la partie');
-//     });
-//
-//     it('should load the grid and set up listeners', () => {
-//         const roomId = 'room1';
-//         service.loadGrid(roomId);
-//
-//         const req = httpMock.expectOne(`${environment.serverUrl}/game/start`);
-//         expect(req.request.method).toBe('POST');
-//         req.flush(mockGrid);
-//
-//         expect(service['_gridSubject'].value).toEqual(mockGrid);
-//         expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving, jasmine.any(Function));
-//         expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, jasmine.any(Function));
-//         expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving, jasmine.any(Function));
-//     });
-//
-//     it('should handle click events and select a player', () => {
-//         const position: Position = { x: 0, y: 0 };
-//         const event = new MouseEvent('click');
-//         const grid = mockGrid;
-//         const isCurrentTurn = () => true;
-//
-//         service.handleClick(event, position, grid, isCurrentTurn);
-//
-//         expect(service['_selectedPlayer']).toEqual(grid.board[position.x][position.y].player);
-//         expect(mockPlayerMovementService.getReachableTiles).toHaveBeenCalledWith(gridSubject, grid.board[position.x][position.y].player as Player);
-//     });
-//
-//     it('should handle click events and move a player', () => {
-//         const position: Position = { x: 0, y: 0 };
-//         const event = new MouseEvent('click');
-//         const grid = mockGrid;
-//         const isCurrentTurn = () => true;
-//
-//         // Select the player first
-//         service.handleClick(event, position, grid, isCurrentTurn);
-//
-//         // Move the player
-//         const newPosition: Position = { x: 0, y: 1 };
-//         const path: Path = { positions: [newPosition], cost: 0, turns: 0 };
-//         mockPlayerMovementService.getShortestPath.and.returnValue(path);
-//
-//         service.handleClick(event, newPosition, grid, isCurrentTurn);
-//
-//         expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.MovePlayer, {
-//             roomId: service['_roomId'],
-//             grid,
-//             player: service['_selectedPlayer'],
-//             path,
-//         });
-//     });
-//
-//     it('should handle right-click events in debug mode', () => {
-//         const position: Position = { x: 0, y: 1 };
-//         const event = new MouseEvent('contextmenu');
-//         const grid = mockGrid;
-//         const isCurrentTurn = () => true;
-//
-//         // Enable debug mode
-//         service['_isDebug'] = true;
-//
-//         // Select the player first
-//         service.handleClick(new MouseEvent('click'), { x: 0, y: 0 }, grid, isCurrentTurn);
-//
-//         // Move the player with right-click
-//         const path: Path = { positions: [position], cost: 0, turns: 0 };
-//         mockPlayerMovementService.isValidMove.and.returnValue(true);
-//
-//         service.handleClick(event, position, grid, isCurrentTurn);
-//
-//         expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.MovePlayer, {
-//             roomId: service['_roomId'],
-//             grid,
-//             player: service['_selectedPlayer'],
-//             path,
-//         });
-//     });
-//
-//     it('should handle hover events', () => {
-//         const position: Position = { x: 0, y: 1 };
-//         service['_selectedPlayer'] = mockGrid.board[0][0].player;
-//
-//         service.handleHovered(position);
-//
-//         expect(mockPlayerMovementService.getShortestPath).toHaveBeenCalledWith(gridSubject, service['_selectedPlayer'] as Player, position);
-//     });
-//
-//     it('should handle unhover events', () => {
-//         const event = new MouseEvent('mouseleave');
-//         service.handleUnhovered(event);
-//
-//         expect(mockPlayerMovementService.highlightedPath).toEqual({ positions: [], cost: 0, turns: 0 });
-//     });
-//
-//     it('should return reachable tile', () => {
-//         const position: Position = { x: 0, y: 0 };
-//         mockPlayerMovementService.reachableTiles = [position];
-//
-//         expect(service.getReachableTile(position)).toEqual(position);
-//     });
-//
-//     it('should return highlighted tile', () => {
-//         const position: Position = { x: 0, y: 0 };
-//         mockPlayerMovementService.highlightedPath = { positions: [position], cost: 0, turns: 0 };
-//
-//         expect(service.getHighlightedTile(position)).toEqual(position);
-//     });
-//
-//     it('should reset the service', () => {
-//         service.reset();
-//
-//         expect(service['_gridSubject'].value).toBeUndefined();
-//         expect(mockTurnService.ngOnDestroy).toHaveBeenCalled();
-//     });
-//
-//     it('should remove listeners on destroy', () => {
-//         service.ngOnDestroy();
-//
-//         expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
-//         expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition);
-//         expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
-//         expect(mockSocketService.off).toHaveBeenCalledWith(DebugEvents.ToggleDebug);
-//     });
-// });
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ActiveGamePageComponent } from './active-game-page.component';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { CombatService } from '@app/services/combat/combat.service';
+import { GameOverService } from '@app/services/game-over/game-over-service';
+import { PlayerService } from '@app/services/player/player.service';
+import { TurnService } from '@app/services/turn/turn-service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { BehaviorSubject, Subject, of } from 'rxjs';
+import { Player } from '@common/interfaces';
+import { MOCK_PLAYERS, GAME_DATA } from '@common/constants.spec';
+import { Actions } from '@common/enums';
+import { MockComponent } from 'ng-mocks';
+import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
+import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
+import { TimerComponent } from '@app/components/timer/timer.component';
+import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
+import { PlayerListComponent } from '@app/components/player-list/player-list.component';
+import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
+import { GameInfoComponent } from '@app/components/game-info/game-info.component';
+import { EventEmitter } from '@angular/core';
+
+describe('ActiveGamePageComponent', () => {
+    let component: ActiveGamePageComponent;
+    let fixture: ComponentFixture<ActiveGamePageComponent>;
+    let combatService: jasmine.SpyObj<CombatService>;
+    let gameOverService: jasmine.SpyObj<GameOverService>;
+    let turnService: jasmine.SpyObj<TurnService>;
+    let activeGridService: jasmine.SpyObj<ActiveGridService>;
+
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [
+                ActiveGamePageComponent,
+                MockComponent(ActiveGridComponent),
+                MockComponent(GameChatComponent),
+                MockComponent(TimerComponent),
+                MockComponent(PlayerPanelComponent),
+                MockComponent(PlayerListComponent),
+                MockComponent(VsPopUpComponent),
+                MockComponent(GameInfoComponent),
+            ],
+            providers: [
+                {
+                    provide: ActiveGridService,
+                    useValue: {
+                        gridSubject: new BehaviorSubject(GAME_DATA),
+                        deselectPlayer: jasmine.createSpy('deselectPlayer'),
+                        isMoving: false,
+                        findAndSelectPlayer: jasmine.createSpy('findAndSelectPlayer'),
+                    },
+                },
+                {
+                    provide: CombatService,
+                    useValue: {
+                        onCombatStart: new EventEmitter<void>(),
+                        onCombatEnded: new EventEmitter<boolean>(),
+                        hasActionLeftSubject: new Subject<boolean>(),
+                        isActionClicked: false,
+                        hasActionLeft: true,
+                        startTrackingGrid: jasmine.createSpy('startTrackingGrid'),
+                        stopTrackingGrid: jasmine.createSpy('stopTrackingGrid'),
+                        sendCombatAction: jasmine.createSpy('sendCombatAction'),
+                        getAdjacentPlayerOrDoor: jasmine.createSpy('getAdjacentPlayerOrDoor'),
+                    },
+                },
+                {
+                    provide: GameOverService,
+                    useValue: {
+                        init: jasmine.createSpy('init'),
+                        getGameOverStatus: jasmine.createSpy('getGameOverStatus'),
+                        getWinner: jasmine.createSpy('getWinner'),
+                        handleGameOver: jasmine.createSpy('handleGameOver'),
+                        turnOffListeners: jasmine.createSpy('turnOffListeners'),
+                    },
+                },
+                {
+                    provide: PlayerService,
+                    useValue: {
+                        player: MOCK_PLAYERS[0] as Player,
+                        roomId: 'room-1',
+                        quitGame: jasmine.createSpy('quitGame'),
+                        getPlayers: jasmine.createSpy('getPlayers').and.returnValue(of(MOCK_PLAYERS)),
+                    },
+                },
+                {
+                    provide: TurnService,
+                    useValue: {
+                        getCurrentTurn: jasmine.createSpy('getCurrentTurn'),
+                        ngOnDestroy: jasmine.createSpy('ngOnDestroy'),
+                        isMyTurn: jasmine.createSpy('isMyTurn'),
+                        nextTurn: jasmine.createSpy('nextTurn'),
+                        removeListeners: jasmine.createSpy('removeListeners'),
+                        playerLastPosition: { x: 0, y: 0 },
+                    },
+                },
+                {
+                    provide: SocketService,
+                    useValue: {
+                        on: jasmine.createSpy('on'),
+                        off: jasmine.createSpy('off'),
+                        sendMessage: jasmine.createSpy('sendMessage'),
+                    },
+                },
+            ],
+        }).compileComponents();
+    });
+
+    beforeEach(() => {
+        fixture = TestBed.createComponent(ActiveGamePageComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        combatService = TestBed.inject(CombatService) as jasmine.SpyObj<CombatService>;
+        gameOverService = TestBed.inject(GameOverService) as jasmine.SpyObj<GameOverService>;
+        turnService = TestBed.inject(TurnService) as jasmine.SpyObj<TurnService>;
+        activeGridService = TestBed.inject(ActiveGridService) as jasmine.SpyObj<ActiveGridService>;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (combatService as any).hasActionLeftSubject = new BehaviorSubject<boolean>(true);
+    });
+
+    afterEach(() => {
+        fixture.destroy();
+    });
+
+    it('should create the component', () => {
+        expect(component).toBeTruthy();
+    });
+
+    it('should initialize subscriptions on ngOnInit', () => {
+        expect(combatService.startTrackingGrid).toHaveBeenCalled();
+        expect(gameOverService.init).toHaveBeenCalled();
+        expect(turnService.getCurrentTurn).toHaveBeenCalled();
+    });
+
+    it('should set isCombatStarted to true when combat starts', () => {
+        combatService.onCombatStart.next();
+        expect(component.isCombatStarted).toBeTrue();
+    });
+
+    it('should set isCombatStarted to false when combat ends', () => {
+        combatService.onCombatEnded.next();
+        expect(component.isCombatStarted).toBeFalse();
+    });
+
+    it('should return the value of _isEndCombatPopupVisible', () => {
+        component['_isEndCombatPopupVisible'] = true;
+        expect(component.isEndCombatPopupVisible).toBeTrue();
+        component['_isEndCombatPopupVisible'] = false;
+        expect(component.isEndCombatPopupVisible).toBeFalse();
+    });
+
+    it('should show and hide turn popup correctly', fakeAsync(() => {
+        component.showTurnPopup();
+        expect(component.isTurnPopupVisible).toBeTrue();
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        tick(3000);
+        expect(component.isTurnPopupVisible).toBeFalse();
+    }));
+
+    it('should show and hide turn popup correctly', fakeAsync(() => {
+        component.showTurnPopup();
+        expect(component.isTurnPopupVisible).toBeTrue();
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        tick(3000);
+        expect(component.isTurnPopupVisible).toBeFalse();
+    }));
+
+    it('should prevent the default context menu', () => {
+        const event = new MouseEvent('contextmenu');
+        const preventDefaultSpy = spyOn(event, 'preventDefault');
+        component.onContextMenu(event);
+        expect(preventDefaultSpy).toHaveBeenCalled();
+    });
+
+    it('should return isMoving from activeGridService', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (activeGridService as any)._isMoving = false;
+        expect(component.isMoving).toBeFalse();
+    });
+
+    it('should set isActionClicked to true when isAction is called', () => {
+        component.isAction();
+        expect(combatService.isActionClicked).toBeTrue();
+    });
+
+    it('should return hasActionLeft from combatService', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        combatService.getAdjacentPlayerOrDoor.and.returnValue(true);
+        expect(component.hasActionLeft()).toBeTrue();
+    });
+
+    it('should return the result of getAdjacentPlayerOrDoor from combatService', () => {
+        combatService.getAdjacentPlayerOrDoor.and.returnValue(true);
+        expect(component.getAdjacentPlayerOrDoor()).toBeTrue();
+    });
+    it('should unsubscribe from observables on ngOnDestroy', () => {
+        const unsubscribeSpy = jasmine.createSpy('unsubscribe');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        component['_turnSubscription'] = { unsubscribe: unsubscribeSpy } as any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        component['_gameOverSubscription'] = { unsubscribe: unsubscribeSpy } as any;
+
+        component.ngOnDestroy();
+
+        expect(unsubscribeSpy).toHaveBeenCalledTimes(2); // Ensure that unsubscribe was called twice
+    });
+
+    it('should call listenerStartCombat and listenerEndCombat correctly', () => {
+        spyOn(component, 'listenerStartCombat');
+        spyOn(component, 'listenerEndCombat');
+        component.listenerStartCombat();
+        component.listenerEndCombat();
+        expect(component.listenerStartCombat).toHaveBeenCalled();
+        expect(component.listenerEndCombat).toHaveBeenCalled();
+    });
+
+    it('should call combatService.sendCombatAction when escapeAction is called', () => {
+        component.escapeAction();
+        expect(combatService.sendCombatAction).toHaveBeenCalledWith('room-1', MOCK_PLAYERS[0], Actions.ESCAPE);
+    });
+
+    it('should call combatService.sendCombatAction when attackAction is called', () => {
+        component.attackAction();
+        expect(combatService.sendCombatAction).toHaveBeenCalledWith('room-1', MOCK_PLAYERS[0], Actions.ATTACK);
+    });
+
+    it('should show and hide turn popup correctly', fakeAsync(() => {
+        component.showTurnPopup();
+        expect(component['_isTurnPopupVisible']).toBeTrue();
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        tick(3000);
+        expect(component['_isTurnPopupVisible']).toBeFalse();
+    }));
+
+    it('should show and hide end combat popup correctly', fakeAsync(() => {
+        component.showEndCombatPopup();
+        expect(component['_isEndCombatPopupVisible']).toBeTrue();
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        tick(3000);
+        expect(component['_isEndCombatPopupVisible']).toBeFalse();
+    }));
+
+    it('should call quitGame on PlayerService when quitGame is called', () => {
+        component.quitGame();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((component as any).playerService.quitGame).toHaveBeenCalled();
+    });
+
+    it('should call combatService.hasActionLeftSubject.next when nextTurn is called', () => {
+        const hasActionsLeftSpy = spyOn(combatService.hasActionLeftSubject, 'next');
+        component.nextTurn();
+        expect(hasActionsLeftSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should reset speed when resetSpeed is called', () => {
+        const position = { x: 0, y: 0 };
+        const mockPlayer = { stats: { maxSpeed: 10, speed: 5 } };
+        const mockGrid = { board: [[{ player: mockPlayer }]] };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (activeGridService as any).gridSubject = new BehaviorSubject(mockGrid);
+
+        component['resetSpeed'](position);
+
+        expect(mockPlayer.stats.speed).toBe(mockPlayer.stats.maxSpeed);
+    });
+    it('should return early if position is null or undefined', () => {
+        const spy = spyOn(activeGridService.gridSubject, 'getValue').and.callThrough();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).resetSpeed(undefined);
+        expect(spy).not.toHaveBeenCalled();
+    });
+    it('should call deselectPlayer when isActionClicked is true', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        combatService.isActionClicked = true;
+        component.isAction();
+        expect(activeGridService.findAndSelectPlayer).toHaveBeenCalled();
+    });
+});

@@ -1,17 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PlayerPanelComponent } from './player-panel.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { Player } from '@common/interfaces';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { MAX_STAT } from '@common/constants';
 import { Directions } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { Player } from '@common/interfaces';
+import { PlayerPanelComponent } from './player-panel.component';
+import { CombatService } from '@app/services/combat/combat.service';
+import { Subject } from 'rxjs';
+import { AVATARS } from '@common/avatar';
 
 describe('PlayerPanelComponent', () => {
     let component: PlayerPanelComponent;
     let fixture: ComponentFixture<PlayerPanelComponent>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
+    let mockCombatService: jasmine.SpyObj<CombatService>;
     let mockPlayer: Player;
 
     beforeEach(async () => {
@@ -38,12 +41,16 @@ describe('PlayerPanelComponent', () => {
             player: mockPlayer,
         });
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
+        mockCombatService = jasmine.createSpyObj('CombatService', [], {
+            hasActionLeftSubject: new Subject<boolean>(),
+        });
 
         await TestBed.configureTestingModule({
             imports: [PlayerPanelComponent],
             providers: [
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
+                { provide: CombatService, useValue: mockCombatService },
             ],
         }).compileComponents();
 
@@ -63,12 +70,14 @@ describe('PlayerPanelComponent', () => {
     it('should register socket listeners on init', () => {
         expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, jasmine.any(Function));
         expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, jasmine.any(Function));
+        expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, jasmine.any(Function));
     });
 
     it('should unregister socket listeners on destroy', () => {
         component.ngOnDestroy();
         expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition);
         expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate);
+        expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate);
     });
 
     it('should update player on PlayerNextPosition event for current player', () => {
@@ -133,26 +142,78 @@ describe('PlayerPanelComponent', () => {
         expect(component.player.stats?.speed).toEqual(initialSpeed);
     });
 
-    it('should return correct maxLife value', () => {
-        if (mockPlayer.stats && mockPlayer.stats.maxLife) expect(component.maxLife).toEqual(mockPlayer.stats?.maxLife);
+    it('should update player life on CombatUpdate event', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const triggerCombatUpdate = (data: any) => {
+            const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.CombatUpdate)?.[1];
+            if (handler) handler(data);
+        };
+
+        const combatUpdateData = {
+            gameState: {
+                players: [
+                    {
+                        id: 'player-1',
+                        stats: {
+                            life: 5,
+                            maxLife: 20,
+                        },
+                    },
+                ],
+            },
+        };
+
+        triggerCombatUpdate(combatUpdateData);
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        expect(component.player.stats?.life).toEqual(5);
     });
 
-    it('should return MAX_STAT when maxLife is not defined', () => {
-        mockPlayerService.player = mockPlayer;
-        if (mockPlayerService.player.stats) mockPlayerService.player.stats.maxLife = undefined;
+    it('should reset player life to maxLife if life is negative on CombatUpdate event', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const triggerCombatUpdate = (data: any) => {
+            const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.CombatUpdate)?.[1];
+            if (handler) handler(data);
+        };
 
-        fixture.detectChanges();
+        const combatUpdateData = {
+            gameState: {
+                players: [
+                    {
+                        id: 'player-1',
+                        stats: {
+                            life: -5,
+                            maxLife: 20,
+                        },
+                    },
+                ],
+            },
+        };
 
-        expect(component.maxLife).toEqual(MAX_STAT);
+        triggerCombatUpdate(combatUpdateData);
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+        expect(component.player.stats?.life).toEqual(20);
     });
 
-    it('should get avatar image path from playerService', () => {
-        const avatarName = 'test-avatar';
-        mockPlayerService.getAvatarImagePath.and.returnValue('path/to/avatar.png');
+    it('should update actionsLeft when combatService emits hasActionLeftSubject', () => {
+        mockCombatService.hasActionLeftSubject.next(true);
+        expect(component.actionsLeft).toBe(1);
 
-        const result = component.getAvatarImagePath(avatarName);
+        mockCombatService.hasActionLeftSubject.next(false);
+        expect(component.actionsLeft).toBe(0);
+    });
 
-        expect(mockPlayerService.getAvatarImagePath).toHaveBeenCalledWith(avatarName);
-        expect(result).toBe('path/to/avatar.png');
+    it('should complete destroy$ on ngOnDestroy', () => {
+        const destroySpy = spyOn(component['_destroy$'], 'next');
+        const completeSpy = spyOn(component['_destroy$'], 'complete');
+
+        component.ngOnDestroy();
+
+        expect(destroySpy).toHaveBeenCalled();
+        expect(completeSpy).toHaveBeenCalled();
+    });
+
+    it('should return the correct player avatar', () => {
+        const expectedAvatar = AVATARS.find((avatar) => avatar.name === mockPlayer.avatar)?.image;
+        expect(component.playerAvatar).toEqual(expectedAvatar);
     });
 });

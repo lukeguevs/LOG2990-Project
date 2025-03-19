@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { TILE_COST } from '@common/constants';
+import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { Directions, TileTypes } from '@common/enums';
+import { Grid, Neighbor, Player, QueueItem } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
-import { Grid, Neighbor, Player, QueueItem } from '@common/interfaces';
-import { Directions, TileTypes } from '@common/enums';
-import { GAME_DATA, mockPlayers } from '@common/constants.spec';
-import { TILE_COST } from '@common/constants';
 
 describe('PlayerMovementService', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
-    let player: Player = mockPlayers[0];
+    let player: Player = MOCK_PLAYERS[0];
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
@@ -79,7 +79,7 @@ describe('PlayerMovementService', () => {
 
     describe('Undefined grid branches', () => {
         beforeEach(() => {
-            player = mockPlayers[0];
+            player = MOCK_PLAYERS[0];
             gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
         });
 
@@ -119,19 +119,22 @@ describe('PlayerMovementService', () => {
             expect(updateSpy).not.toHaveBeenCalled();
         });
 
-        it('should set _highlightedPath.positions to [lastTile] when lastTile exists', async () => {
-            const lastTile = { x: 3, y: 3 };
-            service['_highlightedPath'] = { positions: [{ x: 1, y: 1 }, { x: 2, y: 2 }, lastTile], cost: 1, turns: 1 };
+        it('should remove the nextPosition from _highlightedPath.positions when nextPosition exists', async () => {
+            const nextPosition = { x: 1, y: 0 };
+            service['_highlightedPath'] = { positions: [nextPosition, { x: 2, y: 0 }, { x: 3, y: 0 }], cost: 2, turns: 0 };
 
-            await service.movePlayer(gridSubject, { ...player, position: { x: 2, y: 2 } }, { x: 4, y: 4 });
+            await service.movePlayer(gridSubject, { ...player, position: nextPosition }, nextPosition);
 
-            expect(service['_highlightedPath'].positions).toEqual([lastTile]);
+            expect(service['_highlightedPath'].positions).toEqual([
+                { x: 2, y: 0 },
+                { x: 3, y: 0 },
+            ]);
         });
 
         it('should return early when player has no position', () => {
             const queue: QueueItem[] = [];
             const playerWithNoPosition: Player = {
-                ...mockPlayers[0],
+                ...MOCK_PLAYERS[0],
                 position: undefined,
             };
             service['initializeQueue'](queue, playerWithNoPosition);

@@ -1,10 +1,45 @@
+import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
 import { Directions, TileTypes } from './enums';
+import { Combat, Player, RoomData, Stats } from './interfaces';
 import { Game } from './types';
-import { MAX_PLAYER } from './constants';
-import { Player, RoomData } from './interfaces';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
+    export const ROOM_ID = 'room1';
+    export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0} };
+    export const PLAYER_2: Player = { id: 'player2', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:1} };
+    export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:1} };
+    export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:0} };
+    export const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars:[] };
+    export const DEFAULT_ROOM_MOCK: RoomData = {
+        ...NON_DEBUG_ROOM,
+        gameState: {
+            combat: {
+                attacker: 'player1',
+                defender: 'player2',
+                turn: 'player1',
+                initialStats: {
+                    attacker: { ...PLAYER_1.stats } as Stats,
+                    defender: { ...PLAYER_2.stats } as Stats,
+                },
+            },
+            players: [PLAYER_1, PLAYER_2],
+        },
+        map: {
+            board: [
+                [{ tile: TileTypes.DEFAULT, player: PLAYER_1, item: { name: '', description: '' } }],
+            ],
+            name: 'test',
+            description: 'test',
+            imagePayload: 'test',
+            gameMode: 'CTF',
+            gridSize: 10,
+            isHidden: true,
+            lastModified: '',
+            _id: FAKE_ID,
+        },
+        isDebug: false,
+    };
 
 export const GAME_DATA = {
     name: 'test',
@@ -180,7 +215,7 @@ export const GAME_ARRAY_1: Game[] = [
     },
 ];
 
-export const mockPlayers: Player[] = [
+export const MOCK_PLAYERS: Player[] = [
   {
     id: 'player1000',
     isHost: true,
@@ -228,21 +263,45 @@ export const mockPlayers: Player[] = [
     victories: 3,
     position: { x: 2, y: 2 },
     lastDirection: Directions.LEFT,
-  },
+    }
 ];
 
+export const MOCK_COMBAT: Combat = {
+    attacker: 'player1000',
+    defender: 'player2',
+    turn: 'yes',
+    initialStats: {
+        attacker: {
+            life: 10,
+            speed: 10,
+            attack: 10,
+            defense: 10,
+            maxSpeed: 10,
+            maxLife: 10,
+        },
+        defender: {
+            life: 10,
+            speed: 10,
+            attack: 10,
+            defense: 10,
+            maxSpeed: 10,
+            maxLife: 10,
+        },
+    },
+}
 
-export const mockRoom: RoomData = {
+
+export const MOCK_ROOM: RoomData = {
     mapId: 'map1',
     playerMax: 4,
     playerMin: 2,
-    players: mockPlayers,
+    players: MOCK_PLAYERS,
     selectedAvatars: ['avatar1.png', 'avatar2.png', 'avatar3.png'],
     isLocked: false,
-    currentTurn: mockPlayers[0],
+    currentTurn: MOCK_PLAYERS[0],
     map:  {
         _id: 'string',
-        board: [[]],
+        board: GAME_DATA.board,
         description: 'string',
         gameMode: 'string',
         gridSize: 0,
@@ -252,8 +311,6 @@ export const mockRoom: RoomData = {
         name: 'string',
     },
 };
-
-export const RANDOM_FRACTION1 = 0.4;
 export const RANDOM_FRACTION2 = 0.6;
 
 export const TIME_BELOW_THRESHOLD = 3;
