@@ -18,16 +18,16 @@ describe('CombatService', () => {
     let turnService: jasmine.SpyObj<TurnService>;
     let alertService: jasmine.SpyObj<AlertService>;
 
-    const mockGrid = MOCK_ROOM.map;
+    let mockGrid = MOCK_ROOM.map;
 
-    const mockGridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
+    let mockGridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
 
-    const mockPlayer = MOCK_PLAYERS[0];
+    let mockPlayer = MOCK_PLAYERS[0];
 
     beforeEach(() => {
-        const mockGrid = MOCK_ROOM.map;
-        const mockGridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
-        const mockPlayer = MOCK_PLAYERS[0];
+        mockGrid = MOCK_ROOM.map;
+        mockGridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
+        mockPlayer = MOCK_PLAYERS[0];
         activeGridService = jasmine.createSpyObj('ActiveGridService', [], {
             grid$: mockGridSubject.asObservable(),
         });
@@ -189,14 +189,14 @@ describe('CombatService', () => {
 
     it('should return true for a valid position', () => {
         const grid = { gridSize: 5 } as Grid;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
         const result = (combatService as any).isValidPosition(2, 3, grid);
         expect(result).toBeTrue();
     });
 
     it('should return false for a negative row', () => {
         const grid = { gridSize: 5 } as Grid;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
         const result = (combatService as any).isValidPosition(-1, 3, grid);
         expect(result).toBeFalse();
     });
@@ -210,14 +210,14 @@ describe('CombatService', () => {
 
     it('should return false for row out of bounds', () => {
         const grid = { gridSize: 5 } as Grid;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
         const result = (combatService as any).isValidPosition(5, 3, grid);
         expect(result).toBeFalse();
     });
 
     it('should return false for column out of bounds', () => {
         const grid = { gridSize: 5 } as Grid;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
         const result = (combatService as any).isValidPosition(2, 5, grid);
         expect(result).toBeFalse();
     });

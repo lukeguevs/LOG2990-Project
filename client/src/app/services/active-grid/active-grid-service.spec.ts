@@ -460,14 +460,6 @@ describe('ActiveGridService', () => {
     });
 
     describe('selectPlayer', () => {
-        let mockGrid: Grid;
-        const mockPlayer = {
-            id: 'player1',
-            stats: {
-                speed: 1,
-                maxSpeed: 2,
-            },
-        } as Player;
         const mockPosition: Position = { x: 0, y: 0 };
 
         beforeEach(() => {
