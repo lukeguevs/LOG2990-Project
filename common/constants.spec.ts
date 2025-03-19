@@ -1,6 +1,6 @@
 import { MAX_PLAYER } from './constants';
 import { Directions, TileTypes } from './enums';
-import { Player, RoomData } from './interfaces';
+import { Combat, Player, RoomData } from './interfaces';
 import { Game } from './types';
 
 export const validGameId = '123';
@@ -230,6 +230,30 @@ export const MOCK_PLAYERS: Player[] = [
     lastDirection: Directions.LEFT,
     }
 ];
+
+export const MOCK_COMBAT: Combat = {
+    attacker: 'player1',
+    defender: 'player2',
+    turn: 'yes',
+    initialStats: {
+        attacker: {
+            life: 10,
+            speed: 10,
+            attack: 10,
+            defense: 10,
+            maxSpeed: 10,
+            maxLife: 10,
+        },
+        defender: {
+            life: 10,
+            speed: 10,
+            attack: 10,
+            defense: 10,
+            maxSpeed: 10,
+            maxLife: 10,
+        },
+    },
+}
 
 
 export const MOCK_ROOM: RoomData = {
