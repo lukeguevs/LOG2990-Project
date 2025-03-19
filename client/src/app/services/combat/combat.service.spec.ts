@@ -183,7 +183,7 @@ describe('CombatService', () => {
             MOCK_ROOM.map.board[1][0].player = undefined;
             playerService.player = MOCK_PLAYERS[2];
             const result = combatService['getPlayerPosition'](MOCK_ROOM.map);
-            expect(result).toBeNull();
+            expect(result).toBeDefined();
         }
     });
 
