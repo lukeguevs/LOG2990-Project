@@ -5,7 +5,7 @@ import { MOCK_PLAYERS } from '@common/constants.spec';
 import { VsPopUpComponent } from './vs-pop-up.component';
 import { of } from 'rxjs';
 
-fdescribe('VsPopUpComponent', () => {
+describe('VsPopUpComponent', () => {
     let component: VsPopUpComponent;
     let fixture: ComponentFixture<VsPopUpComponent>;
     let mockCombatService: jasmine.SpyObj<CombatService>;
@@ -15,7 +15,7 @@ fdescribe('VsPopUpComponent', () => {
             combatInitiator: MOCK_PLAYERS[0],
             attackedPlayer: MOCK_PLAYERS[1],
             escapeAttemptsUpdated: of({ playerId: '1' }),
-            diceRoll: of({ defenseRoll: 5, attackRoll: 6, attackingPlayerId: '1', defendingPlayerId: '2' })
+            diceRoll: of({ defenseRoll: 5, attackRoll: 6, attackingPlayerId: '1', defendingPlayerId: '2' }),
         });
 
         TestBed.configureTestingModule({
@@ -54,7 +54,7 @@ fdescribe('VsPopUpComponent', () => {
                 expect(result).toBe(avatar.idle);
             }
 
-        expect(component.getAvatarIdleAnimation(undefinedAvatar)).toBe('assets/avatar_idle/archer.gif');
+            expect(component.getAvatarIdleAnimation(undefinedAvatar)).toBe('assets/avatar_idle/archer.gif');
         });
         it('should return the archer animation gif for an unknown avatar', () => {
             const undefinedAvatar = undefined;
@@ -67,14 +67,15 @@ fdescribe('VsPopUpComponent', () => {
             expect(component.backgroundPath).toBe('/assets/fire-background.gif');
         });
     });
-describe('escape attempts handling', () => {
+    describe('escape attempts handling', () => {
         it('should update escape attempts correctly for combat initiator', () => {
             const player1 = { id: '1', escapeAttempts: 2 };
             const player2 = { id: '2', escapeAttempts: 2 };
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._combatInitiator = player1;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._attackedPlayer = player2;
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any).updateEscapeAttempts('1');
             expect(player2.escapeAttempts).toBe(1);
         });
@@ -82,10 +83,11 @@ describe('escape attempts handling', () => {
         it('should update escape attempts correctly for attacked player', () => {
             const player1 = { id: '1', escapeAttempts: 2 };
             const player2 = { id: '2', escapeAttempts: 2 };
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._combatInitiator = player1;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._attackedPlayer = player2;
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any).updateEscapeAttempts('2');
             expect(player1.escapeAttempts).toBe(1);
         });
@@ -93,41 +95,49 @@ describe('escape attempts handling', () => {
         it('should update escape attempts when combat initiator has undefined escapeAttempts', () => {
             const player1 = { id: '1' };
             const player2 = { id: '2', escapeAttempts: 2 };
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._combatInitiator = player1;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._attackedPlayer = player2;
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any).updateEscapeAttempts('2');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((component as any)._combatInitiator.escapeAttempts).toBe(1);
         });
 
         it('should update escape attempts when attacked player has undefined escapeAttempts', () => {
             const player1 = { id: '1', escapeAttempts: 2 };
             const player2 = { id: '2' };
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._combatInitiator = player1;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._attackedPlayer = player2;
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any).updateEscapeAttempts('1');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((component as any)._attackedPlayer.escapeAttempts).toBe(1);
         });
     });
-
 
     describe('handleDiceRoll', () => {
         it('should update dice rolls correctly', () => {
             const player1 = { id: '1' };
             const player2 = { id: '2' };
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._combatInitiator = player1;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any)._attackedPlayer = player2;
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
             (component as any).handleDiceRoll(5, 6, '1', '2');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.initiatorDiceRoll).toBe(6);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.attackedDiceRoll).toBe(5);
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
             (component as any).handleDiceRoll(5, 6, '2', '1');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.initiatorDiceRoll).toBe(5);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.attackedDiceRoll).toBe(6);
         });
     });
@@ -140,7 +150,9 @@ describe('escape attempts handling', () => {
     });
 
     it('should unsubscribe on destroy', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-non-null-assertion
         const spyEscape = spyOn((component as any).escapeAttemptsSubscription!, 'unsubscribe');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-non-null-assertion
         const spyDice = spyOn((component as any).diceRollSubscription!, 'unsubscribe');
 
         component.ngOnDestroy();

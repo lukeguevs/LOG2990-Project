@@ -144,8 +144,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this.activeGridService.handleHovered(position);
     }
 
-    onTileUnhovered(event?: MouseEvent) {
-        this.activeGridService.handleUnhovered(event);
+    onTileUnhovered() {
+        this.activeGridService.handleUnhovered();
     }
 
     getReachableTile(position: Position) {
