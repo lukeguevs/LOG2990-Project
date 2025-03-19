@@ -1,0 +1,245 @@
+import { STARTING_POINT1 } from '@app/constants/test-consts';
+import { MOCK_PLAYERS } from '@common/constants.spec';
+import { BoardService } from '@app/services/board/board.service';
+import { BASE_STAT, MAX_STAT } from '@common/constants';
+import { VirtualPlayerTypes } from '@common/enums';
+import { Logger } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Socket } from 'socket.io';
+import { GameRoomService } from './game-room.service';
+
+describe('GameRoomService', () => {
+    let service: GameRoomService;
+    let mockBoardService: Partial<BoardService>;
+    let mockLogger: Partial<Logger>;
+
+    beforeEach(async () => {
+        mockBoardService = {
+            getGameById: jest.fn().mockResolvedValue({ gridSize: 10 }),
+        };
+        mockLogger = {
+            log: jest.fn(),
+        };
+
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [GameRoomService, { provide: BoardService, useValue: mockBoardService }, { provide: Logger, useValue: mockLogger }],
+        }).compile();
+
+        service = module.get<GameRoomService>(GameRoomService);
+    });
+
+    const roomId = 'room1';
+    const player = MOCK_PLAYERS[0];
+
+    function setupRoom(players = [], selectedAvatars = [], isLocked = false) {
+        service.rooms.set(roomId, { players, selectedAvatars, mapId: 'game1', playerMax: 4, playerMin: 1, isLocked });
+    }
+
+    it('should be defined', () => {
+        expect(service).toBeDefined();
+    });
+
+    describe('createGameRoom', () => {
+        it('should create a new game room', async () => {
+            const gameId = 'game1';
+            const roomIdTest = await service.createGameRoom(gameId);
+
+            expect(roomIdTest).toBeDefined();
+            expect(service.rooms.has(roomIdTest)).toBe(true);
+        });
+    });
+
+    describe('joinGameRoom', () => {
+        it('should allow a player to join an existing room', () => {
+            setupRoom();
+            const result = service.selectAvatar(roomId, player);
+
+            expect(result).toBe(player);
+            expect(service.rooms.get(roomId).players).toContain(player);
+        });
+    });
+
+    describe('selectAvatar', () => {
+        beforeEach(() => {
+            setupRoom();
+        });
+
+        it('should allow a player to select an available avatar', () => {
+            service.rooms.get(roomId).playerMax = 1;
+            const result = service.selectAvatar(roomId, player);
+
+            expect(result).toBe(player);
+            expect(service.rooms.get(roomId).isLocked).toBe(true);
+            expect(service.rooms.get(roomId).selectedAvatars).toContain(player.avatar);
+        });
+
+        it('should not allow selecting an already chosen avatar', () => {
+            setupRoom([], ['Archer']);
+            const result = service.selectAvatar(roomId, player);
+
+            expect(result).toBe(false);
+        });
+    });
+
+    describe('kickPlayer', () => {
+        it('should remove a player from the room', () => {
+            setupRoom([player], [player.avatar]);
+
+            const result = service.kickPlayer(roomId, player.id);
+
+            expect(result).toBe(true);
+            expect(service.rooms.get(roomId).players).not.toContain(player);
+        });
+
+        it('should return false when trying to kick a non-existent player', () => {
+            setupRoom();
+
+            const result = service.kickPlayer(roomId, 'nonExistentPlayer');
+
+            expect(result).toBe(false);
+        });
+
+        it('should return false when trying to kick a player with non-existent avatar', () => {
+            setupRoom([player]);
+
+            const result = service.kickPlayer(roomId, player.id);
+
+            expect(result).toBe(false);
+        });
+    });
+
+    describe('addVirtualPlayer', () => {
+        it('should add a virtual player to the room', () => {
+            setupRoom();
+            service.rooms.get(roomId).playerMax = 1;
+
+            const virtualPlayer = service.addVirtualPlayer(roomId, VirtualPlayerTypes.DEFENSIVE);
+
+            expect(virtualPlayer).toBeDefined();
+            expect(service.rooms.get(roomId).isLocked).toBe(true);
+            expect(service.rooms.get(roomId).players).toContain(virtualPlayer);
+        });
+    });
+
+    describe('isLocked', () => {
+        it('should return the locked status of a room', () => {
+            setupRoom([], [], true);
+
+            const result = service.isLocked(roomId);
+
+            expect(result).toBe(true);
+        });
+    });
+
+    describe('toggleLock', () => {
+        it('should toggle the lock status of a room', () => {
+            setupRoom();
+
+            const result = service.toggleLock(roomId);
+
+            expect(result).toBe(true);
+            expect(service.rooms.get(roomId).isLocked).toBe(true);
+        });
+    });
+
+    describe('hasRoom', () => {
+        it('should return true for an existing room', () => {
+            setupRoom();
+
+            const result = service.hasRoom(roomId);
+
+            expect(result).toBe(true);
+        });
+
+        it('should return false for a non-existent room', () => {
+            const result = service.hasRoom('nonExistentRoom');
+
+            expect(result).toBe(false);
+        });
+    });
+
+    describe('removeClientFromRooms', () => {
+        it('should remove a client from room', () => {
+            player.isHost = false;
+            const client2 = { id: 'client2' } as Socket;
+            const player2 = { id: client2.id, name: 'Player 2', avatar: 'avatar2', isHost: true };
+            setupRoom([player, player2], [player.avatar]);
+
+            expect(service.removeClientFromRooms({ id: player.id } as Socket)).toEqual({ isHost: false, roomId });
+            expect(service.removeClientFromRooms({ id: player.id } as Socket)).toEqual({ isHost: undefined, roomId: undefined });
+        });
+
+        it('should return correct host status when removing a client', () => {
+            const client = { id: 'player1' } as Socket;
+            const mockPlayer = { id: 'player1', name: 'Player1', avatar: 'avatar1', isHost: true };
+            setupRoom([mockPlayer], [mockPlayer.avatar]);
+
+            const result = service.removeClientFromRooms(client);
+
+            expect(result).toEqual({ isHost: true, roomId });
+        });
+    });
+
+    describe('helper functions', () => {
+        beforeEach(() => {
+            setupRoom([player], ['hello']);
+        });
+
+        it('should return selectedAvatars', () => {
+            expect(service.getSelectedAvatars(roomId)).toEqual(['hello']);
+        });
+
+        it('should delete room', () => {
+            service.removeRoom(roomId);
+            expect(service.hasRoom(roomId)).toBe(false);
+        });
+
+        it('should add suffix if player name already exists', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((service as any).generateUniqueName(player.name, service.rooms.get(roomId))).toEqual('Player 1-2');
+        });
+
+        it('should generate random stats', () => {
+            jest.spyOn(Math, 'random').mockReturnValue(0);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            let stats = (service as any).generateRandomStats();
+            expect(stats).toEqual({
+                life: BASE_STAT,
+                speed: MAX_STAT,
+                attack: BASE_STAT,
+                defense: MAX_STAT,
+                maxSpeed: MAX_STAT,
+                maxLife: BASE_STAT,
+            });
+            jest.spyOn(Math, 'random').mockReturnValue(1);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            stats = (service as any).generateRandomStats();
+            expect(stats).toEqual({
+                life: MAX_STAT,
+                speed: BASE_STAT,
+                attack: MAX_STAT,
+                defense: BASE_STAT,
+                maxSpeed: BASE_STAT,
+                maxLife: MAX_STAT,
+            });
+            jest.spyOn(Math, 'random').mockRestore();
+        });
+
+        it('should return players', () => {
+            expect(service.getPlayers(roomId)).toEqual([player]);
+        });
+    });
+
+    it('should set starting point for the player and update position', () => {
+        setupRoom(MOCK_PLAYERS);
+
+        service.setStartingPoints(roomId, STARTING_POINT1, MOCK_PLAYERS[0]);
+
+        const updatedRoom = service.rooms.get(roomId);
+        const updatedPlayer = updatedRoom.players.find((p) => p.id === MOCK_PLAYERS[0].id);
+
+        expect(updatedPlayer).toBeDefined();
+        expect(updatedPlayer.startingPoint).toEqual(STARTING_POINT1);
+        expect(updatedPlayer.position).toEqual(STARTING_POINT1);
+    });
+});

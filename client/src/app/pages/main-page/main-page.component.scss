@@ -5,7 +5,7 @@ body {
 }
 
 .container {
-    background-image: url('/assets/gif_stats.gif');
+    background-image: url('../../../assets/gif_stats.gif');
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center center;
@@ -64,17 +64,4 @@ body {
     justify-content: center;
     width: 20%;
     min-width: min-content;
-}
-
-.noHover{
-    background-color: white;
-    color:rgb(173, 173, 173);
-    border: 0.5vmin solid #0056b3;
-    cursor: not-allowed;
-}
-
-.noHover:hover{
-    background-color: white;
-    color:rgb(173, 173, 173);
-    border: 0.5vmin solid #0056b3;
 }

@@ -1,0 +1,150 @@
+.player-panel {
+    font-family: 'Press Start 2P', sans-serif!important;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1vmin;
+    padding: 1vmin;
+
+}
+
+.player-card {
+    color: white;
+    border: 2px solid white;
+    border-radius: 3vmin;
+    overflow: hidden;
+    width: 36vmin;
+    height: 37vmin;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    padding: 2.5vmin;
+}
+
+.top-section {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.name-avatar-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 50%;
+}
+
+.name-container {
+    margin-bottom: 8px;
+}
+
+h3 {
+    font-size: 1rem;
+    color: #ffa500;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.avatar-container {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.avatar {
+    width: 15vmin;
+    height: 15vmin;
+    object-fit: cover;
+    border-radius: 50%;
+
+}
+
+.inventory-container {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.inventory {
+    width: 10vmin;
+    height: 10vmin;
+    border: 0.5vmin solid white;
+    background-color: transparent;
+}
+
+.stats-container {
+    margin-top: 10px;
+}
+
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+ul li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 0;
+    font-size: 0.5rem;
+    color: #ddd;
+    border-bottom: 1px solid #444;
+}
+
+ul li:last-child {
+    border-bottom: none;
+}
+
+.stat-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+}
+
+.stat-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 5vmin;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+@media (max-width: 20vmin) {
+    .player-card {
+        width: 100%;
+        height: auto;
+    }
+
+    .avatar {
+        width: 10vmin;
+        height: 10vmin;
+    }
+
+    .name-container {
+        margin-bottom: 1vmin;
+    }
+
+    .stats-container {
+        margin-top: 2vmin;
+    }
+
+    h3 {
+        font-size: 0.9rem;
+    }
+
+    ul li {
+        padding: 1vmin 0;
+    }
+}

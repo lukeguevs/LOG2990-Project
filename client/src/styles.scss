@@ -109,13 +109,14 @@ input {
     align-items: center;
     justify-content: center;
     height: 10vmin;
+    font-size: 1.5vmin;
 }
 
 .button:hover {
     cursor: pointer;
     background-color: #0056b3;
     border: 0.5vmin solid white;
-    color: white;
+    color: #1010104D;
 }
 
 .tool-container {
@@ -167,6 +168,7 @@ input {
     display: flex;
 }
 .settings-tooltip{
+    z-index: 4;
     background-color: #000000 !important;
     color: #ffa500 !important;
     font-family: 'Press Start 2P', sans-serif!important;
@@ -195,11 +197,40 @@ input {
     background-color: #ff0000 !important;
     color: #000000 !important;
     font-family: 'Courier New', Courier, monospace !important;
-    font-size: 12pt !important;
-    padding: 6pt 10pt !important;
-    border: 2pt solid #ff0000 !important;
-    border-radius: 4pt !important;
-    box-shadow: 2pt 2pt 5pt rgba(0, 0, 0, 0.2) !important;
+    font-size: 2vmin !important;
+    padding: 2vmin 2vmin !important;
+    border: 0.2vmin solid #ff0000 !important;
+    border-radius: 2vmin !important;
+    box-shadow: 0.2vmin 0.2vmin 0.7vmin rgba(0, 0, 0, 0.2) !important;
     position: relative;
     white-space: pre-line;
+    max-width: none !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.winner-snackbar {
+    background-color: #000000 !important;
+    color: #00ff00 !important;
+    font-family: 'Press Start 2P', sans-serif !important;
+    font-size: 25% !important;
+    border-radius: 5% !important;
+    padding: 5% 8% !important;
+    box-shadow: 0 0 15px #00ff00 !important;
+    text-align: center !important;
+    text-transform: uppercase !important;
+    border: 5% solid #00ff00 !important;
+    animation: winner-glow 1.5s infinite alternate ease-in-out;
+    transform: scale(4);
+}
+
+@keyframes winner-glow {
+    0% {
+        text-shadow: 0 0 10% #00ff00, 0 0 20% #00ff00;
+    }
+    100% {
+        text-shadow: 0 0 20% #00ff00, 0 0 40% #00ff00;
+    }
 }

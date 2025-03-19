@@ -1,14 +1,16 @@
 import { NgOptimizedImage, NgStyle } from '@angular/common';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Component, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { GridVerifier } from '@app/classes/grid-verifier';
-import { ItemId, itemImageMap } from '@app/interfaces/items';
-import { Html2CanvasWrapper } from '@app/interfaces/wrappers';
-import { GridService } from '@app/services/grid-service.service';
-import { ItemService } from '@app/services/item.service';
-import { TILE_IMAGES, TileTypes } from '@common/constants';
-import { BoardCell } from '@common/interfaces';
+import { Router } from '@angular/router';
+import { GridVerifier } from '@app/classes/grid-verifier/grid-verifier';
+import { Html2CanvasWrapper } from '@app/classes/wrapper/wrappers';
+import { AlertService } from '@app/services/alert/alert.service';
+import { GridService } from '@app/services/grid-service/grid-service.service';
+import { ItemService } from '@app/services/item/item.service';
+import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
+import { ItemId, TileTypes } from '@common/enums';
+import { BoardCell, Coords, DragStartEvent } from '@common/interfaces';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-game-grid',
@@ -17,20 +19,39 @@ import { BoardCell } from '@common/interfaces';
     styleUrls: ['./game-grid.component.scss'],
     imports: [NgStyle, NgOptimizedImage, MatTooltip],
 })
-export class GameGridComponent implements OnInit {
+export class GameGridComponent implements OnInit, OnDestroy {
     @Output() visibilityChange = new EventEmitter<boolean>();
     private _grid: BoardCell[][] = [];
+    private destroy$ = new Subject<void>();
 
     constructor(
-        private errorMessage: MatSnackBar,
+        private alertService: AlertService,
         private gridService: GridService,
         private itemService: ItemService,
+        private router: Router,
     ) {}
 
     get grid() {
         return this._grid;
     }
 
+    get isDefined() {
+        return this.gridService.objectGrid;
+    }
+
+    @HostListener('document:keydown.enter', ['$event'])
+    async saveGrid() {
+        const wrongGrid: BoardCell[][] = this.gridService.game.grid;
+        this.gridService.game.grid = this.gridService.createNewGrid(this.grid);
+        if (GridVerifier.validateGameMapFromFrontend(this.gridService.game)) {
+            this.alertService.alert(GridVerifier.validateGameMapFromFrontend(this.gridService.game));
+            this.gridService.game.grid = wrongGrid;
+            return;
+        }
+        this.gridService.objectGrid.board = this.grid;
+        await this.takeScreenshot();
+        this.visibilityChange.emit(true);
+    }
     getCursorStyle(): string {
         if (this.gridService.clickedTile !== TileTypes.DEFAULT) {
             return 'default';
@@ -38,14 +59,6 @@ export class GameGridComponent implements OnInit {
             return 'grab';
         }
     }
-    showError(message: string) {
-        this.errorMessage.open(message, 'Close', {
-            duration: 3000,
-            panelClass: ['error-snackbar'],
-            verticalPosition: 'top',
-        });
-    }
-
     onDrop(event: DragEvent) {
         this.gridService.onDrop(event);
     }
@@ -54,60 +67,69 @@ export class GameGridComponent implements OnInit {
         this.gridService.allowDrop(event);
     }
 
-    onDragStart(event: DragEvent, rowIndex: number, colIndex: number, item: string, itemDescription: string): void {
-        this.gridService.onDragStart(event, rowIndex, colIndex, item, itemDescription);
+    onDragStart(dragStartEvent: DragStartEvent): void {
+        this.gridService.onDragStart(dragStartEvent);
     }
 
-    onMouseUp(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        this.gridService.onMouseUp(event, rowIndex, colIndex);
+    onMouseUp(event: MouseEvent, coords?: Coords) {
+        this.gridService.onMouseUp(event, coords);
     }
 
-    onMouseDown(event: MouseEvent, rowIndex?: number, colIndex?: number) {
-        this.gridService.onMouseDown(event, rowIndex, colIndex);
+    onMouseDown(event: MouseEvent, coords?: Coords) {
+        this.gridService.onMouseDown(event, coords);
     }
 
     ngOnInit() {
-        this.gridService.init();
-        this.gridService.grid$.subscribe((updatedGrid) => {
+        try {
+            this.gridService.init();
+        } catch (error) {
+            this.router.navigate(['/admin']);
+        }
+        this.gridService.grid$.pipe(takeUntil(this.destroy$)).subscribe((updatedGrid) => {
             this._grid = updatedGrid;
         });
+    }
+
+    ngOnDestroy() {
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
     resetGrid() {
         this.gridService.resetGrid();
     }
 
-    getImage(rowIndex: number, colIndex: number): string {
-        return TILE_IMAGES.get(this.getTileContent(rowIndex, colIndex)) as string;
+    getImage(coords: Coords): string {
+        return TILE_IMAGES.get(this.getTileContent(coords)) as string;
     }
 
-    getTileContent(rowIndex: number, colIndex: number): string {
+    getTileContent(coords: Coords): string {
         const grid = this.gridService.gridSubject.getValue();
-        return grid[rowIndex][colIndex].tile;
+        return grid[coords.row][coords.col].tile;
     }
 
-    getItem(rowIndex: number, colIndex: number) {
-        return this.gridService.getItem(rowIndex, colIndex);
+    getItem(coords: Coords) {
+        return this.gridService.getItem(coords);
     }
 
-    getItemImage(rowIndex: number, colIndex: number): string {
-        let item = this.getItem(rowIndex, colIndex);
+    getItemImage(coords: Coords): string {
+        let item = this.getItem(coords);
         item = this.itemService.getItemId(item) as string;
-        return itemImageMap[item as ItemId];
+        return ITEM_IMAGE_MAP[item as ItemId];
     }
 
-    getItemDescription(rowIndex: number, colIndex: number): string {
+    getItemDescription(coords: Coords): string {
         const grid = this.gridService.gridSubject.value;
         if (this.gridService.clickedTile !== TileTypes.DEFAULT) return '';
-        return grid[rowIndex][colIndex].item.description;
+        return grid[coords.row][coords.col].item.description;
     }
 
     getTileSize(): string {
         return `calc(70vmin / ${+this.gridService.objectGrid.gridSize})`;
     }
 
-    getId(rowIndex: number, colIndex: number): string {
-        const item = this.gridService.getItem(rowIndex, colIndex);
+    getId(coords: Coords): string {
+        const item = this.gridService.getItem(coords);
         return item.startsWith('tile-') ? item : `tile-${item}`;
     }
 
@@ -117,19 +139,6 @@ export class GameGridComponent implements OnInit {
 
     getIsTooltipVisible(): boolean {
         return this.gridService.isTooltipVisible;
-    }
-
-    async saveGrid() {
-        const wrongGrid: BoardCell[][] = this.gridService.game.grid;
-        this.gridService.game.grid = this.gridService.createNewGrid(this.grid);
-        if (GridVerifier.validateGameMapFromFrontend(this.gridService.game)) {
-            this.showError(GridVerifier.validateGameMapFromFrontend(this.gridService.game));
-            this.gridService.game.grid = wrongGrid;
-            return;
-        }
-        this.gridService.objectGrid.board = this.grid;
-        await this.takeScreenshot();
-        this.visibilityChange.emit(true);
     }
 
     async takeScreenshot() {

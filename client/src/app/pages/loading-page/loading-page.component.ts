@@ -1,62 +1,129 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
-import { Player } from '@common/interfaces';
-
-const CODE_MIN = 1000;
-const CODE_MAX = 9000;
-const PLAYER_MIN = 2;
-const PLAYER_MAX = 6;
-const LOADING_DOTS_INTERVAL = 500;
-const N_LOADING_DOTS = 3;
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { AVATARS } from '@common/avatar';
+import { MAX_N_COLUMNS, LOADING_DOTS_INTERVAL, N_LOADING_DOTS } from '@common/constants';
+import { Players, VirtualPlayerTypes } from '@common/enums';
+import { GameRoomEvents } from '@common/gateway-events';
+import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfaces';
+import { interval, Subscription } from 'rxjs';
+import { AlertService } from '@app/services/alert/alert.service';
 
 @Component({
     selector: 'app-loading-page',
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
     imports: [CommonModule, PlayerCardComponent],
+    standalone: true,
 })
-export class LoadingPageComponent implements OnInit {
-    accessCode: string = Math.floor(CODE_MIN + Math.random() * CODE_MAX).toString();
+export class LoadingPageComponent implements OnInit, OnDestroy {
+    isLocked: boolean = false;
     isLoading: boolean = true;
     loadingDots: string = '';
     players: Player[] = [];
-    minPlayers: number = PLAYER_MIN;
-    maxPlayers: number = PLAYER_MAX;
+    minPlayers: number;
+    maxPlayers: number;
+    isVirtualPlayerTypeVisible: boolean;
 
-    constructor() {
-        setInterval(() => {
-            this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
-        }, LOADING_DOTS_INTERVAL);
+    protected readonly avatars = AVATARS;
+    private loadingDotsSubscription: Subscription;
+    constructor(
+        private socketService: SocketService,
+        private playerService: PlayerService,
+        private router: Router,
+        private alertService: AlertService,
+    ) {}
+
+    get gridColumns(): string {
+        if (this.maxPlayers !== Players.BIG_MAP || this.players.length <= MAX_N_COLUMNS) {
+            return `repeat(${this.players.length}, 1fr)`;
+        } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
     }
 
     ngOnInit() {
-        this.checkLoadingState();
+        if (this.playerService.roomId === '') {
+            this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+        }
+        this.playerService.updateRoom();
+        this.setupRoomUpdateListener();
+        this.loadingDotsSubscription = interval(LOADING_DOTS_INTERVAL).subscribe(() => {
+            this.loadingDots = this.loadingDots.length < N_LOADING_DOTS ? this.loadingDots + '.' : '';
+        });
+    }
+    ngOnDestroy() {
+        this.socketService.off<SocketResponse>(GameRoomEvents.RoomUpdate);
+        this.socketService.off<SocketResponse>(GameRoomEvents.ToggleLock);
+        this.socketService.off(GameRoomEvents.StartGame);
+        if (this.loadingDotsSubscription) {
+            this.loadingDotsSubscription.unsubscribe();
+        }
     }
 
     checkLoadingState() {
-        if (this.players.length === PLAYER_MAX) {
-            this.isLoading = false;
-        } else this.isLoading = true;
+        this.isLoading = this.players.length < this.maxPlayers && !this.isLocked;
+        this.isVirtualPlayerTypeVisible = this.isLoading ? this.isVirtualPlayerTypeVisible : false;
     }
 
     addVirtualPlayer(): void {
-        if (this.players.length < PLAYER_MAX) {
-            this.players.push({ imageAvatar: '', name: 'Joueur virtuel ' + (this.players.length + 1) });
+        this.isVirtualPlayerTypeVisible = !this.isVirtualPlayerTypeVisible;
+    }
+
+    onChooseVirtualPlayerType(type: string): void {
+        if (this.players.length < this.maxPlayers) {
+            this.playerService.addVirtualPlayer(type as VirtualPlayerTypes);
             this.checkLoadingState();
         }
+        this.isVirtualPlayerTypeVisible = false;
     }
 
     startGame(): void {
-        alert('Partie commencée');
+        this.playerService.startGame();
     }
 
-    onKick(player: unknown): void {
-        const playerToKickIndex = this.players.findIndex((p) => p === player);
+    leaveGame(): void {
+        this.playerService.quitGame();
+    }
 
+    onKick(player: Player): void {
+        const playerToKickIndex = this.players.findIndex((p: Player) => p.id === player.id);
         if (playerToKickIndex !== -1) {
-            this.players.splice(playerToKickIndex, 1);
+            this.playerService.kickPlayer(this.players[playerToKickIndex].id);
         }
-        this.checkLoadingState();
+    }
+
+    isHost() {
+        return this.playerService.player.isHost;
+    }
+
+    getRoomId() {
+        return this.playerService.roomId;
+    }
+
+    onLock() {
+        this.playerService.toggleLock();
+    }
+
+    private setupRoomUpdateListener() {
+        this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (data) => {
+            if (data && Array.isArray(data.players)) {
+                this.players = data.players;
+                this.maxPlayers = data.playerMax;
+                this.minPlayers = data.playerMin;
+                this.isLocked = data.isLocked;
+                this.checkLoadingState();
+            }
+        });
+        this.socketService.on<LockResponse>(GameRoomEvents.ToggleLock, (data) => {
+            if (data) {
+                this.isLocked = data.isLocked;
+                this.checkLoadingState();
+            }
+        });
+        this.socketService.on<GameRoomEvents.StartGame>(GameRoomEvents.StartGame, () => {
+            this.router.navigate(['/game']).then();
+        });
     }
 }

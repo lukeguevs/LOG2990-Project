@@ -12,8 +12,8 @@
           @for (i of [1, 2, 3, 4, 5, 6]; track i) {
             <div
               class="bar-square"
-              [ngClass]="{ 'filled-life': i - 1 < life, 'empty': i - 1 >= life }"
-              (click)="toggleStatLS('life')">
+              [ngClass]="{ 'filled-life': i - 1 < stats.life, 'empty': i - 1 >= stats.life }"
+              (click)="toggleStat(statsType.LIFE)">
             </div>
           }
         </div>
@@ -31,8 +31,8 @@
           @for (i of [1, 2, 3, 4, 5, 6]; track i) {
             <div
               class="bar-square"
-              [ngClass]="{ 'filled-speed': i - 1 < speed, 'empty': i - 1 >= speed }"
-              (click)="toggleStatLS('speed')">
+              [ngClass]="{ 'filled-speed': i - 1 < stats.speed, 'empty': i - 1 >= stats.speed }"
+              (click)="toggleStat(statsType.SPEED)">
             </div>
           }
         </div>
@@ -53,13 +53,13 @@
               @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div
                   class="bar-square"
-                  [ngClass]="{ 'filled-attack': i - 1 < attack, 'empty': i - 1 >= attack }"
-                  (click)="toggleStatAD('attack')">
+                  [ngClass]="{ 'filled-attack': i - 1 < stats.attack, 'empty': i - 1 >= stats.attack }"
+                  (click)="toggleStat(statsType.ATTACK)">
                 </div>
               }
             </div>
         </div>
-        @if(attack === 4){
+        @if(stats.attack === 4){
           <div class="dice-container">
                <img draggable='false'  src="assets/4_face.png" class="dice-4" />
           </div>
@@ -83,13 +83,13 @@
               @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div
                   class="bar-square"
-                  [ngClass]="{ 'filled-defense': i - 1 < defense, 'empty': i - 1 >= defense }"
-                  (click)="toggleStatAD('defense')">
+                  [ngClass]="{ 'filled-defense': i - 1 < stats.defense, 'empty': i - 1 >= stats.defense }"
+                  (click)="toggleStat(statsType.DEFENSE)">
                 </div>
               }
             </div>
         </div>
-        @if(defense === 4){
+        @if(stats.defense === 4){
         <div class="dice-container">
              <img draggable='false' src="assets/4_face.png" class="dice-4" />
         </div>

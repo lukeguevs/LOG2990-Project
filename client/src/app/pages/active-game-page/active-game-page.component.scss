@@ -1,0 +1,127 @@
+.game-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    height: 100vh;
+    width: 100vw;
+}
+
+.left-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    height: 100vh;
+    width: 100%; 
+    grid-column: 1;
+}
+
+.main-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100%;
+    grid-column: 2;
+}
+
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100vh;
+    width: 100%;
+    grid-column: 3;
+    background-color: #000000;
+    gap: 2vmin;
+}
+.chat-panel-container {
+    border-style: solid;
+    border-color: rgb(255, 255, 255);
+    border-width: 0.5vmin;
+    border-radius: 1vmin;
+    width: 30vmin;
+    height: 20vmin;
+    background-color: #000000;
+    padding: 1vmin;
+    box-shadow: 1vmin 1vmin 2vmin rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 4vmin;
+}
+
+.chat-panel {
+    width: 100%;
+    margin-bottom: 2vmin;
+}
+
+.player-list-right {
+    width: 80%;
+    flex-grow: 1;
+    overflow-y: auto; 
+    margin-bottom: 2vmin; 
+}
+
+.timer {
+    width: 8vmin;
+    height: 8vmin;
+    margin-bottom: 2vmin; 
+    flex-shrink: 0;
+}
+
+.button{
+    width: 30vmin
+}
+
+#quit {
+    width: 30vmin;
+    background-color: red;
+    color: white;
+    flex-shrink: 0; 
+    &:hover {
+        background-color: darkred;
+    }
+}
+
+.transparent {
+    opacity: 0.3;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    background-color: white;
+    border: 0.5vmin solid #0056b3;
+}
+
+#quit:hover {
+    background-color: red;
+}
+
+.gameInfoPopup {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 2vmin 4vmin;
+    font-size: 4vmin;
+    border-radius: 1vmin;
+    text-align: center;
+    z-index: 1000;
+    opacity: 1;
+    animation: fadeOut 5s ease-in-out forwards;
+    font-family: 'Press Start 2P', sans-serif;
+}
+
+.list {
+    grid-column: 3;
+    grid-row: 3;
+    position: absolute;
+    top: 40%;
+    left: 78%;
+    padding-left: 2vmin;
+}
+

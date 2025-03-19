@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
 import { Avatar, AVATARS } from '@common/avatar';
 
 @Component({
@@ -15,7 +16,9 @@ export class AvatarIconComponent {
 
     @Output() selected = new EventEmitter<void>();
 
+    constructor(private playerService: PlayerService) {}
     onSelect(): void {
+        this.playerService.player.avatar = this.avatar.name;
         this.selected.emit();
     }
 }

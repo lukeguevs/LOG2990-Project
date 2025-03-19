@@ -1,6 +1,7 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { PlayerService } from '@app/services/player/player.service';
 
 @Component({
     selector: 'app-player-name-selection',
@@ -14,22 +15,36 @@ export class PlayerNameSelectionComponent {
     @Output() isVisibleChange = new EventEmitter<boolean>();
     backGround: string = 'assets/creation_cards_back_ground.png';
     username: string = '';
-    constructor(private router: Router) {}
+
+    constructor(
+        private playerService: PlayerService,
+        private router: Router,
+    ) {}
 
     validateUsername(): boolean {
-        if (this.username.trim()) {
-            return true;
-        }
-        return false;
+        return Boolean(this.username.trim());
     }
 
     xButtonClick() {
         this.isVisible = false;
         this.isVisibleChange.emit(this.isVisible);
     }
-    validateButtonClick() {
+    async validateButtonClick() {
         this.isVisible = false;
         this.isVisibleChange.emit(this.isVisible);
-        this.router.navigate(['/loading']);
+        this.playerService.player.name = this.username;
+        this.playerService.validateRoomId().then((response) => {
+            if (response) {
+                this.playerService.selectAvatar();
+                this.router.navigate(['/stats/', response]).then();
+            }
+        });
+    }
+
+    preventEnter(event: Event): void {
+        const keyboardEvent = event as KeyboardEvent;
+        if (!this.validateUsername() && keyboardEvent.key === 'Enter') {
+            event.preventDefault();
+        }
     }
 }

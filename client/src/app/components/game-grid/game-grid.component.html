@@ -1,4 +1,4 @@
-@defer {
+@if (isDefined) {
 <div class="test">
     <div class="button-container">
         <button class="button reset" (click)="resetGrid()">Réinitialiser la grille</button>
@@ -8,9 +8,9 @@
         class="grid"
         [style.gridTemplateColumns]="'repeat(' + getSize() + ', ' + getTileSize() + ')'"
     >
-        @for (row of grid; track row; let rowIndex = $index) {
+        @for (row of grid; track rowIndex; let rowIndex = $index) {
         <div class="row">
-            @for (tile of row; track tile; let colIndex = $index) {
+            @for (tile of row; track colIndex; let colIndex = $index) {
             <div
                 class="tile"
                 [ngStyle]="{ width: getTileSize(), height: getTileSize() }"
@@ -19,30 +19,29 @@
                 [class]="tile"
             >
                 <img
-                    [id]="getTileContent(rowIndex, colIndex)"
+                    [id]="getTileContent({ row: rowIndex, col: colIndex})"
                     class="tile-image"
                     alt=""
                     (dragover)="allowDrop($event)"
-                    (mouseup)="onMouseUp($event, rowIndex, colIndex)"
-                    (mousedown)="onMouseDown($event, rowIndex, colIndex)"
+                    (mouseup)="onMouseUp($event, { row: rowIndex, col: colIndex})"
+                    (mousedown)="onMouseDown($event, { row: rowIndex, col: colIndex})"
                     (drop)="onDrop($event)"
-                    [ngSrc]="getImage(rowIndex, colIndex)"
+                    [src]="getImage({ row: rowIndex, col: colIndex})"
                     draggable="false"
-                    fill
                 />
-                @if (getItem(rowIndex, colIndex)) {
+                @if (getItem({ row: rowIndex, col: colIndex})) {
                 <img
-                    [ngSrc]="getItemImage(rowIndex, colIndex)"
-                    [alt]="getItemImage(rowIndex, colIndex)"
+                    [ngSrc]="getItemImage({ row: rowIndex, col: colIndex})"
+                    [alt]="getItemImage({ row: rowIndex, col: colIndex})"
                     class="item-icon"
                     draggable="true"
-                    (dragstart)="onDragStart($event, rowIndex, colIndex, getId(rowIndex, colIndex), getItemDescription(rowIndex, colIndex))"
-                    (mouseup)="onMouseUp($event, rowIndex, colIndex)"
-                    (mousedown)="onMouseDown($event, rowIndex, colIndex)"
-                    [id]="getId(rowIndex, colIndex)"
+                    (dragstart)="onDragStart({event: $event, coords: {row: rowIndex, col: colIndex}, item: getId({ row: rowIndex, col: colIndex}), description: getItemDescription({ row: rowIndex, col: colIndex})})"
+                    (mouseup)="onMouseUp($event, { row: rowIndex, col: colIndex})"
+                    (mousedown)="onMouseDown($event, { row: rowIndex, col: colIndex})"
+                    [id]="getId({ row: rowIndex, col: colIndex})"
                     height="32"
                     width="32"
-                    [matTooltip] = "getItemDescription(rowIndex, colIndex)"
+                    [matTooltip] = "getItemDescription({ row: rowIndex, col: colIndex})"
                     matTooltipClass = "custom-tooltip"
                     [style.cursor] = "getCursorStyle()"
                     [matTooltipDisabled]="getIsTooltipVisible()"
@@ -55,3 +54,4 @@
     </div>
 </div>
 }
+

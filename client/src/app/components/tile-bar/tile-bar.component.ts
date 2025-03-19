@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES, TileTypes } from '@common/constants';
-import { GridService } from '@app/services/grid-service.service';
+import { DragDropService } from '@app/services/drag-drop/drag-drop.service';
+import { GridService } from '@app/services/grid-service/grid-service.service';
+import { PRELOAD_TILES, TILE_DESCRIPTIONS, TILE_IMAGES, TILES } from '@common/constants';
+import { TileTypes } from '@common/enums';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-tile-bar',
@@ -12,11 +14,12 @@ import { GridService } from '@app/services/grid-service.service';
     styleUrls: ['./tile-bar.component.scss'],
     imports: [CommonModule, MatTooltip, MatTooltipModule],
 })
-export class TileBarComponent implements OnInit {
+export class TileBarComponent implements OnInit, OnDestroy {
     readonly tiles = TILES.filter((tile) => !PRELOAD_TILES.includes(tile));
     readonly preloadTiles = PRELOAD_TILES;
     readonly tileDescriptions = TILE_DESCRIPTIONS;
-    protected _currentTileDescription = '';
+    private _currentTileDescription = '';
+    private destroy$ = new Subject<void>();
 
     constructor(
         private dragDropService: DragDropService,
@@ -29,12 +32,17 @@ export class TileBarComponent implements OnInit {
         this._currentTileDescription = value;
     }
     ngOnInit() {
-        this.dragDropService.isDragging$.subscribe((isDragging) => {
+        this.dragDropService.isDragging$.pipe(takeUntil(this.destroy$)).subscribe((isDragging) => {
             if (isDragging) {
                 this._currentTileDescription = '';
             }
             this.gridService.clickedTile = TileTypes.DEFAULT;
         });
+    }
+
+    ngOnDestroy() {
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
     getTileImage(tile: TileTypes): string {

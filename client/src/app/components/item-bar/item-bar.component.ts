@@ -1,11 +1,12 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { DragDropService } from '@app/services/drag-drop.service';
-import { ItemTypes } from '@common/constants';
-import { Grid } from '@common/interfaces';
-import { ItemService } from '@app/services/item.service';
-import { groupedItems, Item, ItemId, Section } from '@app/interfaces/items';
-import { GridService } from '@app/services/grid-service.service';
+import { DragDropService } from '@app/services/drag-drop/drag-drop.service';
+import { GridService } from '@app/services/grid-service/grid-service.service';
+import { ItemService } from '@app/services/item/item.service';
+import { GROUPED_ITEMS } from '@common/constants';
+import { ItemId, ItemTypes } from '@common/enums';
+import { Grid, Item, Section } from '@common/interfaces';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-item-bar',
@@ -14,30 +15,16 @@ import { GridService } from '@app/services/grid-service.service';
     styleUrls: ['./item-bar.component.scss'],
     imports: [MatTooltip],
 })
-export class ItemBarComponent implements OnInit {
-    protected readonly groupedItems = groupedItems;
+export class ItemBarComponent implements OnInit, OnDestroy {
+    protected readonly groupedItems = GROUPED_ITEMS;
+    private destroy$ = new Subject<void>();
     constructor(
         private dragDropService: DragDropService,
         private itemService: ItemService,
         private gridService: GridService,
     ) {
-        this.dragDropService.observeItemCounter().subscribe((itemCount) => {
-            if (itemCount === 0) {
-                this.itemService.updateItemStyles(itemCount === 0);
-            } else if (itemCount > 0) {
-                this.itemService.updateItemStyles(itemCount === 0);
-                const item = document.getElementById(ItemId.Item7) as HTMLElement;
-                this.dragDropService.setDraggable(item, true);
-            }
-        });
-        this.dragDropService.observeStartCounter().subscribe((startCount) => {
-            const item = document.getElementById(ItemId.ItemStartingPointRed) as HTMLElement;
-            if (startCount === 0) {
-                this.dragDropService.setDraggable(item, false);
-            } else if (startCount > 0) {
-                this.dragDropService.setDraggable(item, true);
-            }
-        });
+        this.itemCounter();
+        this.startCounter();
     }
 
     @HostListener('document:dragend', ['$event'])
@@ -52,6 +39,11 @@ export class ItemBarComponent implements OnInit {
             this.itemService.mapSize = +gameObject.gridSize;
             this.itemService.mode = gameObject.gameMode;
         }
+    }
+
+    ngOnDestroy() {
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
     onDragStart(event: DragEvent, item: string, itemDescription: string): void {
@@ -101,5 +93,34 @@ export class ItemBarComponent implements OnInit {
     }
     filterItemsByMapSize(items: Item[][]): Item[][] {
         return this.itemService.filterItemsByMapSize(items);
+    }
+    private startCounter() {
+        this.dragDropService
+            .observeStartCounter()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((startCount) => {
+                const item = document.getElementById(ItemId.ITEM_STARTING_POINT_RED) as HTMLElement;
+                if (item) {
+                    if (startCount === 0) {
+                        this.dragDropService.setDraggable(item, false);
+                    } else if (startCount > 0) {
+                        this.dragDropService.setDraggable(item, true);
+                    }
+                }
+            });
+    }
+    private itemCounter() {
+        this.dragDropService
+            .observeItemCounter()
+            .pipe(takeUntil(this.destroy$))
+            .subscribe((itemCount) => {
+                if (itemCount === 0) {
+                    this.itemService.updateItemStyles(itemCount === 0);
+                } else if (itemCount > 0) {
+                    this.itemService.updateItemStyles(itemCount === 0);
+                    const item = document.getElementById(ItemId.ITEM_7) as HTMLElement;
+                    if (item) this.dragDropService.setDraggable(item, true);
+                }
+            });
     }
 }

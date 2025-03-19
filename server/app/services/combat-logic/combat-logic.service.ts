@@ -1,0 +1,242 @@
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MAX_STAT } from '@common/constants';
+import { Actions, CombatResults, TileTypes } from '@common/enums';
+import { Player } from '@common/interfaces';
+import { Position } from '@common/types';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class CombatService {
+    constructor(private gameRoomService: GameRoomService) {}
+
+    handleStartCombat(playerId: string, roomId: string, target?: Player) {
+        if (target && target.id !== playerId) {
+            return this.startCombat(playerId, target.id, roomId);
+        } else {
+            return { message: 'No target found' };
+        }
+    }
+
+    startCombat(attackerId: string, defenderId: string, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const attacker = room.players.find((p) => p.id === attackerId);
+        const defender = room.players.find((p) => p.id === defenderId);
+        room.gameState = { players: [attacker, defender] };
+
+        const firstTurnPlayer =
+            attacker.stats.maxSpeed > defender.stats.maxSpeed
+                ? attackerId
+                : defender.stats.maxSpeed > attacker.stats.maxSpeed
+                ? defenderId
+                : attackerId;
+
+        const secondTurnPlayer = firstTurnPlayer === attackerId ? defenderId : attackerId;
+
+        room.gameState.combat = {
+            attacker: firstTurnPlayer,
+            defender: secondTurnPlayer,
+            turn: firstTurnPlayer,
+            initialStats: {
+                attacker: firstTurnPlayer === attackerId ? { ...attacker.stats } : { ...defender.stats },
+                defender: secondTurnPlayer === attackerId ? { ...attacker.stats } : { ...defender.stats },
+            },
+        };
+        this.isIce(attacker.id, roomId);
+        this.isIce(defender.id, roomId);
+
+        return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
+    }
+
+    findNextPlayerPosition(newStartingPosition: Position, roomId: string): Position | null {
+        if (!newStartingPosition) return null;
+        const players = this.gameRoomService.getPlayers(roomId);
+
+        const isCurrentPositionOccupied = players.some((p) => {
+            const cell = p.position;
+            return cell.x === newStartingPosition.x && cell.y === newStartingPosition.y;
+        });
+
+        if (!isCurrentPositionOccupied) {
+            return newStartingPosition;
+        }
+        const directions = [
+            { x: 1, y: 0 },
+            { x: -1, y: 0 },
+            { x: 0, y: 1 },
+            { x: 0, y: -1 },
+        ];
+
+        for (const direction of directions) {
+            const newX = newStartingPosition.x + direction.x;
+            const newY = newStartingPosition.y + direction.y;
+            if (this.isValidPosition(newX, newY, roomId)) {
+                const isOccupied = players.some((p) => {
+                    const cell = p.position;
+                    return cell.x === newX && cell.y === newY;
+                });
+
+                if (!isOccupied) {
+                    return { x: newX, y: newY };
+                }
+            }
+        }
+        return newStartingPosition;
+    }
+
+    processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const combat = room.gameState.combat;
+        if (!combat) {
+            return;
+        }
+
+        const attacker = room.players.find((p) => p.id === combat.attacker);
+        const defender = room.players.find((p) => p.id === combat.defender);
+
+        if (action === Actions.ATTACK) {
+            return this.handleAttack(attacker, defender, roomId);
+        } else if (action === Actions.ESCAPE) {
+            return this.handleEscape(attacker, defender, roomId);
+        }
+    }
+
+    handleAttack(attacker: Player, defender: Player, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const combat = room.gameState.combat;
+        const attackResult = this.attack(attacker, defender, roomId);
+        if (attackResult.attackResult > 0) {
+            defender.stats.life =
+                attackResult.attackResult > room.gameState.combat.initialStats.defender.life
+                    ? room.gameState.combat.initialStats.defender.life
+                    : attackResult.attackResult;
+
+            combat.attacker = defender.id;
+            combat.defender = attacker.id;
+            [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
+            combat.turn = defender.id;
+            return {
+                message: CombatResults.ATTACK_NOT_DEFEATED,
+                gameState: room.gameState,
+                damage: attackResult.damage,
+                diceAttack: attackResult.diceAttackValue,
+                diceDefense: attackResult.diceDefenseValue,
+            };
+        } else {
+            this.endCombat(roomId, attacker.id, defender.id);
+            attacker.victories += 1;
+            attacker.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
+            defender.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
+            return { message: CombatResults.ATTACK_DEFEATED, gameState: room.gameState };
+        }
+    }
+
+    handleEscape(attacker: Player, defender: Player, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const combat = room.gameState.combat;
+        const escapeCount = attacker.escapeAttempts > 0 ? attacker.escapeAttempts : MAX_ESCAPE_ATTEMPTS;
+        const escapeResult = this.escape();
+        attacker.escapeAttempts = escapeCount - 1;
+        if (escapeResult.success) {
+            attacker.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
+            defender.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
+            attacker.stats = combat.initialStats.attacker;
+            defender.stats = combat.initialStats.defender;
+            room.gameState.players = [attacker, defender];
+            this.endCombat(roomId, null, null);
+            return { message: CombatResults.ESCAPE_SUCCEEDED, gameState: room.gameState };
+        } else {
+            combat.attacker = defender.id;
+            combat.defender = attacker.id;
+            combat.turn = defender.id;
+            return { message: CombatResults.ESCAPE_FAILED, gameState: room.gameState };
+        }
+    }
+
+    private isValidPosition(x: number, y: number, roomId: string): boolean {
+        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize;
+        return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
+    }
+
+    private attack(attacker: Player, defender: Player, roomId: string) {
+        let attackResult = 0;
+        const room = this.gameRoomService.rooms.get(roomId);
+        const combat = room.gameState.combat;
+        const isDebug = room.isDebug;
+        const initialAttack = attacker.stats.attack;
+        const initialDefense = defender.stats.defense;
+        const initialDefenderLife = defender.stats.life;
+        const diceAttackValue = this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
+        const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);
+        const damage = diceDefenseValue + initialDefense - (diceAttackValue + initialAttack);
+        if (damage < 0) {
+            attackResult = initialDefenderLife + damage;
+        } else {
+            attackResult = initialDefenderLife;
+        }
+        return { damage, attackResult, diceAttackValue, diceDefenseValue };
+    }
+
+    private isIce(playerId: string, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const player = room.players.find((p) => p.id === playerId);
+
+        if (!player || player.isIceApplied) {
+            return;
+        }
+
+        const board = room.map.board;
+        for (const row of board) {
+            for (const cell of row) {
+                if (cell.tile === TileTypes.ICE && cell.player?.id === playerId) {
+                    player.stats.attack -= ICE_DEBUFF;
+                    player.stats.defense -= ICE_DEBUFF;
+                    player.isIceApplied = true;
+                    return;
+                }
+            }
+        }
+    }
+
+    private rollDice(numDice: number, isDebug: boolean, isAttack: boolean): number {
+        if (isDebug) {
+            if (isAttack) {
+                return MAX_STAT;
+            } else {
+                return 1;
+            }
+        }
+        return Math.floor(Math.random() * numDice) + 1;
+    }
+
+    private escape() {
+        const escapeChance = Math.random() < ESCAPE_PERCENTAGE;
+        return escapeChance ? { success: true } : { success: false };
+    }
+
+    private endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        const combat = room.gameState.combat;
+        room.gameState.combat = null;
+        room.players.forEach((player) => {
+            if (player.isIceApplied) {
+                player.stats.attack += ICE_DEBUFF;
+                player.stats.defense += ICE_DEBUFF;
+            }
+            player.isIceApplied = false;
+        });
+
+        if (combat && winnerId && loserId) {
+            const winner = room.players.find((p) => p.id === winnerId);
+            const loser = room.players.find((p) => p.id === loserId);
+            if (winner && loser) {
+                const initialAttackerStats = combat.initialStats.attacker;
+                const initialDefenderStats = combat.initialStats.defender;
+
+                winner.stats = initialAttackerStats;
+                loser.stats = initialDefenderStats;
+                room.gameState.players = [winner, loser];
+                room.gameState.combat = undefined;
+            }
+        }
+    }
+}

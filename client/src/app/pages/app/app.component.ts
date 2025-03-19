@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { HeaderComponent } from '@app/components/header/header.component';
+import { SocketService } from '@app/services/socket/socket.service';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -10,12 +11,19 @@ import { filter } from 'rxjs/operators';
     imports: [RouterOutlet, HeaderComponent],
     standalone: true,
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
     showHeader = true;
-    excludedRoutes = ['/home'];
-    constructor(private router: Router) {
+    excludedRoutes = ['/home', '/game'];
+    constructor(
+        private router: Router,
+        private socketService: SocketService,
+    ) {
         this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
             this.showHeader = !this.excludedRoutes.includes(this.router.url);
         });
+    }
+
+    ngOnInit() {
+        this.socketService.connect();
     }
 }

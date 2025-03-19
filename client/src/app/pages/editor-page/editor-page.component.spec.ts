@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EditorPageComponent } from './editor-page.component';
-import { GridService } from '@app/services/grid-service.service';
 import { DescriptionComponent } from '@app/components/description/description.component';
-import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
-import { ItemBarComponent } from '@app/components/item-bar/item-bar.component';
 import { GameGridComponent } from '@app/components/game-grid/game-grid.component';
+import { ItemBarComponent } from '@app/components/item-bar/item-bar.component';
+import { TileBarComponent } from '@app/components/tile-bar/tile-bar.component';
+import { GridService } from '@app/services/grid-service/grid-service.service';
+import { EditorPageComponent } from './editor-page.component';
 
 describe('EditorPageComponent', () => {
     let component: EditorPageComponent;

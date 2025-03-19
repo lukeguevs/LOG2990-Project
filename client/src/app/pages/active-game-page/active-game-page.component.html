@@ -1,0 +1,38 @@
+<div class="game-layout">
+    @if(isTurnPopupVisible){
+    <div class="gameInfoPopup">C'est à votre tour</div>
+    }
+    @if(isEndCombatPopupVisible){
+        <div class="gameInfoPopup">Fin du combat</div>
+    }
+
+    <app-vs-pop-up #vsPopup class="combat-pop-up"></app-vs-pop-up>
+
+    <div class="left-panel">
+        <app-player-panel class="player-panel"></app-player-panel>
+        <app-game-info class="game-info"></app-game-info>
+        <button class="button active-game" id="action" (click)="isAction()" 
+            [disabled]="!isMyTurn || !getAdjacentPlayerOrDoor() || !hasActionLeft() || isMoving"
+            [class.transparent]="!isMyTurn || !getAdjacentPlayerOrDoor() || !hasActionLeft() || isMoving">
+            Action
+        </button>
+        <button class="button active-game" id="finish" (click)="nextTurn()" 
+            [disabled]="!isMyTurn || isCombatStarted || isMoving"
+            [class.transparent]="!isMyTurn || isCombatStarted || isMoving">
+            Finir tour
+        </button>
+    </div>
+
+    <div class="main-grid">
+        <app-active-grid></app-active-grid>
+    </div>
+
+    <div class="right-panel">
+        <div class="chat-panel-container">
+            <app-game-chat class="chat-panel"></app-game-chat>
+        </div>
+        <app-player-list class="player-list-right"></app-player-list>
+        <app-timer [class.transparent]="!isMyTurn" class="timer"></app-timer>
+        <button class="button active-game" id="quit" (click)="quitGame()">Abandonner la partie</button>
+    </div>
+</div>

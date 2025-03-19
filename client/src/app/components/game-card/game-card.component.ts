@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
-import { Game } from '@common/interfaces';
+import { Game } from '@common/types';
 
 @Component({
     selector: 'app-game-card',

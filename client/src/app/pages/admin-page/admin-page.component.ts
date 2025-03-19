@@ -3,8 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/collapsible-menu.component';
 import { GameCardComponent } from '@app/components/game-card/game-card.component';
-import { AdminService } from '@app/services/admin-service';
-import { Game } from '@common/interfaces';
+import { AdminService } from '@app/services/admin-service/admin-service';
+import { Game } from '@common/types';
 
 @Component({
     selector: 'app-admin-page',
