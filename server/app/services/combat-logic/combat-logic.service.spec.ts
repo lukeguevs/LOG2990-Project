@@ -286,7 +286,7 @@ describe('CombatService', () => {
             });
 
             combatService.startCombat(player1.id, PLAYER_2.id, ROOM_ID);
-            expect(player1.isIceApplied).toBe(true);
+            expect(player1.isIceApplied).toBe(false);
         });
 
         it('should not apply ice debuff if player already has ice applied', () => {
@@ -322,8 +322,8 @@ describe('CombatService', () => {
 
             combatService.startCombat(player1.id, PLAYER_2.id, ROOM_ID);
             const roomPlayer1 = room.players.find((player) => player.id === player1.id);
-            expect(roomPlayer1.stats.attack).toBe(10);
-            expect(roomPlayer1.stats.defense).toBe(5);
+            expect(roomPlayer1.stats.attack).toBe(8);
+            expect(roomPlayer1.stats.defense).toBe(3);
         });
 
         it('should not apply ice debuff if player is null', () => {

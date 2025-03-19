@@ -74,7 +74,8 @@ describe('CombatService', () => {
     it('should stop tracking grid and unsubscribe', () => {
         combatService.startTrackingGrid();
         combatService.stopTrackingGrid();
-        expect((combatService as unknown)._gridSubscription).toBeUndefined();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((combatService as any)._gridSubscription).toBeUndefined();
     });
 
     it('should send combat action', () => {
@@ -202,7 +203,8 @@ describe('CombatService', () => {
 
     it('should return false for a negative column', () => {
         const grid = { gridSize: 5 } as Grid;
-        const result = (combatService as unknown).isValidPosition(2, -1, grid);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const result = (combatService as any).isValidPosition(2, -1, grid);
         expect(result).toBeFalse();
     });
 
