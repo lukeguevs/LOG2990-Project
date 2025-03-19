@@ -5,7 +5,7 @@ import { TurnService } from '@app/services/turns/turn-service';
 import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
 import { Actions, CombatResults, Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, Grid, MovePlayer, Path, Player, SocketPayload, ToggleDoor } from '@common/interfaces';
+import { CombatAction, GameState, Grid, MovePlayer, Path, Player, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
@@ -30,6 +30,7 @@ describe('GameLogicGateway', () => {
                     useValue: {
                         handleStartCombat: jest.fn(),
                         processCombatAction: jest.fn(),
+                        findNextPlayerPosition: jest.fn(),
                     },
                 },
                 {
@@ -43,6 +44,7 @@ describe('GameLogicGateway', () => {
                     provide: GameRoomService,
                     useValue: {
                         getPlayers: jest.fn(),
+                        rooms: new Map(),
                     },
                 },
                 {
@@ -62,9 +64,14 @@ describe('GameLogicGateway', () => {
         server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as unknown as Server;
         gateway.server = server;
         jest.spyOn(Logger.prototype, 'warn').mockImplementation(jest.fn());
-
-        mockGameRoomService.rooms.set('room1', MOCK_ROOM);
-        player = { id: 'player1', isHost: true, position: { x: 0, y: 0 }, lastDirection: Directions.RIGHT };
+        Object.defineProperty(mockGameRoomService, 'rooms', {
+            value: new Map([['room1', MOCK_ROOM]]),
+            writable: true,
+        });
+        Object.defineProperty(mockGameRoomService, 'getPlayers', {
+            value: jest.fn().mockReturnValue(MOCK_PLAYERS),
+        });
+        player = MOCK_PLAYERS[0];
         path = {
             positions: [
                 { x: 1, y: 0 },
@@ -107,50 +114,120 @@ describe('GameLogicGateway', () => {
     });
 
     describe('handleCombatAction', () => {
-        it('should emit CombatInitiated with the result from combatService', () => {
-            const data: CombatAction = {
-                playerId: 'player1',
-                roomId: 'room1',
-                action: Actions.ATTACK,
-            };
+        const mockGameState: GameState = {
+            players: MOCK_PLAYERS,
+            combat: undefined,
+        };
 
-            const result = {
-                message: CombatResults.TEST,
-                gameState: {
-                    players: MOCK_PLAYERS,
-                    combat: {
-                        attacker: 'player1',
-                        defender: 'player2',
-                        turn: 'yes',
-                        initialStats: {
-                            attacker: {
-                                life: 10,
-                                speed: 10,
-                                attack: 10,
-                                defense: 10,
-                                maxSpeed: 10,
-                                maxLife: 10,
-                            },
-                            defender: {
-                                life: 10,
-                                speed: 10,
-                                attack: 10,
-                                defense: 10,
-                                maxSpeed: 10,
-                                maxLife: 10,
-                            },
+        const resultWithCombat = {
+            message: CombatResults.TEST,
+            gameState: mockGameState,
+        };
+
+        const data: CombatAction = {
+            playerId: 'player1',
+            roomId: 'room1',
+            action: Actions.ATTACK,
+        };
+
+        const resultWithoutCombat = {
+            message: CombatResults.TEST,
+            gameState: {
+                players: MOCK_PLAYERS,
+                combat: {
+                    attacker: 'player1',
+                    defender: 'player2',
+                    turn: 'yes',
+                    initialStats: {
+                        attacker: {
+                            life: 10,
+                            speed: 10,
+                            attack: 10,
+                            defense: 10,
+                            maxSpeed: 10,
+                            maxLife: 10,
+                        },
+                        defender: {
+                            life: 10,
+                            speed: 10,
+                            attack: 10,
+                            defense: 10,
+                            maxSpeed: 10,
+                            maxLife: 10,
                         },
                     },
                 },
-            };
+            },
+        };
 
-            jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(result);
+        it('should emit CombatUpdate with the result from combatService', () => {
+            jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(resultWithoutCombat);
 
             gateway.handleCombatAction(data);
 
             expect(gateway['combatService'].processCombatAction).toHaveBeenCalledWith(data.action, data.roomId);
             expect(server.to).toHaveBeenCalledWith(data.roomId);
-            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, result);
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, resultWithoutCombat);
+        });
+
+        it('should set nextPosition to startingPoint when player.position equals player.startingPoint', () => {
+            MOCK_PLAYERS[1].position = { x: 1, y: 1 };
+            MOCK_PLAYERS[1].startingPoint = { x: 1, y: 1 };
+
+            resultWithCombat.gameState.players = MOCK_PLAYERS;
+
+            jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(resultWithCombat);
+
+            const emitCalls: [string, unknown][] = [];
+            server.emit = jest.fn((event: string, payload: unknown) => {
+                emitCalls.push([event, payload]);
+                return true;
+            });
+
+            gateway.handleCombatAction(data);
+            expect(emitCalls.length).toBe(2);
+
+            expect(emitCalls[0][0]).toBe(ActiveGameEvents.CombatUpdate);
+            expect(emitCalls[0][1]).toEqual(resultWithCombat);
+
+            expect(emitCalls[1][0]).toBe(ActiveGameEvents.PlayerNextPosition);
+            expect(emitCalls[1][1]).toEqual({
+                player: mockGameState.players[1],
+                nextPosition: undefined,
+            });
+        });
+
+        it('should call findNextPlayerPosition when player.position does not equal player.startingPoint', () => {
+            MOCK_PLAYERS[1].position = { x: 2, y: 2 };
+            MOCK_PLAYERS[1].startingPoint = { x: 1, y: 1 };
+
+            resultWithCombat.gameState.players = MOCK_PLAYERS;
+
+            jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(resultWithCombat);
+
+            const mockNextPosition = { x: 3, y: 3 };
+            jest.spyOn(gateway['combatService'], 'findNextPlayerPosition').mockReturnValue(mockNextPosition);
+
+            const emitCalls: [string, unknown][] = [];
+            server.emit = jest.fn((event: string, payload: unknown) => {
+                emitCalls.push([event, payload]);
+                return true;
+            });
+
+            gateway.handleCombatAction(data);
+
+            expect(gateway['combatService'].findNextPlayerPosition).toHaveBeenCalledWith(MOCK_PLAYERS[1].startingPoint, data.roomId);
+
+            expect(emitCalls.length).toBe(2);
+
+            expect(emitCalls[0][0]).toBe(ActiveGameEvents.CombatUpdate);
+            expect(emitCalls[0][1]).toEqual(resultWithCombat);
+
+            expect(emitCalls[1][0]).toBe(ActiveGameEvents.PlayerNextPosition);
+            expect(emitCalls[1][1]).toEqual({
+                player: resultWithCombat.gameState.players[1],
+                nextPosition: mockNextPosition,
+            });
         });
     });
 

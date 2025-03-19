@@ -50,7 +50,6 @@ describe('TimerGateway', () => {
 
     describe('handleStopTimer', () => {
         it('should call timerService.stopTimer with correct parameters', () => {
-            const stopTimerInfo: TimerInfo = { roomId: 'test-room' };
             gateway.handleStopTimer(client, timerInfo);
             expect(timerService.stopTimer).toHaveBeenCalledWith(timerInfo);
         });

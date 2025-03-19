@@ -13,13 +13,13 @@ import { Subscription } from 'rxjs';
     styleUrl: './combat-choice.component.scss',
 })
 export class CombatChoiceComponent implements OnInit, OnDestroy {
+    private _isFleeDisabled: boolean = false;
     private _isVisible: boolean = false;
     private _timeLeft: number = COMBAT_TURN_TIME;
     private _totalTime: number = COMBAT_TURN_TIME;
     private _timeSubscription!: Subscription;
     private _choicePopUpSubscription!: Subscription;
     private _escapePopUpSubscription!: Subscription;
-    isFleeDisabled: boolean = false;
 
     constructor(
         private timeService: TimeService,
@@ -27,6 +27,9 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
     ) {}
 
+    get isFleeDisabled(): boolean {
+        return this._isFleeDisabled;
+    }
     get isVisible(): boolean {
         return this._isVisible;
     }
@@ -46,7 +49,7 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
 
     listenerEscapes() {
         this._escapePopUpSubscription = this.combatService.cancelEscapes.subscribe(() => {
-            this.isFleeDisabled = true;
+            this._isFleeDisabled = true;
         });
     }
 
@@ -60,8 +63,8 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
                 this.attack();
             }
         });
-        const turnTime: number = this.isFleeDisabled ? REDUCED_COMBAT_TIME : COMBAT_TURN_TIME;
-        this._totalTime = this.isFleeDisabled ? REDUCED_COMBAT_TIME : COMBAT_TURN_TIME;
+        const turnTime: number = this._isFleeDisabled ? REDUCED_COMBAT_TIME : COMBAT_TURN_TIME;
+        this._totalTime = this._isFleeDisabled ? REDUCED_COMBAT_TIME : COMBAT_TURN_TIME;
         this.timeService.startTimer(turnTime, true);
         this._isVisible = true;
     }

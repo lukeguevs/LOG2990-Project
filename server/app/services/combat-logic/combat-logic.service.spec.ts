@@ -79,6 +79,7 @@ describe('CombatService', () => {
         });
 
         it('should handle escape action', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(ESCAPE_PERCENTAGE - 0.1);
             const result = combatService.processCombatAction(Actions.ESCAPE, ROOM_ID) as {
                 message: CombatResults;
@@ -86,6 +87,16 @@ describe('CombatService', () => {
             };
             expect([CombatResults.ESCAPE_SUCCEEDED, CombatResults.ESCAPE_FAILED]).toContain(result.message);
         });
+
+        it('should handle if combat is undefined', ()=>{
+
+            DEFAULT_ROOM_MOCK.gameState.combat = undefined;
+            const result = combatService.processCombatAction(Actions.ATTACK, ROOM_ID) as {
+                message: CombatResults;
+                gameState: GameState;
+            };
+            expect(result).toBeUndefined();
+        })
     });
 
     describe('handleAttack', () => {
@@ -157,6 +168,7 @@ describe('CombatService', () => {
         });
 
         it('should handle escape successfully', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(ESCAPE_PERCENTAGE - 0.1);
             const result = combatService.handleEscape(attacker, defender, ROOM_ID);
             expect(result.message).toBe(CombatResults.ESCAPE_SUCCEEDED);
@@ -195,6 +207,7 @@ describe('CombatService', () => {
         });
 
         it('should calculate attack result correctly', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(0.5);
 
             const result = combatService['attack'](attacker, defender, ROOM_ID);
@@ -340,29 +353,36 @@ describe('CombatService', () => {
 
     describe('rollDice', () => {
         it('should return MAX_STAT if debug mode is on and it is an attack', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const result = combatService['rollDice'](10, true, true);
             expect(result).toBe(MAX_STAT);
         });
 
         it('should return 1 if debug mode is on and it is not an attack', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const result = combatService['rollDice'](10, true, false);
             expect(result).toBe(1);
         });
 
         it('should return a random number between 1 and numDice if debug mode is off', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(0.5);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const result = combatService['rollDice'](10, false, true);
             expect(result).toBeGreaterThanOrEqual(1);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(result).toBeLessThanOrEqual(10);
         });
     });
 
     describe('escape', () => {
         it('should return success based on ESCAPE_PERCENTAGE', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(ESCAPE_PERCENTAGE - 0.1);
             const result = combatService['escape']();
             expect(result.success).toBe(true);
 
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(ESCAPE_PERCENTAGE + 0.1);
             const result2 = combatService['escape']();
             expect(result2.success).toBe(false);
@@ -394,7 +414,9 @@ describe('CombatService', () => {
 
             combatService['endCombat'](ROOM_ID, 'player1', 'player2');
             const roomPlayerWithIce = room.players.find((player) => player.id === playerWithIce.id);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(roomPlayerWithIce.stats.attack).toBe(10);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(roomPlayerWithIce.stats.defense).toBe(5);
             expect(roomPlayerWithIce.isIceApplied).toBe(false);
         });
@@ -421,6 +443,7 @@ describe('CombatService', () => {
         it('should return the same position if it is not occupied', () => {
             const newStartingPosition = { x: 1, y: 2 };
             const result = combatService.findNextPlayerPosition(newStartingPosition, ROOM_ID);
+            // eslint-disable-next-line max-lines
             expect(result).toEqual(newStartingPosition);
         });
 
@@ -443,7 +466,7 @@ describe('CombatService', () => {
             expect(combatService.findNextPlayerPosition(undefined, ROOM_ID)).toBeNull();
         });
 
-        it('should return the original position if all adjacent positions are occupied or invalid', () => {
+        it('should return a valid position even if some directions are out of bounds', () => {
             const newStartingPosition = { x: 0, y: 0 };
             const room = cloneDeep(DEFAULT_ROOM_MOCK);
             room.players.push(PLAYER_1);

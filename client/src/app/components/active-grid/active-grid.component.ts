@@ -1,4 +1,4 @@
-import { CommonModule, NgOptimizedImage, NgStyle } from '@angular/common';
+import { CommonModule, NgStyle } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { AlertService } from '@app/services/alert/alert.service';
@@ -17,7 +17,7 @@ import { Subject, Subscription, takeUntil } from 'rxjs';
     standalone: true,
     templateUrl: './active-grid.component.html',
     styleUrls: ['./active-grid.component.scss'],
-    imports: [NgStyle, NgOptimizedImage, CommonModule],
+    imports: [NgStyle, CommonModule],
 })
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
@@ -144,8 +144,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this.activeGridService.handleHovered(position);
     }
 
-    onTileUnhovered(event?: MouseEvent) {
-        this.activeGridService.handleUnhovered(event);
+    onTileUnhovered() {
+        this.activeGridService.handleUnhovered();
     }
 
     getReachableTile(position: Position) {
