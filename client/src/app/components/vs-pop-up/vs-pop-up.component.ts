@@ -49,30 +49,6 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
         return this._attackedPlayer;
     }
 
-    private updateEscapeAttempts(playerId: string): void {
-        if (this._combatInitiator?.id === playerId && this._attackedPlayer) {
-            this._attackedPlayer.escapeAttempts = (this._attackedPlayer.escapeAttempts ?? 2) - 1;
-        } else if (this._attackedPlayer?.id === playerId && this._combatInitiator) {
-            this._combatInitiator.escapeAttempts = (this._combatInitiator.escapeAttempts ?? 2) - 1;
-        }
-    }
-
-    private handleDiceRoll(defenseRoll: number, attackRoll: number, attackingPlayerId: string, defendingPlayerId: string): void {
-        if (defenseRoll && attackRoll) {
-            if (this._combatInitiator?.id === attackingPlayerId) {
-                this._initiatorDiceRoll = attackRoll;
-                this._attackedDiceRoll = defenseRoll;
-            }
-
-            if (this._attackedPlayer?.id === attackingPlayerId) {
-
-                this._initiatorDiceRoll = defenseRoll;
-                this._attackedDiceRoll = attackRoll;
-               
-            }
-        }
-    }
-
     initiateFight(): void {
         this._combatInitiator = this.combatService.combatInitiator;
         this._attackedPlayer = this.combatService.attackedPlayer;
@@ -98,18 +74,39 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-
         this.escapeAttemptsSubscription = this.combatService.escapeAttemptsUpdated.subscribe(({ playerId }) => {
             this.updateEscapeAttempts(playerId);
         });
 
-        this.diceRollSubscription = this.combatService.diceRoll.subscribe(({ defenseRoll, attackRoll, attackingPlayerId, defendingPlayerId }) => {
-            this.handleDiceRoll(defenseRoll, attackRoll,  defendingPlayerId, attackingPlayerId);
+        this.diceRollSubscription = this.combatService.diceRoll.subscribe(({ defenseRoll, attackRoll, defendingPlayerId }) => {
+            this.handleDiceRoll(defenseRoll, attackRoll, defendingPlayerId);
         });
     }
 
     ngOnDestroy(): void {
         this.escapeAttemptsSubscription?.unsubscribe();
         this.diceRollSubscription?.unsubscribe();
+    }
+
+    private updateEscapeAttempts(playerId: string): void {
+        if (this._combatInitiator?.id === playerId && this._attackedPlayer) {
+            this._attackedPlayer.escapeAttempts = (this._attackedPlayer.escapeAttempts ?? 2) - 1;
+        } else if (this._attackedPlayer?.id === playerId && this._combatInitiator) {
+            this._combatInitiator.escapeAttempts = (this._combatInitiator.escapeAttempts ?? 2) - 1;
+        }
+    }
+
+    private handleDiceRoll(defenseRoll: number, attackRoll: number, attackingPlayerId: string): void {
+        if (defenseRoll && attackRoll) {
+            if (this._combatInitiator?.id === attackingPlayerId) {
+                this._initiatorDiceRoll = attackRoll;
+                this._attackedDiceRoll = defenseRoll;
+            }
+
+            if (this._attackedPlayer?.id === attackingPlayerId) {
+                this._initiatorDiceRoll = defenseRoll;
+                this._attackedDiceRoll = attackRoll;
+            }
+        }
     }
 }

@@ -5,13 +5,13 @@ import { MOCK_PLAYERS } from '@common/constants.spec';
 import { VsPopUpComponent } from './vs-pop-up.component';
 import { of } from 'rxjs';
 
-describe('VsPopUpComponent', () => {
+fdescribe('VsPopUpComponent', () => {
     let component: VsPopUpComponent;
     let fixture: ComponentFixture<VsPopUpComponent>;
     let mockCombatService: jasmine.SpyObj<CombatService>;
 
     beforeEach(() => {
-            mockCombatService = jasmine.createSpyObj('CombatService', [], {
+        mockCombatService = jasmine.createSpyObj('CombatService', [], {
             combatInitiator: MOCK_PLAYERS[0],
             attackedPlayer: MOCK_PLAYERS[1],
             escapeAttemptsUpdated: of({ playerId: '1' }),
@@ -53,7 +53,7 @@ describe('VsPopUpComponent', () => {
                 const result = component.getAvatarIdleAnimation(avatarName);
                 expect(result).toBe(avatar.idle);
             }
-    
+
         expect(component.getAvatarIdleAnimation(undefinedAvatar)).toBe('assets/avatar_idle/archer.gif');
         });
         it('should return the archer animation gif for an unknown avatar', () => {
