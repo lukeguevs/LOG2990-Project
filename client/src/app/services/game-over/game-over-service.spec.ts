@@ -25,7 +25,7 @@ describe('GameOverService', () => {
         winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
         socketEventSubject = new Subject<any>();
 
-        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners']);
+        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners', 'freezeTurn']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'announceWinner']);
 
