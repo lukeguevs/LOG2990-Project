@@ -26,7 +26,7 @@ describe('TurnService', () => {
         mockPlayerService = jasmine.createSpyObj('PlayerService', [], {
             player: MOCK_PLAYERS[0],
             roomId: mockRoomId,
-            avatar: 'Archer'
+            avatar: ''
         });
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'notify']);
 
