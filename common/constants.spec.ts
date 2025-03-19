@@ -232,7 +232,7 @@ export const MOCK_PLAYERS: Player[] = [
 ];
 
 export const MOCK_COMBAT: Combat = {
-    attacker: 'player1',
+    attacker: 'player1000',
     defender: 'player2',
     turn: 'yes',
     initialStats: {
@@ -266,7 +266,7 @@ export const MOCK_ROOM: RoomData = {
     currentTurn: MOCK_PLAYERS[0],
     map:  {
         _id: 'string',
-        board: [[]],
+        board: GAME_DATA.board,
         description: 'string',
         gameMode: 'string',
         gridSize: 0,
