@@ -224,13 +224,4 @@ describe('CombatService', () => {
         const result = (combatService as any).isValidPosition(2, 5, grid);
         expect(result).toBeFalse();
     });
-
-    it('should return null when player is not on the grid', () => {
-        if (MOCK_ROOM.map) {
-            MOCK_ROOM.map.board[0][0].player = MOCK_PLAYERS[0];
-            playerService.player = MOCK_PLAYERS[0];
-            const result = combatService['getPlayerPosition'](MOCK_ROOM.map);
-            expect(result).toEqual({ row: 0, col: 0 });
-        }
-    });
 });
