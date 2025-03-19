@@ -164,6 +164,12 @@ describe('TurnService', () => {
     });
 
     it('should return the current player with getPlayer()', () => {
+        Object.defineProperty(mockPlayerService, 'player', {
+            get: () => mockPlayer,
+        });
+        Object.defineProperty(mockPlayerService, 'avatar', {
+            get: () => mockPlayer.avatar,
+        });
         const player = turnService.getPlayer() as Player;
         expect(player).toEqual(mockPlayer);
     });
@@ -184,10 +190,6 @@ describe('TurnService', () => {
     it('should notify when a turn update occurs', () => {
         triggerTurnUpdate(MOCK_PLAYERS[1]);
         expect(mockAlertService.notify).toHaveBeenCalledWith(`C'est le tour de ${MOCK_PLAYERS[1].name}!`);
-    });
-
-    it('should return the player from the player service', () => {
-        expect(turnService.getPlayer() as Player).toEqual(mockPlayer);
     });
 
     it('should update quittingPlayerId when a PlayerDisconnect event is received', (done) => {
@@ -214,9 +216,9 @@ describe('TurnService', () => {
     it('should start timer with 1 if timeLeft is 0', () => {
         mockTimeService.getTimeObservable.and.returnValue(of(0));
         mockTimeService.startTimer = jasmine.createSpy('startTimer');
-    
+
         turnService.unfreezeTurn(true);
-    
+
         expect(mockTimeService.startTimer).toHaveBeenCalledWith(1, true, true);
     });
 

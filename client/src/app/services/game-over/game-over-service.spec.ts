@@ -2,20 +2,21 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { SocketService } from '@app/services/socket/socket.service';
 import { AlertService } from '@app/services/alert/alert.service';
-import { GameOverService } from '@app/services/game-over/game-over-service'
+import { GameOverService } from '@app/services/game-over/game-over-service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatResults } from '@common/enums';
 import { CombatUpdate, Player } from '@common/interfaces';
 import { MOCK_PLAYERS } from '@common/constants.spec';
-import { TurnService } from '../turn/turn-service';
+import { TurnService } from '@app/services/turn/turn-service';
 
 describe('GameOverService', () => {
     let service: GameOverService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
-    let mockTurnService: jasmine.SpyObj<TurnService>
+    let mockTurnService: jasmine.SpyObj<TurnService>;
     let gameOverSubject: BehaviorSubject<ActiveGameEvents | undefined>;
     let winnerSubject: BehaviorSubject<Player | undefined>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let socketEventSubject: Subject<any>;
 
     const MOCK_PLAYER: Player = { id: 'player1', name: 'Player 1', victories: 3, isHost: false, position: { x: 0, y: 0 } };
@@ -23,6 +24,7 @@ describe('GameOverService', () => {
     beforeEach(() => {
         gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
         winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         socketEventSubject = new Subject<any>();
 
         mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners', 'freezeTurn']);
@@ -36,7 +38,7 @@ describe('GameOverService', () => {
                 GameOverService,
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: AlertService, useValue: mockAlertService },
-                { provide: TurnService, useValue: mockTurnService},
+                { provide: TurnService, useValue: mockTurnService },
             ],
         });
 
@@ -101,6 +103,7 @@ describe('GameOverService', () => {
         MOCK_PLAYERS[0].victories = 3;
         service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[0], MOCK_PLAYERS[0]);
 
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         tick(8000);
 
         expect(mockAlertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNÉ!!!');
@@ -108,9 +111,9 @@ describe('GameOverService', () => {
     }));
 
     it('should announce winner with other player winning', fakeAsync(() => {
-
         service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[1], MOCK_PLAYERS[0]);
 
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         tick(8000);
 
         expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, le gagnant est: Player 2!');
@@ -137,7 +140,6 @@ describe('GameOverService', () => {
     });
 
     it('should handle socket events and update state correctly', () => {
-
         service.init();
 
         const combatUpdateData: CombatUpdate = {
@@ -145,7 +147,7 @@ describe('GameOverService', () => {
             gameState: {
                 players: [MOCK_PLAYERS[0]],
             },
-            roomId: 'room1'
+            roomId: 'room1',
         };
 
         socketEventSubject.next(combatUpdateData);
@@ -155,18 +157,16 @@ describe('GameOverService', () => {
         });
 
         service.getWinner().subscribe((winner) => {
-            console.log(winner);
             expect(winner).toEqual(MOCK_PLAYERS[0]);
         });
-
     });
 
     it('should reset game over state', fakeAsync(() => {
-
         MOCK_PLAYERS[0].victories = 3;
 
         service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[0], MOCK_PLAYERS[0]);
 
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         tick(8000);
 
         expect(mockSocketService.disconnect).toHaveBeenCalled();

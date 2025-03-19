@@ -3,7 +3,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
-import { Actions, CombatResults, Directions, Players } from '@common/enums';
+import { Actions, CombatResults, Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, GameState, Grid, MovePlayer, Path, Player, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Logger } from '@nestjs/common';
@@ -114,7 +114,7 @@ describe('GameLogicGateway', () => {
     });
 
     describe('handleCombatAction', () => {
-        const mockGameState : GameState = {
+        const mockGameState: GameState = {
             players: MOCK_PLAYERS,
             combat: undefined,
         };
@@ -185,8 +185,6 @@ describe('GameLogicGateway', () => {
             });
 
             gateway.handleCombatAction(data);
-
-            const expectedNextPosition = resultWithCombat.gameState.players[1].startingPoint;
             expect(emitCalls.length).toBe(2);
 
             expect(emitCalls[0][0]).toBe(ActiveGameEvents.CombatUpdate);
@@ -200,35 +198,31 @@ describe('GameLogicGateway', () => {
         });
 
         it('should call findNextPlayerPosition when player.position does not equal player.startingPoint', () => {
-            
             MOCK_PLAYERS[1].position = { x: 2, y: 2 };
             MOCK_PLAYERS[1].startingPoint = { x: 1, y: 1 };
-        
+
             resultWithCombat.gameState.players = MOCK_PLAYERS;
-        
+
             jest.spyOn(gateway['combatService'], 'processCombatAction').mockReturnValue(resultWithCombat);
-        
+
             const mockNextPosition = { x: 3, y: 3 };
             jest.spyOn(gateway['combatService'], 'findNextPlayerPosition').mockReturnValue(mockNextPosition);
-        
+
             const emitCalls: [string, unknown][] = [];
             server.emit = jest.fn((event: string, payload: unknown) => {
                 emitCalls.push([event, payload]);
                 return true;
             });
-        
+
             gateway.handleCombatAction(data);
-        
-            expect(gateway['combatService'].findNextPlayerPosition).toHaveBeenCalledWith(
-                MOCK_PLAYERS[1].startingPoint,
-                data.roomId
-            );
+
+            expect(gateway['combatService'].findNextPlayerPosition).toHaveBeenCalledWith(MOCK_PLAYERS[1].startingPoint, data.roomId);
 
             expect(emitCalls.length).toBe(2);
-        
+
             expect(emitCalls[0][0]).toBe(ActiveGameEvents.CombatUpdate);
             expect(emitCalls[0][1]).toEqual(resultWithCombat);
-        
+
             expect(emitCalls[1][0]).toBe(ActiveGameEvents.PlayerNextPosition);
             expect(emitCalls[1][1]).toEqual({
                 player: resultWithCombat.gameState.players[1],

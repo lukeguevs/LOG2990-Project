@@ -79,8 +79,7 @@ export class TurnService implements OnDestroy {
     }
 
     getPlayer() {
-        const player = { ...this.playerService.player, avatar: this.playerService.avatar };
-        return player;
+        return { ...this.playerService.player, avatar: this.playerService.avatar };
     }
 
     isMyTurn(): boolean {

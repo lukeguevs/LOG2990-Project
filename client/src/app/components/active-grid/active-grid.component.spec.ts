@@ -289,17 +289,9 @@ describe('ActiveGridComponent', () => {
     });
 
     it('should call activeGridService.handleUnhovered with the event if provided', () => {
-        const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
-
-        component.onTileUnhovered(mockEvent);
-
-        expect(activeGridServiceMock.handleUnhovered).toHaveBeenCalledWith(mockEvent);
-    });
-
-    it('should call activeGridService.handleUnhovered with undefined if no event is provided', () => {
         component.onTileUnhovered();
 
-        expect(activeGridServiceMock.handleUnhovered).toHaveBeenCalledWith(undefined);
+        expect(activeGridServiceMock.handleUnhovered).toHaveBeenCalledWith();
     });
 
     it('should freeze the turn and send combat init', () => {

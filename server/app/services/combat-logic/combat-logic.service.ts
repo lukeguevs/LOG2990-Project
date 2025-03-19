@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MAX_STAT, WINNING_CONDITION } from '@common/constants';
+import { ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MAX_STAT } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
@@ -11,8 +11,7 @@ export class CombatService {
 
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
         if (target && target.id !== playerId) {
-            const result = this.startCombat(playerId, target.id, roomId);
-            return result;
+            return this.startCombat(playerId, target.id, roomId);
         } else {
             return { message: 'No target found' };
         }
@@ -49,16 +48,17 @@ export class CombatService {
     }
 
     findNextPlayerPosition(newStartingPosition: Position, roomId: string): Position | null {
-        console.log('findNextPlayerPosition called with', newStartingPosition);
         if (!newStartingPosition) return null;
         const players = this.gameRoomService.getPlayers(roomId);
 
-        const isCurrentPositionOccupied = players.some((p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y);
+        const isCurrentPositionOccupied = players.some((p) => {
+            const cell = p.position;
+            return cell.x === newStartingPosition.x && cell.y === newStartingPosition.y;
+        });
 
         if (!isCurrentPositionOccupied) {
             return newStartingPosition;
         }
-
         const directions = [
             { x: 1, y: 0 },
             { x: -1, y: 0 },
@@ -69,9 +69,11 @@ export class CombatService {
         for (const direction of directions) {
             const newX = newStartingPosition.x + direction.x;
             const newY = newStartingPosition.y + direction.y;
-
             if (this.isValidPosition(newX, newY, roomId)) {
-                const isOccupied = players.some((p) => p.position?.x === newX && p.position?.y === newY);
+                const isOccupied = players.some((p) => {
+                    const cell = p.position;
+                    return cell.x === newX && cell.y === newY;
+                });
 
                 if (!isOccupied) {
                     return { x: newX, y: newY };
@@ -79,11 +81,6 @@ export class CombatService {
             }
         }
         return newStartingPosition;
-    }
-
-    private isValidPosition(x: number, y: number, roomId: string): boolean {
-        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize;
-        return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
@@ -153,6 +150,11 @@ export class CombatService {
             combat.turn = defender.id;
             return { message: CombatResults.ESCAPE_FAILED, gameState: room.gameState };
         }
+    }
+
+    private isValidPosition(x: number, y: number, roomId: string): boolean {
+        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize;
+        return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
     private attack(attacker: Player, defender: Player, roomId: string) {
@@ -226,9 +228,6 @@ export class CombatService {
         if (combat && winnerId && loserId) {
             const winner = room.players.find((p) => p.id === winnerId);
             const loser = room.players.find((p) => p.id === loserId);
-            if (winner.victories >= WINNING_CONDITION) {
-                room.gameState.combat.finished = true;
-            }
             if (winner && loser) {
                 const initialAttackerStats = combat.initialStats.attacker;
                 const initialDefenderStats = combat.initialStats.defender;
