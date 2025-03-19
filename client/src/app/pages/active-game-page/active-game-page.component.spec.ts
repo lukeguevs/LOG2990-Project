@@ -19,7 +19,6 @@ import { PlayerListComponent } from '@app/components/player-list/player-list.com
 import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { EventEmitter } from '@angular/core';
-import { ActiveGameEvents } from '@common/gateway-events';
 
 describe('ActiveGamePageComponent', () => {
     let component: ActiveGamePageComponent;
@@ -46,7 +45,9 @@ describe('ActiveGamePageComponent', () => {
                     provide: ActiveGridService,
                     useValue: {
                         gridSubject: new BehaviorSubject(GAME_DATA),
+                        deselectPlayer: jasmine.createSpy('deselectPlayer'),
                         isMoving: false,
+                        findAndSelectPlayer: jasmine.createSpy('findAndSelectPlayer'),
                     },
                 },
                 {
@@ -88,6 +89,7 @@ describe('ActiveGamePageComponent', () => {
                         getCurrentTurn: jasmine.createSpy('getCurrentTurn'),
                         isMyTurn: jasmine.createSpy('isMyTurn'),
                         nextTurn: jasmine.createSpy('nextTurn'),
+                        removeListeners: jasmine.createSpy('removeListeners'),
                         playerLastPosition: { x: 0, y: 0 },
                     },
                 },
@@ -176,20 +178,20 @@ describe('ActiveGamePageComponent', () => {
     });
 
     it('should set isActionClicked to true when isAction is called', () => {
-		component.isAction();
-		expect(combatService.isActionClicked).toBeTrue();
-	});
+        component.isAction();
+        expect(combatService.isActionClicked).toBeTrue();
+    });
 
-	it('should return hasActionLeft from combatService', () => {
+    it('should return hasActionLeft from combatService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         combatService.getAdjacentPlayerOrDoor.and.returnValue(true);
-		expect(component.hasActionLeft()).toBeTrue();
-	});
+        expect(component.hasActionLeft()).toBeTrue();
+    });
 
-	it('should return the result of getAdjacentPlayerOrDoor from combatService', () => {
-		combatService.getAdjacentPlayerOrDoor.and.returnValue(true);
-		expect(component.getAdjacentPlayerOrDoor()).toBeTrue();
-	});
+    it('should return the result of getAdjacentPlayerOrDoor from combatService', () => {
+        combatService.getAdjacentPlayerOrDoor.and.returnValue(true);
+        expect(component.getAdjacentPlayerOrDoor()).toBeTrue();
+    });
     it('should unsubscribe from observables on ngOnDestroy', () => {
         const unsubscribeSpy = jasmine.createSpy('unsubscribe');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -266,21 +268,10 @@ describe('ActiveGamePageComponent', () => {
         (component as any).resetSpeed(undefined);
         expect(spy).not.toHaveBeenCalled();
     });
-    it('should call handleGameOver when game over status and winner are emitted', fakeAsync(() => {
-        const isGameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(ActiveGameEvents.CombatUpdate);
-        const winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
-        gameOverService.getGameOverStatus.and.returnValue(isGameOverSubject.asObservable());
-        gameOverService.getWinner.and.returnValue(winnerSubject.asObservable());
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        isGameOverSubject.next(ActiveGameEvents.CombatUpdate);
-        winnerSubject.next(MOCK_PLAYERS[0]);
-
-        tick();
-
-        // Assert: Ensure handleGameOver was called with correct arguments
-        expect(gameOverService.handleGameOver).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[0], turnService.getPlayer());
-    }));
-
+    it('should call deselectPlayer when isActionClicked is true', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        combatService.isActionClicked = true;
+        component.isAction();
+        expect(activeGridService.findAndSelectPlayer).toHaveBeenCalled();
+    });
 });

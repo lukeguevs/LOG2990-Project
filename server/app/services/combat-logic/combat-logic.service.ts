@@ -7,9 +7,7 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class CombatService {
-    constructor(
-        private gameRoomService: GameRoomService,
-    ) {}
+    constructor(private gameRoomService: GameRoomService) {}
 
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
         if (target && target.id !== playerId) {
@@ -51,32 +49,30 @@ export class CombatService {
     }
 
     findNextPlayerPosition(newStartingPosition: Position, roomId: string): Position | null {
+        console.log('findNextPlayerPosition called with', newStartingPosition);
         if (!newStartingPosition) return null;
         const players = this.gameRoomService.getPlayers(roomId);
 
+        const isCurrentPositionOccupied = players.some((p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y);
 
-        const isCurrentPositionOccupied = players.some(
-            (p) => p.position?.x === newStartingPosition.x && p.position?.y === newStartingPosition.y
-        );
-    
         if (!isCurrentPositionOccupied) {
             return newStartingPosition;
         }
-    
+
         const directions = [
             { x: 1, y: 0 },
             { x: -1, y: 0 },
             { x: 0, y: 1 },
             { x: 0, y: -1 },
         ];
-    
-        for (let direction of directions) {
-            let newX = newStartingPosition.x + direction.x;
-            let newY = newStartingPosition.y + direction.y;
-    
+
+        for (const direction of directions) {
+            const newX = newStartingPosition.x + direction.x;
+            const newY = newStartingPosition.y + direction.y;
+
             if (this.isValidPosition(newX, newY, roomId)) {
                 const isOccupied = players.some((p) => p.position?.x === newX && p.position?.y === newY);
-    
+
                 if (!isOccupied) {
                     return { x: newX, y: newY };
                 }
@@ -86,28 +82,28 @@ export class CombatService {
     }
 
     private isValidPosition(x: number, y: number, roomId: string): boolean {
-        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize
+        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize;
         return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
-        if(!combat){return;}
+        if (!combat) {
+            return;
+        }
 
         const attacker = room.players.find((p) => p.id === combat.attacker);
         const defender = room.players.find((p) => p.id === combat.defender);
 
         if (action === Actions.ATTACK) {
-            return this.handleAttack(attacker,defender,roomId);
-           
+            return this.handleAttack(attacker, defender, roomId);
         } else if (action === Actions.ESCAPE) {
-            return this.handleEscape(attacker,defender,roomId);
+            return this.handleEscape(attacker, defender, roomId);
         }
-
     }
 
-    handleAttack(attacker: Player, defender: Player, roomId:string){
+    handleAttack(attacker: Player, defender: Player, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
         const attackResult = this.attack(attacker, defender, roomId);
@@ -137,7 +133,7 @@ export class CombatService {
         }
     }
 
-    handleEscape(attacker:Player, defender:Player, roomId:string){
+    handleEscape(attacker: Player, defender: Player, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
         const escapeCount = attacker.escapeAttempts > 0 ? attacker.escapeAttempts : MAX_ESCAPE_ATTEMPTS;
@@ -181,19 +177,19 @@ export class CombatService {
     private isIce(playerId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-    
+
         if (!player || player.isIceApplied) {
-            return; 
+            return;
         }
-    
+
         const board = room.map.board;
         for (const row of board) {
             for (const cell of row) {
                 if (cell.tile === TileTypes.ICE && cell.player?.id === playerId) {
                     player.stats.attack -= ICE_DEBUFF;
                     player.stats.defense -= ICE_DEBUFF;
-                    player.isIceApplied = true; 
-                    return; 
+                    player.isIceApplied = true;
+                    return;
                 }
             }
         }
@@ -243,9 +239,5 @@ export class CombatService {
                 room.gameState.combat = undefined;
             }
         }
-        
-        
     }
-
-
 }

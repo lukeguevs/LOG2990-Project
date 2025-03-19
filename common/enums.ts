@@ -94,6 +94,7 @@ export enum CombatResults {
     ESCAPE_SUCCEEDED = 'escapeSucceeded',
     ESCAPE_FAILED = 'escapeFailed',
     NO_MORE_ESCAPES = 'noMoreEscapes',
-    COMBAT_STARTED = 'combatStarted'
+    COMBAT_STARTED = 'combatStarted',
+    TEST = 'test',
 
 }
