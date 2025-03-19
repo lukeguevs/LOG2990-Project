@@ -38,13 +38,13 @@ export class GameLogicGateway {
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
         if ('gameState' in result) {
-            if(result.gameState?.combat === undefined){
-            const player = result.gameState.players[1];
-            const nextPosition =
-                player.position === player.startingPoint
-                    ? player.startingPoint
-                    : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
-            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
+            if (result.gameState?.combat === undefined) {
+                const player = result.gameState.players[1];
+                const nextPosition =
+                    player.position === player.startingPoint
+                        ? player.startingPoint
+                        : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
+                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
             }
         }
     }

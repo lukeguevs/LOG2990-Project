@@ -88,15 +88,14 @@ describe('CombatService', () => {
             expect([CombatResults.ESCAPE_SUCCEEDED, CombatResults.ESCAPE_FAILED]).toContain(result.message);
         });
 
-        it('should handle if combat is undefined', ()=>{
-
+        it('should handle if combat is undefined', () => {
             DEFAULT_ROOM_MOCK.gameState.combat = undefined;
             const result = combatService.processCombatAction(Actions.ATTACK, ROOM_ID) as {
                 message: CombatResults;
                 gameState: GameState;
             };
             expect(result).toBeUndefined();
-        })
+        });
     });
 
     describe('handleAttack', () => {
@@ -175,6 +174,7 @@ describe('CombatService', () => {
         });
 
         it('should handle escape failure', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(ESCAPE_PERCENTAGE + 0.1);
             const result = combatService.handleEscape(attacker, defender, ROOM_ID);
             expect(result.message).toBe(CombatResults.ESCAPE_FAILED);
@@ -182,9 +182,6 @@ describe('CombatService', () => {
     });
 
     describe('attack', () => {
-        let attacker: Player;
-        let defender: Player;
-
         beforeEach(() => {
             attacker = cloneDeep(PLAYER_1);
             defender = cloneDeep(PLAYER_2);
@@ -218,6 +215,7 @@ describe('CombatService', () => {
         });
 
         it('should calculate negative damage correctly', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValueOnce(0.9).mockReturnValueOnce(0.1);
 
             const result = combatService['attack'](attacker, defender, ROOM_ID);
@@ -259,7 +257,9 @@ describe('CombatService', () => {
 
             combatService.startCombat(player1.id, PLAYER_2.id, ROOM_ID);
             const roomPlayer1 = room.players.find((player) => player.id === player1.id);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(roomPlayer1.stats.attack).toBe(10);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(roomPlayer1.stats.defense).toBe(5);
         });
         it('should apply ice debuff if player is on ice tile', () => {
@@ -322,7 +322,9 @@ describe('CombatService', () => {
 
             combatService.startCombat(player1.id, PLAYER_2.id, ROOM_ID);
             const roomPlayer1 = room.players.find((player) => player.id === player1.id);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(roomPlayer1.stats.attack).toBe(8);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(roomPlayer1.stats.defense).toBe(3);
         });
 
@@ -404,6 +406,7 @@ describe('CombatService', () => {
                         turn: 'player1',
                         initialStats: {
                             attacker: { ...playerWithIce.stats },
+                            // eslint-disable-next-line max-lines
                             defender: { ...PLAYER_2.stats },
                         },
                     },
@@ -435,6 +438,7 @@ describe('CombatService', () => {
 
             combatService['endCombat'](ROOM_ID, null, null);
             const roomPlayerWithIce = room.players.find((player) => player.id === playerWithIce.id);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(roomPlayerWithIce.stats.attack).toBe(12);
         });
     });
@@ -443,7 +447,6 @@ describe('CombatService', () => {
         it('should return the same position if it is not occupied', () => {
             const newStartingPosition = { x: 1, y: 2 };
             const result = combatService.findNextPlayerPosition(newStartingPosition, ROOM_ID);
-            // eslint-disable-next-line max-lines
             expect(result).toEqual(newStartingPosition);
         });
 
