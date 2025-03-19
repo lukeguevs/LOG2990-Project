@@ -13,7 +13,7 @@ import { Position } from '@common/types';
 import { BehaviorSubject, of, Subject, Subscription } from 'rxjs';
 import { ActiveGridComponent } from './active-grid.component';
 
-fdescribe('ActiveGridComponent', () => {
+describe('ActiveGridComponent', () => {
     let component: ActiveGridComponent;
     let fixture: ComponentFixture<ActiveGridComponent>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
