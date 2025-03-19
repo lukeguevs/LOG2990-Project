@@ -460,8 +460,8 @@ describe('ActiveGridService', () => {
     });
 
     describe('selectPlayer', () => {
-        let mockGridTest: Grid;
-        const mockPlayerTest = { id: 'player1', stats: { speed: 2 } as Stats } as Player;
+        let mockGridTest = GAME_DATA as Grid;
+        const mockPlayerTest = { id: 'player1', stats: { speed: 1, maxSpeed: 2 } as Stats } as Player;
         const mockPosition: Position = { x: 0, y: 0 };
 
         beforeEach(() => {
@@ -490,14 +490,13 @@ describe('ActiveGridService', () => {
         });
 
         it('should reset the player speed to maxSpeed if it is the first move', () => {
-            mockGrid.board[0][0].player = mockPlayerTest;
+            mockGridTest.board[0][0].player = mockPlayerTest;
+
             service['_gridSubject'].next(mockGridTest);
-
             service['isFirstMove'] = true;
+            service['selectPlayer']({ x: 0, y: 0 });
 
-            service['selectPlayer'](mockPosition);
-
-            expect(mockGrid.board[0][0].player?.stats?.speed).toBe(2);
+            expect(mockGridTest.board[0][0].player?.stats?.speed).toBe(2);
             expect(service['isFirstMove']).toBeFalse();
             expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayerTest);
         });
