@@ -28,9 +28,11 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
     get attackedDiceRoll(): number | string {
         return this._attackedDiceRoll;
     }
+
     get initiatorDiceRoll(): number | string {
         return this._initiatorDiceRoll;
     }
+
     get backgroundPath(): string {
         return this._fireBackgroundPath;
     }
@@ -63,8 +65,10 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
             }
 
             if (this._attackedPlayer?.id === attackingPlayerId) {
+
                 this._initiatorDiceRoll = defenseRoll;
                 this._attackedDiceRoll = attackRoll;
+               
             }
         }
     }
@@ -94,19 +98,17 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        console.log('JE SUIS CONSTRUIT WHAAAAT');
 
         this.escapeAttemptsSubscription = this.combatService.escapeAttemptsUpdated.subscribe(({ playerId }) => {
             this.updateEscapeAttempts(playerId);
         });
 
         this.diceRollSubscription = this.combatService.diceRoll.subscribe(({ defenseRoll, attackRoll, attackingPlayerId, defendingPlayerId }) => {
-            this.handleDiceRoll(defenseRoll, attackRoll, attackingPlayerId, defendingPlayerId);
+            this.handleDiceRoll(defenseRoll, attackRoll,  defendingPlayerId, attackingPlayerId);
         });
     }
 
     ngOnDestroy(): void {
-        console.log('g ete appele');
         this.escapeAttemptsSubscription?.unsubscribe();
         this.diceRollSubscription?.unsubscribe();
     }
