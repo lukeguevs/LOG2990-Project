@@ -187,8 +187,7 @@ export class CombatService {
         const board = room.map.board;
         for (const row of board) {
             for (const cell of row) {
-                const player = cell.player;
-                if (cell.tile === TileTypes.ICE && player.id === playerId) {
+                if (cell.tile === TileTypes.ICE && cell.player?.id === playerId) {
                     player.stats.attack -= ICE_DEBUFF;
                     player.stats.defense -= ICE_DEBUFF;
                     player.isIceApplied = true;
