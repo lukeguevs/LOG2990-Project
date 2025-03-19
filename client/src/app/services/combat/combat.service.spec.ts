@@ -10,8 +10,6 @@ import { CombatUpdate, Grid, ToggleDoor } from '@common/interfaces';
 import { BehaviorSubject, of } from 'rxjs';
 import { CombatService } from './combat.service';
 
-
-
 describe('CombatService', () => {
     let combatService: CombatService;
     let activeGridService: jasmine.SpyObj<ActiveGridService>;
@@ -24,11 +22,9 @@ describe('CombatService', () => {
 
     const mockGridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
 
-
     const mockPlayer = MOCK_PLAYERS[0];
 
     beforeEach(() => {
-
         const mockGrid = MOCK_ROOM.map;
         const mockGridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
         const mockPlayer = MOCK_PLAYERS[0];
@@ -36,12 +32,12 @@ describe('CombatService', () => {
             grid$: mockGridSubject.asObservable(),
         });
 
-        playerService= jasmine.createSpyObj('PlayerService', ['getPlayers'], {
+        playerService = jasmine.createSpyObj('PlayerService', ['getPlayers'], {
             player: mockPlayer,
         });
         playerService.getPlayers.and.returnValue(of([mockPlayer]));
 
-        socketService= jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off']);
+        socketService = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off']);
 
         turnService = jasmine.createSpyObj('TurnService', ['getCurrentTurn', 'isMyTurn', 'nextTurn', 'unfreezeTurn'], {
             onNewTurn: new BehaviorSubject<void>(undefined),
@@ -72,13 +68,13 @@ describe('CombatService', () => {
     it('should start tracking grid and check adjacent players or doors', () => {
         combatService.startTrackingGrid();
         expect(mockGridSubject.value).toEqual(mockGrid);
-        expect(combatService['_isAction']).toBe(false); 
+        expect(combatService['_isAction']).toBe(false);
     });
 
     it('should stop tracking grid and unsubscribe', () => {
         combatService.startTrackingGrid();
         combatService.stopTrackingGrid();
-        expect((combatService as any)._gridSubscription).toBeUndefined();
+        expect((combatService as unknown)._gridSubscription).toBeUndefined();
     });
 
     it('should send combat action', () => {
@@ -125,7 +121,7 @@ describe('CombatService', () => {
                 players: [mockPlayer],
                 combat: MOCK_COMBAT,
             },
-            roomId: 'room1'
+            roomId: 'room1',
         };
         combatService.onCombatUpdate();
         socketService.on.calls.argsFor(0)[1](combatUpdate);
@@ -139,13 +135,12 @@ describe('CombatService', () => {
                 players: [mockPlayer],
                 combat: MOCK_COMBAT,
             },
-            roomId: 'room1'
+            roomId: 'room1',
         };
         combatService.onCombatStarted();
         socketService.on.calls.argsFor(0)[1](combatUpdate);
         expect(combatService['_combatInitiator']).toEqual(mockPlayer);
     });
-    
 
     it('should handle player disconnect', async () => {
         const combatUpdate: CombatUpdate = {
@@ -154,7 +149,7 @@ describe('CombatService', () => {
                 players: [mockPlayer],
                 combat: MOCK_COMBAT,
             },
-            roomId: 'room1'
+            roomId: 'room1',
         };
         (combatService as CombatService)['_combatUpdateData'] = combatUpdate;
         (combatService as CombatService).onPlayerDisconnect();
@@ -163,10 +158,10 @@ describe('CombatService', () => {
     });
 
     it('should check turn after combat ends', async () => {
-        const otherPlayer = MOCK_PLAYERS[2]
+        const otherPlayer = MOCK_PLAYERS[2];
 
         turnService.getCurrentTurn.and.returnValue(of(otherPlayer));
-        
+
         const combatUpdate: CombatUpdate = {
             message: CombatResults.ATTACK_DEFEATED,
             gameState: {
@@ -175,9 +170,9 @@ describe('CombatService', () => {
             },
             roomId: 'room1',
         };
-        
+
         await combatService.checkTurn(combatUpdate);
-        
+
         expect(turnService.nextTurn).toHaveBeenCalled();
     });
 
@@ -197,27 +192,27 @@ describe('CombatService', () => {
         const result = (combatService as any).isValidPosition(2, 3, grid);
         expect(result).toBeTrue();
     });
-    
+
     it('should return false for a negative row', () => {
         const grid = { gridSize: 5 } as Grid;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const result = (combatService as any).isValidPosition(-1, 3, grid);
         expect(result).toBeFalse();
     });
-    
+
     it('should return false for a negative column', () => {
         const grid = { gridSize: 5 } as Grid;
-        const result = (combatService as any).isValidPosition(2, -1, grid);
+        const result = (combatService as unknown).isValidPosition(2, -1, grid);
         expect(result).toBeFalse();
     });
-    
+
     it('should return false for row out of bounds', () => {
         const grid = { gridSize: 5 } as Grid;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const result = (combatService as any).isValidPosition(5, 3, grid);
         expect(result).toBeFalse();
     });
-    
+
     it('should return false for column out of bounds', () => {
         const grid = { gridSize: 5 } as Grid;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

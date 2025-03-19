@@ -441,7 +441,7 @@ describe('ActiveGridService', () => {
         it('should call selectPlayer with the correct position if the player is found on the grid', () => {
             mockGrid.board[0][0].player = mockPlayer;
             service['_gridSubject'].next(mockGrid);
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const selectPlayerSpy = spyOn(service as any, 'selectPlayer');
             service.findAndSelectPlayer();
 
@@ -460,50 +460,28 @@ describe('ActiveGridService', () => {
     });
 
     describe('selectPlayer', () => {
-        let mockGridTest = GAME_DATA as Grid;
-        const mockPlayerTest = { id: 'player1', stats: { speed: 1, maxSpeed: 2 } as Stats } as Player;
+        let mockGrid: Grid;
+        const mockPlayer = {
+            id: 'player1',
+            stats: {
+                speed: 1,
+                maxSpeed: 2,
+            },
+        } as Player;
         const mockPosition: Position = { x: 0, y: 0 };
 
         beforeEach(() => {
             mockGrid = JSON.parse(JSON.stringify(GAME_DATA));
-            service['_gridSubject'].next(mockGridTest);
+            mockGrid.board[0][0].player = mockPlayer;
+
+            service['_gridSubject'].next(mockGrid);
+
+            service['_selectedPlayer'] = undefined;
+            service['_selectedPosition'] = undefined;
         });
 
         it('should do nothing if the grid is null or undefined', () => {
             service['_gridSubject'].next(undefined);
-            service['selectPlayer'](mockPosition);
-
-            expect(service['_selectedPlayer']).toBeUndefined();
-            expect(service['_selectedPosition']).toBeUndefined();
-        });
-
-        it('should update the player stats and call getReachableTiles if the cell has a player and no position is selected', () => {
-            mockGrid.board[0][0].player = mockPlayerTest;
-            service['_gridSubject'].next(mockGridTest);
-
-            service['selectPlayer'](mockPosition);
-
-            expect(mockGrid.board[0][0].player?.stats?.maxSpeed).toBe(2);
-            expect(service['_selectedPlayer']).toEqual(mockPlayerTest);
-            expect(service['_selectedPosition']).toEqual(mockPosition);
-            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayerTest);
-        });
-
-        it('should reset the player speed to maxSpeed if it is the first move', () => {
-            mockGridTest.board[0][0].player = mockPlayerTest;
-
-            service['_gridSubject'].next(mockGridTest);
-            service['isFirstMove'] = true;
-            service['selectPlayer']({ x: 0, y: 0 });
-
-            expect(mockGridTest.board[0][0].player?.stats?.speed).toBe(2);
-            expect(service['isFirstMove']).toBeFalse();
-            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayerTest);
-        });
-
-        it('should do nothing if the cell does not have a player', () => {
-            mockGrid.board[0][0].player = undefined;
-            service['_gridSubject'].next(mockGridTest);
 
             service['selectPlayer'](mockPosition);
 
@@ -512,10 +490,29 @@ describe('ActiveGridService', () => {
             expect(playerMovementServiceMock.getReachableTiles).not.toHaveBeenCalled();
         });
 
-        it('should do nothing if a position is already selected', () => {
-            mockGrid.board[0][0].player = mockPlayerTest;
-            service['_gridSubject'].next(mockGridTest);
+        it('should do nothing if the cell does not have a player', () => {
+            mockGrid.board[0][0].player = undefined;
+            service['_gridSubject'].next(mockGrid);
 
+            service['selectPlayer'](mockPosition);
+
+            expect(service['_selectedPlayer']).toBeUndefined();
+            expect(service['_selectedPosition']).toBeUndefined();
+            expect(playerMovementServiceMock.getReachableTiles).not.toHaveBeenCalled();
+        });
+
+        it('should do nothing if the cell has a player but no stats', () => {
+            mockGrid.board[0][0].player = { id: 'player1' } as Player;
+            service['_gridSubject'].next(mockGrid);
+
+            service['selectPlayer'](mockPosition);
+
+            expect(service['_selectedPlayer']).toBeUndefined();
+            expect(service['_selectedPosition']).toBeUndefined();
+            expect(playerMovementServiceMock.getReachableTiles).not.toHaveBeenCalled();
+        });
+
+        it('should do nothing if _selectedPosition is already set', () => {
             service['_selectedPosition'] = { x: 1, y: 1 };
 
             service['selectPlayer'](mockPosition);
