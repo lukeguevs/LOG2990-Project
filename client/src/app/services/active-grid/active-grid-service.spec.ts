@@ -1,7 +1,6 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -14,6 +13,7 @@ import { Position } from '@common/types';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { ActiveGridService } from './active-grid.service';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('ActiveGridService', () => {
     let service: ActiveGridService;
@@ -23,12 +23,18 @@ describe('ActiveGridService', () => {
     let routerMock: jasmine.SpyObj<Router>;
     let turnServiceMock: jasmine.SpyObj<TurnService>;
     let mockGrid: Grid = GAME_DATA as Grid;
-    const mockPlayer = MOCK_PLAYERS[0];
+    let mockPlayer = MOCK_PLAYERS[0];
     const iceMockTile = TileTypes.ICE;
 
     beforeEach(() => {
         const socketSpy = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off', 'disconnect']);
-        const playerMovementSpy = jasmine.createSpyObj('PlayerMovementService', ['getShortestPath', 'isValidMove', 'getReachableTiles', 'movePlayer', 'getIsIceAdjacent', ]);
+        const playerMovementSpy = jasmine.createSpyObj('PlayerMovementService', [
+            'getShortestPath',
+            'isValidMove',
+            'getReachableTiles',
+            'movePlayer',
+            'getIsIceAdjacent',
+        ]);
         const routerSpy = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation']);
         const turnServiceSpy = jasmine.createSpyObj('TurnService', ['init', 'ngOnDestroy', 'alert', 'isMyTurn', 'getQuittingPlayerId']);
 
@@ -43,10 +49,10 @@ describe('ActiveGridService', () => {
             configurable: true,
         });
 
-
         TestBed.configureTestingModule({
-            imports: [HttpClientTestingModule, RouterTestingModule],
             providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
                 ActiveGridService,
                 { provide: SocketService, useValue: socketSpy },
                 { provide: PlayerMovementService, useValue: playerMovementSpy },
@@ -76,7 +82,7 @@ describe('ActiveGridService', () => {
 
     describe('init', () => {
         it('should call the init method of TurnService', () => {
-            if (!turnServiceMock.init.hasOwnProperty('and')) {
+            if (!Object.prototype.hasOwnProperty.call(turnServiceMock.init, 'and')) {
                 spyOn(turnServiceMock, 'init');
             }
             service.init();
@@ -99,12 +105,9 @@ describe('ActiveGridService', () => {
             service.isDebug = true;
             expect(service['_isDebug']).toBeTrue();
         });
-
     });
 
     it('should handle hover events correctly', () => {
-        const mockGrid: Grid = GAME_DATA as Grid;
-        const mockPlayer: Player = MOCK_PLAYERS[0];
         const mockPosition: Position = { x: 0, y: 0 };
         const mockPath: Path = { positions: [mockPosition], cost: 0, turns: 0 };
 
@@ -121,14 +124,13 @@ describe('ActiveGridService', () => {
         service.handleUnhovered();
         expect(playerMovementServiceMock.highlightedPath).toEqual({ positions: [], cost: 0, turns: 0 });
 
-        service['_isMoving'] = true; 
-        playerMovementServiceMock.highlightedPath = mockPath; 
+        service['_isMoving'] = true;
+        playerMovementServiceMock.highlightedPath = mockPath;
         service.handleUnhovered();
         expect(playerMovementServiceMock.highlightedPath).toEqual(mockPath);
     });
 
     it('should deselect player correctly', () => {
-        const mockPlayer: Player = MOCK_PLAYERS[0];
         service['_selectedPlayer'] = mockPlayer;
         service['_selectedPosition'] = { x: 0, y: 0 };
 
@@ -140,11 +142,10 @@ describe('ActiveGridService', () => {
     });
 
     it('should reset the service correctly', () => {
-        const mockGrid: Grid = GAME_DATA as Grid;
         service['_gridSubject'].next(mockGrid);
         service['_selectedPlayer'] = MOCK_PLAYERS[0];
         service['_selectedPosition'] = { x: 0, y: 0 };
-
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         routerMock.getCurrentNavigation.and.returnValue({ finalUrl: { toString: () => '/loading/' } } as any);
 
         service.reset();
@@ -167,12 +168,10 @@ describe('ActiveGridService', () => {
         it('should return the observable for the grid', (done) => {
             service['_gridSubject'].next(mockGrid);
 
-            service.grid$
-                .pipe(take(1))
-                .subscribe((grid) => {
-                    expect(grid).toEqual(mockGrid); 
-                    done(); 
-                });
+            service.grid$.pipe(take(1)).subscribe((grid) => {
+                expect(grid).toEqual(mockGrid);
+                done();
+            });
         });
     });
 
@@ -186,6 +185,7 @@ describe('ActiveGridService', () => {
             service['_selectedPosition'] = { x: 0, y: 0 };
 
             playerMovementServiceMock.getShortestPath.and.returnValue(mockPath);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             service.handleClick({ grid: mockGrid, position: mockPosition, event: { button: 0 } } as any);
             expect(playerMovementServiceMock.getShortestPath).toHaveBeenCalledWith(service['_gridSubject'], mockPlayer, mockPosition);
             expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.MovePlayer, {
@@ -196,6 +196,7 @@ describe('ActiveGridService', () => {
             });
             service['_isDebug'] = true;
             playerMovementServiceMock.isValidMove.and.returnValue(true);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             service.handleClick({ grid: mockGrid, position: mockPosition, event: { button: 2, stopPropagation: jasmine.createSpy() } } as any);
             expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.MovePlayer, {
                 roomId: 'test-room',
@@ -223,14 +224,13 @@ describe('ActiveGridService', () => {
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
-                event: { button: 2 } as MouseEvent, 
+                event: { button: 2 } as MouseEvent,
             };
             const result = service.handleClick(activeClick);
             expect(result).toEqual(iceMockTile);
         });
 
         it('should return Default TileType on right-click if the cell is empty', () => {
-            const mockGrid: Grid = GAME_DATA as Grid;
             const position: Position = { x: 1, y: 1 };
             mockGrid.board[position.x][position.y].player = undefined;
             mockGrid.board[position.x][position.y].tile = TileTypes.DEFAULT;
@@ -238,7 +238,7 @@ describe('ActiveGridService', () => {
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
-                event: { button: 2 } as MouseEvent, 
+                event: { button: 2 } as MouseEvent,
             };
             const result = service.handleClick(activeClick);
             expect(result).toBe(TileTypes.DEFAULT);
@@ -338,112 +338,48 @@ describe('ActiveGridService', () => {
     });
 
     describe('loadGrid', () => {
-        // const mockRoomId = 'test-room';
-        // const mockGrid: Grid = GAME_DATA as Grid;
-        // const mockErrorResponse = { error: { error: 'Error loading grid' } };
-    
         beforeEach(() => {
             routerMock.navigate.and.returnValue(Promise.resolve(true));
-    
+
             const blockPlayingSubject = new BehaviorSubject<boolean>(false);
             Object.defineProperty(turnServiceMock, 'blockPlaying', {
                 value: blockPlayingSubject,
                 writable: true,
             });
         });
-    
+
         it('should navigate to home and alert when roomId is empty', async () => {
             routerMock.navigate.and.returnValue(Promise.resolve(true));
-    
+
             service.loadGrid('');
-    
+
             await Promise.resolve();
-    
+
             expect(routerMock.navigate).toHaveBeenCalledWith(['/home']);
             expect(turnServiceMock.alert).toHaveBeenCalledWith('Vous avez quitter la partie');
         });
-    
-        // it('should clear reachableTiles, set _roomId, and make an HTTP POST request when roomId is provided', () => {
-        //     service.loadGrid(mockRoomId);
-    
-        //     expect(playerMovementServiceMock.reachableTiles).toEqual([]);
-    
-        //     expect(service['_roomId']).toBe(mockRoomId);
-    
-        //     const req = httpMock.expectOne(service['apiUrl']);
-        //     expect(req.request.method).toBe('POST');
-        //     expect(req.request.body).toEqual({ roomId: mockRoomId });
-    
-        //     req.flush(mockGrid);
-    
-        //     expect(service['_gridSubject'].value).toEqual(mockGrid);
-    
-        //     expect(socketServiceMock.on).toHaveBeenCalled();
-        // });
-    
-        // it('should handle HTTP errors by disconnecting the socket, resetting the service, navigating to home, and alerting the error', async () => {
-        //     const resetSpy = spyOn(service as any, 'reset');
-        
-        //     service.loadGrid(mockRoomId);
-        
-        //     const req = httpMock.expectOne(service['apiUrl']);
-        //     expect(req.request.method).toBe('POST');
-        //     expect(req.request.body).toEqual({ roomId: mockRoomId });
-        
-        //     req.error(new ErrorEvent('Network error', { error: mockErrorResponse }), {
-        //         status: 500,
-        //         statusText: 'Server Error',
-        //     });
-        
-        //     await Promise.resolve();
-        
-        //     expect(socketServiceMock.disconnect).toHaveBeenCalled();
-        
-        //     expect(resetSpy).toHaveBeenCalled();
-        
-        //     expect(routerMock.navigate).toHaveBeenCalledWith(['/home']);
-        
-        //     expect(turnServiceMock.alert).toHaveBeenCalledWith(mockErrorResponse.error.error);
-        // });
-    
-        // it('should handle HTTP errors with a default error message if error.error is not provided', async () => {
-        //     service.loadGrid(mockRoomId);
-    
-        //     const req = httpMock.expectOne(service['apiUrl']);
-        //     expect(req.request.method).toBe('POST');
-        //     expect(req.request.body).toEqual({ roomId: mockRoomId });
-    
-        //     req.error(new ErrorEvent('Network error'), {
-        //         status: 500,
-        //         statusText: 'Server Error',
-        //     });
-    
-        //     await Promise.resolve();
-    
-        //     expect(turnServiceMock.alert).toHaveBeenCalledWith('An unknown error occurred');
-        // });
     });
 
     describe('setUpMovementListeners', () => {
         let findAndSelectPlayerSpy: jasmine.Spy;
-    
+
         beforeEach(() => {
             playerMovementServiceMock.movePlayer.and.returnValue(Promise.resolve());
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             findAndSelectPlayerSpy = spyOn(service as any, 'findAndSelectPlayer');
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (service as any).setUpMovementListeners();
         });
-    
+
         it('should set _isMoving to true when PlayerStartedMoving event is triggered', () => {
             const playerStartedMovingCallback = socketServiceMock.on.calls.argsFor(0)[1];
             playerStartedMovingCallback({});
-    
+
             expect(service['_isMoving']).toBeTrue();
         });
-    
+
         it('should call movePlayer and update _canStillMove when PlayerNextPosition event is triggered', async () => {
-            const mockPlayer = { id: 'player1', stats: { speed: 1 } as Stats } as Player;
+            mockPlayer = { id: 'player1', stats: { speed: 1 } as Stats } as Player;
             const mockNextPosition: Position = { x: 1, y: 1 };
             const mockData: PlayerNextPosition = { player: mockPlayer, nextPosition: mockNextPosition };
 
@@ -456,8 +392,8 @@ describe('ActiveGridService', () => {
 
             expect(service['_canStillMove'].value).toBeTrue();
         });
-    
-        it('should set _isMoving to false and call findAndSelectPlayer when PlayerStoppedMoving event is triggered and it is the player\'s turn', () => {
+
+        it('should toggle _isMoving call findAndSelectPlayer when PlayerStoppedMoving event triggered', () => {
             turnServiceMock.isMyTurn.and.returnValue(true);
 
             const playerStoppedMovingCallback = socketServiceMock.on.calls.argsFor(2)[1];
@@ -468,7 +404,7 @@ describe('ActiveGridService', () => {
             expect(findAndSelectPlayerSpy).toHaveBeenCalled();
         });
 
-        it('should not call findAndSelectPlayer when PlayerStoppedMoving event is triggered and it is not the player\'s turn', () => {
+        it("should not call findAndSelectPlayer when PlayerStoppedMoving event is triggered and it is not the player's turn", () => {
             turnServiceMock.isMyTurn.and.returnValue(false);
 
             const playerStoppedMovingCallback = socketServiceMock.on.calls.argsFor(2)[1];
@@ -481,10 +417,10 @@ describe('ActiveGridService', () => {
     });
 
     describe('findAndSelectPlayer', () => {
-        let mockGrid: Grid;
+        // eslint-disable-next-line max-lines
         const mockPlayerId = 'player1';
-        const mockPlayer = { id: mockPlayerId, stats: { speed: 2 } as Stats } as Player;
-    
+        mockPlayer = { id: mockPlayerId, stats: { speed: 2 } as Stats } as Player;
+
         beforeEach(() => {
             mockGrid = JSON.parse(JSON.stringify(GAME_DATA));
             service['_gridSubject'].next(mockGrid);
@@ -493,98 +429,98 @@ describe('ActiveGridService', () => {
                 writable: true,
             });
         });
-    
+
         it('should do nothing if the grid is null or undefined', () => {
             service['_gridSubject'].next(undefined);
             service.findAndSelectPlayer();
-    
+
             expect(service['_selectedPlayer']).toBeUndefined();
             expect(service['_selectedPosition']).toBeUndefined();
         });
-    
+
         it('should call selectPlayer with the correct position if the player is found on the grid', () => {
             mockGrid.board[0][0].player = mockPlayer;
             service['_gridSubject'].next(mockGrid);
-    
+
             const selectPlayerSpy = spyOn(service as any, 'selectPlayer');
             service.findAndSelectPlayer();
-    
+
             expect(selectPlayerSpy).toHaveBeenCalledWith({ x: 0, y: 0 });
         });
-    
+
         it('should do nothing if the player is not found on the grid', () => {
-            mockGrid.board.forEach(row => row.forEach(cell => cell.player = undefined));
+            mockGrid.board.forEach((row) => row.forEach((cell) => (cell.player = undefined)));
             service['_gridSubject'].next(mockGrid);
-    
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const selectPlayerSpy = spyOn(service as any, 'selectPlayer');
             service.findAndSelectPlayer();
-    
+
             expect(selectPlayerSpy).not.toHaveBeenCalled();
         });
     });
-    
+
     describe('selectPlayer', () => {
-        let mockGrid: Grid;
-        const mockPlayer = { id: 'player1', stats: { speed: 2 } as Stats } as Player;
+        let mockGridTest: Grid;
+        const mockPlayerTest = { id: 'player1', stats: { speed: 2 } as Stats } as Player;
         const mockPosition: Position = { x: 0, y: 0 };
-    
+
         beforeEach(() => {
             mockGrid = JSON.parse(JSON.stringify(GAME_DATA));
-            service['_gridSubject'].next(mockGrid);
+            service['_gridSubject'].next(mockGridTest);
         });
-    
+
         it('should do nothing if the grid is null or undefined', () => {
             service['_gridSubject'].next(undefined);
             service['selectPlayer'](mockPosition);
-    
+
             expect(service['_selectedPlayer']).toBeUndefined();
             expect(service['_selectedPosition']).toBeUndefined();
         });
-    
+
         it('should update the player stats and call getReachableTiles if the cell has a player and no position is selected', () => {
-            mockGrid.board[0][0].player = mockPlayer;
-            service['_gridSubject'].next(mockGrid);
-    
+            mockGrid.board[0][0].player = mockPlayerTest;
+            service['_gridSubject'].next(mockGridTest);
+
             service['selectPlayer'](mockPosition);
-    
+
             expect(mockGrid.board[0][0].player?.stats?.maxSpeed).toBe(2);
-            expect(service['_selectedPlayer']).toEqual(mockPlayer);
+            expect(service['_selectedPlayer']).toEqual(mockPlayerTest);
             expect(service['_selectedPosition']).toEqual(mockPosition);
-            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayer);
+            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayerTest);
         });
-    
+
         it('should reset the player speed to maxSpeed if it is the first move', () => {
-            mockGrid.board[0][0].player = mockPlayer;
-            service['_gridSubject'].next(mockGrid);
-    
+            mockGrid.board[0][0].player = mockPlayerTest;
+            service['_gridSubject'].next(mockGridTest);
+
             service['isFirstMove'] = true;
-    
+
             service['selectPlayer'](mockPosition);
-    
+
             expect(mockGrid.board[0][0].player?.stats?.speed).toBe(2);
             expect(service['isFirstMove']).toBeFalse();
-            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayer);
+            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayerTest);
         });
-    
+
         it('should do nothing if the cell does not have a player', () => {
             mockGrid.board[0][0].player = undefined;
-            service['_gridSubject'].next(mockGrid);
-    
+            service['_gridSubject'].next(mockGridTest);
+
             service['selectPlayer'](mockPosition);
-    
+
             expect(service['_selectedPlayer']).toBeUndefined();
             expect(service['_selectedPosition']).toBeUndefined();
             expect(playerMovementServiceMock.getReachableTiles).not.toHaveBeenCalled();
         });
-    
+
         it('should do nothing if a position is already selected', () => {
-            mockGrid.board[0][0].player = mockPlayer;
-            service['_gridSubject'].next(mockGrid);
-    
+            mockGrid.board[0][0].player = mockPlayerTest;
+            service['_gridSubject'].next(mockGridTest);
+
             service['_selectedPosition'] = { x: 1, y: 1 };
-    
+
             service['selectPlayer'](mockPosition);
-    
+
             expect(service['_selectedPlayer']).toBeUndefined();
             expect(service['_selectedPosition']).toEqual({ x: 1, y: 1 });
             expect(playerMovementServiceMock.getReachableTiles).not.toHaveBeenCalled();
@@ -592,64 +528,67 @@ describe('ActiveGridService', () => {
     });
 
     describe('removeStartingPoint', () => {
-        let mockGrid: Grid;
         const mockPlayerId = 'player1';
-        const mockPlayer = { id: mockPlayerId, startingPoint: { x: 0, y: 0 } } as Player;
-    
+        const mockPlayerTest = { id: mockPlayerId, startingPoint: { x: 0, y: 0 } } as Player;
+
         beforeEach(() => {
             mockGrid = JSON.parse(JSON.stringify(GAME_DATA));
             service['_gridSubject'].next(mockGrid);
         });
-    
+
         it('should do nothing if playerId is not provided', () => {
             const gridSpy = spyOn(service['_gridSubject'], 'next');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (service as any).removeStartingPoint('');
-    
+
             expect(gridSpy).not.toHaveBeenCalled();
         });
-    
+
         it('should do nothing if the grid is null or undefined', () => {
             service['_gridSubject'].next(undefined);
             const gridSpy = spyOn(service['_gridSubject'], 'next');
-    
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (service as any).removeStartingPoint(mockPlayerId);
-    
+
             expect(gridSpy).not.toHaveBeenCalled();
         });
-    
+
         it('should clear the starting point and remove the player if the player is found and has a starting point', () => {
-            mockGrid.board[0][0].player = mockPlayer;
+            mockGrid.board[0][0].player = mockPlayerTest;
             mockGrid.board[0][0].item = { name: 'Starting Point', description: 'Player starting position' };
             service['_gridSubject'].next(mockGrid);
-    
+
             const gridSpy = spyOn(service['_gridSubject'], 'next');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (service as any).removeStartingPoint(mockPlayerId);
-    
+
             expect(mockGrid.board[0][0].item.name).toBe('');
             expect(mockGrid.board[0][0].item.description).toBe('');
-    
+
             expect(mockGrid.board[0][0].player).toBeUndefined();
-    
+
             expect(gridSpy).toHaveBeenCalledWith(mockGrid);
         });
-    
+
         it('should do nothing if the player is found but does not have a starting point', () => {
             mockGrid.board[0][0].player = { id: mockPlayerId } as Player;
             service['_gridSubject'].next(mockGrid);
-    
+
             const gridSpy = spyOn(service['_gridSubject'], 'next');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (service as any).removeStartingPoint(mockPlayerId);
-    
+
             expect(gridSpy).not.toHaveBeenCalled();
         });
-    
+
         it('should do nothing if the player is not found on the grid', () => {
-            mockGrid.board.forEach(row => row.forEach(cell => cell.player = undefined));
+            mockGrid.board.forEach((row) => row.forEach((cell) => (cell.player = undefined)));
             service['_gridSubject'].next(mockGrid);
-    
+
             const gridSpy = spyOn(service['_gridSubject'], 'next');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (service as any).removeStartingPoint(mockPlayerId);
-    
+
             expect(gridSpy).not.toHaveBeenCalled();
         });
     });
@@ -657,64 +596,66 @@ describe('ActiveGridService', () => {
     describe('setLogicListeners', () => {
         let blockPlayingSubject: BehaviorSubject<boolean>;
         let quittingPlayerIdSubject: Subject<string>;
-    
+
         beforeEach(() => {
             blockPlayingSubject = new BehaviorSubject<boolean>(false);
             Object.defineProperty(turnServiceMock, 'blockPlaying', {
                 value: blockPlayingSubject,
                 writable: true,
             });
-    
+
             quittingPlayerIdSubject = new Subject<string>();
             turnServiceMock.getQuittingPlayerId.and.returnValue(quittingPlayerIdSubject);
-    
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'findAndSelectPlayer');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'deselectPlayer');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'removeStartingPoint');
-    
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (service as any).setLogicListeners();
         });
-    
-        it('should set isFirstMove and call findAndSelectPlayer when blockPlaying emits false and it is the player\'s turn', () => {
+
+        it("should set isFirstMove and call findAndSelectPlayer when blockPlaying emits false and it is the player's turn", () => {
             turnServiceMock.isMyTurn.and.returnValue(true);
-    
+
             blockPlayingSubject.next(false);
-    
+
             expect(service['isFirstMove']).toBeTrue();
-    
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((service as any).findAndSelectPlayer).toHaveBeenCalled();
         });
-    
+
         it('should call deselectPlayer when blockPlaying emits true and the player is not moving', () => {
             service['_isMoving'] = false;
-    
+
             blockPlayingSubject.next(true);
-    
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((service as any).deselectPlayer).toHaveBeenCalled();
         });
-    
+
         it('should not call deselectPlayer when blockPlaying emits true and the player is moving', () => {
             service['_isMoving'] = true;
-    
+
             blockPlayingSubject.next(true);
-    
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((service as any).deselectPlayer).not.toHaveBeenCalled();
         });
-    
+
         it('should update _isDebug when the ToggleDebug event is triggered', () => {
             const mockResponse: DebugResponse = { isDebug: true };
-    
+
             const toggleDebugCallback = socketServiceMock.on.calls.argsFor(0)[1];
             toggleDebugCallback(mockResponse);
-    
+
             expect(service['_isDebug']).toBeTrue();
         });
-    
+
         it('should call removeStartingPoint when a player quits', () => {
             const mockPlayerId = 'player1';
-    
+
             quittingPlayerIdSubject.next(mockPlayerId);
-    
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((service as any).removeStartingPoint).toHaveBeenCalledWith(mockPlayerId);
         });
     });
