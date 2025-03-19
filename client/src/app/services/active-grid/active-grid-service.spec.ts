@@ -15,7 +15,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { ActiveGridService } from './active-grid.service';
 
-fdescribe('ActiveGridService', () => {
+describe('ActiveGridService', () => {
     let service: ActiveGridService;
     let httpMock: HttpTestingController;
     let socketServiceMock: jasmine.SpyObj<SocketService>;

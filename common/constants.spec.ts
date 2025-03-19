@@ -1,6 +1,6 @@
 import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
 import { Directions, TileTypes } from './enums';
-import { Player, RoomData } from './interfaces';
+import { Player, RoomData, Stats } from './interfaces';
 import { Game } from './types';
 
 export const validGameId = '123';
@@ -19,8 +19,8 @@ export const FAKE_ID = '123';
                 defender: 'player2',
                 turn: 'player1',
                 initialStats: {
-                    attacker: { ...PLAYER_1.stats },
-                    defender: { ...PLAYER_2.stats },
+                    attacker: { ...PLAYER_1.stats } as Stats,
+                    defender: { ...PLAYER_2.stats } as Stats,
                 },
             },
             players: [PLAYER_1, PLAYER_2],
