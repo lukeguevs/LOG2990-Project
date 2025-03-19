@@ -28,9 +28,11 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
     get attackedDiceRoll(): number | string {
         return this._attackedDiceRoll;
     }
+
     get initiatorDiceRoll(): number | string {
         return this._initiatorDiceRoll;
     }
+
     get backgroundPath(): string {
         return this._fireBackgroundPath;
     }
@@ -45,28 +47,6 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
 
     get attackedPlayer(): Player | undefined {
         return this._attackedPlayer;
-    }
-
-    private updateEscapeAttempts(playerId: string): void {
-        if (this._combatInitiator?.id === playerId && this._attackedPlayer) {
-            this._attackedPlayer.escapeAttempts = (this._attackedPlayer.escapeAttempts ?? 2) - 1;
-        } else if (this._attackedPlayer?.id === playerId && this._combatInitiator) {
-            this._combatInitiator.escapeAttempts = (this._combatInitiator.escapeAttempts ?? 2) - 1;
-        }
-    }
-
-    private handleDiceRoll(defenseRoll: number, attackRoll: number, attackingPlayerId: string, defendingPlayerId: string): void {
-        if (defenseRoll && attackRoll) {
-            if (this._combatInitiator?.id === attackingPlayerId) {
-                this._initiatorDiceRoll = attackRoll;
-                this._attackedDiceRoll = defenseRoll;
-            }
-
-            if (this._attackedPlayer?.id === attackingPlayerId) {
-                this._initiatorDiceRoll = defenseRoll;
-                this._attackedDiceRoll = attackRoll;
-            }
-        }
     }
 
     initiateFight(): void {
@@ -94,20 +74,39 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit(): void {
-        console.log('JE SUIS CONSTRUIT WHAAAAT');
-
         this.escapeAttemptsSubscription = this.combatService.escapeAttemptsUpdated.subscribe(({ playerId }) => {
             this.updateEscapeAttempts(playerId);
         });
 
-        this.diceRollSubscription = this.combatService.diceRoll.subscribe(({ defenseRoll, attackRoll, attackingPlayerId, defendingPlayerId }) => {
-            this.handleDiceRoll(defenseRoll, attackRoll, attackingPlayerId, defendingPlayerId);
+        this.diceRollSubscription = this.combatService.diceRoll.subscribe(({ defenseRoll, attackRoll, defendingPlayerId }) => {
+            this.handleDiceRoll(defenseRoll, attackRoll, defendingPlayerId);
         });
     }
 
     ngOnDestroy(): void {
-        console.log('g ete appele');
         this.escapeAttemptsSubscription?.unsubscribe();
         this.diceRollSubscription?.unsubscribe();
+    }
+
+    private updateEscapeAttempts(playerId: string): void {
+        if (this._combatInitiator?.id === playerId && this._attackedPlayer) {
+            this._attackedPlayer.escapeAttempts = (this._attackedPlayer.escapeAttempts ?? 2) - 1;
+        } else if (this._attackedPlayer?.id === playerId && this._combatInitiator) {
+            this._combatInitiator.escapeAttempts = (this._combatInitiator.escapeAttempts ?? 2) - 1;
+        }
+    }
+
+    private handleDiceRoll(defenseRoll: number, attackRoll: number, attackingPlayerId: string): void {
+        if (defenseRoll && attackRoll) {
+            if (this._combatInitiator?.id === attackingPlayerId) {
+                this._initiatorDiceRoll = attackRoll;
+                this._attackedDiceRoll = defenseRoll;
+            }
+
+            if (this._attackedPlayer?.id === attackingPlayerId) {
+                this._initiatorDiceRoll = defenseRoll;
+                this._attackedDiceRoll = attackRoll;
+            }
+        }
     }
 }

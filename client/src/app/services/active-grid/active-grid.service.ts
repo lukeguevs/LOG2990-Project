@@ -67,7 +67,7 @@ export class ActiveGridService implements OnDestroy {
         this.removeListeners();
         this.reset();
     }
-    
+
     init() {
         this.turnService.init();
     }
@@ -137,7 +137,7 @@ export class ActiveGridService implements OnDestroy {
         this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(this.gridSubject, this.selectedPlayer, position);
     }
 
-    handleUnhovered(event?: MouseEvent) {
+    handleUnhovered() {
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
 
         if (!this.isMoving) {
@@ -189,23 +189,6 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
-    private selectPlayer(position: Position): void {
-        const grid = this._gridSubject.value;
-        if (!grid) return;
-
-        const cell = grid.board[position.x][position.y];
-        if (cell.player && !this._selectedPosition && cell.player.stats) {
-            if (!cell.player.stats.maxSpeed) cell.player.stats.maxSpeed = cell.player.stats.speed;
-            if (this.isFirstMove && cell.player.stats && cell.player.stats.maxSpeed) {
-                cell.player.stats.speed = cell.player.stats.maxSpeed;
-                this.isFirstMove = false;
-            }
-            this._selectedPlayer = cell.player;
-            this._selectedPosition = position;
-            this.playerMovementService.getReachableTiles(this._gridSubject, this._selectedPlayer);
-        }
-    }
-
     moveSelectedPlayer(path: Path): void {
         if (!this._selectedPlayer || !this._selectedPosition) return;
 
@@ -223,11 +206,27 @@ export class ActiveGridService implements OnDestroy {
         });
     }
 
+    private selectPlayer(position: Position): void {
+        const grid = this._gridSubject.value;
+        if (!grid) return;
+
+        const cell = grid.board[position.x][position.y];
+        if (cell.player && !this._selectedPosition && cell.player.stats) {
+            if (!cell.player.stats.maxSpeed) cell.player.stats.maxSpeed = cell.player.stats.speed;
+            if (this.isFirstMove && cell.player.stats && cell.player.stats.maxSpeed) {
+                cell.player.stats.speed = cell.player.stats.maxSpeed;
+                this.isFirstMove = false;
+            }
+            this._selectedPlayer = cell.player;
+            this._selectedPosition = position;
+            this.playerMovementService.getReachableTiles(this._gridSubject, this._selectedPlayer);
+        }
+    }
+
     private setLogicListeners() {
         this.turnService.blockPlaying.pipe(takeUntil(this._destroy$)).subscribe((isBlocking) => {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
-                console.log(1);
                 this.findAndSelectPlayer();
             }
             if (isBlocking && !this.isMoving) this.deselectPlayer();

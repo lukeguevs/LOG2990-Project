@@ -87,6 +87,7 @@ describe('ActiveGamePageComponent', () => {
                     provide: TurnService,
                     useValue: {
                         getCurrentTurn: jasmine.createSpy('getCurrentTurn'),
+                        ngOnDestroy: jasmine.createSpy('ngOnDestroy'),
                         isMyTurn: jasmine.createSpy('isMyTurn'),
                         nextTurn: jasmine.createSpy('nextTurn'),
                         removeListeners: jasmine.createSpy('removeListeners'),

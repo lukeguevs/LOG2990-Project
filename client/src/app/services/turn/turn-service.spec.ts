@@ -213,9 +213,9 @@ describe('TurnService', () => {
     it('should start timer with 1 if timeLeft is 0', () => {
         mockTimeService.getTimeObservable.and.returnValue(of(0));
         mockTimeService.startTimer = jasmine.createSpy('startTimer');
-    
+
         turnService.unfreezeTurn(true);
-    
+
         expect(mockTimeService.startTimer).toHaveBeenCalledWith(1, true, true);
     });
 

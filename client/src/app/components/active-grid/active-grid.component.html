@@ -21,7 +21,7 @@
             (contextmenu)="onRightClick($event, { x: rowIndex, y: colIndex })"
             (dblclick)="onTileDoubleClick({ x: rowIndex, y: colIndex })"
             (mouseenter)="onTileHovered({ x: rowIndex, y: colIndex })"
-            (mouseleave)="onTileUnhovered($event)">
+            (mouseleave)="onTileUnhovered()">
             <img class="tile-image" alt="" [src]="getTileImage(rowIndex, colIndex)" draggable="false" fill/>
 
             @if (grid.board[rowIndex][colIndex].item) {

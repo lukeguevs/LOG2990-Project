@@ -96,11 +96,13 @@ describe('CombatChoiceComponent', () => {
 
     describe('Timer Management', () => {
         it('should start combat with correct timer based on flee status', () => {
-            component.isFleeDisabled = false;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (component as any)._isFleeDisabled = false;
+            expect(component.isFleeDisabled).toBeFalse();
             component.startCombat();
             expect(mockTimeService.startTimer).toHaveBeenCalledWith(COMBAT_TURN_TIME, true);
-
-            component.isFleeDisabled = true;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (component as any)._isFleeDisabled = true;
             component.startCombat();
             expect(mockTimeService.startTimer).toHaveBeenCalledWith(REDUCED_COMBAT_TIME, true);
         });
