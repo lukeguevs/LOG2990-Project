@@ -230,4 +230,24 @@ describe('CombatService', () => {
             expect(result).toEqual({ row: 0, col: 0 });
         }
     });
+
+    it('should emit cancelEscapes when current player has max escape attempts', () => {
+        const combatUpdate: CombatUpdate = {
+            message: CombatResults.ATTACK_DEFEATED,
+            gameState: {
+                players: [{ ...mockPlayer, escapeAttempts: 0 }],
+                combat: MOCK_COMBAT,
+            },
+            roomId: 'room1',
+            diceAttack: 5,
+            diceDefense: 3,
+        };
+
+        spyOn(combatService.cancelEscapes, 'emit');
+
+        combatService.onCombatUpdate();
+        socketService.on.calls.argsFor(0)[1](combatUpdate);
+
+        expect(combatService.cancelEscapes.emit).toHaveBeenCalled();
+    });
 });
