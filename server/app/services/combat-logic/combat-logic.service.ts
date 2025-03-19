@@ -11,8 +11,7 @@ export class CombatService {
 
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
         if (target && target.id !== playerId) {
-            const result = this.startCombat(playerId, target.id, roomId);
-            return result;
+            return this.startCombat(playerId, target.id, roomId);
         } else {
             return { message: 'No target found' };
         }
@@ -49,7 +48,6 @@ export class CombatService {
     }
 
     findNextPlayerPosition(newStartingPosition: Position, roomId: string): Position | null {
-        console.log('findNextPlayerPosition called with', newStartingPosition);
         if (!newStartingPosition) return null;
         const players = this.gameRoomService.getPlayers(roomId);
 
@@ -79,11 +77,6 @@ export class CombatService {
             }
         }
         return newStartingPosition;
-    }
-
-    private isValidPosition(x: number, y: number, roomId: string): boolean {
-        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize;
-        return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
@@ -153,6 +146,11 @@ export class CombatService {
             combat.turn = defender.id;
             return { message: CombatResults.ESCAPE_FAILED, gameState: room.gameState };
         }
+    }
+
+    private isValidPosition(x: number, y: number, roomId: string): boolean {
+        const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize;
+        return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
     private attack(attacker: Player, defender: Player, roomId: string) {
