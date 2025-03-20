@@ -289,20 +289,20 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
             this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition).then(() => {
-                if (data.player.stats) {
+                if (data.player.stats && data.player.id === this.turnService.playerId) {
                     this._canStillMove.next(
                         data.player.stats?.speed !== 0 ||
                             ((this.playerMovementService.reachableTiles?.length ?? 0) !== 0 &&
                                 this.playerMovementService.reachableTiles?.length === 1 &&
                                 this.playerMovementService.reachableTiles[0] !== this.getPlayerPosition()),
                     );
+                    console.log(this._canStillMove.getValue());
                 }
             });
         });
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
-            this.deselectPlayer();
             if (this.turnService.isMyTurn()) {
                 this.findAndSelectPlayer();
             }
