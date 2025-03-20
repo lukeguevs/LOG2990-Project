@@ -290,8 +290,8 @@ export class ActiveGridService implements OnDestroy {
                 if (data.player.stats) {
                     this._canStillMove.next(
                         data.player.stats?.speed !== 0 ||
-                            (this.playerMovementService.reachableTiles?.length ?? 0) !== 0 &&
-                            (this.playerMovementService.reachableTiles?.length === 1 &&
+                            ((this.playerMovementService.reachableTiles?.length ?? 0) !== 0 &&
+                                this.playerMovementService.reachableTiles?.length === 1 &&
                                 this.playerMovementService.reachableTiles[0] !== this.checkPlayerPosition()),
                     );
                 }
