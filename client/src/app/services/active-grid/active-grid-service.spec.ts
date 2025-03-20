@@ -668,7 +668,7 @@ describe('ActiveGridService', () => {
         
             service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(mockGridWithPlayer);
         
-            const playerPosition = service.checkPlayerPosition();
+            const playerPosition = service.getPlayerPosition();
         
             expect(playerPosition).toEqual({ x: 1, y: 1 });
         });
@@ -683,7 +683,7 @@ describe('ActiveGridService', () => {
     
             service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(mockGridWithoutPlayer);
     
-            const playerPosition = service.checkPlayerPosition();
+            const playerPosition = service.getPlayerPosition();
     
             expect(playerPosition).toEqual({ x: -1, y: -1 });
         });
@@ -691,7 +691,7 @@ describe('ActiveGridService', () => {
         it('should return { x: -1, y: -1 } when the grid is null', () => {
             service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(undefined);
     
-            const playerPosition = service.checkPlayerPosition();
+            const playerPosition = service.getPlayerPosition();
     
             expect(playerPosition).toEqual({ x: -1, y: -1 });
         });
