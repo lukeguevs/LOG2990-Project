@@ -300,6 +300,7 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
+            this.deselectPlayer();
             if (this.turnService.isMyTurn()) {
                 this.findAndSelectPlayer();
             }
