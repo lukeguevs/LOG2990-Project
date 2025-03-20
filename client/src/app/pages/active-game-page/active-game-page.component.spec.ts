@@ -19,6 +19,7 @@ import { PlayerListComponent } from '@app/components/player-list/player-list.com
 import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { EventEmitter } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('ActiveGamePageComponent', () => {
     let component: ActiveGamePageComponent;
@@ -41,6 +42,7 @@ describe('ActiveGamePageComponent', () => {
                 MockComponent(GameInfoComponent),
             ],
             providers: [
+                provideHttpClient(),
                 {
                     provide: ActiveGridService,
                     useValue: {
