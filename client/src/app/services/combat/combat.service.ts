@@ -224,15 +224,12 @@ export class CombatService {
                         this._combatWinner.next(combatWinner.id);
                         this._combatUpdateData = undefined;
                         this._gameRoomPlayers = undefined;
-                        if (!this._hasActionLeftSubject.getValue()) {
-                            this._hasActionLeftSubject.next(false);
-                        }
                     }
                     this.turnService.unfreezeTurn(false);
                     this._combatWinner.next(combatWinner.id);
                     this._combatUpdateData = undefined;
                     this._gameRoomPlayers = undefined;
-                    if (!this._hasActionLeftSubject.getValue()) {
+                    if (this._hasActionLeftSubject.getValue()) {
                         this._hasActionLeftSubject.next(false);
                     }
                 })
@@ -242,7 +239,7 @@ export class CombatService {
         });
     }
 
-    combatEnded(data: CombatUpdate) {
+    async combatEnded(data: CombatUpdate) {
         this._combatInitiator = undefined;
         this._attackedPlayer = undefined;
         const players = data.gameState?.players as Player[];
@@ -258,15 +255,18 @@ export class CombatService {
                     } else {
                         this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
                     }
-                    this.checkTurn(data);
+                    await this.checkTurn(data);
+                    if (this._hasActionLeftSubject.getValue()) {
+                        this._hasActionLeftSubject.next(false);
+                    }
                 }
             }
         } else if (data.message === CombatResults.ESCAPE_SUCCEEDED) {
             this.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
-        }
-        if (this._hasActionLeftSubject.getValue()) {
-            this._hasActionLeftSubject.next(false);
+            if (this._hasActionLeftSubject.getValue()) {
+                this._hasActionLeftSubject.next(false);
+            }
         }
     }
 
