@@ -94,6 +94,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             ([_, blockPlaying]) => {
                 this._isMyTurn = this.turnService.isMyTurn();
                 if (this._isMyTurn && !blockPlaying) {
+                    this.combatService.isActionClicked = false;
                     this.resetSpeed(this.turnService.playerLastPosition);
                     this.showTurnPopup();
                 }
