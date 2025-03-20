@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME } from '@common/constants';
+import { SNACKBAR_TIME } from '@common/constants';
 import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
 import { TILE_INFO } from '@app/services/alert/tile-info-const';
+import { WinnerAnnouncementComponent } from '@app/components/winner-announcement-popup/winner-announcement-popup.component';
 
 @Injectable({
     providedIn: 'root',
@@ -38,15 +39,13 @@ export class AlertService {
             duration: SNACKBAR_TIME,
         });
     }
-
-    announceWinner(message: string): MatSnackBarRef<TextOnlySnackBar> {
-        return this.snackBar.open(message, 'Fermer', {
-            panelClass: ['winner-snackbar'],
-            verticalPosition: 'top',
-            duration: LONGER_SNACKBAR_TIME,
+    announceWinner(message: string): void {
+        this.popUp.open(WinnerAnnouncementComponent, {
+            data: { message },
+            hasBackdrop: false,
+            disableClose: false,
         });
     }
-
     tileInfo(message: string, event: MouseEvent) {
         if (Object.values(TileTypes).includes(message as TileTypes)) {
             message = (TILE_INFO as Record<TileTypes, string>)[message as TileTypes];

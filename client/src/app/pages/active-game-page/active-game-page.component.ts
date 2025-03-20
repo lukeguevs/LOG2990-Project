@@ -155,27 +155,28 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ATTACK);
     }
 
-    showTurnPopup() {
+    
+    quitGame() {
+        this.playerService.quitGame();
+    }
+    
+    nextTurn() {
+        this.combatService.hasActionLeftSubject.next(true);
+        this.turnService.nextTurn();
+    }
+    
+    private showTurnPopup() {
         this._isTurnPopupVisible = true;
         setTimeout(() => {
             this._isTurnPopupVisible = false;
         }, POPUP_LENGTH);
     }
 
-    showEndCombatPopup() {
+    private showEndCombatPopup() {
         this._isEndCombatPopupVisible = true;
         setTimeout(() => {
             this._isEndCombatPopupVisible = false;
         }, POPUP_LENGTH);
-    }
-
-    quitGame() {
-        this.playerService.quitGame();
-    }
-
-    nextTurn() {
-        this.combatService.hasActionLeftSubject.next(true);
-        this.turnService.nextTurn();
     }
     private resetSpeed(position: Position | undefined) {
         if (!position) {

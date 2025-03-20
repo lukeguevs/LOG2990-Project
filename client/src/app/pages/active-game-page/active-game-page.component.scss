@@ -99,22 +99,7 @@ button:disabled {
     background-color: red;
 }
 
-.gameInfoPopup {
-    position: fixed;
-    top: 40%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background-color: rgba(0, 0, 0, 0.8);
-    color: white;
-    padding: 2vmin 4vmin;
-    font-size: 4vmin;
-    border-radius: 1vmin;
-    text-align: center;
-    z-index: 1000;
-    opacity: 1;
-    animation: fadeOut 5s ease-in-out forwards;
-    font-family: 'Press Start 2P', sans-serif;
-}
+
 
 .list {
     grid-column: 3;
