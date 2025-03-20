@@ -4,17 +4,20 @@ import { provideHttpClient, HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ActiveGridService } from './active-grid.service';
 import { environment } from 'src/environments/environment';
-import { Grid } from '@common/interfaces';
+import { Grid, Player } from '@common/interfaces';
 import { GAME_DATA } from '@common/constants.spec';
 import { MockService } from 'ng-mocks';
-import { AlertService } from '../alert/alert.service';
+import { AlertService } from '@app/services/alert/alert.service';
 import { of, throwError } from 'rxjs';
+import { Position } from '@common/types';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 
 fdescribe('ActiveGridService', () => {
     let service: ActiveGridService;
     let httpTestingController: HttpTestingController;
     let router: Router;
     let httpClient: HttpClient;
+    let playerMovementService: PlayerMovementService;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -22,6 +25,10 @@ fdescribe('ActiveGridService', () => {
                 ActiveGridService,
                 provideHttpClient(),
                 provideHttpClientTesting(),
+                {
+                    provide: PlayerMovementService,
+                    useValue: MockService(PlayerMovementService),
+                },
                 {
                     provide: AlertService,
                     useValue: MockService(AlertService),
@@ -45,6 +52,7 @@ fdescribe('ActiveGridService', () => {
         httpTestingController = TestBed.inject(HttpTestingController);
         router = TestBed.inject(Router);
         httpClient = TestBed.inject(HttpClient);
+        playerMovementService = TestBed.inject(PlayerMovementService);
     });
 
     afterEach(() => {
@@ -54,24 +62,6 @@ fdescribe('ActiveGridService', () => {
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
-
-    // it('should load grid data successfully', () => {
-    //     const mockRoomId = 'test-room-id';
-    //     const mockGridData = GAME_DATA as Grid;
-    //
-    //     // Spy on http.post and return an observable with mock data
-    //     spyOn(httpClient, 'post').and.returnValue(of(mockGridData));
-    //
-    //     service.loadGrid(mockRoomId);
-    //
-    //     // Verify that http.post was called with the correct URL and body
-    //     expect(httpClient.post).toHaveBeenCalledWith(`${environment.serverUrl}/game/start`, { roomId: mockRoomId });
-    //
-    //     // Verify that the grid data is updated
-    //     service.grid$.subscribe((grid) => {
-    //         expect(grid).toEqual(mockGridData);
-    //     });
-    // });
 
     it('should handle error when loading grid data fails', () => {
         const mockRoomId = 'test-room-id';
@@ -111,10 +101,49 @@ fdescribe('ActiveGridService', () => {
         const mockRoomId = 'test-room-id';
         const mockGridData = GAME_DATA as Grid;
         spyOn(httpClient, 'post').and.returnValue(of(mockGridData));
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const setUpSpy = spyOn(service as any, 'setUpMovementListeners');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const setLogicSpy = spyOn(service as any, 'setLogicListeners');
         service.loadGrid(mockRoomId);
         expect(setUpSpy).toHaveBeenCalled();
         expect(setLogicSpy).toHaveBeenCalled();
+    });
+
+    it('should return immediately if ActiveClick.grid is undefined', () => {
+        const mockClickEvent = {
+            grid: undefined as unknown as Grid,
+            position: { x: 0, y: 0 },
+            event: { button: 0 } as MouseEvent,
+        };
+
+        const result = service.handleClick(mockClickEvent);
+        expect(result).toBeUndefined();
+    });
+    it('should return early if _selectedPlayer is undefined or moving is true', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (playerMovementService as any)._highlightedPath = undefined;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any)._selectedPlayer = undefined;
+        service.handleHovered({ x: 0, y: 0 } as Position);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any)._selectedPlayer = { id: 'player1' } as Player;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any)._isMoving = true;
+        service.handleHovered({ x: 0, y: 0 } as Position);
+        expect(playerMovementService.highlightedPath).toBeUndefined();
+    });
+
+    it('should return early if highlightedPath is undefined', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (playerMovementService as any)._highlightedPath = undefined;
+        service.handleUnhovered();
+        expect(playerMovementService.highlightedPath).toBeUndefined();
+    });
+
+    it('should return early if highlightedPath.positions is empty', () => {
+        playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
+        service.handleUnhovered();
+        expect(playerMovementService.highlightedPath).toEqual({ positions: [], cost: 0, turns: 0 });
     });
 });

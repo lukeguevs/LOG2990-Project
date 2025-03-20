@@ -92,19 +92,22 @@ export class ActiveGridService implements OnDestroy {
         }
         this.playerMovementService.reachableTiles = [];
         this._roomId = roomId;
-        this.http.post<Grid>(this.apiUrl, { roomId }).pipe(take(1)).subscribe({
-            next: (mapData) => {
-                this._gridSubject.next(mapData);
-                this.setUpMovementListeners();
-                this.setLogicListeners();
-            },
-            error: (error) => {
-                this.socketService.disconnect();
-                this.reset();
-                const errorMessage = error.error?.error || 'An unknown error occurred';
-                this.router.navigate(['/home']).then(() => this.turnService.alert(errorMessage));
-            },
-        });
+        this.http
+            .post<Grid>(this.apiUrl, { roomId })
+            .pipe(take(1))
+            .subscribe({
+                next: (mapData) => {
+                    this._gridSubject.next(mapData);
+                    this.setUpMovementListeners();
+                    this.setLogicListeners();
+                },
+                error: (error) => {
+                    this.socketService.disconnect();
+                    this.reset();
+                    const errorMessage = error.error?.error || 'An unknown error occurred';
+                    this.router.navigate(['/home']).then(() => this.turnService.alert(errorMessage));
+                },
+            });
     }
 
     handleClick(activeClick: ActiveClick) {
