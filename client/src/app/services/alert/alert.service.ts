@@ -40,6 +40,7 @@ export class AlertService {
         });
     }
     announceWinner(message: string): void {
+        this.popUp.closeAll();
         this.popUp.open(WinnerAnnouncementComponent, {
             data: { message },
             hasBackdrop: false,
