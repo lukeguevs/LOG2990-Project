@@ -25,7 +25,6 @@ import { combineLatest, Subscription } from 'rxjs';
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
     @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
-    private _isEndCombatPopupVisible: boolean = false;
     private _isMyTurn: boolean = false;
     private _isTurnPopupVisible: boolean = false;
     private _isCombatStarted: boolean = false;
@@ -42,10 +41,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private activeGridService: ActiveGridService,
     ) {}
-
-    get isEndCombatPopupVisible() {
-        return this._isEndCombatPopupVisible;
-    }
 
     get isTurnPopupVisible() {
         return this._isTurnPopupVisible;
@@ -143,7 +138,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this._endCombatSubscription = this.combatService.onCombatEnded.subscribe(() => {
             this.vsPopUpComponent.endFight();
             this._isCombatStarted = false;
-            this.showEndCombatPopup();
         });
     }
 
@@ -172,12 +166,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         }, POPUP_LENGTH);
     }
 
-    private showEndCombatPopup() {
-        this._isEndCombatPopupVisible = true;
-        setTimeout(() => {
-            this._isEndCombatPopupVisible = false;
-        }, POPUP_LENGTH);
-    }
     private resetSpeed(position: Position | undefined) {
         if (!position) {
             return;
