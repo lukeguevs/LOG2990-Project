@@ -5,14 +5,14 @@ import { Router } from '@angular/router';
 import { ActiveGridService } from './active-grid.service';
 import { environment } from 'src/environments/environment';
 import { Grid, Player } from '@common/interfaces';
-import { GAME_DATA } from '@common/constants.spec';
+import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { MockService } from 'ng-mocks';
 import { AlertService } from '@app/services/alert/alert.service';
 import { of, throwError } from 'rxjs';
 import { Position } from '@common/types';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 
-fdescribe('ActiveGridService', () => {
+describe('ActiveGridService', () => {
     let service: ActiveGridService;
     let httpTestingController: HttpTestingController;
     let router: Router;
@@ -145,5 +145,30 @@ fdescribe('ActiveGridService', () => {
         playerMovementService.highlightedPath = { positions: [], cost: 0, turns: 0 };
         service.handleUnhovered();
         expect(playerMovementService.highlightedPath).toEqual({ positions: [], cost: 0, turns: 0 });
+    });
+
+    it('should return false if grid is undefined', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any)._gridSubject.next(undefined);
+        const result = service.isOpposingPlayer({ x: 0, y: 0 });
+        expect(result).toBeFalse();
+    });
+
+    it('should return false if grid is undefined', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any)._gridSubject.next(undefined);
+        const result = service.isOpposingPlayer({ x: 0, y: 0 });
+        expect(result).toBeFalse();
+    });
+
+    it('should return early if grid is undefined for move player', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any)._selectedPlayer = MOCK_PLAYERS[0];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any)._selectedPosition = { x: 0, y: 0 };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (playerMovementService as any)._reachableTiles = [];
+        service.moveSelectedPlayer({ positions: [], cost: 0, turns: 0 });
+        expect(playerMovementService.reachableTiles).toBeUndefined();
     });
 });
