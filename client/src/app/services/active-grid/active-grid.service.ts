@@ -189,7 +189,7 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
-    checkPlayerPosition() {
+    getPlayerPosition() {
         const grid = this._gridSubject.getValue();
         if (!grid) return { x: -1, y: -1 };
     
@@ -294,7 +294,7 @@ export class ActiveGridService implements OnDestroy {
                         data.player.stats?.speed !== 0 ||
                             ((this.playerMovementService.reachableTiles?.length ?? 0) !== 0 &&
                                 this.playerMovementService.reachableTiles?.length === 1 &&
-                                this.playerMovementService.reachableTiles[0] !== this.checkPlayerPosition()),
+                                this.playerMovementService.reachableTiles[0] !== this.getPlayerPosition()),
                     );
                 }
             });
