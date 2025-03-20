@@ -189,6 +189,22 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
+    checkPlayerPosition() {
+        const grid = this._gridSubject.getValue();
+        if (!grid) return;
+        let playerPosition = { x: -1, y: -1 };
+        for (let row = 0; row < grid.board.length; row++) {
+            for (let col = 0; col < grid.board[row].length; col++) {
+                if (grid.board[row][col].player?.id === this.turnService.playerId) {
+                    playerPosition = { x: row, y: col };
+                    break;
+                }
+            }
+            if (playerPosition) break;
+        }
+        return playerPosition;
+    }
+
     moveSelectedPlayer(path: Path): void {
         if (!this._selectedPlayer || !this._selectedPosition) return;
 
@@ -272,7 +288,12 @@ export class ActiveGridService implements OnDestroy {
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
             this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition).then(() => {
                 if (data.player.stats) {
-                    this._canStillMove.next(data.player.stats?.speed !== 0 || this.playerMovementService.reachableTiles.length !== 0);
+                    this._canStillMove.next(
+                        data.player.stats?.speed !== 0 ||
+                            (this.playerMovementService.reachableTiles?.length ?? 0) !== 0 &&
+                            (this.playerMovementService.reachableTiles?.length === 1 &&
+                                this.playerMovementService.reachableTiles[0] !== this.checkPlayerPosition()),
+                    );
                 }
             });
         });
