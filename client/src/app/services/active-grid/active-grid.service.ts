@@ -8,7 +8,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
 import { DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
-import { BehaviorSubject, Subject, takeUntil, take} from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil, take } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 @Injectable({

@@ -252,9 +252,9 @@ export class CombatService {
             if (isPlayerInGame) {
                 if ((winner.victories as number) <= 2) {
                     if (this.playerService.player.id === winner.id) {
-                        setTimeout(()=>this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT'), SNACKBAR_TIME);
+                        setTimeout(() => this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT'), SNACKBAR_TIME);
                     } else {
-                        setTimeout(()=>this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`),SNACKBAR_TIME);
+                        setTimeout(() => this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`), SNACKBAR_TIME);
                     }
                     await this.checkTurn(data);
                     if (this._hasActionLeftSubject.getValue()) {

@@ -23,7 +23,8 @@ describe('ActiveGridService', () => {
     let routerMock: jasmine.SpyObj<Router>;
     let turnServiceMock: jasmine.SpyObj<TurnService>;
     let mockGrid: Grid = GAME_DATA as Grid;
-    let mockPlayer = MOCK_PLAYERS[0];
+    const mockPlayer = MOCK_PLAYERS[0];
+    const mockSpeed = 5;
     const iceMockTile = TileTypes.ICE;
 
     beforeEach(() => {
@@ -379,7 +380,6 @@ describe('ActiveGridService', () => {
         });
 
         it('should call movePlayer and update _canStillMove when PlayerNextPosition event is triggered', async () => {
-            mockPlayer = { id: 'player1', stats: { speed: 1 } as Stats } as Player;
             const mockNextPosition: Position = { x: 1, y: 1 };
             const mockData: PlayerNextPosition = { player: mockPlayer, nextPosition: mockNextPosition };
 
@@ -418,14 +418,11 @@ describe('ActiveGridService', () => {
 
     describe('findAndSelectPlayer', () => {
         // eslint-disable-next-line max-lines
-        const mockPlayerId = 'player1';
-        mockPlayer = { id: mockPlayerId, stats: { speed: 2 } as Stats } as Player;
-
         beforeEach(() => {
             mockGrid = JSON.parse(JSON.stringify(GAME_DATA));
             service['_gridSubject'].next(mockGrid);
             Object.defineProperty(turnServiceMock, 'playerId', {
-                value: mockPlayerId,
+                value: mockPlayer.id,
                 writable: true,
             });
         });
@@ -459,73 +456,78 @@ describe('ActiveGridService', () => {
         });
 
         it('should set maxSpeed, reset speed on first move, and call getReachableTiles', () => {
-            const mockPlayer = {
-                id: 'player1',
-                name: 'Player 1',
-                stats: { speed: 5, maxSpeed: undefined } as Stats,
+            const player = {
+                ...mockPlayer,
+                stats: { speed: mockSpeed, maxSpeed: undefined } as Stats,
             } as Player;
-        
-            const mockCell = {
+
+            const emptyCell = { tile: TileTypes.DEFAULT, player: undefined };
+
+            const playerCell = {
                 tile: TileTypes.DEFAULT,
-                player: mockPlayer,
+                player,
             } as BoardCell;
-        
-            const mockGrid= {
+
+            const grid = {
+                ...mockGrid,
                 board: [
-                    [mockCell, { tile: TileTypes.DEFAULT, player: undefined }],
-                    [{ tile: TileTypes.DEFAULT, player: undefined }, { tile: TileTypes.DEFAULT, player: undefined }],
+                    [playerCell, emptyCell],
+                    [emptyCell, emptyCell],
                 ],
             } as Grid;
-        
-            service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(mockGrid);
-        
+
+            service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(grid);
+
             playerMovementServiceMock.getReachableTiles.and.returnValue(Promise.resolve());
 
             service['selectPlayer']({ x: 0, y: 0 });
-        
-            expect(mockPlayer.stats!.maxSpeed).toBe(5);
-        
-            expect(mockPlayer.stats!.speed).toBe(5);
-        
-            expect(service['_selectedPlayer']).toBe(mockPlayer);
+
+            if (player.stats) {
+                expect(player.stats.maxSpeed).toBe(mockSpeed);
+                expect(player.stats.speed).toBe(mockSpeed);
+            }
+
+            expect(service['_selectedPlayer']).toBe(player);
             expect(service['_selectedPosition']).toEqual({ x: 0, y: 0 });
-        
-            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayer);
+
+            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], player);
         });
-        
+
         it('should not reset speed if it is not the first move', () => {
-            const mockPlayer = {
-                id: 'player1',
-                name: 'Player 1',
-                stats: { speed: 5, maxSpeed: 6 } as Stats,
+            const player = {
+                ...mockPlayer,
+                stats: { speed: mockSpeed, maxSpeed: 6 } as Stats,
             } as Player;
-        
-            const mockCell = {
+
+            const emptyCell = { tile: TileTypes.DEFAULT, player: undefined };
+
+            const playerCell = {
                 tile: TileTypes.DEFAULT,
-                player: mockPlayer,
+                player,
             } as BoardCell;
-        
-            const mockGrid = {
+
+            const grid = {
+                ...mockGrid,
                 board: [
-                    [mockCell, { tile: TileTypes.DEFAULT, player: undefined }],
-                    [{ tile: TileTypes.DEFAULT, player: undefined }, { tile: TileTypes.DEFAULT, player: undefined }],
+                    [playerCell, emptyCell],
+                    [emptyCell, emptyCell],
                 ],
             } as Grid;
-        
-            service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(mockGrid);
-        
+
+            service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(grid);
+
             playerMovementServiceMock.getReachableTiles.and.returnValue(Promise.resolve());
 
             service['isFirstMove'] = false;
-        
+
             service['selectPlayer']({ x: 0, y: 0 });
-        
-            expect(mockPlayer.stats!.speed).toBe(5);
-        
-            expect(service['_selectedPlayer']).toBe(mockPlayer);
+
+            if (player.stats) expect(player.stats.speed).toBe(mockSpeed);
+
+            expect(service['_selectedPlayer']).toBe(player);
             expect(service['_selectedPosition']).toEqual({ x: 0, y: 0 });
-        
-            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], mockPlayer);
+
+            expect(playerMovementServiceMock.getReachableTiles).toHaveBeenCalledWith(service['_gridSubject'], player);
         });
     });
 
@@ -654,9 +656,9 @@ describe('ActiveGridService', () => {
     describe('checkPlayerPosition', () => {
         it('should return the correct player position when the player is on the grid', () => {
             const emptyCell = { tile: TileTypes.DEFAULT, player: undefined } as BoardCell;
-            const playerCell = { 
-                tile: TileTypes.DEFAULT, 
-                player: { id: 'player1', name: 'Player 1', stats: {} as Stats } as Player 
+            const playerCell = {
+                tile: TileTypes.DEFAULT,
+                player: { id: 'player1', name: 'Player 1', stats: {} as Stats } as Player,
             } as BoardCell;
 
             const mockGridWithPlayer = {
@@ -665,34 +667,36 @@ describe('ActiveGridService', () => {
                     [emptyCell, playerCell],
                 ],
             } as Grid;
-        
+
             service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(mockGridWithPlayer);
-        
+
             const playerPosition = service.getPlayerPosition();
-        
+
             expect(playerPosition).toEqual({ x: 1, y: 1 });
         });
-    
+
         it('should return { x: -1, y: -1 } when the player is not on the grid', () => {
             const emptyTile = { tile: TileTypes.DEFAULT, player: undefined } as BoardCell;
             const mockGridWithoutPlayer: Grid = {
                 ...mockGrid,
-                board: [[emptyTile, emptyTile],
-                        [emptyTile, emptyTile,]],
+                board: [
+                    [emptyTile, emptyTile],
+                    [emptyTile, emptyTile],
+                ],
             };
-    
+
             service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(mockGridWithoutPlayer);
-    
+
             const playerPosition = service.getPlayerPosition();
-    
+
             expect(playerPosition).toEqual({ x: -1, y: -1 });
         });
-    
+
         it('should return { x: -1, y: -1 } when the grid is null', () => {
             service['_gridSubject'] = new BehaviorSubject<Grid | undefined>(undefined);
-    
+
             const playerPosition = service.getPlayerPosition();
-    
+
             expect(playerPosition).toEqual({ x: -1, y: -1 });
         });
     });
