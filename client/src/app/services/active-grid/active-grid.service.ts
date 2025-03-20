@@ -172,37 +172,10 @@ export class ActiveGridService implements OnDestroy {
     }
 
     findAndSelectPlayer() {
-        const grid = this._gridSubject.getValue();
-        if (!grid) return;
-        let playerPosition: Position | undefined;
-        for (let row = 0; row < grid.board.length; row++) {
-            for (let col = 0; col < grid.board[row].length; col++) {
-                if (grid.board[row][col].player?.id === this.turnService.playerId) {
-                    playerPosition = { x: row, y: col };
-                    break;
-                }
-            }
-            if (playerPosition) break;
-        }
+        const playerPosition = this.getPlayerPosition();
         if (playerPosition) {
             this.selectPlayer(playerPosition);
         }
-    }
-
-    checkPlayerPosition() {
-        const grid = this._gridSubject.getValue();
-        if (!grid) return;
-        let playerPosition = { x: -1, y: -1 };
-        for (let row = 0; row < grid.board.length; row++) {
-            for (let col = 0; col < grid.board[row].length; col++) {
-                if (grid.board[row][col].player?.id === this.turnService.playerId) {
-                    playerPosition = { x: row, y: col };
-                    break;
-                }
-            }
-            if (playerPosition) break;
-        }
-        return playerPosition;
     }
 
     moveSelectedPlayer(path: Path): void {
@@ -292,7 +265,7 @@ export class ActiveGridService implements OnDestroy {
                         data.player.stats?.speed !== 0 ||
                             ((this.playerMovementService.reachableTiles?.length ?? 0) !== 0 &&
                                 this.playerMovementService.reachableTiles?.length === 1 &&
-                                this.playerMovementService.reachableTiles[0] !== this.checkPlayerPosition()),
+                                this.playerMovementService.reachableTiles[0] !== this.getPlayerPosition()),
                     );
                 }
             });
@@ -314,5 +287,21 @@ export class ActiveGridService implements OnDestroy {
         this.socketService.off(DebugEvents.ToggleDebug);
         this._destroy$.next();
         this._destroy$.complete();
+    }
+
+    private getPlayerPosition() {
+        const grid = this._gridSubject.getValue();
+        if (!grid) return;
+        let playerPosition = { x: -1, y: -1 };
+        for (let row = 0; row < grid.board.length; row++) {
+            for (let col = 0; col < grid.board[row].length; col++) {
+                if (grid.board[row][col].player?.id === this.turnService.playerId) {
+                    playerPosition = { x: row, y: col };
+                    break;
+                }
+            }
+            if (playerPosition) break;
+        }
+        return playerPosition;
     }
 }
