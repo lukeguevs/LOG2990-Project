@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
-// import { ChatService } from '@app/services/chat/chat.service';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChatService } from '@app/services/chat/chat.service';
+import { Message } from '@common/interfaces';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-game-chat',
@@ -8,8 +10,30 @@ import { Component } from '@angular/core';
     styleUrl: './game-chat.component.scss',
     standalone: true,
 })
-export class GameChatComponent {
+export class GameChatComponent implements OnInit, OnDestroy {
 
-    // constructor(private chatService: ChatService) {}
+    private _messagesSubscription: Subscription;
+    messages: Message[];
+
+    constructor(private chatService: ChatService) {}
+
+    ngOnInit(): void {
+        this.messagesListener();
+    }
+
+    ngOnDestroy(): void {
+        this.chatService.ngOnDestroy();
+        this._messagesSubscription.unsubscribe
+    }
+
+    messagesListener() {
+        this._messagesSubscription = this.chatService.messages.subscribe((messages) => {
+            this.messages = messages;
+        });
+    }
+
+    sendMessage(text: string) {
+        this.chatService.sendMessage(text);
+    }
 
 }

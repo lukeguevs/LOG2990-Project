@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import { ChatEvents } from "@common/gateway-events";
 import { Message, MessagePayload } from "@common/interfaces";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Observable } from "rxjs";
 import { PlayerService } from "../player/player.service";
 import { SocketService } from "../socket/socket.service";
 
@@ -16,10 +16,12 @@ export class ChatService implements OnDestroy{
     constructor(
         private socketService: SocketService, 
         private playerService: PlayerService
-    ) {}
-    
-    get messages() {
-        return this._messages;
+    ) {
+        this.setupListeners();
+        this.getMessages();
+    }
+    get messages(): Observable<Message[]>{
+        return this._messages.asObservable();
     }
 
     getMessages() {
@@ -30,7 +32,7 @@ export class ChatService implements OnDestroy{
         const payload: MessagePayload = {
             message: {
                 message: text,
-                date: new Date(),
+                date: new Date().toLocaleTimeString('en-GB', { hour12: false }),
                 player: this.playerService.player
             },
             roomId: this.playerService.roomId
@@ -41,6 +43,8 @@ export class ChatService implements OnDestroy{
     ngOnDestroy(): void {
         this.socketService.off(ChatEvents.GetMessages);
         this.socketService.off(ChatEvents.SendMessage);
+        this.socketService.off(ChatEvents.RetrieveMessages);
+        this.socketService.off(ChatEvents.ReceiveMessage);
     }
 
     setupListeners() {
@@ -49,7 +53,7 @@ export class ChatService implements OnDestroy{
         });
     
         this.socketService.on<MessagePayload>(ChatEvents.ReceiveMessage, (data) => {
-            this._messages.next([...this.messages.value, data.message]);
+            this._messages.next([...this._messages.value, data.message]);
         });
     }
 }
