@@ -11,7 +11,7 @@ describe('WinnerAnnouncementComponent', () => {
         dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
 
         await TestBed.configureTestingModule({
-            imports: [WinnerAnnouncementComponent], 
+            imports: [WinnerAnnouncementComponent],
             providers: [
                 { provide: MatDialogRef, useValue: dialogRefSpy },
                 { provide: MAT_DIALOG_DATA, useValue: { message: 'Player 1 Wins!' } },
@@ -33,20 +33,20 @@ describe('WinnerAnnouncementComponent', () => {
         const compiled = fixture.nativeElement as HTMLElement;
         expect(compiled.textContent).toContain('Player 1 Wins!');
     });
-  
+
     it('should close the dialog after 3 seconds', fakeAsync(() => {
-      spyOn(component, 'close').and.callThrough(); 
-  
-      component.ngOnInit(); 
-      tick(3000); 
-  
-      expect(component.close).toHaveBeenCalled(); 
-      expect(dialogRefSpy.close).toHaveBeenCalled(); 
+        spyOn(component, 'close').and.callThrough();
+
+        component.ngOnInit();
+        tick(3000);
+
+        expect(component.close).toHaveBeenCalled();
+        expect(dialogRefSpy.close).toHaveBeenCalled();
     }));
     it('should close the dialog when onClose is called', () => {
-      const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
-      (component as any).dialogRef = dialogRefSpy;
-      component.close();
-      expect(dialogRefSpy.close).toHaveBeenCalled();
-  });
+        const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+        (component as any).dialogRef = dialogRefSpy;
+        component.close();
+        expect(dialogRefSpy.close).toHaveBeenCalled();
+    });
 });

@@ -9,10 +9,10 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 export class WinnerAnnouncementComponent implements OnInit {
     constructor(
         public dialogRef: MatDialogRef<WinnerAnnouncementComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: { message: string }
+        @Inject(MAT_DIALOG_DATA) public data: { message: string },
     ) {}
 
-    ngOnInit(): void { 
+    ngOnInit(): void {
         setTimeout(() => this.close(), 3000);
     }
 
