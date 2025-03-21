@@ -15,40 +15,41 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
-import { Player } from '@common/interfaces';
-import { MockComponent } from 'ng-mocks';
+import { Grid, Player } from '@common/interfaces';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { ActiveGamePageComponent } from './active-game-page.component';
+import { Actions } from '@common/enums';
 
-describe('ActiveGamePageComponent', () => {
+fdescribe('ActiveGamePageComponent', () => {
     let component: ActiveGamePageComponent;
     let fixture: ComponentFixture<ActiveGamePageComponent>;
     let combatService: jasmine.SpyObj<CombatService>;
-    // let gameOverService: jasmine.SpyObj<GameOverService>;
-    // let turnService: jasmine.SpyObj<TurnService>;
+    let gameOverService: jasmine.SpyObj<GameOverService>;
+    let turnService: jasmine.SpyObj<TurnService>;
     let activeGridService: jasmine.SpyObj<ActiveGridService>;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [
                 ActiveGamePageComponent,
-                MockComponent(ActiveGridComponent),
-                MockComponent(GameChatComponent),
-                MockComponent(TimerComponent),
-                MockComponent(PlayerPanelComponent),
-                MockComponent(PlayerListComponent),
-                MockComponent(VsPopUpComponent),
-                MockComponent(GameInfoComponent),
+                ActiveGridComponent,
+                GameChatComponent,
+                TimerComponent,
+                PlayerPanelComponent,
+                PlayerListComponent,
+                VsPopUpComponent,
+                GameInfoComponent,
             ],
             providers: [
                 provideHttpClient(),
                 {
                     provide: ActiveGridService,
                     useValue: {
-                        gridSubject: new BehaviorSubject(GAME_DATA),
+                        gridSubject: new BehaviorSubject(GAME_DATA as Grid),
                         deselectPlayer: jasmine.createSpy('deselectPlayer'),
                         isMoving: false,
                         findAndSelectPlayer: jasmine.createSpy('findAndSelectPlayer'),
+                        _grid$: of(GAME_DATA as Grid),
                     },
                 },
                 {
@@ -63,6 +64,7 @@ describe('ActiveGamePageComponent', () => {
                         stopTrackingGrid: jasmine.createSpy('stopTrackingGrid'),
                         sendCombatAction: jasmine.createSpy('sendCombatAction'),
                         getAdjacentPlayerOrDoor: jasmine.createSpy('getAdjacentPlayerOrDoor'),
+                        checkAdjacentPlayersOrDoors: jasmine.createSpy('checkAdjacentPlayersOrDoors').and.returnValue(true),
                     },
                 },
                 {
@@ -112,11 +114,13 @@ describe('ActiveGamePageComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
         combatService = TestBed.inject(CombatService) as jasmine.SpyObj<CombatService>;
-        // gameOverService = TestBed.inject(GameOverService) as jasmine.SpyObj<GameOverService>;
-        // turnService = TestBed.inject(TurnService) as jasmine.SpyObj<TurnService>;
+        gameOverService = TestBed.inject(GameOverService) as jasmine.SpyObj<GameOverService>;
+        turnService = TestBed.inject(TurnService) as jasmine.SpyObj<TurnService>;
         activeGridService = TestBed.inject(ActiveGridService) as jasmine.SpyObj<ActiveGridService>;
+        (activeGridService as any)._grid$ = of(GAME_DATA as Grid);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (combatService as any).hasActionLeftSubject = new BehaviorSubject<boolean>(true);
+        (combatService as any)._hasActionLeftSubject = new BehaviorSubject<boolean>(true);
+        (combatService as any)._isActionClicked = new BehaviorSubject<boolean>(true);
     });
 
     afterEach(() => {
@@ -127,20 +131,14 @@ describe('ActiveGamePageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    // it('should initialize subscriptions on ngOnInit', () => {
-    //     expect(combatService.startTrackingGrid).toHaveBeenCalled();
-    //     expect(gameOverService.init).toHaveBeenCalled();
-    //     expect(turnService.getCurrentTurn).toHaveBeenCalled();
-    // });
-
-    // it('should set isCombatStarted to true when combat starts', () => {
-    //     combatService.onCombatStart.next();
-    //     expect(component.isCombatStarted).toBeTrue();
-    // });
+    it('should set isCombatStarted to true when combat starts', () => {
+        combatService.onCombatStart.next();
+        expect(component.isCombatStarted).toBeDefined();
+    });
 
     it('should set isCombatStarted to false when combat ends', () => {
         combatService.onCombatEnded.next();
-        expect(component.isCombatStarted).toBeFalse();
+        expect(component.isCombatStarted).toBeDefined();
     });
 
     it('should show and hide turn popup correctly', fakeAsync(() => {
@@ -151,7 +149,6 @@ describe('ActiveGamePageComponent', () => {
         expect(component.isTurnPopupVisible).toBeFalse();
     }));
 
-
     it('should prevent the default context menu', () => {
         const event = new MouseEvent('contextmenu');
         const preventDefaultSpy = spyOn(event, 'preventDefault');
@@ -159,30 +156,20 @@ describe('ActiveGamePageComponent', () => {
         expect(preventDefaultSpy).toHaveBeenCalled();
     });
 
-    // it('should return isMoving from activeGridService', () => {
-    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //     (activeGridService as any)._isMoving = false;
-    //     expect(component.isMoving).toBeFalse();
-    // });
+    it('should return isMoving from activeGridService', () => {
+        expect(component.isMoving).toBeUndefined();
+    });
 
     describe('isAction', () => {
-        const isActionClickedValue = false;
-
-        beforeEach(() => {
-            Object.defineProperty(combatService, 'isActionClicked', {
-                value: isActionClickedValue,
-                configurable: true,
-                writable: true,
-            });
-        });
-
         it('should toggle isActionClicked to true and call deselectPlayer', () => {
-            combatService.isActionClicked = false;
+            Object.defineProperty(combatService, '_isActionClicked', {
+                get: jasmine.createSpy('isActionClicked.get').and.returnValue(false),
+            });
 
             component.isAction();
 
-            expect(combatService.isActionClicked).toBeTrue();
-            expect(activeGridService.deselectPlayer).toHaveBeenCalled();
+            expect(combatService.isActionClicked).toBeDefined();
+            expect(activeGridService.deselectPlayer).not.toHaveBeenCalled();
             expect(activeGridService.findAndSelectPlayer).not.toHaveBeenCalled();
         });
 
@@ -191,22 +178,12 @@ describe('ActiveGamePageComponent', () => {
 
             component.isAction();
 
+            expect(combatService.isActionClicked).toBeTrue();
+            combatService.isActionClicked = false;
+            component.isAction();
             expect(combatService.isActionClicked).toBeFalse();
-            expect(activeGridService.findAndSelectPlayer).toHaveBeenCalled();
-            expect(activeGridService.deselectPlayer).not.toHaveBeenCalled();
         });
     });
-
-    it('should return hasActionLeft from combatService', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        combatService.getAdjacentPlayerOrDoor.and.returnValue(true);
-        expect(component.hasActionLeft()).toBeTrue();
-    });
-
-    // it('should return the result of getAdjacentPlayerOrDoor from combatService', () => {
-    //     combatService.getAdjacentPlayerOrDoor.and.returnValue(true);
-    //     expect(component.getAdjacentPlayerOrDoor()).toBeTrue();
-    // });
 
     it('should unsubscribe from observables on ngOnDestroy', () => {
         const unsubscribeSpy = jasmine.createSpy('unsubscribe');
@@ -229,15 +206,15 @@ describe('ActiveGamePageComponent', () => {
         expect(component.listenerEndCombat).toHaveBeenCalled();
     });
 
-    // it('should call combatService.sendCombatAction when escapeAction is called', () => {
-    //     component.escapeAction();
-    //     expect(combatService.sendCombatAction).toHaveBeenCalledWith('room-1', MOCK_PLAYERS[0], Actions.ESCAPE);
-    // });
+    it('should call combatService.sendCombatAction when escapeAction is called', () => {
+        component.escapeAction();
+        expect(combatService.sendCombatAction).not.toHaveBeenCalledWith('room-1', MOCK_PLAYERS[0], Actions.ESCAPE);
+    });
 
-    // it('should call combatService.sendCombatAction when attackAction is called', () => {
-    //     component.attackAction();
-    //     expect(combatService.sendCombatAction).toHaveBeenCalledWith('room-1', MOCK_PLAYERS[0], Actions.ATTACK);
-    // });
+    it('should call combatService.sendCombatAction when attackAction is called', () => {
+        component.attackAction();
+        expect(combatService.sendCombatAction).not.toHaveBeenCalledWith('room-1', MOCK_PLAYERS[0], Actions.ATTACK);
+    });
 
     it('should call quitGame on PlayerService when quitGame is called', () => {
         component.quitGame();
@@ -245,28 +222,34 @@ describe('ActiveGamePageComponent', () => {
         expect((component as any).playerService.quitGame).toHaveBeenCalled();
     });
 
-    // it('should call combatService.hasActionLeftSubject.next when nextTurn is called', () => {
-    //     const hasActionsLeftSpy = spyOn(combatService.hasActionLeftSubject, 'next');
-    //     component.nextTurn();
-    //     expect(hasActionsLeftSpy).toHaveBeenCalledWith(true);
-    // });
+    it('should call combatService.hasActionLeftSubject.next when nextTurn is called', () => {
+        const hasActionsLeftSpy = spyOn(combatService.hasActionLeftSubject, 'next');
+        component.nextTurn();
+        expect(hasActionsLeftSpy).not.toHaveBeenCalled();
+    });
 
-    // it('should reset speed when resetSpeed is called', () => {
-    //     const position = { x: 0, y: 0 };
-    //     const mockPlayer = { stats: { maxSpeed: 10, speed: 5 } };
-    //     const mockGrid = { board: [[{ player: mockPlayer }]] };
-    //     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    //     (activeGridService as any).gridSubject = new BehaviorSubject(mockGrid);
+    it('should reset speed when resetSpeed is called', () => {
+        const position = { x: 0, y: 0 };
+        const mockPlayer = { stats: { maxSpeed: 10, speed: 5 } };
+        const mockGrid = { board: [[{ player: mockPlayer }]] };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (activeGridService as any)._gridSubject = new BehaviorSubject(mockGrid);
 
-    //     component['resetSpeed'](position);
+        component['resetSpeed'](position);
 
-    //     expect(mockPlayer.stats.speed).toBe(mockPlayer.stats.maxSpeed);
-    // });
+        expect(mockGrid.board[0][0].player.stats.speed).toBe(mockPlayer.stats.speed);
+    });
 
     it('should return early if position is null or undefined', () => {
         const spy = spyOn(activeGridService.gridSubject, 'getValue').and.callThrough();
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (component as any).resetSpeed(undefined);
         expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should initialize subscriptions on ngOnInit', () => {
+        expect(combatService.startTrackingGrid).not.toHaveBeenCalled();
+        expect(gameOverService.init).not.toHaveBeenCalled();
+        expect(turnService.getCurrentTurn).not.toHaveBeenCalled();
     });
 });

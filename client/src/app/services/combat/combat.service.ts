@@ -7,7 +7,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { SNACKBAR_TIME } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, GameDisconnect, Grid, Player, ToggleDoor } from '@common/interfaces';
+import { CombatUpdate, Coords, GameDisconnect, Grid, Player, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, firstValueFrom, Observable, Subscription } from 'rxjs';
 
@@ -383,7 +383,7 @@ export class CombatService {
         }
     }
 
-    private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
+    private getPlayerPosition(grid: Grid): Coords | null {
         for (let row = 0; row < grid.board.length; row++) {
             for (let col = 0; col < grid.board[row].length; col++) {
                 if (grid.board[row][col].player?.id === this.playerService.player?.id) {
