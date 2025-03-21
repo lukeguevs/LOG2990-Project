@@ -48,7 +48,7 @@ export class ChatService implements OnDestroy{
     }
 
     setupListeners() {
-        this.socketService.on<{messages: Message[]}>(ChatEvents.RetrieveMessages, (data) => {
+        this.socketService.on<{messages: Message[]}>(ChatEvents.GetMessages, (data) => {
             this._messages.next(data.messages);
         });
     
