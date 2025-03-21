@@ -28,6 +28,10 @@ export enum ActiveGameEvents {
     CombatWin = 'combatWin'
 }
 
+export enum ChatEvents{
+    SendMessage = 'sendMessage',
+}
+
 export enum TimerEvents{
     StartTimer = 'start-timer',
     StopTimer = 'stop-timer',
