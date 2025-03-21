@@ -54,7 +54,7 @@ export interface RoomData {
     currentTurn?: Player;
     gameState?: GameState;
     map?: Grid;
-    messages: Message[];
+    messages?: Message[];
 }
 export interface Message {
     message: string;
