@@ -19,6 +19,7 @@ export class GameChatComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.messagesListener();
+        this.chatService.getMessages();
     }
 
     ngOnDestroy(): void {
