@@ -16,16 +16,19 @@ import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { combineLatest, Subscription } from 'rxjs';
+import { TimeService } from '@app/services/time/time.service';
+import { DebugService } from '@app/services/debug-service/debug-service.service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
     imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent],
+    providers: [CombatService, TimeService, TurnService, ActiveGridService, GameOverService, DebugService, PlayerMovementService],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
     @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
-    private _isEndCombatPopupVisible: boolean = false;
     private _isMyTurn: boolean = false;
     private _isTurnPopupVisible: boolean = false;
     private _isCombatStarted: boolean = false;
@@ -42,10 +45,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private activeGridService: ActiveGridService,
     ) {}
-
-    get isEndCombatPopupVisible() {
-        return this._isEndCombatPopupVisible;
-    }
 
     get isTurnPopupVisible() {
         return this._isTurnPopupVisible;
@@ -90,6 +89,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             ([_, blockPlaying]) => {
                 this._isMyTurn = this.turnService.isMyTurn();
                 if (this._isMyTurn && !blockPlaying) {
+                    this.combatService.isActionClicked = false;
                     this.resetSpeed(this.turnService.playerLastPosition);
                     this.showTurnPopup();
                 }
@@ -143,7 +143,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this._endCombatSubscription = this.combatService.onCombatEnded.subscribe(() => {
             this.vsPopUpComponent.endFight();
             this._isCombatStarted = false;
-            this.showEndCombatPopup();
         });
     }
 
@@ -155,20 +154,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ATTACK);
     }
 
-    showTurnPopup() {
-        this._isTurnPopupVisible = true;
-        setTimeout(() => {
-            this._isTurnPopupVisible = false;
-        }, POPUP_LENGTH);
-    }
-
-    showEndCombatPopup() {
-        this._isEndCombatPopupVisible = true;
-        setTimeout(() => {
-            this._isEndCombatPopupVisible = false;
-        }, POPUP_LENGTH);
-    }
-
     quitGame() {
         this.playerService.quitGame();
     }
@@ -177,6 +162,14 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.hasActionLeftSubject.next(true);
         this.turnService.nextTurn();
     }
+
+    private showTurnPopup() {
+        this._isTurnPopupVisible = true;
+        setTimeout(() => {
+            this._isTurnPopupVisible = false;
+        }, POPUP_LENGTH);
+    }
+
     private resetSpeed(position: Position | undefined) {
         if (!position) {
             return;

@@ -130,8 +130,9 @@ export class PlayerMovementService {
 
             if (this.isTileVisited(visited, position)) continue;
             visited.add(`${position.x},${position.y}`);
-
-            reachableTiles.push(position);
+            if (!(player.position.x === position.x && player.position.y === position.y)) {
+                reachableTiles.push(position);
+            }
 
             if (this.isTargetPosition(position, target)) {
                 allPaths.push({ positions: [...path.positions, position], cost, turns });
@@ -149,7 +150,6 @@ export class PlayerMovementService {
                 speed,
             });
         }
-
         return this.getBestPath(allPaths, reachableTiles);
     }
 

@@ -8,6 +8,7 @@ import { CombatResults } from '@common/enums';
 import { CombatUpdate, Player } from '@common/interfaces';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 import { TurnService } from '@app/services/turn/turn-service';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('GameOverService', () => {
     let service: GameOverService;
@@ -27,7 +28,7 @@ describe('GameOverService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         socketEventSubject = new Subject<any>();
 
-        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners', 'freezeTurn']);
+        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners', 'freezeTurn', 'ngOnDestroy']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'announceWinner']);
 
@@ -35,6 +36,7 @@ describe('GameOverService', () => {
 
         TestBed.configureTestingModule({
             providers: [
+                provideHttpClient(),
                 GameOverService,
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: AlertService, useValue: mockAlertService },

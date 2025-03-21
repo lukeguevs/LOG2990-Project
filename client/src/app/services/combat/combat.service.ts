@@ -4,9 +4,10 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { SNACKBAR_TIME } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, GameDisconnect, Grid, Player, ToggleDoor } from '@common/interfaces';
+import { CombatUpdate, Coords, GameDisconnect, Grid, Player, ToggleDoor } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, firstValueFrom, Observable, Subscription } from 'rxjs';
 
@@ -224,15 +225,12 @@ export class CombatService {
                         this._combatWinner.next(combatWinner.id);
                         this._combatUpdateData = undefined;
                         this._gameRoomPlayers = undefined;
-                        if (!this._hasActionLeftSubject.getValue()) {
-                            this._hasActionLeftSubject.next(false);
-                        }
                     }
                     this.turnService.unfreezeTurn(false);
                     this._combatWinner.next(combatWinner.id);
                     this._combatUpdateData = undefined;
                     this._gameRoomPlayers = undefined;
-                    if (!this._hasActionLeftSubject.getValue()) {
+                    if (this._hasActionLeftSubject.getValue()) {
                         this._hasActionLeftSubject.next(false);
                     }
                 })
@@ -242,7 +240,7 @@ export class CombatService {
         });
     }
 
-    combatEnded(data: CombatUpdate) {
+    async combatEnded(data: CombatUpdate) {
         this._combatInitiator = undefined;
         this._attackedPlayer = undefined;
         const players = data.gameState?.players as Player[];
@@ -254,25 +252,28 @@ export class CombatService {
             if (isPlayerInGame) {
                 if ((winner.victories as number) <= 2) {
                     if (this.playerService.player.id === winner.id) {
-                        this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
+                        setTimeout(() => this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT'), SNACKBAR_TIME);
                     } else {
-                        this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
+                        setTimeout(() => this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`), SNACKBAR_TIME);
                     }
-                    this.checkTurn(data);
+                    await this.checkTurn(data);
+                    if (this._hasActionLeftSubject.getValue()) {
+                        this._hasActionLeftSubject.next(false);
+                    }
                 }
             }
         } else if (data.message === CombatResults.ESCAPE_SUCCEEDED) {
             this.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
-        }
-        if (this._hasActionLeftSubject.getValue()) {
-            this._hasActionLeftSubject.next(false);
+            if (this._hasActionLeftSubject.getValue()) {
+                this._hasActionLeftSubject.next(false);
+            }
         }
     }
 
     async checkTurn(data: CombatUpdate) {
         const currentTurn = (await firstValueFrom(this.turnService.getCurrentTurn())) as Player;
-        if (data.gameState?.players[0].id !== currentTurn.id) {
+        if (data.gameState?.players[0]?.id !== currentTurn.id) {
             this.turnService.nextTurn();
         }
     }
@@ -382,7 +383,7 @@ export class CombatService {
         }
     }
 
-    private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
+    private getPlayerPosition(grid: Grid): Coords | null {
         for (let row = 0; row < grid.board.length; row++) {
             for (let col = 0; col < grid.board[row].length; col++) {
                 if (grid.board[row][col].player?.id === this.playerService.player?.id) {
@@ -396,6 +397,4 @@ export class CombatService {
     private isValidPosition(row: number, col: number, grid: Grid): boolean {
         return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
     }
-    // We almost are at 350 lines just one extra, Justification: the combats have loads of logic we already have many services
-    // eslint-disable-next-line max-lines
 }

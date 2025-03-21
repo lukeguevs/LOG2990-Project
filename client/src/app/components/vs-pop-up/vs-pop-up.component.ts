@@ -96,14 +96,14 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
         }
     }
 
-    private handleDiceRoll(defenseRoll: number, attackRoll: number, attackingPlayerId: string): void {
+    private handleDiceRoll(defenseRoll: number, attackRoll: number, defendingPlayerId: string): void {
         if (defenseRoll && attackRoll) {
-            if (this._combatInitiator?.id === attackingPlayerId) {
+            if (this._combatInitiator?.id === defendingPlayerId) {
                 this._initiatorDiceRoll = attackRoll;
                 this._attackedDiceRoll = defenseRoll;
             }
 
-            if (this._attackedPlayer?.id === attackingPlayerId) {
+            if (this._attackedPlayer?.id === defendingPlayerId) {
                 this._initiatorDiceRoll = defenseRoll;
                 this._attackedDiceRoll = attackRoll;
             }

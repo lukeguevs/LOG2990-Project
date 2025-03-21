@@ -19,6 +19,9 @@
 
 .vs-content {
     padding: 1vmin;
+    position:relative;
+    left:32vmin;
+    top:25vmin;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -61,8 +64,8 @@
     position:relative;
     right: 50vmin;
     top:5vmin;
-    width: 80vmin;
-    height: 80vmin;
+    width: 50vmin; //80 for attack
+    height: 50vmin; //80 for attack
 }
 
 .mirrored {
@@ -70,13 +73,13 @@
 }
  .left{
     position: relative;
-    left:29vmin;
+    left:20vmin;
     z-index: 3;
  }
 
  .right{
     position: relative;
-    right:29vmin;
+    right:20vmin;
     top:2vmin;
     z-index: 2;
  }
@@ -85,7 +88,7 @@
     z-index: 6;
     position: absolute;
     width: 25vmin;
-    height: 10vmin;
+    height: 13vmin;
     background: rgba(0, 0, 0, 0.7);
     color: white;
     text-align: center;

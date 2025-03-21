@@ -7,7 +7,7 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { CombatResults } from '@common/enums';
 import { TurnService } from '@app/services/turn/turn-service';
 import { LONGER_SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
-
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 @Injectable({
     providedIn: 'root',
 })
@@ -20,6 +20,7 @@ export class GameOverService {
         private socketService: SocketService,
         private alertService: AlertService,
         private turnService: TurnService,
+        private activeGridService: ActiveGridService,
     ) {}
 
     init() {
@@ -55,6 +56,7 @@ export class GameOverService {
                 } else {
                     this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
                 }
+                this.activeGridService.deselectPlayer();
                 this.turnService.freezeTurn();
                 setTimeout(() => {
                     this.socketService.disconnect();

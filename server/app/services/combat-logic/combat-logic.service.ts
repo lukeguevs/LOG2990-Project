@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MAX_STAT } from '@common/constants';
+import { ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MAX_STAT, BASE_STAT } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
@@ -162,8 +162,8 @@ export class CombatService {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
         const isDebug = room.isDebug;
-        const initialAttack = attacker.stats.attack;
-        const initialDefense = defender.stats.defense;
+        const initialAttack = BASE_STAT;
+        const initialDefense = BASE_STAT;
         const initialDefenderLife = defender.stats.life;
         const diceAttackValue = this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
         const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);
