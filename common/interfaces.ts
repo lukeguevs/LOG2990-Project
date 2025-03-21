@@ -60,6 +60,7 @@ export interface Message {
     message: string;
     date: Date;
     player: Player;
+    
 }
 
 export interface MessagePayload extends SocketPayload{

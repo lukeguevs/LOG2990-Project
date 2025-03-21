@@ -31,6 +31,8 @@ export enum ActiveGameEvents {
 export enum ChatEvents{
     SendMessage = 'sendMessage',
     GetMessages = 'getMessages',
+    RetrieveMessages = 'RetrieveMessages',
+    ReceiveMessage = 'receiveMessage'
 }
 
 export enum TimerEvents{
