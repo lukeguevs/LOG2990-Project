@@ -36,7 +36,7 @@ export class GameChatComponent implements OnInit, OnDestroy {
     }
 
     sendMessage(text: string) {
-        if (text.length > 200) return;
+        if (text.length === 0) return;
         this.chatService.sendMessage(text);
     }
 
