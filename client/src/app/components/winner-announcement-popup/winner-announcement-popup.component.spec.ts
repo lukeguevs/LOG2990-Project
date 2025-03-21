@@ -38,13 +38,15 @@ describe('WinnerAnnouncementComponent', () => {
         spyOn(component, 'close').and.callThrough();
 
         component.ngOnInit();
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
         tick(3000);
 
         expect(component.close).toHaveBeenCalled();
         expect(dialogRefSpy.close).toHaveBeenCalled();
     }));
     it('should close the dialog when onClose is called', () => {
-        const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+        dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (component as any).dialogRef = dialogRefSpy;
         component.close();
         expect(dialogRefSpy.close).toHaveBeenCalled();

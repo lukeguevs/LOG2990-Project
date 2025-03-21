@@ -24,7 +24,7 @@ import { TimeService } from '@app/services/time/time.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 
-fdescribe('ActiveGamePageComponent', () => {
+describe('ActiveGamePageComponent', () => {
     let component: ActiveGamePageComponent;
     let fixture: ComponentFixture<ActiveGamePageComponent>;
 
@@ -205,7 +205,9 @@ fdescribe('ActiveGamePageComponent', () => {
     });
 
     it('should handle turn changes', () => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(component, 'showTurnPopup');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn<any>(component, 'resetSpeed');
 
         currentTurnSubject.next(MOCK_PLAYERS[0]);
@@ -251,5 +253,17 @@ fdescribe('ActiveGamePageComponent', () => {
     it('should return isCombatStarted', () => {
         component['_isCombatStarted'] = true;
         expect(component.isCombatStarted).toBeTrue();
+    });
+
+    it('should reset player speed', () => {
+        const grid = mockActiveGridService.gridSubject.value;
+        if (grid) {
+            grid.board[0][0].player = MOCK_PLAYERS[0];
+            mockActiveGridService.gridSubject.next(grid);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (component as any).resetSpeed({ x: 0, y: 0 });
+            const player = mockActiveGridService.gridSubject.value?.board[0][0].player?.stats;
+            if (player && player.maxSpeed) expect(player.speed).toEqual(player.maxSpeed);
+        }
     });
 });
