@@ -1,7 +1,7 @@
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ESCAPE_PERCENTAGE, MAX_ESCAPE_ATTEMPTS, MAX_STAT } from '@common/constants';
-import { DEFAULT_ROOM_MOCK, FAKE_ID, NON_DEBUG_ROOM, PLAYER_1, PLAYER_2, PLAYER_3, PLAYER_5, ROOM_ID } from '@common/constants.spec';
+import { DEFAULT_ROOM_MOCK, FAKE_ID, NON_DEBUG_ROOM, PLAYER_1, PLAYER_2, PLAYER_3, PLAYER_4, PLAYER_5, ROOM_ID } from '@common/constants.spec';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { GameState, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -49,11 +49,14 @@ describe('CombatService', () => {
         });
 
         it('should start combat if a target is found', () => {
-            const result = combatService.handleStartCombat('player1', ROOM_ID, PLAYER_2);
+            const room = cloneDeep(DEFAULT_ROOM_MOCK);
+            room.players.push(PLAYER_3);
+            gameRoomService.rooms.set(ROOM_ID, room);
+            const result = combatService.handleStartCombat('player3', ROOM_ID, PLAYER_2);
 
             if ('gameState' in result) {
                 expect(result.message).toBe(CombatResults.COMBAT_STARTED);
-                expect(result.gameState.players).toEqual([PLAYER_1, PLAYER_2]);
+                expect(result.gameState.players).toEqual([PLAYER_3, PLAYER_2]);
             } else {
                 fail('Expected result to have gameState property');
             }
@@ -207,7 +210,7 @@ describe('CombatService', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(0.5);
 
-            const result = combatService['attack'](attacker, defender, ROOM_ID);
+            const result = combatService['attack']( defender, ROOM_ID);
             expect(result.damage).toBeDefined();
             expect(result.attackResult).toBeDefined();
             expect(result.diceAttackValue).toBeDefined();
@@ -218,7 +221,7 @@ describe('CombatService', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValueOnce(0.9).mockReturnValueOnce(0.1);
 
-            const result = combatService['attack'](attacker, defender, ROOM_ID);
+            const result = combatService['attack'](defender, ROOM_ID);
             expect(result.damage).toBeLessThan(0);
             expect(result.attackResult).toBeLessThan(defender.stats.life);
         });
@@ -226,7 +229,7 @@ describe('CombatService', () => {
         it('should calculate non-negative damage correctly', () => {
             jest.spyOn(Math, 'random').mockReturnValueOnce(0).mockReturnValueOnce(1);
 
-            const result = combatService['attack'](attacker, defender, ROOM_ID);
+            const result = combatService['attack'](defender, ROOM_ID);
             expect(result.damage).toBeGreaterThanOrEqual(0);
         });
     });
@@ -487,4 +490,19 @@ describe('CombatService', () => {
             expect(result).toEqual(newStartingPosition);
         });
     });
+
+    it('should return the Max escape attempts (2) if the escape Attempts are 0', () => {
+        const room = cloneDeep(DEFAULT_ROOM_MOCK);
+            room.players.push(PLAYER_4);
+            gameRoomService.rooms.set(ROOM_ID, {
+                ...room,
+                gameState: {
+                    players: [PLAYER_4, PLAYER_2],
+                },
+            });
+        combatService.startCombat(PLAYER_4.id,PLAYER_2.id,ROOM_ID);
+        combatService.handleEscape(PLAYER_4, PLAYER_2, ROOM_ID);
+        expect(PLAYER_4.escapeAttempts).toEqual(1);
+    });
+
 });
