@@ -18,7 +18,15 @@ export class ChatGateWay {
 
     @SubscribeMessage(ChatEvents.SendMessage)
     handleSendMessage(@MessageBody() data: MessagePayload) {
-        this.logger.log(`Message send by ${data.message.player.name}`);
+        this.logger.log(`Message sent by ${data.message.player.name}`);
         this.chatService.addMessage(data.message, data.roomId);
     }
+
+    @SubscribeMessage(ChatEvents.GetMessages)
+    handleGetMessages(@MessageBody() roomId: string) {
+        this.logger.log(`Messages taken taken in ${roomId}`);
+        this.chatService.getMessages(roomId);
+    } 
+
+
 }
