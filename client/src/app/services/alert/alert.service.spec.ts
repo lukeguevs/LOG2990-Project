@@ -88,17 +88,14 @@ describe('AlertService', () => {
     });
 
     it('should announce a winner message', () => {
-        service.announceWinner("Winner");
+        service.announceWinner('Winner');
         expect(dialogMock.closeAll).toHaveBeenCalled();
-            expect(dialogMock.open).toHaveBeenCalledWith(WinnerAnnouncementComponent, {
-                data: {message : 'Winner'},
-                hasBackdrop: false,
-                disableClose: false,
-            });
-
+        expect(dialogMock.open).toHaveBeenCalledWith(WinnerAnnouncementComponent, {
+            data: { message: 'Winner' },
+            hasBackdrop: false,
+            disableClose: false,
+        });
     });
-
-
 
     describe('tileInfo', () => {
         it('should replace message with TILE_INFO value if message is a valid TileTypes', () => {

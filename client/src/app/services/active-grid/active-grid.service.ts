@@ -300,6 +300,7 @@ export class ActiveGridService implements OnDestroy {
                                 this.playerMovementService.reachableTiles[0] !== this.getPlayerPosition()),
                     );
                 }
+                this._canStillMove.next(this._canStillMove.value);
             });
         });
 
