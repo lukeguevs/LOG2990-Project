@@ -3,11 +3,12 @@ import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material
 import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AlertService } from './alert.service';
-import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME } from '@common/constants';
+import { SNACKBAR_TIME } from '@common/constants';
 import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
 import { TILE_INFO } from '@app/services/alert/tile-info-const';
 import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
+import { WinnerAnnouncementComponent } from '@app/components/winner-announcement-popup/winner-announcement-popup.component';
 
 describe('AlertService', () => {
     let service: AlertService;
@@ -86,14 +87,18 @@ describe('AlertService', () => {
         });
     });
 
-    it('should open snackbar with correct parameters when announceWinner is called', () => {
-        service.announceWinner('Winner message');
-        expect(snackBarMock.open).toHaveBeenCalledWith('Winner message', 'Fermer', {
-            panelClass: ['winner-snackbar'],
-            verticalPosition: 'top',
-            duration: LONGER_SNACKBAR_TIME,
-        });
+    it('should announce a winner message', () => {
+        service.announceWinner("Winner");
+        expect(dialogMock.closeAll).toHaveBeenCalled();
+            expect(dialogMock.open).toHaveBeenCalledWith(WinnerAnnouncementComponent, {
+                data: {message : 'Winner'},
+                hasBackdrop: false,
+                disableClose: false,
+            });
+
     });
+
+
 
     describe('tileInfo', () => {
         it('should replace message with TILE_INFO value if message is a valid TileTypes', () => {

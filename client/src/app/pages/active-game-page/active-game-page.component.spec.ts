@@ -143,28 +143,14 @@ describe('ActiveGamePageComponent', () => {
         expect(component.isCombatStarted).toBeFalse();
     });
 
-    it('should return the value of _isEndCombatPopupVisible', () => {
-        component['_isEndCombatPopupVisible'] = true;
-        expect(component.isEndCombatPopupVisible).toBeTrue();
-        component['_isEndCombatPopupVisible'] = false;
-        expect(component.isEndCombatPopupVisible).toBeFalse();
-    });
-
     it('should show and hide turn popup correctly', fakeAsync(() => {
-        component.showTurnPopup();
+        component['showTurnPopup']();
         expect(component.isTurnPopupVisible).toBeTrue();
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        tick(3000);
+        tick(2000);
         expect(component.isTurnPopupVisible).toBeFalse();
     }));
 
-    it('should show and hide turn popup correctly', fakeAsync(() => {
-        component.showTurnPopup();
-        expect(component.isTurnPopupVisible).toBeTrue();
-        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        tick(3000);
-        expect(component.isTurnPopupVisible).toBeFalse();
-    }));
 
     it('should prevent the default context menu', () => {
         const event = new MouseEvent('contextmenu');
@@ -231,7 +217,7 @@ describe('ActiveGamePageComponent', () => {
 
         component.ngOnDestroy();
 
-        expect(unsubscribeSpy).toHaveBeenCalledTimes(2); // Ensure that unsubscribe was called twice
+        expect(unsubscribeSpy).toHaveBeenCalledTimes(2);
     });
 
     it('should call listenerStartCombat and listenerEndCombat correctly', () => {
@@ -252,22 +238,6 @@ describe('ActiveGamePageComponent', () => {
     //     component.attackAction();
     //     expect(combatService.sendCombatAction).toHaveBeenCalledWith('room-1', MOCK_PLAYERS[0], Actions.ATTACK);
     // });
-
-    it('should show and hide turn popup correctly', fakeAsync(() => {
-        component.showTurnPopup();
-        expect(component['_isTurnPopupVisible']).toBeTrue();
-        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        tick(3000);
-        expect(component['_isTurnPopupVisible']).toBeFalse();
-    }));
-
-    it('should show and hide end combat popup correctly', fakeAsync(() => {
-        component.showEndCombatPopup();
-        expect(component['_isEndCombatPopupVisible']).toBeTrue();
-        // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        tick(3000);
-        expect(component['_isEndCombatPopupVisible']).toBeFalse();
-    }));
 
     it('should call quitGame on PlayerService when quitGame is called', () => {
         component.quitGame();
