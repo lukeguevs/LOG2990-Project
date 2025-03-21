@@ -59,7 +59,7 @@ export interface RoomData {
 export interface Message {
     message: string;
     date: Date;
-    sender: Player;
+    player: Player;
 }
 
 export interface MessagePayload extends SocketPayload{

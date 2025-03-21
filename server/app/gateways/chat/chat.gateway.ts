@@ -1,22 +1,24 @@
-import { ChatEvents } from "@common/gateway-events";
-import { Logger } from "@nestjs/common";
-import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
-import { Server } from "socket.io";
+import { ChatService } from '@app/services/chat/chat.service';
+import { ChatEvents } from '@common/gateway-events';
+import { MessagePayload } from '@common/interfaces';
+import { Injectable, Logger } from '@nestjs/common';
+import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { Server } from 'socket.io';
 
-
-
-
-@WebSocketGateway({cors: true})
-export class ChatGateWay{
+@WebSocketGateway({ cors: true })
+@Injectable()
+export class ChatGateWay {
     @WebSocketServer()
     server: Server;
 
-    constructor(private readonly logger: Logger) {
-        
-    }
-
+    constructor(
+        private readonly logger: Logger,
+        private chatService: ChatService,
+    ) {}
 
     @SubscribeMessage(ChatEvents.SendMessage)
-    sendMessage(@MessageBody data: )
-
-}   
+    handleSendMessage(@MessageBody() data: MessagePayload) {
+        this.logger.log(`Message send by ${data.message.player.name}`);
+        this.chatService.addMessage(data.message, data.roomId);
+    }
+}
