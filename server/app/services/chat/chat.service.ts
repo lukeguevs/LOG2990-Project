@@ -8,6 +8,8 @@ export class ChatService {
     constructor(private gameRoomService: GameRoomService) {}
     
     addMessage(message: Message, roomId: string) {
+        if (!this.gameRoomService.rooms.get(roomId).messages)
+            this.gameRoomService.rooms.get(roomId).messages = [];
         this.gameRoomService.rooms.get(roomId).messages.push(message);
     }
 

@@ -11,12 +11,13 @@ import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfaces';
 import { interval, Subscription } from 'rxjs';
 import { AlertService } from '@app/services/alert/alert.service';
+import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 
 @Component({
     selector: 'app-loading-page',
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
-    imports: [CommonModule, PlayerCardComponent],
+    imports: [CommonModule, PlayerCardComponent, GameChatComponent],
     standalone: true,
 })
 export class LoadingPageComponent implements OnInit, OnDestroy {

@@ -15,6 +15,8 @@ import { TimerGateway } from './gateways/timer/timer.gateway';
 import { CombatService } from './services/combat-logic/combat-logic.service';
 import { MovementService } from './services/movement-logic/movement-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
+import { ChatGateWay } from './gateways/chat/chat.gateway';
+import { ChatService } from './services/chat/chat.service';
 
 @Module({
     imports: [
@@ -39,12 +41,14 @@ import { StartGameService } from './services/start-game/start-game.service';
         GameRoomService,
         StartGameService,
         GameLogicGateway,
+        ChatGateWay,
         TimerService,
         TimerGateway,
         CombatService,
         TurnService,
         DebugService,
         MovementService,
+        ChatService,
     ],
 })
 export class AppModule {}

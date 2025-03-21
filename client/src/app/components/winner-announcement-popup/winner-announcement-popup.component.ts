@@ -1,5 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { POPUP_LENGTH } from '@common/constants';
 
 @Component({
     selector: 'app-winner-announcement',
@@ -13,7 +14,7 @@ export class WinnerAnnouncementComponent implements OnInit {
     ) {}
 
     ngOnInit(): void { 
-        setTimeout(() => this.close(), 3000);
+        setTimeout(() => this.close(), POPUP_LENGTH);
     }
 
     close(): void {

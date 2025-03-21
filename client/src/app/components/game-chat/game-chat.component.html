@@ -1,3 +1,21 @@
-<div class="chat">
-    <h1>Chat</h1>
+<div class="messages-container">
+    @for (message of messages; track message) {
+    <div class="message">
+        <div class="message-info">
+            <span class="author">{{ message.player.name }}</span>
+            <span class="time">{{message.date}}</span>
+        </div>
+        <div class="message-text">{{ message.message }}</div>
+    </div>
+    }
 </div>
+
+
+<input
+    type="text"
+    [(ngModel)]="messageText"
+    (keydown.enter)="sendMessage(messageText)"
+    placeholder="Écrivez votre message"
+    maxlength="200"
+>
+<button (click)="sendMessage(messageText)">Send</button>
