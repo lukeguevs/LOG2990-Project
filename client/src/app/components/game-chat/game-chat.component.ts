@@ -22,9 +22,11 @@ export class GameChatComponent implements OnInit, OnDestroy{
 
     ngOnInit(): void {
         this.chatService.ngOnInit();
-        setTimeout(() => { this.chatService.getMessages() },1);
+        setTimeout(() => {
+            this.chatService.getMessages();
+            this.scrollToBottom()
+         },1);
         this.messagesListener();
-        this.scrollToBottom();
     }
 
     @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
