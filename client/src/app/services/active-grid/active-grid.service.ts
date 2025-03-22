@@ -8,9 +8,10 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
 import { DebugResponse, GameData, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
-import { BehaviorSubject, Subject, takeUntil, take } from 'rxjs';
+import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { GameModes } from '@common/enums';
 
 @Injectable({
     providedIn: 'root',
@@ -102,6 +103,7 @@ export class ActiveGridService implements OnDestroy {
                     this._gridSubject.next(gameData.map);
                     if (gameData.teams) {
                         this.gameModeService.setTeams(gameData.teams);
+                        this.gameModeService.gameMode = GameModes.CTF;
                     }
                     this.setUpMovementListeners();
                     this.setLogicListeners();
