@@ -102,7 +102,6 @@ export class ActiveGridService implements OnDestroy {
                     this._gridSubject.next(gameData.map);
                     if (gameData.teams) {
                         this.gameModeService.setTeams(gameData.teams);
-                        console.log(this.gameModeService.teams);
                     }
                     this.setUpMovementListeners();
                     this.setLogicListeners();
