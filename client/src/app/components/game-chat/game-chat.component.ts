@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChatService } from '@app/services/chat/chat.service';
 import { Message } from '@common/interfaces';
@@ -11,11 +11,12 @@ import { Subscription } from 'rxjs';
     styleUrl: './game-chat.component.scss',
     standalone: true,
 })
-export class GameChatComponent implements OnInit, OnDestroy {
+export class GameChatComponent implements OnInit, OnDestroy{
 
     messages: Message[] = [];
     messageText: string = '';
     private _messagesSubscription: Subscription;
+
 
     constructor(private chatService: ChatService) {}
 
@@ -23,7 +24,10 @@ export class GameChatComponent implements OnInit, OnDestroy {
         this.chatService.ngOnInit();
         setTimeout(() => { this.chatService.getMessages() },1);
         this.messagesListener();
+        this.scrollToBottom();
     }
+
+    @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
     ngOnDestroy(): void {
         this.chatService.ngOnDestroy();
@@ -40,5 +44,15 @@ export class GameChatComponent implements OnInit, OnDestroy {
         if (text.length === 0) return;
         this.chatService.sendMessage(text);
         this.messageText = '';
+        this.scrollToBottom();
+    }
+
+    scrollToBottom() {
+        if (this.messagesContainer) {
+            setTimeout(() => {
+                const container = this.messagesContainer.nativeElement;
+                container.scrollTop = container.scrollHeight;
+            }, 1);
+        }
     }
 }
