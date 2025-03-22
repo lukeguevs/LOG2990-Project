@@ -192,7 +192,7 @@ export class ActiveGridService implements OnDestroy {
     getPlayerPosition() {
         const grid = this._gridSubject.getValue();
         if (!grid) return { x: -1, y: -1 };
-    
+
         let playerPosition = { x: -1, y: -1 };
         for (let row = 0; row < grid.board.length; row++) {
             for (let col = 0; col < grid.board[row].length; col++) {
