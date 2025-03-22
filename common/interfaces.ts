@@ -268,6 +268,6 @@ export interface GameData {
 }
 
 export interface Team {
-    team: Player[];
+    players: Player[];
     isOwnTeam: boolean;
 }

@@ -24,12 +24,12 @@ export class GameModeService {
 
     setTeams(teams: Player[][]): void {
         const team1: Team = {
-            team: teams[0],
+            players: teams[0],
             isOwnTeam: teams[0].some((player) => player.id === this.playerService.player.id),
         };
 
         const team2: Team = {
-            team: teams[1],
+            players: teams[1],
             isOwnTeam: teams[1].some((player) => player.id === this.playerService.player.id),
         };
 
@@ -42,5 +42,19 @@ export class GameModeService {
         } else {
             return true;
         }
+    }
+
+    getTeamNumber(playerId: string) {
+        const team = this._teams[0];
+        for (const player of team.players) {
+            if (player.id === playerId) {
+                return 1;
+            }
+        }
+        return 2;
+    }
+
+    isPartOfOwnTeam(playerId: string) {
+        return this._teams[this.getTeamNumber(playerId) - 1].isOwnTeam;
     }
 }

@@ -5,6 +5,8 @@ import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { GameModes } from '@common/enums';
 
 @Component({
     selector: 'app-player-list',
@@ -23,6 +25,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
         private combatService: CombatService,
         private turnService: TurnService,
         private playerService: PlayerService,
+        private gameModeService: GameModeService,
     ) {}
 
     ngOnInit() {
@@ -36,6 +39,18 @@ export class PlayerListComponent implements OnDestroy, OnInit {
     isPlayerDisconnected(playerId: string): boolean {
         if (!this.staticPlayers.length) return false;
         return this.disconnectedPlayers.some((p) => p.id === playerId);
+    }
+
+    isCtf() {
+        return this.gameModeService.gameMode === GameModes.CTF;
+    }
+
+    getTeamNumber(playerId: string) {
+        return this.gameModeService.getTeamNumber(playerId);
+    }
+
+    isPartOfOwnTeam(playerId: string) {
+        return this.gameModeService.isPartOfOwnTeam(playerId);
     }
 
     private trackPlayerChanges(): void {

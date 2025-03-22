@@ -11,6 +11,11 @@
             <div class="player-list-individual" [ngClass]="{'barred': isPlayerDisconnected(player.id)}">
                 <span>{{ player.name }}</span>
                 <span class="victories">Victoires: {{ player.victories }}</span>
+                @if (isCtf()) {
+                    <span class="teams" [ngClass]="{ 'team-color-own': isPartOfOwnTeam(player.id), 'team-color-opponent': !isPartOfOwnTeam(player.id) }">
+                      Équipe {{ getTeamNumber(player.id) }}
+                    </span>
+                }
             </div>
         }
     </div>
