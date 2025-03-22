@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ChatService } from '@app/services/chat/chat.service';
 import { Message } from '@common/interfaces';
 import { Subscription } from 'rxjs';
+import { DOM_DELAY } from '@common/constants';
 
 @Component({
     selector: 'app-game-chat',
@@ -54,7 +55,7 @@ export class GameChatComponent implements OnInit, OnDestroy{
             setTimeout(() => {
                 const container = this.messagesContainer.nativeElement;
                 container.scrollTop = container.scrollHeight;
-            }, 1);
+            }, DOM_DELAY);
         }
     }
 }

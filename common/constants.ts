@@ -133,9 +133,9 @@ export const GROUPED_ITEMS: GroupedItem[] = [
 
 export const DIGIT_MULTIPLIER = 10;
 export const ID_LENGTH = 4;
-export const HALF_PERCENTAGE = 0.5;
 export const HALF_PERCENT = 50;
 export const FULL_PERCENT = 100;
+export const DOM_DELAY = 50;
 
 export const MAX_N_COLUMNS = 3;
 export const LOADING_DOTS_INTERVAL = 500;
