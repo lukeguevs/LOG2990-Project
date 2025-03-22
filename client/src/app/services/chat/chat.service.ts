@@ -51,12 +51,10 @@ export class ChatService implements OnInit, OnDestroy{
 
     setupListeners() {
         this.socketService.on<{ messages: Message[] }>(ChatEvents.GiveMessages, (data) => {
-            console.log("gotMessages");
             this._messages.next(data.messages);
         });
     
         this.socketService.on<MessagePayload>(ChatEvents.ReceiveMessage, (data) => {
-            console.log("HERE");
             this._messages.next([...this._messages.value, data.message]);
         });
     }

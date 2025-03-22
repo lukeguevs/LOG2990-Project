@@ -1,6 +1,6 @@
-import { Message } from "@common/interfaces";
 import { Injectable } from "@nestjs/common";
 import { GameRoomService } from "../game-room/game-room.service";
+import { Message } from "@common/interfaces";
 
 @Injectable()
 export class ChatService {

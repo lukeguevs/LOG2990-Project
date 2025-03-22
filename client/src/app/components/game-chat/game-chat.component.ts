@@ -20,6 +20,7 @@ export class GameChatComponent implements OnInit, OnDestroy {
     constructor(private chatService: ChatService) {}
 
     ngOnInit(): void {
+        this.chatService.ngOnInit();
         setTimeout(() => { this.chatService.getMessages() },1);
         this.messagesListener();
     }
@@ -39,5 +40,4 @@ export class GameChatComponent implements OnInit, OnDestroy {
         if (text.length === 0) return;
         this.chatService.sendMessage(text);
     }
-
 }
