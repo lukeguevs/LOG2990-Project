@@ -1,5 +1,11 @@
 <div class="main-container">
-    <button class="validate-btn" [disabled]="!isValid" (click)="validateStats()">Valider</button>
+    <button class="validate-btn"
+            [disabled]="!isValid"
+            (click)="validateStats()"
+            matTooltip="Cliquez sur les barres de stats pour sélectionner un bonus entre vie et rapidité ainsi qu'entre attaque et défense afin de continuer."
+            [matTooltipDisabled]="isValid"
+            matTooltipClass="settings-tooltip"
+    >Valider</button>
     <h2 class="page-title">Choisissez vos Stats</h2>
     <div class="image-container">
         <img draggable='false' [src]="selectedAvatar.animation" alt="Character Image" class="character-image" />

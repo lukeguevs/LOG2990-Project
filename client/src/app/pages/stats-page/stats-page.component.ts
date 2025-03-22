@@ -8,9 +8,10 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { Avatar, AVATARS } from '@common/avatar';
 import { SelectedAvatars } from '@common/interfaces';
+import { MatTooltip } from '@angular/material/tooltip';
 @Component({
     selector: 'app-stats-page',
-    imports: [CommonModule, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
+    imports: [CommonModule, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent, MatTooltip],
     standalone: true,
     templateUrl: './stats-page.component.html',
     styleUrl: './stats-page.component.scss',

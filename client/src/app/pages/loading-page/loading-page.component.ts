@@ -29,7 +29,6 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     minPlayers: number;
     maxPlayers: number;
     isVirtualPlayerTypeVisible: boolean;
-    showToolTip: boolean = true;
 
     protected readonly avatars = AVATARS;
     private loadingDotsSubscription: Subscription;
