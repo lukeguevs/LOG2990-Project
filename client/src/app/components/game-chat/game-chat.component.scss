@@ -1,4 +1,5 @@
 .chat {
+    font-family: 'Press Start 2P', sans-serif;
     border-style: solid;
     border-color: rgb(255, 255, 255);
     border-width: 0.5vmin;
@@ -16,18 +17,28 @@
     overflow-y: auto; 
 }
 
+#author{
+    font-weight: bold;
+}
+
 .message {
     margin-bottom: 1vmin;
     padding: 0.5vmin;
     background-color: #333;
     border-radius: 0.5vmin;
+    font-size: 1vmin;
 }
 
 #placeholder {
     font-size: 1vmin;
 }
 
+.message-info{
+    margin-bottom: 0.5vmin;
+}
+
 .input-container {
+    justify-content: center;
     display: flex; 
     align-items: center; 
     width: 100%;
@@ -44,7 +55,7 @@
 }
 
 .messages-container {
-    max-height: calc(100% - 4vmin);
+    max-height: calc(100% - 2vmin);
     overflow-y: auto;
     padding-right: 1vmin;
     flex-grow: 1; 
