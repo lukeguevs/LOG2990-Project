@@ -1,20 +1,16 @@
 <div class="chat">
-    <div class="messages">
     @for (message of messages; track message) {
     <div class="message">
         <div class="message-info">
-            <span class="time">{{ message.date }}</span>
-            <span class="author">{{message.player.name}}</span>
+            <span id="author">{{ message.player.name }}</span>
+            <span id="time">{{message.date}}</span>
         </div>
+        <div id="message-text">{{ message.message }}</div>
     </div>
     }
+    <div class="input-container">
+    <input id="placeholder" type="text" [(ngModel)]="messageText" (keydown.enter)="sendMessage(messageText)"
+        placeholder="Écrivez votre message" maxlength="200">
+    <img src="../../../assets/images/arrow.png" alt="Send" (click)="sendMessage(messageText)" class="button-image" />
     </div>
-    <input
-        type="text"
-        [(ngModel)]="messageText"
-        (keydown.enter)="sendMessage(messageText)"
-        placeholder="Écrivez votre message"
-        maxlength="200"
-    >
-    <button (click)="sendMessage(messageText)"></button>
 </div>
