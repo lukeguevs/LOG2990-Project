@@ -20,7 +20,7 @@ export class GameChatComponent implements OnInit, OnDestroy {
     constructor(private chatService: ChatService) {}
 
     ngOnInit(): void {
-        setTimeout(() => { this.chatService.GiveMessages() },1);
+        setTimeout(() => { this.chatService.getMessages() },1);
         this.messagesListener();
     }
 

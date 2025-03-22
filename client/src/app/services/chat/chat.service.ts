@@ -26,7 +26,7 @@ export class ChatService implements OnInit, OnDestroy{
         this.setupListeners();
     }
 
-    GiveMessages() {
+    getMessages() {
         this.socketService.sendMessage(ChatEvents.RetrieveMessages, this.playerService.roomId);
     }
 
