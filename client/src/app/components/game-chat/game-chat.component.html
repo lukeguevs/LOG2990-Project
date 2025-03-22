@@ -1,13 +1,14 @@
 <div class="chat">
+    <div class="messages">
     @for (message of messages; track message) {
     <div class="message">
         <div class="message-info">
-            <span class="author">{{ message.player.name }}</span>
             <span class="time">{{ message.date }}</span>
+            <span class="author">{{message.player.name}}</span>
         </div>
-        <div class="message-text">{{ message.message }}</div>
     </div>
     }
+    </div>
     <input
         type="text"
         [(ngModel)]="messageText"
