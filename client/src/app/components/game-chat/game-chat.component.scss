@@ -8,12 +8,11 @@
     height: 20vmin;
     background-color: #000000;
     padding: 1vmin;
-    box-shadow: 1vmin 1vmin 2vmin rgba(0, 0, 0, 0.3);
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     margin-bottom: 4vmin;
-    justify-content: end;
+    justify-content: space-around;
 }
 
 #author{
@@ -42,6 +41,7 @@
     display: flex; 
     width: 100%;
     align-items: center;
+    height: 2vmin;
 }
 
 .button-image {
