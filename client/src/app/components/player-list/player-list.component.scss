@@ -66,6 +66,11 @@
     font-weight: bold;
 }
 
+.team-color {
+    color: rgb(243, 220, 0);
+    text-shadow: 0 0 1vmin rgb(243, 220, 0), 0 0 2vmin rgb(243, 220, 0);
+}
+
 .team-color-opponent {
     color: rgb(112, 2, 2);
     text-shadow: 0 0 1vmin rgb(112, 2, 2), 0 0 2vmin rgb(112, 2, 2);
@@ -74,6 +79,11 @@
 .team-color-own {
     color: rgb(1, 119, 5);
     text-shadow: 0 0 1vmin rgb(1, 119, 5), 0 0 2vmin rgb(1, 119, 5);
+}
+
+.virtual {
+    color: rgb(128, 0, 253);
+    text-shadow: 0 0 1vmin rgb(128, 0, 253), 0 0 2vmin rgb(128, 0, 253);
 }
 
 .host {
@@ -102,4 +112,25 @@
 
 .hidden {
     visibility: hidden;
+}
+
+.player-list-individual > *:first-child {
+    min-width: 8ch;
+    margin-right: auto;
+}
+
+.info-row > *:first-child {
+    min-width: 5ch;
+}
+
+.player-list-individual > *:last-child {
+    margin-left: auto;
+}
+
+.player-list-individual > *:not(:first-child):not(:last-child) {
+    margin: 0 auto;
+}
+
+.pre {
+    white-space: pre;
 }
