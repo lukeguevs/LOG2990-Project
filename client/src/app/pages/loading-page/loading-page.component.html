@@ -42,8 +42,10 @@
     @if (isHost()) {
     <div class="right-actions">
         <button class="button add-player"
-            (click)="addVirtualPlayer()"
-            [disabled]="isLocked || true"
+                (click)="addVirtualPlayer()"
+                [disabled]="isLocked"
+                [matTooltip]="getVirtualPlayerText()"
+                [matTooltipDisabled]="!isLocked"
         >Ajouter joueur virtuel</button>
         @if (isVirtualPlayerTypeVisible) {
             <div class="type-prompt game-text">
@@ -59,6 +61,7 @@
         <button class="button start-game"
                 (click)="startGame()"
                 [disabled]="players.length < minPlayers || !isLocked || !canStartGame()"
+                [matTooltip]="getStartText()"
         >Commencer partie</button>}
         <button class="button leave-game"
                 (click)="leaveGame()"

@@ -5,19 +5,20 @@ import { PlayerCardComponent } from '@app/components/player-card/player-card.com
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS } from '@common/avatar';
-import { MAX_N_COLUMNS, LOADING_DOTS_INTERVAL, N_LOADING_DOTS } from '@common/constants';
-import { Players, VirtualPlayerTypes } from '@common/enums';
+import { LOADING_DOTS_INTERVAL, MAX_N_COLUMNS, N_LOADING_DOTS } from '@common/constants';
+import { GameModes, Players, VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfaces';
 import { interval, Subscription } from 'rxjs';
 import { AlertService } from '@app/services/alert/alert.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-loading-page',
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
-    imports: [CommonModule, PlayerCardComponent],
+    imports: [CommonModule, PlayerCardComponent, MatTooltip],
     standalone: true,
 })
 export class LoadingPageComponent implements OnInit, OnDestroy {
@@ -28,6 +29,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     minPlayers: number;
     maxPlayers: number;
     isVirtualPlayerTypeVisible: boolean;
+    showToolTip: boolean = true;
 
     protected readonly avatars = AVATARS;
     private loadingDotsSubscription: Subscription;
@@ -111,7 +113,34 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     onLock() {
         this.playerService.toggleLock();
     }
+    getVirtualPlayerText(): string {
+        return 'Vous devez déverrouiller la partie';
+    }
+    getStartText(): string {
+        let message = 'Vous devez';
+        if (!this.isLocked) {
+            message += ' vérrouiller la partie';
+        }
+        if (this.players.length < 2) {
+            if (message !== 'Vous devez') {
+                message += ',';
+            }
+            message += ' être au moins deux joueurs';
+        }
+        if (this.gameModeService.gameMode !== GameModes.CLASSIC && this.players.length % 2 !== 0) {
+            if (message !== 'Vous devez') {
+                message += ',';
+            }
+            message += ' être un nombre pair de joueurs';
+        }
+        if (message === 'Vous devez') {
+            return '';
+        } else {
+            message += '.';
+        }
 
+        return message;
+    }
     private setupRoomUpdateListener() {
         this.socketService.on<RoomData>(GameRoomEvents.RoomUpdate, (data) => {
             if (data && Array.isArray(data.players)) {
