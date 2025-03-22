@@ -12,7 +12,6 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
     margin-bottom: 4vmin;
     overflow-y: auto; 
 }
@@ -22,11 +21,13 @@
 }
 
 .message {
+    color: white;
     margin-bottom: 1vmin;
     padding: 0.5vmin;
     background-color: #333;
     border-radius: 0.5vmin;
     font-size: 1vmin;
+    word-wrap: break-word;
 }
 
 #placeholder {
@@ -37,11 +38,10 @@
     margin-bottom: 0.5vmin;
 }
 
-.input-container {
-    justify-content: center;
+.input-container { 
     display: flex; 
-    align-items: center; 
     width: 100%;
+    align-items: center;
 }
 
 .button-image {
@@ -55,8 +55,19 @@
 }
 
 .messages-container {
-    max-height: calc(100% - 2vmin);
-    overflow-y: auto;
+    flex-grow: 1;  
+    overflow-y: auto; 
+    max-height: calc(100% - 5vmin);
     padding-right: 1vmin;
-    flex-grow: 1; 
+    scrollbar-width: thin; 
+    scrollbar-color: black;
+}
+
+
+.messages-container::-webkit-scrollbar {
+    width: 0.2vmin;
+}
+
+.messages-container::-webkit-scrollbar-thumb {
+    background-color: rgb(0, 0, 0);
 }
