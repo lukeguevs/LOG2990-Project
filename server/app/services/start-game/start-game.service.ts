@@ -1,7 +1,7 @@
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ItemTypes } from '@common/enums';
+import { GameModes, ItemTypes } from '@common/enums';
 import { Injectable } from '@nestjs/common';
 import { BoardCell, Coords } from '@common/interfaces';
 import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
@@ -12,6 +12,21 @@ export class StartGameService {
         private gameRoom: GameRoomService,
         private boardService: BoardService,
     ) {}
+
+    getTeams(roomId: string) {
+        const room = this.gameRoom.rooms.get(roomId);
+        if (room.map.gameMode === GameModes.CTF) {
+            const players = this.shuffleArray(room.players);
+
+            const midpoint = Math.ceil(players.length / 2);
+            const team1 = players.slice(0, midpoint);
+            const team2 = players.slice(midpoint);
+
+            return [team1, team2];
+        } else {
+            return undefined;
+        }
+    }
 
     async getGame(roomId: string) {
         const roomData = this.gameRoom.rooms.get(roomId);

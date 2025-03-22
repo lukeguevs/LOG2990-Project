@@ -7,6 +7,7 @@ import { GameModes, GameSizes, Players } from '@common/enums';
 import { HttpMessage } from '@common/http-message';
 import { Game } from '@common/types';
 import { Subject, takeUntil } from 'rxjs';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Component({
     selector: 'app-cards',
@@ -29,6 +30,7 @@ export class CardsComponent implements OnInit, OnDestroy {
         private adminService: AdminService,
         private playerService: PlayerService,
         private alertService: AlertService,
+        private gameModeService: GameModeService,
     ) {}
 
     get maxPlayers(): number {
@@ -81,6 +83,7 @@ export class CardsComponent implements OnInit, OnDestroy {
                         this.gameUpdated.emit();
                     } else {
                         this.playerService.createGame(game._id);
+                        this.gameModeService.gameMode = game.gameMode as GameModes;
                     }
                 },
                 error: (err) => {

@@ -11,6 +11,7 @@ import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfaces';
 import { interval, Subscription } from 'rxjs';
 import { AlertService } from '@app/services/alert/alert.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Component({
     selector: 'app-loading-page',
@@ -35,6 +36,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private router: Router,
         private alertService: AlertService,
+        private gameModeService: GameModeService,
     ) {}
 
     get gridColumns(): string {
@@ -60,6 +62,10 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
         if (this.loadingDotsSubscription) {
             this.loadingDotsSubscription.unsubscribe();
         }
+    }
+
+    canStartGame() {
+        return this.gameModeService.canStartGame(this.players.length);
     }
 
     checkLoadingState() {

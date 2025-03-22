@@ -48,6 +48,7 @@ export interface RoomData {
     playerMax: number;
     playerMin: number;
     players: Player[];
+    teams?: Player[][];
     selectedAvatars: string[];
     isLocked: boolean;
     isDebug?: boolean;
@@ -259,4 +260,14 @@ export interface TurnUpdate {
 export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
+}
+
+export interface GameData {
+    map: Grid;
+    teams?: Player[][];
+}
+
+export interface Team {
+    team: Player[];
+    isOwnTeam: boolean;
 }

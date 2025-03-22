@@ -35,13 +35,13 @@ export class BoardController {
         await this.mutex.runExclusive(async () => {
             const room = this.gameRoomService.rooms.get(roomId);
             if (room && room.map) {
-                response.status(HttpStatus.OK).json(room.map);
+                response.status(HttpStatus.OK).json({ map: room.map, teams: room.teams });
             } else {
                 try {
                     this.logger.log(`Initialized game for room: ${roomId}`);
                     room.map = (await this.startGameService.placePlayersOnStartingPoints(roomId)) as Grid;
-
-                    response.status(HttpStatus.OK).json(room.map);
+                    room.teams = this.startGameService.getTeams(roomId);
+                    response.status(HttpStatus.OK).json({ map: room.map, teams: room.teams });
                 } catch (error) {
                     response.status(HttpStatus.NOT_FOUND).send("La carte n'existe plus");
                 }

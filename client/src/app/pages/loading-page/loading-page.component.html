@@ -58,7 +58,7 @@
         @if (isHost()) {
         <button class="button start-game"
                 (click)="startGame()"
-                [disabled]="players.length < minPlayers || !isLocked"
+                [disabled]="players.length < minPlayers || !isLocked || !canStartGame()"
         >Commencer partie</button>}
         <button class="button leave-game"
                 (click)="leaveGame()"

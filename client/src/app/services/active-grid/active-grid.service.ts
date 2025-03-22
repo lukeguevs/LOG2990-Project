@@ -6,10 +6,11 @@ import { PlayerMovementService } from '@app/services/player-mouvement/player-mov
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
-import { DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
+import { DebugResponse, GameData, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, takeUntil, take } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Injectable({
     providedIn: 'root',
@@ -33,6 +34,7 @@ export class ActiveGridService implements OnDestroy {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private turnService: TurnService,
+        private gameModeService: GameModeService,
     ) {}
 
     get isMoving() {
@@ -93,11 +95,15 @@ export class ActiveGridService implements OnDestroy {
         this.playerMovementService.reachableTiles = [];
         this._roomId = roomId;
         this.http
-            .post<Grid>(this.apiUrl, { roomId })
+            .post<GameData>(this.apiUrl, { roomId })
             .pipe(take(1))
             .subscribe({
-                next: (mapData) => {
-                    this._gridSubject.next(mapData);
+                next: (gameData) => {
+                    this._gridSubject.next(gameData.map);
+                    if (gameData.teams) {
+                        this.gameModeService.setTeams(gameData.teams);
+                        console.log(this.gameModeService.teams);
+                    }
                     this.setUpMovementListeners();
                     this.setLogicListeners();
                 },
