@@ -149,32 +149,32 @@ describe('CombatService', () => {
         });
     });
     describe('stopTrackingGrid', () => {
-  it('should unsubscribe from _newTurnSubscription', () => {
-    // Create a mock subscription for _newTurnSubscription
-    combatService['_newTurnSubscription'] = new Subscription();
+        it('should unsubscribe from _newTurnSubscription', () => {
+            // Create a mock subscription for _newTurnSubscription
+            combatService['_newTurnSubscription'] = new Subscription();
 
-    // Spy on the unsubscribe method
-    spyOn(combatService['_newTurnSubscription'], 'unsubscribe');
+            // Spy on the unsubscribe method
+            spyOn(combatService['_newTurnSubscription'], 'unsubscribe');
 
-    // Call the method
-    combatService.stopTrackingGrid();
+            // Call the method
+            combatService.stopTrackingGrid();
 
-    // Verify that unsubscribe was called
-    expect(combatService['_newTurnSubscription'].unsubscribe).toHaveBeenCalled();
-  });
-});
+            // Verify that unsubscribe was called
+            expect(combatService['_newTurnSubscription'].unsubscribe).toHaveBeenCalled();
+        });
+    });
 
-describe('getAdjacentPlayerOrDoor', () => {
-  it('should call checkAdjacentPlayersOrDoors and return _isAction', () => {
-    const mockGrid = GAME_DATA as Grid;
-    combatService['_grid'] = mockGrid;
+    describe('getAdjacentPlayerOrDoor', () => {
+        it('should call checkAdjacentPlayersOrDoors and return _isAction', () => {
+            const mockGrid = GAME_DATA as Grid;
+            combatService['_grid'] = mockGrid;
 
-    spyOn(combatService as any, 'checkAdjacentPlayersOrDoors');
-    combatService['_isAction'] = true;
+            spyOn(combatService as unknown, 'checkAdjacentPlayersOrDoors');
+            combatService['_isAction'] = true;
 
-    const result = combatService.getAdjacentPlayerOrDoor();
-    expect(combatService['checkAdjacentPlayersOrDoors']).toHaveBeenCalledWith(mockGrid);
-    expect(result).toBeTrue();
-  });
-});
+            const result = combatService.getAdjacentPlayerOrDoor();
+            expect(combatService['checkAdjacentPlayersOrDoors']).toHaveBeenCalledWith(mockGrid);
+            expect(result).toBeTrue();
+        });
+    });
 });
