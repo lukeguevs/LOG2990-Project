@@ -5,11 +5,14 @@ import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { ItemId } from '@common/enums';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
 import { DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
+import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
-import { BehaviorSubject, Subject, takeUntil, take } from 'rxjs';
+import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { PlayerService } from '../player/player.service';
 
 @Injectable({
     providedIn: 'root',
@@ -33,6 +36,7 @@ export class ActiveGridService implements OnDestroy {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private turnService: TurnService,
+        private playerService: PlayerService,
     ) {}
 
     get isMoving() {
@@ -97,6 +101,7 @@ export class ActiveGridService implements OnDestroy {
             .pipe(take(1))
             .subscribe({
                 next: (mapData) => {
+                    console.log(mapData);
                     this._gridSubject.next(mapData);
                     this.setUpMovementListeners();
                     this.setLogicListeners();
@@ -113,11 +118,16 @@ export class ActiveGridService implements OnDestroy {
     handleClick(activeClick: ActiveClick) {
         if (!activeClick.grid) return;
         const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
+        console.log(activeClick.grid);
 
         if (activeClick.event.button === 0) {
             if (this._selectedPlayer) {
                 const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
                 this.moveSelectedPlayer(path);
+
+                if (cell?.item.name !== '') {
+                    this.pickUpItem({x:activeClick.position.x,y:activeClick.position.y}, this.gridSubject.getValue() as Grid);
+                }
             }
         } else if (activeClick.event.button === 2) {
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
@@ -133,6 +143,20 @@ export class ActiveGridService implements OnDestroy {
             }
         }
         return;
+    }
+
+    pickUpItem(position:Position, grid:Grid): void {
+        const tile = grid.board[position.x][position.y];
+        console.log(tile);
+        
+        if (tile.item && this.playerService.canAddToInventory()) {
+            const itemId = tile.item.name as ItemId;
+            const item  = createItem(itemId, 'test');
+            console.log(item);
+            this.playerService.addItemToInventory(item); 
+            tile.item.name = ''; 
+        }
+        console.log(this.playerService.player.inventory);
     }
 
     handleHovered(position: Position) {

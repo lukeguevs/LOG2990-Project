@@ -32,6 +32,9 @@ export class StartGameService {
                 if (board[rowIndex][colIndex].item.name.includes(ItemTypes.STARTING_POINT)) {
                     startingPoints.push({ row: rowIndex, col: colIndex });
                 }
+                if(board[rowIndex][colIndex].item.description){
+                    this.logger.log(board[rowIndex][colIndex].item.name); 
+                }
             }
         }
 
@@ -44,16 +47,16 @@ export class StartGameService {
 
     private placeRandomItems(board: BoardCell[][]) {
         const itemIds = Object.values(ItemId).filter(id => 
-            id.startsWith('item-') && !id.includes('StartingPoint') && id !== ItemId.ITEM_FLAG
+            /^item-[1-6]$/.test(id)
         );
-    
+        
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 const cell = board[rowIndex][colIndex];
     
                 if (cell.item && cell.item.description.includes(ItemCategory.RANDOM)) {
                     const randomIndex = Math.floor(Math.random() * itemIds.length);
-                    cell.item.name = itemIds[randomIndex];
+                    cell.item = {name: itemIds[randomIndex], description: cell.item.description };
                     this.logger.log(cell.item.name); 
                 }
             }
