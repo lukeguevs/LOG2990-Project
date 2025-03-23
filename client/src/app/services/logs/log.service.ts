@@ -1,7 +1,6 @@
 import { Injectable, OnDestroy, OnInit } from "@angular/core";
 import { CombatUpdate, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from "@common/interfaces";
 import { BehaviorSubject, Observable } from "rxjs";
-import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from "@common/gateway-events";
 import { newDate } from "@common/shared-utils";
@@ -14,10 +13,10 @@ import { newDate } from "@common/shared-utils";
 export class ChatService implements OnInit, OnDestroy{
 
     private _logs = new BehaviorSubject<Log[]>([]);
+    private _remainingPlayers = new BehaviorSubject<Player[]>([]);
 
     constructor(
         private socketService: SocketService, 
-        private playerService: PlayerService,
     ) {}
 
     get logs(): Observable<Log[]>{
@@ -33,13 +32,13 @@ export class ChatService implements OnInit, OnDestroy{
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.NextTurn);
         this.socketService.off(ActiveGameEvents.PlayerDisconnect);
+        this.socketService.off(ActiveGameEvents.CombatInitiated);
+        this.socketService.off(ActiveGameEvents.DoorUpdate);
     }
     
     setupListeners() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            const newLog = this.createNewLog(`Action faite par ${data.gameState?.players[0]}`, data.gameState?.players[0]);
-            newLog.isCombat = true;
-            this._logs.next([...this._logs.value, newLog]);
+            this.handleCombatUpdate(data);
         });
         
         this.socketService.on<TurnUpdate>(ActiveGameEvents.NextTurn, (data) => {
@@ -48,13 +47,7 @@ export class ChatService implements OnInit, OnDestroy{
         });
         
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
-            this.playerService.getPlayers().subscribe((players) => {
-                const disconnectedPlayer = players.find(player => player.id === data.playerId);
-                if (disconnectedPlayer) {
-                    const newLog = this.createNewLog(`${disconnectedPlayer} s'est déconnecté.`, disconnectedPlayer);
-                    this._logs.next([...this._logs.value, newLog]);
-                }
-            });
+            
         });
         
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
@@ -71,7 +64,18 @@ export class ChatService implements OnInit, OnDestroy{
         });
 
     }
-    private createNewLog(message: string, player1: Player | undefined, player2: Player | undefined = undefined) : Log {
+
+    private handleCombatUpdate(combat: CombatUpdate) {
+        let newLog: Log;
+
+        if (combat.gameState?.combat === undefined) newLog = this.createNewLog(`Fin de partie, 
+            les joueurs restants sont: `);
+
+
+    }
+
+
+    private createNewLog(message: string, player1: Player | undefined = undefined, player2: Player | undefined = undefined) : Log {
         return {
             message: {
                 player: player1 as Player,
