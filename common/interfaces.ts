@@ -55,17 +55,23 @@ export interface RoomData {
     gameState?: GameState;
     map?: Grid;
     messages?: Message[];
+    logs?: Log[];
 }
 export interface Message {
     message: string;
     date: string;
     player: Player;
-    
 }
 
 export interface MessagePayload extends SocketPayload{
     message: Message;
     roomId: string;
+}
+
+export interface Log {
+    defendingPlayer?: Player,
+    date: string,
+    message: Message,
 }
 
 export interface CreateGameResponse {

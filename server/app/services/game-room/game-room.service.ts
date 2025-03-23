@@ -41,7 +41,8 @@ export class GameRoomService {
             playerMin: MIN_PLAYER,
             isLocked: false,
             currentTurn: null,
-            messages: []
+            messages: [],
+            logs: []
         });
         return roomId;
     }
