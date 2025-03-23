@@ -20,7 +20,7 @@ import { BehaviorSubject, of, Subject } from 'rxjs';
 import { ActiveGamePageComponent } from './active-game-page.component';
 import { Actions } from '@common/enums';
 
-fdescribe('ActiveGamePageComponent', () => {
+describe('ActiveGamePageComponent', () => {
     let component: ActiveGamePageComponent;
     let fixture: ComponentFixture<ActiveGamePageComponent>;
     let combatService: jasmine.SpyObj<CombatService>;

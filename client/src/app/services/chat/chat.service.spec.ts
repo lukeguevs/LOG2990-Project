@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { ChatService } from '@app/services/chat/chat.service';
 import { Message } from '@common/interfaces';
-import { of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SocketService } from '@app/services/socket/socket.service';
@@ -10,7 +10,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 import { ChatEvents } from '@common/gateway-events';
 
-describe('GameChatComponent', () => {
+fdescribe('GameChatComponent', () => {
   let component: GameChatComponent;
   let fixture: ComponentFixture<GameChatComponent>;
   let chatServiceMock: jasmine.SpyObj<ChatService>;
@@ -18,14 +18,15 @@ describe('GameChatComponent', () => {
   let playerServiceMock: jasmine.SpyObj<PlayerService>;
   let messagesContainerMock: jasmine.SpyObj<ElementRef>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     socketServiceMock = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off']);
     playerServiceMock = jasmine.createSpyObj('PlayerService', ['player', 'roomId']);
     playerServiceMock.roomId = 'test-room';
       playerServiceMock.player = MOCK_PLAYERS[0];
-
-    chatServiceMock = jasmine.createSpyObj('ChatService', ['ngOnInit', 'ngOnDestroy', 'getMessages', 'sendMessage', 'messages']);
-    chatServiceMock.messages = of([]);
+      
+      chatServiceMock = TestBed.inject(ChatService) as jasmine.SpyObj<ChatService>;
+      socketServiceMock = TestBed.inject(SocketService) as jasmine.SpyObj<SocketService>;
+    chatServiceMock['_messages'] = new BehaviorSubject<Message[]>([]);
     chatServiceMock.getMessages.and.callFake(() => {
       socketServiceMock.sendMessage(ChatEvents.RetrieveMessages, playerServiceMock.roomId);
     });
@@ -33,18 +34,17 @@ describe('GameChatComponent', () => {
     messagesContainerMock = jasmine.createSpyObj('ElementRef', ['nativeElement']);
 
     TestBed.configureTestingModule({
-      declarations: [GameChatComponent],
-      imports: [FormsModule],
+      imports: [FormsModule, GameChatComponent],
       providers: [
         { provide: ChatService, useValue: chatServiceMock },
         { provide: SocketService, useValue: socketServiceMock },
         { provide: PlayerService, useValue: playerServiceMock }
       ]
     }).compileComponents();
-
     fixture = TestBed.createComponent(GameChatComponent);
     component = fixture.componentInstance;
   });
+
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -60,7 +60,6 @@ describe('GameChatComponent', () => {
 
   it('should subscribe to chatService.messages and update messages', () => {
     const mockMessages: Message[] = [{ message: 'Hello', player: MOCK_PLAYERS[0], date: new Date().toISOString() }];
-    chatServiceMock.messages = of(mockMessages);
 
     component.ngOnInit();
     expect(component.messages).toEqual(mockMessages);
@@ -111,10 +110,8 @@ describe('GameChatComponent', () => {
     chatServiceMock.setupListeners();
     
     socketServiceMock.on.calls.argsFor(1)[1](newMessage); 
-
-    component.messages.subscribe(messages => {
-      expect(messages.length).toBe(1);
-      expect(messages[0].text).toBe('New message');
-    });
+    
+    expect(component.messages.length).toBe(1);
+    expect(component.messages[0].message).toBe('New message');
   });
 });

@@ -16,7 +16,8 @@ export class GameChatComponent implements OnInit, OnDestroy{
 
     messages: Message[] = [];
     messageText: string = '';
-    private _messagesSubscription: Subscription;
+    private _messagesSubscription = new Subscription();
+    @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
 
     constructor(private chatService: ChatService) {}
@@ -26,11 +27,10 @@ export class GameChatComponent implements OnInit, OnDestroy{
         setTimeout(() => {
             this.chatService.getMessages();
             this.scrollToBottom()
-         },1);
+        },1);
         this.messagesListener();
     }
 
-    @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
     ngOnDestroy(): void {
         this.chatService.ngOnDestroy();
