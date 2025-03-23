@@ -1,12 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Player } from '@common/interfaces';
 import { Server } from 'socket.io';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { RANDOMIZER } from '@common/constants';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { TimerService } from '@app/services/time/time.service';
 @Injectable()
 export class TurnService {
-    constructor(private gameRoomService: GameRoomService) {}
+    constructor(
+        private gameRoomService: GameRoomService,
+        private timeService: TimerService,
+    ) {}
     findRoomFromClient(client: string): string | undefined {
         for (const [roomId, room] of this.gameRoomService.rooms.entries()) {
             const playerIndex = room.players.findIndex((player) => player.id === client);
@@ -58,12 +62,12 @@ export class TurnService {
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
         this.gameRoomService.rooms.set(roomId, room);
 
-        if (room.players.length <= 1) {
+        if (room.players.filter((player) => !player.type).length <= 1) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
-
             this.gameRoomService.rooms.delete(roomId);
+            this.timeService.stopTimer({ roomId });
             return true;
         }
         if (room.gameState && room.gameState.combat) {
