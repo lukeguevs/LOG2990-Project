@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Player } from '@common/interfaces';
 import { Actions, VirtualPlayerTypes } from '@common/enums';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
@@ -6,7 +6,7 @@ import { ModuleRef } from '@nestjs/core';
 import { TURN_DELAY } from '@common/constants';
 
 @Injectable()
-export class VirtualPlayerService implements OnModuleInit{
+export class VirtualPlayerService implements OnModuleInit {
     private gameLogicGateway: GameLogicGateway;
 
     constructor(private moduleRef: ModuleRef) {}
@@ -28,12 +28,13 @@ export class VirtualPlayerService implements OnModuleInit{
         );
     }
 
-    combatAnswer(virtualPlayer: Player, hasEscapesLeft: boolean, roomId: string) {
+    combatAnswer(virtualPlayer: Player, roomId: string) {
         setTimeout(() => {
-            if (virtualPlayer.type === VirtualPlayerTypes.DEFENSIVE && hasEscapesLeft) {
+            if (virtualPlayer.type === VirtualPlayerTypes.DEFENSIVE && (virtualPlayer.escapeAttempts ?? 1) > 0) {
+                Logger.log(virtualPlayer.escapeAttempts);
                 this.gameLogicGateway.handleCombatAction({
                     playerId: virtualPlayer.id,
-                    action: Actions.ATTACK,
+                    action: Actions.ESCAPE,
                     roomId,
                 });
             } else {
@@ -45,8 +46,21 @@ export class VirtualPlayerService implements OnModuleInit{
             }
         }, 2000);
     }
-    moveAction() {}
-    combatAction() {}
-    seekItems() {}
-    seekPlayers() {}
+    moveAction() {
+        // send move action to players
+    }
+    combatAction() {
+        // if next to player, start combat
+    }
+    doorAction() {
+        // if no items or players reachable go to door and try to open
+    }
+    seekItems(roomId: string, player: Player) {
+        // const board = this.gameLogicGateway.requestBoard(roomId);
+        // this.moveAction(roomId, player, place)
+    }
+    seekPlayers(roomId: string, player: Player) {
+        // const board = this.gameLogicGateway.requestBoard(roomId);
+        // this.moveAction(roomId, player, place)
+    }
 }

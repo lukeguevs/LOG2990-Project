@@ -36,7 +36,7 @@ export class CombatService {
 
         const playerToFind = [attacker, defender].find((player) => player.id === firstTurnPlayer);
         if (playerToFind.type) {
-            this.virtualPlayerService.combatAnswer(playerToFind, false, roomId);
+            this.virtualPlayerService.combatAnswer(playerToFind, roomId);
         }
         const secondTurnPlayer = firstTurnPlayer === attackerId ? defenderId : attackerId;
 
@@ -121,7 +121,7 @@ export class CombatService {
             combat.attacker = defender.id;
             combat.defender = attacker.id;
             if (defender.type) {
-                this.virtualPlayerService.combatAnswer(defender, false, roomId);
+                this.virtualPlayerService.combatAnswer(defender, roomId);
             }
             [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
             combat.turn = defender.id;
