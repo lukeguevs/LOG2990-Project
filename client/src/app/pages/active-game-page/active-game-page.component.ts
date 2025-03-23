@@ -154,16 +154,15 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ATTACK);
     }
 
-    
     quitGame() {
         this.playerService.quitGame();
     }
-    
+
     nextTurn() {
         this.combatService.hasActionLeftSubject.next(true);
         this.turnService.nextTurn();
     }
-    
+
     private showTurnPopup() {
         this._isTurnPopupVisible = true;
         setTimeout(() => {

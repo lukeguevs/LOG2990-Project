@@ -10,7 +10,7 @@ import { POPUP_LENGTH } from '@common/constants';
 export class WinnerAnnouncementComponent implements OnInit {
     constructor(
         public dialogRef: MatDialogRef<WinnerAnnouncementComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: { message: string }
+        @Inject(MAT_DIALOG_DATA) public data: { message: string },
     ) {}
 
     ngOnInit(): void { 

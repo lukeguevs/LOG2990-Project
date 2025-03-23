@@ -397,6 +397,4 @@ export class CombatService {
     private isValidPosition(row: number, col: number, grid: Grid): boolean {
         return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
     }
-    // We almost are at 350 lines just one extra, Justification: the combats have loads of logic we already have many services
-    // eslint-disable-next-line max-lines
 }
