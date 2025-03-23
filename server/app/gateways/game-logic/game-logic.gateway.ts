@@ -52,7 +52,7 @@ export class GameLogicGateway {
     @SubscribeMessage(ActiveGameEvents.ToggledDoor)
     handleDoorToggle(@MessageBody() data: ToggleDoor) {
         this.logger.log(`Door toggled at: ${data.position}`);
-        this.server.emit(ActiveGameEvents.DoorUpdate, data);
+        this.server.to(data.roomId).emit(ActiveGameEvents.DoorUpdate, data);
     }
 
     @SubscribeMessage(ActiveGameEvents.MovePlayer)

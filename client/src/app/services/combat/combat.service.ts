@@ -129,10 +129,15 @@ export class CombatService {
         this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, target: defender });
     }
 
-    sendToggledDoor(position: Position, roomId: string, state: TileTypes) {
+    sendToggledDoor(position: Position, roomId: string, state: TileTypes ) {
         if (this._hasActionLeftSubject.getValue()) {
             const isOpened = state === TileTypes.OPENED_DOOR;
-            this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
+            this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, {
+                roomId: roomId,
+                player: this.playerService.player,
+                isOpened: isOpened,
+                position: position
+            } as ToggleDoor)
         }
     }
 

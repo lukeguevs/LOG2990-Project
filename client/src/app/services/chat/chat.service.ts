@@ -4,6 +4,7 @@ import { Message, MessagePayload } from "@common/interfaces";
 import { BehaviorSubject, Observable } from "rxjs";
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { newDate } from "@common/shared-utils";
 
 
 @Injectable({
@@ -34,7 +35,7 @@ export class ChatService implements OnInit, OnDestroy{
         const payload: MessagePayload = {
             message: {
                 message: text,
-                date: new Date().toLocaleTimeString('en-GB', { hour12: false }),
+                date: newDate(),
                 player: this.playerService.player
             },
             roomId: this.playerService.roomId

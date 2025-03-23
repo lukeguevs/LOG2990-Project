@@ -27,7 +27,7 @@ export class GameChatComponent implements OnInit, OnDestroy{
         setTimeout(() => {
             this.chatService.getMessages();
             this.scrollToBottom()
-        },1);
+        },DOM_DELAY);
         this.messagesListener();
     }
 
