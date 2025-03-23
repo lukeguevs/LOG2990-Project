@@ -16,13 +16,16 @@ export class VirtualPlayerService implements OnModuleInit{
     }
 
     turnAction(roomId: string, player: Player) {
-        setTimeout(() => {
-            if (player.type === VirtualPlayerTypes.DEFENSIVE) {
-                this.gameLogicGateway.handleEndTurn({ roomId });
-            } else {
-                this.gameLogicGateway.handleEndTurn({ roomId });
-            }
-        }, TURN_DELAY * 1000 + 15000* Math.random());
+        setTimeout(
+            () => {
+                if (player.type === VirtualPlayerTypes.DEFENSIVE) {
+                    this.gameLogicGateway.handleEndTurn({ roomId });
+                } else {
+                    this.gameLogicGateway.handleEndTurn({ roomId });
+                }
+            },
+            TURN_DELAY * 1000 + 15000 * Math.random(),
+        );
     }
 
     combatAnswer(virtualPlayer: Player, hasEscapesLeft: boolean, roomId: string) {
