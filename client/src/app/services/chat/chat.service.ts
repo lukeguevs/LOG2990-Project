@@ -2,8 +2,8 @@ import { Injectable, OnDestroy, OnInit } from "@angular/core";
 import { ChatEvents } from "@common/gateway-events";
 import { Message, MessagePayload } from "@common/interfaces";
 import { BehaviorSubject, Observable } from "rxjs";
-import { PlayerService } from "../player/player.service";
-import { SocketService } from "../socket/socket.service";
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 
 
 @Injectable({
