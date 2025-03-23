@@ -37,7 +37,9 @@ export class ChatService implements OnInit, OnDestroy{
     
     setupListeners() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            
+            const newLog = this.createNewLog(`Action faite par ${data.gameState?.players[0]}`, data.gameState?.players[0]);
+            newLog.isCombat = true;
+            this._logs.next([...this._logs.value, newLog]);
         });
         
         this.socketService.on<TurnUpdate>(ActiveGameEvents.NextTurn, (data) => {

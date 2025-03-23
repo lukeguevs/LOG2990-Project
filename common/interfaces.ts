@@ -71,6 +71,7 @@ export interface MessagePayload extends SocketPayload{
 export interface Log {
     defendingPlayer?: Player,
     message: Message,
+    isCombat?: boolean;
 }
 
 export interface CreateGameResponse {
@@ -276,6 +277,6 @@ export interface TurnUpdate {
 export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
-    roomId: string;
     player?: Player;
+    roomId: string
 }
