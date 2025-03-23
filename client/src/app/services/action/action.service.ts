@@ -1,19 +1,19 @@
 import { EventEmitter, Injectable, OnDestroy } from '@angular/core';
-import { Actions, TileTypes } from '@common/enums';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Player, ToggleDoor } from '@common/interfaces';
-import { Position } from '@common/types';
-import { BehaviorSubject, Subscription } from 'rxjs';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { Actions, TileTypes } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { Grid, Player, ToggleDoor } from '@common/interfaces';
+import { Position } from '@common/types';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
-export class ActionService implements OnDestroy{
+export class ActionService implements OnDestroy {
     onCombatStart = new EventEmitter<void>();
     onCombatEnded = new EventEmitter<void>();
     hasActionLeftSubject = new BehaviorSubject<boolean>(true);
@@ -61,7 +61,7 @@ export class ActionService implements OnDestroy{
         }
     }
 
-    onToggledDoor(gridSubject: BehaviorSubject<Grid | undefined>, data: { position: Position; isOpened: boolean }) {
+    onToggledDoor(gridSubject: BehaviorSubject<Grid | undefined>, data: ToggleDoor) {
         const grid = gridSubject.getValue() as Grid;
         grid.board[data.position.x][data.position.y].tile = data.isOpened ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
         gridSubject.next(grid);
@@ -83,14 +83,14 @@ export class ActionService implements OnDestroy{
 
     isSpecificPlayerAdjacent(rowIndex: number, colIndex: number, playerId: string, grid: Grid): boolean {
         const adjacentPositions = [
-            { row: rowIndex - 1, col: colIndex },
-            { row: rowIndex + 1, col: colIndex },
-            { row: rowIndex, col: colIndex - 1 },
-            { row: rowIndex, col: colIndex + 1 },
+            { x: rowIndex - 1, y: colIndex },
+            { x: rowIndex + 1, y: colIndex },
+            { x: rowIndex, y: colIndex - 1 },
+            { x: rowIndex, y: colIndex + 1 },
         ];
         for (const pos of adjacentPositions) {
-            if (this.isValidPosition(pos.row, pos.col, grid)) {
-                const player = grid.board[pos.row][pos.col].player;
+            if (this.isValidPosition(pos , grid)) {
+                const player = grid.board[pos.x][pos.y].player;
                 if (player && player.id === playerId) {
                     return true;
                 }
@@ -126,7 +126,7 @@ export class ActionService implements OnDestroy{
         this.combatService.sendCombatAction(roomId, player, action);
     }
     sendCombatInit(roomId: string, player: Player, action: string) {
-        this.combatService.sendCombatInit(roomId, player, action);
+        this.combatService.sendCombatInit(roomId, player, action as Actions);
     }
 
     private checkAdjacentPlayersOrDoors(grid: Grid): void {
@@ -139,21 +139,19 @@ export class ActionService implements OnDestroy{
             return;
         }
 
-        const { row, col } = playerPosition;
-
         const adjacentPositions = [
-            { row: row - 1, col },
-            { row: row + 1, col },
-            { row, col: col - 1 },
-            { row, col: col + 1 },
+            { x: playerPosition.x - 1,y:playerPosition.y } ,
+            { x: playerPosition.x + 1, y:playerPosition.y },
+            { x:playerPosition.x, y: playerPosition.y - 1 },
+            { x: playerPosition.x, y: playerPosition.y + 1 },
         ];
 
         this.getCurrentPlayer();
         this._isAction = false;
 
         adjacentPositions.forEach((pos) => {
-            if (this.isValidPosition(pos.row, pos.col, grid)) {
-                const tile = grid.board[pos.row][pos.col];
+            if (this.isValidPosition(pos, grid)) {
+                const tile = grid.board[pos.x][pos.y];
                 const hasPlayer = tile.player !== undefined;
                 const hasDoor = tile.tile === TileTypes.DOOR || tile.tile === TileTypes.OPENED_DOOR;
 
@@ -175,19 +173,19 @@ export class ActionService implements OnDestroy{
         }
     }
 
-    private getPlayerPosition(grid: Grid): { row: number; col: number } | null {
+    private getPlayerPosition(grid: Grid): Position | null {
         for (let row = 0; row < grid.board.length; row++) {
             for (let col = 0; col < grid.board[row].length; col++) {
                 if (grid.board[row][col].player?.id === this.playerService.player?.id) {
-                    return { row, col };
+                    return { x:row, y:col };
                 }
             }
         }
         return null;
     }
 
-    private isValidPosition(row: number, col: number, grid: Grid): boolean {
-        return row >= 0 && row < grid.gridSize && col >= 0 && col < grid.gridSize;
+    private isValidPosition(position: Position, grid: Grid): boolean {
+        return position.x >= 0 && position.x < grid.gridSize && position.y >= 0 && position.y < grid.gridSize;
     }
 
     private listenForTurnChanges() {
