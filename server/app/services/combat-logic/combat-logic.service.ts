@@ -1,5 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { BASE_STAT, ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MAX_STAT } from '@common/constants';
+import { BASE_STAT, ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
@@ -106,8 +106,8 @@ export class CombatService {
         const attackResult = this.attack(defender, roomId);
         if (attackResult.attackResult > 0) {
             defender.stats.life =
-                attackResult.attackResult > room.gameState.combat.initialStats.defender.life
-                    ? room.gameState.combat.initialStats.defender.life
+                attackResult.attackResult > defender.stats.maxLife
+                    ? defender.stats.maxLife
                     : attackResult.attackResult;
 
             combat.attacker = defender.id;
@@ -147,6 +147,7 @@ export class CombatService {
         } else {
             combat.attacker = defender.id;
             combat.defender = attacker.id;
+            [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
             combat.turn = defender.id;
             return { message: CombatResults.ESCAPE_FAILED, gameState: room.gameState };
         }
@@ -200,7 +201,7 @@ export class CombatService {
     private rollDice(numDice: number, isDebug: boolean, isAttack: boolean): number {
         if (isDebug) {
             if (isAttack) {
-                return MAX_STAT;
+                return numDice;
             } else {
                 return 1;
             }
