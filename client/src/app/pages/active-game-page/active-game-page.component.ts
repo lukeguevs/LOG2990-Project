@@ -30,7 +30,6 @@ import { CombatService } from '@app/services/combat/combat.service';
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
     @ViewChild('vsPopup') vsPopUpComponent!: VsPopUpComponent;
-    private _isEndCombatPopupVisible: boolean = false;
     private _isMyTurn: boolean = false;
     private _isTurnPopupVisible: boolean = false;
     private _isCombatStarted: boolean = false;
@@ -47,10 +46,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         private playerService: PlayerService,
         private activeGridService: ActiveGridService,
     ) {}
-
-    get isEndCombatPopupVisible() {
-        return this._isEndCombatPopupVisible;
-    }
 
     get isTurnPopupVisible() {
         return this._isTurnPopupVisible;
@@ -111,7 +106,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
                 this.activeGridService.findAndSelectPlayer();
             }
         });
-        this.actionService.enableListeners();
         this.gameOverService.init();
         this.listenerStartCombat();
         this.listenerEndCombat();
@@ -134,7 +128,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             this._combatActionSubscription.unsubscribe();
         }
         this.turnService.ngOnDestroy();
-        this.actionService.disableListeners();
         this.gameOverService.turnOffListeners();
     }
 
@@ -149,7 +142,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this._endCombatSubscription = this.actionService.onCombatEnded.subscribe(() => {
             this.vsPopUpComponent.endFight();
             this._isCombatStarted = false;
-            this.showEndCombatPopup();
         });
     }
 
@@ -161,20 +153,6 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.actionService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ATTACK);
     }
 
-    showTurnPopup() {
-        this._isTurnPopupVisible = true;
-        setTimeout(() => {
-            this._isTurnPopupVisible = false;
-        }, POPUP_LENGTH);
-    }
-
-    showEndCombatPopup() {
-        this._isEndCombatPopupVisible = true;
-        setTimeout(() => {
-            this._isEndCombatPopupVisible = false;
-        }, POPUP_LENGTH);
-    }
-
     quitGame() {
         this.playerService.quitGame();
     }
@@ -183,6 +161,14 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         this.actionService.hasActionLeftSubject.next(true);
         this.turnService.nextTurn();
     }
+
+    private showTurnPopup() {
+        this._isTurnPopupVisible = true;
+        setTimeout(() => {
+            this._isTurnPopupVisible = false;
+        }, POPUP_LENGTH);
+    }
+
     private resetSpeed(position: Position | undefined) {
         if (!position) {
             return;

@@ -1,4 +1,4 @@
-import { EventEmitter, Injectable } from '@angular/core';
+import { EventEmitter, Injectable, OnDestroy } from '@angular/core';
 import { Actions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Player, ToggleDoor } from '@common/interfaces';
@@ -13,7 +13,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 @Injectable({
     providedIn: 'root',
 })
-export class ActionService {
+export class ActionService implements OnDestroy{
     onCombatStart = new EventEmitter<void>();
     onCombatEnded = new EventEmitter<void>();
     hasActionLeftSubject = new BehaviorSubject<boolean>(true);
@@ -113,14 +113,13 @@ export class ActionService {
 
     enableListeners() {
         this.startTrackingGrid();
-        this.setUpCombatListeners();
         this.listenForTurnChanges();
     }
 
     disableListeners() {
         this.stopTrackingGrid();
-        this.turnOffCombatListeners();
         this.stopTurnListener();
+        this.socketService.off(ActiveGameEvents.DoorUpdate);
     }
 
     sendCombatAction(roomId: string, player: Player, action: Actions.ATTACK | Actions.ESCAPE) {
@@ -128,12 +127,6 @@ export class ActionService {
     }
     sendCombatInit(roomId: string, player: Player, action: string) {
         this.combatService.sendCombatInit(roomId, player, action);
-    }
-    private setUpCombatListeners() {
-        this.combatService.setupListeners();
-    }
-    private turnOffCombatListeners() {
-        this.combatService.turnOffListeners();
     }
 
     private checkAdjacentPlayersOrDoors(grid: Grid): void {
@@ -224,6 +217,9 @@ export class ActionService {
         if (this._newTurnSubscription) {
             this._newTurnSubscription.unsubscribe();
         }
+    }
+    ngOnDestroy(): void {
+        this.disableListeners();
     }
 
     private stopTurnListener() {

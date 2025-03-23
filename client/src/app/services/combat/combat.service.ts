@@ -178,9 +178,9 @@ export class CombatService implements OnDestroy {
             if (isPlayerInGame) {
                 if ((winner.victories as number) <= 2) {
                     if (this.playerService.player.id === winner.id) {
-                        this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
+                        setTimeout(() => this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT'), SNACKBAR_TIME);
                     } else {
-                        this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
+                        setTimeout(() => this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`), SNACKBAR_TIME);
                     }
                     setTimeout(async ()=> await this.checkTurn(data), SNACKBAR_TIME);
                     if (this.actionService.hasActionLeftSubject.getValue()) {
@@ -226,7 +226,6 @@ export class CombatService implements OnDestroy {
     }
 
     turnOffListeners() {
-        this.socketService.off(ActiveGameEvents.DoorUpdate);
         this.socketService.off(ActiveGameEvents.CombatInitiated);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.PlayerDisconnect);

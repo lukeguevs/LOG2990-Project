@@ -76,7 +76,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this._destroy$.next();
         this._destroy$.complete();
         this.activeGridService.ngOnDestroy();
-        this.actionService.disableListeners();
     }
 
     tileClick(event: MouseEvent, position: Position) {
