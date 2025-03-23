@@ -7,7 +7,7 @@
         <label class="stat-label">
             Vie
         </label>
-        <div class="bar-container"  (click)="toggleStat(statsType.LIFE)">
+        <div class="bar-container"  [ngClass]="{ 'clicked': isLifeOrSpeedMax() }" (click)="toggleStat(statsType.LIFE)">
             @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div
                     class="bar-square"
@@ -25,7 +25,7 @@
         <label class="stat-label">
             Rapidité
         </label>
-        <div class="bar-container" (click)="toggleStat(statsType.SPEED)">
+        <div class="bar-container" [ngClass]="{ 'clicked': isLifeOrSpeedMax() }" (click)="toggleStat(statsType.SPEED)">
             @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div
                     class="bar-square"
@@ -44,7 +44,7 @@
             <label class="stat-label">
                 Attaque
             </label>
-            <div class="bar-container" (click)="toggleStat(statsType.ATTACK)">
+            <div class="bar-container" [ngClass]="{ 'clicked': isAttackOrDefenseMax() }" (click)="toggleStat(statsType.ATTACK)">
                 @for (i of [1, 2, 3, 4]; track i) {
                     <div
                         class="bar-square"
@@ -68,7 +68,7 @@
             <label class="stat-label">
                 Défense
             </label>
-            <div class="bar-container" (click)="toggleStat(statsType.DEFENSE)">
+            <div class="bar-container" [ngClass]="{ 'clicked': isAttackOrDefenseMax() }" (click)="toggleStat(statsType.DEFENSE)">
                 @for (i of [1, 2, 3, 4]; track i) {
                     <div
                         class="bar-square"

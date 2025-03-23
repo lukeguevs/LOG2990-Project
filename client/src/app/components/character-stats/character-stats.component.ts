@@ -39,11 +39,11 @@ export class CharacterStatsComponent {
         this.updateValidationAndPlayerService();
     }
 
-    private isLifeOrSpeedMax(): boolean {
+    isLifeOrSpeedMax(): boolean {
         return [this.stats.life, this.stats.speed].includes(this.max);
     }
 
-    private isAttackOrDefenseMax(): boolean {
+    isAttackOrDefenseMax(): boolean {
         return [this.stats.attack, this.stats.defense].includes(this.max);
     }
 
