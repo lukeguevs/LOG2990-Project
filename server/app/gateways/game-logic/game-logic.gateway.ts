@@ -9,6 +9,7 @@ import { CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } fro
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -22,6 +23,7 @@ export class GameLogicGateway {
         private movementService: MovementService,
         private readonly logger: Logger,
         private turnService: TurnService,
+        private virtualPlayerService: VirtualPlayerService,
     ) {}
 
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
@@ -92,6 +94,9 @@ export class GameLogicGateway {
         if (!currentPlayer) {
             this.logger.warn(`No active player found for room ${data.roomId}`);
             return;
+        }
+        if (currentPlayer.type) {
+            this.virtualPlayerService.turnAction(data.roomId, currentPlayer);
         }
         this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
     }

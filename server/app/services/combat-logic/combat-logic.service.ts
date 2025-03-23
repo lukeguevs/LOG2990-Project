@@ -4,10 +4,14 @@ import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
 
 @Injectable()
 export class CombatService {
-    constructor(private gameRoomService: GameRoomService) {}
+    constructor(
+        private gameRoomService: GameRoomService,
+        private virtualPlayerService: VirtualPlayerService,
+    ) {}
 
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
         if (target && target.id !== playerId) {
@@ -112,6 +116,9 @@ export class CombatService {
 
             combat.attacker = defender.id;
             combat.defender = attacker.id;
+            if (defender.type) {
+                this.virtualPlayerService.combatAnswer(defender, false, roomId);
+            }
             [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
             combat.turn = defender.id;
             return {
