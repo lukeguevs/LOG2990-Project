@@ -17,9 +17,8 @@ import { MovementService } from './services/movement-logic/movement-logic.servic
 import { StartGameService } from './services/start-game/start-game.service';
 import { ChatGateWay } from './gateways/chat/chat.gateway';
 import { ChatService } from './services/chat/chat.service';
-import { LogService } from './services/logs/log.service';
 import { LogGateWay } from './gateways/logs/log.gateway';
-
+import { LogService } from './services/logs/log.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
