@@ -1,16 +1,17 @@
+import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ItemTypes } from '@common/enums';
-import { Injectable } from '@nestjs/common';
+import { ItemCategory, ItemId, ItemTypes } from '@common/enums';
 import { BoardCell, Coords } from '@common/interfaces';
-import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
+import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
     constructor(
         private gameRoom: GameRoomService,
         private boardService: BoardService,
+        private logger: Logger,
     ) {}
 
     async getGame(roomId: string) {
@@ -23,6 +24,7 @@ export class StartGameService {
         const board = game.board;
         const roomPlayers = this.gameRoom.rooms.get(roomId).players;
         const shuffledPlayers = this.shuffleArray(Array.from(roomPlayers));
+        this.placeRandomItems(board);
 
         const startingPoints: Coords[] = [];
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
@@ -38,6 +40,20 @@ export class StartGameService {
         this.removeUnusedStartingPoints(board, { players: shuffledPlayers, startingPoints: shuffledStartingPoints }, roomId);
 
         return game;
+    }
+
+    private placeRandomItems(board: BoardCell[][]) {
+        const itemIds = Object.values(ItemId).filter((id) => id.startsWith('item-') && !id.includes('StartingPoint') && id !== ItemId.ITEM_FLAG);
+
+        for (const row of board) {
+            for (const cell of row) {
+                if (cell.item && cell.item.description.includes(ItemCategory.RANDOM)) {
+                    const randomIndex = Math.floor(Math.random() * itemIds.length);
+                    cell.item.name = itemIds[randomIndex];
+                    this.logger.log(cell.item.name);
+                }
+            }
+        }
     }
 
     private shuffleArray<T>(array: T[]): T[] {
