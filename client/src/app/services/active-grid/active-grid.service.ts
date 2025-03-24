@@ -252,6 +252,7 @@ export class ActiveGridService implements OnDestroy {
     }
 
     private setLogicListeners() {
+        this.sendMapListener();
         this.turnService.blockPlaying.pipe(takeUntil(this._destroy$)).subscribe((isBlocking) => {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
@@ -324,7 +325,17 @@ export class ActiveGridService implements OnDestroy {
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
         this.socketService.off(DebugEvents.ToggleDebug);
+        this.socketService.off(ActiveGameEvents.MapRequest);
         this._destroy$.next();
         this._destroy$.complete();
+    }
+
+    private sendMapListener() {
+        this.socketService.on(ActiveGameEvents.MapRequest, () => {
+            const grid = this._gridSubject.value;
+            if (grid) {
+                this.gameModeService.sendMap(grid.board);
+            }
+        });
     }
 }

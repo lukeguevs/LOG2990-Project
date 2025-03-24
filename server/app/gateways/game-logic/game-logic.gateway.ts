@@ -5,7 +5,7 @@ import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
 import { Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
+import { BoardCell, CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -96,8 +96,14 @@ export class GameLogicGateway {
             return;
         }
         if (currentPlayer.type) {
+            this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
             this.virtualPlayerService.turnAction(data.roomId, currentPlayer);
         }
         this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
+    }
+
+    @SubscribeMessage(ActiveGameEvents.MapRequest)
+    handleMapRequest(@MessageBody() data: { roomId: string; map: BoardCell[][] }) {
+        this.gameRoomService.rooms.get(data.roomId).map.board = data.map;
     }
 }

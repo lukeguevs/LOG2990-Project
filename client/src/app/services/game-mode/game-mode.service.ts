@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { GameModes } from '@common/enums';
-import { Player, Team } from '@common/interfaces';
+import { BoardCell, Player, Team } from '@common/interfaces';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { ActiveGameEvents } from '@common/gateway-events';
 
 @Injectable({
     providedIn: 'root',
@@ -10,7 +12,7 @@ export class GameModeService {
     private _gameMode: GameModes;
     private _teams: Team[];
 
-    constructor(private playerService: PlayerService) {}
+    constructor(private playerService: PlayerService, private socketService: SocketService) {}
 
     get gameMode() {
         return this._gameMode;
@@ -56,5 +58,12 @@ export class GameModeService {
 
     isPartOfOwnTeam(playerId: string) {
         return this._teams[this.getTeamNumber(playerId) - 1].isOwnTeam;
+    }
+
+    sendMap(map: BoardCell[][]) {
+        this.socketService.sendMessage<{ roomId: string; map: BoardCell[][] }>(ActiveGameEvents.MapRequest, {
+            roomId: this.playerService.roomId,
+            map,
+        });
     }
 }
