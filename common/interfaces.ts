@@ -279,5 +279,5 @@ export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
     player?: Player;
-    roomId: string
+    roomId?: string
 }

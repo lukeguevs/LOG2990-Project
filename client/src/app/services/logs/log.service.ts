@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable } from "rxjs";
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from "@common/gateway-events";
 import { newDate } from "@common/shared-utils";
+import { CombatResults } from "@common/enums";
 
 
 
@@ -47,8 +48,8 @@ export class ChatService implements OnInit, OnDestroy{
         });
         
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
-            const quittingPlayer = this._remainingPlayers.value.find(player => player.id === data.playerId);
-            const newLog = this.createNewLog(`${(quittingPlayer as Player).name} s'est déconnecté`, quittingPlayer);
+            const quittingPlayer = this._remainingPlayers.value.find(player => player.id === data.playerId) as Player;
+            const newLog = this.createNewLog(`${quittingPlayer.name} s'est déconnecté`, quittingPlayer);
             this._remainingPlayers.next(data.remainingPlayers as Player[]);
             this._logs.next([...this._logs.value, newLog]);
         });
@@ -68,11 +69,27 @@ export class ChatService implements OnInit, OnDestroy{
 
     }
 
-    private handleCombatUpdate(combat: CombatUpdate) {
-        let newLog: Log;
+    private handleCombatUpdate(combat: CombatUpdate): void{
+        let newLog: Log 
 
-        if (combat.gameState?.combat === undefined) newLog = this.createNewLog(`Fin de partie, 
-            les joueurs restants sont: `);
+        if (combat.message === CombatResults.ATTACK_DEFEATED) {
+            const winner = combat.gameState?.players[0] as Player;
+            const loser = combat.gameState?.players[1] as Player;
+            newLog = this.createNewLog(`Fin du combat. ${winner.name} a gagné. ${loser.name} a perdu.`, winner, loser);
+            this._logs.next([...this._logs.value, newLog]);
+            if (winner.victories as number >= 3) {
+                const message: string = (() => {
+                    const names = this._remainingPlayers.value.map(player => player.name).join(", ");
+                    return `Fin de la partie Merci à ${names} d'avoir participé à la partie !`;
+                })();
+                const winnerLog = this.createNewLog(message);
+                this._logs.next([...this._logs.value, winnerLog]);
+            }
+        }
+
+        if (combat.message === CombatResults.ATTACK_NOT_DEFEATED) {
+            
+        }
 
 
     }
