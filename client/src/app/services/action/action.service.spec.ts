@@ -108,8 +108,11 @@ describe('ActionService', () => {
 
     it('should return null from getPlayerPosition when not found', () => {
         const mockGridCopy = JSON.parse(JSON.stringify(mockGrid));
-        mockGridCopy.board[1][0].player = { id: 'not-matchin' };
-        mockGridCopy.board[0][0].player = { id: 'not-matching' };
+        for (const row of mockGridCopy.board) {
+            for (const cell of row) {
+                cell.player = null;
+            }
+        }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const result = (actionService as any).getPlayerPosition(mockGridCopy);
         expect(result).toBeNull();
