@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, OnInit } from "@angular/core";
+import { Injectable, OnDestroy } from "@angular/core";
 import { CombatUpdate, DebugResponse, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from "@common/interfaces";
 import { BehaviorSubject, Observable } from "rxjs";
 import { SocketService } from '@app/services/socket/socket.service';
@@ -11,7 +11,7 @@ import { CombatResults } from "@common/enums";
 @Injectable({
     providedIn: 'root',
 })
-export class LogService implements OnInit, OnDestroy{
+export class LogService implements  OnDestroy{
 
     private _logs = new BehaviorSubject<Log[]>([]);
     private _remainingPlayers = new BehaviorSubject<Player[]>([]);
@@ -22,10 +22,6 @@ export class LogService implements OnInit, OnDestroy{
 
     get logs(): Observable<Log[]>{
         return this._logs.asObservable();
-    }
-
-    ngOnInit() {
-        this.setupListeners();
     }
 
     
@@ -65,7 +61,7 @@ export class LogService implements OnInit, OnDestroy{
         });
         
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
-            newLog = this.createNewLog(`Porte ${data.isOpened ? 'ouverte' : 'fermée'} par ${data.player}`, data.player);
+            newLog = this.createNewLog(`Porte ${data.isOpened ? 'ouverte' : 'fermée'} par ${data.player?.name}`, data.player);
             this._logs.next([...this._logs.value, newLog]);
 
         });
