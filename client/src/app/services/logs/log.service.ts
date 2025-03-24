@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import { CombatUpdate, DebugResponse, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from "@common/interfaces";
-import { BehaviorSubject, Observable } from "rxjs";
+import { BehaviorSubject, Observable, take } from "rxjs";
 import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents, DebugEvents } from "@common/gateway-events";
 import { newDate } from "@common/shared-utils";
@@ -21,7 +21,12 @@ export class LogService implements  OnDestroy{
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService, 
-    ) {}
+    ) {
+        this.playerService.getPlayers().pipe(take(1)).subscribe((players) => {
+            this._remainingPlayers.next(players);
+        });
+        
+    }
 
     get logs(): Observable<Log[]>{
         return this._logs.asObservable();
