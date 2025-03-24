@@ -1,13 +1,23 @@
 import { Injectable } from '@angular/core';
-import { Item, Section } from '@common/interfaces';
 import { GROUPED_ITEMS } from '@common/constants';
-import { ItemCategory, GameModes, GameSizes, ItemCounts, ItemTypes, ItemId } from '@common/enums';
+import { GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { Grid, Item, ItemUpdate, Section } from '@common/interfaces';
+import { createItem } from '@common/shared-utils';
+import { Position } from '@common/types';
+import { PlayerService } from '../player/player.service';
+import { SocketService } from '../socket/socket.service';
 @Injectable({
     providedIn: 'root',
 })
 export class ItemService {
     private _mode: string;
     private _mapSize: number;
+
+    constructor(
+        private playerService:PlayerService,
+        private socketService: SocketService
+    ){}
 
     get mapSize(): number {
         return this._mapSize;
@@ -21,6 +31,33 @@ export class ItemService {
     set mode(mode: string) {
         this._mode = mode;
     }
+
+
+    pickUpItem(position:Position, grid:Grid): void {
+        const tile = grid.board[position.x][position.y];
+        if (tile.item && this.playerService.canAddToInventory()) {
+            const itemId = tile.item.name as ItemId;
+            const item  = createItem(itemId, 'test');
+            this.playerService.addItemToInventory(item); 
+            this.itemPickedUp(itemId, {x:position.x,y:position.y});
+            tile.item.name = ''; 
+        }
+    }
+
+    itemPickedUp(itemId:ItemId, itemPosition:Position ) {
+        this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemPickedUp, { roomId: this.playerService.roomId, playerId: this.playerService.player.id, itemId: itemId, itemPosition:itemPosition });
+    }
+
+    onItemUpdate(grid:Grid){
+        this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemUpdate,(data)=>{
+            const itemPosition = data.itemPosition
+            const playerId = data.playerId;
+            if(this.playerService.player.id != playerId ){
+                grid.board[itemPosition.x][itemPosition.y].item.name = '';
+            }
+        })
+    }
+
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
         if (items[0][0].id.includes(ItemTypes.STARTING_POINT)) {

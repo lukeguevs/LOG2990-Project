@@ -5,14 +5,12 @@ import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { ItemId } from '@common/enums';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
 import { DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
-import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { PlayerService } from '../player/player.service';
+import { ItemService } from '../item/item.service';
 
 @Injectable({
     providedIn: 'root',
@@ -36,7 +34,7 @@ export class ActiveGridService implements OnDestroy {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private turnService: TurnService,
-        private playerService: PlayerService,
+        private itemService: ItemService,
     ) {}
 
     get isMoving() {
@@ -105,6 +103,7 @@ export class ActiveGridService implements OnDestroy {
                     this._gridSubject.next(mapData);
                     this.setUpMovementListeners();
                     this.setLogicListeners();
+                    this.itemService.onItemUpdate(this._gridSubject.getValue() as Grid);
                 },
                 error: (error) => {
                     this.socketService.disconnect();
@@ -126,7 +125,7 @@ export class ActiveGridService implements OnDestroy {
                 this.moveSelectedPlayer(path);
 
                 if (cell?.item.name !== '') {
-                    this.pickUpItem({x:activeClick.position.x,y:activeClick.position.y}, this.gridSubject.getValue() as Grid);
+                    this.itemService.pickUpItem({x:activeClick.position.x,y:activeClick.position.y}, this.gridSubject.getValue() as Grid);
                 }
             }
         } else if (activeClick.event.button === 2) {
@@ -143,20 +142,6 @@ export class ActiveGridService implements OnDestroy {
             }
         }
         return;
-    }
-
-    pickUpItem(position:Position, grid:Grid): void {
-        const tile = grid.board[position.x][position.y];
-        console.log(tile);
-        
-        if (tile.item && this.playerService.canAddToInventory()) {
-            const itemId = tile.item.name as ItemId;
-            const item  = createItem(itemId, 'test');
-            console.log(item);
-            this.playerService.addItemToInventory(item); 
-            tile.item.name = ''; 
-        }
-        console.log(this.playerService.player.inventory);
     }
 
     handleHovered(position: Position) {
@@ -285,6 +270,7 @@ export class ActiveGridService implements OnDestroy {
             .subscribe((playerId) => {
                 if (playerId) this.removeStartingPoint(playerId);
             });
+        
     }
 
     private removeStartingPoint(playerId: string) {
@@ -340,6 +326,7 @@ export class ActiveGridService implements OnDestroy {
         this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
+        this.socketService.off(ActiveGameEvents.ItemUpdate);
         this.socketService.off(DebugEvents.ToggleDebug);
         this._destroy$.next();
         this._destroy$.complete();

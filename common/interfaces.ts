@@ -1,4 +1,4 @@
-import { Actions, Directions, DoorState, TileTypes, VirtualPlayerTypes } from './enums';
+import { Actions, Directions, DoorState, ItemId, TileTypes, VirtualPlayerTypes } from './enums';
 import { Position } from './types';
 
 export interface Stats {
@@ -260,4 +260,11 @@ export interface TurnUpdate {
 export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
+}
+
+export interface ItemUpdate {
+    roomId?:string;
+    itemPosition: Position;
+    itemId: ItemId;
+    playerId: string;
 }
