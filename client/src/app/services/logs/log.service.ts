@@ -101,20 +101,20 @@ export class LogService implements  OnDestroy{
             }
     
             case CombatResults.ATTACK_NOT_DEFEATED: {
-                if (this.playerService.player !== attacker || this.playerService.player !== defender) return;
+                if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
                 addLog(`${attacker.name} a attaqué ${defender.name}!`, players[0], players[1]);
                 addLog(`${attacker.name} a roulé un ${combat.diceAttack}, ${defender.name} a roulé ${combat.diceDefense}`, players[0], players[1]);
                 break;
             }
     
             case CombatResults.ESCAPE_SUCCEEDED:
-                if (this.playerService.player !== attacker || this.playerService.player !== defender) return;
+                if (this.playerService.player !== attacker && this.playerService.player !== defender) return;
                 addLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]);
                 addLog(`${attacker.name} a fui ${defender.name}!`, players[0], players[1]);
                 break;
     
             case CombatResults.ESCAPE_FAILED:
-                if (this.playerService.player !== attacker || this.playerService.player !== defender) return;
+                if (this.playerService.player !== attacker && this.playerService.player !== defender) return;
                 addLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]);
                 addLog(`${attacker.name} n'a pas pu fuir ${defender.name}!`, players[0], players[1]);
                 break;
