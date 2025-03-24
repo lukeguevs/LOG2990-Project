@@ -1,18 +1,20 @@
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { GROUPED_ITEMS } from '@common/constants';
 import { GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Item, ItemUpdate, Section } from '@common/interfaces';
 import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
-import { PlayerService } from '../player/player.service';
-import { SocketService } from '../socket/socket.service';
+
 @Injectable({
     providedIn: 'root',
 })
 export class ItemService {
     private _mode: string;
     private _mapSize: number;
+    inventoryPopUp =  new EventEmitter<void>();
 
     constructor(
         private playerService:PlayerService,
@@ -35,12 +37,17 @@ export class ItemService {
 
     pickUpItem(position:Position, grid:Grid): void {
         const tile = grid.board[position.x][position.y];
-        if (tile.item && this.playerService.canAddToInventory()) {
-            const itemId = tile.item.name as ItemId;
-            const item  = createItem(itemId, 'test');
-            this.playerService.addItemToInventory(item); 
-            this.itemPickedUp(itemId, {x:position.x,y:position.y});
-            tile.item.name = ''; 
+        if (tile.item) {
+            if(this.playerService.canAddToInventory()){
+                const itemId = tile.item.name as ItemId;
+                const item  = createItem(itemId, 'test');
+                this.playerService.addItemToInventory(item); 
+                //this.itemPickedUp(itemId, {x:position.x,y:position.y});
+                tile.item.name = ''; 
+            }else{
+                console.log('POP-UP');
+                this.inventoryPopUp.emit();
+            }
         }
     }
 
@@ -49,12 +56,13 @@ export class ItemService {
     }
 
     onItemUpdate(grid:Grid){
-        this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemUpdate,(data)=>{
-            const itemPosition = data.itemPosition
-            const playerId = data.playerId;
-            if(this.playerService.player.id != playerId ){
-                grid.board[itemPosition.x][itemPosition.y].item.name = '';
+        this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving,(data)=>{
+            const itemPosition = data.itemPosition;
+            if(this.playerService.player.id === data.playerId){
+                this.pickUpItem({x:itemPosition.x, y:itemPosition.y},grid)
             }
+            grid.board[itemPosition.x][itemPosition.y].item.name = '';
+        
         })
     }
 

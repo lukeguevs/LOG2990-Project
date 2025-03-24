@@ -4,14 +4,13 @@ import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ItemCategory, ItemId, ItemTypes } from '@common/enums';
 import { BoardCell, Coords } from '@common/interfaces';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
     constructor(
         private gameRoom: GameRoomService,
         private boardService: BoardService,
-        private logger:Logger,
     ) {}
 
     async getGame(roomId: string) {
@@ -31,9 +30,6 @@ export class StartGameService {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
                 if (board[rowIndex][colIndex].item.name.includes(ItemTypes.STARTING_POINT)) {
                     startingPoints.push({ row: rowIndex, col: colIndex });
-                }
-                if(board[rowIndex][colIndex].item.description){
-                    this.logger.log(board[rowIndex][colIndex].item.name); 
                 }
             }
         }
@@ -57,7 +53,6 @@ export class StartGameService {
                 if (cell.item && cell.item.description.includes(ItemCategory.RANDOM)) {
                     const randomIndex = Math.floor(Math.random() * itemIds.length);
                     cell.item = {name: itemIds[randomIndex], description: cell.item.description };
-                    this.logger.log(cell.item.name); 
                 }
             }
         }

@@ -123,10 +123,6 @@ export class ActiveGridService implements OnDestroy {
             if (this._selectedPlayer) {
                 const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
                 this.moveSelectedPlayer(path);
-
-                if (cell?.item.name !== '') {
-                    this.itemService.pickUpItem({x:activeClick.position.x,y:activeClick.position.y}, this.gridSubject.getValue() as Grid);
-                }
             }
         } else if (activeClick.event.button === 2) {
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
@@ -316,6 +312,7 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
+            this.deselectPlayer();
             if (this.turnService.isMyTurn()) {
                 this.findAndSelectPlayer();
             }
