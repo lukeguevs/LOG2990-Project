@@ -1,8 +1,8 @@
 import { Injectable, OnDestroy, OnInit } from "@angular/core";
-import { CombatUpdate, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from "@common/interfaces";
+import { CombatUpdate, DebugResponse, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from "@common/interfaces";
 import { BehaviorSubject, Observable } from "rxjs";
 import { SocketService } from '@app/services/socket/socket.service';
-import { ActiveGameEvents } from "@common/gateway-events";
+import { ActiveGameEvents, DebugEvents } from "@common/gateway-events";
 import { newDate } from "@common/shared-utils";
 import { CombatResults } from "@common/enums";
 
@@ -38,34 +38,34 @@ export class ChatService implements OnInit, OnDestroy{
     }
     
     setupListeners() {
+        let newLog: Log | undefined = undefined;
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             this.handleCombatUpdate(data);
         });
         
         this.socketService.on<TurnUpdate>(ActiveGameEvents.NextTurn, (data) => {
-            const newLog = this.createNewLog(`C'est le tour de ${data.player}`, data.player);
-            this._logs.next([...this._logs.value, newLog]);
+            newLog = this.createNewLog(`C'est le tour de ${data.player}.`, data.player);
         });
         
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
             const quittingPlayer = this._remainingPlayers.value.find(player => player.id === data.playerId) as Player;
-            const newLog = this.createNewLog(`${quittingPlayer.name} s'est déconnecté`, quittingPlayer);
+            newLog = this.createNewLog(`${quittingPlayer.name} s'est déconnecté.`, quittingPlayer);
             this._remainingPlayers.next(data.remainingPlayers as Player[]);
-            this._logs.next([...this._logs.value, newLog]);
         });
         
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
             const player1 = data.gameState?.players[0]; const player2 = data.gameState?.players[1];
-            const newLog = this.createNewLog(`Combat débuté entre ${player1} et ${player2}`, player1, player2);
-            this._logs.next([...this._logs.value, newLog]);
+            newLog = this.createNewLog(`Combat débuté entre ${player1} et ${player2}`, player1, player2);
         });
         
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
-            let newLog: Log;
-            if (data.isOpened) newLog = this.createNewLog(`Porte ouverte par ${data.player}`, data.player);
-            else newLog = this.createNewLog(`Porte fermée par ${data.player}`, data.player);
-            this._logs.next([...this._logs.value, newLog]);
+            newLog = this.createNewLog(`Porte ${data.isOpened ? 'ouverte' : 'fermée'} par ${data.player}`, data.player);
         });
+        this.socketService.on<DebugResponse>(DebugEvents.ToggleDebug, (response) => {
+            newLog = this.createNewLog(`Mode débug ${response.isDebug ? 'activé' : 'désactivé'}.`);
+        });
+
+        this._logs.next([...this._logs.value, newLog] as Log[]);
 
     }
 
