@@ -37,7 +37,7 @@ export class ItemService {
 
     pickUpItem(position:Position, grid:Grid): void {
         const tile = grid.board[position.x][position.y];
-        if (tile.item) {
+        if (tile.item.name != '' && tile.item.name.startsWith("item-")) {
             if(this.playerService.canAddToInventory()){
                 const itemId = tile.item.name as ItemId;
                 const item  = createItem(itemId, 'test');
@@ -45,11 +45,14 @@ export class ItemService {
                 //this.itemPickedUp(itemId, {x:position.x,y:position.y});
                 tile.item.name = ''; 
             }else{
-                console.log('POP-UP');
+                const itemId = tile.item.name as ItemId;
+                const item  = createItem(itemId, 'test');
+                this.playerService.addItemToInventory(item); 
                 this.inventoryPopUp.emit();
             }
         }
     }
+
 
     itemPickedUp(itemId:ItemId, itemPosition:Position ) {
         this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemPickedUp, { roomId: this.playerService.roomId, playerId: this.playerService.player.id, itemId: itemId, itemPosition:itemPosition });

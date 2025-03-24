@@ -94,7 +94,17 @@ export class PlayerService implements OnDestroy {
         }
         const inventory = this.player.inventory as Item[];
         inventory.push(item);
+        this.player.inventory = inventory;
         this.updateInventory(inventory);
+    }
+
+    removeItemFromInventory(item: Item): void {
+        if (!this.player.inventory) {
+            return; 
+        }
+        const inventory = this.player.inventory as Item[];
+        this.player.inventory = inventory.filter(i => i.id !== item.id);
+        this.updateInventory(this.player.inventory);
     }
     
     ngOnDestroy() {

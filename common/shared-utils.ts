@@ -50,6 +50,7 @@ export const createItem = (id: ItemId, tooltip: string): Item => {
         id,
         image: ITEM_IMAGE_MAP[id],
         tooltip,
+        selected: false,
     };
 };
 

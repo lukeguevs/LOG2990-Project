@@ -185,6 +185,7 @@ export interface Item {
     id: string;
     image: string;
     tooltip: string;
+    selected?: boolean;
 }
 
 export interface Section {

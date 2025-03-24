@@ -6,44 +6,61 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-inventory-popup',
-  imports: [],
   templateUrl: './inventory-popup.component.html',
-  styleUrl: './inventory-popup.component.scss'
+  styleUrls: ['./inventory-popup.component.scss']
 })
-export class InventoryPopUpComponent implements OnInit, OnDestroy{
-    inventory: Item[] = [];
-    isVisible:boolean = false;
-    private _popUpSubscription!: Subscription;
-    private _inventorySubscirption!: Subscription;
+export class InventoryPopUpComponent implements OnInit, OnDestroy {
+  inventory: Item[] = [];
+  isVisible: boolean = false;
+  private _popUpSubscription!: Subscription;
+  private _inventorySubscription!: Subscription;
 
-    constructor(
-      private itemService:ItemService,
-      private playerService:PlayerService
-    ){}
+  constructor(
+    private itemService: ItemService,
+    private playerService: PlayerService
+  ) {}
 
-    ngOnInit(): void{
-      this.setUpListener();
-    }
+  ngOnInit(): void {
+    this.setUpListener();
+  }
 
-    setUpListener(){
-      this._popUpSubscription = this.itemService.inventoryPopUp.subscribe(() => {
-        console.log('POP-UP is shown')
-        this.isVisible = true;
-      });
+  setUpListener() {
+    this._popUpSubscription = this.itemService.inventoryPopUp.subscribe(() => {
+      this.isVisible = true;
+    });
 
-      this._inventorySubscirption = this.playerService.inventory$.subscribe((updatedInventory) => {
-        console.log("INVENTORY");
-        console.log(updatedInventory);
-        this.inventory = updatedInventory;
-      });
-    }
+    this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
+      this.inventory = updatedInventory;
+    });
+  }
 
-    closePopup(){
+  closePopup() {
+    if (this.getSelectedItemsCount() === 2) {
+      this.removeItem();
       this.isVisible = false;
     }
+  }
 
-    ngOnDestroy(){
-      this._popUpSubscription.unsubscribe(); 
-      this._inventorySubscirption.unsubscribe();
-    }
+  getSelectedItemsCount(): number {
+    return this.inventory.filter(item => item.selected === false).length;
+  }
+
+  removeItem(): void {
+    const removedItem = this.inventory.filter(item => item.selected === true);
+    this.inventory = this.inventory.filter(item => item.selected === false);
+    console.log(this.inventory);
+
+    this.playerService.removeItemFromInventory(removedItem[0]);
+    this.playerService.updateInventory(this.inventory);
+  }
+
+  toggleItem(item: Item) {
+    this.inventory.forEach(i => i.selected = false);
+    item.selected = !item.selected;
+  }
+
+  ngOnDestroy() {
+    this._popUpSubscription.unsubscribe();
+    this._inventorySubscription.unsubscribe();
+  }
 }

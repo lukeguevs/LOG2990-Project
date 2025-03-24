@@ -71,7 +71,6 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         });
 
         this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
-            console.log("INVENTORY");
             console.log(updatedInventory);
             this.inventory = updatedInventory;
         });
