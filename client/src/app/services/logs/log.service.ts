@@ -53,7 +53,6 @@ export class LogService implements  OnDestroy{
             newLog = this.createNewLog(`${quittingPlayer.name} s'est déconnecté.`, quittingPlayer);
             this._remainingPlayers.next(data.remainingPlayers as Player[]);
             this._logs.next([...this._logs.value, newLog]);
-
         });
         
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
@@ -80,8 +79,6 @@ export class LogService implements  OnDestroy{
         const defender = combat.gameState?.players.find(player => combat.gameState?.combat?.defender === player.id) as Player;
         const players = combat.gameState?.players ?? [];
         const logs: Log[] = [...this._logs.value];
-
-        if (!attacker || !defender) return;
     
         const addLog = (message: string, player1?: Player, player2?: Player) => {
             logs.push(this.createNewLog(message, player1, player2));

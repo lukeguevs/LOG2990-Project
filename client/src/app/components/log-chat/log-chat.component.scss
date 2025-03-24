@@ -11,16 +11,16 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    margin-bottom: 4vmin;
     justify-content: space-around;
+    margin-top: 0;
 }
 
-.buttons{
+.buttons {
     align-items: start;
     display: flex;
 }
 
-.button{
+.button {
     width: 14vmin;
     height: 0.5vmin;
     border-radius: 0.5vmin;
