@@ -72,8 +72,8 @@ export class LogService implements  OnDestroy{
     }
 
     private handleCombatUpdate(combat: CombatUpdate): void {
-        const attacker = combat.gameState?.combat?.attacker;
-        const defender = combat.gameState?.combat?.defender;
+        const attacker = combat.gameState?.players.find(player => combat.gameState?.combat?.attacker === player.id) as Player;
+        const defender = combat.gameState?.players.find(player => combat.gameState?.combat?.defender === player.id) as Player;
         const players = combat.gameState?.players ?? [];
         const logs: Log[] = [...this._logs.value];
     
@@ -94,19 +94,19 @@ export class LogService implements  OnDestroy{
             }
     
             case CombatResults.ATTACK_NOT_DEFEATED: {
-                addLog(`${attacker} a attaqué ${defender}!`, players[0], players[1]);
-                addLog(`${attacker} a roulé un ${combat.diceAttack}, ${defender} a roulé ${combat.diceDefense}`, players[0], players[1]);
+                addLog(`${attacker.name} a attaqué ${defender.name}!`, players[0], players[1]);
+                addLog(`${attacker.name} a roulé un ${combat.diceAttack}, ${defender.name} a roulé ${combat.diceDefense}`, players[0], players[1]);
                 break;
             }
     
             case CombatResults.ESCAPE_SUCCEEDED:
-                addLog(`${attacker} tente de fuir ${defender}!`, players[0], players[1]);
-                addLog(`${attacker} a fui ${defender}!`, players[0], players[1]);
+                addLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]);
+                addLog(`${attacker.name} a fui ${defender.name}!`, players[0], players[1]);
                 break;
     
             case CombatResults.ESCAPE_FAILED:
-                addLog(`${attacker} tente de fuir ${defender}!`, players[0], players[1]);
-                addLog(`${attacker} n'a pas pu fuir ${defender}!`, players[0], players[1]);
+                addLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]);
+                addLog(`${attacker.name} n'a pas pu fuir ${defender.name}!`, players[0], players[1]);
                 break;
         }
     
