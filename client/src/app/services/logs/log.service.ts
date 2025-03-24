@@ -93,7 +93,7 @@ export class LogService implements OnInit, OnDestroy{
     
             case CombatResults.ATTACK_NOT_DEFEATED: {
                 addLog(`${attacker} a attaqué ${defender}!`, players[0], players[1]);
-                addLog(`${attacker} a roulé un ${combat.diceAttack}, ${defender} a roulé ${combat.diceDefense}`);
+                addLog(`${attacker} a roulé un ${combat.diceAttack}, ${defender} a roulé ${combat.diceDefense}`, players[0], players[1]);
                 break;
             }
     

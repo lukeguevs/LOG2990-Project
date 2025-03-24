@@ -22,8 +22,8 @@ export class LogChatComponent implements OnInit, OnDestroy{
   constructor(private logService: LogService) {}
 
   ngOnInit(): void {
-    this.logService.ngOnInit();
     this.setupLogListener();
+    this.logService.ngOnInit();
   }
 
   ngOnDestroy() {

@@ -1,29 +1,29 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
-import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
+import { LogChatComponent } from '@app/components/log-chat/log-chat.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
 import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
+import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
+import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { TimeService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { combineLatest, Subscription } from 'rxjs';
-import { TimeService } from '@app/services/time/time.service';
-import { DebugService } from '@app/services/debug-service/debug-service.service';
-import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent],
+    imports: [ActiveGridComponent, LogChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent],
     providers: [CombatService, TimeService, TurnService, ActiveGridService, GameOverService, DebugService, PlayerMovementService],
     standalone: true,
 })

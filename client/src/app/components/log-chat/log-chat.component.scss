@@ -1,4 +1,4 @@
-.chat {
+.logs {
     font-family: 'Press Start 2P', sans-serif;
     border-style: solid;
     border-color: rgb(255, 255, 255);
@@ -13,4 +13,14 @@
     flex-direction: column;
     margin-bottom: 4vmin;
     justify-content: space-around;
+}
+
+.log {
+    color: white;
+    margin-bottom: 1vmin;
+    padding: 0.5vmin;
+    background-color: #333;
+    border-radius: 0.5vmin;
+    font-size: 1vmin;
+    word-wrap: break-word;
 }

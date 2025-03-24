@@ -1,5 +1,6 @@
 @if (areLogsChosen) {
     <button (click)="toggleLogs()">Voir le chat</button>
+    <div class="logs">
     @for (log of logs; track log) {
         <div class="log">
             <div class="log-date"> Logs
@@ -10,6 +11,7 @@
             </div>
         </div>
     }
+    </div>
 } @else {
     <button (click)="toggleLogs()">Voir les logs</button>
     <app-game-chat></app-game-chat>
