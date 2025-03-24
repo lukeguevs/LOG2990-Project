@@ -69,38 +69,48 @@ export class ChatService implements OnInit, OnDestroy{
 
     }
 
-    private handleCombatUpdate(combat: CombatUpdate): void{
-        let newLog: Log 
-
-        if (combat.message === CombatResults.ATTACK_DEFEATED) {
-            const winner = combat.gameState?.players[0] as Player;
-            const loser = combat.gameState?.players[1] as Player;
-            newLog = this.createNewLog(`Fin du combat. ${winner.name} a gagné. ${loser.name} a perdu.`, winner, loser);
-            this._logs.next([...this._logs.value, newLog]);
-            if (winner.victories as number >= 3) {
-                const message: string = (() => {
+    private handleCombatUpdate(combat: CombatUpdate): void {
+        const attacker = combat.gameState?.combat?.attacker;
+        const defender = combat.gameState?.combat?.defender;
+        const players = combat.gameState?.players ?? [];
+        const logs: Log[] = [...this._logs.value];
+    
+        const addLog = (message: string, player1?: Player, player2?: Player) => {
+            logs.push(this.createNewLog(message, player1, player2));
+        };
+    
+        switch (combat.message) {
+            case CombatResults.ATTACK_DEFEATED: {
+                const [winner, loser] = players as [Player, Player];
+                addLog(`Fin du combat. ${winner.name} a gagné. ${loser.name} a perdu.`, winner, loser);
+    
+                if ((winner.victories as number) >= 3) {
                     const names = this._remainingPlayers.value.map(player => player.name).join(", ");
-                    return `Fin de la partie Merci à ${names} d'avoir participé à la partie !`;
-                })();
-                const winnerLog = this.createNewLog(message);
-                this._logs.next([...this._logs.value, winnerLog]);
+                    addLog(`Fin de la partie. Merci à ${names} d'avoir participé à la partie !`);
+                }
+                break;
             }
+    
+            case CombatResults.ATTACK_NOT_DEFEATED: {
+                addLog(`${attacker} a attaqué ${defender}!`, players[0], players[1]);
+                addLog(`${attacker} a roulé un ${combat.diceAttack}, ${defender} a roulé ${combat.diceDefense}`);
+                break;
+            }
+    
+            case CombatResults.ESCAPE_SUCCEEDED:
+                addLog(`${attacker} tente de fuir ${defender}!`, players[0], players[1]);
+                addLog(`${attacker} a fui ${defender}!`, players[0], players[1]);
+                break;
+    
+            case CombatResults.ESCAPE_FAILED:
+                addLog(`${attacker} tente de fuir ${defender}!`, players[0], players[1]);
+                addLog(`${attacker} n'a pas pu fuir ${defender}!`, players[0], players[1]);
+                break;
         }
-
-        if (combat.message === CombatResults.ATTACK_NOT_DEFEATED) {
-            const attacker = combat.gameState?.combat?.attacker
-            const defender = combat.gameState?.combat?.defender
-            newLog = this.createNewLog(`${attacker} a attaqué ${defender}!`, combat.gameState?.players[0], combat.gameState?.players[1]);
-            this._logs.next([...this._logs.value, newLog]);
-            
-
-            
-        }
-
-
+    
+        this._logs.next(logs);
     }
-
-
+    
     private createNewLog(message: string, player1: Player | undefined = undefined, player2: Player | undefined = undefined) : Log {
         return {
             message: {
