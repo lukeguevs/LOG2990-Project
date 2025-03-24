@@ -47,7 +47,10 @@ export class ChatService implements OnInit, OnDestroy{
         });
         
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
-            
+            const quittingPlayer = this._remainingPlayers.value.find(player => player.id === data.playerId);
+            const newLog = this.createNewLog(`${(quittingPlayer as Player).name} s'est déconnecté`, quittingPlayer);
+            this._remainingPlayers.next(data.remainingPlayers as Player[]);
+            this._logs.next([...this._logs.value, newLog]);
         });
         
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
