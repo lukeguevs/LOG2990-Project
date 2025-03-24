@@ -15,10 +15,23 @@
     justify-content: space-around;
 }
 
+.buttons{
+    align-items: start;
+    display: flex;
+}
+
 .button{
     width: 14vmin;
-    height: 3vmin;
+    height: 0.5vmin;
     border-radius: 0.5vmin;
+    opacity: 0.5;
+    margin-bottom: 0;
+}
+
+.button.active {
+    transform: scale(1.05);
+    opacity: 1;
+    pointer-events: none;
 }
 
 

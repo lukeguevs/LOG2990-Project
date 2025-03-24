@@ -5,6 +5,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents, DebugEvents } from "@common/gateway-events";
 import { newDate } from "@common/shared-utils";
 import { CombatResults } from "@common/enums";
+import { PlayerService } from "../player/player.service";
 
 
 
@@ -18,7 +19,8 @@ export class LogService implements  OnDestroy{
     private _hasCombatEnded: boolean = false;
 
     constructor(
-        private socketService: SocketService, 
+        private socketService: SocketService,
+        private playerService: PlayerService, 
     ) {}
 
     get logs(): Observable<Log[]>{
@@ -78,6 +80,8 @@ export class LogService implements  OnDestroy{
         const defender = combat.gameState?.players.find(player => combat.gameState?.combat?.defender === player.id) as Player;
         const players = combat.gameState?.players ?? [];
         const logs: Log[] = [...this._logs.value];
+
+        if (!attacker || !defender) return;
     
         const addLog = (message: string, player1?: Player, player2?: Player) => {
             logs.push(this.createNewLog(message, player1, player2));
@@ -97,17 +101,20 @@ export class LogService implements  OnDestroy{
             }
     
             case CombatResults.ATTACK_NOT_DEFEATED: {
+                if (this.playerService.player !== attacker || this.playerService.player !== defender) return;
                 addLog(`${attacker.name} a attaqué ${defender.name}!`, players[0], players[1]);
                 addLog(`${attacker.name} a roulé un ${combat.diceAttack}, ${defender.name} a roulé ${combat.diceDefense}`, players[0], players[1]);
                 break;
             }
     
             case CombatResults.ESCAPE_SUCCEEDED:
+                if (this.playerService.player !== attacker || this.playerService.player !== defender) return;
                 addLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]);
                 addLog(`${attacker.name} a fui ${defender.name}!`, players[0], players[1]);
                 break;
     
             case CombatResults.ESCAPE_FAILED:
+                if (this.playerService.player !== attacker || this.playerService.player !== defender) return;
                 addLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]);
                 addLog(`${attacker.name} n'a pas pu fuir ${defender.name}!`, players[0], players[1]);
                 break;

@@ -1,5 +1,7 @@
-<button class="button" id="chat-button" (click)="seeChat()">Voir le chat</button>
-<button class="button" id="log-button" (click)="seeLogs()">Voir les logs</button>
+<div class="buttons">
+    <button class="button" id="chat-button" [class.active]="!areLogsChosen" (click)="seeChat()">Chat</button>
+    <button class="button" id="log-button" [class.active]="areLogsChosen" (click)="seeLogs()">logs</button>
+</div>
 @if (areLogsChosen) {
 <div class="logs">
     <div class="logs-container">

@@ -10,6 +10,7 @@ import { ActiveGridService } from '@app/services/active-grid/active-grid.service
 import { CombatService } from '@app/services/combat/combat.service';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
+import { LogService } from '@app/services/logs/log.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TimeService } from '@app/services/time/time.service';
@@ -24,7 +25,7 @@ import { combineLatest, Subscription } from 'rxjs';
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
     imports: [ActiveGridComponent, LogChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent],
-    providers: [CombatService, TimeService, TurnService, ActiveGridService, GameOverService, DebugService, PlayerMovementService],
+    providers: [CombatService, TimeService, TurnService, ActiveGridService, GameOverService, DebugService, PlayerMovementService, LogService],
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {
