@@ -13,6 +13,8 @@ import { Subscription } from 'rxjs';
 })
 export class LogChatComponent implements OnInit, OnDestroy{
 
+  areLogsChosen: boolean = false;
+
   logs: Log[] = [];
 
   private logSubscription = new Subscription();
@@ -21,12 +23,16 @@ export class LogChatComponent implements OnInit, OnDestroy{
 
   ngOnInit(): void {
     this.logService.ngOnInit();
-    this.setupLogListener()
+    this.setupLogListener();
   }
 
   ngOnDestroy() {
     this.logService.ngOnDestroy();
     this.logSubscription.unsubscribe();
+  }
+
+  toggleLogs() {
+    this.areLogsChosen = this.areLogsChosen ? false : true;
   }
 
   private setupLogListener() {

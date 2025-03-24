@@ -1,1 +1,16 @@
-<app-game-chat></app-game-chat>
+@if (areLogsChosen) {
+    <button (click)="toggleLogs()">Voir le chat</button>
+    @for (log of logs; track log) {
+        <div class="log">
+            <div class="log-date"> Logs
+                <span id="time">{{ log.message.date }}</span>
+            </div>
+            <div id="log-text">
+                <span id="text">{{ log.message.message }}</span>
+            </div>
+        </div>
+    }
+} @else {
+    <button (click)="toggleLogs()">Voir les logs</button>
+    <app-game-chat></app-game-chat>
+}
