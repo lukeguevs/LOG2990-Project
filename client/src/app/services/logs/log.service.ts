@@ -11,7 +11,7 @@ import { CombatResults } from "@common/enums";
 @Injectable({
     providedIn: 'root',
 })
-export class ChatService implements OnInit, OnDestroy{
+export class LogService implements OnInit, OnDestroy{
 
     private _logs = new BehaviorSubject<Log[]>([]);
     private _remainingPlayers = new BehaviorSubject<Player[]>([]);

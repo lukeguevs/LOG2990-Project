@@ -37,7 +37,7 @@ export class GameChatComponent implements OnInit, OnDestroy{
         this._messagesSubscription.unsubscribe();
     }
 
-    messagesListener() {
+    private messagesListener() {
         this._messagesSubscription = this.chatService.messages.subscribe((messages) => {
             this.messages = messages;
         });
