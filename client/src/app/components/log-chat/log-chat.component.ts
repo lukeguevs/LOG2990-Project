@@ -32,8 +32,12 @@ export class LogChatComponent implements OnInit, OnDestroy{
     this.logSubscription.unsubscribe();
   }
 
-  toggleLogs() {
-    this.areLogsChosen = !this.areLogsChosen;
+  seeChat(){
+    this.areLogsChosen = false;
+  }
+
+  seeLogs() {
+    this.areLogsChosen = true;
   }
 
   private setupLogListener() {

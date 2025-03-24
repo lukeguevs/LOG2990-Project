@@ -15,6 +15,7 @@ export class LogService implements  OnDestroy{
 
     private _logs = new BehaviorSubject<Log[]>([]);
     private _remainingPlayers = new BehaviorSubject<Player[]>([]);
+    private _hasCombatEnded: boolean = false;
 
     constructor(
         private socketService: SocketService, 
@@ -39,8 +40,8 @@ export class LogService implements  OnDestroy{
             this.handleCombatUpdate(data);
         });
         
-        this.socketService.on<TurnUpdate>(ActiveGameEvents.NextTurn, (data) => {
-            newLog = this.createNewLog(`C'est le tour de ${data.player}.`, data.player);
+        this.socketService.on<TurnUpdate>(ActiveGameEvents.TurnUpdate, (data) => {
+            newLog = this.createNewLog(`C'est le tour de ${data.player.name}.`, data.player);
             this._logs.next([...this._logs.value, newLog]);
 
         });
@@ -54,8 +55,9 @@ export class LogService implements  OnDestroy{
         });
         
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
+            this._hasCombatEnded = false;
             const player1 = data.gameState?.players[0]; const player2 = data.gameState?.players[1];
-            newLog = this.createNewLog(`Combat débuté entre ${player1} et ${player2}`, player1, player2);
+            newLog = this.createNewLog(`Combat débuté entre ${player1?.name} et ${player2?.name}`, player1, player2);
             this._logs.next([...this._logs.value, newLog]);
 
         });
@@ -83,9 +85,10 @@ export class LogService implements  OnDestroy{
     
         switch (combat.message) {
             case CombatResults.ATTACK_DEFEATED: {
+                if (this._hasCombatEnded) return;
                 const [winner, loser] = players as [Player, Player];
                 addLog(`Fin du combat. ${winner.name} a gagné. ${loser.name} a perdu.`, winner, loser);
-    
+                this._hasCombatEnded = true;
                 if ((winner.victories as number) >= 3) {
                     const names = this._remainingPlayers.value.map(player => player.name).join(", ");
                     addLog(`Fin de la partie. Merci à ${names} d'avoir participé à la partie !`);
@@ -109,7 +112,6 @@ export class LogService implements  OnDestroy{
                 addLog(`${attacker.name} n'a pas pu fuir ${defender.name}!`, players[0], players[1]);
                 break;
         }
-    
         this._logs.next(logs);
     }
     

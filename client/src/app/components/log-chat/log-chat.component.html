@@ -1,5 +1,6 @@
+<button class="button" id="chat-button" (click)="seeChat()">Voir le chat</button>
+<button class="button" id="log-button" (click)="seeLogs()">Voir les logs</button>
 @if (areLogsChosen) {
-<button (click)="toggleLogs()">Voir le chat</button>
 <div class="logs">
     <div class="logs-container">
         @for (log of logs; track log) {
@@ -15,6 +16,5 @@
     </div>
 </div>
 } @else {
-<button (click)="toggleLogs()">Voir les logs</button>
 <app-game-chat></app-game-chat>
 }
