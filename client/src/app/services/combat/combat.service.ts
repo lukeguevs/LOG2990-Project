@@ -31,7 +31,7 @@ export class CombatService implements OnDestroy {
         private alertService: AlertService,
         private injector: Injector,
     ) {
-        this.setupListeners();
+        this.init();
     }
 
     get combatInitiator() {
@@ -217,7 +217,7 @@ export class CombatService implements OnDestroy {
         });
     }
 
-    setupListeners() {
+    init() {
         this.setupCombatWinnerListener();
         this.onCombatStarted();
         this.onCombatUpdate();

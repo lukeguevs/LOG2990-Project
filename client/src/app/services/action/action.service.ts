@@ -32,7 +32,7 @@ export class ActionService implements OnDestroy {
         private playerService: PlayerService,
         private combatService: CombatService,
     ) {
-        this.enableListeners();
+        this.init();
     }
 
     get isActionClicked() {
@@ -57,7 +57,7 @@ export class ActionService implements OnDestroy {
     sendToggledDoor(position: Position, roomId: string, state: TileTypes) {
         if (this.hasActionLeftSubject.getValue()) {
             const isOpened = state === TileTypes.OPENED_DOOR;
-            this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened });
+            this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened } as ToggleDoor);
         }
     }
 
@@ -89,7 +89,7 @@ export class ActionService implements OnDestroy {
             { x: rowIndex, y: colIndex + 1 },
         ];
         for (const pos of adjacentPositions) {
-            if (this.isValidPosition(pos , grid)) {
+            if (this.isValidPosition(pos, grid)) {
                 const player = grid.board[pos.x][pos.y].player;
                 if (player && player.id === playerId) {
                     return true;
@@ -111,7 +111,7 @@ export class ActionService implements OnDestroy {
         this.combatService.getCombatWinner();
     }
 
-    enableListeners() {
+    init() {
         this.startTrackingGrid();
         this.listenForTurnChanges();
     }
@@ -129,6 +129,10 @@ export class ActionService implements OnDestroy {
         this.combatService.sendCombatInit(roomId, player, action as Actions);
     }
 
+    ngOnDestroy(): void {
+        this.disableListeners();
+    }
+
     private checkAdjacentPlayersOrDoors(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
         if (!playerPosition) {
@@ -140,9 +144,9 @@ export class ActionService implements OnDestroy {
         }
 
         const adjacentPositions = [
-            { x: playerPosition.x - 1,y:playerPosition.y } ,
-            { x: playerPosition.x + 1, y:playerPosition.y },
-            { x:playerPosition.x, y: playerPosition.y - 1 },
+            { x: playerPosition.x - 1, y: playerPosition.y },
+            { x: playerPosition.x + 1, y: playerPosition.y },
+            { x: playerPosition.x, y: playerPosition.y - 1 },
             { x: playerPosition.x, y: playerPosition.y + 1 },
         ];
 
@@ -177,7 +181,7 @@ export class ActionService implements OnDestroy {
         for (let row = 0; row < grid.board.length; row++) {
             for (let col = 0; col < grid.board[row].length; col++) {
                 if (grid.board[row][col].player?.id === this.playerService.player?.id) {
-                    return { x:row, y:col };
+                    return { x: row, y: col };
                 }
             }
         }
@@ -215,9 +219,6 @@ export class ActionService implements OnDestroy {
         if (this._newTurnSubscription) {
             this._newTurnSubscription.unsubscribe();
         }
-    }
-    ngOnDestroy(): void {
-        this.disableListeners();
     }
 
     private stopTurnListener() {

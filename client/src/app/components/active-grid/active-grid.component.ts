@@ -136,7 +136,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     getItemImage(itemName: string): string {
         return ITEM_IMAGE_MAP[itemName as ItemId];
-    }    
+    }
 
     getPlayerAvatar(rowIndex: number, colIndex: number): string {
         const player = this._grid?.board[rowIndex][colIndex]?.player;

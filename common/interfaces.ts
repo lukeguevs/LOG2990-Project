@@ -261,4 +261,5 @@ export interface TurnUpdate {
 export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
+    roomId: string;
 }

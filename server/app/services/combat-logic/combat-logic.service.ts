@@ -60,7 +60,7 @@ export class CombatService {
             return newStartingPosition;
         }
         const directions = [
-            { x: 1, y: 0 } ,
+            { x: 1, y: 0 },
             { x: -1, y: 0 },
             { x: 0, y: 1 },
             { x: 0, y: -1 },
@@ -69,7 +69,7 @@ export class CombatService {
         for (const direction of directions) {
             const newX = newStartingPosition.x + direction.x;
             const newY = newStartingPosition.y + direction.y;
-            const position:Position = {x:newX, y:newY};
+            const position: Position = { x: newX, y: newY };
             if (this.isValidPosition(position, roomId)) {
                 const isOccupied = players.some((p) => {
                     const cell = p.position;
@@ -106,10 +106,7 @@ export class CombatService {
         const combat = room.gameState.combat;
         const attackResult = this.attack(defender, roomId);
         if (attackResult.attackResult > 0) {
-            defender.stats.life =
-                attackResult.attackResult > defender.stats.maxLife
-                    ? defender.stats.maxLife
-                    : attackResult.attackResult;
+            defender.stats.life = attackResult.attackResult > defender.stats.maxLife ? defender.stats.maxLife : attackResult.attackResult;
 
             combat.attacker = defender.id;
             combat.defender = attacker.id;

@@ -11,7 +11,7 @@ export class StartGameService {
     constructor(
         private gameRoom: GameRoomService,
         private boardService: BoardService,
-        private logger:Logger,
+        private logger: Logger,
     ) {}
 
     async getGame(roomId: string) {
@@ -43,23 +43,19 @@ export class StartGameService {
     }
 
     private placeRandomItems(board: BoardCell[][]) {
-        const itemIds = Object.values(ItemId).filter(id => 
-            id.startsWith('item-') && !id.includes('StartingPoint') && id !== ItemId.ITEM_FLAG
-        );
-    
-        for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
-            for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-                const cell = board[rowIndex][colIndex];
-    
+        const itemIds = Object.values(ItemId).filter((id) => id.startsWith('item-') && !id.includes('StartingPoint') && id !== ItemId.ITEM_FLAG);
+
+        for (const row of board) {
+            for (const cell of row) {
                 if (cell.item && cell.item.description.includes(ItemCategory.RANDOM)) {
                     const randomIndex = Math.floor(Math.random() * itemIds.length);
                     cell.item.name = itemIds[randomIndex];
-                    this.logger.log(cell.item.name); 
+                    this.logger.log(cell.item.name);
                 }
             }
         }
     }
-    
+
     private shuffleArray<T>(array: T[]): T[] {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
