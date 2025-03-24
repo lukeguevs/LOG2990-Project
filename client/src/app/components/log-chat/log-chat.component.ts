@@ -22,8 +22,8 @@ export class LogChatComponent implements OnInit, OnDestroy{
   constructor(private logService: LogService) {}
 
   ngOnInit(): void {
-    this.setupLogListener();
     this.logService.ngOnInit();
+    this.setupLogListener();
   }
 
   ngOnDestroy() {
@@ -32,7 +32,7 @@ export class LogChatComponent implements OnInit, OnDestroy{
   }
 
   toggleLogs() {
-    this.areLogsChosen = this.areLogsChosen ? false : true;
+    this.areLogsChosen = !this.areLogsChosen;
   }
 
   private setupLogListener() {

@@ -45,28 +45,34 @@ export class LogService implements OnInit, OnDestroy{
         
         this.socketService.on<TurnUpdate>(ActiveGameEvents.NextTurn, (data) => {
             newLog = this.createNewLog(`C'est le tour de ${data.player}.`, data.player);
+            this._logs.next([...this._logs.value, newLog]);
+
         });
         
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
             const quittingPlayer = this._remainingPlayers.value.find(player => player.id === data.playerId) as Player;
             newLog = this.createNewLog(`${quittingPlayer.name} s'est déconnecté.`, quittingPlayer);
             this._remainingPlayers.next(data.remainingPlayers as Player[]);
+            this._logs.next([...this._logs.value, newLog]);
+
         });
         
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
             const player1 = data.gameState?.players[0]; const player2 = data.gameState?.players[1];
             newLog = this.createNewLog(`Combat débuté entre ${player1} et ${player2}`, player1, player2);
+            this._logs.next([...this._logs.value, newLog]);
+
         });
         
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
             newLog = this.createNewLog(`Porte ${data.isOpened ? 'ouverte' : 'fermée'} par ${data.player}`, data.player);
+            this._logs.next([...this._logs.value, newLog]);
+
         });
         this.socketService.on<DebugResponse>(DebugEvents.ToggleDebug, (response) => {
             newLog = this.createNewLog(`Mode débug ${response.isDebug ? 'activé' : 'désactivé'}.`);
+            this._logs.next([...this._logs.value, newLog]);
         });
-
-        this._logs.next([...this._logs.value, newLog] as Log[]);
-
     }
 
     private handleCombatUpdate(combat: CombatUpdate): void {
