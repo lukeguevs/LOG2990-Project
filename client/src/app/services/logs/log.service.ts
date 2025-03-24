@@ -88,6 +88,12 @@ export class ChatService implements OnInit, OnDestroy{
         }
 
         if (combat.message === CombatResults.ATTACK_NOT_DEFEATED) {
+            const attacker = combat.gameState?.combat?.attacker
+            const defender = combat.gameState?.combat?.defender
+            newLog = this.createNewLog(`${attacker} a attaqué ${defender}!`, combat.gameState?.players[0], combat.gameState?.players[1]);
+            this._logs.next([...this._logs.value, newLog]);
+            
+
             
         }
 
