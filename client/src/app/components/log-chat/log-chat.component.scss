@@ -15,6 +15,33 @@
     justify-content: space-around;
 }
 
+
+.logs-container {
+    flex-grow: 1;  
+    overflow-y: auto; 
+    max-height: calc(100% - 5vmin);
+    padding-right: 1vmin;
+    scroll-behavior: smooth;
+}
+
+
+.logs-container::-webkit-scrollbar {
+    width: 1vmin ;
+}
+.logs-container::-webkit-scrollbar-track {
+    background-color: #222 !important;
+}
+
+.logs-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #ff8c00, #ff0004); 
+    border-radius: 4px; 
+}
+
+.logs-container::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #ff4500, #ff0055);
+    transform: scale(1.1);
+}
+
 .log {
     color: white;
     margin-bottom: 1vmin;
@@ -24,3 +51,5 @@
     font-size: 1vmin;
     word-wrap: break-word;
 }
+
+
