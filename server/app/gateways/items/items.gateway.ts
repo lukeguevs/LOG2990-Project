@@ -14,8 +14,8 @@ export class ItemGateway {
         private readonly logger:Logger
     ){}
 
-    @SubscribeMessage(ActiveGameEvents.ItemPickedUp)
-    handleItemPickup(@MessageBody() data: ItemUpdate) {
+    @SubscribeMessage(ActiveGameEvents.ItemSwapped)
+    handleItemSwap(@MessageBody() data: ItemUpdate) {
         this.logger.log(`Item ${data.itemId} picked up by ${data.playerId} in room ${data.roomId}`);
         this.server.to(data.roomId).emit(ActiveGameEvents.ItemUpdate, { itemId: data.itemId, itemPosition: data.itemPosition, playerId: data.playerId });
         

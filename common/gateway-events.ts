@@ -27,7 +27,8 @@ export enum ActiveGameEvents {
     DoorUpdate = 'doorUpdated',
     CombatWin = 'combatWin',
     ItemPickedUp = 'itemPickedUp',
-    ItemUpdate = 'updateItemStatus'
+    ItemSwapped = 'itemSwapped',
+    ItemUpdate = "itemUpdate"
 }
 
 export enum TimerEvents{

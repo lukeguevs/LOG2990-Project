@@ -103,7 +103,8 @@ export class ActiveGridService implements OnDestroy {
                     this._gridSubject.next(mapData);
                     this.setUpMovementListeners();
                     this.setLogicListeners();
-                    this.itemService.onItemUpdate(this._gridSubject.getValue() as Grid);
+                    this.itemService.onItemPickedUp(this._gridSubject.getValue() as Grid);
+                    this.itemService.onSwappedItem(this._gridSubject.getValue() as Grid);
                 },
                 error: (error) => {
                     this.socketService.disconnect();

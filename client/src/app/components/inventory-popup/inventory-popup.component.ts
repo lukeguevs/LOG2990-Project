@@ -1,7 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ItemService } from '@app/services/item/item.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { ItemId } from '@common/enums';
 import { Item } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -52,6 +54,8 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
 
     this.playerService.removeItemFromInventory(removedItem[0]);
     this.playerService.updateInventory(this.inventory);
+    console.log(this.playerService.player.position as Position);
+    this.itemService.itemSwapped(removedItem[0].id as ItemId);
   }
 
   toggleItem(item: Item) {

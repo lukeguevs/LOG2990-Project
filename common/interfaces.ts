@@ -265,7 +265,7 @@ export interface ToggleDoor {
 
 export interface ItemUpdate {
     roomId?:string;
-    itemPosition: Position;
+    itemPosition?: Position;
     itemId?: ItemId;
     playerId: string;
 }

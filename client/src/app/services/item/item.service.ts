@@ -53,14 +53,28 @@ export class ItemService {
         }
     }
 
-
-    itemPickedUp(itemId:ItemId, itemPosition:Position ) {
-        this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemPickedUp, { roomId: this.playerService.roomId, playerId: this.playerService.player.id, itemId: itemId, itemPosition:itemPosition });
+    itemSwapped(itemId:ItemId) {
+        this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemSwapped, { roomId: this.playerService.roomId, playerId: this.playerService.player.id, itemId: itemId });
     }
 
-    onItemUpdate(grid:Grid){
+    onSwappedItem(grid: Grid): void {
+        this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemUpdate, (data) => {
+            for (let x = 0; x < grid.board.length; x++) {
+                for (let y = 0; y < grid.board[x].length; y++) {
+                    const cell = grid.board[x][y];
+                    if (cell.player && cell.player?.id === data.playerId) {
+                        cell.item.name = data.itemId as string;
+                        return;  
+                    }
+                }
+            }
+            console.log("Player not found in the grid");
+        });
+    }
+    
+    onItemPickedUp(grid:Grid){
         this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving,(data)=>{
-            const itemPosition = data.itemPosition;
+            const itemPosition = data.itemPosition as Position;
             if(this.playerService.player.id === data.playerId){
                 this.pickUpItem({x:itemPosition.x, y:itemPosition.y},grid)
             }
