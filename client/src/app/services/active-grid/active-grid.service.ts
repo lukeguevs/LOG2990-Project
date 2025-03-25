@@ -19,6 +19,7 @@ export class ActiveGridService implements OnDestroy {
     private _destroy$ = new Subject<void>();
     private _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     private _grid$ = this._gridSubject.asObservable();
+    private _hoveredPosition: Position | undefined;
     private _selectedPosition: Position | undefined;
     private _selectedPlayer: Player | undefined;
     private _isMoving: boolean;
@@ -136,11 +137,13 @@ export class ActiveGridService implements OnDestroy {
     }
 
     handleHovered(position: Position) {
+        this._hoveredPosition = position;
         if (!this.selectedPlayer || this.isMoving) return;
         this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(this.gridSubject, this.selectedPlayer, position);
     }
 
     handleUnhovered() {
+        this._hoveredPosition = undefined
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
 
         if (!this.isMoving) {
@@ -249,6 +252,7 @@ export class ActiveGridService implements OnDestroy {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
                 this.findAndSelectPlayer();
+                if (this._hoveredPosition) this.handleHovered(this._hoveredPosition);
             }
             if (isBlocking && !this.isMoving) this.deselectPlayer();
         });
@@ -306,8 +310,10 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
+            this.deselectPlayer();
             if (this.turnService.isMyTurn()) {
                 this.findAndSelectPlayer();
+                if (this._hoveredPosition) this.handleHovered(this._hoveredPosition);
             }
         });
     }
