@@ -135,6 +135,9 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     getItemImage(itemName: string): string {
+        if(itemName.includes('StartingPoint')){
+            return ITEM_IMAGE_MAP[ItemId.ITEM_STARTING_POINT_RED];
+        }
         return ITEM_IMAGE_MAP[itemName as ItemId];
     }
 

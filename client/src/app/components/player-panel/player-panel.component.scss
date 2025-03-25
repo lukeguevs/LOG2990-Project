@@ -64,19 +64,54 @@ h3 {
 }
 
 .inventory-container {
-    width: 50%;
+    width: 40vmin;
+    height: 20vmin; 
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    flex-direction: column;
+    gap: 1vmin;
+    padding: 1vmin;
+    overflow: hidden; 
 }
 
-.inventory {
-    width: 10vmin;
-    height: 10vmin;
+.inventory-item {
+    position: relative;
+    width: 8vmin;
+    height: 8vmin;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border: 0.5vmin solid white;
     background-color: transparent;
+}
+
+.inventory-icon {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+}
+
+.tooltip {
+    position: absolute;
+    bottom: 12vmin; 
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(0, 0, 0, 0.75);
+    color: white;
+    padding: 1vmin 2vmin;
+    border-radius: 1vmin;
+    white-space: nowrap;
+    font-size: 1.8vmin;
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+    pointer-events: none;
+}
+
+
+.inventory-item:hover .tooltip {
+    opacity: 1;
 }
 
 .stats-container {

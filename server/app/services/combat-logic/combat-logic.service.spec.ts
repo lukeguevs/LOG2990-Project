@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ESCAPE_PERCENTAGE, MAX_ESCAPE_ATTEMPTS, MAX_STAT } from '@common/constants';
+import { ESCAPE_PERCENTAGE, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import { DEFAULT_ROOM_MOCK, FAKE_ID, NON_DEBUG_ROOM, PLAYER_1, PLAYER_2, PLAYER_3, PLAYER_4, PLAYER_5, ROOM_ID } from '@common/constants.spec';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { GameState, Player } from '@common/interfaces';
@@ -360,8 +360,8 @@ describe('CombatService', () => {
     describe('rollDice', () => {
         it('should return MAX_STAT if debug mode is on and it is an attack', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            const result = combatService['rollDice'](6, true, true);
-            expect(result).toBe(MAX_STAT);
+            const result = combatService['rollDice'](10, true, true);
+            expect(result).toBe(10);
         });
 
         it('should return 1 if debug mode is on and it is not an attack', () => {

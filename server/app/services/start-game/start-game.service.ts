@@ -1,17 +1,16 @@
+import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ItemCategory, ItemId, ItemTypes, GameModes } from '@common/enums';
 import { BoardCell, Coords } from '@common/interfaces';
-import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
 
 @Injectable()
 export class StartGameService {
     constructor(
         private gameRoom: GameRoomService,
         private boardService: BoardService,
-        private logger: Logger,
     ) {}
 
     getTeams(roomId: string) {
@@ -58,14 +57,17 @@ export class StartGameService {
     }
 
     private placeRandomItems(board: BoardCell[][]) {
-        const itemIds = Object.values(ItemId).filter((id) => id.startsWith('item-') && !id.includes('StartingPoint') && id !== ItemId.ITEM_FLAG);
+        const itemIds = Object.values(ItemId).filter(id =>
+            /^item-[1-6]$/.test(id)
+        );
 
-        for (const row of board) {
-            for (const cell of row) {
+        for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
+            for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
+                const cell = board[rowIndex][colIndex];
+
                 if (cell.item && cell.item.description.includes(ItemCategory.RANDOM)) {
                     const randomIndex = Math.floor(Math.random() * itemIds.length);
-                    cell.item.name = itemIds[randomIndex];
-                    this.logger.log(cell.item.name);
+                    cell.item = {name: itemIds[randomIndex], description: cell.item.description };
                 }
             }
         }

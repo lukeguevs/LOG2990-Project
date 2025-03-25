@@ -1,4 +1,4 @@
-import { Actions, Directions, DoorState, TileTypes, VirtualPlayerTypes } from './enums';
+import { Actions, Directions, DoorState, ItemId, TileTypes, VirtualPlayerTypes } from './enums';
 import { Position } from './types';
 
 export interface Stats {
@@ -187,6 +187,7 @@ export interface Item {
     id: string;
     image: string;
     tooltip: string;
+    selected?: boolean;
 }
 
 export interface Section {
@@ -273,4 +274,11 @@ export interface GameData {
 export interface Team {
     players: Player[];
     isOwnTeam: boolean;
+}
+
+export interface ItemUpdate {
+    roomId?:string;
+    itemPosition?: Position;
+    itemId?: ItemId;
+    playerId: string;
 }

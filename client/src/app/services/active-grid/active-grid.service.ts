@@ -12,6 +12,7 @@ import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameModes } from '@common/enums';
+import { ItemService } from '../item/item.service';
 
 @Injectable({
     providedIn: 'root',
@@ -36,6 +37,7 @@ export class ActiveGridService implements OnDestroy {
         private router: Router,
         private turnService: TurnService,
         private gameModeService: GameModeService,
+        private itemService: ItemService,
     ) {}
 
     get isMoving() {
@@ -107,6 +109,8 @@ export class ActiveGridService implements OnDestroy {
                     }
                     this.setUpMovementListeners();
                     this.setLogicListeners();
+                    this.itemService.onItemPickedUp(this._gridSubject.getValue() as Grid);
+                    this.itemService.onSwappedItem(this._gridSubject.getValue() as Grid);
                 },
                 error: (error) => {
                     this.socketService.disconnect();
@@ -314,6 +318,7 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
+            this.deselectPlayer();
             if (this.turnService.isMyTurn()) {
                 this.findAndSelectPlayer();
             }
@@ -324,6 +329,7 @@ export class ActiveGridService implements OnDestroy {
         this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
+        this.socketService.off(ActiveGameEvents.ItemUpdate);
         this.socketService.off(DebugEvents.ToggleDebug);
         this.socketService.off(ActiveGameEvents.MapRequest);
         this._destroy$.next();
