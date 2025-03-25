@@ -93,8 +93,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.ATTRIBUTES,
                 items: [
                     [
-                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Item 1' },
-                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Item 2' },
+                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Vous donne +2 Vies' },
+                        { id: ItemId.ITEM_3, image: ITEM_IMAGE_MAP[ItemId.ITEM_3], tooltip: 'Vous donne +2 défense et -1 attaque' },
                     ],
                 ],
             },
@@ -102,8 +102,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.CONDITIONAL,
                 items: [
                     [
-                        { id: ItemId.ITEM_3, image: ITEM_IMAGE_MAP[ItemId.ITEM_3], tooltip: 'Item 3' },
-                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: 'Item 4' },
+                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Si vous avez 3 Vies ou moins, vous avez +2 attaque' },
+                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: "Si vous avez moins que 2 Vies, votre adversaire ne peut pas faire plus qu'un dégat à la fois" },
                     ],
                 ],
             },
@@ -111,8 +111,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.FUNCTIONING,
                 items: [
                     [
-                        { id: ItemId.ITEM_5, image: ITEM_IMAGE_MAP[ItemId.ITEM_5], tooltip: 'Item 5' },
-                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: 'Item 6' },
+                        { id: ItemId.ITEM_5, image: ITEM_IMAGE_MAP[ItemId.ITEM_5], tooltip: 'Une deuxième vie est alloué lors de la première défaite du combat' },
+                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: 'Chaque fois que vous lancé un dé vous avez soit le maximum du dé ou le maximum moins un ' },
                     ],
                 ],
             },

@@ -1,12 +1,12 @@
 @if (isVisible) {
     <div class="popup-overlay">
       <div class="popup-container">
-        <h2>Inventory</h2>
+        <h2>Choisissez un Item a</h2>
         <div class="inventory-list">
           @for (item of inventory; track item.id) {
             <div class="inventory-item" (click)="toggleItem(item)">
               <img [src]="item.image" [alt]="item.id" class="item-icon"/>
-              <p>{{ item.id }}</p>
+              <p>{{ getItemName(item.id) }}</p>
               @if(item.selected){
                   <div class="red-x">X</div>
               }

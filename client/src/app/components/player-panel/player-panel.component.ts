@@ -86,5 +86,6 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this._destroy$.next();
         this._destroy$.complete();
+        this.inventory = [];
     }
 }

@@ -40,13 +40,12 @@ export class ItemService {
         if (tile.item.name != '' && !tile.item.name.includes('StartingPoint')) {
             if(this.playerService.canAddToInventory()){
                 const itemId = tile.item.name as ItemId;
-                const item  = createItem(itemId, 'test');
+                const item  = createItem(itemId, tile.item.description);
                 this.playerService.addItemToInventory(item); 
-                //this.itemPickedUp(itemId, {x:position.x,y:position.y});
                 tile.item.name = ''; 
             }else{
                 const itemId = tile.item.name as ItemId;
-                const item  = createItem(itemId, 'test');
+                const item  = createItem(itemId, tile.item.description);
                 this.playerService.addItemToInventory(item); 
                 this.inventoryPopUp.emit();
             }
@@ -68,18 +67,18 @@ export class ItemService {
                     }
                 }
             }
-            console.log("Player not found in the grid");
         });
     }
     
     onItemPickedUp(grid:Grid){
         this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving,(data)=>{
             const itemPosition = data.itemPosition as Position;
-            if(this.playerService.player.id === data.playerId){
-                this.pickUpItem({x:itemPosition.x, y:itemPosition.y},grid)
+            if(!grid.board[itemPosition.x][itemPosition.y].item.name.includes('StartingPoint')){
+                if(this.playerService.player.id === data.playerId){
+                    this.pickUpItem({x:itemPosition.x, y:itemPosition.y},grid)
+                }
+                grid.board[itemPosition.x][itemPosition.y].item.name = '';
             }
-            grid.board[itemPosition.x][itemPosition.y].item.name = '';
-        
         })
     }
 

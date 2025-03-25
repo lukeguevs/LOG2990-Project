@@ -110,6 +110,8 @@ export class PlayerService implements OnDestroy {
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
+        this._inventorySubject.next([]);
+        this._inventorySubject.complete();
         this.socketService.off(GameRoomEvents.KickUpdate);
         this.socketService.off(GameRoomEvents.RoomUpdate);
     }
@@ -214,8 +216,10 @@ export class PlayerService implements OnDestroy {
             isHost: false,
             avatar: AVATARS[0].name,
             stats: undefined,
+            inventory: [],
         };
         this.ngOnDestroy();
+        this._inventory = [];
         this.isInitialized = false;
     }
 }

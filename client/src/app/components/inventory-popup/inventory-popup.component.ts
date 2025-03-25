@@ -63,6 +63,11 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
     item.selected = !item.selected;
   }
 
+  getItemName(itemId: string): string {
+    return itemId.replace(/^item-\d+-/, '');
+  }
+
+
   ngOnDestroy() {
     this._popUpSubscription.unsubscribe();
     this._inventorySubscription.unsubscribe();
