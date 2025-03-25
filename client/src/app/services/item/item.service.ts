@@ -37,7 +37,7 @@ export class ItemService {
 
     pickUpItem(position:Position, grid:Grid): void {
         const tile = grid.board[position.x][position.y];
-        if (tile.item.name != '' && tile.item.name.startsWith("item-")) {
+        if (tile.item.name != '' && !tile.item.name.includes('StartingPoint')) {
             if(this.playerService.canAddToInventory()){
                 const itemId = tile.item.name as ItemId;
                 const item  = createItem(itemId, 'test');

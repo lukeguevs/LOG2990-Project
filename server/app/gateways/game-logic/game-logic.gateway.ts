@@ -83,7 +83,7 @@ export class GameLogicGateway {
 
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
-            if (tile.item.name !== '') {
+            if (tile.item.name !== '' && !tile.item.name.includes('StartingPoint')) {
                break;
             }
         }
