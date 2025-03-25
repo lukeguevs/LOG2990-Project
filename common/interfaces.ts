@@ -23,6 +23,7 @@ export interface Player {
     escapeAttempts?: number;
     isIceApplied?: boolean;
     inventory?: Item[];
+    playerStats?: PlayerStats;
 }
 export interface Door {
     DoorState: any;
@@ -262,4 +263,26 @@ export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
     roomId: string;
+}
+
+export interface PlayerStats {
+    nCombats: number;
+    nEvasions: number;
+    nVictories: number;
+    nDefeats: number;
+    hpLost: number;
+    hpDealt: number;
+    nItemsCollected: number;
+    tilesVisited: Position[];
+    tilesVisitedPercentage: number;
+}
+
+export interface GlobalStats {
+    duration: number;
+    totalTurns: number;
+    tilesVisited: Position[];
+    tilesVisitedPercentage: number;
+    doorsUsed: Position[];
+    doorsUsedPercent: number;
+    flagHolders: Player[];
 }

@@ -1,0 +1,47 @@
+<h3 class="game-text">Statistiques de jeu : </h3>
+<div class="end-game-container">
+    <table>
+        <thead>
+            <tr class="game-text">
+                <th (click)="sortTable('name')">Nom des Joueurs</th>
+                <th (click)="sortTable('nCombats')">Combats</th>
+                <th (click)="sortTable('nEvasions')">Évasions</th>
+                <th (click)="sortTable('nVictories')">Victoires</th>
+                <th (click)="sortTable('nDefeats')">Défaites</th>
+                <th (click)="sortTable('hpLost')">PV Perdus</th>
+                <th (click)="sortTable('hpDealt')">PV Infligés</th>
+                <th (click)="sortTable('nItemsCollected')">Objets Ramassés</th>
+                <th (click)="sortTable('tilesVisitedPercentage')">% Tuiles Visitées</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (player of players; track player) {
+                <tr class="game-text">
+                    <td>{{ player.name || 'Unknown' }}</td>
+                    <td>{{ player.playerStats?.nCombats ?? 0 }}</td>
+                    <td>{{ player.playerStats?.nEvasions ?? 0 }}</td>
+                    <td>{{ player.playerStats?.nVictories ?? 0 }}</td>
+                    <td>{{ player.playerStats?.nDefeats ?? 0 }}</td>
+                    <td>{{ player.playerStats?.hpLost ?? 0 }}</td>
+                    <td>{{ player.playerStats?.hpDealt ?? 0 }}</td>
+                    <td>{{ player.playerStats?.nItemsCollected ?? 0 }}</td>
+                    <td>{{ player.playerStats?.tilesVisitedPercentage ?? 0 }}%</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="right-container" >
+        <div class="chat-panel-container">
+            <app-game-chat class="chat-panel"></app-game-chat>
+        </div>
+        <div class="global-stats game-text">
+            <p><strong>Durée :</strong> <span>{{ formattedDuration }}</span></p>
+            <p><strong>Nombre total de tours :</strong> <span>{{ globalStats.totalTurns }}</span></p>
+            <p><strong>% Tuiles visitées :</strong> <span>{{ globalStats.tilesVisitedPercentage }}%</span></p>
+            <p><strong>% Portes manipulées :</strong> <span>{{ globalStats.doorsUsedPercent }}%</span></p>
+            @if(globalStats.flagHolders.length !== 0) {
+                <p><strong>Nombre de joueurs ayant détenu le drapeau :</strong> <span>{{ globalStats.flagHolders.length }}</span></p>
+            }
+        </div>
+    </div>
+</div>

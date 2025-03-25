@@ -154,3 +154,7 @@ export const WINNING_CONDITION = 3;
 export const DEBOUNCE_TIME = 100;
 export const ICE_DEBUFF = 2;
 export const MAX_ESCAPE_ATTEMPTS = 2;
+
+export const MS_IN_SECOND = 1000;
+export const SECONDS_IN_MINUTE = 60;
+export const PADDED_SECONDS = 10;
