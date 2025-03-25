@@ -158,6 +158,9 @@ export class CombatService {
             combat.defender = attacker.id;
             [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
             combat.turn = defender.id;
+            if (defender.type) {
+                this.virtualPlayerService.combatAnswer(defender, roomId);
+            }
             return { message: CombatResults.ESCAPE_FAILED, gameState: room.gameState };
         }
     }
