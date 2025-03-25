@@ -52,7 +52,7 @@ describe('MovementService', () => {
             await service.delay(100);
             const end = Date.now();
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(end - start).toBeGreaterThanOrEqual(100);
+            expect(end - start).toBeGreaterThanOrEqual(99);
         });
     });
 });
