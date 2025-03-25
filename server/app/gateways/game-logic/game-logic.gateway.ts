@@ -46,6 +46,10 @@ export class GameLogicGateway {
                     player.position === player.startingPoint
                         ? player.startingPoint
                         : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
+                const room = this.gameRoomService.rooms.get(data.roomId);
+                if (room && room.currentTurn && room.currentTurn.type) {
+                    this.handleEndTurn({ roomId: data.roomId });
+                }
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
             }
         }
