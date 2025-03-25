@@ -5,16 +5,16 @@ import { Directions } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Player } from '@common/interfaces';
 import { PlayerPanelComponent } from './player-panel.component';
-import { CombatService } from '@app/services/combat/combat.service';
 import { Subject } from 'rxjs';
 import { AVATARS } from '@common/avatar';
+import { ActionService } from '@app/services/action/action.service';
 
 describe('PlayerPanelComponent', () => {
     let component: PlayerPanelComponent;
     let fixture: ComponentFixture<PlayerPanelComponent>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
-    let mockCombatService: jasmine.SpyObj<CombatService>;
+    let mockActionService: jasmine.SpyObj<ActionService>;
     let mockPlayer: Player;
 
     beforeEach(async () => {
@@ -41,7 +41,7 @@ describe('PlayerPanelComponent', () => {
             player: mockPlayer,
         });
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
-        mockCombatService = jasmine.createSpyObj('CombatService', [], {
+        mockActionService = jasmine.createSpyObj('CombatService', [], {
             hasActionLeftSubject: new Subject<boolean>(),
         });
 
@@ -50,7 +50,7 @@ describe('PlayerPanelComponent', () => {
             providers: [
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
-                { provide: CombatService, useValue: mockCombatService },
+                { provide: ActionService, useValue: mockActionService },
             ],
         }).compileComponents();
 
@@ -195,10 +195,10 @@ describe('PlayerPanelComponent', () => {
     });
 
     it('should update actionsLeft when combatService emits hasActionLeftSubject', () => {
-        mockCombatService.hasActionLeftSubject.next(true);
+        mockActionService.hasActionLeftSubject.next(true);
         expect(component.actionsLeft).toBe(1);
 
-        mockCombatService.hasActionLeftSubject.next(false);
+        mockActionService.hasActionLeftSubject.next(false);
         expect(component.actionsLeft).toBe(0);
     });
 

@@ -22,8 +22,10 @@ export interface Player {
     startingPoint?: Position;
     escapeAttempts?: number;
     isIceApplied?: boolean;
+    inventory?: Item[];
 }
 export interface Door {
+    DoorState: any;
     state: DoorState.OPEN | DoorState.CLOSED;
     position: Position;
 }
@@ -217,7 +219,7 @@ export interface PlayerAction extends SocketPayload {
     roomId: string;
     playerId: string;
     action: Actions;
-    target: Player;
+    target: Player | undefined;
 }
 
 export interface CombatUpdate extends SocketPayload {
@@ -260,6 +262,7 @@ export interface TurnUpdate {
 export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
+    roomId: string;
 }
 
 export interface GameData {

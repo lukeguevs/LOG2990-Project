@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { AlertService } from '@app/services/alert/alert.service';
-import { CombatService } from '@app/services/combat/combat.service';
+import { ActionService } from '@app/services/action/action.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
@@ -21,7 +21,7 @@ describe('ActiveGridComponent', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let playerServiceMock: any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let combatServiceMock: any;
+    let actionServiceMock: any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let turnServiceMock: any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,15 +52,16 @@ describe('ActiveGridComponent', () => {
             player: { id: 'player1', avatar: 'avatar1' },
         };
 
-        combatServiceMock = {
+        actionServiceMock = {
             setupListeners: jasmine.createSpy('setupListeners'),
+            toggleDoorListener: jasmine.createSpy('toggleDoorListener'),
             hasActionLeftSubject: new Subject(),
             getAdjacentPlayerOrDoor: jasmine.createSpy('getAdjacentPlayerOrDoor'),
             isActionClicked: false,
             isCombat: false,
             sendCombatInit: jasmine.createSpy('sendCombatInit'),
             sendToggledDoor: jasmine.createSpy('sendToggledDoor'),
-            turnOffListeners: jasmine.createSpy('turnOffListeners'),
+            disableListeners: jasmine.createSpy('disableListeners'),
             hasActionLeft: true,
             isSpecificPlayerAdjacent: jasmine.createSpy('isSpecificPlayerAdjacent'),
         };
@@ -82,7 +83,7 @@ describe('ActiveGridComponent', () => {
             providers: [
                 { provide: ActiveGridService, useValue: activeGridServiceMock },
                 { provide: PlayerService, useValue: playerServiceMock },
-                { provide: CombatService, useValue: combatServiceMock },
+                { provide: ActionService, useValue: actionServiceMock },
                 { provide: TurnService, useValue: turnServiceMock },
                 { provide: AlertService, useValue: alertServiceMock },
             ],
@@ -119,7 +120,7 @@ describe('ActiveGridComponent', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn(component as any, 'checkAndProcessTurnEnd');
 
-        combatServiceMock.hasActionLeftSubject.next(false);
+        actionServiceMock.hasActionLeftSubject.next(false);
 
         expect(activeGridServiceMock.findAndSelectPlayer).toHaveBeenCalled();
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -132,14 +133,14 @@ describe('ActiveGridComponent', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn(component as any, 'checkAndProcessTurnEnd');
 
-        combatServiceMock.hasActionLeftSubject.next(true);
+        actionServiceMock.hasActionLeftSubject.next(true);
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect((component as any).checkAndProcessTurnEnd).toHaveBeenCalledWith(true);
     });
 
     it('should call checkAndProcessTurnEnd with the correct argument when canStillMove emits a value', () => {
-        combatServiceMock.getAdjacentPlayerOrDoor.and.returnValue(true);
+        actionServiceMock.getAdjacentPlayerOrDoor.and.returnValue(true);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn(component as any, 'checkAndProcessTurnEnd');
 
@@ -222,7 +223,7 @@ describe('ActiveGridComponent', () => {
         } as Grid;
 
         component['_grid'] = mockGrid;
-        combatServiceMock.isActionClicked = true;
+        actionServiceMock.isActionClicked = true;
         activeGridServiceMock.isMoving = false;
         spyOn(component, 'isDoor').and.returnValue(false);
         activeGridServiceMock.isOpposingPlayer.and.returnValue(true);
@@ -231,7 +232,7 @@ describe('ActiveGridComponent', () => {
         component.onTileDoubleClick(mockOpposingPlayerCell.position);
 
         expect(activeGridServiceMock.deselectPlayer).toHaveBeenCalled();
-        expect(combatServiceMock.isCombat).toBeTrue();
+        expect(actionServiceMock.isCombat).toBeTrue();
         expect(component.startCombat).toHaveBeenCalled();
     });
 
@@ -243,13 +244,13 @@ describe('ActiveGridComponent', () => {
         } as Grid;
 
         component['_grid'] = mockGrid;
-        combatServiceMock.isActionClicked = true;
+        actionServiceMock.isActionClicked = true;
         activeGridServiceMock.isMoving = false;
         spyOn(component, 'isDoor').and.returnValue(true);
 
         component.onTileDoubleClick(mockPosition);
 
-        expect(combatServiceMock.sendToggledDoor).toHaveBeenCalledWith(mockPosition, playerServiceMock.roomId, TileTypes.OPENED_DOOR);
+        expect(actionServiceMock.sendToggledDoor).toHaveBeenCalledWith(mockPosition, playerServiceMock.roomId, TileTypes.OPENED_DOOR);
     });
 
     it('should set newState to DOOR if cell.tile is OPENED_DOOR', () => {
@@ -260,13 +261,13 @@ describe('ActiveGridComponent', () => {
         } as Grid;
 
         component['_grid'] = mockGrid;
-        combatServiceMock.isActionClicked = true;
+        actionServiceMock.isActionClicked = true;
         activeGridServiceMock.isMoving = false;
         spyOn(component, 'isDoor').and.returnValue(true);
 
         component.onTileDoubleClick(mockPosition);
 
-        expect(combatServiceMock.sendToggledDoor).toHaveBeenCalledWith(mockPosition, playerServiceMock.roomId, TileTypes.DOOR);
+        expect(actionServiceMock.sendToggledDoor).toHaveBeenCalledWith(mockPosition, playerServiceMock.roomId, TileTypes.DOOR);
     });
 
     it('should call combatService.isSpecificPlayerAdjacent with correct parameters', () => {
@@ -277,7 +278,7 @@ describe('ActiveGridComponent', () => {
         component['_grid'] = mockGrid;
         component.getAdjacentPlayers(mockRowIndex, mockColIndex);
 
-        expect(combatServiceMock.isSpecificPlayerAdjacent).toHaveBeenCalledWith(mockRowIndex, mockColIndex, playerServiceMock.player.id, mockGrid);
+        expect(actionServiceMock.isSpecificPlayerAdjacent).toHaveBeenCalledWith(mockRowIndex, mockColIndex, playerServiceMock.player.id, mockGrid);
     });
 
     it('should call activeGridService.handleHovered with the correct position', () => {
@@ -299,7 +300,7 @@ describe('ActiveGridComponent', () => {
 
         expect(turnServiceMock.freezeTurn).toHaveBeenCalled();
 
-        expect(combatServiceMock.sendCombatInit).toHaveBeenCalledWith(playerServiceMock.roomId, playerServiceMock.player, Actions.START_COMBAT);
+        expect(actionServiceMock.sendCombatInit).toHaveBeenCalledWith(playerServiceMock.roomId, playerServiceMock.player, Actions.START_COMBAT);
     });
 
     it("should return true if it is the player's turn", () => {
@@ -313,12 +314,12 @@ describe('ActiveGridComponent', () => {
     });
 
     it('should return true if combatService.isActionClicked is true', () => {
-        combatServiceMock.isActionClicked = true;
+        actionServiceMock.isActionClicked = true;
         expect(component.getIsAction()).toBeTrue();
     });
 
     it('should return false if combatService.isActionClicked is false', () => {
-        combatServiceMock.isActionClicked = false;
+        actionServiceMock.isActionClicked = false;
         expect(component.getIsAction()).toBeFalse();
     });
 
@@ -344,17 +345,17 @@ describe('ActiveGridComponent', () => {
     });
 
     it('should return true if combatService.hasActionLeft is true', () => {
-        combatServiceMock.hasActionLeft = true;
+        actionServiceMock.hasActionLeft = true;
         expect(component.hasActionsLeft()).toBeTrue();
     });
 
     it('should return false if combatService.hasActionLeft is false', () => {
-        combatServiceMock.hasActionLeft = false;
+        actionServiceMock.hasActionLeft = false;
         expect(component.hasActionsLeft()).toBeFalse();
     });
 
     it('should call processTurnEnd if all conditions are met', () => {
-        combatServiceMock.isCombat = false;
+        actionServiceMock.isCombat = false;
         turnServiceMock.isBlocking = false;
         turnServiceMock.isMyTurn.and.returnValue(true);
         activeGridServiceMock.getIsIceAdjacent.and.returnValue(false);
@@ -368,7 +369,7 @@ describe('ActiveGridComponent', () => {
     });
 
     it('should not call processTurnEnd if any condition is not met', () => {
-        combatServiceMock.isCombat = true;
+        actionServiceMock.isCombat = true;
         turnServiceMock.isBlocking = false;
         turnServiceMock.isMyTurn.and.returnValue(true);
         activeGridServiceMock.getIsIceAdjacent.and.returnValue(false);
@@ -382,12 +383,12 @@ describe('ActiveGridComponent', () => {
     });
 
     it('should update state and reset hasBeenCalled after debounce time', fakeAsync(() => {
-        spyOn(combatServiceMock.hasActionLeftSubject, 'next');
+        spyOn(actionServiceMock.hasActionLeftSubject, 'next');
         spyOn(activeGridServiceMock.canStillMove, 'next');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (component as any).processTurnEnd();
 
-        expect(combatServiceMock.hasActionLeftSubject.next).toHaveBeenCalledWith(true);
+        expect(actionServiceMock.hasActionLeftSubject.next).toHaveBeenCalledWith(true);
         expect(turnServiceMock.nextTurn).toHaveBeenCalled();
         expect(activeGridServiceMock.canStillMove.next).toHaveBeenCalledWith(true);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -402,12 +403,12 @@ describe('ActiveGridComponent', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (component as any).hasBeenCalled = true;
 
-        spyOn(combatServiceMock.hasActionLeftSubject, 'next');
+        spyOn(actionServiceMock.hasActionLeftSubject, 'next');
         spyOn(activeGridServiceMock.canStillMove, 'next');
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (component as any).processTurnEnd();
 
-        expect(combatServiceMock.hasActionLeftSubject.next).not.toHaveBeenCalled();
+        expect(actionServiceMock.hasActionLeftSubject.next).not.toHaveBeenCalled();
         expect(turnServiceMock.nextTurn).not.toHaveBeenCalled();
         expect(activeGridServiceMock.canStillMove.next).not.toHaveBeenCalled();
     }));
@@ -494,10 +495,10 @@ describe('ActiveGridComponent', () => {
     });
 
     it('should return the value of combatService.isActionClicked', () => {
-        combatServiceMock.isActionClicked = true;
+        actionServiceMock.isActionClicked = true;
         expect(component.isActionClicked).toBeTrue();
 
-        combatServiceMock.isActionClicked = false;
+        actionServiceMock.isActionClicked = false;
         expect(component.isActionClicked).toBeFalse();
     });
 });
