@@ -106,12 +106,11 @@ fdescribe('GameChatComponent', () => {
 
   it('should handle receiving a new message via socketService', () => {
     const newMessage: Message = { message: 'Hello', player: MOCK_PLAYERS[0], date: new Date().toISOString() };
-    spyOn(chatServiceMock, 'setupListeners').and.callThrough();
-    chatServiceMock.setupListeners();
+    chatServiceMock['setupListeners']();
     
     socketServiceMock.on.calls.argsFor(1)[1](newMessage); 
     
     expect(component.messages.length).toBe(1);
-    expect(component.messages[0].message).toBe('New message');
+    expect(component.messages[0].message).toBe('Hello');
   });
 });

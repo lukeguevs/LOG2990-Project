@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 export class LogChatComponent implements OnInit, OnDestroy{
 
   areLogsChosen: boolean = false;
+  areLogsFiltered: boolean = false;
 
   logs: Log[] = [];
 
@@ -40,10 +41,15 @@ export class LogChatComponent implements OnInit, OnDestroy{
     this.areLogsChosen = true;
   }
 
+  filterLogs() {
+    this.logService.filterLogs();
+    this.areLogsFiltered = !this.areLogsFiltered;
+  }
+
   private setupLogListener() {
     this.logSubscription = this.logService.logs.subscribe((logs) => {
       this.logs = logs;
-    })
+    });
   }
 
 }

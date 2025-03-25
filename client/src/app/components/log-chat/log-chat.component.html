@@ -1,22 +1,23 @@
 <div class="buttons">
-    <button class="button" id="chat-button" [class.active]="!areLogsChosen" (click)="seeChat()">Chat</button>
-    <button class="button" id="log-button" [class.active]="areLogsChosen" (click)="seeLogs()">logs</button>
+    <button class="logButton" [class.active]="!areLogsChosen" (click)="seeChat()">Chat</button>
+    <button class="logButton" [class.active]="areLogsChosen" (click)="seeLogs()">Journal</button>
 </div>
 @if (areLogsChosen) {
-<div class="logs">
-    <div class="logs-container">
-        @for (log of logs; track log) {
-        <div class="log">
-            <div class="log-date"> Logs
-                <span id="time">{{ log.message.date }}</span>
-            </div>
-            <div id="log-text">
-                <span id="text">{{ log.message.message }}</span>
-            </div>
+    <div class="logs">
+        <div class="logs-container">
+            @for (log of logs; track log) {
+                <div class="log">
+                    <div class="log-date">
+                        <span id="time">{{ log.message.date }}</span>
+                    </div>
+                    <div id="log-text">
+                        <span id="text">{{ log.message.message }}</span>
+                    </div>
+                </div>
+            }
         </div>
-        }
+        <button class="myLogs" [class.active]="areLogsFiltered" (click)="filterLogs()">Mon journal</button>
     </div>
-</div>
 } @else {
 <app-game-chat></app-game-chat>
 }
