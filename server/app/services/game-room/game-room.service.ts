@@ -2,7 +2,7 @@ import { BoardService } from '@app/services/board/board.service';
 import { AVATARS } from '@common/avatar';
 import { BASE_STAT, DIGIT_MULTIPLIER, HALF_PERCENTAGE, ID_LENGTH, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
-import { Player, PlayerDisconnect, RoomData, Stats } from '@common/interfaces';
+import { AvatarUpdate, Player, PlayerDisconnect, RoomData, Stats } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
@@ -46,7 +46,7 @@ export class GameRoomService {
     }
     selectAvatar(roomId: string, player: Player) {
         const room = this._rooms.get(roomId);
-        if (room.selectedAvatars.includes(player.avatar)) return false;
+        if (!this.isAvatarAvailable(room.players, player.avatar)) return false;
         player.victories = 0;
         player.name = this.generateUniqueName(player.name, room);
         player.stats.maxSpeed = player.stats.speed;
@@ -107,6 +107,12 @@ export class GameRoomService {
     removeRoom(roomId: string) {
         this._rooms.delete(roomId);
     }
+    updateAvatar(payload: AvatarUpdate) {
+        const room = this._rooms.get(payload.roomId);
+        if (room) {
+            room.selectedAvatars = [...room.selectedAvatars.filter((avatar) => avatar !== payload.previousAvatar), payload.nextAvatar];
+        }
+    }
     removeClientFromRooms(client: Socket): PlayerDisconnect {
         for (const [roomId, room] of this._rooms.entries()) {
             const index = room.players.findIndex((player) => player.id === client.id);
@@ -127,6 +133,9 @@ export class GameRoomService {
             }
         }
         return { isHost: undefined, roomId: undefined };
+    }
+    private isAvatarAvailable(players: Player[], playerAvatar: string): boolean {
+        return !players.some((player) => player.avatar === playerAvatar);
     }
     private generateUniqueRoomId(): string {
         let roomId: string;

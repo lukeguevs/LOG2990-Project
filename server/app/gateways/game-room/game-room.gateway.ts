@@ -11,7 +11,7 @@ import {
 import { Server, Socket } from 'socket.io';
 import { ActiveGameEvents, DebugEvents, GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
+import { AvatarUpdate, KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
 import { TurnService } from '@app/services/turns/turn-service';
 import { DebugService } from '@app/services/debug/debug-service.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
@@ -38,7 +38,10 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
     }
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
-    handleAvatarUpdate(@MessageBody() payload: SocketPayload) {
+    handleAvatarUpdate(@MessageBody() payload: AvatarUpdate) {
+        if (payload.nextAvatar || payload.previousAvatar) {
+            this.gameRoomService.updateAvatar(payload);
+        }
         this.broadcastAvatarUpdate(payload.roomId);
     }
     @SubscribeMessage(GameRoomEvents.RoomUpdate)
