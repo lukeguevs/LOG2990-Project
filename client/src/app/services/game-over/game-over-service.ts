@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { SocketService } from '@app/services/socket/socket.service';
-import { BehaviorSubject } from 'rxjs';
-import { CombatUpdate, Player } from '@common/interfaces';
-import { AlertService } from '@app/services/alert/alert.service';
-import { CombatResults } from '@common/enums';
-import { TurnService } from '@app/services/turn/turn-service';
-import { LONGER_SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
+import { Router } from '@angular/router';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { AlertService } from '@app/services/alert/alert.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { TurnService } from '@app/services/turn/turn-service';
+import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
+import { CombatResults } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatUpdate, Player } from '@common/interfaces';
+import { BehaviorSubject } from 'rxjs';
+
 @Injectable({
     providedIn: 'root',
 })
@@ -17,6 +19,7 @@ export class GameOverService {
     private _winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
 
     constructor(
+        private router: Router,
         private socketService: SocketService,
         private alertService: AlertService,
         private turnService: TurnService,
@@ -62,7 +65,8 @@ export class GameOverService {
                     this.socketService.disconnect();
                     this.resetGameOverState();
                     this._isVictory = false;
-                }, LONGER_SNACKBAR_TIME);
+                    this.router.navigate(['/end']);
+                }, SNACKBAR_TIME);
             }
             return;
         }
