@@ -4,7 +4,6 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { SNACKBAR_TIME } from '@common/constants';
 import { Actions, CombatResults } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, CombatUpdate, GameDisconnect, Player, PlayerAction } from '@common/interfaces';
