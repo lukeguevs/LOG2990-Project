@@ -7,7 +7,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { SNACKBAR_TIME } from '@common/constants';
 import { Actions, CombatResults } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, GameDisconnect, Player } from '@common/interfaces';
+import { CombatAction, CombatUpdate, GameDisconnect, Player, PlayerAction } from '@common/interfaces';
 import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
 
 @Injectable({
@@ -31,7 +31,7 @@ export class CombatService implements OnDestroy {
         private alertService: AlertService,
         private injector: Injector,
     ) {
-        this.setupListeners();
+        this.init();
     }
 
     get combatInitiator() {
@@ -63,12 +63,12 @@ export class CombatService implements OnDestroy {
     }
 
     sendCombatAction(roomId: string, player: Player, action: Actions.ATTACK | Actions.ESCAPE) {
-        this.socketService.sendMessage(ActiveGameEvents.CombatAction, { playerId: player.id, action, roomId });
+        this.socketService.sendMessage(ActiveGameEvents.CombatAction, { playerId: player.id, action, roomId } as CombatAction);
     }
 
-    sendCombatInit(roomId: string, player: Player, action: string) {
+    sendCombatInit(roomId: string, player: Player, action: Actions) {
         const defender = this._attackedPlayer;
-        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, target: defender });
+        this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, target: defender } as PlayerAction);
     }
 
     onCombatUpdate() {
@@ -178,14 +178,13 @@ export class CombatService implements OnDestroy {
             if (isPlayerInGame) {
                 if ((winner.victories as number) <= 2) {
                     if (this.playerService.player.id === winner.id) {
-                        setTimeout(() => this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT'), SNACKBAR_TIME);
+                        this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
                     } else {
-                        setTimeout(() => this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`), SNACKBAR_TIME);
+                        this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
                     }
-                    setTimeout(async ()=> await this.checkTurn(data), SNACKBAR_TIME);
+                    await this.checkTurn(data);
                     if (this.actionService.hasActionLeftSubject.getValue()) {
                         this.actionService.hasActionLeftSubject.next(false);
-
                     }
                 }
             }
@@ -218,7 +217,7 @@ export class CombatService implements OnDestroy {
         });
     }
 
-    setupListeners() {
+    init() {
         this.setupCombatWinnerListener();
         this.onCombatStarted();
         this.onCombatUpdate();

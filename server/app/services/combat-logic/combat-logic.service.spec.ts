@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ESCAPE_PERCENTAGE, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
@@ -210,7 +211,7 @@ describe('CombatService', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(0.5);
 
-            const result = combatService['attack']( defender, ROOM_ID);
+            const result = combatService['attack'](defender, ROOM_ID);
             expect(result.damage).toBeDefined();
             expect(result.attackResult).toBeDefined();
             expect(result.diceAttackValue).toBeDefined();
@@ -493,16 +494,15 @@ describe('CombatService', () => {
 
     it('should return the Max escape attempts (2) if the escape Attempts are 0', () => {
         const room = cloneDeep(DEFAULT_ROOM_MOCK);
-            room.players.push(PLAYER_4);
-            gameRoomService.rooms.set(ROOM_ID, {
-                ...room,
-                gameState: {
-                    players: [PLAYER_4, PLAYER_2],
-                },
-            });
-        combatService.startCombat(PLAYER_4.id,PLAYER_2.id,ROOM_ID);
+        room.players.push(PLAYER_4);
+        gameRoomService.rooms.set(ROOM_ID, {
+            ...room,
+            gameState: {
+                players: [PLAYER_4, PLAYER_2],
+            },
+        });
+        combatService.startCombat(PLAYER_4.id, PLAYER_2.id, ROOM_ID);
         combatService.handleEscape(PLAYER_4, PLAYER_2, ROOM_ID);
         expect(PLAYER_4.escapeAttempts).toEqual(1);
     });
-
 });
