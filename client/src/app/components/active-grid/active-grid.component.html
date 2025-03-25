@@ -12,8 +12,9 @@
                 'tile': true,
                 'reachable': getReachableTile({ x: rowIndex, y: colIndex }),
                 'highlight-path': getHighlightedTile({ x: rowIndex, y: colIndex }),
+                'highlight-other-team': grid.board[rowIndex][colIndex].player && !isTeamMember(rowIndex, colIndex),
                 'highlight-self': isCurrentUserPlayer(rowIndex, colIndex),
-                'highlight-other': !isCurrentUserPlayer(rowIndex, colIndex) && grid.board[rowIndex][colIndex].player,
+                'highlight-team': !isCurrentUserPlayer(rowIndex, colIndex) && isTeamMember(rowIndex, colIndex),
                 'can-combat': canCombat(rowIndex, colIndex) && isActionClicked,
                 'is-door': isDoor(rowIndex,colIndex),
             }"

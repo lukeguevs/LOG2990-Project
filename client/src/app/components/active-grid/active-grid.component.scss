@@ -79,8 +79,16 @@
     z-index: 1;
 }
 
+.highlight-other-team {
+    border: 0.3vmin solid #f81d1d !important;
+}
+
+.highlight-team {
+    border: 0.3vmin solid #2337cb !important;
+}
+
 .highlight-self {
-    border: 0.3vmin solid #1E90FF !important;
+    border: 0.3vmin solid #18de6e !important;
 }
 
 .highlight-self.highlight-path::after {
@@ -88,9 +96,6 @@
     background-color: transparent;
 }
 
-.highlight-other {
-    border: 0.3vmin solid #DC143C !important;
-}
 .tile.can-combat {
     cursor: pointer;
     animation: flickerShadow 1s infinite; 

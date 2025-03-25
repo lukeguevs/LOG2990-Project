@@ -6,7 +6,6 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { GameModes } from '@common/enums';
 
 @Component({
     selector: 'app-player-list',
@@ -42,7 +41,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
     }
 
     isCtf() {
-        return this.gameModeService.gameMode === GameModes.CTF;
+        return this.gameModeService.isCtf();
     }
 
     getTeamNumber(playerId: string) {

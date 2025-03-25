@@ -57,4 +57,8 @@ export class GameModeService {
     isPartOfOwnTeam(playerId: string) {
         return this._teams[this.getTeamNumber(playerId) - 1].isOwnTeam;
     }
+
+    isCtf() {
+        return this.gameMode === GameModes.CTF;
+    }
 }

@@ -11,6 +11,7 @@ import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subject, Subscription, takeUntil } from 'rxjs';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Component({
     selector: 'app-active-grid',
@@ -35,6 +36,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private combatService: CombatService,
         private turnService: TurnService,
         private alertService: AlertService,
+        private gameModeService: GameModeService,
     ) {}
 
     get grid() {
@@ -43,6 +45,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     get isActionClicked() {
         return this.combatService.isActionClicked;
+    }
+
+    isTeamMember(rowIndex: number, colIndex: number): boolean {
+        const player = this.grid?.board[rowIndex][colIndex]?.player;
+        if (player && this.gameModeService.isCtf()){
+            return this.gameModeService.isPartOfOwnTeam(player.id);
+        }
+        return false;
     }
 
     ngOnInit() {
