@@ -57,6 +57,9 @@ export interface RoomData {
     currentTurn?: Player;
     gameState?: GameState;
     map?: Grid;
+    startTime?: Date;
+    globalStats?: GlobalStats;
+    disconnectedPlayers?: Player[];
 }
 
 export interface CreateGameResponse {

@@ -26,6 +26,7 @@ export enum ActiveGameEvents {
     ToggledDoor = "toggledDoor",
     DoorUpdate = 'doorUpdated',
     CombatWin = 'combatWin',
+    FetchStats = 'fetchStats',
     GameEnded = 'gameEnded',
 }
 

@@ -39,7 +39,7 @@
             <p><strong>Nombre total de tours :</strong> <span>{{ globalStats.totalTurns }}</span></p>
             <p><strong>% Tuiles visitées :</strong> <span>{{ globalStats.tilesVisitedPercentage }}%</span></p>
             <p><strong>% Portes manipulées :</strong> <span>{{ globalStats.doorsUsedPercent }}%</span></p>
-            @if(globalStats.flagHolders.length !== 0) {
+            @if(globalStats.flagHolders.length) {
                 <p><strong>Nombre de joueurs ayant détenu le drapeau :</strong> <span>{{ globalStats.flagHolders.length }}</span></p>
             }
         </div>

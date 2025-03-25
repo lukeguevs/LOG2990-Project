@@ -82,6 +82,30 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             const room = this.gameRoomService.rooms.get(payload.roomId);
 
             if (room && room.players.length > 0) {
+                room.startTime = new Date();
+                room.globalStats = {
+                    duration: 0,
+                    totalTurns: 1,
+                    tilesVisited: [],
+                    tilesVisitedPercentage: 0,
+                    doorsUsed: [],
+                    doorsUsedPercent: 0,
+                    flagHolders: [],
+                };
+                room.players.forEach((p) => {
+                    p.playerStats = {
+                        nCombats: 0,
+                        nEvasions: 0,
+                        nVictories: 0,
+                        nDefeats: 0,
+                        hpLost: 0,
+                        hpDealt: 0,
+                        nItemsCollected: 0,
+                        tilesVisited: [],
+                        tilesVisitedPercentage: 0,
+                    };
+                });
+
                 const player = this.turnService.setFirstTurn(payload.roomId, room.players);
 
                 this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);

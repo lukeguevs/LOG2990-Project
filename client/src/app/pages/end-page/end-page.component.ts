@@ -59,7 +59,15 @@ export class EndPageComponent implements OnInit, OnDestroy {
     private setupEventListener() {
         this.socketService.on<{ players: Player[]; globalStats: GlobalStats }>(ActiveGameEvents.GameEnded, (result) => {
             this.players = result.players ?? [];
-            this.globalStats = result.globalStats;
+            this.globalStats = result.globalStats ?? {
+                duration: 0,
+                totalTurns: 0,
+                doorsUsed: [],
+                doorsUsedPercent: 0,
+                tilesVisited: [],
+                tilesVisitedPercentage: 0,
+                flagHolders: [],
+            };
             this.formattedDuration = this.formatTime(this.globalStats.duration) ?? '';
         });
     }

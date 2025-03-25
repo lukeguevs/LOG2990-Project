@@ -7,7 +7,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 import { CombatResults } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, Player } from '@common/interfaces';
+import { CombatUpdate, Grid, Player } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
@@ -39,7 +39,7 @@ export class GameOverService {
         return this._winnerSubject.asObservable();
     }
 
-    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
+    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player, roomId: string, grid: Grid) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
             if (this._isVictory) return;
             this.resetGameOverState();
@@ -62,10 +62,13 @@ export class GameOverService {
                 this.activeGridService.deselectPlayer();
                 this.turnService.freezeTurn();
                 setTimeout(() => {
-                    this.socketService.disconnect();
+                    this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
+                        roomId,
+                        grid,
+                    });
+                    this.router.navigate(['/end']);
                     this.resetGameOverState();
                     this._isVictory = false;
-                    this.router.navigate(['/end']);
                 }, SNACKBAR_TIME);
             }
             return;
