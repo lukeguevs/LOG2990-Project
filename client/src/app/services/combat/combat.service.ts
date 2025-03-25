@@ -4,7 +4,6 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { SNACKBAR_TIME } from '@common/constants';
 import { Actions, CombatResults } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, CombatUpdate, GameDisconnect, Player, PlayerAction } from '@common/interfaces';
@@ -178,11 +177,11 @@ export class CombatService implements OnDestroy {
             if (isPlayerInGame) {
                 if ((winner.victories as number) <= 2) {
                     if (this.playerService.player.id === winner.id) {
-                        setTimeout(() => this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT'), SNACKBAR_TIME);
+                        this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
                     } else {
-                        setTimeout(() => this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`), SNACKBAR_TIME);
+                        this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
                     }
-                    setTimeout(async () => await this.checkTurn(data), SNACKBAR_TIME);
+                    await this.checkTurn(data);
                     if (this.actionService.hasActionLeftSubject.getValue()) {
                         this.actionService.hasActionLeftSubject.next(false);
                     }
