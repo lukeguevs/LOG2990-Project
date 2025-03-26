@@ -62,7 +62,7 @@ export class TurnService {
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
         this.gameRoomService.rooms.set(roomId, room);
 
-        if (room.players.filter((player) => !player.type).length === 0 && room.players.length <= 1) {
+        if (room.players.length <= 1) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
