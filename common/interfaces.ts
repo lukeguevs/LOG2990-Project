@@ -289,3 +289,8 @@ export interface GlobalStats {
     doorsUsedPercent: number;
     flagHolders: Player[];
 }
+
+export interface GameStats {
+    players: Player[];
+    globalStats: GlobalStats;
+}

@@ -7,20 +7,21 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 import { CombatResults } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, Grid, Player } from '@common/interfaces';
+import { CombatUpdate, GameStats, GlobalStats, Grid, Player } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GameOverService {
+    gameStats: GameStats;
     private _isVictory: boolean = false;
     private _gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
     private _winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
 
     constructor(
-        private router: Router,
         private socketService: SocketService,
+        private router: Router,
         private alertService: AlertService,
         private turnService: TurnService,
         private activeGridService: ActiveGridService,
@@ -29,6 +30,13 @@ export class GameOverService {
     init() {
         this.listenForNoMorePlayers();
         this.listenForWinner();
+        this.listenForGameEnded();
+    }
+
+    cleanup() {
+        this.turnOffListeners();
+        this.socketService.disconnect();
+        this.resetGameOverState();
     }
 
     getGameOverStatus() {
@@ -52,6 +60,10 @@ export class GameOverService {
 
         if (isGameOver === ActiveGameEvents.CombatUpdate && winner?.victories) {
             if (winner.victories >= WINNING_CONDITION) {
+                this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
+                    roomId,
+                    grid,
+                });
                 this._isVictory = true;
                 this.turnService.removeListeners();
                 if (currentPlayer.id === winner.id) {
@@ -61,15 +73,8 @@ export class GameOverService {
                 }
                 this.activeGridService.deselectPlayer();
                 this.turnService.freezeTurn();
-                setTimeout(() => {
-                    this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
-                        roomId,
-                        grid,
-                    });
-                    this.router.navigate(['/end']);
-                    this.resetGameOverState();
-                    this._isVictory = false;
-                }, SNACKBAR_TIME);
+                this.resetGameOverState();
+                this._isVictory = false;
             }
             return;
         }
@@ -78,6 +83,7 @@ export class GameOverService {
     turnOffListeners() {
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.NoMorePlayers);
+        this.socketService.off(ActiveGameEvents.GameEnded)
     }
 
     private resetGameOverState() {
@@ -99,5 +105,30 @@ export class GameOverService {
                 this._gameOverSubject.next(ActiveGameEvents.CombatUpdate);
             }
         });
+    }
+
+    private listenForGameEnded() {
+        this.socketService.on<GameStats>(ActiveGameEvents.GameEnded, (data) => {
+            this.gameStats = {
+                players: data.players || [],
+                globalStats: this.sanitizeGlobalStats(data.globalStats)
+            };
+            setTimeout(() => {
+                localStorage.setItem('gameStats', JSON.stringify(this.gameStats));
+                this.router.navigate(['/end']);
+            }, SNACKBAR_TIME);
+        });
+    }
+
+    private sanitizeGlobalStats(globalStats?: Partial<GlobalStats>): GlobalStats {
+        return {
+            duration: globalStats?.duration || 0,
+            totalTurns: globalStats?.totalTurns || 0,
+            doorsUsed: globalStats?.doorsUsed || [],
+            doorsUsedPercent: globalStats?.doorsUsedPercent || 0,
+            tilesVisited: globalStats?.tilesVisited || [],
+            tilesVisitedPercentage: globalStats?.tilesVisitedPercentage || 0,
+            flagHolders: globalStats?.flagHolders || [],
+        };
     }
 }

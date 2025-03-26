@@ -66,18 +66,18 @@ export class GameLogicGateway {
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
         const room = this.gameRoomService.rooms.get(data.roomId);
-        if (!room || !room.players) return;
-        const movingPlayer = room.players.find((player) => player.id === data.player.id);
+        const movingPlayer = data.player;
+        const playerInRoom = this.gameRoomService.getPlayers(data.roomId).find((player) => player.id === movingPlayer.id);
         let nextPosition;
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
 
         for (let i = 0; i < data.path.positions.length; i++) {
-            if (!room || !room.players || !movingPlayer) return;
+            if (!room || !playerInRoom) return;
 
             nextPosition = data.path.positions[i];
-            const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
             const tile = data.grid.board[nextPosition.x][nextPosition.y];
+            const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
             movingPlayer.position = prevPosition;
 
             if (!nextPosition || !prevPosition) return;
@@ -88,10 +88,9 @@ export class GameLogicGateway {
             await this.movementService.delay(MOVEMENT_DELAY);
 
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
-            
             movingPlayer.position = nextPosition;
-            this.activeGameService.setTilesVisitedPercentage(room, movingPlayer, nextPosition, data.grid);
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+            this.activeGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition, data.grid);
 
             if (tile.item.name !== '' && !tile.item.name.includes('StartingPoint')) {
                 // if (tile.item.name.includes('Flag')) {
@@ -99,11 +98,15 @@ export class GameLogicGateway {
                 //         room.globalStats.flagHolders.push(movingPlayer);
                 //     }
                 // }
-                // movingPlayer.playerStats.nItemsCollected++;
+                playerInRoom.playerStats.nItemsCollected++;
                 break;
             }
         }
-
+        
+        if (playerInRoom) {
+            playerInRoom.position = nextPosition;
+        }
+        
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 

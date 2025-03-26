@@ -131,7 +131,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             this._combatActionSubscription.unsubscribe();
         }
         this.turnService.ngOnDestroy();
-        this.gameOverService.turnOffListeners();
+        this.gameOverService.cleanup();
     }
 
     listenerStartCombat() {
