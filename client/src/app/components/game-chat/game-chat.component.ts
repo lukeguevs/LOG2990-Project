@@ -4,8 +4,6 @@ import { ChatService } from '@app/services/chat/chat.service';
 import { Message } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 import { DOM_DELAY } from '@common/constants';
-import test from 'node:test';
-
 @Component({
     selector: 'app-game-chat',
     imports: [FormsModule],

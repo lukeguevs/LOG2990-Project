@@ -104,6 +104,7 @@ describe('CombatService', () => {
             position: { x: 1, y: 1 },
             roomId: 'room1',
             isOpened: true,
+            player: MOCK_PLAYERS[0]
         });
     });
 
