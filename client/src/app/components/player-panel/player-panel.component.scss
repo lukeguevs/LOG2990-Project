@@ -12,7 +12,6 @@
     color: white;
     border: 2px solid white;
     border-radius: 3vmin;
-    overflow: hidden;
     width: 36vmin;
     height: 37vmin;
     display: flex;
@@ -73,7 +72,6 @@ h3 {
     flex-direction: column;
     gap: 1vmin;
     padding: 1vmin;
-    overflow: hidden; 
 }
 
 .inventory-item {
@@ -85,30 +83,38 @@ h3 {
     justify-content: center;
     border: 0.5vmin solid white;
     background-color: transparent;
+    cursor: pointer; 
 }
 
 .inventory-icon {
     width: 80%;
     height: 80%;
     object-fit: contain;
+    pointer-events: none; 
+    user-select: none; 
 }
 
 .tooltip {
     position: absolute;
-    bottom: 12vmin; 
+    bottom: 20%; 
     left: 50%;
     transform: translateX(-50%);
-    background-color: rgba(0, 0, 0, 0.75);
+    background-color: #ffcc00;
     color: white;
     padding: 1vmin 2vmin;
     border-radius: 1vmin;
-    white-space: nowrap;
+    white-space: normal;
+    width: max-content; 
+    max-width: 30vmin; 
+    min-width: 20vmin; 
     font-size: 1.8vmin;
     opacity: 0;
     transition: opacity 0.2s ease-in-out;
     pointer-events: none;
+    z-index: 1000;
+    margin-bottom: 5px; 
+    line-height: 1.4; 
 }
-
 
 .inventory-item:hover .tooltip {
     opacity: 1;
