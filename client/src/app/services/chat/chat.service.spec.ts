@@ -8,7 +8,7 @@ import { MOCK_PLAYERS } from '@common/constants.spec';
 import { newDate } from '@common/shared-utils';
 import { Observable } from 'rxjs';
 
-fdescribe('ChatService', () => {
+describe('ChatService', () => {
 let service: ChatService;
 let mockSocketService: jasmine.SpyObj<SocketService>;
 let mockPlayerService: jasmine.SpyObj<PlayerService>;
