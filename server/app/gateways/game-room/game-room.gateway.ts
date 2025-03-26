@@ -83,6 +83,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
 
             if (room && room.players.length > 0) {
                 room.startTime = new Date();
+                room.disconnectedPlayers = [];
                 room.globalStats = {
                     duration: 0,
                     totalTurns: 1,
