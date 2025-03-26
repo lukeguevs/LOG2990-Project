@@ -22,7 +22,7 @@ fdescribe('LogService', () => {
     // Create spy objects
     mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
     mockPlayerService = jasmine.createSpyObj('PlayerService', ['getPlayers'], {
-      player: mockPlayer1
+        player: mockPlayer1
     });
 
     const playersSubject = new BehaviorSubject<Player[]>(mockPlayers);
@@ -36,7 +36,7 @@ fdescribe('LogService', () => {
       ]
     });
 
-    service = TestBed.inject(LogService);
+      service = TestBed.inject(LogService);
     service.setupListeners(); 
   });
 
@@ -115,7 +115,8 @@ fdescribe('LogService', () => {
     });
   });
 
-  describe('handleCombatUpdate', () => {
+    describe('handleCombatUpdate', () => {
+    service['_areLogsFiltered'] = false;
     const mockCombatUpdate = (message: CombatResults, attackerId: string, defenderId: string) => ({
       message,
       gameState: {
@@ -146,7 +147,7 @@ fdescribe('LogService', () => {
       diceDefense: 3
     });
 
-    it('should handle ATTACK_DEFEATED with winner announcement', () => {
+      it('should handle ATTACK_DEFEATED with winner announcement', () => {
       const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
       service['handleCombatUpdate'](update);
       
@@ -250,44 +251,44 @@ fdescribe('LogService', () => {
             expect(logs.some(l => l.message?.message.includes('Mode débug'))).toBeTrue();
         });
     });
-    it('should handle CombatUpdate event', () => {
+    it('should handle CombatUpdate event and process different combat outcomes', () => {
+        const handleCombatUpdateSpy = spyOn(service as any, 'handleCombatUpdate').and.callThrough();
         const combatUpdateHandler = mockSocketService.on.calls.argsFor(5)[1] as (data: CombatUpdate) => void;
-        
         const combatUpdate: CombatUpdate = {
-            message: 'test',
+            message: CombatResults.ATTACK_NOT_DEFEATED,
             gameState: {
-              players: mockPlayers,
-              combat: {
-                attacker: 'player1',
-                  defender: 'player2',
-                turn: 'player1',
-                initialStats: {
-                    attacker: {
-                      life: 1,
-                      speed: 1,
-                      attack: 1,
-                      defense: 1,
-                    },
-                    defender: {
-                      life: 1,
-                      speed: 1,
-                      attack: 1,
-                      defense: 1,
+                players: mockPlayers,
+                combat: {
+                    attacker: mockPlayer1.id,
+                    defender: mockPlayer2.id,
+                    turn: mockPlayer1.id,
+                    initialStats: {
+                        attacker: {
+                            life: 10,
+                            speed: 5,
+                            attack: 3,
+                            defense: 2,
+                        },
+                        defender: {
+                            life: 10,
+                            speed: 4,
+                            attack: 2,
+                            defense: 3,
+                        }
                     }
-                }
                 },
-              },
-            damage: 1,
+            },
+            damage: 2,
             roomId: 'room1',
             diceAttack: 5,
             diceDefense: 3
         };
-    
         combatUpdateHandler(combatUpdate);
-      
-        expect(service['handleCombatUpdate']).toHaveBeenCalledWith(combatUpdate);
+    
+        expect(handleCombatUpdateSpy).toHaveBeenCalledWith(combatUpdate);
         
-      });
+
+    });
 });
 
   describe('createNewLog', () => {
