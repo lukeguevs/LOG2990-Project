@@ -88,13 +88,13 @@ export class GameLogicGateway {
 
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
                 player: movingPlayer,
-                nextPosition
+                nextPosition,
             });
 
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
             if (tile.item.name !== '' && !tile.item.name.includes('StartingPoint')) {
-               break;
+                break;
             }
         }
 
@@ -105,9 +105,8 @@ export class GameLogicGateway {
             playerInRoom.position = nextPosition;
         }
 
-        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {itemPosition: nextPosition, playerId :movingPlayer.id});
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, { itemPosition: nextPosition, playerId: movingPlayer.id });
     }
-
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: SocketPayload) {
