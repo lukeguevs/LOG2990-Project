@@ -51,7 +51,7 @@ export interface RoomData {
     playerMin: number;
     players: Player[];
     teams?: Player[][];
-    selectedAvatars: string[];
+    selectedAvatars: Map<string, string>;
     isLocked: boolean;
     isDebug?: boolean;
     currentTurn?: Player;

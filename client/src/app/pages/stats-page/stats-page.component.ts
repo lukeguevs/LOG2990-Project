@@ -24,7 +24,7 @@ export class StatsPageComponent implements OnInit, OnDestroy {
     avatars = AVATARS.map((avatar) => ({ ...avatar, isAvailable: true }));
     isValid: boolean = false;
     showUsernameInput: boolean = false;
-    private currentPlayerAvatar: string = '';
+    private currentPlayerAvatar: string;
     private initialSelectionMade = false;
 
     constructor(
@@ -44,11 +44,6 @@ export class StatsPageComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         this.socketService.off(GameRoomEvents.AvatarUpdate);
-        this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, {
-            roomId: this.playerService.roomId,
-            nextAvatar: '',
-            previousAvatar: this.currentPlayerAvatar,
-        });
     }
 
     onIsValidChange(isValid: boolean) {

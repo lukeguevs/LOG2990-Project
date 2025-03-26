@@ -38,9 +38,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
     }
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
-    handleAvatarUpdate(@MessageBody() payload: AvatarUpdate) {
+    handleAvatarUpdate(client: Socket, payload: AvatarUpdate) {
         if (payload.nextAvatar || payload.previousAvatar) {
-            this.gameRoomService.updateAvatar(payload);
+            this.gameRoomService.updateAvatar(payload, client.id);
         }
         this.broadcastAvatarUpdate(payload.roomId);
     }
@@ -142,7 +142,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const room = this.gameRoomService.rooms.get(roomId);
         if (room) {
             this.server.to(roomId).emit(GameRoomEvents.AvatarUpdate, {
-                selectedAvatars: Array.from(room.selectedAvatars),
+                selectedAvatars: Array.from(room.selectedAvatars.values()),
             });
         }
     }
