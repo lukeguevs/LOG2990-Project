@@ -6,7 +6,7 @@
                 <span id="time">{{ message.date }}</span>
             </div>
             <div id="message-text">
-                <span id="author">{{ message.player.name }} : </span>
+                <span id="author" [class.my-message]="isMyMessage(message)">{{ message.player.name }} : </span>
                 <span id="text">{{ message.message }}</span>
             </div>
         </div>
