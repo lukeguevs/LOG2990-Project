@@ -64,7 +64,6 @@ export class StatsPageComponent implements OnInit, OnDestroy {
         this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, {
             roomId: this.playerService.roomId,
             nextAvatar: avatar.name,
-            previousAvatar: this.currentPlayerAvatar,
         });
         this.currentPlayerAvatar = avatar.name;
         this.selectedAvatar = avatar;
@@ -99,7 +98,6 @@ export class StatsPageComponent implements OnInit, OnDestroy {
         this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, {
             roomId: this.playerService.roomId,
             nextAvatar: this.currentPlayerAvatar,
-            previousAvatar: '',
         });
     }
 

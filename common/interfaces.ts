@@ -286,5 +286,4 @@ export interface ItemUpdate {
 export interface AvatarUpdate extends SocketPayload {
     roomId: string;
     nextAvatar?: string;
-    previousAvatar?: string;
 }

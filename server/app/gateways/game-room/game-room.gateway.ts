@@ -39,7 +39,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
     }
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
     handleAvatarUpdate(client: Socket, payload: AvatarUpdate) {
-        if (payload.nextAvatar || payload.previousAvatar) {
+        if (payload.nextAvatar) {
             this.gameRoomService.updateAvatar(payload, client.id);
         }
         this.broadcastAvatarUpdate(payload.roomId);

@@ -8,7 +8,7 @@
     >Valider</button>
     <h2 class="page-title">Choisissez vos Stats</h2>
     <div class="image-container">
-        <img draggable='false' [src]="selectedAvatar.animation" alt="Character Image" class="character-image" />
+        <img draggable='false' [src]="selectedAvatar?.animation" alt="Character Image" class="character-image" />
         <app-player-name-selection
             class="username"
             [isVisible]="showUsernameInput"
@@ -22,7 +22,7 @@
         @for (avatar of avatars; track avatar.name) {
             <app-avatar-icon
                 [avatar]="avatar"
-                [isSelected]="selectedAvatar.name === avatar.name"
+                [isSelected]="selectedAvatar?.name === avatar.name"
                 [isAvailable]="avatar.isAvailable"
                 (selected)="onAvatarSelected(avatar)"
             ></app-avatar-icon>
