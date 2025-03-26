@@ -39,7 +39,7 @@ export class ChatService implements OnInit, OnDestroy{
         const payload: MessagePayload = {
             message: {
                 message: text,
-                date: newDate(),
+                time: newDate(),
                 player: this.playerService.player
             },
             roomId: this.playerService.roomId

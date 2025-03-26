@@ -59,7 +59,7 @@ export interface RoomData {
 }
 export interface Message {
     message: string;
-    date: string;
+    time: string;
     player: Player;
 }
 

@@ -140,7 +140,7 @@ export class LogService implements  OnDestroy{
         return {
             message: {
                 player: player1 as Player,
-                date: newDate(),
+                time: newDate(),
                 message: message
             },
             defendingPlayer: player2,
