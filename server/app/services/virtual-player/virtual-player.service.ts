@@ -1,9 +1,9 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { BoardCell, Grid, Path, Player } from '@common/interfaces';
 import { Actions, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { ModuleRef } from '@nestjs/core';
-import { COMBAT_TIME, MOVEMENT_DELAY, TURN_DELAY } from '@common/constants';
+import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { Position } from '@common/types';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
@@ -138,10 +138,14 @@ export class VirtualPlayerService implements OnModuleInit {
         }
     }
 
+    private canAffordMovement(player: Player, grid: Grid, position: Position): boolean {
+        const tile = grid.board[position.x][position.y];
+        const tileCost = TILE_COST.get(tile.tile) ?? 0;
+        return player.stats.speed >= tileCost;
+    }
     private async moveVirtualPlayer(roomId: string, player: Player, path: Path, grid: Grid) {
         let hasActionLeft = true;
         for (const nextPosition of path.positions) {
-            Logger.log(player.stats.speed);
             await this.movementService.delay(MOVEMENT_DELAY);
             const nextCell = grid.board[nextPosition.x][nextPosition.y];
 
@@ -154,16 +158,14 @@ export class VirtualPlayerService implements OnModuleInit {
                 hasActionLeft = false;
             }
 
-            if (player.stats.speed > 0) {
-                this.movementService.decreaseSpeed(player, grid, nextPosition);
-                this.emitPlayerPosition(roomId, player, nextPosition);
-                player.position = nextPosition;
-                Logger.log(player.position);
-            } else {
-                this.emitPlayerPosition(roomId, player, nextPosition);
-                player.position = nextPosition;
+            if (!this.canAffordMovement(player, grid, nextPosition)) {
                 break;
             }
+            if (player.position !== nextPosition) {
+                this.movementService.decreaseSpeed(player, grid, nextPosition);
+            }
+            this.emitPlayerPosition(roomId, player, nextPosition);
+            player.position = nextPosition;
         }
         await this.movementService.delay(MOVEMENT_DELAY);
         this.emitPlayerPosition(roomId, player, player.position);
