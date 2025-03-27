@@ -13,7 +13,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: center;    
+    justify-content: center;
     border: 1px solid #aaa;
     box-sizing: border-box;
     text-align: center;
@@ -98,31 +98,36 @@
 
 .tile.can-combat {
     cursor: pointer;
-    animation: flickerShadow 1s infinite; 
+    animation: flickerShadow 1s infinite;
 }
 
 .tile.is-door {
     cursor: pointer;
-    animation: flickerShadow 1s infinite; 
+    animation: flickerShadow 1s infinite;
 }
 
 .is-door:hover {
-    background-color: darkred; 
+    background-color: darkred;
 }
 
 @keyframes flickerShadow {
     0% {
-        box-shadow: 0 0 0 4px red; 
+        box-shadow: 0 0 0 4px red;
     }
     50% {
-        box-shadow: 0 0 0 2px transparent; 
+        box-shadow: 0 0 0 2px transparent;
     }
     100% {
-        box-shadow: 0 0 0 4px red; 
+        box-shadow: 0 0 0 4px red;
     }
 }
 
 .can-combat:hover {
-    background-color: darkred; 
+    background-color: darkred;
 }
 
+.is-flag-starting-point {
+    box-shadow: 0 0 10px 5px rgba(255, 0, 0, 0.7);
+
+    animation: flickerShadow 0.5s infinite alternate;
+}

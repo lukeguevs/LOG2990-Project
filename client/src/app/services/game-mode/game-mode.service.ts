@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { GameModes } from '@common/enums';
-import { Player, Team } from '@common/interfaces';
+import { GameModes, ItemTypes } from '@common/enums';
+import { Grid, Player, RoomData, Team } from '@common/interfaces';
 import { PlayerService } from '@app/services/player/player.service';
 
 @Injectable({
@@ -56,6 +56,21 @@ export class GameModeService {
 
     isPartOfOwnTeam(playerId: string) {
         return this._teams[this.getTeamNumber(playerId) - 1].isOwnTeam;
+    }
+
+    makeStartingPointGlow(row: number, col: number, grid: Grid, room?: RoomData) {
+        // let startingPoint: Position;
+        // for (const player of room.players) {
+        //     if (player.inventory) {
+        //         for (const item of player.inventory) {
+        //             if (item.includes(ItemTypes.FLAG)) {
+        //                 startingPoint = player.startingPoint;
+        //             }
+        //         }
+        //     }
+        // }
+        // return this.isCtf() && startingPoint.x === row && startingPoint.y === col;
+        return grid.board[row][col].item.name.includes(ItemTypes.STARTING_POINT);
     }
 
     isCtf() {

@@ -4,10 +4,10 @@ import { BoardCell, Item } from './interfaces';
 import { Position } from './types';
 
 export const DIRECTIONS: [number, number][] = [
-    [0, 1],  
-    [1, 0],   
-    [0, -1],  
-    [-1, 0],  
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
 ];
 
 export const isValidMove = (

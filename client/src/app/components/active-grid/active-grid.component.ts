@@ -103,26 +103,26 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     onTileDoubleClick(event: Position) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
-    
+
         if (this.actionService.isActionClicked && !this.activeGridService.isMoving) {
             this.activeGridService.deselectPlayer();
-    
+
             if (this.isDoor(x, y)) {
                 const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
                 this.actionService.sendToggledDoor({ x, y }, this.playerService.roomId, newState);
             } else {
                 const currentPlayerPosition = this.actionService.getPlayerPosition(this._grid) as Position;
-    
+
                 if (this.actionService.isAdjacent(currentPlayerPosition, { x, y }) && this.activeGridService.isOpposingPlayer(event)) {
                     this.actionService.isCombat = !!cell.canCombat;
                     this.startCombat();
                 }
             }
-    
+
             this.actionService.isActionClicked = false;
         }
     }
-    
+
 
     startCombat() {
         this.turnService.freezeTurn();
@@ -215,6 +215,10 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this.getAdjacentPlayers(rowIndex, colIndex) &&
             this.hasActionsLeft()
         );
+    }
+
+    makeStartingPointGlow(rowIndex: number, colIndex: number) {
+        return this.gameModeService.makeStartingPointGlow(rowIndex, colIndex, this._grid);
     }
 
     private openInfo(data: string, event: MouseEvent) {
