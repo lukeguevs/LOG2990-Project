@@ -65,29 +65,34 @@ export class GameLogicGateway {
 
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
-        const room = this.gameRoomService.rooms.get(data.roomId);
         const movingPlayer = data.player;
-        const playerInRoom = this.gameRoomService.getPlayers(data.roomId).find((player) => player.id === movingPlayer.id);
+        let playerInRoom;
         let nextPosition;
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
 
         for (let i = 0; i < data.path.positions.length; i++) {
-            if (!room || !playerInRoom) return;
+            const room = this.gameRoomService.rooms.get(data.roomId);
+            if (!room) return;
+            playerInRoom = room.players.find((player) => player.id === movingPlayer.id);
 
             nextPosition = data.path.positions[i];
             const tile = data.grid.board[nextPosition.x][nextPosition.y];
             const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
             movingPlayer.position = prevPosition;
 
-            if (!nextPosition || !prevPosition) return;
-
             if (nextPosition.x > prevPosition.x) movingPlayer.lastDirection = Directions.RIGHT;
             else if (nextPosition.x < prevPosition.x) movingPlayer.lastDirection = Directions.LEFT;
 
             await this.movementService.delay(MOVEMENT_DELAY);
 
+            if (!room || !playerInRoom) {
+                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: movingPlayer.id });
+                break;
+            }
+            
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
+            
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
             this.activeGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition, data.grid);
