@@ -30,6 +30,13 @@ export enum ActiveGameEvents {
     GameEnded = 'gameEnded',
 }
 
+export enum ChatEvents{
+    SendMessage = 'sendMessage',
+    GiveMessages = 'GiveMessages',
+    RetrieveMessages = 'RetrieveMessages',
+    ReceiveMessage = 'receiveMessage'
+}
+
 export enum TimerEvents{
     StartTimer = 'start-timer',
     StopTimer = 'stop-timer',

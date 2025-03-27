@@ -182,6 +182,12 @@ input {
     text-align: center !important;
 }
 
+:root {
+    --chat-width: 40vmin;
+    --chat-height: 20vmin;
+    --placeholder-font-size: 1vmin;
+}
+
 
 .label {
     display: block;

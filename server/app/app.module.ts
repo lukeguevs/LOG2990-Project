@@ -16,7 +16,8 @@ import { CombatService } from './services/combat-logic/combat-logic.service';
 import { MovementService } from './services/movement-logic/movement-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
 import { ActiveGameService } from './services/active-game/active-game.service';
-
+import { ChatGateWay } from './gateways/chat/chat.gateway';
+import { ChatService } from './services/chat/chat.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -40,6 +41,7 @@ import { ActiveGameService } from './services/active-game/active-game.service';
         GameRoomService,
         StartGameService,
         GameLogicGateway,
+        ChatGateWay,
         TimerService,
         TimerGateway,
         CombatService,
@@ -47,6 +49,7 @@ import { ActiveGameService } from './services/active-game/active-game.service';
         DebugService,
         MovementService,
         ActiveGameService,
+        ChatService,
     ],
 })
 export class AppModule {}
