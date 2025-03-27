@@ -7,7 +7,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { DEBOUNCE_TIME, ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
-import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
+import { Actions, Directions, ItemId, ItemTypes, TileTypes } from '@common/enums';
 import { Grid } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subject, Subscription, takeUntil } from 'rxjs';
@@ -49,7 +49,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     isTeamMember(rowIndex: number, colIndex: number): boolean {
         const player = this.grid?.board[rowIndex][colIndex]?.player;
-        if (player && this.gameModeService.isCtf()){
+        if (player && this.gameModeService.isCtf()) {
             return this.gameModeService.isPartOfOwnTeam(player.id);
         }
         return false;
@@ -123,7 +123,6 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         }
     }
 
-
     startCombat() {
         this.turnService.freezeTurn();
         this.actionService.sendCombatInit(this.playerService.roomId, this.playerService.player, Actions.START_COMBAT);
@@ -154,7 +153,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     getItemImage(itemName: string): string {
-        if(itemName.includes('StartingPoint')){
+        if (itemName.includes(ItemTypes.STARTING_POINT)) {
             return ITEM_IMAGE_MAP[ItemId.ITEM_STARTING_POINT_RED];
         }
         return ITEM_IMAGE_MAP[itemName as ItemId];
