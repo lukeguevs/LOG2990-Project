@@ -102,8 +102,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.CONDITIONAL,
                 items: [
                     [
-                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Si vous avez 3 Vies ou moins, vous avez +2 attaque' },
-                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: "Si vous avez moins que 2 Vies, votre adversaire ne peut pas faire plus qu'un dégat à la fois" },
+                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Si vous avez 3 Vies ou moins vous avez +2 attaque' },
+                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: "Si vous avez moins que 2 Vies votre adversaire ne peut pas faire plus qu'un dégat à la fois" },
                     ],
                 ],
             },
