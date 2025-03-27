@@ -21,7 +21,7 @@ import { TimeService } from '@app/services/time/time.service';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { ActionService } from '@app/services/action/action.service';
 import { TurnService } from '@app/services/turn/turn-service'
-import { ChatService } from '@app/service/chat/chat.service'
+import { ChatService } from '@app/services/chat/chat.service'
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
