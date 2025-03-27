@@ -49,7 +49,6 @@ export class LogService implements  OnDestroy{
         }
 
         const playerId = this.playerService?.player?.id;
-        if (!playerId) return;
 
         this._logs.next(
             this._allLogs.filter(log => 
@@ -72,10 +71,8 @@ export class LogService implements  OnDestroy{
 
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
             const quittingPlayer = this._remainingPlayers.value.find(player => player.id === data.playerId);
-            if (!quittingPlayer) return;
-
             this._remainingPlayers.next(data.remainingPlayers as Player[]);
-            this.addLog(this.createNewLog(`${quittingPlayer.name} s'est déconnecté.`, quittingPlayer));
+            this.addLog(this.createNewLog(`${quittingPlayer?.name} s'est déconnecté.`, quittingPlayer));
         });
 
         this.socketService.on<ToggleDoor>(ActiveGameEvents.DoorUpdate, (data) => {
@@ -95,10 +92,10 @@ export class LogService implements  OnDestroy{
     }
 
     private handleCombatUpdate(combat: CombatUpdate): void {
+        const players = combat.gameState?.players;
+        if (!players) return;
         const attacker = combat.gameState?.players.find(player => combat.gameState?.combat?.attacker === player.id) as Player;
         const defender = combat.gameState?.players.find(player => combat.gameState?.combat?.defender === player.id) as Player;
-        const players = combat.gameState?.players ?? [];
-        const logs: Log[] = [...this._logs.value];
 
     
         switch (combat.message) {
@@ -133,7 +130,6 @@ export class LogService implements  OnDestroy{
                 this.addLog(this.createNewLog(`${attacker.name} n'a pas pu fuir ${defender.name}!`, players[0], players[1]));
                 break;
         }
-        this._logs.next(logs);
     }
     
     private createNewLog(message: string, player1: Player | undefined = undefined, player2: Player | undefined = undefined) : Log {

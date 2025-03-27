@@ -3,7 +3,7 @@
         @for (message of messages; track message) {
         <div class="message">
             <div class="message-info">
-                <span id="time">{{ message.date }}</span>
+                <span id="time">{{ message.time }}</span>
             </div>
             <div id="message-text">
                 <span id="author" [class.my-message]="isMyMessage(message)">{{ message.player.name }} : </span>
