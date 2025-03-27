@@ -1,15 +1,15 @@
     import { TestBed } from '@angular/core/testing';
-    import { SocketService } from '@app/services/socket/socket.service';
-    import { MOCK_PLAYERS } from '@common/constants.spec';
-    import { CombatResults } from '@common/enums';
-    import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
-    import { CombatUpdate, DebugResponse, GameDisconnect, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
-    import { BehaviorSubject, Observable } from 'rxjs';
-    import { take } from 'rxjs/operators';
-    import { PlayerService } from '../player/player.service';
-    import { LogService } from './log.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { MOCK_PLAYERS } from '@common/constants.spec';
+import { CombatResults } from '@common/enums';
+import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
+import { CombatUpdate, DebugResponse, GameDisconnect, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { PlayerService } from '../player/player.service';
+import { LogService } from './log.service';
 
-    fdescribe('LogService', () => {
+    describe('LogService', () => {
     let service: LogService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
@@ -148,34 +148,43 @@
         });
     });
 
-        describe('handleCombatUpdate', () => {        
+    describe('handleCombatUpdate', () => {   
+        
+        it("should return if combat has ended", () => {
+                service['_hasCombatEnded'] = true;
+                const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
+                const result = service['handleCombatUpdate'](update);
+                expect(result).toBe(undefined);
+
+            });
 
         it("should return if players don't exist", () => {
-            const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, '1', '2');
-            update.gameState.players = undefined as any;
-            const result = service['handleCombatUpdate'](update);
-            expect(result).toBe(undefined);
+            service['_hasCombatEnded'] = false;
+                const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, '1', '2');
+                update.gameState.players = undefined as any;
+                const result = service['handleCombatUpdate'](update);
+                expect(result).toBe(undefined);
 
-        })
-        it('should handle ATTACK_DEFEATED with winner announcement', () => {
-        
-        const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
-        service['handleCombatUpdate'](update);
-        
-        service.logs.subscribe(logs => {
-            expect(logs.some(l => l.message?.message.includes('a gagné'))).toBeTrue();
-        });
-        });
+            });
+            it('should handle ATTACK_DEFEATED with winner announcement', () => {
+            
+            const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
+            service['handleCombatUpdate'](update);
+            
+            service.logs.subscribe(logs => {
+                expect(logs.some(l => l.message?.message.includes('a gagné'))).toBeTrue();
+            });
+            });
 
-        it('should handle ATTACK_NOT_DEFEATED with attack log', () => {
-        const update = mockCombatUpdate(CombatResults.ATTACK_NOT_DEFEATED, mockPlayer1.id, mockPlayer2.id);
-        service['handleCombatUpdate'](update);
-        
-        service.logs.subscribe(logs => {
-            expect(logs.some(l => l.message?.message.includes('a attaqué'))).toBeTrue();
-            expect(logs.some(l => l.message?.message.includes('roulé un'))).toBeTrue();
+            it('should handle ATTACK_NOT_DEFEATED with attack log', () => {
+            const update = mockCombatUpdate(CombatResults.ATTACK_NOT_DEFEATED, mockPlayer1.id, mockPlayer2.id);
+            service['handleCombatUpdate'](update);
+            
+            service.logs.subscribe(logs => {
+                expect(logs.some(l => l.message?.message.includes('a attaqué'))).toBeTrue();
+                expect(logs.some(l => l.message?.message.includes('roulé un'))).toBeTrue();
+            });
         });
-    });
 
         it('should handle ESCAPE_SUCCEEDED with escape logs', () => {
         const update = mockCombatUpdate(CombatResults.ESCAPE_SUCCEEDED, mockPlayer1.id, mockPlayer2.id);
@@ -185,16 +194,28 @@
             expect(logs.some(l => l.message?.message.includes('tente de fuir'))).toBeTrue();
             expect(logs.some(l => l.message?.message.includes('a fui'))).toBeTrue();
         });
+        update.gameState.combat.attacker = mockPlayer2.id;
+        update.gameState.combat.defender = MOCK_PLAYERS[2].id;
+        update.gameState.players = [mockPlayer2, MOCK_PLAYERS[2]];
+        const result = service['handleCombatUpdate'](update);
+        expect(result).toBe(undefined);
+            
         });
 
         it('should handle ESCAPE_FAILED with escape logs', () => {
         const update = mockCombatUpdate(CombatResults.ESCAPE_FAILED, mockPlayer1.id, mockPlayer2.id);
-        service['handleCombatUpdate'](update);
+            service['handleCombatUpdate'](update);
+            
         
         service.logs.subscribe(logs => {
             expect(logs.some(l => l.message?.message.includes('tente de fuir'))).toBeTrue();
             expect(logs.some(l => l.message?.message.includes('pas pu fuir'))).toBeTrue();
         });
+            update.gameState.combat.attacker = mockPlayer2.id;
+            update.gameState.combat.defender = MOCK_PLAYERS[2].id;
+            update.gameState.players = [mockPlayer2, MOCK_PLAYERS[2]];
+            const result = service['handleCombatUpdate'](update);
+            expect(result).toBe(undefined);
         });
         
         it('should not add logs for combat updates not involving current player', () => {
