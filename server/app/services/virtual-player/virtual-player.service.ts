@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { BoardCell, Grid, Path, Player } from '@common/interfaces';
 import { Actions, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
@@ -11,7 +11,7 @@ import { ActiveGameEvents } from '@common/gateway-events';
 import { TimerService } from '@app/services/time/time.service';
 
 const MILLISECOND_MULTIPLIER = 1000;
-const THINKING_TIME = 5000;
+const THINKING_TIME = 8000;
 const ATTACK_DECISION_TIME = 200;
 
 @Injectable()
@@ -128,39 +128,46 @@ export class VirtualPlayerService implements OnModuleInit {
             return;
         }
 
-        await this.moveVirtualPlayer(roomId, player, target, originalGrid);
+        const hasActionLeft = await this.moveVirtualPlayer(roomId, player, target, originalGrid);
 
         const adjacentPlayer = this.checkAdjacentPlayers(player, originalGrid, players);
-        if (adjacentPlayer) {
-            this.handleCombatEncounter(roomId, player, adjacentPlayer);
+        if (adjacentPlayer && hasActionLeft) {
+            await this.handleCombatEncounter(roomId, player, adjacentPlayer);
         } else {
             this.gameLogicGateway.handleEndTurn({ roomId });
         }
     }
 
     private async moveVirtualPlayer(roomId: string, player: Player, path: Path, grid: Grid) {
+        let hasActionLeft = true;
         for (const nextPosition of path.positions) {
+            Logger.log(player.stats.speed);
+            await this.movementService.delay(MOVEMENT_DELAY);
             const nextCell = grid.board[nextPosition.x][nextPosition.y];
 
             if (nextCell.tile === TileTypes.DOOR) {
-                this.doorAction(roomId, nextPosition);
+                await this.doorAction(roomId, nextPosition);
                 grid.board[nextPosition.x][nextPosition.y] = {
                     ...nextCell,
                     tile: TileTypes.OPENED_DOOR,
                 };
+                hasActionLeft = false;
             }
 
-            this.movementService.decreaseSpeed(player, grid, nextPosition);
             if (player.stats.speed > 0) {
-                await this.movementService.delay(MOVEMENT_DELAY);
+                this.movementService.decreaseSpeed(player, grid, nextPosition);
                 this.emitPlayerPosition(roomId, player, nextPosition);
                 player.position = nextPosition;
+                Logger.log(player.position);
             } else {
+                this.emitPlayerPosition(roomId, player, nextPosition);
+                player.position = nextPosition;
                 break;
             }
         }
-        this.emitPlayerPosition(roomId, player, player.position);
         await this.movementService.delay(MOVEMENT_DELAY);
+        this.emitPlayerPosition(roomId, player, player.position);
+        return hasActionLeft;
     }
 
     private emitPlayerPosition(roomId: string, player: Player, position: Position) {
@@ -170,8 +177,9 @@ export class VirtualPlayerService implements OnModuleInit {
         });
     }
 
-    private handleCombatEncounter(roomId: string, attacker: Player, defender: Player) {
+    private async handleCombatEncounter(roomId: string, attacker: Player, defender: Player) {
         this.timeService.stopTimer({ roomId, isCombat: true });
+        await this.movementService.delay(MOVEMENT_DELAY);
         this.combatAction(roomId, attacker, defender);
         this.timeService.startTimer({ roomId, startValue: COMBAT_TIME, isCombat: true }, this.gameLogicGateway.server);
     }
@@ -185,7 +193,8 @@ export class VirtualPlayerService implements OnModuleInit {
         });
     }
 
-    private doorAction(roomId: string, doorPosition: Position) {
+    private async doorAction(roomId: string, doorPosition: Position) {
+        await this.movementService.delay(MOVEMENT_DELAY);
         this.gameLogicGateway.handleDoorToggle({ roomId, position: doorPosition, isOpened: true });
     }
 

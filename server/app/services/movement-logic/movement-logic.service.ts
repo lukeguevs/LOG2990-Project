@@ -131,14 +131,12 @@ export class MovementService {
     }
 
     private getNextTile(queue: QueueItem[]): QueueItem | undefined {
-        // Sort by cost, then path length, then turns
         queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
         return queue.shift();
     }
 
     private getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
         if (allPaths.length > 0) {
-            // Find the path with lowest cost, then shortest length, then fewest turns
             allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
             return { path: allPaths[0], reachableTiles };
         }

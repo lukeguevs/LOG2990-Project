@@ -14,12 +14,12 @@ import { Position } from '@common/types';
 export class ItemService {
     private _mode: string;
     private _mapSize: number;
-    inventoryPopUp =  new EventEmitter<void>();
+    inventoryPopUp = new EventEmitter<void>();
 
     constructor(
-        private playerService:PlayerService,
-        private socketService: SocketService
-    ){}
+        private playerService: PlayerService,
+        private socketService: SocketService,
+    ) {}
 
     get mapSize(): number {
         return this._mapSize;
@@ -34,26 +34,30 @@ export class ItemService {
         this._mode = mode;
     }
 
-
     pickUpItem(position:Position, grid:Grid): void {
+        if (!position) return;
         const tile = grid.board[position.x][position.y];
-        if (tile.item.name != '' && !tile.item.name.includes('StartingPoint')) {
-            if(this.playerService.canAddToInventory()){
+        if (tile.item.name && !tile.item.name.includes('StartingPoint')) {
+            if (this.playerService.canAddToInventory()) {
                 const itemId = tile.item.name as ItemId;
-                const item  = createItem(itemId, tile.item.description);
-                this.playerService.addItemToInventory(item); 
-                tile.item.name = ''; 
-            }else{
+                const item = createItem(itemId, tile.item.description);
+                this.playerService.addItemToInventory(item);
+                tile.item.name = '';
+            } else {
                 const itemId = tile.item.name as ItemId;
-                const item  = createItem(itemId, tile.item.description);
-                this.playerService.addItemToInventory(item); 
+                const item = createItem(itemId, tile.item.description);
+                this.playerService.addItemToInventory(item);
                 this.inventoryPopUp.emit();
             }
         }
     }
 
-    itemSwapped(itemId:ItemId) {
-        this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemSwapped, { roomId: this.playerService.roomId, playerId: this.playerService.player.id, itemId: itemId });
+    itemSwapped(itemId: ItemId) {
+        this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemSwapped, {
+            roomId: this.playerService.roomId,
+            playerId: this.playerService.player.id,
+            itemId,
+        });
     }
 
     onSwappedItem(grid: Grid): void {
@@ -63,23 +67,23 @@ export class ItemService {
                     const cell = grid.board[x][y];
                     if (cell.player && cell.player?.id === data.playerId) {
                         cell.item.name = data.itemId as string;
-                        return;  
+                        return;
                     }
                 }
             }
         });
     }
-    
-    onItemPickedUp(grid:Grid){
+
+    onItemPickedUp(grid: Grid) {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving,(data)=>{
             const itemPosition = data.itemPosition as Position;
-            if(!grid.board[itemPosition.x][itemPosition.y].item.name.includes('StartingPoint')){
-                if(this.playerService.player.id === data.playerId){
-                    this.pickUpItem({x:itemPosition.x, y:itemPosition.y},grid)
+            if (itemPosition && !grid.board[itemPosition.x][itemPosition.y].item.name.includes('StartingPoint')) {
+                if (this.playerService.player.id === data.playerId) {
+                    this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }
                 grid.board[itemPosition.x][itemPosition.y].item.name = '';
             }
-        })
+        });
     }
 
     filterItemsByMapSize(items: Item[][]): Item[][] {

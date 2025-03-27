@@ -198,7 +198,7 @@ export class CombatService implements OnDestroy {
 
     async checkTurn(data: CombatUpdate) {
         const currentTurn = (await firstValueFrom(this.turnService.getCurrentTurn())) as Player;
-        if (data.gameState?.players[0]?.id !== currentTurn.id) {
+        if (data.gameState?.players[0]?.id !== currentTurn?.id) {
             this.turnService.nextTurn();
         }
     }
