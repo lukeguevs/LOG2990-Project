@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { BoardCell, Grid, Path, Player } from '@common/interfaces';
+import { BoardCell, Grid, ItemCell, Path, Player } from '@common/interfaces';
 import { Actions, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { ModuleRef } from '@nestjs/core';
@@ -9,6 +9,7 @@ import { Position } from '@common/types';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { TimerService } from '@app/services/time/time.service';
+import { pluralize } from 'mongoose';
 
 const MILLISECOND_MULTIPLIER = 1000;
 const THINKING_TIME = 8000;
@@ -36,8 +37,13 @@ export class VirtualPlayerService implements OnModuleInit {
                     const players = this.gameRoomService.getPlayers(roomId);
                     const grid = this.gameRoomService.rooms.get(roomId).map;
                     player.stats.speed = player.stats.maxSpeed;
-
-                    await this.seekPlayers(roomId, player, grid, players);
+                    if(player.type === VirtualPlayerTypes.AGRESSIVE)
+                        await this.seekPlayers(roomId, player, grid, players);
+                    else {
+                        const findingItems = await this.seekItems(roomId, player, grid);
+                        if (!findingItems)
+                            await this.seekPlayers(roomId, player, grid, players);
+                    }
                 } catch (error) {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
@@ -92,6 +98,18 @@ export class VirtualPlayerService implements OnModuleInit {
         return positions;
     }
 
+    private getItemPositions(grid: Grid) {
+        const positions: Position[] = [];
+        for (let x = 0; x < grid.board.length; x++) {
+            for (let y = 0; y < grid.board[x].length; y++) {
+                if (grid.board[x][y].item.name && grid.board[x][y].item.description) {
+                    positions.push({ x, y });
+                }
+            }
+        }
+        return positions;
+    }
+
     private findNearestPath(sourcePlayer: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
         if (!sourcePlayer.position || targetPositions.length === 0) return undefined;
         let nearestPath: Path | undefined;
@@ -115,8 +133,28 @@ export class VirtualPlayerService implements OnModuleInit {
                 }
             }
         }
-
         return nearestPath;
+    }
+
+    private async seekItems(roomId: string, player: Player, originalGrid: Grid) {
+        const itemPositions = this.getItemPositions(originalGrid);
+        const target = this.findNearestPath(player, originalGrid, itemPositions);
+
+        if (!target || target.positions.length === 0) {
+            return false;
+        }
+
+        const hasActionLeft = await this.moveVirtualPlayer(roomId, player, target, originalGrid);
+        const adjacentItem = this.checkAdjacentItems(player, originalGrid);
+
+        if (adjacentItem && hasActionLeft) {
+            
+        }
+
+        else {
+            this.gameLogicGateway.handleEndTurn({ roomId });
+        }
+
     }
 
     private async seekPlayers(roomId: string, player: Player, originalGrid: Grid, players: Player[]) {
@@ -197,6 +235,12 @@ export class VirtualPlayerService implements OnModuleInit {
     private async doorAction(roomId: string, doorPosition: Position) {
         await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
         this.gameLogicGateway.handleDoorToggle({ roomId, position: doorPosition, isOpened: true });
+    }
+
+    private checkAdjacentItems(player: Player, grid: Grid) : ItemCell | undefined {
+        return this.checkAdjacentPositions(player.position, grid, (pos, cell) => {
+            return cell.item ? cell.item : undefined;
+        });
     }
 
     private checkAdjacentPlayers(player: Player, grid: Grid, players: Player[]): Player | undefined {
