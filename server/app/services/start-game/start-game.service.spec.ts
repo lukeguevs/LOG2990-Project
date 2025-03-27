@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { MOCK_ROOM_ID, MOCK_ROOMS } from '@app/constants/test-consts';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
@@ -21,8 +22,21 @@ describe('StartGameService', () => {
             getGameById: jest.fn(),
         } as unknown as BoardService;
 
+        const loggerMock = {
+            log: jest.fn(),
+            error: jest.fn(),
+            warn: jest.fn(),
+            debug: jest.fn(),
+            verbose: jest.fn(),
+        };
+
         const module: TestingModule = await Test.createTestingModule({
-            providers: [StartGameService, { provide: GameRoomService, useValue: gameRoom }, { provide: BoardService, useValue: boardService }],
+            providers: [
+                StartGameService,
+                { provide: GameRoomService, useValue: gameRoom },
+                { provide: BoardService, useValue: boardService },
+                { provide: Logger, useValue: loggerMock },
+            ],
         }).compile();
 
         service = module.get<StartGameService>(StartGameService);
@@ -80,6 +94,7 @@ describe('StartGameService', () => {
         expect(game.board[0][2].item.name).toBe('');
         expect(game.board[0][2].item.description).toBe('');
     });
+
     describe('shuffleArray', () => {
         it('should shuffle the array and maintain all elements', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers

@@ -1,14 +1,15 @@
 import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
 import { Directions, TileTypes } from './enums';
-import { Combat, Player, RoomData, Stats } from './interfaces';
+import { Combat, Player, RoomData, Stats, ToggleDoor } from './interfaces';
 import { Game } from './types';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
     export const ROOM_ID = 'room1';
     export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0} };
-    export const PLAYER_2: Player = { id: 'player2', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:1} };
+    export const PLAYER_2: Player = { id: 'player2', stats: { speed: 8,maxSpeed: 8, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:1} };
     export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:1} };
+    export const PLAYER_4: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: 0, isIceApplied: false, isHost: false, position:{x:0,y:1} };
     export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:0} };
     export const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars:[] };
     export const DEFAULT_ROOM_MOCK: RoomData = {
@@ -49,11 +50,11 @@ export const GAME_DATA = {
     gridSize: 10,
     board: [
         [
-            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
-            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
-            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
-            { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
-            { tile: TileTypes.ICE, item: { name: '', description: '' } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position:{x:0,y:0} },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position:{x:0,y:1}, },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position:{x:0,y:2} },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position:{x:0,y:3} },
+            { tile: TileTypes.ICE, item: { name: '', description: '' }, position:{x:0,y:4} },
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
             { tile: TileTypes.ICE, item: { name: '', description: '' } },
             { tile: TileTypes.DEFAULT, item: { name: '', description: '' } },
@@ -319,3 +320,8 @@ export const TIME_ABOVE_THRESHOLD = 6;
 export const MAX_PLAYERS_2 = Array.from(MAX_PLAYER.entries())[0][1];
 export const MAX_PLAYERS_4 = Array.from(MAX_PLAYER.entries())[1][1];
 export const MAX_PLAYERS_6 = Array.from(MAX_PLAYER.entries())[2][1];
+export const TOGGLE_DOOR_DATA: ToggleDoor = {
+        position: { x: 0, y: 0 },
+        isOpened: true,
+        roomId: '123',
+    };
