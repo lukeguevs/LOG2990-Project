@@ -30,7 +30,6 @@ export class GameLogicGateway {
     handlePlayerAction(@MessageBody() data: PlayerAction) {
         this.logger.log(`Combat Started by: ${data.playerId}`);
         const result = this.combatService.handleStartCombat(data.playerId, data.roomId, data.target);
-        if (result.message === 'No target found') return;
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 

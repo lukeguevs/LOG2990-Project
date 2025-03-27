@@ -169,7 +169,6 @@ export class VirtualPlayerService implements OnModuleInit {
         this.emitPlayerPosition(roomId, player, player.position);
         return hasActionLeft;
     }
-
     private emitPlayerPosition(roomId: string, player: Player, position: Position) {
         this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.PlayerNextPosition, {
             player,
@@ -178,8 +177,8 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async handleCombatEncounter(roomId: string, attacker: Player, defender: Player) {
+        await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
         this.timeService.stopTimer({ roomId, isCombat: true });
-        await this.movementService.delay(MOVEMENT_DELAY);
         this.combatAction(roomId, attacker, defender);
         this.timeService.startTimer({ roomId, startValue: COMBAT_TIME, isCombat: true }, this.gameLogicGateway.server);
     }
@@ -194,13 +193,15 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async doorAction(roomId: string, doorPosition: Position) {
-        await this.movementService.delay(MOVEMENT_DELAY);
+        await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
         this.gameLogicGateway.handleDoorToggle({ roomId, position: doorPosition, isOpened: true });
     }
 
     private checkAdjacentPlayers(player: Player, grid: Grid, players: Player[]): Player | undefined {
         return this.checkAdjacentPositions(player.position, grid, (pos, cell) =>
-            cell.player && players.some((playerToFInd) => playerToFInd.id === cell.player?.id) ? cell.player : undefined,
+            cell.player && players.some((playerToFind) => playerToFind.id === cell.player?.id && cell.player?.id !== player.id)
+                ? cell.player
+                : undefined,
         );
     }
 
