@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, OnInit } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { ChatEvents } from '@common/gateway-events';
 import { Message, MessagePayload } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -9,20 +9,18 @@ import { newDate } from '@common/shared-utils';
 @Injectable({
     providedIn: 'root',
 })
-export class ChatService implements OnInit, OnDestroy {
+export class ChatService implements OnDestroy {
     private _messages = new BehaviorSubject<Message[]>([]);
 
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
-    ) {}
+    ) {
+        this.setupListeners();
+    }
 
     get messages(): Observable<Message[]> {
         return this._messages.asObservable();
-    }
-
-    ngOnInit() {
-        this.setupListeners();
     }
 
     isMyMessage(message: Message) {

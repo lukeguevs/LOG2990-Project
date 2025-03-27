@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { GameChatComponent } from '../game-chat/game-chat.component';
+import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { LogService } from '@app/services/logs/log.service';
 import { Log } from '@common/interfaces';
 import { Subscription } from 'rxjs';

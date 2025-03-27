@@ -35,18 +35,10 @@ describe('ChatService', () => {
         });
 
         service = TestBed.inject(ChatService);
-        service.ngOnInit();
     });
 
     it('should be created', () => {
         expect(service).toBeTruthy();
-    });
-
-    describe('ngOnInit', () => {
-        it('should set up socket listeners', () => {
-            expect(mockSocketService.on).toHaveBeenCalledWith(ChatEvents.GiveMessages, jasmine.any(Function));
-            expect(mockSocketService.on).toHaveBeenCalledWith(ChatEvents.ReceiveMessage, jasmine.any(Function));
-        });
     });
 
     describe('ngOnDestroy', () => {
@@ -121,7 +113,8 @@ describe('ChatService', () => {
 
         it('should append message when receiving ReceiveMessage', () => {
             const initialMessages = [mockMessage];
-            (service as unknown)._messages.next(initialMessages);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (service as any)._messages.next(initialMessages);
 
             const newMessage: Message = {
                 message: 'New message',

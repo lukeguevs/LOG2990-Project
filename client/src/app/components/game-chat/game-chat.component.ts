@@ -12,15 +12,14 @@ import { DOM_DELAY } from '@common/constants';
     standalone: true,
 })
 export class GameChatComponent implements OnInit, OnDestroy {
+    @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
     messages: Message[] = [];
     messageText: string = '';
     private _messagesSubscription = new Subscription();
-    @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
     constructor(private chatService: ChatService) {}
 
     ngOnInit(): void {
-        this.chatService.ngOnInit();
         setTimeout(() => {
             this.chatService.getMessages();
             this.scrollToBottom();
@@ -37,12 +36,6 @@ export class GameChatComponent implements OnInit, OnDestroy {
         return this.chatService.isMyMessage(message);
     }
 
-    private messagesListener() {
-        this._messagesSubscription = this.chatService.messages.subscribe((messages) => {
-            this.messages = messages;
-        });
-    }
-
     sendMessage(text: string) {
         if (text.length === 0) return;
         this.chatService.sendMessage(text);
@@ -57,5 +50,10 @@ export class GameChatComponent implements OnInit, OnDestroy {
                 container.scrollTop = container.scrollHeight;
             }, DOM_DELAY);
         }
+    }
+    private messagesListener() {
+        this._messagesSubscription = this.chatService.messages.subscribe((messages) => {
+            this.messages = messages;
+        });
     }
 }

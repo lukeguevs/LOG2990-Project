@@ -118,6 +118,7 @@ describe('LogService', () => {
         });
 
         it('should do nothing if no player is set', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             mockPlayerService.player = undefined as any;
             service.filterLogs();
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
@@ -148,6 +149,7 @@ describe('LogService', () => {
         it("should return if players don't exist", () => {
             service['_hasCombatEnded'] = false;
             const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, '1', '2');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             update.gameState.players = undefined as any;
             const result = service['handleCombatUpdate'](update);
             expect(result).toBe(undefined);
@@ -214,6 +216,7 @@ describe('LogService', () => {
 
     describe('socket event handlers', () => {
         it('should handle CombatUpdate event and process different combat outcomes', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const handleCombatUpdateSpy = spyOn(service as any, 'handleCombatUpdate').and.callThrough();
             const combatUpdateHandler = mockSocketService.on.calls.argsFor(0)[1] as (data: CombatUpdate) => void;
             const combatUpdate = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LogChatComponent } from './log-chat.component';
 import { LogService } from '@app/services/logs/log.service';
-import { GameChatComponent } from '../game-chat/game-chat.component';
+import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { Log } from '@common/interfaces';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 import { BehaviorSubject } from 'rxjs';
