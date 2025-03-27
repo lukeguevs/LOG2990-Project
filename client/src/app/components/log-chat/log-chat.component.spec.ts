@@ -7,6 +7,7 @@ import { MOCK_PLAYERS } from '@common/constants.spec';
 import { BehaviorSubject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { CommonModule } from '@angular/common';
 
 fdescribe('LogChatComponent', () => {
   let component: LogChatComponent;
@@ -24,15 +25,17 @@ fdescribe('LogChatComponent', () => {
 
     mockLogService = jasmine.createSpyObj<LogService>('LogService', 
       ['setupListeners', 'filterLogs', 'ngOnDestroy'],
-      { 
+      {
         logs: logsSubject.asObservable() 
       }
     );
 
     await TestBed.configureTestingModule({
-      imports: [LogChatComponent, GameChatComponent, provideHttpClient(), provideHttpClientTesting()],
+      imports: [CommonModule, LogChatComponent, GameChatComponent],
       providers: [
-        { provide: LogService, useValue: mockLogService }
+        { provide: LogService, useValue: mockLogService },
+        provideHttpClient(),
+        provideHttpClientTesting()
       ]
     }).compileComponents();
 
