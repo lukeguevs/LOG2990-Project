@@ -70,8 +70,8 @@ export class CombatService implements OnDestroy {
         this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, target: defender } as PlayerAction);
     }
 
-    onCombatUpdate() {
-        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+    async onCombatUpdate() {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, async (data) => {
             this.diceRoll.emit({
                 defenseRoll: data.diceDefense as number,
                 attackRoll: data.diceAttack as number,
@@ -98,7 +98,7 @@ export class CombatService implements OnDestroy {
                 this.cancelEscapes.emit();
             }
 
-            this.combatEnded(data);
+            await this.combatEnded(data);
         });
     }
 
