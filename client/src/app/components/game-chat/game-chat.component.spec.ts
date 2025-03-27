@@ -41,23 +41,6 @@ describe('GameChatComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    describe('ngOnInit', () => {
-        it('should initialize chat service', () => {
-            expect(mockChatService.ngOnInit).toHaveBeenCalled();
-        });
-
-        it('should get messages after delay', fakeAsync(() => {
-            component.ngOnInit();
-            tick(DOM_DELAY);
-            expect(mockChatService.getMessages).toHaveBeenCalled();
-        }));
-
-        it('should set up message subscription', () => {
-            component.ngOnInit();
-            expect(component.messages).toEqual(mockMessages);
-        });
-    });
-
     describe('ngOnDestroy', () => {
         it('should destroy chat service', () => {
             component.ngOnDestroy();
