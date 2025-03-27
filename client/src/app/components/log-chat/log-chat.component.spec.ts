@@ -9,7 +9,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 
-fdescribe('LogChatComponent', () => {
+describe('LogChatComponent', () => {
   let component: LogChatComponent;
   let fixture: ComponentFixture<LogChatComponent>;
   let mockLogService: jasmine.SpyObj<LogService>;
