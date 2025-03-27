@@ -151,6 +151,10 @@ export class VirtualPlayerService implements OnModuleInit {
             
         }
 
+        else {
+            this.gameLogicGateway.handleEndTurn({ roomId });
+        }
+
     }
 
     private async seekPlayers(roomId: string, player: Player, originalGrid: Grid, players: Player[]) {
