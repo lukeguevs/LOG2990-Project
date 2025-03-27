@@ -16,6 +16,7 @@ describe('ChatGateway', () => {
 
     beforeEach(async () => {
         logger = { log: jest.fn() };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         chatService = { addMessage: jest.fn(), getMessages: jest.fn(() => []) } as any;
 
         const module: TestingModule = await Test.createTestingModule({
