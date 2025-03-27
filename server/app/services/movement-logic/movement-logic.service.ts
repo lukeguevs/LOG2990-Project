@@ -127,9 +127,7 @@ export class MovementService {
         }
 
         const cell = grid.board[position.x][position.y];
-        return (
-            cell.tile !== TileTypes.WALL && cell.tile !== TileTypes.DOOR && (!cell.player || cell.player.id === player.id) // Allow moving to own position
-        );
+        return cell.tile !== TileTypes.WALL && (!cell.player || cell.player.id === player.id);
     }
 
     private getNextTile(queue: QueueItem[]): QueueItem | undefined {
