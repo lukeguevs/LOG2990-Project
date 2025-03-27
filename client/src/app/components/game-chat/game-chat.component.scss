@@ -4,8 +4,8 @@
     border-color: rgb(255, 255, 255);
     border-width: 0.5vmin;
     border-radius: 1vmin;
-    width: 40vmin;
-    height: 20vmin;
+    width: var(--chat-width, 40vmin); 
+    height: var(--chat-height, 20vmin); 
     background-color: #000000;
     padding: 1vmin;
     box-sizing: border-box;
@@ -33,7 +33,7 @@
 }
 
 #placeholder {
-    font-size: 1vmin;
+    font-size: var(--placeholder-font-size);
 }
 
 .message-info{

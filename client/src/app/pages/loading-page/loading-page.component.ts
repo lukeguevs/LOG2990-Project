@@ -12,6 +12,7 @@ import { LockResponse, Player, RoomData, SocketResponse } from '@common/interfac
 import { interval, Subscription } from 'rxjs';
 import { AlertService } from '@app/services/alert/alert.service';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
+import { ChatService } from '@app/services/chat/chat.service';
 
 @Component({
     selector: 'app-loading-page',
@@ -19,6 +20,7 @@ import { GameChatComponent } from '@app/components/game-chat/game-chat.component
     styleUrls: ['./loading-page.component.scss'],
     imports: [CommonModule, PlayerCardComponent, GameChatComponent],
     standalone: true,
+    providers:[ChatService]
 })
 export class LoadingPageComponent implements OnInit, OnDestroy {
     isLocked: boolean = false;

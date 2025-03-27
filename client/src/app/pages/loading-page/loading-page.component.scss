@@ -160,6 +160,12 @@
     left: 4vmin;
 }
 
+.loading-page {
+    --chat-width: 70vmin;
+    --chat-height: 50vmin;
+    --placeholder-font-size: 2.5vmin;
+}
+
 .type-prompt {
     position: absolute;
     width: 87%;
