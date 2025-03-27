@@ -92,6 +92,18 @@ export class VirtualPlayerService implements OnModuleInit {
         return positions;
     }
 
+    private getItemPositions(grid: Grid) {
+        const positions: Position[] = [];
+        for (let x = 0; x < grid.board.length; x++) {
+            for (let y = 0; y < grid.board[x].length; y++) {
+                if (grid.board[x][y].item.name && grid.board[x][y].item.description) {
+                    positions.push({ x, y });
+                }
+            }
+        }
+        return positions;
+    }
+
     private findNearestPath(sourcePlayer: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
         if (!sourcePlayer.position || targetPositions.length === 0) return undefined;
         let nearestPath: Path | undefined;
@@ -117,6 +129,16 @@ export class VirtualPlayerService implements OnModuleInit {
         }
 
         return nearestPath;
+    }
+
+    private async seekItems(roomId: string, player: Player, originalGrid: Grid) {
+        const itemPositions = this.getItemPositions(originalGrid);
+        const target = this.findNearestPath(player, originalGrid, itemPositions);
+
+        if (!target || target.positions.length === 0) {
+            // this.seekPlayers(roomId, player, originalGrid, )
+        }
+
     }
 
     private async seekPlayers(roomId: string, player: Player, originalGrid: Grid, players: Player[]) {
@@ -198,9 +220,15 @@ export class VirtualPlayerService implements OnModuleInit {
         this.gameLogicGateway.handleDoorToggle({ roomId, position: doorPosition, isOpened: true });
     }
 
+    private findAdjacentItems(player: Player, grid: Grid) {
+        return this.checkAdjacentPositions(player.position, grid, (pos, cell) => {
+            cell.item;
+        })
+    }
+
     private checkAdjacentPlayers(player: Player, grid: Grid, players: Player[]): Player | undefined {
         return this.checkAdjacentPositions(player.position, grid, (pos, cell) =>
-            cell.player && players.some((playerToFInd) => playerToFInd.id === cell.player?.id) ? cell.player : undefined,
+            cell.player && players.some((playerToFind) => playerToFind.id === cell.player?.id) ? cell.player : undefined,
         );
     }
 
