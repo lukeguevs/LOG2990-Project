@@ -211,8 +211,8 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async handleCombatEncounter(roomId: string, attacker: Player, defender: Player) {
-        await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
         this.timeService.stopTimer({ roomId, isCombat: true });
+        await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
         this.combatAction(roomId, attacker, defender);
         this.timeService.startTimer({ roomId, startValue: COMBAT_TIME, isCombat: true }, this.gameLogicGateway.server);
     }

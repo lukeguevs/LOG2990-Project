@@ -2,6 +2,7 @@ import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { GROUPED_ITEMS } from '@common/constants';
 import { Injectable } from '@nestjs/common';
 import { ItemCategory, ItemId, ItemTypes, GameModes } from '@common/enums';
 import { BoardCell, Coords } from '@common/interfaces';
@@ -67,10 +68,26 @@ export class StartGameService {
 
                 if (cell.item && cell.item.description.includes(ItemCategory.RANDOM)) {
                     const randomIndex = Math.floor(Math.random() * itemIds.length);
-                    cell.item = {name: itemIds[randomIndex], description: cell.item.description };
+                    cell.item.name = itemIds[randomIndex];
+                    cell.item.description = this.getTooltipById(itemIds[randomIndex]);
                 }
             }
         }
+    }
+
+    private getTooltipById(itemId: ItemId): string | undefined {
+        for (const group of GROUPED_ITEMS) {
+            for (const section of group.sections) {
+                for (const row of section.items) {
+                    for (const item of row) {
+                        if (item.id === itemId) {
+                            return item.tooltip;
+                        }
+                    }
+                }
+            }
+        }
+        return undefined;
     }
 
     private shuffleArray<T>(array: T[]): T[] {

@@ -7,6 +7,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { Actions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Player, ToggleDoor } from '@common/interfaces';
+import { DIRECTIONS } from '@common/shared-utils';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
 
@@ -133,6 +134,21 @@ export class ActionService implements OnDestroy {
         this.disableListeners();
     }
 
+    getPlayerPosition(grid: Grid): Position | null {
+        for (let row = 0; row < grid.board.length; row++) {
+            for (let col = 0; col < grid.board[row].length; col++) {
+                if (grid.board[row][col].player?.id === this.playerService.player?.id) {
+                    return { x: row, y: col };
+                }
+            }
+        }
+        return null;
+    }
+
+    isAdjacent(pos1: Position, pos2: Position): boolean {
+        return DIRECTIONS.some(([dx, dy]) => pos1.x + dx === pos2.x && pos1.y + dy === pos2.y);
+    }
+
     private checkAdjacentPlayersOrDoors(grid: Grid): void {
         const playerPosition = this.getPlayerPosition(grid);
         if (!playerPosition) {
@@ -177,17 +193,7 @@ export class ActionService implements OnDestroy {
         }
     }
 
-    private getPlayerPosition(grid: Grid): Position | null {
-        for (let row = 0; row < grid.board.length; row++) {
-            for (let col = 0; col < grid.board[row].length; col++) {
-                if (grid.board[row][col].player?.id === this.playerService.player?.id) {
-                    return { x: row, y: col };
-                }
-            }
-        }
-        return null;
-    }
-
+        
     private isValidPosition(position: Position, grid: Grid): boolean {
         return position.x >= 0 && position.x < grid.gridSize && position.y >= 0 && position.y < grid.gridSize;
     }

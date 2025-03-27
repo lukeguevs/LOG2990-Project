@@ -75,9 +75,9 @@ export class ItemService {
     }
 
     onItemPickedUp(grid: Grid) {
-        this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving,(data)=>{
+        this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving, (data) => {
             const itemPosition = data.itemPosition as Position;
-            if (itemPosition && !grid.board[itemPosition.x][itemPosition.y].item.name.includes('StartingPoint')) {
+            if (itemPosition !== null && !grid.board[itemPosition.x][itemPosition.y].item.name.includes('StartingPoint')) {
                 if (this.playerService.player.id === data.playerId) {
                     this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }
