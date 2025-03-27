@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
-import { GameModes, ItemTypes } from '@common/enums';
-import { Grid, Player, RoomData, Team } from '@common/interfaces';
+import { GameModes } from '@common/enums';
+import { Player, Team } from '@common/interfaces';
 import { PlayerService } from '@app/services/player/player.service';
+import { Position } from '@common/types';
+import { SocketService } from '@app/services/socket/socket.service';
 
 @Injectable({
     providedIn: 'root',
@@ -9,8 +11,13 @@ import { PlayerService } from '@app/services/player/player.service';
 export class GameModeService {
     private _gameMode: GameModes;
     private _teams: Team[];
+    private _flagEnd: Position | undefined;
+    private _isFlagTaken: boolean;
 
-    constructor(private playerService: PlayerService) {}
+    constructor(
+        private playerService: PlayerService,
+        private socketService: SocketService,
+    ) {}
 
     get gameMode() {
         return this._gameMode;
@@ -58,22 +65,33 @@ export class GameModeService {
         return this._teams[this.getTeamNumber(playerId) - 1].isOwnTeam;
     }
 
-    makeStartingPointGlow(row: number, col: number, grid: Grid, room?: RoomData) {
-        // let startingPoint: Position;
-        // for (const player of room.players) {
-        //     if (player.inventory) {
-        //         for (const item of player.inventory) {
-        //             if (item.includes(ItemTypes.FLAG)) {
-        //                 startingPoint = player.startingPoint;
-        //             }
-        //         }
-        //     }
-        // }
-        // return this.isCtf() && startingPoint.x === row && startingPoint.y === col;
-        return grid.board[row][col].item.name.includes(ItemTypes.STARTING_POINT);
+    makeStartingPointGlow(x: number, y: number) {
+        return this._isFlagTaken && this._flagEnd.x === x && this._flagEnd.y === y;
     }
 
     isCtf() {
-        return this.gameMode === GameModes.CTF && this._teams;
+        return this._gameMode === GameModes.CTF && this._teams;
+    }
+
+    private setUpCTFListeners() {
+        this.socketService.on('flagTaken', () => {
+            this._isFlagTaken = true;
+            // this._flagEnd = flagTaken.flagEnd;
+        });
+        this.socketService.on('flagDropped', () => {
+            this._isFlagTaken = false;
+            // this,_flagEnd = undefined;
+        });
+        this.socketService.on('flagReturned', () => {
+            this._isFlagTaken = false;
+            // this._flagEnd = undefined;
+            // win for team go to gameOverService
+        });
+    }
+
+    private removeCTFListeners() {
+        this.socketService.off('flagTaken');
+        this.socketService.off('flagDropped');
+        this.socketService.off('flagReturned');
     }
 }
