@@ -133,9 +133,10 @@ export const GROUPED_ITEMS: GroupedItem[] = [
 
 export const DIGIT_MULTIPLIER = 10;
 export const ID_LENGTH = 4;
-export const HALF_PERCENTAGE = 0.5;
 export const HALF_PERCENT = 50;
 export const FULL_PERCENT = 100;
+export const DOM_DELAY = 50;
+export const HALF_PERCENTAGE = 0.5;
 
 export const MAX_N_COLUMNS = 3;
 export const LOADING_DOTS_INTERVAL = 500;
@@ -144,7 +145,7 @@ export const N_LOADING_DOTS = 3;
 export const ESCAPE_PERCENTAGE = 0.3;
 
 export const ERROR_CODE_MONGODB = 11000;
-export const POPUP_LENGTH = 2000;
+export const POPUP_LENGTH = 3000;
 export const SNACKBAR_TIME = 3000;
 export const TURN_DELAY = 3;
 export const RANDOMIZER = 0.5;

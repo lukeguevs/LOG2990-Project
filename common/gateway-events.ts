@@ -25,7 +25,14 @@ export enum ActiveGameEvents {
     PlayerDisconnect = 'playerDisconnect',
     ToggledDoor = "toggledDoor",
     DoorUpdate = 'doorUpdated',
-    CombatWin = 'combatWin'
+    CombatWin = 'combatWin',
+}
+
+export enum ChatEvents{
+    SendMessage = 'sendMessage',
+    GiveMessages = 'GiveMessages',
+    RetrieveMessages = 'RetrieveMessages',
+    ReceiveMessage = 'receiveMessage'
 }
 
 export enum TimerEvents{

@@ -10,6 +10,11 @@ export const DIRECTIONS: [number, number][] = [
     [-1, 0],  
 ];
 
+export const newDate = () => {
+    return new Date().toLocaleTimeString('en-GB', { hour12: false });
+};
+
+
 export const isValidMove = (
     position: Position,
     board: BoardCell[][],
