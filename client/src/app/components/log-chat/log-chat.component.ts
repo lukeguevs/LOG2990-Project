@@ -5,51 +5,49 @@ import { Log } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-log-chat',
-  imports: [GameChatComponent],
-  templateUrl: './log-chat.component.html',
-  styleUrl: './log-chat.component.scss',
-  standalone: true
+    selector: 'app-log-chat',
+    imports: [GameChatComponent],
+    templateUrl: './log-chat.component.html',
+    styleUrl: './log-chat.component.scss',
+    standalone: true,
 })
-export class LogChatComponent implements OnInit, OnDestroy{
+export class LogChatComponent implements OnInit, OnDestroy {
+    areLogsChosen: boolean = false;
+    areLogsFiltered: boolean = false;
 
-  areLogsChosen: boolean = false;
-  areLogsFiltered: boolean = false;
+    logs: Log[] = [];
 
-  logs: Log[] = [];
+    private logSubscription = new Subscription();
 
-  private logSubscription = new Subscription();
+    constructor(private logService: LogService) {}
 
-  constructor(private logService: LogService) {}
+    ngOnInit(): void {
+        this.logService.setupListeners();
+        this.setupLogListener();
+    }
 
-  ngOnInit(): void {
-    this.logService.setupListeners();
-    this.setupLogListener();
-  }
+    ngOnDestroy() {
+        this.logs = [];
+        this.logService.ngOnDestroy();
+        this.logSubscription.unsubscribe();
+    }
 
-  ngOnDestroy() {
-    this.logs = [];
-    this.logService.ngOnDestroy();
-    this.logSubscription.unsubscribe();
-  }
+    seeChat() {
+        this.areLogsChosen = false;
+    }
 
-  seeChat(){
-    this.areLogsChosen = false;
-  }
+    seeLogs() {
+        this.areLogsChosen = true;
+    }
 
-  seeLogs() {
-    this.areLogsChosen = true;
-  }
+    filterLogs() {
+        this.logService.filterLogs();
+        this.areLogsFiltered = !this.areLogsFiltered;
+    }
 
-  filterLogs() {
-    this.logService.filterLogs();
-    this.areLogsFiltered = !this.areLogsFiltered;
-  }
-
-  private setupLogListener() {
-    this.logSubscription = this.logService.logs.subscribe((logs) => {
-      this.logs = logs;
-    });
-  }
-
+    private setupLogListener() {
+        this.logSubscription = this.logService.logs.subscribe((logs) => {
+            this.logs = logs;
+        });
+    }
 }

@@ -115,7 +115,10 @@ describe('TurnService', () => {
             expect(room.players[0]).toBe(MOCK_PLAYERS[0]);
             expect(server.to).toHaveBeenCalledWith(roomId);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
-            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerDisconnect, { playerId: MOCK_PLAYERS[2].id, players: [MOCK_PLAYERS[0], MOCK_PLAYERS[1]]});
+            expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerDisconnect, {
+                playerId: MOCK_PLAYERS[2].id,
+                players: [MOCK_PLAYERS[0], MOCK_PLAYERS[1]],
+            });
         });
 
         it('should return false if the roomId does not exist', () => {

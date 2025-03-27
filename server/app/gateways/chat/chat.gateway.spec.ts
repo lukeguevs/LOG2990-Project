@@ -19,11 +19,7 @@ describe('ChatGateway', () => {
         chatService = { addMessage: jest.fn(), getMessages: jest.fn(() => []) } as any;
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                ChatGateWay,
-                { provide: ChatService, useValue: chatService },
-                { provide: Logger, useValue: logger },
-            ],
+            providers: [ChatGateWay, { provide: ChatService, useValue: chatService }, { provide: Logger, useValue: logger }],
         }).compile();
 
         chatGateway = module.get<ChatGateWay>(ChatGateWay);
@@ -37,7 +33,7 @@ describe('ChatGateway', () => {
 
     it('should handle sending messages', () => {
         const messagePayload: MessagePayload = {
-            message: { player: player, message: 'Hello', date: new Date().toISOString() },
+            message: { player, message: 'Hello', time: new Date().toISOString() },
             roomId: 'room1',
         };
 
@@ -51,7 +47,7 @@ describe('ChatGateway', () => {
 
     it('should handle retrieving messages', () => {
         const roomId = 'room1';
-        const messages = [{ player: player, message: 'Hello', date: new Date().toISOString() }];
+        const messages = [{ player, message: 'Hello', date: new Date().toISOString() }];
         (chatService.getMessages as jest.Mock).mockReturnValue(messages);
 
         chatGateway.handleGetMessages(roomId);

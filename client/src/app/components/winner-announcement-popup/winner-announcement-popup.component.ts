@@ -13,7 +13,7 @@ export class WinnerAnnouncementComponent implements OnInit {
         @Inject(MAT_DIALOG_DATA) public data: { message: string },
     ) {}
 
-    ngOnInit(): void { 
+    ngOnInit(): void {
         setTimeout(() => this.close(), POPUP_LENGTH);
     }
 

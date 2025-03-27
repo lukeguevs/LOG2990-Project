@@ -42,7 +42,7 @@ export class GameRoomService {
             isLocked: false,
             currentTurn: null,
             messages: [],
-            logs: []
+            logs: [],
         });
         return roomId;
     }

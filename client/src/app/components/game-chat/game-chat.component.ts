@@ -11,13 +11,11 @@ import { DOM_DELAY } from '@common/constants';
     styleUrl: './game-chat.component.scss',
     standalone: true,
 })
-export class GameChatComponent implements OnInit, OnDestroy{
-
+export class GameChatComponent implements OnInit, OnDestroy {
     messages: Message[] = [];
     messageText: string = '';
     private _messagesSubscription = new Subscription();
     @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
-
 
     constructor(private chatService: ChatService) {}
 
@@ -25,11 +23,10 @@ export class GameChatComponent implements OnInit, OnDestroy{
         this.chatService.ngOnInit();
         setTimeout(() => {
             this.chatService.getMessages();
-            this.scrollToBottom()
-        },DOM_DELAY);
+            this.scrollToBottom();
+        }, DOM_DELAY);
         this.messagesListener();
     }
-
 
     ngOnDestroy(): void {
         this.chatService.ngOnDestroy();

@@ -1,25 +1,23 @@
-import { Injectable, OnDestroy, OnInit } from "@angular/core";
-import { ChatEvents } from "@common/gateway-events";
-import { Message, MessagePayload } from "@common/interfaces";
-import { BehaviorSubject, Observable } from "rxjs";
+import { Injectable, OnDestroy, OnInit } from '@angular/core';
+import { ChatEvents } from '@common/gateway-events';
+import { Message, MessagePayload } from '@common/interfaces';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { newDate } from "@common/shared-utils";
-
+import { newDate } from '@common/shared-utils';
 
 @Injectable({
     providedIn: 'root',
 })
-export class ChatService implements OnInit, OnDestroy{
-
+export class ChatService implements OnInit, OnDestroy {
     private _messages = new BehaviorSubject<Message[]>([]);
 
     constructor(
-        private socketService: SocketService, 
-        private playerService: PlayerService
+        private socketService: SocketService,
+        private playerService: PlayerService,
     ) {}
 
-    get messages(): Observable<Message[]>{
+    get messages(): Observable<Message[]> {
         return this._messages.asObservable();
     }
 
@@ -40,11 +38,11 @@ export class ChatService implements OnInit, OnDestroy{
             message: {
                 message: text,
                 time: newDate(),
-                player: this.playerService.player
+                player: this.playerService.player,
             },
-            roomId: this.playerService.roomId
-        }
-        this.socketService.sendMessage(ChatEvents.SendMessage, payload)
+            roomId: this.playerService.roomId,
+        };
+        this.socketService.sendMessage(ChatEvents.SendMessage, payload);
     }
 
     ngOnDestroy(): void {
@@ -58,7 +56,7 @@ export class ChatService implements OnInit, OnDestroy{
         this.socketService.on<Message[]>(ChatEvents.GiveMessages, (data) => {
             this._messages.next(data);
         });
-    
+
         this.socketService.on<MessagePayload>(ChatEvents.ReceiveMessage, (data) => {
             this._messages.next([...this._messages.value, data.message]);
         });
