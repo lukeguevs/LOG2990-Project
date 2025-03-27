@@ -217,7 +217,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     makeStartingPointGlow(rowIndex: number, colIndex: number) {
-        return this.gameModeService.makeStartingPointGlow(rowIndex, colIndex, this._grid);
+        return this.gameModeService.makeStartingPointGlow(rowIndex, colIndex);
     }
 
     private openInfo(data: string, event: MouseEvent) {
