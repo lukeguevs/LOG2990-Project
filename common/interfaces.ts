@@ -1,4 +1,4 @@
-import { Actions, Directions, DoorState, TileTypes, VirtualPlayerTypes } from './enums';
+import { Actions, Directions, DoorState, ItemId, TileTypes, VirtualPlayerTypes } from './enums';
 import { Position } from './types';
 
 export interface Stats {
@@ -22,8 +22,10 @@ export interface Player {
     startingPoint?: Position;
     escapeAttempts?: number;
     isIceApplied?: boolean;
+    inventory?: Item[];
 }
 export interface Door {
+    DoorState: any;
     state: DoorState.OPEN | DoorState.CLOSED;
     position: Position;
 }
@@ -217,7 +219,7 @@ export interface PlayerAction extends SocketPayload {
     roomId: string;
     playerId: string;
     action: Actions;
-    target: Player;
+    target: Player | undefined;
 }
 
 export interface CombatUpdate extends SocketPayload {
@@ -260,8 +262,15 @@ export interface TurnUpdate {
 export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
+    roomId: string;
 }
 
+export interface ItemUpdate {
+    roomId?:string;
+    itemPosition?: Position;
+    itemId?: ItemId;
+    playerId: string;
+}
 export interface GameData {
     map: Grid;
     teams?: Player[][];

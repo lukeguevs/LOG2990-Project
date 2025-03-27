@@ -236,6 +236,7 @@ describe('GameLogicGateway', () => {
             const data: ToggleDoor = {
                 position: { x: 1, y: 1 },
                 isOpened: false,
+                roomId: '123',
             };
             gateway.handleDoorToggle(data);
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.DoorUpdate, data);

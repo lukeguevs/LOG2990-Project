@@ -52,39 +52,52 @@ export class GameLogicGateway {
     @SubscribeMessage(ActiveGameEvents.ToggledDoor)
     handleDoorToggle(@MessageBody() data: ToggleDoor) {
         this.logger.log(`Door toggled at: ${data.position}`);
-        this.server.emit(ActiveGameEvents.DoorUpdate, data);
+        this.server.to(data.roomId).emit(ActiveGameEvents.DoorUpdate, data);
     }
 
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
         const movingPlayer = data.player;
         let nextPosition;
-
+    
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
-
+    
         for (let i = 0; i < data.path.positions.length; i++) {
             nextPosition = data.path.positions[i];
             const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
             movingPlayer.position = prevPosition;
-
+    
             if (!nextPosition || !prevPosition) return;
-
+    
             if (nextPosition.x > prevPosition.x) movingPlayer.lastDirection = Directions.RIGHT;
             else if (nextPosition.x < prevPosition.x) movingPlayer.lastDirection = Directions.LEFT;
-
+    
+            const tile = data.grid.board[nextPosition.x][nextPosition.y];
+    
             await this.movementService.delay(MOVEMENT_DELAY);
+    
+            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
+                player: movingPlayer,
+                nextPosition
+            });
 
-            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+            if (tile.item.name !== '' && !tile.item.name.includes('StartingPoint')) {
+               break;
+            }
         }
-        const playerInRoom = this.gameRoomService.getPlayers(data.roomId).find((player) => player.id === movingPlayer.id);
+    
+        const playerInRoom = this.gameRoomService.getPlayers(data.roomId).find(
+            (player) => player.id === movingPlayer.id
+        );
         if (playerInRoom) {
             playerInRoom.position = nextPosition;
         }
-
-        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
+    
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {itemPosition: nextPosition, playerId :movingPlayer.id});
     }
+    
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: SocketPayload) {

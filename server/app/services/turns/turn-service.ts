@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { Player } from '@common/interfaces';
-import { Server } from 'socket.io';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { RANDOMIZER } from '@common/constants';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { RANDOMIZER } from '@common/constants';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { Player } from '@common/interfaces';
+import { Injectable } from '@nestjs/common';
+import { Server } from 'socket.io';
 @Injectable()
 export class TurnService {
     constructor(private gameRoomService: GameRoomService) {}

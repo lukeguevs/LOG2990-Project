@@ -1,13 +1,13 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { PlayerService } from '@app/services/player/player.service';
 import { CommonModule } from '@angular/common';
-import { CombatUpdate, Player, PlayerNextPosition, TurnUpdate } from '@common/interfaces';
-import { SocketService } from '@app/services/socket/socket.service';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatService } from '@app/services/combat/combat.service';
-import { Subject, takeUntil } from 'rxjs';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { IconPaths } from '@app/enums/player-panel-enums';
+import { ActionService } from '@app/services/action/action.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS } from '@common/avatar';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatUpdate, Item, Player, PlayerNextPosition, TurnUpdate } from '@common/interfaces';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-player-panel',
@@ -21,10 +21,12 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
     private _iconPaths = IconPaths;
     private _actionsLeft = 1;
     private _destroy$ = new Subject<void>();
+    private _inventorySubscription: Subscription;
+    inventory : Item[];
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
-        private combatService: CombatService,
+        private actionService: ActionService,
     ) {}
 
     get iconPaths() {
@@ -64,15 +66,26 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
                 }
             }
         });
-        this.combatService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
+        this.actionService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
             this._actionsLeft = hasActionsLeft ? 1 : 0;
         });
+
+        this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
+            console.log(updatedInventory);
+            this.inventory = updatedInventory;
+        });
     }
+
+
     ngOnDestroy(): void {
+        if (this._inventorySubscription) {
+            this._inventorySubscription.unsubscribe();
+        }
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.TurnUpdate);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this._destroy$.next();
         this._destroy$.complete();
+        this.inventory = [];
     }
 }

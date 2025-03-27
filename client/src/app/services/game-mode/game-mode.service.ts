@@ -59,6 +59,6 @@ export class GameModeService {
     }
 
     isCtf() {
-        return this.gameMode === GameModes.CTF;
+        return this.gameMode === GameModes.CTF && this._teams;
     }
 }

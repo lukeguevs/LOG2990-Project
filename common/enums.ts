@@ -55,12 +55,12 @@ export enum GameModes {
 }
 
 export enum ItemId {
-    ITEM_1 = 'item-1',
-    ITEM_2 = 'item-2',
-    ITEM_3 = 'item-3',
-    ITEM_4 = 'item-4',
-    ITEM_5 = 'item-5',
-    ITEM_6 = 'item-6',
+    ITEM_1 = 'item-1-Potion',
+    ITEM_2 = 'item-2-Dague',
+    ITEM_3 = 'item-3-Bouclier',
+    ITEM_4 = 'item-4-Poison',
+    ITEM_5 = 'item-5-Revie',
+    ITEM_6 = 'item-6-Dé',
     ITEM_7 = 'item-7',
     ITEM_FLAG = 'item-flag',
     ITEM_STARTING_POINT_RED = 'item-StartingPoint-red',
@@ -96,5 +96,4 @@ export enum CombatResults {
     NO_MORE_ESCAPES = 'noMoreEscapes',
     COMBAT_STARTED = 'combatStarted',
     TEST = 'test',
-
 }

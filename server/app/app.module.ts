@@ -11,6 +11,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { TurnService } from 'app/services/turns/turn-service';
 import { GameLogicGateway } from './gateways/game-logic/game-logic.gateway';
 import { GameRoomGateway } from './gateways/game-room/game-room.gateway';
+import { ItemGateway } from './gateways/items/items.gateway';
 import { TimerGateway } from './gateways/timer/timer.gateway';
 import { CombatService } from './services/combat-logic/combat-logic.service';
 import { MovementService } from './services/movement-logic/movement-logic.service';
@@ -45,6 +46,7 @@ import { StartGameService } from './services/start-game/start-game.service';
         TurnService,
         DebugService,
         MovementService,
+        ItemGateway
     ],
 })
 export class AppModule {}
