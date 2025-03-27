@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { BoardCell, Grid, Path, Player } from '@common/interfaces';
+import { BoardCell, Grid, ItemCell, Path, Player } from '@common/interfaces';
 import { Actions, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { ModuleRef } from '@nestjs/core';
@@ -9,6 +9,7 @@ import { Position } from '@common/types';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { TimerService } from '@app/services/time/time.service';
+import { pluralize } from 'mongoose';
 
 const MILLISECOND_MULTIPLIER = 1000;
 const THINKING_TIME = 8000;
@@ -36,8 +37,13 @@ export class VirtualPlayerService implements OnModuleInit {
                     const players = this.gameRoomService.getPlayers(roomId);
                     const grid = this.gameRoomService.rooms.get(roomId).map;
                     player.stats.speed = player.stats.maxSpeed;
-
-                    await this.seekPlayers(roomId, player, grid, players);
+                    if(player.type === VirtualPlayerTypes.AGRESSIVE)
+                        await this.seekPlayers(roomId, player, grid, players);
+                    else {
+                        const findingItems = await this.seekItems(roomId, player, grid);
+                        if (!findingItems)
+                            await this.seekPlayers(roomId, player, grid, players);
+                    }
                 } catch (error) {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
@@ -127,7 +133,6 @@ export class VirtualPlayerService implements OnModuleInit {
                 }
             }
         }
-
         return nearestPath;
     }
 
@@ -136,7 +141,14 @@ export class VirtualPlayerService implements OnModuleInit {
         const target = this.findNearestPath(player, originalGrid, itemPositions);
 
         if (!target || target.positions.length === 0) {
-            // this.seekPlayers(roomId, player, originalGrid, )
+            return false;
+        }
+
+        const hasActionLeft = await this.moveVirtualPlayer(roomId, player, target, originalGrid);
+        const adjacentItem = this.checkAdjacentItems(player, originalGrid);
+
+        if (adjacentItem && hasActionLeft) {
+            
         }
 
     }
@@ -220,10 +232,10 @@ export class VirtualPlayerService implements OnModuleInit {
         this.gameLogicGateway.handleDoorToggle({ roomId, position: doorPosition, isOpened: true });
     }
 
-    private findAdjacentItems(player: Player, grid: Grid) {
+    private checkAdjacentItems(player: Player, grid: Grid) : ItemCell | undefined {
         return this.checkAdjacentPositions(player.position, grid, (pos, cell) => {
-            cell.item;
-        })
+            return cell.item ? cell.item : undefined;
+        });
     }
 
     private checkAdjacentPlayers(player: Player, grid: Grid, players: Player[]): Player | undefined {
