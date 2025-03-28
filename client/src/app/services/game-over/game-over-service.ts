@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { SocketService } from '@app/services/socket/socket.service';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { CombatUpdate, NoMorePlayerPayload, Player } from '@common/interfaces';
 import { AlertService } from '@app/services/alert/alert.service';
 import { CombatResults, GameModes } from '@common/enums';
@@ -16,6 +16,7 @@ export class GameOverService {
     private _isVictory: boolean = false;
     private _gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
     private _winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
+    private _destroy$ = new Subject<void>();
 
     constructor(
         private socketService: SocketService,
@@ -73,6 +74,8 @@ export class GameOverService {
     turnOffListeners() {
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.NoMorePlayers);
+        this._destroy$.next();
+        this._destroy$.complete();
     }
 
     private resetGameOverState() {
@@ -96,7 +99,7 @@ export class GameOverService {
                 }
             });
         } else {
-            this.gameModeService.winningTeamSubject.subscribe((team) => {
+            this.gameModeService.winningTeamSubject.pipe(takeUntil(this._destroy$)).subscribe((team) => {
                 if (team.length !== 0) {
                     if (team.some((player) => player.id === this.turnService.playerId)) {
                         this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
