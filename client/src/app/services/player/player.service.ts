@@ -95,6 +95,7 @@ export class PlayerService implements OnDestroy {
         const inventory = this.player.inventory as Item[];
         inventory.push(item);
         this.player.inventory = inventory;
+        console.log(this.player.inventory);
         this.updateInventory(inventory);
     }
 
@@ -111,7 +112,6 @@ export class PlayerService implements OnDestroy {
         this.destroy$.next();
         this.destroy$.complete();
         this._inventorySubject.next([]);
-        this._inventorySubject.complete();
         this.socketService.off(GameRoomEvents.KickUpdate);
         this.socketService.off(GameRoomEvents.RoomUpdate);
     }
