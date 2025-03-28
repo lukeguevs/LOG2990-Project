@@ -58,6 +58,24 @@ export interface RoomData {
     gameState?: GameState;
     map?: Grid;
     flagHolderId?: string;
+    messages?: Message[];
+    logs?: Log[];
+}
+export interface Message {
+    message: string;
+    time: string;
+    player: Player;
+}
+
+export interface MessagePayload extends SocketPayload{
+    message: Message;
+    roomId: string;
+}
+
+export interface Log {
+    defendingPlayer?: Player,
+    message: Message,
+    isCombat?: boolean;
 }
 
 export interface CreateGameResponse {
@@ -255,6 +273,7 @@ export interface SelectedAvatars {
 
 export interface GameDisconnect {
     playerId: string;
+    remainingPlayers?: Player[];
 }
 
 export interface TurnUpdate {
@@ -264,7 +283,8 @@ export interface TurnUpdate {
 export interface ToggleDoor {
     position: Position;
     isOpened: boolean;
-    roomId: string;
+    player?: Player;
+    roomId?: string
 }
 
 export interface ItemUpdate {

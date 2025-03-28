@@ -1,8 +1,8 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { RANDOMIZER } from '@common/constants';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
+import { GameDisconnect, Player } from '@common/interfaces';
 import { Server } from 'socket.io';
 @Injectable()
 export class TurnService {
@@ -68,7 +68,7 @@ export class TurnService {
         }
         if (room.gameState && room.gameState.combat) {
             if (!(room.gameState.combat.attacker === quittingPlayerId || room.gameState.combat.attacker === quittingPlayerId)) {
-                server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId });
+                server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId, players: room.players } as GameDisconnect);
                 return true;
             }
         }
@@ -76,7 +76,7 @@ export class TurnService {
             this.nextTurn(roomId);
         }
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
-        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId });
+        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId, players: room.players });
 
         return true;
     }

@@ -7,9 +7,10 @@ import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-inventory-popup',
-  templateUrl: './inventory-popup.component.html',
-  styleUrls: ['./inventory-popup.component.scss']
+    selector: 'app-inventory-popup',
+    templateUrl: './inventory-popup.component.html',
+    standalone: true,
+    styleUrls: ['./inventory-popup.component.scss'],
 })
 export class InventoryPopUpComponent implements OnInit, OnDestroy {
   inventory: Item[] = [];
