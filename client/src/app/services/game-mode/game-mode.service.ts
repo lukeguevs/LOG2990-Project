@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { GameModes } from '@common/enums';
-import { Player, Team } from '@common/interfaces';
+import { FlagCapturedPayload, FlagHolderPayload, Player, Team } from '@common/interfaces';
 import { PlayerService } from '@app/services/player/player.service';
 import { Position } from '@common/types';
-// import { SocketService } from '@app/services/socket/socket.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { CTFEvents } from '@common/gateway-events';
 
 @Injectable({
     providedIn: 'root',
@@ -11,16 +12,26 @@ import { Position } from '@common/types';
 export class GameModeService {
     private _gameMode: GameModes;
     private _teams: Team[];
-    private _flagEnd: Position | undefined;
+    private _flagGoal: Position | undefined;
     private _isFlagTaken: boolean;
+    private _flagHolder: Player | undefined;
 
-    constructor(private playerService: PlayerService) {}
+    constructor(
+        private playerService: PlayerService,
+        private socketService: SocketService,
+    ) {
+        // mettre dans un init et l'autre dans un destroy
+        this.setUpCTFListeners();
+    }
 
     get gameMode() {
         return this._gameMode;
     }
     get teams() {
         return this._teams;
+    }
+    get flagHolder() {
+        return this._flagHolder;
     }
     set gameMode(mode: GameModes) {
         this._gameMode = mode;
@@ -63,32 +74,36 @@ export class GameModeService {
     }
 
     makeStartingPointGlow(x: number, y: number) {
-        return this._isFlagTaken && this._flagEnd && this._flagEnd.x === x && this._flagEnd.y === y;
+        return true;
+        // return this._isFlagTaken && this._flagGoal && this._flagGoal.x === x && this._flagGoal.y === y;
     }
 
     isCtf() {
         return this._gameMode === GameModes.CTF && this._teams;
     }
 
-    // private setUpCTFListeners() {
-    //     this.socketService.on('flagTaken', () => {
-    //         this._isFlagTaken = true;
-    //         // this._flagEnd = flagTaken.flagEnd;
-    //     });
-    //     this.socketService.on('flagDropped', () => {
-    //         this._isFlagTaken = false;
-    //         // this,_flagEnd = undefined;
-    //     });
-    //     this.socketService.on('flagReturned', () => {
-    //         this._isFlagTaken = false;
-    //         // this._flagEnd = undefined;
-    //         // win for team go to gameOverService
-    //     });
-    // }
-    //
+    private setUpCTFListeners() {
+        this.socketService.on<FlagHolderPayload>(CTFEvents.FlagTaken, (data) => {
+            this._isFlagTaken = true;
+            this._flagGoal = data.flagHolder.startingPoint;
+            this._flagHolder = data.flagHolder;
+            return this._flagGoal;
+        });
+        this.socketService.on(CTFEvents.FlagDropped, () => {
+            this._isFlagTaken = false;
+            this._flagGoal = undefined;
+            this._flagHolder = undefined;
+            return this._isFlagTaken;
+        });
+        this.socketService.on<FlagCapturedPayload>(CTFEvents.FlagCaptured, (data) => {
+            this._isFlagTaken = false;
+            return data.winningTeam;
+        });
+    }
+
     // private removeCTFListeners() {
-    //     this.socketService.off('flagTaken');
-    //     this.socketService.off('flagDropped');
-    //     this.socketService.off('flagReturned');
+    //     this.socketService.off(CTFEvents.FlagTaken);
+    //     this.socketService.off(CTFEvents.FlagDropped);
+    //     this.socketService.off(CTFEvents.FlagCaptured);
     // }
 }

@@ -127,7 +127,22 @@
 }
 
 .is-flag-starting-point {
-    box-shadow: 0 0 10px 5px rgba(255, 0, 0, 0.7);
-
-    animation: flickerShadow 0.5s infinite alternate;
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    animation: pulseImage  1s infinite;
+    z-index: 4;
+    pointer-events: none;
 }
+
+@keyframes pulseImage {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0.5;
+    }
+}
+

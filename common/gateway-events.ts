@@ -20,15 +20,12 @@ export enum ActiveGameEvents {
     PlayerStoppedMoving = 'PlayerStoppedMoving',
     TurnUpdate = 'turnUpdate',
     NextTurn = 'nextTurn',
-    GameOver = 'gameOver',
     NoMorePlayers = 'noMorePlayers',
     PlayerDisconnect = 'playerDisconnect',
     ToggledDoor = "toggledDoor",
     DoorUpdate = 'doorUpdated',
-    CombatWin = 'combatWin',
-    ItemPickedUp = 'itemPickedUp',
     ItemSwapped = 'itemSwapped',
-    ItemUpdate = "itemUpdate"
+    ItemUpdate = 'itemUpdate',
 }
 
 export enum TimerEvents{
@@ -41,4 +38,10 @@ export enum TimerEvents{
 
 export enum DebugEvents {
     ToggleDebug = 'debug',
+}
+
+export enum CTFEvents {
+    FlagTaken = 'flagTaken',
+    FlagDropped = 'flagDropped',
+    FlagCaptured = 'flagCaptured',
 }

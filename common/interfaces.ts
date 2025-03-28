@@ -57,6 +57,7 @@ export interface RoomData {
     currentTurn?: Player;
     gameState?: GameState;
     map?: Grid;
+    flagHolderId?: string;
 }
 
 export interface CreateGameResponse {
@@ -280,4 +281,17 @@ export interface GameData {
 export interface Team {
     players: Player[];
     isOwnTeam: boolean;
+}
+
+export interface FlagTakenPayload extends SocketPayload {
+    roomId: string;
+    flagHolderId: string;
+}
+
+export interface FlagHolderPayload {
+    flagHolder: Player;
+}
+
+export interface FlagCapturedPayload {
+    winningTeam: Player[];
 }
