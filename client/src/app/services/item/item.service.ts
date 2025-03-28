@@ -1,10 +1,10 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { GROUPED_ITEMS } from '@common/constants';
-import { GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
+import { GROUPED_ITEMS, ITEM_VALID_TERRAINS } from '@common/constants';
+import { CombatResults, GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Grid, Item, ItemUpdate, Section } from '@common/interfaces';
+import { BoardCell, CombatUpdate, Grid, Item, ItemUpdate, Player, Section } from '@common/interfaces';
 import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
 
@@ -80,6 +80,56 @@ export class ItemService {
                 grid.board[itemPosition.x][itemPosition.y].item.name = '';
             }
         })
+    }
+
+    onCombatEnded(grid:Grid){
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate,(data)=>{
+            if(data.message === CombatResults.ATTACK_DEFEATED){
+                const winner = data.gameState?.players[0] as Player;
+                const loser = data.gameState?.players[1] as Player;
+                console.log('Loser:',loser);
+                const winnerPosition = winner.position as Position;
+                if(loser.inventory?.length !== 0){
+                    const availablePositions = this.findAvailableTerrainForItem(winnerPosition,grid.board);
+                    console.log('Positions:',availablePositions);
+                    const inventory = loser.inventory as Item[];
+                    console.log('Inventory Loser:',inventory);
+                    for(let x = 0; x < 2; x++){
+                        grid.board[availablePositions[x].x][availablePositions[x].y].item.name = inventory[x].id;
+                        grid.board[availablePositions[x].x][availablePositions[x].y].item.description = inventory[x].tooltip;
+                    }
+                }
+                if(loser.id === this.playerService.player.id){
+                    this.playerService.updateInventory([]);
+                    this.playerService.player.inventory = [];
+                }
+            }
+        })
+    }
+    
+    findAvailableTerrainForItem(position: Position, map: BoardCell[][]): Position[] {
+        const adjacentPositions = [];
+        const directions = [
+            {x: 0, y: -1},  
+            {x: 1, y: 0},   
+            {x: 0, y: 1},  
+            {x: -1, y: 0}   
+        ];
+
+        for (const dir of directions) {
+            const newX = position.x + dir.x;
+            const newY = position.y + dir.y;
+
+            if (newX >= 0 && newX < map[0].length && newY >= 0 && newY < map.length) {
+                const tile = map[newY][newX];
+                
+                if (ITEM_VALID_TERRAINS.has(tile.tile) && tile.item.name === '') {
+                    adjacentPositions.push({x: newX, y: newY});
+                }
+            }
+        }
+
+        return adjacentPositions;
     }
 
     filterItemsByMapSize(items: Item[][]): Item[][] {

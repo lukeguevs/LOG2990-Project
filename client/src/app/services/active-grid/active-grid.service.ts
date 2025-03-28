@@ -105,6 +105,7 @@ export class ActiveGridService implements OnDestroy {
                     this.setLogicListeners();
                     this.itemService.onItemPickedUp(this._gridSubject.getValue() as Grid);
                     this.itemService.onSwappedItem(this._gridSubject.getValue() as Grid);
+                    this.itemService.onCombatEnded(this._gridSubject.getValue() as Grid);
                 },
                 error: (error) => {
                     this.socketService.disconnect();
@@ -322,6 +323,7 @@ export class ActiveGridService implements OnDestroy {
 
     private removeListeners() {
         this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
+        this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
         this.socketService.off(ActiveGameEvents.ItemUpdate);

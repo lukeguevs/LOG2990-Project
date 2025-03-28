@@ -3,9 +3,10 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
-import { Directions } from '@common/enums';
+import { Directions, ItemId } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
+import { createItem } from '@common/shared-utils';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -84,6 +85,13 @@ export class GameLogicGateway {
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
             if (tile.item.name !== '' && !tile.item.name.includes('StartingPoint')) {
+                const room = this.gameRoomService.rooms.get(data.roomId);
+                const player = room.players.find((p)=> p.id === data.player.id);
+                const item = createItem(tile.item.name as ItemId,tile.item.description);
+                if(!player.inventory){
+                    player.inventory = [];
+                }
+                player.inventory.push(item);
                break;
             }
         }
