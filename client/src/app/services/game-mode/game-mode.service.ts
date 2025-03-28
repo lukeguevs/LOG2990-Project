@@ -5,6 +5,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { Position } from '@common/types';
 import { SocketService } from '@app/services/socket/socket.service';
 import { CTFEvents } from '@common/gateway-events';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -15,6 +16,8 @@ export class GameModeService {
     private _flagGoal: Position | undefined;
     private _isFlagTaken: boolean;
     private _flagHolder: Player | undefined;
+    private _winningTeamSubject = new BehaviorSubject<Player[]>([]);
+    private _isInitialised = false;
 
     constructor(
         private playerService: PlayerService,
@@ -27,6 +30,9 @@ export class GameModeService {
     get teams() {
         return this._teams;
     }
+    get winningTeamSubject() {
+        return this._winningTeamSubject;
+    }
     get flagHolder() {
         return this._flagHolder;
     }
@@ -35,8 +41,9 @@ export class GameModeService {
     }
 
     onInit() {
-        if (this._gameMode === GameModes.CTF) {
+        if (this._gameMode === GameModes.CTF && !this._isInitialised) {
             this.setUpCTFListeners();
+            this._isInitialised = true;
         }
     }
     setTeams(teams: Player[][]): void {
@@ -80,7 +87,7 @@ export class GameModeService {
     }
 
     isCtf() {
-        return this._gameMode === GameModes.CTF && this._teams;
+        return this._gameMode === GameModes.CTF && this._teams.length !== 0;
     }
 
     onReset() {
@@ -89,6 +96,7 @@ export class GameModeService {
         this._flagGoal = undefined;
         this._flagHolder = undefined;
         this._isFlagTaken = false;
+        this._isInitialised = false;
     }
 
     private setUpCTFListeners() {
@@ -106,7 +114,7 @@ export class GameModeService {
         });
         this.socketService.on<FlagCapturedPayload>(CTFEvents.FlagCaptured, (data) => {
             this._isFlagTaken = false;
-            return data.winningTeam;
+            this._winningTeamSubject.next(data.winningTeam);
         });
     }
 

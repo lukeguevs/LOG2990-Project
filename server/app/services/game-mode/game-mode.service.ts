@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { FlagTakenPayload } from '@common/interfaces';
+import { FlagTakenPayload, Player } from '@common/interfaces';
 
 @Injectable()
 export class GameModeService {
@@ -9,6 +9,7 @@ export class GameModeService {
     flagTaken(payload: FlagTakenPayload) {
         const room = this.gameRoomService.rooms.get(payload.roomId);
         if (room) {
+            Logger.log('flag taken');
             room.flagHolderId = payload.flagHolderId;
             return room.players.find((player) => player.id === payload.flagHolderId);
         }
@@ -18,6 +19,15 @@ export class GameModeService {
         const room = this.gameRoomService.rooms.get(roomId);
         if (room) {
             room.flagHolderId = undefined;
+        }
+    }
+
+    checkFlagCaptured(roomId: string, flagHolder: Player) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (room && room.flagHolderId && flagHolder.id === room.flagHolderId) {
+            if (flagHolder.position.x === flagHolder.startingPoint.x && flagHolder.position.y === flagHolder.startingPoint.y) {
+                return this.flagCaptured(roomId);
+            }
         }
     }
 

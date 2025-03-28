@@ -295,3 +295,7 @@ export interface FlagHolderPayload {
 export interface FlagCapturedPayload {
     winningTeam: Player[];
 }
+
+export interface NoMorePlayerPayload {
+    player: Player;
+}
