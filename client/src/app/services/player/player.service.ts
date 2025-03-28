@@ -35,7 +35,7 @@ export class PlayerService implements OnDestroy {
     private _roomId: string = '';
     private destroy$ = new Subject<void>();
     private isInitialized = false;
-    private _inventory : Item[] = [];
+    private _inventory: Item[] = [];
     private _inventorySubject: BehaviorSubject<Item[]> = new BehaviorSubject<Item[]>(this._inventory);
 
     constructor(
@@ -66,10 +66,10 @@ export class PlayerService implements OnDestroy {
     set roomId(roomId: string) {
         this._roomId = roomId;
     }
-  
+
     updateInventory(newInventory: Item[]): void {
-      this._inventory = newInventory;
-      this._inventorySubject.next(this._inventory); 
+        this._inventory = newInventory;
+        this._inventorySubject.next(this._inventory);
     }
 
     getPlayers(): Observable<Player[]> {
@@ -84,30 +84,29 @@ export class PlayerService implements OnDestroy {
     }
 
     canAddToInventory(): boolean {
-        const inventory = this.player.inventory ?? []; 
+        const inventory = this.player.inventory ?? [];
         return inventory.length < MAX_INVENTORY_SIZE;
     }
-    
+
     addItemToInventory(item: Item): void {
         if (!this.player.inventory) {
-            this.player.inventory = []; 
+            this.player.inventory = [];
         }
         const inventory = this.player.inventory as Item[];
         inventory.push(item);
         this.player.inventory = inventory;
-        console.log(this.player.inventory);
         this.updateInventory(inventory);
     }
 
     removeItemFromInventory(item: Item): void {
         if (!this.player.inventory) {
-            return; 
+            return;
         }
         const inventory = this.player.inventory as Item[];
-        this.player.inventory = inventory.filter(i => i.id !== item.id);
+        this.player.inventory = inventory.filter((itemToCheck) => itemToCheck.id !== item.id);
         this.updateInventory(this.player.inventory);
     }
-    
+
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();

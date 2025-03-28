@@ -6,7 +6,7 @@ import { GROUPED_ITEMS, ITEM_VALID_TERRAINS } from '@common/constants';
 import { BoardCell, CombatUpdate, Grid, Item, ItemUpdate, Player, Section } from '@common/interfaces';
 import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
-import { CTFEvents, ActiveGameEvents } from '@common/gateway-events'
+import { CTFEvents, ActiveGameEvents } from '@common/gateway-events';
 
 @Injectable({
     providedIn: 'root',
@@ -93,38 +93,35 @@ export class ItemService {
         });
     }
 
-    onCombatEnded(grid:Grid){
-        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate,(data)=>{
-            if(data.message === CombatResults.ATTACK_DEFEATED){
+    onCombatEnded(grid: Grid) {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+            if (data.message === CombatResults.ATTACK_DEFEATED) {
                 const winner = data.gameState?.players[0] as Player;
                 const loser = data.gameState?.players[1] as Player;
-                console.log('Loser:',loser);
                 const winnerPosition = winner.position as Position;
-                if(loser.inventory?.length !== 0){
-                    const availablePositions = this.findAvailableTerrainForItem(winnerPosition,grid.board);
-                    console.log('Positions:',availablePositions);
+                if (loser.inventory?.length !== 0) {
+                    const availablePositions = this.findAvailableTerrainForItem(winnerPosition, grid.board);
                     const inventory = loser.inventory as Item[];
-                    console.log('Inventory Loser:',inventory);
-                    for(let x = 0; x < 2; x++){
+                    for (let x = 0; x < 2; x++) {
                         grid.board[availablePositions[x].x][availablePositions[x].y].item.name = inventory[x].id;
                         grid.board[availablePositions[x].x][availablePositions[x].y].item.description = inventory[x].tooltip;
                     }
                 }
-                if(loser.id === this.playerService.player.id){
+                if (loser.id === this.playerService.player.id) {
                     this.playerService.updateInventory([]);
                     this.playerService.player.inventory = [];
                 }
             }
-        })
+        });
     }
 
     findAvailableTerrainForItem(position: Position, map: BoardCell[][]): Position[] {
         const adjacentPositions = [];
         const directions = [
-            {x: 0, y: -1},
-            {x: 1, y: 0},
-            {x: 0, y: 1},
-            {x: -1, y: 0}
+            { x: 0, y: -1 },
+            { x: 1, y: 0 },
+            { x: 0, y: 1 },
+            { x: -1, y: 0 },
         ];
 
         for (const dir of directions) {
@@ -135,7 +132,7 @@ export class ItemService {
                 const tile = map[newY][newX];
 
                 if (ITEM_VALID_TERRAINS.has(tile.tile) && tile.item.name === '') {
-                    adjacentPositions.push({x: newX, y: newY});
+                    adjacentPositions.push({ x: newX, y: newY });
                 }
             }
         }
