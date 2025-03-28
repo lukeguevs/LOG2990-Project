@@ -58,9 +58,7 @@ export class StartGameService {
     }
 
     private placeRandomItems(board: BoardCell[][]) {
-        const itemIds = Object.values(ItemId).filter(id =>
-            /^item-[1-6]-/.test(id)
-        );
+        const itemIds = Object.values(ItemId).filter((id) => /^item-[1-6]-/.test(id));
 
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
