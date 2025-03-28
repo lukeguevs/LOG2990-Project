@@ -97,6 +97,7 @@ export class GameModeService {
         this._flagHolder = undefined;
         this._isFlagTaken = false;
         this._isInitialised = false;
+        this._winningTeamSubject.next([]);
     }
 
     private setUpCTFListeners() {
