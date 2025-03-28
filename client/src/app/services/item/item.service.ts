@@ -14,18 +14,21 @@ import { Position } from '@common/types';
 export class ItemService {
     private _mode: string;
     private _mapSize: number;
-    inventoryPopUp =  new EventEmitter<void>();
+    private _inventoryPopUp = new EventEmitter<void>();
 
     constructor(
-        private playerService:PlayerService,
-        private socketService: SocketService
-    ){}
+        private playerService: PlayerService,
+        private socketService: SocketService,
+    ) {}
 
     get mapSize(): number {
         return this._mapSize;
     }
     get mode(): string {
         return this._mode;
+    }
+    get inventoryPopUp(): EventEmitter<void> {
+        return this._inventoryPopUp;
     }
     set mapSize(size: number) {
         this._mapSize = size;
@@ -52,7 +55,7 @@ export class ItemService {
                 const itemId = tile.item.name as ItemId;
                 const item = createItem(itemId, tile.item.description);
                 this.playerService.addItemToInventory(item);
-                this.inventoryPopUp.emit();
+                this._inventoryPopUp.emit();
             }
         }
     }
@@ -81,8 +84,8 @@ export class ItemService {
 
     onItemPickedUp(grid: Grid) {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving, (data) => {
-            const itemPosition = data.itemPosition as Position;
-            if (!grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.STARTING_POINT)) {
+            const itemPosition = data.itemPosition;
+            if (itemPosition && !grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.STARTING_POINT)) {
                 if (this.playerService.player.id === data.playerId) {
                     this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }
