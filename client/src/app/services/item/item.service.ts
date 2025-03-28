@@ -70,9 +70,8 @@ export class ItemService {
 
     onSwappedItem(grid: Grid): void {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemUpdate, (data) => {
-            for (let x = 0; x < grid.board.length; x++) {
-                for (let y = 0; y < grid.board[x].length; y++) {
-                    const cell = grid.board[x][y];
+            for (const row of grid.board) {
+                for (const cell of row) {
                     if (cell.player && cell.player?.id === data.playerId) {
                         cell.item.name = data.itemId as string;
                         return;
