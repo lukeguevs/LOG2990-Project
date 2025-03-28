@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { BoardCell, Grid, ItemCell, Path, Player } from '@common/interfaces';
+import { BoardCell, Grid, Path, Player } from '@common/interfaces';
 import { Actions, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { ModuleRef } from '@nestjs/core';
@@ -45,8 +45,7 @@ export class VirtualPlayerService implements OnModuleInit {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
             },
-            // TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
-            1
+            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
         );
     }
 
