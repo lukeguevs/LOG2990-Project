@@ -103,6 +103,7 @@ export class ItemService {
                     const availablePositions = this.findAvailableTerrainForItem(winnerPosition, grid.board);
                     const inventory = loser.inventory as Item[];
                     for (let x = 0; x < 2; x++) {
+                        // TODO check if valid in array first!!!
                         grid.board[availablePositions[x].x][availablePositions[x].y].item.name = inventory[x].id;
                         grid.board[availablePositions[x].x][availablePositions[x].y].item.description = inventory[x].tooltip;
                     }
