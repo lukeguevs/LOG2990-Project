@@ -109,6 +109,7 @@ export class ItemService {
                     }
                 }
                 if (loser.id === this.playerService.player.id) {
+                    this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
                     this.playerService.updateInventory([]);
                     this.playerService.player.inventory = [];
                 }

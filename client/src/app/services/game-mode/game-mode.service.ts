@@ -105,13 +105,11 @@ export class GameModeService {
             this._isFlagTaken = true;
             this._flagGoal = data.flagHolder.startingPoint;
             this._flagHolder = data.flagHolder;
-            return this._flagGoal;
         });
         this.socketService.on(CTFEvents.FlagDropped, () => {
             this._isFlagTaken = false;
             this._flagGoal = undefined;
             this._flagHolder = undefined;
-            return this._isFlagTaken;
         });
         this.socketService.on<FlagCapturedPayload>(CTFEvents.FlagCaptured, (data) => {
             this._isFlagTaken = false;
