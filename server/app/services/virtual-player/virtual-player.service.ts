@@ -38,14 +38,15 @@ export class VirtualPlayerService implements OnModuleInit {
                     player.stats.speed = player.stats.maxSpeed;
                     if (player.type === VirtualPlayerTypes.AGRESSIVE) await this.seekPlayers(roomId, player, grid, players);
                     else {
-                        const findingItems = await this.seekItems(roomId, player, grid);
+                        const findingItems = await this.seekDefenseItems(roomId, player, grid);
                         if (!findingItems) await this.seekPlayers(roomId, player, grid, players);
                     }
                 } catch (error) {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
             },
-            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+            // TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+            1
         );
     }
 
@@ -133,22 +134,14 @@ export class VirtualPlayerService implements OnModuleInit {
         return nearestPath;
     }
 
-    private async seekItems(roomId: string, player: Player, originalGrid: Grid) {
+    private async seekDefenseItems(roomId: string, player: Player, originalGrid: Grid) {
         const itemPositions = this.getItemPositions(originalGrid);
         const target = this.findNearestPath(player, originalGrid, itemPositions);
 
         if (!target || target.positions.length === 0) {
             return false;
         }
-
-        const hasActionLeft = await this.moveVirtualPlayer(roomId, player, target, originalGrid);
-        const adjacentItem = this.checkAdjacentItems(player, originalGrid);
-
-        if (adjacentItem && hasActionLeft) {
-            /* empty */
-        } else {
-            this.gameLogicGateway.handleEndTurn({ roomId });
-        }
+        await this.moveVirtualPlayer(roomId, player, target, originalGrid);
     }
 
     private async seekPlayers(roomId: string, player: Player, originalGrid: Grid, players: Player[]) {
@@ -190,6 +183,13 @@ export class VirtualPlayerService implements OnModuleInit {
                 hasActionLeft = false;
             }
 
+            if (nextCell.item.name && player.type === VirtualPlayerTypes.DEFENSIVE) {
+                await this.movementService.delay(2000);
+                nextCell.item.name = '';
+                await this.seekDefenseItems(roomId, player, grid);
+                return;
+            }
+
             if (!this.canAffordMovement(player, grid, nextPosition)) {
                 break;
             }
@@ -229,12 +229,6 @@ export class VirtualPlayerService implements OnModuleInit {
     private async doorAction(roomId: string, doorPosition: Position) {
         await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
         this.gameLogicGateway.handleDoorToggle({ roomId, position: doorPosition, isOpened: true });
-    }
-
-    private checkAdjacentItems(player: Player, grid: Grid): ItemCell | undefined {
-        return this.checkAdjacentPositions(player.position, grid, (pos, cell) => {
-            return cell.item ? cell.item : undefined;
-        });
     }
 
     private checkAdjacentPlayers(player: Player, grid: Grid, players: Player[]): Player | undefined {
