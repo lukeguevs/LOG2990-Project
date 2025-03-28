@@ -106,7 +106,7 @@ export class ActiveGridService implements OnDestroy {
                     if (gameData.teams) {
                         this.gameModeService.setTeams(gameData.teams);
                         this.gameModeService.gameMode = GameModes.CTF;
-                    }
+                    } else this.gameModeService.gameMode = GameModes.CLASSIC;
                     this.setUpMovementListeners();
                     this.setLogicListeners();
                     this.itemService.onItemPickedUp(this._gridSubject.getValue() as Grid);

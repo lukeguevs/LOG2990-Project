@@ -3,7 +3,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { GROUPED_ITEMS } from '@common/constants';
 import { GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
-import { ActiveGameEvents } from '@common/gateway-events';
+import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { Grid, Item, ItemUpdate, Section } from '@common/interfaces';
 import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
@@ -34,26 +34,35 @@ export class ItemService {
         this._mode = mode;
     }
 
-
-    pickUpItem(position:Position, grid:Grid): void {
+    pickUpItem(position: Position, grid: Grid): void {
         const tile = grid.board[position.x][position.y];
-        if (tile.item.name != '' && !tile.item.name.includes('StartingPoint')) {
-            if(this.playerService.canAddToInventory()){
+        if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
+            if (this.playerService.canAddToInventory()) {
                 const itemId = tile.item.name as ItemId;
-                const item  = createItem(itemId, tile.item.description);
-                this.playerService.addItemToInventory(item); 
-                tile.item.name = ''; 
-            }else{
+                const item = createItem(itemId, tile.item.description);
+                this.playerService.addItemToInventory(item);
+                tile.item.name = '';
+                if (itemId.includes(ItemTypes.FLAG)) {
+                    this.socketService.sendMessage(CTFEvents.FlagTaken, {
+                        roomId: this.playerService.roomId,
+                        flagHolderId: this.playerService.player.id,
+                    });
+                }
+            } else {
                 const itemId = tile.item.name as ItemId;
-                const item  = createItem(itemId, tile.item.description);
-                this.playerService.addItemToInventory(item); 
+                const item = createItem(itemId, tile.item.description);
+                this.playerService.addItemToInventory(item);
                 this.inventoryPopUp.emit();
             }
         }
     }
 
-    itemSwapped(itemId:ItemId) {
-        this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemSwapped, { roomId: this.playerService.roomId, playerId: this.playerService.player.id, itemId: itemId });
+    itemSwapped(itemId: ItemId) {
+        this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemSwapped, {
+            roomId: this.playerService.roomId,
+            playerId: this.playerService.player.id,
+            itemId,
+        });
     }
 
     onSwappedItem(grid: Grid): void {
@@ -63,23 +72,23 @@ export class ItemService {
                     const cell = grid.board[x][y];
                     if (cell.player && cell.player?.id === data.playerId) {
                         cell.item.name = data.itemId as string;
-                        return;  
+                        return;
                     }
                 }
             }
         });
     }
-    
-    onItemPickedUp(grid:Grid){
-        this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving,(data)=>{
+
+    onItemPickedUp(grid: Grid) {
+        this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving, (data) => {
             const itemPosition = data.itemPosition as Position;
-            if(!grid.board[itemPosition.x][itemPosition.y].item.name.includes('StartingPoint')){
-                if(this.playerService.player.id === data.playerId){
-                    this.pickUpItem({x:itemPosition.x, y:itemPosition.y},grid)
+            if (!grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.STARTING_POINT)) {
+                if (this.playerService.player.id === data.playerId) {
+                    this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }
                 grid.board[itemPosition.x][itemPosition.y].item.name = '';
             }
-        })
+        });
     }
 
     filterItemsByMapSize(items: Item[][]): Item[][] {

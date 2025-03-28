@@ -19,10 +19,7 @@ export class GameModeService {
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
-    ) {
-        // mettre dans un init et l'autre dans un destroy
-        this.setUpCTFListeners();
-    }
+    ) {}
 
     get gameMode() {
         return this._gameMode;
@@ -37,6 +34,11 @@ export class GameModeService {
         this._gameMode = mode;
     }
 
+    onInit() {
+        if (this._gameMode === GameModes.CTF) {
+            this.setUpCTFListeners();
+        }
+    }
     setTeams(teams: Player[][]): void {
         const team1: Team = {
             players: teams[0],
@@ -74,12 +76,19 @@ export class GameModeService {
     }
 
     makeStartingPointGlow(x: number, y: number) {
-        return true;
-        // return this._isFlagTaken && this._flagGoal && this._flagGoal.x === x && this._flagGoal.y === y;
+        return this._isFlagTaken && this._flagGoal && this._flagGoal.x === x && this._flagGoal.y === y;
     }
 
     isCtf() {
         return this._gameMode === GameModes.CTF && this._teams;
+    }
+
+    onReset() {
+        this.removeCTFListeners();
+        this._teams = [];
+        this._flagGoal = undefined;
+        this._flagHolder = undefined;
+        this._isFlagTaken = true;
     }
 
     private setUpCTFListeners() {
@@ -101,9 +110,9 @@ export class GameModeService {
         });
     }
 
-    // private removeCTFListeners() {
-    //     this.socketService.off(CTFEvents.FlagTaken);
-    //     this.socketService.off(CTFEvents.FlagDropped);
-    //     this.socketService.off(CTFEvents.FlagCaptured);
-    // }
+    private removeCTFListeners() {
+        this.socketService.off(CTFEvents.FlagTaken);
+        this.socketService.off(CTFEvents.FlagDropped);
+        this.socketService.off(CTFEvents.FlagCaptured);
+    }
 }

@@ -56,6 +56,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
+        this.gameModeService.onInit();
         this.actionService.toggleDoorListener(this.activeGridService.gridSubject);
         this.activeGridService.loadGrid(this.playerService.roomId);
         this.activeGridService.grid$.subscribe((grid) => {
@@ -86,6 +87,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this._destroy$.next();
         this._destroy$.complete();
         this.activeGridService.ngOnDestroy();
+        this.gameModeService.onReset();
     }
 
     tileClick(event: MouseEvent, position: Position) {
