@@ -5,6 +5,7 @@ import { ItemId } from '@common/enums';
 import { Item } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Component({
     selector: 'app-inventory-popup',
@@ -20,7 +21,8 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
 
   constructor(
     private itemService: ItemService,
-    private playerService: PlayerService
+    private playerService: PlayerService,
+    private gameModeService: GameModeService,
   ) {}
 
   ngOnInit(): void {
@@ -50,6 +52,9 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
 
   removeItem(): void {
     const removedItem = this.inventory.filter(item => item.selected === true);
+    if (removedItem[0].id === ItemId.ITEM_FLAG) {
+      this.gameModeService.flagHolder = undefined;
+    }
     this.inventory = this.inventory.filter(item => item.selected === false);
     console.log(this.inventory);
 
@@ -67,7 +72,6 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
   getItemName(itemId: string): string {
     return itemId.replace(/^item-\d+-/, '');
   }
-
 
   ngOnDestroy() {
     this._popUpSubscription.unsubscribe();

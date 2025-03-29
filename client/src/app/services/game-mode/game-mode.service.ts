@@ -36,6 +36,9 @@ export class GameModeService {
     get flagHolder() {
         return this._flagHolder;
     }
+    set flagHolder(player: Player|undefined){
+        this._flagHolder = player;
+    }
     set gameMode(mode: GameModes) {
         this._gameMode = mode;
     }
