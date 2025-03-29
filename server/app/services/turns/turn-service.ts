@@ -84,7 +84,7 @@ export class TurnService {
         server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
             playerId: quittingPlayerId,
             players: room.players,
-            itemInformation: { inventory: quittingPlayer.inventory, position: quittingPlayer.position },
+            itemInformation: { inventory: quittingPlayer.inventory ?? [], position: quittingPlayer.position },
         });
 
         return true;

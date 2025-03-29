@@ -106,7 +106,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
 
-        if (this.actionService.isActionClicked && !this.activeGridService.isMoving) {
+        if (this.actionService.isActionClicked && !this.activeGridService.isMoving && !this.isTeamMember(event.x, event.y)) {
             this.activeGridService.deselectPlayer();
 
             if (this.isDoor(x, y)) {

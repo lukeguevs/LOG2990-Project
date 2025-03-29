@@ -11,6 +11,6 @@ export class ChatService {
     }
 
     getMessages(roomId): Message[] {
-        return this.gameRoomService.rooms.get(roomId).messages;
+        return this.gameRoomService.rooms.get(roomId).messages ?? [];
     }
 }
