@@ -87,7 +87,6 @@ export class GameModeService {
     }
 
     showFlagHolder(player: Player|undefined){
-        console.log ('showFlagHolder');
         if (!player) {
             return false;
         }
