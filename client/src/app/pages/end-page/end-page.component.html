@@ -31,9 +31,7 @@
         </tbody>
     </table>
     <div class="right-container" >
-        <div class="chat-panel-container">
-            <app-game-chat class="chat-panel"></app-game-chat>
-        </div>
+        <app-game-chat class="chat"></app-game-chat>
         <div class="global-stats game-text">
             <p><strong>Durée :</strong> <span>{{ formattedDuration }}</span></p>
             <p><strong>Nombre total de tours :</strong> <span>{{ globalStats.totalTurns }}</span></p>
@@ -43,5 +41,6 @@
                 <p><strong>Nombre de joueurs ayant détenu le drapeau :</strong> <span>{{ globalStats.flagHolders.length }}</span></p>
             }
         </div>
+        <button class="button" (click)="playNewGame()">Commencer une nouvelle partie</button>
     </div>
 </div>

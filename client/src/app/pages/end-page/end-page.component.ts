@@ -3,6 +3,8 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { GameStats, GlobalStats, Player, PlayerStats } from '@common/interfaces';
 import { MS_IN_SECOND, SECONDS_IN_MINUTE, PADDED_SECONDS } from '@common/constants';
+import { Router } from '@angular/router';
+import { PlayerService } from '@app/services/player/player.service';
 
 @Component({
     selector: 'app-end-page',
@@ -14,8 +16,13 @@ import { MS_IN_SECOND, SECONDS_IN_MINUTE, PADDED_SECONDS } from '@common/constan
 export class EndPageComponent implements OnInit, OnDestroy {
     players: Player[] = [];
     globalStats: GlobalStats = this.getDefaultGlobalStats();
-    formattedDuration = '';
-    private ascending: boolean = true;
+    formattedDuration = '0m 00s';
+    private ascending: boolean = false;
+
+    constructor(
+        private router: Router,
+        private playerService: PlayerService,
+    ) {}
 
     ngOnInit() {
         const gameStats = localStorage.getItem('gameStats');
@@ -26,6 +33,11 @@ export class EndPageComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         localStorage.removeItem('gameStats');
+    }
+
+    playNewGame() {
+        this.playerService.quitGame();
+        this.router.navigate(['/game-creation']);
     }
 
     sortTable(column: keyof PlayerStats | 'name') {

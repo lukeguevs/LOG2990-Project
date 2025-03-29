@@ -35,7 +35,6 @@ export class GameOverService {
 
     cleanup() {
         this.turnOffListeners();
-        this.socketService.disconnect();
         this.resetGameOverState();
     }
 
