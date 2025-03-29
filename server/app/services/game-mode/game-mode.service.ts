@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { FlagTakenPayload, Player } from '@common/interfaces';
 
@@ -9,7 +9,6 @@ export class GameModeService {
     flagTaken(payload: FlagTakenPayload) {
         const room = this.gameRoomService.rooms.get(payload.roomId);
         if (room) {
-            Logger.log('flag taken');
             room.flagHolderId = payload.flagHolderId;
             return room.players.find((player) => player.id === payload.flagHolderId);
         }

@@ -1,8 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CombatUpdate, DebugResponse, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
+import { CombatUpdate, DebugResponse, FlagHolderPayload, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
 import { BehaviorSubject, Observable, take } from 'rxjs';
 import { SocketService } from '@app/services/socket/socket.service';
-import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
+import { ActiveGameEvents, CTFEvents, DebugEvents } from '@common/gateway-events';
 import { newDate } from '@common/shared-utils';
 import { CombatResults } from '@common/enums';
 import { PlayerService } from '@app/services/player/player.service';
@@ -40,6 +40,7 @@ export class LogService implements OnDestroy {
         this.socketService.off(ActiveGameEvents.PlayerDisconnect);
         this.socketService.off(ActiveGameEvents.CombatInitiated);
         this.socketService.off(ActiveGameEvents.DoorUpdate);
+        this.socketService.off(CTFEvents.FlagTaken);
     }
 
     filterLogs() {
@@ -77,6 +78,10 @@ export class LogService implements OnDestroy {
 
         this.socketService.on<DebugResponse>(DebugEvents.ToggleDebug, (response) => {
             this.addLog(this.createNewLog(`Mode débug ${response.isDebug ? 'activé' : 'désactivé'}.`));
+        });
+
+        this.socketService.on<FlagHolderPayload>(CTFEvents.FlagTaken, (data) => {
+            this.addLog(this.createNewLog(`${data.flagHolder.name} a pris le drapeau !`));
         });
     }
 

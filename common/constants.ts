@@ -157,3 +157,4 @@ export const WINNING_CONDITION = 3;
 export const DEBOUNCE_TIME = 100;
 export const ICE_DEBUFF = 2;
 export const MAX_ESCAPE_ATTEMPTS = 2;
+export const MAX_LISTENERS = 15;

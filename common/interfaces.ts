@@ -273,7 +273,13 @@ export interface SelectedAvatars {
 
 export interface GameDisconnect {
     playerId: string;
+    itemInformation?: ItemInformation;
     remainingPlayers?: Player[];
+}
+
+export interface ItemInformation {
+    inventory: Item[];
+    position: Position;
 }
 
 export interface TurnUpdate {
