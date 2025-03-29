@@ -82,21 +82,21 @@ describe('EndPageComponent', () => {
         it('should initialize with default values when no gameStats in localStorage', () => {
             spyOn(localStorage, 'getItem').and.returnValue(null);
             component.ngOnInit();
-            
+
             expect(component.globalStats.duration).toBe(0);
             expect(component.globalStats.totalTurns).toBe(0);
             expect(component.globalStats.doorsUsedPercent).toBe(0);
-            
+
             expect(component.formattedDuration).toBe('0m 00s');
         });
 
         it('should update stats when gameStats exists in localStorage', () => {
             spyOn(localStorage, 'getItem').and.returnValue(JSON.stringify(mockGameStats));
             component.ngOnInit();
-            
+
             expect(component.players).toEqual(mockGameStats.players);
             expect(component.globalStats).toEqual(mockGameStats.globalStats);
-            
+
             expect(component.formattedDuration).toBe('2m 05s');
         });
     });
@@ -123,68 +123,66 @@ describe('EndPageComponent', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (component as any).ascending = false;
         });
-    
+
         it('should not sort if players array is empty', () => {
             component.players = [];
             const initialPlayers = [...component.players];
             component.sortTable('name');
             expect(component.players).toEqual(initialPlayers);
         });
-    
+
         it('should sort by name in descending order first (Z-A)', () => {
             component.sortTable('name');
             expect(component.players[0].name).toBe('Player 1');
             expect(component.players[1].name).toBe('Player 2');
         });
-    
+
         it('should sort by name in ascending order on second call (A-Z)', () => {
             component.sortTable('name');
             component.sortTable('name');
             expect(component.players[0].name).toBe('Player 2');
             expect(component.players[1].name).toBe('Player 1');
         });
-    
+
         it('should sort by numeric stats in descending order first (largest first)', () => {
             component.sortTable('nCombats');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.players[0].playerStats?.nCombats).toBe(3);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.players[1].playerStats?.nCombats).toBe(5);
         });
-    
+
         it('should sort by numeric stats in ascending order on second call (smallest first)', () => {
             component.sortTable('nCombats');
             component.sortTable('nCombats');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.players[0].playerStats?.nCombats).toBe(5);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.players[1].playerStats?.nCombats).toBe(3);
         });
 
         it('should handle undefined names correctly when sorting by name', () => {
-            component.players = [
-                { id: '1', name: undefined, playerStats: {} } as Player,
-                { id: '2', name: 'Player B', playerStats: {} } as Player
-            ];
-        
-            component.sortTable('name');
-        
-            expect(component.players[1].name).toBe('Player B');
-            expect(component.players[0].name).toBeUndefined();
-           
-            component.players = [
-                { id: '1', name: 'Player B', playerStats: {} } as Player,
-                { id: '2', name: undefined, playerStats: {} } as Player
-            ];
+            component.players = [{ id: '1', name: undefined, playerStats: {} } as Player, { id: '2', name: 'Player B', playerStats: {} } as Player];
 
             component.sortTable('name');
-        
+
+            expect(component.players[1].name).toBe('Player B');
+            expect(component.players[0].name).toBeUndefined();
+
+            component.players = [{ id: '1', name: 'Player B', playerStats: {} } as Player, { id: '2', name: undefined, playerStats: {} } as Player];
+
+            component.sortTable('name');
+
             expect(component.players[1].name).toBeUndefined();
             expect(component.players[0].name).toBe('Player B');
         });
-        
+
         it('should handle undefined playerStats correctly when sorting by a numeric column', () => {
             component.players = [
                 { id: '1', name: 'Player A', playerStats: undefined } as Player,
-                { id: '2', name: 'Player B', playerStats: { nCombats: 3 } } as Player
+                { id: '2', name: 'Player B', playerStats: { nCombats: 3 } } as Player,
             ];
-            
+
             component.sortTable('nCombats');
 
             expect(component.players[0].id).toBe('1');
@@ -192,38 +190,38 @@ describe('EndPageComponent', () => {
 
             component.players = [
                 { id: '1', name: 'Player A', playerStats: { nCombats: 3 } } as Player,
-                { id: '2', name: 'Player B', playerStats: undefined } as Player
+                { id: '2', name: 'Player B', playerStats: undefined } as Player,
             ];
-        
+
             component.sortTable('nCombats');
 
             expect(component.players[0].id).toBe('1');
             expect(component.players[1].id).toBe('2');
         });
-        
+
         it('should handle undefined numeric values in playerStats correctly', () => {
             component.players = [
                 { id: '1', name: 'Player A', playerStats: {} } as Player,
-                { id: '2', name: 'Player B', playerStats: { nCombats: 3 } } as Player
+                { id: '2', name: 'Player B', playerStats: { nCombats: 3 } } as Player,
             ];
-            
+
             component.sortTable('nCombats');
-        
+
             expect(component.players[0].id).toBe('1');
             expect(component.players[1].id).toBe('2');
-        
+
             component.sortTable('nCombats');
-        
+
             expect(component.players[0].id).toBe('2');
             expect(component.players[1].id).toBe('1');
-        });        
+        });
     });
 
     describe('time formatting', () => {
         it('should display 0m 00s for 0ms duration', () => {
             const testStats = {
                 ...mockGameStats,
-                globalStats: { ...mockGameStats.globalStats, duration: 0 }
+                globalStats: { ...mockGameStats.globalStats, duration: 0 },
             };
             spyOn(localStorage, 'getItem').and.returnValue(JSON.stringify(testStats));
             component.ngOnInit();
@@ -233,7 +231,7 @@ describe('EndPageComponent', () => {
         it('should display correct time for partial minute', () => {
             const testStats = {
                 ...mockGameStats,
-                globalStats: { ...mockGameStats.globalStats, duration: 30500 }
+                globalStats: { ...mockGameStats.globalStats, duration: 30500 },
             };
             spyOn(localStorage, 'getItem').and.returnValue(JSON.stringify(testStats));
             component.ngOnInit();
@@ -243,7 +241,7 @@ describe('EndPageComponent', () => {
         it('should display correct time for full minutes', () => {
             const testStats = {
                 ...mockGameStats,
-                globalStats: { ...mockGameStats.globalStats, duration: 180000 }
+                globalStats: { ...mockGameStats.globalStats, duration: 180000 },
             };
             spyOn(localStorage, 'getItem').and.returnValue(JSON.stringify(testStats));
             component.ngOnInit();
@@ -255,7 +253,7 @@ describe('EndPageComponent', () => {
         it('should initialize with empty/default values', () => {
             spyOn(localStorage, 'getItem').and.returnValue(null);
             component.ngOnInit();
-            
+
             expect(component.globalStats.duration).toBe(0);
             expect(component.globalStats.totalTurns).toBe(0);
             expect(component.globalStats.doorsUsed).toEqual([]);
@@ -267,9 +265,11 @@ describe('EndPageComponent', () => {
         it('should correctly update all stats from localStorage', () => {
             spyOn(localStorage, 'getItem').and.returnValue(JSON.stringify(mockGameStats));
             component.ngOnInit();
-            
+
             expect(component.players.length).toBe(2);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.globalStats.totalTurns).toBe(10);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.globalStats.tilesVisitedPercentage).toBe(75);
         });
     });

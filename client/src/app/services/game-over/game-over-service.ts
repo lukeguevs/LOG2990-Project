@@ -82,7 +82,7 @@ export class GameOverService {
     turnOffListeners() {
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.NoMorePlayers);
-        this.socketService.off(ActiveGameEvents.GameEnded)
+        this.socketService.off(ActiveGameEvents.GameEnded);
     }
 
     private resetGameOverState() {
@@ -110,7 +110,7 @@ export class GameOverService {
         this.socketService.on<GameStats>(ActiveGameEvents.GameEnded, (data) => {
             this.gameStats = {
                 players: data.players || [],
-                globalStats: this.sanitizeGlobalStats(data.globalStats)
+                globalStats: this.sanitizeGlobalStats(data.globalStats),
             };
             setTimeout(() => {
                 localStorage.setItem('gameStats', JSON.stringify(this.gameStats));

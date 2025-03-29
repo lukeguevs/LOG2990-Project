@@ -33,15 +33,9 @@ describe('GameOverService', () => {
         socketEventSubject = new Subject<any>();
 
         mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners', 'freezeTurn', 'ngOnDestroy']);
-        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage','disconnect', 'off']);
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage', 'disconnect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'announceWinner']);
-        mockRouter = jasmine.createSpyObj('Router', [
-            'navigate',
-            'getCurrentNavigation',
-            'events',
-            'createUrlTree',
-            'serializeUrl'
-        ]);
+        mockRouter = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation', 'events', 'createUrlTree', 'serializeUrl']);
 
         mockSocketService.on.and.callFake((event, callback) => socketEventSubject.subscribe(callback));
 
@@ -174,7 +168,7 @@ describe('GameOverService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let gameEndedCallback: (data: any) => void;
 
-        beforeEach(() => {            
+        beforeEach(() => {
             mockRouter.getCurrentNavigation.and.returnValue(null);
 
             mockGameStats = {
@@ -186,8 +180,8 @@ describe('GameOverService', () => {
                     doorsUsedPercent: 50,
                     tilesVisited: ['A1', 'B2'],
                     tilesVisitedPercentage: 30,
-                    flagHolders: ['Player 1']
-                }
+                    flagHolders: ['Player 1'],
+                },
             };
 
             localStorage.clear();
@@ -198,7 +192,6 @@ describe('GameOverService', () => {
                 if (event === ActiveGameEvents.GameEnded) {
                     gameEndedCallback = callback;
                 }
-                return () => {};
             });
 
             service = TestBed.inject(GameOverService);
@@ -230,7 +223,7 @@ describe('GameOverService', () => {
             expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate);
             expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.NoMorePlayers);
             expect(mockSocketService.off).toHaveBeenCalledWith(ActiveGameEvents.GameEnded);
-            
+
             expect(gameOverSubjectSpy).toHaveBeenCalledWith(undefined);
             expect(winnerSubjectSpy).toHaveBeenCalledWith(undefined);
         });
@@ -241,6 +234,7 @@ describe('GameOverService', () => {
 
             service.cleanup();
 
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(mockSocketService.off).toHaveBeenCalledTimes(3);
             expect(gameOverSubjectSpy).toHaveBeenCalledTimes(1);
             expect(winnerSubjectSpy).toHaveBeenCalledTimes(1);

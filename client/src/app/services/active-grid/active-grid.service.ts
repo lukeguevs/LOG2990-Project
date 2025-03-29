@@ -143,7 +143,7 @@ export class ActiveGridService implements OnDestroy {
     }
 
     handleUnhovered() {
-        this._hoveredPosition = undefined
+        this._hoveredPosition = undefined;
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
 
         if (!this.isMoving) {
