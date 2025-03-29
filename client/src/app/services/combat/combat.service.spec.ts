@@ -4,9 +4,9 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
-import { Actions } from '@common/enums';
-import { Grid } from '@common/interfaces';
+import { MOCK_PLAYERS, MOCK_ROOM, PLAYER_1, PLAYER_2 } from '@common/constants.spec';
+import { Actions, CombatResults } from '@common/enums';
+import { CombatUpdate, Grid, Stats } from '@common/interfaces';
 import { BehaviorSubject, of } from 'rxjs';
 import { CombatService } from './combat.service';
 
@@ -127,5 +127,99 @@ describe('CombatService', () => {
         const mock = MOCK_PLAYERS[0];
         combatService['attackedPlayer'] = mock;
         expect(combatService.attackedPlayer).toEqual(mock);
+    });
+
+    describe('onCombatUpdate', () => {
+        let mockCombatUpdateData: CombatUpdate;
+    
+        beforeEach(() => {
+            mockCombatUpdateData = {
+                gameState: {
+                    combat: {
+                        attacker: 'attackerId',
+                        defender: 'defenderId',
+                        turn: 'currentPlayerId',
+                        initialStats: {attacker: { ...PLAYER_1.stats } as Stats,
+                                            defender: { ...PLAYER_2.stats } as Stats,}
+                    },
+                    players: [mockPlayer]
+                },
+                diceAttack: 3,
+                diceDefense: 2,
+                message: '',
+                roomId: '123'
+            };
+    
+            playerService.player.id = 'currentPlayerId';
+        });
+    
+        it('should emit diceRoll with correct data when combat update is received', () => {
+            spyOn(combatService.diceRoll, 'emit');
+            
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+    
+            expect(combatService.diceRoll.emit).toHaveBeenCalledWith({
+                defenseRoll: mockCombatUpdateData.diceDefense!,
+                attackRoll: mockCombatUpdateData.diceAttack!,
+                attackingPlayerId: mockCombatUpdateData?.gameState?.combat?.attacker!,
+                defendingPlayerId: mockCombatUpdateData?.gameState?.combat?.defender!
+            });
+        });
+    
+        it('should emit choicePopUp when current player is the starting player', () => {
+            spyOn(combatService.choicePopUp, 'emit');
+            
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+    
+            expect(combatService.choicePopUp.emit).toHaveBeenCalled();
+        });
+    
+        it('should update escape attempts when escape failed', () => {
+            spyOn(combatService.escapeAttemptsUpdated, 'emit');
+            mockCombatUpdateData.message = CombatResults.ESCAPE_FAILED;
+            
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+    
+            expect(combatService.escapeAttemptsUpdated.emit).toHaveBeenCalledWith({
+                playerId: mockCombatUpdateData.gameState?.combat?.turn!
+            });
+        });
+    
+        it('should emit cancelEscapes when player has max escape attempts', () => {
+            spyOn(combatService.cancelEscapes, 'emit');
+            mockCombatUpdateData.gameState!.players = [{ 
+                ...mockPlayer, 
+                id: playerService.player.id, 
+                escapeAttempts: 0 
+            }];
+            
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+    
+            expect(combatService.cancelEscapes.emit).toHaveBeenCalled();
+        });
+    
+        it('should call combatEnded when attack is defeated', () => {
+            spyOn(combatService as any, 'combatEnded');
+            mockCombatUpdateData.message = CombatResults.ATTACK_DEFEATED;
+            
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+    
+            expect(combatService['combatEnded']).toHaveBeenCalledWith(mockCombatUpdateData);
+        });
+    
+        it('should call combatEnded when escape succeeded', () => {
+            spyOn(combatService as any, 'combatEnded');
+            mockCombatUpdateData.message = CombatResults.ESCAPE_SUCCEEDED;
+            
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+    
+            expect(combatService['combatEnded']).toHaveBeenCalledWith(mockCombatUpdateData);
+        });
     });
 });
