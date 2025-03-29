@@ -3,9 +3,11 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { Player } from '@common/interfaces';
+import { FlagHolderPayload, Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { CTFEvents } from '@common/gateway-events';
 
 @Component({
     selector: 'app-player-list',
@@ -19,12 +21,14 @@ export class PlayerListComponent implements OnDestroy, OnInit {
     disconnectedPlayers: Player[] = [];
     currentTurn: Player | undefined;
     subscription: Subscription = new Subscription();
+    flagHolderId: string | undefined;
 
     constructor(
         private combatService: CombatService,
         private turnService: TurnService,
         private playerService: PlayerService,
         private gameModeService: GameModeService,
+        private socketService: SocketService,
     ) {}
 
     ngOnInit() {
@@ -33,6 +37,8 @@ export class PlayerListComponent implements OnDestroy, OnInit {
 
     ngOnDestroy() {
         this.subscription.unsubscribe();
+        this.socketService.off(CTFEvents.FlagTaken);
+        this.socketService.off(CTFEvents.FlagDropped);
     }
 
     isPlayerDisconnected(playerId: string): boolean {
@@ -53,6 +59,12 @@ export class PlayerListComponent implements OnDestroy, OnInit {
     }
 
     private trackPlayerChanges(): void {
+        this.socketService.on<FlagHolderPayload>(CTFEvents.FlagTaken, (data) => {
+            this.flagHolderId = data.flagHolder.id;
+        });
+        this.socketService.on(CTFEvents.FlagDropped, () => {
+            this.flagHolderId = undefined;
+        });
         this.subscription.add(
             this.turnService.getCurrentTurn().subscribe({
                 next: (player) => {

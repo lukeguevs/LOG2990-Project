@@ -7,7 +7,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS } from '@common/avatar';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Item, Player, PlayerNextPosition, TurnUpdate } from '@common/interfaces';
-import { Subject, Subscription, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
     selector: 'app-player-panel',
@@ -21,8 +21,7 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
     private _iconPaths = IconPaths;
     private _actionsLeft = 1;
     private _destroy$ = new Subject<void>();
-    private _inventorySubscription: Subscription;
-    inventory : Item[];
+    private _inventory: Item[];
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
@@ -39,6 +38,10 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
 
     get actionsLeft() {
         return this._actionsLeft;
+    }
+
+    get inventory() {
+        return this._inventory;
     }
 
     get playerAvatar() {
@@ -69,21 +72,17 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         this.actionService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
             this._actionsLeft = hasActionsLeft ? 1 : 0;
         });
-
-        this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
-            this.inventory = updatedInventory;
+        this.playerService.inventory$.pipe(takeUntil(this._destroy$)).subscribe((updatedInventory) => {
+            this._inventory = updatedInventory;
         });
     }
 
     ngOnDestroy(): void {
-        if (this._inventorySubscription) {
-            this._inventorySubscription.unsubscribe();
-        }
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.TurnUpdate);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this._destroy$.next();
         this._destroy$.complete();
-        this.inventory = [];
+        this._inventory = [];
     }
 }

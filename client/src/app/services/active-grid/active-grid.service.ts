@@ -12,7 +12,7 @@ import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameModes } from '@common/enums';
-import { ItemService } from '../item/item.service';
+import { ItemService } from '@app/services/item/item.service';
 
 @Injectable({
     providedIn: 'root',
