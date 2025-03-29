@@ -86,6 +86,14 @@ export class GameModeService {
         return this._isFlagTaken && this._flagGoal && this._flagGoal.x === x && this._flagGoal.y === y;
     }
 
+    showFlagHolder(player: Player|undefined){
+        console.log ('showFlagHolder');
+        if (!player) {
+            return false;
+        }
+        return this._flagHolder?.id === player.id;
+    }
+
     isCtf() {
         return this._gameMode === GameModes.CTF && this._teams.length !== 0;
     }

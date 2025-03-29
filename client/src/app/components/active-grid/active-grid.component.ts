@@ -8,7 +8,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { DEBOUNCE_TIME, ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
 import { Actions, Directions, ItemId, ItemTypes, TileTypes } from '@common/enums';
-import { Grid } from '@common/interfaces';
+import { Grid, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
@@ -220,6 +220,10 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     makeStartingPointGlow(rowIndex: number, colIndex: number) {
         return this.gameModeService.makeStartingPointGlow(rowIndex, colIndex);
+    }
+
+    showFlagHolder (player: Player|undefined){
+        return this.gameModeService.showFlagHolder(player);
     }
 
     private openInfo(data: string, event: MouseEvent) {
