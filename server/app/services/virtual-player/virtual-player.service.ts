@@ -103,7 +103,7 @@ export class VirtualPlayerService implements OnModuleInit {
         const positions: Position[] = [];
         for (let x = 0; x < grid.board.length; x++) {
             for (let y = 0; y < grid.board[x].length; y++) {
-                if (grid.board[x][y].item.name && grid.board[x][y].item.description) {
+                if (grid.board[x][y].item.name && !grid.board[x][y].item.name.includes('StartingPoint')) {
                     positions.push({ x, y });
                 }
             }
@@ -113,25 +113,16 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekDefenseItems(roomId: string, player: Player, grid: Grid): Promise<boolean> {
         const itemPositions = this.getItemPositions(grid);
+
+        this.logger.log(JSON.stringify(itemPositions));
         
-        if (itemPositions.length === 0) {
-            return false;
-        }
+        if (itemPositions.length === 0) return false;
     
         const pathToItem = this.findPathToExactPosition(player, grid, itemPositions);
-        this.logger.log(JSON.stringify(pathToItem));
         
-        if (!pathToItem) {
-            return false;
-        }
+        if (!pathToItem) return false;
     
         await this.moveVirtualPlayer(roomId, player, pathToItem, grid);
-        
-        if (player.position && grid.board[player.position.x][player.position.y].item.name) {
-            await this.collectItem(roomId, player, grid);
-        }
-        
-        return true;
     }
 
     private findNearestPath(sourcePlayer: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
@@ -160,19 +151,14 @@ export class VirtualPlayerService implements OnModuleInit {
         return nearestPath;
     }
 
-    private async collectItem(roomId: string, player: Player, grid: Grid) {
+    private async collectItem(roomId: string, item: ItemCell, player: Player) {
         if (!player.position) return;
-        
-        const cell = grid.board[player.position.x][player.position.y];
-        if (!cell.item.name) return;
         
         await this.movementService.delay(2000);
         
-        cell.item = { name: '', description: '' };
-        
         this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.ItemPickedUp, {
-            position: player.position,
-            playerId: player.id
+            player: player,
+            item: item,
         });
     }
         
@@ -245,12 +231,11 @@ export class VirtualPlayerService implements OnModuleInit {
                 nextCell.item.name && 
                 player.type === VirtualPlayerTypes.DEFENSIVE) {
                 
-                await this.collectItem(roomId, player, grid);
-                
-                const foundNextItem = await this.seekDefenseItems(roomId, player, grid);
-                return foundNextItem ? true : hasActionLeft;
+                const collectedItem = {...nextCell.item};
+                nextCell.item = { name: '', description: '' };
+                await this.collectItem(roomId, collectedItem, player);
+                return await this.seekDefenseItems(roomId, player, grid);
             }
-
             if (!this.canAffordMovement(player, grid, nextPosition)) {
                 break;
             }
