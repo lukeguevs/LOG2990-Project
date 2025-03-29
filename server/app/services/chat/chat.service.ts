@@ -10,7 +10,7 @@ export class ChatService {
         this.gameRoomService.rooms.get(roomId).messages.push(message);
     }
 
-    getMessages(roomId): Message[] {
+    getMessages(roomId: string): Message[] {
         return this.gameRoomService.rooms.get(roomId).messages ?? [];
     }
 }
