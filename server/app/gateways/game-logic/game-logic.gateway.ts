@@ -87,13 +87,17 @@ export class GameLogicGateway {
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
             if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
                 const room = this.gameRoomService.rooms.get(data.roomId);
-                const player = room.players.find((p)=> p.id === data.player.id);
-                const item = createItem(tile.item.name as ItemId,tile.item.description);
-                if(!player.inventory){
+                const player = room.players.find((p) => p.id === data.player.id);
+                const item = createItem(tile.item.name as ItemId, tile.item.description);
+                if (!player.inventory) {
                     player.inventory = [];
                 }
                 player.inventory.push(item);
-               break;
+                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
+                    player: movingPlayer,
+                    nextPosition: movingPlayer.position,
+                });
+                break;
             }
             const winningTeam = this.gameModeService.checkFlagCaptured(data.roomId, movingPlayer);
             if (winningTeam) {
