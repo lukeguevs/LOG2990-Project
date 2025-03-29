@@ -22,13 +22,33 @@ import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { combineLatest, Subscription } from 'rxjs';
-import { ChatService } from '@app/services/chat/chat.service'
+import { ChatService } from '@app/services/chat/chat.service';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, LogChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent, InventoryPopUpComponent],
-    providers: [ChatService, ActionService, CombatService, TimeService, TurnService, ActiveGridService, GameOverService, DebugService, PlayerMovementService, LogService],
+    imports: [
+        ActiveGridComponent,
+        LogChatComponent,
+        TimerComponent,
+        PlayerPanelComponent,
+        PlayerListComponent,
+        VsPopUpComponent,
+        GameInfoComponent,
+        InventoryPopUpComponent,
+    ],
+    providers: [
+        ChatService,
+        ActionService,
+        CombatService,
+        TimeService,
+        TurnService,
+        ActiveGridService,
+        GameOverService,
+        DebugService,
+        PlayerMovementService,
+        LogService,
+    ],
 
     standalone: true,
 })
