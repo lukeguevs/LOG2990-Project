@@ -76,6 +76,16 @@ export const COMBAT_TURN_TIME = 50;
 export const REDUCED_COMBAT_TIME = 31;
 const STARTING_IMAGE_PATH = './assets/items/';
 
+export const ADJACENT_POSITIONS = [
+    { x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, 
+];
+
+export const EXTENDED_DIRECTIONS = [
+    { x: -1, y: -1 }, { x: 1, y: -1 }, { x: -1, y: 1 }, { x: 1, y: 1 },
+    { x: 2, y: 0 }, { x: -2, y: 0 }, { x: 0, y: 2 }, { x: 0, y: -2 },
+];
+
+
 export const ITEM_IMAGE_MAP: Record<ItemId, string> = {
     [ItemId.ITEM_1]: `${STARTING_IMAGE_PATH}1.png`,
     [ItemId.ITEM_2]: `${STARTING_IMAGE_PATH}2.png`,

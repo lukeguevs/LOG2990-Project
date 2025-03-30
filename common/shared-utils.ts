@@ -56,6 +56,7 @@ export const createItem = (id: ItemId, tooltip: string): Item => {
         image: ITEM_IMAGE_MAP[id],
         tooltip,
         selected: false,
+        uniqueId: crypto.randomUUID()
     };
 };
 

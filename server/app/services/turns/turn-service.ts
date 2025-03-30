@@ -1,8 +1,8 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { RANDOMIZER } from '@common/constants';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { Injectable } from '@nestjs/common';
 import { GameDisconnect, Player } from '@common/interfaces';
+import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 @Injectable()
 export class TurnService {
@@ -55,8 +55,8 @@ export class TurnService {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room || !room.map) return false;
 
-        room.players = room.players.filter((player) => player.id !== quittingPlayerId);
         const quittingPlayer = room.players.find((player) => player.id === quittingPlayerId);
+        room.players = room.players.filter((player) => player.id !== quittingPlayerId);
         this.gameRoomService.rooms.set(roomId, room);
 
         if (room.players.length <= 1) {

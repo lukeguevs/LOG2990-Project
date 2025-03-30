@@ -219,6 +219,7 @@ export class PlayerService implements OnDestroy {
         };
         this.ngOnDestroy();
         this._inventory = [];
+        this._inventorySubject.next([]);
         this.isInitialized = false;
     }
 }

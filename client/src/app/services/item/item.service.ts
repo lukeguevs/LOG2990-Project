@@ -1,12 +1,12 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes, CombatResults } from '@common/enums';
-import { GROUPED_ITEMS, ITEM_VALID_TERRAINS } from '@common/constants';
+import { ADJACENT_POSITIONS, EXTENDED_DIRECTIONS, GROUPED_ITEMS, ITEM_VALID_TERRAINS } from '@common/constants';
+import { CombatResults, GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
+import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { BoardCell, CombatUpdate, Grid, Item, ItemUpdate, Player, Section } from '@common/interfaces';
 import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
-import { CTFEvents, ActiveGameEvents } from '@common/gateway-events';
 
 @Injectable({
     providedIn: 'root',
@@ -37,14 +37,20 @@ export class ItemService {
         this._mode = mode;
     }
 
+    ngOnDestroy() {
+        this.socketService.off(ActiveGameEvents.ItemUpdate);
+        this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
+    }
+
     pickUpItem(position: Position, grid: Grid): void {
         const tile = grid.board[position.x][position.y];
-        if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
+        if (tile.item.name !== '' && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
             if (this.playerService.canAddToInventory()) {
                 const itemId = tile.item.name as ItemId;
                 const item = createItem(itemId, tile.item.description);
                 this.playerService.addItemToInventory(item);
                 tile.item.name = '';
+                tile.item.description = '';
                 if (itemId.includes(ItemTypes.FLAG)) {
                     this.socketService.sendMessage(CTFEvents.FlagTaken, {
                         roomId: this.playerService.roomId,
@@ -55,16 +61,18 @@ export class ItemService {
                 const itemId = tile.item.name as ItemId;
                 const item = createItem(itemId, tile.item.description);
                 this.playerService.addItemToInventory(item);
+                tile.item.name = '';
+                tile.item.description = '';
                 this._inventoryPopUp.emit();
             }
         }
     }
 
-    itemSwapped(itemId: ItemId) {
+    itemSwapped(item: Item) {
         this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemSwapped, {
             roomId: this.playerService.roomId,
             playerId: this.playerService.player.id,
-            itemId,
+            item,
         });
     }
 
@@ -73,7 +81,8 @@ export class ItemService {
             for (const row of grid.board) {
                 for (const cell of row) {
                     if (cell.player && cell.player?.id === data.playerId) {
-                        cell.item.name = data.itemId as string;
+                        cell.item.name = data.item.id as string;
+                        cell.item.description = data.item.tooltip;
                         return;
                     }
                 }
@@ -96,18 +105,26 @@ export class ItemService {
     onCombatEnded(grid: Grid) {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             if (data.message === CombatResults.ATTACK_DEFEATED) {
-                const winner = data.gameState?.players[0] as Player;
                 const loser = data.gameState?.players[1] as Player;
-                const winnerPosition = winner.position as Position;
+                const loserPosition = loser.position as Position;
+    
                 if (loser.inventory?.length !== 0) {
-                    const availablePositions = this.findAvailableTerrainForItem(winnerPosition, grid.board);
+                    const availablePositions = this.findAvailableTerrainForItem(loserPosition, grid.board);
                     const inventory = loser.inventory as Item[];
-                    for (let x = 0; x < 2; x++) {
-                        // TODO check if valid in array first!!!
-                        grid.board[availablePositions[x].x][availablePositions[x].y].item.name = inventory[x].id;
-                        grid.board[availablePositions[x].x][availablePositions[x].y].item.description = inventory[x].tooltip;
+    
+                    const maxItemsToDrop = Math.min(availablePositions.length, inventory.length, 2);
+                    
+                    for (let x = 0; x < maxItemsToDrop; x++) {
+                        const position = availablePositions[x];
+                        if (position && grid.board[position.x] && grid.board[position.x][position.y]) {
+                            grid.board[position.x][position.y].item = {
+                                name: inventory[x].id,
+                                description: inventory[x].tooltip
+                            };
+                        }
                     }
                 }
+    
                 if (loser.id === this.playerService.player.id) {
                     this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
                     this.playerService.updateInventory([]);
@@ -116,31 +133,51 @@ export class ItemService {
             }
         });
     }
-
+    
     findAvailableTerrainForItem(position: Position, map: BoardCell[][]): Position[] {
-        const adjacentPositions = [];
-        const directions = [
-            { x: 0, y: -1 },
-            { x: 1, y: 0 },
-            { x: 0, y: 1 },
-            { x: -1, y: 0 },
-        ];
-
-        for (const dir of directions) {
+        let availablePositions: Position[] = [];
+        for (const dir of ADJACENT_POSITIONS) {
             const newX = position.x + dir.x;
             const newY = position.y + dir.y;
-
-            if (newX >= 0 && newX < map[0].length && newY >= 0 && newY < map.length) {
-                const tile = map[newY][newX];
-
-                if (ITEM_VALID_TERRAINS.has(tile.tile) && tile.item.name === '') {
-                    adjacentPositions.push({ x: newX, y: newY });
-                }
+    
+            if (this.isValidPosition({ x: newX, y: newY }, map)) {
+                availablePositions.push({ x: newX, y: newY });
             }
         }
-
-        return adjacentPositions;
+        for (const dir of EXTENDED_DIRECTIONS) {
+            if (availablePositions.length >= 2) break;
+    
+            const newX = position.x + dir.x;
+            const newY = position.y + dir.y;
+    
+            if (this.isValidPosition({ x: newX, y: newY }, map)) {
+                availablePositions.push({ x: newX, y: newY });
+            }
+        }
+    
+        return this.shuffleArray(availablePositions);
     }
+    
+    private shuffleArray<T>(array: T[]): T[] {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+    
+    private isValidPosition(position:Position, map: BoardCell[][]): boolean {
+        return (
+            position.x >= 0 &&
+            position.x  < map.length &&
+            position.y >= 0 &&
+            position.y < map[0].length &&
+            ITEM_VALID_TERRAINS.has(map[position.x][position.y].tile) &&
+            map[position.x][position.y].item.name === '' &&
+            !map[position.x][position.y].player
+        );
+    }
+    
 
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
