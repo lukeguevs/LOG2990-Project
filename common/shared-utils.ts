@@ -4,11 +4,16 @@ import { BoardCell, Item } from './interfaces';
 import { Position } from './types';
 
 export const DIRECTIONS: [number, number][] = [
-    [0, 1],  
-    [1, 0],   
-    [0, -1],  
-    [-1, 0],  
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
 ];
+
+export const newDate = () => {
+    return new Date().toLocaleTimeString('en-GB', { hour12: false });
+};
+
 
 export const isValidMove = (
     position: Position,
@@ -51,6 +56,7 @@ export const createItem = (id: ItemId, tooltip: string): Item => {
         image: ITEM_IMAGE_MAP[id],
         tooltip,
         selected: false,
+        uniqueId: crypto.randomUUID()
     };
 };
 

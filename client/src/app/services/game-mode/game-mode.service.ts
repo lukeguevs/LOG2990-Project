@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
 import { GameModes } from '@common/enums';
-import { BoardCell, Player, Team } from '@common/interfaces';
+import { FlagCapturedPayload, FlagHolderPayload, Player, Team, BoardCell } from '@common/interfaces';
 import { PlayerService } from '@app/services/player/player.service';
-import { SocketService } from '@app/services/socket/socket.service';
 import { ActiveGameEvents } from '@common/gateway-events';
+import { Position } from '@common/types';
+import { SocketService } from '@app/services/socket/socket.service';
+import { CTFEvents } from '@common/gateway-events';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -11,8 +14,16 @@ import { ActiveGameEvents } from '@common/gateway-events';
 export class GameModeService {
     private _gameMode: GameModes;
     private _teams: Team[];
+    private _flagGoal: Position | undefined;
+    private _isFlagTaken: boolean;
+    private _flagHolder: Player | undefined;
+    private _winningTeamSubject = new BehaviorSubject<Player[]>([]);
+    private _isInitialised = false;
 
-    constructor(private playerService: PlayerService, private socketService: SocketService) {}
+    constructor(
+        private playerService: PlayerService,
+        private socketService: SocketService,
+    ) {}
 
     get gameMode() {
         return this._gameMode;
@@ -20,10 +31,22 @@ export class GameModeService {
     get teams() {
         return this._teams;
     }
+    get winningTeamSubject() {
+        return this._winningTeamSubject;
+    }
+    get flagHolder() {
+        return this._flagHolder;
+    }
     set gameMode(mode: GameModes) {
         this._gameMode = mode;
     }
 
+    onInit() {
+        if (this._gameMode === GameModes.CTF && !this._isInitialised) {
+            this.setUpCTFListeners();
+            this._isInitialised = true;
+        }
+    }
     setTeams(teams: Player[][]): void {
         const team1: Team = {
             players: teams[0],
@@ -65,5 +88,46 @@ export class GameModeService {
             roomId: this.playerService.roomId,
             map,
         });
+    }
+
+    makeStartingPointGlow(x: number, y: number) {
+        return this._isFlagTaken && this._flagGoal && this._flagGoal.x === x && this._flagGoal.y === y;
+    }
+
+    isCtf() {
+        return this._gameMode === GameModes.CTF && this._teams.length !== 0;
+    }
+
+    onReset() {
+        this.removeCTFListeners();
+        this._teams = [];
+        this._flagGoal = undefined;
+        this._flagHolder = undefined;
+        this._isFlagTaken = false;
+        this._isInitialised = false;
+        this._winningTeamSubject.next([]);
+    }
+
+    private setUpCTFListeners() {
+        this.socketService.on<FlagHolderPayload>(CTFEvents.FlagTaken, (data) => {
+            this._isFlagTaken = true;
+            this._flagGoal = data.flagHolder.startingPoint;
+            this._flagHolder = data.flagHolder;
+        });
+        this.socketService.on(CTFEvents.FlagDropped, () => {
+            this._isFlagTaken = false;
+            this._flagGoal = undefined;
+            this._flagHolder = undefined;
+        });
+        this.socketService.on<FlagCapturedPayload>(CTFEvents.FlagCaptured, (data) => {
+            this._isFlagTaken = false;
+            this._winningTeamSubject.next(data.winningTeam);
+        });
+    }
+
+    private removeCTFListeners() {
+        this.socketService.off(CTFEvents.FlagTaken);
+        this.socketService.off(CTFEvents.FlagDropped);
+        this.socketService.off(CTFEvents.FlagCaptured);
     }
 }

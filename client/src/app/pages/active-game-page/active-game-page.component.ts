@@ -1,17 +1,20 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActiveGridComponent } from '@app/components/active-grid/active-grid.component';
-import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { GameInfoComponent } from '@app/components/game-info/game-info.component';
 import { InventoryPopUpComponent } from '@app/components/inventory-popup/inventory-popup.component';
+import { LogChatComponent } from '@app/components/log-chat/log-chat.component';
 import { PlayerListComponent } from '@app/components/player-list/player-list.component';
 import { PlayerPanelComponent } from '@app/components/player-panel/player-panel.component';
 import { TimerComponent } from '@app/components/timer/timer.component';
 import { VsPopUpComponent } from '@app/components/vs-pop-up/vs-pop-up.component';
 import { ActionService } from '@app/services/action/action.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { ChatService } from '@app/services/chat/chat.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
+import { ItemService } from '@app/services/item/item.service';
+import { LogService } from '@app/services/logs/log.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TimeService } from '@app/services/time/time.service';
@@ -25,8 +28,30 @@ import { combineLatest, Subscription } from 'rxjs';
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
-    imports: [ActiveGridComponent, GameChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent, InventoryPopUpComponent],
-    providers: [CombatService, ActionService, TimeService, TurnService, ActiveGridService, GameOverService, DebugService, PlayerMovementService],
+    imports: [
+        ActiveGridComponent,
+        LogChatComponent,
+        TimerComponent,
+        PlayerPanelComponent,
+        PlayerListComponent,
+        VsPopUpComponent,
+        GameInfoComponent,
+        InventoryPopUpComponent,
+    ],
+    providers: [
+        ChatService,
+        ActionService,
+        CombatService,
+        TimeService,
+        TurnService,
+        ActiveGridService,
+        GameOverService,
+        DebugService,
+        PlayerMovementService,
+        LogService,
+        ItemService,
+    ],
+
     standalone: true,
 })
 export class ActiveGamePageComponent implements OnInit, OnDestroy {

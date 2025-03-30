@@ -1,0 +1,50 @@
+import { Injectable } from '@nestjs/common';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { FlagTakenPayload, Player } from '@common/interfaces';
+
+@Injectable()
+export class GameModeService {
+    constructor(private gameRoomService: GameRoomService) {}
+
+    flagTaken(payload: FlagTakenPayload) {
+        const room = this.gameRoomService.rooms.get(payload.roomId);
+        if (room) {
+            room.flagHolderId = payload.flagHolderId;
+            return room.players.find((player) => player.id === payload.flagHolderId);
+        }
+    }
+
+    flagDropped(roomId: string): void {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (room) {
+            room.flagHolderId = undefined;
+        }
+    }
+
+    checkFlagCaptured(roomId: string, flagHolder: Player) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (room && room.flagHolderId && flagHolder.id === room.flagHolderId) {
+            if (flagHolder.position.x === flagHolder.startingPoint.x && flagHolder.position.y === flagHolder.startingPoint.y) {
+                return this.flagCaptured(roomId);
+            }
+        }
+    }
+
+    flagCaptured(roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (!room) return;
+        if (room.teams) {
+            for (const team of room.teams) {
+                if (team.some((player) => player.id === room.flagHolderId)) {
+                    team.forEach((player) => {
+                        const roomPlayer = room.players.find((p) => p.id === player.id);
+                        if (roomPlayer) {
+                            roomPlayer.victories = (roomPlayer.victories || 0) + 1;
+                        }
+                    });
+                    return team;
+                }
+            }
+        }
+    }
+}
