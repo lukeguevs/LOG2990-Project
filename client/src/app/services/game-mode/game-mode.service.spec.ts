@@ -8,7 +8,7 @@ import { CTFEvents } from '@common/gateway-events';
 import { BehaviorSubject } from 'rxjs';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 
-fdescribe('GameModeService', () => {
+describe('GameModeService', () => {
     let service: GameModeService;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
 
