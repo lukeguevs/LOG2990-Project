@@ -112,18 +112,20 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async seekDefenseItems(roomId: string, player: Player, grid: Grid): Promise<boolean> {
-        const itemPositions = this.getItemPositions(grid);
-
-        this.logger.log(JSON.stringify(itemPositions));
-        
-        if (itemPositions.length === 0) return false;
+        while (true) {
+            const itemPositions = this.getItemPositions(grid);
+            if (itemPositions.length === 0 || player.inventory.length >= 2) {
+                return false;
+            }
     
-        const pathToItem = this.findPathToExactPosition(player, grid, itemPositions);
-        
-        if (!pathToItem) return false;
-    
-        await this.moveVirtualPlayer(roomId, player, pathToItem, grid);
+            const pathToItem = this.findPathToExactPosition(player, grid, itemPositions);
+            if (!pathToItem) {
+                return false;
+            }
+            await this.moveVirtualPlayer(roomId, player, pathToItem, grid);
+        }
     }
+    
 
     private findNearestPath(sourcePlayer: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
         if (!sourcePlayer.position || targetPositions.length === 0) return undefined;
@@ -234,7 +236,6 @@ export class VirtualPlayerService implements OnModuleInit {
                 const collectedItem = {...nextCell.item};
                 nextCell.item = { name: '', description: '' };
                 await this.collectItem(roomId, collectedItem, player);
-                return await this.seekDefenseItems(roomId, player, grid);
             }
             if (!this.canAffordMovement(player, grid, nextPosition)) {
                 break;

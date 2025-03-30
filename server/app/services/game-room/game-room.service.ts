@@ -79,6 +79,7 @@ export class GameRoomService {
             type,
             stats: this.generateRandomStats(),
             victories: 0,
+            inventory: [],
         };
         room.players.push(virtualPlayer);
         room.selectedAvatars.set(virtualPlayer.id, virtualPlayer.avatar);
