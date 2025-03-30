@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { SocketService } from '@app/services/socket/socket.service';
-import { BehaviorSubject } from 'rxjs';
-import { CombatUpdate, Player } from '@common/interfaces';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { AlertService } from '@app/services/alert/alert.service';
-import { CombatResults } from '@common/enums';
+import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
-import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-import { GameStats, GlobalStats, Grid } from '@common/interfaces';
+import { CombatResults } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatUpdate, GameStats, GlobalStats, Grid, Player } from '@common/interfaces';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -67,9 +66,13 @@ export class GameOverService {
                 this._isVictory = true;
                 this.turnService.removeListeners();
                 if (currentPlayer.id === winner.id) {
-                    setTimeout(() => { this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!')}, SNACKBAR_TIME);
+                    setTimeout(() => {
+                        this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+                    }, SNACKBAR_TIME);
                 } else {
-                    setTimeout(() => { this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`)}, SNACKBAR_TIME);
+                    setTimeout(() => {
+                        this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
+                    }, SNACKBAR_TIME);
                 }
                 this.activeGridService.deselectPlayer();
                 this.turnService.freezeTurn();
