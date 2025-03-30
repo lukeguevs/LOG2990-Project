@@ -3,7 +3,7 @@ import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { GROUPED_ITEMS } from '@common/constants';
-import { ItemCategory, ItemId, ItemTypes, GameModes } from '@common/enums';
+import { GameModes, ItemCategory, ItemId, ItemTypes } from '@common/enums';
 import { BoardCell, Coords } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
@@ -57,17 +57,36 @@ export class StartGameService {
         return game;
     }
 
-    private placeRandomItems(board: BoardCell[][]) {
-        const itemIds = Object.values(ItemId).filter((id) => /^item-[1-6]-/.test(id));
 
-        for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
-            for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-                const cell = board[rowIndex][colIndex];
+    private getAvailableItemIds(board: BoardCell[][]): ItemId[] {
+        const allItemIds = Object.values(ItemId).filter(id => /^item-[1-6]-/.test(id));
+    
+        const placedItems: ItemId[] = [];
+        for (const row of board) {
+            for (const cell of row) {
+                if (cell.item?.name && !cell.item.description.includes(ItemCategory.RANDOM)) {
+                    placedItems.push(cell.item.name as ItemId);
+                }
+            }
+        }
+    
+        return allItemIds.filter(id => !placedItems.includes(id));
+    }
+    
 
-                if (cell.item && cell.item.description.includes(ItemCategory.RANDOM)) {
-                    const randomIndex = Math.floor(Math.random() * itemIds.length);
-                    cell.item.name = itemIds[randomIndex];
-                    cell.item.description = this.getTooltipById(itemIds[randomIndex]);
+    private placeRandomItems(board: BoardCell[][]): void {
+        const availableItemIds = this.getAvailableItemIds(board);
+        const shuffledIds = this.shuffleArray(availableItemIds);
+        if (shuffledIds.length === 0) return;
+        let itemIndex = 0;
+        for (const row of board) {
+            for (const cell of row) {
+                if (cell.item?.description.includes(ItemCategory.RANDOM)) {
+                    cell.item.name = shuffledIds[itemIndex];
+                    cell.item.description = this.getTooltipById(shuffledIds[itemIndex]);
+                    itemIndex++;
+                    
+                    if (itemIndex >= shuffledIds.length) return;
                 }
             }
         }
