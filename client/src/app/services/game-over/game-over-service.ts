@@ -7,16 +7,9 @@ import { CombatUpdate, Player } from '@common/interfaces';
 import { AlertService } from '@app/services/alert/alert.service';
 import { CombatResults } from '@common/enums';
 import { TurnService } from '@app/services/turn/turn-service';
-import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
-import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-import { AlertService } from '@app/services/alert/alert.service';
-import { SocketService } from '@app/services/socket/socket.service';
-import { TurnService } from '@app/services/turn/turn-service';
 import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
-import { CombatResults } from '@common/enums';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, GameStats, GlobalStats, Grid, Player } from '@common/interfaces';
-import { BehaviorSubject } from 'rxjs';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { GameStats, GlobalStats, Grid } from '@common/interfaces';
 
 @Injectable({
     providedIn: 'root',
