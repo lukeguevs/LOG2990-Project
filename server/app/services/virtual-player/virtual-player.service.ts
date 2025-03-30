@@ -155,14 +155,14 @@ export class VirtualPlayerService implements OnModuleInit {
         return nearestPath;
     }
 
-    private async collectItem(roomId: string, item: ItemCell, player: Player) {
+    private async collectItem(roomId: string, itemPosition: Position, player: Player) {
         if (!player.position) return;
         
         await this.movementService.delay(2000);
         
-        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.ItemPickedUp, {
-            player: player,
-            item: item,
+        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
+            itemPosition: itemPosition,
+            playerId: player.id,
         });
     }
         
@@ -234,10 +234,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 player.position.y === nextPosition.y && 
                 nextCell.item.name && 
                 player.type === VirtualPlayerTypes.DEFENSIVE) {
-                
-                const collectedItem = {...nextCell.item};
-                nextCell.item = { name: '', description: '' };
-                await this.collectItem(roomId, collectedItem, player);
+                await this.collectItem(roomId, nextCell.position, player);
             }
             if (!this.canAffordMovement(player, grid, nextPosition)) {
                 break;
