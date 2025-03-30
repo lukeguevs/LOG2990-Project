@@ -2,10 +2,9 @@ import { Injectable } from '@angular/core';
 import { GameModes } from '@common/enums';
 import { FlagCapturedPayload, FlagHolderPayload, Player, Team, BoardCell } from '@common/interfaces';
 import { PlayerService } from '@app/services/player/player.service';
-import { ActiveGameEvents } from '@common/gateway-events';
+import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { Position } from '@common/types';
 import { SocketService } from '@app/services/socket/socket.service';
-import { CTFEvents } from '@common/gateway-events';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
@@ -13,7 +12,7 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class GameModeService {
     private _gameMode: GameModes;
-    private _teams: Team[];
+    private _teams: Team[] = [];
     private _flagGoal: Position | undefined;
     private _isFlagTaken: boolean;
     private _flagHolder: Player | undefined;
