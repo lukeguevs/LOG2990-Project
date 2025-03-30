@@ -7,10 +7,16 @@ export class ChatService {
     constructor(private gameRoomService: GameRoomService) {}
 
     addMessage(message: Message, roomId: string) {
-        this.gameRoomService.rooms.get(roomId).messages.push(message);
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (room.messages) {
+            this.gameRoomService.rooms.get(roomId).messages.push(message);
+        }
     }
 
     getMessages(roomId: string): Message[] {
-        return this.gameRoomService.rooms.get(roomId).messages ?? [];
+        const room = this.gameRoomService.rooms.get(roomId);
+        if (room) {
+            return room.messages ?? [];
+        }
     }
 }
