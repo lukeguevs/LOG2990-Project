@@ -99,21 +99,23 @@ export class VirtualPlayerService implements OnModuleInit {
         return positions;
     }
 
-    private getItemPositions(grid: Grid) {
+    private getItemPositions(grid: Grid, lookingForOffensiveItems: boolean): Position[] {
         const positions: Position[] = [];
+        
         for (let x = 0; x < grid.board.length; x++) {
             for (let y = 0; y < grid.board[x].length; y++) {
-                if (grid.board[x][y].item.name && !grid.board[x][y].item.name.includes('StartingPoint')) {
-                    positions.push({ x, y });
-                }
+                const item = grid.board[x][y].item;
+                if (!item.name || item.name.includes('StartingPoint')) continue;
+                if (item.isOffensive === lookingForOffensiveItems) positions.push({ x, y });
             }
         }
+    
         return positions;
     }
 
     private async seekDefenseItems(roomId: string, player: Player, grid: Grid): Promise<boolean> {
         while (true) {
-            const itemPositions = this.getItemPositions(grid);
+            const itemPositions = this.getItemPositions(grid, false);
             if (itemPositions.length === 0 || player.inventory.length >= 2) {
                 return false;
             }

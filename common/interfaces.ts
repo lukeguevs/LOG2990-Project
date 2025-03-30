@@ -65,6 +65,7 @@ export interface CreateGameResponse {
 export interface ItemCell {
     name: string;
     description: string;
+    isOffensive?: boolean;
 }
 export interface BoardCell {
     tile: TileTypes;
