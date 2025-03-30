@@ -140,7 +140,6 @@ export class CombatService implements OnDestroy {
 
                     if (isPlayerInGame && roomPlayers.length >= 2) {
                         if (this.playerService.player.id === combatWinner.id) {
-                            combatWinner.victories = (combatWinner.victories ?? 0) + 1;
                             this.actionService.onCombatEnded.emit();
                             this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
                         } else {
@@ -152,7 +151,6 @@ export class CombatService implements OnDestroy {
                         this._gameRoomPlayers = undefined;
                     }
                     this.turnService.unfreezeTurn(false);
-                    this._combatWinner.next(combatWinner.id);
                     this._combatUpdateData = undefined;
                     this._gameRoomPlayers = undefined;
                     if (this.actionService.hasActionLeftSubject.getValue()) {
