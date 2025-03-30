@@ -4,6 +4,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { Item } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { ItemId } from '@common/enums';
 
 @Component({
     selector: 'app-inventory-popup',
@@ -12,69 +13,77 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
     styleUrls: ['./inventory-popup.component.scss'],
 })
 export class InventoryPopUpComponent implements OnInit, OnDestroy {
-  inventory: Item[] = [];
-  isVisible: boolean = false;
-  private _popUpSubscription!: Subscription;
-  private _inventorySubscription!: Subscription;
+    private _inventory: Item[] = [];
+    private _isVisible: boolean = false;
+    private _popUpSubscription!: Subscription;
+    private _inventorySubscription!: Subscription;
 
-  constructor(
-    private itemService: ItemService,
-    private playerService: PlayerService,
-    private gameModeService: GameModeService,
-  ) {}
+    constructor(
+        private itemService: ItemService,
+        private playerService: PlayerService,
+        private gameModeService: GameModeService,
+    ) {}
 
-  ngOnInit(): void {
-    this.setUpListener();
-  }
-
-  setUpListener() {
-    this._popUpSubscription = this.itemService.inventoryPopUp.subscribe(() => {
-      this.isVisible = true;
-    });
-
-    this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
-      this.inventory = updatedInventory;
-    });
-  }
-
-  closePopup() {
-    if (this.getSelectedItemsCount() === 2) {
-      this.removeItem();
-      this.isVisible = false;
+    get isVisible(): boolean {
+        return this._isVisible;
     }
-  }
 
-  getSelectedItemsCount(): number {
-    return this.inventory.filter(item => item.selected === false).length;
-  }
-
-  removeItem(): void {
-    const removedItem = this.inventory.filter(item => item.selected === true);
-    if (removedItem[0].id === ItemId.ITEM_FLAG) {
-      this.gameModeService.flagHolder = undefined;
+    get inventory(): Item[] {
+        return this._inventory;
     }
-    this.inventory = this.inventory.filter(item => item.selected === false);
-    
-    this.playerService.removeItemFromInventory(removedItem[0]);
-    this.playerService.updateInventory(this.inventory);
-    this.itemService.itemSwapped(removedItem[0]);
-  }
 
-  toggleItem(item: Item) {
-    this.inventory.forEach(i => i.selected = false);
-  
-    const foundItem = this.inventory.find(i => i.uniqueId === item.uniqueId);
-    if (foundItem) {
-      foundItem.selected = true;
+    ngOnInit(): void {
+        this.setUpListener();
     }
-  }
 
-  getItemName(itemId: string): string {
-    return itemId.replace(/^item-\d+-/, '');
-  }
+    setUpListener() {
+        this._popUpSubscription = this.itemService.inventoryPopUp.subscribe(() => {
+            this._isVisible = true;
+        });
 
-  ngOnDestroy() {
-    this._popUpSubscription.unsubscribe();
-    this._inventorySubscription.unsubscribe();
-  }
+        this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
+            this._inventory = updatedInventory;
+        });
+    }
+
+    closePopup() {
+        if (this.getSelectedItemsCount() === 2) {
+            this.removeItem();
+            this._isVisible = false;
+        }
+    }
+
+    getSelectedItemsCount(): number {
+        return this._inventory.filter((item) => item.selected === false).length;
+    }
+
+    removeItem(): void {
+        const removedItem = this._inventory.filter((item) => item.selected === true);
+        if (removedItem[0].id === ItemId.ITEM_FLAG) {
+            this.gameModeService.flagHolder = undefined;
+        }
+        this._inventory = this._inventory.filter((item) => item.selected === false);
+
+        this.playerService.removeItemFromInventory(removedItem[0]);
+        this.playerService.updateInventory(this._inventory);
+        this.itemService.itemSwapped(removedItem[0]);
+    }
+
+    toggleItem(item: Item) {
+        this._inventory.forEach((itemToFind) => (itemToFind.selected = false));
+
+        const foundItem = this._inventory.find((itemToFind) => itemToFind.uniqueId === item.uniqueId);
+        if (foundItem) {
+            foundItem.selected = true;
+        }
+    }
+
+    getItemName(itemId: string): string {
+        return itemId.replace(/^item-\d+-/, '');
+    }
+
+    ngOnDestroy() {
+        this._popUpSubscription.unsubscribe();
+        this._inventorySubscription.unsubscribe();
+    }
 }
