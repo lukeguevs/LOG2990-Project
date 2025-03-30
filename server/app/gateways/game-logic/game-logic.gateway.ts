@@ -4,7 +4,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
-import { Directions } from '@common/enums';
+import { Directions, ItemTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatAction, Grid, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
@@ -97,12 +97,12 @@ export class GameLogicGateway {
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
             this.activeGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition, data.grid);
 
-            if (tile.item.name !== '' && !tile.item.name.includes('StartingPoint')) {
-                // if (tile.item.name.includes('Flag')) {
-                //     if (!room.globalStats.flagHolders.some((player) => player.id === movingPlayer.id)) {
-                //         room.globalStats.flagHolders.push(movingPlayer);
-                //     }
-                // }
+            if (tile.item.name !== '' && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
+                if (tile.item.name.includes(ItemTypes.FLAG)) {
+                    if (!room.globalStats.flagHolders.some((player) => player.id === movingPlayer.id)) {
+                        room.globalStats.flagHolders.push(movingPlayer);
+                    }
+                }
                 playerInRoom.playerStats.nItemsCollected++;
                 break;
             }
