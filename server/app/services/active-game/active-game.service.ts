@@ -15,7 +15,7 @@ export class ActiveGameService {
     setTilesVisitedPercentage(room: RoomData, movingPlayer: Player, nextPosition: Position, grid: Grid) {
         const totalValidTiles = this.getTotalValidTiles(grid);
 
-        if(!room || !movingPlayer) return
+        if (!room || !movingPlayer) return;
 
         if (!movingPlayer.playerStats.tilesVisited.some((tile) => tile.x === nextPosition.x && tile.y === nextPosition.y)) {
             movingPlayer.playerStats.tilesVisited.push(nextPosition);

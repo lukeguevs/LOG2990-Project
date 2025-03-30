@@ -90,9 +90,9 @@ export class GameLogicGateway {
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: movingPlayer.id });
                 break;
             }
-            
+
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
-            
+
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
             this.activeGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition, data.grid);
@@ -107,11 +107,11 @@ export class GameLogicGateway {
                 break;
             }
         }
-        
+
         if (playerInRoom) {
             playerInRoom.position = nextPosition;
         }
-        
+
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 
@@ -119,7 +119,7 @@ export class GameLogicGateway {
     handleEndTurn(@MessageBody() data: SocketPayload) {
         const room = this.gameRoomService.rooms.get(data.roomId);
         if (!room) return;
-        
+
         const currentPlayer = this.turnService.nextTurn(data.roomId);
         if (!currentPlayer) {
             this.logger.warn(`No active player found for room ${data.roomId}`);
@@ -135,10 +135,8 @@ export class GameLogicGateway {
         if (!room) return;
 
         const players = room.players;
-        const allPlayers = room.disconnectedPlayers?.length > 0 
-                            ? [...players, ...room.disconnectedPlayers] 
-                            : [...players];
-                            
+        const allPlayers = room.disconnectedPlayers?.length > 0 ? [...players, ...room.disconnectedPlayers] : [...players];
+
         this.activeGameService.setGlobalStats(data.grid, room);
 
         this.server.to(data.roomId).emit(ActiveGameEvents.GameEnded, { players: allPlayers, globalStats: room.globalStats });
