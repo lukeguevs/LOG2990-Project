@@ -48,6 +48,11 @@
                         'facing-right': getPlayerLastDirection(rowIndex, colIndex) === 'right'
                     }"
                     draggable="false"/>
+                @if (showFlagHolder(grid.board[rowIndex][colIndex].player)){
+                    <img class="flag-holder" alt=""
+                        [src]="'./assets/items/flag.png'"
+                    />
+                }
             }
 
         </div>

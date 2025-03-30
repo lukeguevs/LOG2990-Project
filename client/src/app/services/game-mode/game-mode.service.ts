@@ -36,6 +36,9 @@ export class GameModeService {
     get flagHolder() {
         return this._flagHolder;
     }
+    set flagHolder(player: Player|undefined){
+        this._flagHolder = player;
+    }
     set gameMode(mode: GameModes) {
         this._gameMode = mode;
     }
@@ -91,6 +94,13 @@ export class GameModeService {
 
     makeStartingPointGlow(x: number, y: number) {
         return this._isFlagTaken && this._flagGoal && this._flagGoal.x === x && this._flagGoal.y === y;
+    }
+
+    showFlagHolder(player: Player|undefined){
+        if (!player) {
+            return false;
+        }
+        return this._flagHolder?.id === player.id;
     }
 
     isCtf() {

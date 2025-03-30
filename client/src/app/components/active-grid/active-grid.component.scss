@@ -135,6 +135,15 @@
     pointer-events: none;
 }
 
+.flag-holder{
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    animation: pulseImage  1s infinite;
+    z-index: 4;
+    pointer-events: none;
+}
+
 @keyframes pulseImage {
     0% {
         transform: scale(0.5);
