@@ -47,4 +47,14 @@ export class GameModeService {
             }
         }
     }
+    isPartOfTeam(self: Player, other: Player, players: Player[][]): boolean {
+        if (players) {
+            for (const team of players) {
+                if (team.some((playerToCheck) => playerToCheck.id === self.id) && team.some((playerToCheck) => playerToCheck.id === other.id)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }

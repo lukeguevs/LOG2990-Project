@@ -50,7 +50,7 @@ export class GameLogicGateway {
                         : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
                 if (room) {
-                    const playerIndex = room.players.findIndex((p) => p.id === player.id);
+                    const playerIndex = room.players.findIndex((playerToFind) => playerToFind.id === player.id);
                     if (playerIndex !== -1) {
                         room.players[playerIndex].position = nextPosition;
                     }
