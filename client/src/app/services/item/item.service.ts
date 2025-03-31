@@ -37,7 +37,7 @@ export class ItemService implements OnDestroy {
         this._mode = mode;
     }
 
-    setUpListeners(grid:Grid){
+    setUpListeners(grid: Grid) {
         this.onItemPickedUp(grid);
         this.onSwappedItem(grid);
         this.onCombatEnded(grid);
@@ -85,7 +85,7 @@ export class ItemService implements OnDestroy {
         }
     }
 
-    itemsDropped(playerId: string){
+    itemsDropped(playerId: string) {
         this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemsDropped, {
             roomId: this.playerService.roomId,
             playerId,
@@ -123,24 +123,9 @@ export class ItemService implements OnDestroy {
             if (data.message === CombatResults.ATTACK_DEFEATED) {
                 const loser = data.gameState?.players[1] as Player;
                 const loserPosition = loser.position as Position;
-                if (loser.inventory?.length !== 0) {
+                if (loser.inventory && loser.inventory?.length !== 0) {
                     const availablePositions = this.findAvailableTerrainForItem(loserPosition, grid.board);
-                    const inventory = loser.inventory as Item[];
-
-                    const maxItemsToDrop = Math.min(availablePositions.length, inventory.length, 2);
-
-                    for (let x = 0; x < maxItemsToDrop; x++) {
-                        const position = availablePositions[x];
-                        if (position && grid.board[position.x] && grid.board[position.x][position.y]) {
-                            grid.board[position.x][position.y].item = {
-                                name: inventory[x].id,
-                                description: inventory[x].tooltip,
-                            };
-                            if (inventory[x].id.includes(ItemTypes.FLAG)) {
-                                this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
-                            }
-                        }
-                    }
+                    this.dropItemsOnGrid(availablePositions, loser.inventory, grid);
                 }
 
                 if (loser.id === this.playerService.player.id) {
@@ -153,19 +138,17 @@ export class ItemService implements OnDestroy {
         });
     }
 
-
-    onPlayerDisconnect(grid:Grid){
+    onPlayerDisconnect(grid: Grid) {
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
             const disconnectedPlayerId = data.playerId;
-            if(this.playerService.player.isHost){
-                const availablePositions = this.findAvailableTerrainForItem(data.itemInformation?.position as Position,grid.board);
+            if (this.playerService.player.isHost) {
+                const availablePositions = this.findAvailableTerrainForItem(data.itemInformation?.position as Position, grid.board);
                 const inventory = data.itemInformation?.inventory as Item[];
                 this.socketService.sendMessage<ItemsDropped>(ActiveGameEvents.ItemDroppedPlayerDisconnected, {
-                        roomId: data.roomId,
-                        inventory:inventory,
-                        positions:availablePositions,
-                    }
-                );
+                    roomId: data.roomId,
+                    inventory,
+                    positions: availablePositions,
+                });
                 if (disconnectedPlayerId === this.playerService.player.id) {
                     this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
                     this.playerService.updateInventory([]);
@@ -175,25 +158,10 @@ export class ItemService implements OnDestroy {
         });
     }
 
-    placeItems(grid:Grid){
+    placeItems(grid: Grid) {
         this.socketService.on<ItemsDropped>(ActiveGameEvents.ItemDroppedPlayerDisconnected, (data) => {
-            const inventory = data.inventory;
-            const maxItemsToDrop = Math.min(data.positions.length, inventory.length, 2);
-            for (let x = 0; x < maxItemsToDrop; x++) {
-                const position = data.positions[x];
-                if (position && grid.board[position.x] && grid.board[position.x][position.y]) {
-                    grid.board[position.x][position.y].item = {
-                        name: inventory[x].id,
-                        description: inventory[x].tooltip,
-                    };
-                    if (inventory[x].id.includes(ItemTypes.FLAG)) {
-                        this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
-                    }
-                }
-            }
-        }
-
-        );
+            this.dropItemsOnGrid(data.positions, data.inventory, grid);
+        });
     }
 
     findAvailableTerrainForItem(position: Position, map: BoardCell[][]): Position[] {
@@ -284,6 +252,22 @@ export class ItemService implements OnDestroy {
             [array[i], array[j]] = [array[j], array[i]];
         }
         return array;
+    }
+
+    private dropItemsOnGrid(positions: Position[], inventory: Item[], grid: Grid): void {
+        const maxItemsToDrop = Math.min(positions.length, inventory.length, 2);
+        for (let x = 0; x < maxItemsToDrop; x++) {
+            const position = positions[x];
+            if (position && grid.board[position.x] && grid.board[position.x][position.y]) {
+                grid.board[position.x][position.y].item = {
+                    name: inventory[x].id,
+                    description: inventory[x].tooltip,
+                };
+                if (inventory[x].id.includes(ItemTypes.FLAG)) {
+                    this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
+                }
+            }
+        }
     }
 
     private isValidPosition(position: Position, map: BoardCell[][]): boolean {
