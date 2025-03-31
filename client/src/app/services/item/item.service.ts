@@ -148,8 +148,8 @@ export class ItemService implements OnDestroy {
 
     onPlayerDisconnect(grid: Grid) {
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
-            const disconnectedPlayerId = data.playerId; 
-            const availablePositions = this.findAvailableTerrainForItem(data.itemInformation?.position as Position,grid.board);
+            const disconnectedPlayerId = data.playerId;
+            const availablePositions = this.findAvailableTerrainForItem(data.itemInformation?.position as Position, grid.board);
             const inventory = data.itemInformation?.inventory as Item[];
             this.socketService.sendMessage<ItemsDropped>(ActiveGameEvents.ItemsDropped, {
                     roomId: data.roomId,
@@ -162,8 +162,7 @@ export class ItemService implements OnDestroy {
                 this.playerService.updateInventory([]);
                 this.playerService.player.inventory = [];
             }
-            
-        })
+        });
     }
 
     placeItems(grid: Grid) {
@@ -263,7 +262,7 @@ export class ItemService implements OnDestroy {
     }
 
     private dropItemsOnGrid(positions: Position[], inventory: Item[], grid: Grid): void {
-        const maxItemsToDrop = Math.min(positions.length, inventory.length, 2);
+        const maxItemsToDrop = Math.min(positions.length, inventory.length ?? [], 2);
         for (let x = 0; x < maxItemsToDrop; x++) {
             const position = positions[x];
             if (position && grid.board[position.x] && grid.board[position.x][position.y]) {
