@@ -5,8 +5,10 @@ import { ActionService } from '@app/services/action/action.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS } from '@common/avatar';
+import { BASE_STAT } from '@common/constants';
+import { ItemId } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, Item, Player, PlayerNextPosition, TurnUpdate } from '@common/interfaces';
+import { CombatUpdate, Item, Player, PlayerNextPosition, Stats, TurnUpdate } from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -22,6 +24,10 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
     private _actionsLeft = 1;
     private _destroy$ = new Subject<void>();
     private _inventory: Item[];
+    private _hasAppliedPotionBuff = false;
+    private _hasAppliedShieldBuff = false;
+    private _previousInventory: Item[] = [];
+    private _buffedStats: Stats = {attack:BASE_STAT,defense:BASE_STAT,life:BASE_STAT, speed:BASE_STAT};
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
@@ -49,6 +55,11 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
             return this.playerService.avatar === avatar.name;
         })?.image;
     }
+
+    get buffedStats(){
+        return this._buffedStats;
+    }
+
     ngOnInit(): void {
         this._player = { ...this.playerService.player };
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
@@ -69,12 +80,58 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
                 }
             }
         });
+
         this.actionService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
             this._actionsLeft = hasActionsLeft ? 1 : 0;
         });
+
         this.playerService.inventory$.pipe(takeUntil(this._destroy$)).subscribe((updatedInventory) => {
+            const hadPotionBefore = this._previousInventory.some(i => i.id === ItemId.ITEM_1);
+            const hasPotionNow = updatedInventory.some(i => i.id === ItemId.ITEM_1);
+            
+            if (hasPotionNow && !hadPotionBefore) {
+                this._hasAppliedPotionBuff = false; 
+            } else if (!hasPotionNow && this._hasAppliedPotionBuff ) {
+                const playerStats = this.player.stats as Stats;
+                playerStats.life -= 2;
+                this._hasAppliedPotionBuff = false; 
+            }
+
+            const hadShieldBefore = this._previousInventory.some(i => i.id === ItemId.ITEM_3);
+            const hasShieldNow = updatedInventory.some(i => i.id === ItemId.ITEM_3);
+            
+            if (hasShieldNow && !hadShieldBefore) {
+                this._hasAppliedShieldBuff = false;
+            } else if (!hasShieldNow && this._hasAppliedShieldBuff) {
+                this._buffedStats.attack += 1;
+                this._buffedStats.defense -= 2;
+                this._hasAppliedShieldBuff = false; 
+            }
+
             this._inventory = updatedInventory;
+            this.applyBuffs();
+            this._previousInventory = [...updatedInventory]; 
         });
+    }
+        
+    private applyBuffs() {
+        if (!this._hasAppliedPotionBuff) {
+            const potion = this._inventory.find(i => i.id === ItemId.ITEM_1);
+            if (potion) {
+                const playerStats = this.player.stats as Stats;
+                playerStats.life += 2;
+                this._hasAppliedPotionBuff = true;
+            }
+        }
+
+        if (!this._hasAppliedShieldBuff) {
+            const shield = this._inventory.find(i => i.id === ItemId.ITEM_3);
+            if (shield) {
+                this._buffedStats.defense += 2;
+                this._buffedStats.attack -= 1;
+                this._hasAppliedShieldBuff = true;
+            }
+        }
     }
 
     ngOnDestroy(): void {
@@ -84,5 +141,6 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         this._destroy$.next();
         this._destroy$.complete();
         this._inventory = [];
+        this._buffedStats = {attack:BASE_STAT,defense:BASE_STAT,life:BASE_STAT, speed:BASE_STAT};
     }
 }
