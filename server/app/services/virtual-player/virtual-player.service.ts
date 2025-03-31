@@ -308,7 +308,9 @@ export class VirtualPlayerService implements OnModuleInit {
                     : undefined,
             );
         } else {
-            return this.checkAdjacentPositions(player.position, room.map, (pos, cell) => (cell.player ? cell.player : undefined));
+            return this.checkAdjacentPositions(player.position, room.map, (_, cell) =>
+                cell.player && cell.player.id !== player.id ? cell.player : undefined,
+            );
         }
     }
 

@@ -40,7 +40,7 @@ export class GameLogicGateway {
         Logger.log(`Action for attacking player: ${data.action}`);
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
-        if ('gameState' in result) {
+        if (result && 'gameState' in result) {
             const room = this.gameRoomService.rooms.get(data.roomId);
             if (result.gameState?.combat === undefined) {
                 const player = result.gameState.players[1];
