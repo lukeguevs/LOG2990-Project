@@ -121,6 +121,11 @@ export class GameLogicGateway {
             }
             
             if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
+                if (tile.item.name.includes(ItemTypes.FLAG)) {
+                    if (!room.globalStats.flagHolders.some((id) => id === playerInRoom.id)) {
+                        room.globalStats.flagHolders.push(playerInRoom.id);
+                    }
+                }
                 const item = createItem(tile.item.name as ItemId, tile.item.description);
                 if (!playerInRoom.inventory) {
                     playerInRoom.inventory = [];

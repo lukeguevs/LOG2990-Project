@@ -320,7 +320,7 @@ export interface GlobalStats {
     tilesVisitedPercentage: number;
     doorsUsed: Position[];
     doorsUsedPercent: number;
-    flagHolders: Player[];
+    flagHolders: string[];
 }
 
 export interface GameStats {
