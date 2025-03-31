@@ -40,7 +40,7 @@ export class GameLogicGateway {
         Logger.log(`Action for attacking player: ${data.action}`);
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
-        if ('gameState' in result) {
+        if (result && 'gameState' in result) {
             const room = this.gameRoomService.rooms.get(data.roomId);
             if (result.gameState?.combat === undefined) {
                 const player = result.gameState.players[1];
@@ -50,7 +50,7 @@ export class GameLogicGateway {
                         : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
                 if (room) {
-                    const playerIndex = room.players.findIndex((p) => p.id === player.id);
+                    const playerIndex = room.players.findIndex((playerToFind) => playerToFind.id === player.id);
                     if (playerIndex !== -1) {
                         room.players[playerIndex].position = nextPosition;
                     }
@@ -69,6 +69,7 @@ export class GameLogicGateway {
     @SubscribeMessage(ActiveGameEvents.ToggledDoor)
     handleDoorToggle(@MessageBody() data: ToggleDoor) {
         Logger.log(`Door toggled at: ${data.position}`);
+        data.player = this.gameRoomService.rooms.get(data.roomId).currentTurn;
         this.server.to(data.roomId).emit(ActiveGameEvents.DoorUpdate, data);
     }
 
@@ -99,7 +100,9 @@ export class GameLogicGateway {
             });
 
             movingPlayer.position = nextPosition;
-            this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+            if (!data.isRightClick) {
+                this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+            }
             if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
                 const room = this.gameRoomService.rooms.get(data.roomId);
                 const player = room.players.find((p) => p.id === data.player.id);

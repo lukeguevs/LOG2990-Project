@@ -8,6 +8,7 @@ import { Subscription } from 'rxjs';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { CTFEvents } from '@common/gateway-events';
+import { VirtualPlayerTypes } from '@common/enums';
 
 @Component({
     selector: 'app-player-list',
@@ -56,6 +57,13 @@ export class PlayerListComponent implements OnDestroy, OnInit {
 
     isPartOfOwnTeam(playerId: string) {
         return this.gameModeService.isPartOfOwnTeam(playerId);
+    }
+
+    virtualPlayerType(player: Player) {
+        if (player.type) {
+            return player.type === VirtualPlayerTypes.DEFENSIVE ? 'DEF' : 'AGG';
+        }
+        return '---';
     }
 
     private trackPlayerChanges(): void {

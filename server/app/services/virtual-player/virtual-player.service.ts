@@ -1,14 +1,16 @@
-import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
-import { BoardCell, Grid, Path, Player } from '@common/interfaces';
-import { Actions, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
-import { ModuleRef } from '@nestjs/core';
-import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
+import { ItemSearch } from '@app/interfaces/item-search-interface';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { Position } from '@common/types';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
-import { ActiveGameEvents } from '@common/gateway-events';
 import { TimerService } from '@app/services/time/time.service';
+import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
+import { Actions, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
+import { Position } from '@common/types';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 const MILLISECOND_MULTIPLIER = 1000;
 const THINKING_TIME = 8000;
@@ -24,7 +26,7 @@ export class VirtualPlayerService implements OnModuleInit {
         private gameRoomService: GameRoomService,
         private movementService: MovementService,
         private timeService: TimerService,
-        private logger: Logger,
+        private gameModeService: GameModeService,
     ) {}
 
     onModuleInit() {
@@ -35,17 +37,21 @@ export class VirtualPlayerService implements OnModuleInit {
         setTimeout(
             async () => {
                 try {
-                    const players = this.gameRoomService.getPlayers(roomId);
-                    const grid = this.gameRoomService.rooms.get(roomId).map;
+                    const room = this.gameRoomService.rooms.get(roomId);
                     player.stats.speed = player.stats.maxSpeed;
 
+                    const items: ItemSearch = {
+                        grid: room.map,
+                        roomId,
+                    };
+
                     if (player.type === VirtualPlayerTypes.DEFENSIVE) {
-                        const foundItems = await this.seekDefenseItems(roomId, player, grid);
+                        const foundItems = await this.seekDefenseItems(player, items);
                         if (!foundItems) {
-                            await this.seekPlayers(roomId, player, grid, players);
+                            await this.seekPlayers(roomId, player, room);
                         }
                     } else {
-                        await this.seekPlayers(roomId, player, grid, players);
+                        await this.seekPlayers(roomId, player, room);
                     }
                 } catch (error) {
                     this.gameLogicGateway.handleEndTurn({ roomId });
@@ -89,11 +95,12 @@ export class VirtualPlayerService implements OnModuleInit {
         return pos.x >= 0 && pos.y >= 0 && pos.x < grid.gridSize && pos.y < grid.gridSize;
     }
 
-    private getPlayerPositions(grid: Grid, excludePlayerId: string): Position[] {
+    private getPlayerPositions(grid: Grid, excludedPlayers: string[]): Position[] {
         const positions: Position[] = [];
         for (let x = 0; x < grid.board.length; x++) {
             for (let y = 0; y < grid.board[x].length; y++) {
-                if (grid.board[x][y].player && grid.board[x][y].player?.id !== excludePlayerId) {
+                const player = grid.board[x][y].player;
+                if (player && !excludedPlayers.includes(player.id)) {
                     positions.push({ x, y });
                 }
             }
@@ -107,7 +114,7 @@ export class VirtualPlayerService implements OnModuleInit {
         for (let x = 0; x < grid.board.length; x++) {
             for (let y = 0; y < grid.board[x].length; y++) {
                 const item = grid.board[x][y].item;
-                if (!item.name || item.name.includes('StartingPoint')) continue;
+                if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
                 if (item.isOffensive === lookingForOffensiveItems) positions.push({ x, y });
             }
         }
@@ -115,22 +122,37 @@ export class VirtualPlayerService implements OnModuleInit {
         return positions;
     }
 
-    private async seekDefenseItems(roomId: string, player: Player, grid: Grid): Promise<boolean> {
-        let isSeeking = true;
-        while (isSeeking) {
-            const itemPositions = this.getItemPositions(grid, false);
-            if (itemPositions.length === 0 || player.inventory.length >= 2) {
-                isSeeking = false;
-                return isSeeking;
+    private async seekOffenseItems(player: Player, items: ItemSearch) {
+        while (await this.seekItems(player, items, true)) {
+            if (player.inventory.length >= 2) {
+                return true;
             }
-
-            const pathToItem = this.findPathToExactPosition(player, grid, itemPositions);
-            if (!pathToItem) {
-                isSeeking = false;
-                return false;
-            }
-            await this.moveVirtualPlayer(roomId, player, pathToItem, grid);
         }
+        return false;
+    }
+
+    private async seekItems(player: Player, items: ItemSearch, isOffensive: boolean): Promise<boolean> {
+        const itemPositions = this.getItemPositions(items.grid, isOffensive);
+        if (itemPositions.length === 0 || player.inventory.length >= 2) {
+            return false;
+        }
+
+        const pathToItem = this.findPathToExactPosition(player, items.grid, itemPositions);
+        if (!pathToItem) {
+            return false;
+        }
+
+        await this.moveVirtualPlayer(items.roomId, player, pathToItem, items.grid);
+        return true;
+    }
+
+    private async seekDefenseItems(player: Player, item: ItemSearch): Promise<boolean> {
+        while (await this.seekItems(player, item, false)) {
+            if (player.inventory.length < 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private findNearestPath(sourcePlayer: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
@@ -184,22 +206,24 @@ export class VirtualPlayerService implements OnModuleInit {
                 bestPath = pathResult.path;
             }
         }
-
         return bestPath;
     }
 
-    private async seekPlayers(roomId: string, player: Player, originalGrid: Grid, players: Player[]) {
-        const playerPositions = this.getPlayerPositions(originalGrid, player.id);
-        const target = this.findNearestPath(player, originalGrid, playerPositions);
+    private async seekPlayers(roomId: string, player: Player, room: RoomData) {
+        const excludedPlayers: string[] = room.players
+            .filter((playerToCheck) => playerToCheck.id === player.id || this.gameModeService.isPartOfTeam(player, playerToCheck, room.teams))
+            .map((playerToCheck) => playerToCheck.id);
+        const playerPositions = this.getPlayerPositions(room.map, excludedPlayers);
+        const target = this.findNearestPath(player, room.map, playerPositions);
 
         if (!target || target.positions.length === 0) {
             this.gameLogicGateway.handleEndTurn({ roomId });
             return;
         }
 
-        const hasActionLeft = await this.moveVirtualPlayer(roomId, player, target, originalGrid);
+        const hasActionLeft = await this.moveVirtualPlayer(roomId, player, target, room.map);
 
-        const adjacentPlayer = this.checkAdjacentPlayers(player, originalGrid, players);
+        const adjacentPlayer = this.checkAdjacentPlayers(player, room);
         if (adjacentPlayer && hasActionLeft) {
             await this.handleCombatEncounter(roomId, player, adjacentPlayer);
         } else {
@@ -226,12 +250,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 };
                 hasActionLeft = false;
             }
-            if (
-                player.position.x === nextPosition.x &&
-                player.position.y === nextPosition.y &&
-                nextCell.item.name &&
-                player.type === VirtualPlayerTypes.DEFENSIVE
-            ) {
+            if (player.position.x === nextPosition.x && player.position.y === nextPosition.y && nextCell.item.name) {
                 await this.collectItem(roomId, nextCell.position, player);
             }
             if (!this.canAffordMovement(player, grid, nextPosition)) {
@@ -275,12 +294,24 @@ export class VirtualPlayerService implements OnModuleInit {
         this.gameLogicGateway.handleDoorToggle({ roomId, position: doorPosition, isOpened: true });
     }
 
-    private checkAdjacentPlayers(player: Player, grid: Grid, players: Player[]): Player | undefined {
-        return this.checkAdjacentPositions(player.position, grid, (pos, cell) =>
-            cell.player && players.some((playerToFind) => playerToFind.id === cell.player?.id && cell.player?.id !== player.id)
-                ? cell.player
-                : undefined,
-        );
+    private checkAdjacentPlayers(player: Player, room: RoomData): Player | undefined {
+        if (room.teams) {
+            return this.checkAdjacentPositions(player.position, room.map, (pos, cell) =>
+                cell.player &&
+                room.players.some(
+                    (playerToFind) =>
+                        playerToFind.id === cell.player?.id &&
+                        cell.player?.id !== player.id &&
+                        !this.gameModeService.isPartOfTeam(player, cell.player, room.teams),
+                )
+                    ? cell.player
+                    : undefined,
+            );
+        } else {
+            return this.checkAdjacentPositions(player.position, room.map, (_, cell) =>
+                cell.player && cell.player.id !== player.id ? cell.player : undefined,
+            );
+        }
     }
 
     private checkAdjacentPositions<T>(

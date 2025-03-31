@@ -94,6 +94,9 @@ export class CombatService {
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
+        if (!room) {
+            return;
+        }
         const combat = room.gameState.combat;
         if (!combat) {
             return;
