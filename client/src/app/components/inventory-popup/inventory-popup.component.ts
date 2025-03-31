@@ -66,7 +66,7 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
 
         this.playerService.removeItemFromInventory(removedItem[0]);
         this.playerService.updateInventory(this._inventory);
-        this.itemService.itemSwapped(removedItem[0],this._inventory);
+        this.itemService.itemSwapped(removedItem[0], this._inventory);
     }
 
     toggleItem(item: Item) {

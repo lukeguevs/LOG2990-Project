@@ -15,23 +15,20 @@ describe('GameModeService', () => {
     const mockPlayer: Player = MOCK_PLAYERS[0];
     const mockPlayer2: Player = MOCK_PLAYERS[1];
 
-    const mockTeams: Player[][] = [
-        [mockPlayer],
-        [mockPlayer2]
-    ];
+    const mockTeams: Player[][] = [[mockPlayer], [mockPlayer2]];
 
     beforeEach(() => {
-        const playerSpy = jasmine.createSpyObj('PlayerService', {}, {
-            player: mockPlayer
-        });
+        const playerSpy = jasmine.createSpyObj(
+            'PlayerService',
+            {},
+            {
+                player: mockPlayer,
+            },
+        );
         const socketSpy = jasmine.createSpyObj('SocketService', ['on', 'off', 'sendMessage']);
 
         TestBed.configureTestingModule({
-            providers: [
-                GameModeService,
-                { provide: PlayerService, useValue: playerSpy },
-                { provide: SocketService, useValue: socketSpy }
-            ]
+            providers: [GameModeService, { provide: PlayerService, useValue: playerSpy }, { provide: SocketService, useValue: socketSpy }],
         });
 
         service = TestBed.inject(GameModeService);
@@ -81,7 +78,7 @@ describe('GameModeService', () => {
         it('should return true for CTF mode with even player count', () => {
             service.gameMode = GameModes.CTF;
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            for (let i = 2; i<7; i+=2){
+            for (let i = 2; i < 7; i += 2) {
                 // eslint-disable-next-line @typescript-eslint/no-magic-numbers
                 expect(service.canStartGame(4)).toBeTrue();
             }
@@ -89,8 +86,8 @@ describe('GameModeService', () => {
 
         it('should return false for CTF mode with odd player count', () => {
             service.gameMode = GameModes.CTF;
-             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            for (let i=1; i<6; i+=2){
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            for (let i = 1; i < 6; i += 2) {
                 // eslint-disable-next-line @typescript-eslint/no-magic-numbers
                 expect(service.canStartGame(3)).toBeFalse();
             }
@@ -131,9 +128,9 @@ describe('GameModeService', () => {
         it('should return false when flag is not taken', () => {
             service['_isFlagTaken'] = false;
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            for (let x=1 ; x<11; x+=1){
+            for (let x = 1; x < 11; x += 1) {
                 // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-                for (let y=1; y<11; y+=1){
+                for (let y = 1; y < 11; y += 1) {
                     expect(service.makeStartingPointGlow(x, y)).toBeFalse();
                 }
             }
@@ -221,12 +218,12 @@ describe('GameModeService', () => {
 
         it('should handle FlagTaken event', () => {
             const flagHolderPayload: FlagHolderPayload = {
-                flagHolder: mockPlayer
+                flagHolder: mockPlayer,
             };
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const callback = socketServiceSpy.on.calls.argsFor(0)[1] as (data: FlagHolderPayload) => void;
             callback(flagHolderPayload);
-            
+
             expect(service['_isFlagTaken']).toBeTrue();
             expect(service['_flagGoal']).toEqual(mockPlayer.startingPoint);
             expect(service['_flagHolder']).toEqual(mockPlayer);
@@ -241,7 +238,7 @@ describe('GameModeService', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const callback = socketServiceSpy.on.calls.argsFor(1)[1] as () => void;
             callback();
-            
+
             expect(service['_isFlagTaken']).toBeFalse();
             expect(service['_flagGoal']).toBeUndefined();
             expect(service['_flagHolder']).toBeUndefined();
@@ -249,12 +246,12 @@ describe('GameModeService', () => {
 
         it('should handle FlagCaptured event', () => {
             const flagCapturedPayload: FlagCapturedPayload = {
-                winningTeam: [mockPlayer]
+                winningTeam: [mockPlayer],
             };
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const callback = socketServiceSpy.on.calls.argsFor(2)[1] as (data: FlagCapturedPayload) => void;
             callback(flagCapturedPayload);
-            
+
             expect(service['_isFlagTaken']).toBeFalse();
             expect(service['_winningTeamSubject'].value).toEqual([mockPlayer]);
         });
@@ -274,7 +271,7 @@ describe('GameModeService', () => {
 
         it('should reset all properties', () => {
             service.onReset();
-            
+
             expect(service['_teams']).toEqual([]);
             expect(service['_flagGoal']).toBeUndefined();
             expect(service['_flagHolder']).toBeUndefined();
@@ -291,7 +288,7 @@ describe('GameModeService', () => {
         it('should return the winning team BehaviorSubject', () => {
             const mockWinningTeam: Player[] = [mockPlayer];
             service['_winningTeamSubject'].next(mockWinningTeam);
-            
+
             const winningTeamSubject = service.winningTeamSubject;
             expect(winningTeamSubject).toBeInstanceOf(BehaviorSubject);
             expect(winningTeamSubject.value).toEqual(mockWinningTeam);
