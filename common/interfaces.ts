@@ -274,6 +274,7 @@ export interface SelectedAvatars {
 }
 
 export interface GameDisconnect {
+    roomId?:string;
     playerId: string;
     itemInformation?: ItemInformation;
     remainingPlayers?: Player[];
@@ -308,9 +309,15 @@ export interface Team {
 export interface ItemUpdate {
     roomId?:string;
     itemPosition?: Position;
-    item: Item;
+    item?: Item;
     playerId: string;
     inventory?: Item[];
+}
+
+export interface ItemsDropped{
+    roomId?:string;
+    inventory: Item[];
+    positions: Position[];
 }
 
 export interface GameData {

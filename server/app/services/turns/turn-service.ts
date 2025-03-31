@@ -1,10 +1,10 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { TimerService } from '@app/services/time/time.service';
 import { RANDOMIZER } from '@common/constants';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { GameDisconnect, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { TimerService } from '@app/services/time/time.service';
 @Injectable()
 export class TurnService {
     constructor(
@@ -86,6 +86,7 @@ export class TurnService {
         }
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
         server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
+            roomId: roomId,
             playerId: quittingPlayerId,
             players: room.players,
             itemInformation: { inventory: quittingPlayer.inventory ?? [], position: quittingPlayer.position },

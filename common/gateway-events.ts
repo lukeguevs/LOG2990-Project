@@ -28,6 +28,7 @@ export enum ActiveGameEvents {
     ItemSwapped = 'itemSwapped',
     ItemUpdate = 'itemUpdate',
     ItemsDropped = "itemsDropped",
+    ItemDroppedPlayerDisconnected = "itemDroppedPlayerDisconnected",
 }
 
 export enum ChatEvents{

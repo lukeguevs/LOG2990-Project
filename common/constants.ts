@@ -70,7 +70,7 @@ export const HOUR_CHANGE = 5;
 
 export const GAME_ROOM_URL = `${environment.serverUrl}/game-room`;
 export const VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
-export const ITEM_VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT]);
+export const ITEM_VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.OPENED_DOOR]);
 export const TURN_TIME = 30;
 export const COMBAT_TURN_TIME = 50;
 export const REDUCED_COMBAT_TIME = 31;

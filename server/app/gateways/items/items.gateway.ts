@@ -1,6 +1,6 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { ItemUpdate } from '@common/interfaces';
+import { ItemsDropped, ItemUpdate } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -11,7 +11,8 @@ export class ItemGateway {
     @WebSocketServer()
     server: Server;
 
-    constructor(private readonly logger: Logger,
+    constructor(
+        private readonly logger: Logger,
         private gameRoomService: GameRoomService
     ) {}
 
@@ -31,5 +32,11 @@ export class ItemGateway {
         const room = this.gameRoomService.rooms.get(data.roomId);
         const player = room.players.find((p) => p.id === data.playerId);
         player.inventory = [];
+    }
+
+    @SubscribeMessage(ActiveGameEvents.ItemDroppedPlayerDisconnected)
+    handlePlayerDisconnected(@MessageBody() data:ItemsDropped){
+        this.logger.log(`Item dropped`);
+        this.server.to(data.roomId).emit(ActiveGameEvents.ItemDroppedPlayerDisconnected,{ positions:data.positions, inventory: data.inventory });
     }
 }
