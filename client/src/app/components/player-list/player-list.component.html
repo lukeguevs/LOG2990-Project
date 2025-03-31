@@ -27,11 +27,7 @@
                              {{ getTeamNumber(player.id) }}
                         </span>
                     }
-                    @if (player.type) {
-                        <span class="virtual"> oui </span>
-                    } @else {
-                        <span class="virtual"> non </span>
-                    }
+                    <span class="virtual"> {{ virtualPlayerType(player) }} </span>
                 </div>
         }
     </div>
