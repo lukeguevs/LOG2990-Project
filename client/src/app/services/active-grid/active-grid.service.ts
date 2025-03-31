@@ -110,7 +110,6 @@ export class ActiveGridService implements OnDestroy {
                     this.setUpMovementListeners();
                     this.setLogicListeners();
                     this.itemService.setUpListeners(this.gridSubject.getValue() as Grid);
-
                 },
                 error: (error) => {
                     this.socketService.disconnect();
@@ -326,6 +325,7 @@ export class ActiveGridService implements OnDestroy {
     }
 
     private removeListeners() {
+        this.itemService.ngOnDestroy();
         this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
