@@ -111,7 +111,7 @@ export class ItemService {
 
                 if (loser.inventory?.length !== 0) {
                     const availablePositions = this.findAvailableTerrainForItem(loserPosition, grid.board);
-                    const inventory = loser.inventory as Item[];
+                    const inventory = loser.inventory ?? ([] as Item[]);
 
                     const maxItemsToDrop = Math.min(availablePositions.length, inventory.length, 2);
 
