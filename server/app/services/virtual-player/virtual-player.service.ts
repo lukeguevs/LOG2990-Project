@@ -4,11 +4,11 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TimerService } from '@app/services/time/time.service';
 import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
-import { Actions, TileTypes, VirtualPlayerTypes } from '@common/enums';
+import { Actions, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
 const MILLISECOND_MULTIPLIER = 1000;
@@ -25,7 +25,6 @@ export class VirtualPlayerService implements OnModuleInit {
         private gameRoomService: GameRoomService,
         private movementService: MovementService,
         private timeService: TimerService,
-        private logger: Logger,
     ) {}
 
     onModuleInit() {
@@ -113,7 +112,7 @@ export class VirtualPlayerService implements OnModuleInit {
         for (let x = 0; x < grid.board.length; x++) {
             for (let y = 0; y < grid.board[x].length; y++) {
                 const item = grid.board[x][y].item;
-                if (!item.name || item.name.includes('StartingPoint')) continue;
+                if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
                 if (item.isOffensive === lookingForOffensiveItems) positions.push({ x, y });
             }
         }
