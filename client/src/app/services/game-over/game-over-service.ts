@@ -5,7 +5,7 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
+import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 import { CombatResults, GameModes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, GameStats, GlobalStats, Grid, NoMorePlayerPayload, Player } from '@common/interfaces';
@@ -39,6 +39,7 @@ export class GameOverService {
     cleanup() {
         this.turnOffListeners();
         this.resetGameOverState();
+        this._isVictory = false;
     }
 
     getGameOverStatus() {
@@ -79,8 +80,6 @@ export class GameOverService {
                 }
                 this.activeGridService.deselectPlayer();
                 this.turnService.freezeTurn();
-                this.resetGameOverState();
-                this._isVictory = false;
             }
             return;
         }
@@ -123,14 +122,13 @@ export class GameOverService {
                         const winners = team.map((player) => player.name).join(', ');
                         this.alertService.announceWinner(`Les gagnants sont: ${winners}`);
                     }
+                    this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
+                        roomId: this.activeGridService.roomId,
+                        grid: this.activeGridService.gridSubject.getValue(),
+                    });
                     this.turnService.removeListeners();
                     this.activeGridService.deselectPlayer();
                     this.turnService.freezeTurn();
-                    setTimeout(() => {
-                        this.socketService.disconnect();
-                        this.resetGameOverState();
-                        this._isVictory = false;
-                    }, LONGER_SNACKBAR_TIME);
                 }
             });
         }

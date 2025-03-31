@@ -41,6 +41,10 @@ export class ActiveGridService implements OnDestroy {
         private itemService: ItemService,
     ) {}
 
+    get roomId() {
+        return this._roomId;
+    }
+
     get isMoving() {
         return this._isMoving;
     }
