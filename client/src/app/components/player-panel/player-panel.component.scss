@@ -116,6 +116,12 @@ h3 {
     line-height: 1.4; 
 }
 
+.stat-bonus {
+    color: white; 
+    font-weight: bold;
+    margin-left: 4px;
+  }
+
 .inventory-item:hover .tooltip {
     opacity: 1;
 }

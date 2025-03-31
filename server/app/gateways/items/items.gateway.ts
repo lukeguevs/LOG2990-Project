@@ -27,26 +27,26 @@ export class ItemGateway {
         this.server.to(data.roomId).emit(ActiveGameEvents.ItemUpdate, { item: data.item, itemPosition: data.itemPosition, playerId: data.playerId });
     }
 
-    @SubscribeMessage(ActiveGameEvents.ItemsDropped)
-    handleDroppedItems(@MessageBody() data: ItemUpdate) {
+    @SubscribeMessage(ActiveGameEvents.ResetInventory)
+    handleDroppedItems(@MessageBody() data:ItemUpdate){
         const room = this.gameRoomService.rooms.get(data.roomId);
         const player = room.players.find((p) => p.id === data.playerId);
         player.inventory = [];
     }
 
-    @SubscribeMessage(ActiveGameEvents.ItemDroppedPlayerDisconnected)
+    @SubscribeMessage(ActiveGameEvents.ItemsDropped)
     handlePlayerDisconnected(@MessageBody() data: ItemsDropped) {
         const roomId = data.roomId;
         if (this.processedDisconnections.has(roomId)) {
             this.logger.log(`Reusing stored item drop data for room ${roomId}`);
             const storedData = this.processedDisconnections.get(roomId);
-            this.server.to(roomId).emit(ActiveGameEvents.ItemDroppedPlayerDisconnected, storedData);
+            this.server.to(roomId).emit(ActiveGameEvents.ItemsDropped, storedData);
             return;
         }
 
         this.logger.log(`Processing first item drop event for room ${roomId}`);
         this.processedDisconnections.set(roomId, data);
-        this.server.to(roomId).emit(ActiveGameEvents.ItemDroppedPlayerDisconnected, data);
+        this.server.to(roomId).emit(ActiveGameEvents.ItemsDropped, data);
 
         setTimeout(() => {
             this.processedDisconnections.delete(roomId);

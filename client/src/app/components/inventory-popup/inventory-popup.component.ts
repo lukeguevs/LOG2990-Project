@@ -63,7 +63,6 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
             this.gameModeService.flagHolder = undefined;
         }
         this._inventory = this._inventory.filter((item) => item.selected === false);
-
         this.playerService.removeItemFromInventory(removedItem[0]);
         this.playerService.updateInventory(this._inventory);
         this.itemService.itemSwapped(removedItem[0], this._inventory);
