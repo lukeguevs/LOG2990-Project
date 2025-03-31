@@ -1,10 +1,10 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
 import { BASE_STAT, ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
-import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
 
 @Injectable()
 export class CombatService {

@@ -23,8 +23,6 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    protected readonly itemId = ItemId;
-    protected readonly itemImageMap = ITEM_IMAGE_MAP;
     private _grid: Grid;
     private _activeGrid: Subscription;
     private _destroy$ = new Subject<void>();

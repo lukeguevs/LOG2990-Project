@@ -1,10 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { ItemService } from '@app/services/item/item.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { ItemId } from '@common/enums';
 import { Item } from '@common/interfaces';
 import { Subscription } from 'rxjs';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { ItemId } from '@common/enums';
 
 @Component({
     selector: 'app-inventory-popup',
@@ -66,7 +66,7 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
 
         this.playerService.removeItemFromInventory(removedItem[0]);
         this.playerService.updateInventory(this._inventory);
-        this.itemService.itemSwapped(removedItem[0]);
+        this.itemService.itemSwapped(removedItem[0], this._inventory);
     }
 
     toggleItem(item: Item) {
@@ -79,6 +79,9 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
     }
 
     getItemName(itemId: string): string {
+        if (itemId.includes(ItemId.ITEM_FLAG)) {
+            return 'Drapeau';
+        }
         return itemId.replace(/^item-\d+-/, '');
     }
 

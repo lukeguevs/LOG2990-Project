@@ -36,7 +36,7 @@ export class GameModeService {
     get flagHolder() {
         return this._flagHolder;
     }
-    set flagHolder(player: Player|undefined){
+    set flagHolder(player: Player | undefined) {
         this._flagHolder = player;
     }
     set gameMode(mode: GameModes) {
@@ -96,7 +96,7 @@ export class GameModeService {
         return this._isFlagTaken && this._flagGoal && this._flagGoal.x === x && this._flagGoal.y === y;
     }
 
-    showFlagHolder(player: Player|undefined){
+    showFlagHolder(player: Player | undefined) {
         if (!player) {
             return false;
         }

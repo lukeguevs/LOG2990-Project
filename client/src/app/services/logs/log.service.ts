@@ -7,6 +7,7 @@ import { newDate } from '@common/shared-utils';
 import { CombatResults } from '@common/enums';
 import { PlayerService } from '@app/services/player/player.service';
 import { WINNING_CONDITION } from '@common/constants';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Injectable({
     providedIn: 'root',
@@ -14,13 +15,13 @@ import { WINNING_CONDITION } from '@common/constants';
 export class LogService implements OnDestroy {
     private _logs = new BehaviorSubject<Log[]>([]);
     private _remainingPlayers = new BehaviorSubject<Player[]>([]);
-    private _hasCombatEnded: boolean = false;
     private _allLogs: Log[] = [];
     private _areLogsFiltered: boolean = false;
 
     constructor(
         private socketService: SocketService,
         private playerService: PlayerService,
+        private gameModeService: GameModeService,
     ) {
         this.playerService
             .getPlayers()
@@ -41,6 +42,7 @@ export class LogService implements OnDestroy {
         this.socketService.off(ActiveGameEvents.CombatInitiated);
         this.socketService.off(ActiveGameEvents.DoorUpdate);
         this.socketService.off(CTFEvents.FlagTaken);
+        this.socketService.off(CTFEvents.FlagCaptured);
     }
 
     filterLogs() {
@@ -58,6 +60,9 @@ export class LogService implements OnDestroy {
     }
 
     setupListeners() {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
+            this.addLog(this.createNewLog(`Combat initié par ${data.gameState?.players[0].name} avec ${data.gameState?.players[1].name}.`));
+        });
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             this.handleCombatUpdate(data);
         });
@@ -83,6 +88,9 @@ export class LogService implements OnDestroy {
         this.socketService.on<FlagHolderPayload>(CTFEvents.FlagTaken, (data) => {
             this.addLog(this.createNewLog(`${data.flagHolder.name} a pris le drapeau !`));
         });
+        this.socketService.on(CTFEvents.FlagCaptured, () => {
+            this.endGameLog();
+        });
     }
 
     private addLog(log: Log) {
@@ -100,13 +108,10 @@ export class LogService implements OnDestroy {
 
         switch (combat.message) {
             case CombatResults.ATTACK_DEFEATED: {
-                if (this._hasCombatEnded) return;
                 const [winner, loser] = players as [Player, Player];
                 this.addLog(this.createNewLog(`Fin du combat. ${winner.name} a gagné. ${loser.name} a perdu.`, winner, loser));
-                this._hasCombatEnded = true;
-                if ((winner.victories as number) >= WINNING_CONDITION) {
-                    const names = this._remainingPlayers.value.map((player) => player.name).join(', ');
-                    this.addLog(this.createNewLog(`Fin de la partie. Merci à ${names} d'avoir participé à la partie !`));
+                if ((winner.victories as number) >= WINNING_CONDITION && !this.gameModeService.isCtf()) {
+                    this.endGameLog();
                 }
                 break;
             }
@@ -138,7 +143,12 @@ export class LogService implements OnDestroy {
         }
     }
 
-    private createNewLog(message: string, player1: Player | undefined = undefined, player2: Player | undefined = undefined): Log {
+    private endGameLog() {
+        const names = this._remainingPlayers.value.map((player) => player.name).join(', ');
+        this.addLog(this.createNewLog(`Fin de la partie. Merci à ${names} d'avoir participé à la partie !`));
+    }
+
+    private createNewLog(message: string, player1?: Player, player2?: Player): Log {
         return {
             message: {
                 player: player1 as Player,
