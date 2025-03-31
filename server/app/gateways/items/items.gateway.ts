@@ -15,22 +15,20 @@ export class ItemGateway {
 
     constructor(
         private readonly logger: Logger,
-        private gameRoomService: GameRoomService
+        private gameRoomService: GameRoomService,
     ) {}
 
     @SubscribeMessage(ActiveGameEvents.ItemSwapped)
     handleItemSwap(@MessageBody() data: ItemUpdate) {
         this.logger.log(`Inventory ${data.inventory}`);
         const room = this.gameRoomService.rooms.get(data.roomId);
-        const player = room.players.find((p)=>p.id === data.playerId);
+        const player = room.players.find((playerToFind) => playerToFind.id === data.playerId);
         player.inventory = data.inventory;
-        this.server
-            .to(data.roomId)
-            .emit(ActiveGameEvents.ItemUpdate, { item: data.item, itemPosition: data.itemPosition, playerId: data.playerId });
+        this.server.to(data.roomId).emit(ActiveGameEvents.ItemUpdate, { item: data.item, itemPosition: data.itemPosition, playerId: data.playerId });
     }
 
     @SubscribeMessage(ActiveGameEvents.ItemsDropped)
-    handleDroppedItems(@MessageBody() data:ItemUpdate){
+    handleDroppedItems(@MessageBody() data: ItemUpdate) {
         const room = this.gameRoomService.rooms.get(data.roomId);
         const player = room.players.find((p) => p.id === data.playerId);
         player.inventory = [];
