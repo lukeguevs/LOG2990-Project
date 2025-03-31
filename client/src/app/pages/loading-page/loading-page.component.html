@@ -1,4 +1,4 @@
-<div class="container">
+<div class="container loading-page">
     <div class="access-code game-text">Code d'accès: <span>{{ getRoomId() }}</span></div>
 
     <div [class.hidden]="!isLoading" class="loading-container">
@@ -34,11 +34,6 @@
         }
     </div>
 
-    <div class="chat game-text">
-        <h3>Chat:</h3>
-        <div class="chat-box">
-        </div>
-    </div>
     @if (isHost()) {
     <div class="right-actions">
         <button class="button add-player"
@@ -67,4 +62,5 @@
                 (click)="leaveGame()"
         >Quitter partie</button>
     </div>
+    <app-game-chat class="chat"></app-game-chat>
 </div>

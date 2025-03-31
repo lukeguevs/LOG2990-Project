@@ -17,7 +17,10 @@ import { CombatService } from './services/combat-logic/combat-logic.service';
 import { MovementService } from './services/movement-logic/movement-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
-
+import { GameModeGateway } from './gateways/game-mode/game-mode.gateway';
+import { GameModeService } from './services/game-mode/game-mode.service';
+import { ChatGateWay } from './gateways/chat/chat.gateway';
+import { ChatService } from './services/chat/chat.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -41,6 +44,8 @@ import { VirtualPlayerService } from '@app/services/virtual-player/virtual-playe
         GameRoomService,
         StartGameService,
         GameLogicGateway,
+        GameModeGateway,
+        ChatGateWay,
         TimerService,
         TimerGateway,
         CombatService,
@@ -48,7 +53,9 @@ import { VirtualPlayerService } from '@app/services/virtual-player/virtual-playe
         DebugService,
         MovementService,
         VirtualPlayerService,
-        ItemGateway
+        ItemGateway,
+        GameModeService,
+        ChatService,
     ],
 })
 export class AppModule {}

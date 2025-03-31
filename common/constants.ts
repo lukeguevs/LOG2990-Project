@@ -70,10 +70,21 @@ export const HOUR_CHANGE = 5;
 
 export const GAME_ROOM_URL = `${environment.serverUrl}/game-room`;
 export const VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
+export const ITEM_VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT]);
 export const TURN_TIME = 30;
 export const COMBAT_TURN_TIME = 50;
 export const REDUCED_COMBAT_TIME = 31;
 const STARTING_IMAGE_PATH = './assets/items/';
+
+export const ADJACENT_POSITIONS = [
+    { x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, 
+];
+
+export const EXTENDED_DIRECTIONS = [
+    { x: -1, y: -1 }, { x: 1, y: -1 }, { x: -1, y: 1 }, { x: 1, y: 1 },
+    { x: 2, y: 0 }, { x: -2, y: 0 }, { x: 0, y: 2 }, { x: 0, y: -2 },
+];
+
 
 export const ITEM_IMAGE_MAP: Record<ItemId, string> = {
     [ItemId.ITEM_1]: `${STARTING_IMAGE_PATH}1.png`,
@@ -134,9 +145,10 @@ export const GROUPED_ITEMS: GroupedItem[] = [
 
 export const DIGIT_MULTIPLIER = 10;
 export const ID_LENGTH = 4;
-export const HALF_PERCENTAGE = 0.5;
 export const HALF_PERCENT = 50;
 export const FULL_PERCENT = 100;
+export const DOM_DELAY = 50;
+export const HALF_PERCENTAGE = 0.5;
 
 export const MAX_N_COLUMNS = 3;
 export const LOADING_DOTS_INTERVAL = 500;
@@ -145,7 +157,7 @@ export const N_LOADING_DOTS = 3;
 export const ESCAPE_PERCENTAGE = 0.3;
 
 export const ERROR_CODE_MONGODB = 11000;
-export const POPUP_LENGTH = 2000;
+export const POPUP_LENGTH = 3000;
 export const SNACKBAR_TIME = 3000;
 export const TURN_DELAY = 3;
 export const RANDOMIZER = 0.5;
@@ -155,3 +167,4 @@ export const WINNING_CONDITION = 3;
 export const DEBOUNCE_TIME = 100;
 export const ICE_DEBUFF = 2;
 export const MAX_ESCAPE_ATTEMPTS = 2;
+export const MAX_LISTENERS = 15;

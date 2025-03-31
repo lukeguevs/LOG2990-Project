@@ -35,27 +35,6 @@
     background-color: #000000;
     gap: 2vmin;
 }
-.chat-panel-container {
-    border-style: solid;
-    border-color: rgb(255, 255, 255);
-    border-width: 0.5vmin;
-    border-radius: 1vmin;
-    width: 30vmin;
-    height: 20vmin;
-    background-color: #000000;
-    padding: 1vmin;
-    box-shadow: 1vmin 1vmin 2vmin rgba(0, 0, 0, 0.3);
-    box-sizing: border-box;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 4vmin;
-}
-
-.chat-panel {
-    width: 100%;
-    margin-bottom: 2vmin;
-}
 
 .player-list-right {
     width: 80%;

@@ -193,7 +193,6 @@ export class ActionService implements OnDestroy {
         }
     }
 
-        
     private isValidPosition(position: Position, grid: Grid): boolean {
         return position.x >= 0 && position.x < grid.gridSize && position.y >= 0 && position.y < grid.gridSize;
     }

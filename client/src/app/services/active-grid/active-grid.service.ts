@@ -12,7 +12,7 @@ import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameModes } from '@common/enums';
-import { ItemService } from '../item/item.service';
+import { ItemService } from '@app/services/item/item.service';
 
 @Injectable({
     providedIn: 'root',
@@ -106,11 +106,12 @@ export class ActiveGridService implements OnDestroy {
                     if (gameData.teams) {
                         this.gameModeService.setTeams(gameData.teams);
                         this.gameModeService.gameMode = GameModes.CTF;
-                    }
+                    } else this.gameModeService.gameMode = GameModes.CLASSIC;
                     this.setUpMovementListeners();
                     this.setLogicListeners();
                     this.itemService.onItemPickedUp(this._gridSubject.getValue() as Grid);
                     this.itemService.onSwappedItem(this._gridSubject.getValue() as Grid);
+                    this.itemService.onCombatEnded(this._gridSubject.getValue() as Grid);
                 },
                 error: (error) => {
                     this.socketService.disconnect();
@@ -327,6 +328,7 @@ export class ActiveGridService implements OnDestroy {
 
     private removeListeners() {
         this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
+        this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
         this.socketService.off(ActiveGameEvents.ItemUpdate);

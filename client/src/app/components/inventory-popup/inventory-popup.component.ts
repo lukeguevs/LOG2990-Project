@@ -1,75 +1,89 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ItemService } from '@app/services/item/item.service';
 import { PlayerService } from '@app/services/player/player.service';
-import { ItemId } from '@common/enums';
 import { Item } from '@common/interfaces';
-import { Position } from '@common/types';
 import { Subscription } from 'rxjs';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { ItemId } from '@common/enums';
 
 @Component({
-  selector: 'app-inventory-popup',
-  templateUrl: './inventory-popup.component.html',
-  styleUrls: ['./inventory-popup.component.scss']
+    selector: 'app-inventory-popup',
+    templateUrl: './inventory-popup.component.html',
+    standalone: true,
+    styleUrls: ['./inventory-popup.component.scss'],
 })
 export class InventoryPopUpComponent implements OnInit, OnDestroy {
-  inventory: Item[] = [];
-  isVisible: boolean = false;
-  private _popUpSubscription!: Subscription;
-  private _inventorySubscription!: Subscription;
+    private _inventory: Item[] = [];
+    private _isVisible: boolean = false;
+    private _popUpSubscription!: Subscription;
+    private _inventorySubscription!: Subscription;
 
-  constructor(
-    private itemService: ItemService,
-    private playerService: PlayerService
-  ) {}
+    constructor(
+        private itemService: ItemService,
+        private playerService: PlayerService,
+        private gameModeService: GameModeService,
+    ) {}
 
-  ngOnInit(): void {
-    this.setUpListener();
-  }
-
-  setUpListener() {
-    this._popUpSubscription = this.itemService.inventoryPopUp.subscribe(() => {
-      this.isVisible = true;
-    });
-
-    this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
-      this.inventory = updatedInventory;
-    });
-  }
-
-  closePopup() {
-    if (this.getSelectedItemsCount() === 2) {
-      this.removeItem();
-      this.isVisible = false;
+    get isVisible(): boolean {
+        return this._isVisible;
     }
-  }
 
-  getSelectedItemsCount(): number {
-    return this.inventory.filter(item => item.selected === false).length;
-  }
+    get inventory(): Item[] {
+        return this._inventory;
+    }
 
-  removeItem(): void {
-    const removedItem = this.inventory.filter(item => item.selected === true);
-    this.inventory = this.inventory.filter(item => item.selected === false);
-    console.log(this.inventory);
+    ngOnInit(): void {
+        this.setUpListener();
+    }
 
-    this.playerService.removeItemFromInventory(removedItem[0]);
-    this.playerService.updateInventory(this.inventory);
-    console.log(this.playerService.player.position as Position);
-    this.itemService.itemSwapped(removedItem[0].id as ItemId);
-  }
+    setUpListener() {
+        this._popUpSubscription = this.itemService.inventoryPopUp.subscribe(() => {
+            this._isVisible = true;
+        });
 
-  toggleItem(item: Item) {
-    this.inventory.forEach(i => i.selected = false);
-    item.selected = !item.selected;
-  }
+        this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
+            this._inventory = updatedInventory;
+        });
+    }
 
-  getItemName(itemId: string): string {
-    return itemId.replace(/^item-\d+-/, '');
-  }
+    closePopup() {
+        if (this.getSelectedItemsCount() === 2) {
+            this.removeItem();
+            this._isVisible = false;
+        }
+    }
 
+    getSelectedItemsCount(): number {
+        return this._inventory.filter((item) => item.selected === false).length;
+    }
 
-  ngOnDestroy() {
-    this._popUpSubscription.unsubscribe();
-    this._inventorySubscription.unsubscribe();
-  }
+    removeItem(): void {
+        const removedItem = this._inventory.filter((item) => item.selected === true);
+        if (removedItem[0].id === ItemId.ITEM_FLAG) {
+            this.gameModeService.flagHolder = undefined;
+        }
+        this._inventory = this._inventory.filter((item) => item.selected === false);
+
+        this.playerService.removeItemFromInventory(removedItem[0]);
+        this.playerService.updateInventory(this._inventory);
+        this.itemService.itemSwapped(removedItem[0]);
+    }
+
+    toggleItem(item: Item) {
+        this._inventory.forEach((itemToFind) => (itemToFind.selected = false));
+
+        const foundItem = this._inventory.find((itemToFind) => itemToFind.uniqueId === item.uniqueId);
+        if (foundItem) {
+            foundItem.selected = true;
+        }
+    }
+
+    getItemName(itemId: string): string {
+        return itemId.replace(/^item-\d+-/, '');
+    }
+
+    ngOnDestroy() {
+        this._popUpSubscription.unsubscribe();
+        this._inventorySubscription.unsubscribe();
+    }
 }

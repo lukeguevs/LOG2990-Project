@@ -12,6 +12,7 @@
     position: relative;
 }
 
+
 .access-code {
     margin-top: 5vmin;
     font-size: 3.5vmin;
@@ -154,17 +155,15 @@
 }
 
 .chat {
-    border: 0.2vmin solid #ccc;
-    border-radius: 0.8vmin;
-    padding: 1vmin;
-    background-color: #3a3f47;
-    max-height: 200vmin;
-    overflow-y: auto;
     position: absolute;
     top: 2vmin;
     left: 4vmin;
-    width: 36vmin;
-    font-size: 2vmin;
+}
+
+.loading-page {
+    --chat-width: 50vmin;
+    --chat-height: 40vmin;
+    --placeholder-font-size: 1.5vmin;
 }
 
 .type-prompt {
