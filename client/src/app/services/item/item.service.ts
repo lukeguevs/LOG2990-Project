@@ -4,7 +4,7 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { ADJACENT_POSITIONS, EXTENDED_DIRECTIONS, GROUPED_ITEMS, ITEM_VALID_TERRAINS } from '@common/constants';
 import { CombatResults, GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { BoardCell, CombatUpdate, Grid, Item, ItemUpdate, Player, Section } from '@common/interfaces';
+import { BoardCell, CombatUpdate, GameDisconnect, Grid, Item, ItemUpdate, Player, Section } from '@common/interfaces';
 import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
 
@@ -63,15 +63,24 @@ export class ItemService implements OnDestroy {
         }
     }
 
-    itemSwapped(item: Item) {
+    itemSwapped(item: Item, playerInventory: Item[]) {
         this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemSwapped, {
             roomId: this.playerService.roomId,
             playerId: this.playerService.player.id,
             item,
+            inventory: playerInventory
         });
         if (item.id.includes(ItemTypes.FLAG)) {
             this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
         }
+    }
+
+    itemsDropped(playerId:string){
+        this.socketService.sendMessage<ItemUpdate>(ActiveGameEvents.ItemsDropped, {
+            roomId: this.playerService.roomId,
+            playerId,
+            item: createItem('item-7' as ItemId,'test')
+        });
     }
 
     onSwappedItem(grid: Grid): void {
@@ -105,7 +114,7 @@ export class ItemService implements OnDestroy {
             if (data.message === CombatResults.ATTACK_DEFEATED) {
                 const loser = data.gameState?.players[1] as Player;
                 const loserPosition = loser.position as Position;
-
+                console.log(loser.inventory);
                 if (loser.inventory?.length !== 0) {
                     const availablePositions = this.findAvailableTerrainForItem(loserPosition, grid.board);
                     const inventory = loser.inventory as Item[];
@@ -131,10 +140,29 @@ export class ItemService implements OnDestroy {
                     this.playerService.updateInventory([]);
                     this.playerService.player.inventory = [];
                 }
+                this.itemsDropped(loser.id)
+
             }
         });
     }
+    
 
+    onPlayerDisconnect(grid:Grid){
+        this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data)=>{
+            const disconnectedPlayerId = data.playerId; 
+            if(this.playerService.player.id === disconnectedPlayerId){
+                const availablePositions = this.findAvailableTerrainForItem(data.itemInformation?.position as Position,grid.board);
+                const inventory = data.itemInformation?.inventory as Item[];
+                for(let x = 0; x < 2; x++){
+                    grid.board[availablePositions[x].x][availablePositions[x].y].item.name = inventory[x].id;
+                    grid.board[availablePositions[x].x][availablePositions[x].y].item.description = inventory[x].tooltip;
+                }
+                this.playerService.updateInventory([]);
+                this.playerService.player.inventory = [];
+            }
+        })
+    }
+    
     findAvailableTerrainForItem(position: Position, map: BoardCell[][]): Position[] {
         const availablePositions: Position[] = [];
         for (const dir of ADJACENT_POSITIONS) {

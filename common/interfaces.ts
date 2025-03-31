@@ -310,7 +310,9 @@ export interface ItemUpdate {
     itemPosition?: Position;
     item: Item;
     playerId: string;
+    inventory?: Item[];
 }
+
 export interface GameData {
     map: Grid;
     teams?: Player[][];

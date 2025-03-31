@@ -27,6 +27,7 @@ export enum ActiveGameEvents {
     MapRequest = 'mapRequest',
     ItemSwapped = 'itemSwapped',
     ItemUpdate = 'itemUpdate',
+    ItemsDropped = "itemsDropped",
 }
 
 export enum ChatEvents{

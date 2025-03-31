@@ -1,3 +1,4 @@
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { ItemUpdate } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
@@ -10,13 +11,25 @@ export class ItemGateway {
     @WebSocketServer()
     server: Server;
 
-    constructor(private readonly logger: Logger) {}
+    constructor(private readonly logger: Logger,
+        private gameRoomService: GameRoomService
+    ) {}
 
     @SubscribeMessage(ActiveGameEvents.ItemSwapped)
     handleItemSwap(@MessageBody() data: ItemUpdate) {
-        this.logger.log(`${data.item} picked up by ${data.playerId} in room ${data.roomId}`);
+        this.logger.log(`Inventory ${data.inventory}`);
+        const room = this.gameRoomService.rooms.get(data.roomId);
+        const player = room.players.find((p)=>p.id === data.playerId);
+        player.inventory = data.inventory;
         this.server
             .to(data.roomId)
             .emit(ActiveGameEvents.ItemUpdate, { item: data.item, itemPosition: data.itemPosition, playerId: data.playerId });
+    }
+
+    @SubscribeMessage(ActiveGameEvents.ItemsDropped)
+    handleDroppedItems(@MessageBody() data:ItemUpdate){
+        const room = this.gameRoomService.rooms.get(data.roomId);
+        const player = room.players.find((p) => p.id === data.playerId);
+        player.inventory = [];
     }
 }
