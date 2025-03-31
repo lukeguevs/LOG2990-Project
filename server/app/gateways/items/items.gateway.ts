@@ -25,8 +25,8 @@ export class ItemGateway {
         const room = this.gameRoomService.rooms.get(data.roomId);
         const player = room.players.find((playerToFind) => playerToFind.id === data.playerId);
         player.inventory = data.inventory;
-        room.map.board[data.itemPosition.x][data.itemPosition.y].item.name = data.item.id;
-        room.map.board[data.itemPosition.x][data.itemPosition.y].item.description = data.item.tooltip;
+        // room.map.board[data.itemPosition.x][data.itemPosition.y].item.name = data.item.id;
+        // room.map.board[data.itemPosition.x][data.itemPosition.y].item.description = data.item.tooltip;
         this.server.to(data.roomId).emit(ActiveGameEvents.ItemUpdate, { item: data.item, itemPosition: data.itemPosition, playerId: data.playerId });
     }
 
