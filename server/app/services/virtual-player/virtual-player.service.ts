@@ -1,19 +1,19 @@
-import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
-import { BoardCell, Grid, Path, Player } from '@common/interfaces';
-import { Actions, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
-import { ModuleRef } from '@nestjs/core';
-import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
+import { ItemSearch } from '@app/interfaces/item-search-interface';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { Position } from '@common/types';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
-import { ActiveGameEvents } from '@common/gateway-events';
 import { TimerService } from '@app/services/time/time.service';
+import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
+import { Actions, ItemCategory, TileTypes, VirtualPlayerTypes } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { BoardCell, Grid, Path, Player } from '@common/interfaces';
+import { Position } from '@common/types';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 
 const MILLISECOND_MULTIPLIER = 1000;
 const THINKING_TIME = 8000;
 const ATTACK_DECISION_TIME = 200;
-const TAKE_ITEM_DELAY = 2000;
 
 @Injectable()
 export class VirtualPlayerService implements OnModuleInit {
@@ -32,27 +32,31 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     async turnAction(roomId: string, player: Player) {
-        setTimeout(
-            async () => {
-                try {
-                    const players = this.gameRoomService.getPlayers(roomId);
-                    const grid = this.gameRoomService.rooms.get(roomId).map;
-                    player.stats.speed = player.stats.maxSpeed;
+        setTimeout(async () => {
+            try {
+                const players = this.gameRoomService.getPlayers(roomId);
+                const grid = this.gameRoomService.rooms.get(roomId).map;
+                player.stats.speed = player.stats.maxSpeed;
 
-                    if (player.type === VirtualPlayerTypes.DEFENSIVE) {
-                        const foundItems = await this.seekDefenseItems(roomId, player, grid);
-                        if (!foundItems) {
-                            await this.seekPlayers(roomId, player, grid, players);
-                        }
-                    } else {
+                const items: ItemSearch = {
+                    grid: grid,
+                    roomId: roomId,
+                }
+                
+                if (player.type === VirtualPlayerTypes.DEFENSIVE) {
+                    const foundItems = await this.seekDefenseItems(player, items);
+                    if (!foundItems) {
                         await this.seekPlayers(roomId, player, grid, players);
                     }
-                } catch (error) {
-                    this.gameLogicGateway.handleEndTurn({ roomId });
+                } else {
+                    await this.seekPlayers(roomId, player, grid, players);
                 }
-            },
-            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
-        );
+            } catch (error) {
+                this.gameLogicGateway.handleEndTurn({ roomId });
+            }
+        },
+        // TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+        1000);
     }
 
     combatAnswer(virtualPlayer: Player, roomId: string) {
@@ -103,7 +107,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private getItemPositions(grid: Grid, lookingForOffensiveItems: boolean): Position[] {
         const positions: Position[] = [];
-
+        
         for (let x = 0; x < grid.board.length; x++) {
             for (let y = 0; y < grid.board[x].length; y++) {
                 const item = grid.board[x][y].item;
@@ -111,27 +115,45 @@ export class VirtualPlayerService implements OnModuleInit {
                 if (item.isOffensive === lookingForOffensiveItems) positions.push({ x, y });
             }
         }
-
+    
         return positions;
     }
 
-    private async seekDefenseItems(roomId: string, player: Player, grid: Grid): Promise<boolean> {
-        let isSeeking = true;
-        while (isSeeking) {
-            const itemPositions = this.getItemPositions(grid, false);
-            if (itemPositions.length === 0 || player.inventory.length >= 2) {
-                isSeeking = false;
-                return isSeeking;
+    private async seekOffenseItems(player: Player, items: ItemSearch) {
+        while (await this.seekItems(player, items, true)) {
+            if (player.inventory.length >= 2) {
+                return true;
             }
-
-            const pathToItem = this.findPathToExactPosition(player, grid, itemPositions);
-            if (!pathToItem) {
-                isSeeking = false;
-                return false;
-            }
-            await this.moveVirtualPlayer(roomId, player, pathToItem, grid);
         }
+        return false;
     }
+
+    private async seekItems(player: Player, items: ItemSearch, isOffensive: boolean): Promise<boolean> {
+        const itemPositions = this.getItemPositions(items.grid, isOffensive);
+        if (itemPositions.length === 0 || player.inventory.length >= 2) {
+            return false;
+        }
+    
+        const pathToItem = this.findPathToExactPosition(player, items.grid, itemPositions);
+        if (!pathToItem) {
+            return false;
+        }
+    
+        await this.moveVirtualPlayer(items.roomId, player, pathToItem, items.grid);
+        return true;
+    }
+
+
+    private async seekDefenseItems(player: Player, item: ItemSearch): Promise<boolean> {
+        while (await this.seekItems(player, item, false)) {
+            if (player.inventory.length < 2) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    
 
     private findNearestPath(sourcePlayer: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
         if (!sourcePlayer.position || targetPositions.length === 0) return undefined;
@@ -161,30 +183,38 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async collectItem(roomId: string, itemPosition: Position, player: Player) {
         if (!player.position) return;
-
-        await this.movementService.delay(TAKE_ITEM_DELAY);
-
+        
+        await this.movementService.delay(2000);
+        
         this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
-            itemPosition,
+            itemPosition: itemPosition,
             playerId: player.id,
         });
     }
-
-    private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
+        
+    private findPathToExactPosition(
+        player: Player,
+        grid: Grid,
+        targetPositions: Position[]
+    ): Path | undefined {
         if (!player.position || targetPositions.length === 0) return undefined;
-
+        
         let bestPath: Path | undefined;
         let lowestCost = Infinity;
 
         for (const target of targetPositions) {
-            const pathResult = this.movementService.findPaths(grid, { ...player, stats: { ...player.stats, speed: Infinity } }, target);
+            const pathResult = this.movementService.findPaths(
+                grid,
+                { ...player, stats: { ...player.stats, speed: Infinity } },
+                target
+            );
 
             if (pathResult.path && pathResult.path.cost < lowestCost) {
                 lowestCost = pathResult.path.cost;
                 bestPath = pathResult.path;
             }
         }
-
+        
         return bestPath;
     }
 
@@ -226,12 +256,9 @@ export class VirtualPlayerService implements OnModuleInit {
                 };
                 hasActionLeft = false;
             }
-            if (
-                player.position.x === nextPosition.x &&
-                player.position.y === nextPosition.y &&
-                nextCell.item.name &&
-                player.type === VirtualPlayerTypes.DEFENSIVE
-            ) {
+            if (player.position.x === nextPosition.x && 
+                player.position.y === nextPosition.y && 
+                nextCell.item.name) {
                 await this.collectItem(roomId, nextCell.position, player);
             }
             if (!this.canAffordMovement(player, grid, nextPosition)) {
