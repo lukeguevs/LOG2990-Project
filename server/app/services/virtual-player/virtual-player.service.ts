@@ -125,7 +125,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekOffenseItems(player: Player, items: ItemSearch) {
         while (await this.seekItems(player, items, true)) {
-            if (player.inventory.length >= 2) {
+            if (player.inventory.length > 1) {
                 return true;
             }
         }
@@ -134,7 +134,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekItems(player: Player, items: ItemSearch, isOffensive: boolean): Promise<boolean> {
         const itemPositions = this.getItemPositions(items.grid, isOffensive);
-        if (itemPositions.length === 0 || player.inventory.length >= 2) {
+        if (itemPositions.length === 0) {
             return false;
         }
 
@@ -147,7 +147,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekDefenseItems(player: Player, item: ItemSearch): Promise<boolean> {
         while (await this.seekItems(player, item, false)) {
-            if (player.inventory.length >= 2) {
+            if (player.inventory.length > 1) {
                 return true;
             }
         }
