@@ -123,7 +123,7 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 items: [
                     [
                         { id: ItemId.ITEM_5, image: ITEM_IMAGE_MAP[ItemId.ITEM_5], tooltip: 'Une deuxième vie est alloué lors de la première défaite du combat' },
-                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: 'Chaque fois que vous lancé un dé vous avez soit le maximum du dé ou le maximum moins un ' },
+                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: 'Chaque fois que vous lancé un dé vous avez soit le maximum du dé ou le maximum moins un' },
                     ],
                 ],
             },
@@ -168,3 +168,4 @@ export const DEBOUNCE_TIME = 100;
 export const ICE_DEBUFF = 2;
 export const MAX_ESCAPE_ATTEMPTS = 2;
 export const MAX_LISTENERS = 15;
+export const ITEM_DROP_DELAY = 5000;

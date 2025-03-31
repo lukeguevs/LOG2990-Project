@@ -1,4 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { ITEM_DROP_DELAY } from '@common/constants';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { ItemsDropped, ItemUpdate } from '@common/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
@@ -10,6 +11,7 @@ import { Server } from 'socket.io';
 export class ItemGateway {
     @WebSocketServer()
     server: Server;
+    private processedDisconnections = new Map<string, ItemsDropped>();
 
     constructor(
         private readonly logger: Logger,
@@ -35,8 +37,22 @@ export class ItemGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.ItemDroppedPlayerDisconnected)
-    handlePlayerDisconnected(@MessageBody() data:ItemsDropped){
-        this.logger.log(`Item dropped`);
-        this.server.to(data.roomId).emit(ActiveGameEvents.ItemDroppedPlayerDisconnected,{ positions:data.positions, inventory: data.inventory });
+    handlePlayerDisconnected(@MessageBody() data: ItemsDropped) {
+        const roomId = data.roomId;
+        if (this.processedDisconnections.has(roomId)) {
+            this.logger.log(`Reusing stored item drop data for room ${roomId}`);
+            const storedData = this.processedDisconnections.get(roomId);
+            this.server.to(roomId).emit(ActiveGameEvents.ItemDroppedPlayerDisconnected, storedData);
+            return;
+        }
+
+        this.logger.log(`Processing first item drop event for room ${roomId}`);
+        this.processedDisconnections.set(roomId, data);
+        this.server.to(roomId).emit(ActiveGameEvents.ItemDroppedPlayerDisconnected, data);
+
+        setTimeout(() => {
+            this.processedDisconnections.delete(roomId);
+            this.logger.log(`Cleared stored disconnection data for room ${roomId}`);
+        }, ITEM_DROP_DELAY);
     }
 }
