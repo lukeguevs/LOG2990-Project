@@ -57,7 +57,8 @@ export class VirtualPlayerService implements OnModuleInit {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
             },
-            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+            // TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+            1000,
         );
     }
 
@@ -141,14 +142,12 @@ export class VirtualPlayerService implements OnModuleInit {
         if (!pathToItem) {
             return false;
         }
-
-        await this.moveVirtualPlayer(items.roomId, player, pathToItem, items.grid);
-        return true;
+        return await this.moveVirtualPlayer(items.roomId, player, pathToItem, items.grid);;
     }
 
     private async seekDefenseItems(player: Player, item: ItemSearch): Promise<boolean> {
         while (await this.seekItems(player, item, false)) {
-            if (player.inventory.length < 2) {
+            if (player.inventory.length >= 2) {
                 return true;
             }
         }

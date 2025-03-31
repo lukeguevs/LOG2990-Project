@@ -208,7 +208,8 @@ export interface Item {
     image: string;
     tooltip: string;
     selected?: boolean;
-    uniqueId?:string;
+    uniqueId?: string;
+    isOffensive?: boolean;
 }
 
 export interface Section {
