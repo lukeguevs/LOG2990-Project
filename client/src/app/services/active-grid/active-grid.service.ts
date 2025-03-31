@@ -2,13 +2,16 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { ItemService } from '@app/services/item/item.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { GameModes } from '@common/enums';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
-import { DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
+import { DebugResponse, GameData, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
-import { BehaviorSubject, Subject, takeUntil, take } from 'rxjs';
+import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -34,6 +37,8 @@ export class ActiveGridService implements OnDestroy {
         private playerMovementService: PlayerMovementService,
         private router: Router,
         private turnService: TurnService,
+        private gameModeService: GameModeService,
+        private itemService: ItemService,
     ) {}
 
     get isMoving() {
@@ -94,13 +99,18 @@ export class ActiveGridService implements OnDestroy {
         this.playerMovementService.reachableTiles = [];
         this._roomId = roomId;
         this.http
-            .post<Grid>(this.apiUrl, { roomId })
+            .post<GameData>(this.apiUrl, { roomId })
             .pipe(take(1))
             .subscribe({
-                next: (mapData) => {
-                    this._gridSubject.next(mapData);
+                next: (gameData) => {
+                    this._gridSubject.next(gameData.map);
+                    if (gameData.teams) {
+                        this.gameModeService.setTeams(gameData.teams);
+                        this.gameModeService.gameMode = GameModes.CTF;
+                    } else this.gameModeService.gameMode = GameModes.CLASSIC;
                     this.setUpMovementListeners();
                     this.setLogicListeners();
+                    this.itemService.setUpListeners(this.gridSubject.getValue() as Grid);
                 },
                 error: (error) => {
                     this.socketService.disconnect();
@@ -123,7 +133,7 @@ export class ActiveGridService implements OnDestroy {
         } else if (activeClick.event.button === 2) {
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
                 const path = { positions: [activeClick.position], cost: 0, turns: 0 };
-                this.moveSelectedPlayer(path);
+                this.moveSelectedPlayer(path, activeClick.event.button === 2);
                 return;
             } else if (cell) {
                 if (cell.player) {
@@ -213,7 +223,7 @@ export class ActiveGridService implements OnDestroy {
         return playerPosition;
     }
 
-    moveSelectedPlayer(path: Path): void {
+    moveSelectedPlayer(path: Path, isRightClick?: boolean): void {
         if (!this._selectedPlayer || !this._selectedPosition) return;
 
         const grid = this._gridSubject.value;
@@ -227,6 +237,7 @@ export class ActiveGridService implements OnDestroy {
             grid,
             player: this._selectedPlayer,
             path,
+            isRightClick,
         });
     }
 
@@ -248,6 +259,7 @@ export class ActiveGridService implements OnDestroy {
     }
 
     private setLogicListeners() {
+        this.sendMapListener();
         this.turnService.blockPlaying.pipe(takeUntil(this._destroy$)).subscribe((isBlocking) => {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
@@ -319,11 +331,25 @@ export class ActiveGridService implements OnDestroy {
     }
 
     private removeListeners() {
+        this.itemService.ngOnDestroy();
         this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
+        this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
+        this.socketService.off(ActiveGameEvents.ItemUpdate);
         this.socketService.off(DebugEvents.ToggleDebug);
+        this.socketService.off(ActiveGameEvents.MapRequest);
+        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
         this._destroy$.next();
         this._destroy$.complete();
+    }
+
+    private sendMapListener() {
+        this.socketService.on(ActiveGameEvents.MapRequest, () => {
+            const grid = this._gridSubject.value;
+            if (grid) {
+                this.gameModeService.sendMap(grid.board);
+            }
+        });
     }
 }

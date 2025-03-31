@@ -51,7 +51,8 @@ export interface RoomData {
     playerMax: number;
     playerMin: number;
     players: Player[];
-    selectedAvatars: string[];
+    teams?: Player[][];
+    selectedAvatars: Map<string, string>;
     isLocked: boolean;
     isDebug?: boolean;
     currentTurn?: Player;
@@ -60,6 +61,7 @@ export interface RoomData {
     startTime?: Date;
     globalStats?: GlobalStats;
     disconnectedPlayers?: Player[];
+    flagHolderId?: string;
     messages?: Message[];
     logs?: Log[];
 }
@@ -86,6 +88,7 @@ export interface CreateGameResponse {
 export interface ItemCell {
     name: string;
     description: string;
+    isOffensive?: boolean;
 }
 export interface BoardCell {
     tile: TileTypes;
@@ -208,6 +211,8 @@ export interface Item {
     id: string;
     image: string;
     tooltip: string;
+    selected?: boolean;
+    uniqueId?:string;
 }
 
 export interface Section {
@@ -262,6 +267,7 @@ export interface MovePlayer {
     grid: Grid;
     player: Player;
     path: Path;
+    isRightClick?: boolean;
 }
 
 export interface PlayerNextPosition {
@@ -273,8 +279,15 @@ export interface SelectedAvatars {
 }
 
 export interface GameDisconnect {
+    roomId?:string;
     playerId: string;
+    itemInformation?: ItemInformation;
     remainingPlayers?: Player[];
+}
+
+export interface ItemInformation {
+    inventory: Item[];
+    position: Position;
 }
 
 export interface TurnUpdate {
@@ -313,4 +326,61 @@ export interface GlobalStats {
 export interface GameStats {
     players: Player[];
     globalStats: GlobalStats;
+}
+
+export interface GameData {
+    map: Grid;
+    teams?: Player[][];
+}
+
+export interface Team {
+    players: Player[];
+    isOwnTeam: boolean;
+}
+
+export interface ItemUpdate {
+    roomId?:string;
+    itemPosition?: Position;
+    item?: Item;
+    playerId: string;
+    inventory?: Item[];
+}
+
+export interface ItemsDropped{
+    roomId?:string;
+    inventory: Item[];
+    positions: Position[];
+}
+
+export interface GameData {
+    map: Grid;
+    teams?: Player[][];
+}
+
+export interface Team {
+    players: Player[];
+    isOwnTeam: boolean;
+}
+
+export interface FlagTakenPayload extends SocketPayload {
+    roomId: string;
+    flagHolderId: string;
+}
+
+export interface FlagHolderPayload {
+    flagHolder: Player;
+}
+
+export interface FlagCapturedPayload {
+    winningTeam: Player[];
+}
+
+export interface NoMorePlayerPayload {
+    player: Player;
+}
+
+
+export interface AvatarUpdate extends SocketPayload {
+    roomId: string;
+    nextAvatar?: string;
 }

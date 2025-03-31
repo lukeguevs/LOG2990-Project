@@ -4,6 +4,10 @@ import { NestFactory } from '@nestjs/core';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'express';
+import * as events from 'node:events';
+import { MAX_LISTENERS } from '@common/constants';
+
+events.setMaxListeners(MAX_LISTENERS);
 
 const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);

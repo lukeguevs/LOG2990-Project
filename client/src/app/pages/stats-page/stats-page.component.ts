@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AvatarIconComponent } from '@app/components/avatar-icon/avatar-icon.component';
 import { CharacterStatsComponent } from '@app/components/character-stats/character-stats.component';
@@ -8,19 +8,24 @@ import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { Avatar, AVATARS } from '@common/avatar';
 import { SelectedAvatars } from '@common/interfaces';
+import { MatTooltip } from '@angular/material/tooltip';
+import { GameRoomEvents } from '@common/gateway-events';
+
 @Component({
     selector: 'app-stats-page',
-    imports: [CommonModule, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
+    imports: [CommonModule, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent, MatTooltip],
     standalone: true,
     templateUrl: './stats-page.component.html',
     styleUrl: './stats-page.component.scss',
 })
-export class StatsPageComponent implements OnInit {
-    @Input() selectedAvatar: Avatar = AVATARS[0];
+export class StatsPageComponent implements OnInit, OnDestroy {
+    @Input() selectedAvatar: Avatar;
     selectedAvatars: string[] = [];
     avatars = AVATARS.map((avatar) => ({ ...avatar, isAvailable: true }));
     isValid: boolean = false;
     showUsernameInput: boolean = false;
+    private currentPlayerAvatar: string;
+    private initialSelectionMade = false;
 
     constructor(
         private playerService: PlayerService,
@@ -32,46 +37,86 @@ export class StatsPageComponent implements OnInit {
         if (this.playerService.roomId !== '' && this.playerService.player.name === '') {
             this.setupRoomUpdateListener();
             this.playerService.updateAvatars();
-            this.selectedAvatar = AVATARS.find((avatar) => this.isAvailable(avatar)) || AVATARS[0];
-            this.playerService.player.avatar = this.selectedAvatar.name;
         } else {
             this.router.navigate(['/home']).then(() => this.socketService.disconnect());
         }
     }
 
+    ngOnDestroy() {
+        this.socketService.off(GameRoomEvents.AvatarUpdate);
+    }
+
     onIsValidChange(isValid: boolean) {
         this.isValid = isValid;
     }
+
     validateStats() {
         if (this.isValid) {
             this.showUsernameInput = true;
         }
     }
+
     onUsernameVisibilityChange(isVisible: boolean) {
         this.showUsernameInput = isVisible;
     }
 
     onAvatarSelected(avatar: Avatar) {
+        this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, {
+            roomId: this.playerService.roomId,
+            nextAvatar: avatar.name,
+        });
+        this.currentPlayerAvatar = avatar.name;
         this.selectedAvatar = avatar;
     }
+
     isAvailable(avatar: Avatar): boolean {
+        if (avatar.name === this.currentPlayerAvatar) return true;
+
         const foundAvatar = this.avatars.find((a) => a.name === avatar.name);
         return foundAvatar ? foundAvatar.isAvailable : false;
     }
+
     private setupRoomUpdateListener() {
-        this.socketService.on<SelectedAvatars>('avatarUpdate', (data) => {
+        this.socketService.on<SelectedAvatars>(GameRoomEvents.AvatarUpdate, (data) => {
+            this.selectedAvatars = data.selectedAvatars;
             this.updateAvatarsAvailability(data.selectedAvatars);
-            this.selectFirstAvailableAvatar();
+
+            if (!this.initialSelectionMade) {
+                this.makeInitialSelection();
+                this.initialSelectionMade = true;
+            } else {
+                this.selectFirstAvailableAvatar();
+            }
         });
     }
+
+    private makeInitialSelection() {
+        const availableAvatar = this.avatars.find((avatar) => avatar.isAvailable) || AVATARS[0];
+        this.selectedAvatar = availableAvatar;
+        this.currentPlayerAvatar = availableAvatar.name;
+        this.playerService.player.avatar = this.currentPlayerAvatar;
+        this.socketService.sendMessage(GameRoomEvents.AvatarUpdate, {
+            roomId: this.playerService.roomId,
+            nextAvatar: this.currentPlayerAvatar,
+        });
+    }
+
     private updateAvatarsAvailability(selectedAvatars: string[]) {
         this.avatars.forEach((avatar) => {
-            avatar.isAvailable = !selectedAvatars.includes(avatar.name);
+            if (avatar.name === this.currentPlayerAvatar) {
+                avatar.isAvailable = true;
+            } else {
+                avatar.isAvailable = !selectedAvatars.includes(avatar.name);
+            }
         });
     }
 
     private selectFirstAvailableAvatar() {
-        this.selectedAvatar = this.avatars.find((avatar) => avatar.isAvailable) || AVATARS[0];
-        this.playerService.player.avatar = this.selectedAvatar.name;
+        if (!this.isAvailable(this.selectedAvatar)) {
+            const newAvatar = this.avatars.find((avatar) => this.isAvailable(avatar)) || AVATARS[0];
+            if (newAvatar.name !== this.selectedAvatar.name) {
+                this.onAvatarSelected(newAvatar);
+            }
+        }
     }
 }

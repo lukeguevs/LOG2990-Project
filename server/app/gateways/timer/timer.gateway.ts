@@ -1,8 +1,8 @@
 import { TimerService } from '@app/services/time/time.service';
 import { TimerEvents } from '@common/gateway-events';
-import { TimerInfo } from '@common/interfaces';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { TimerInfo } from '@common/interfaces';
 
 @WebSocketGateway({ cors: true })
 export class TimerGateway {

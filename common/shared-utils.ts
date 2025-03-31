@@ -1,13 +1,13 @@
-import {  VALID_TERRAINS } from './constants';
-import { BoardCell} from './interfaces';
-import { TileTypes} from './enums';
-import { Position} from './types';
+import { ITEM_IMAGE_MAP, VALID_TERRAINS } from './constants';
+import { ItemId, TileTypes } from './enums';
+import { BoardCell, Item } from './interfaces';
+import { Position } from './types';
 
 export const DIRECTIONS: [number, number][] = [
-    [0, 1],  
-    [1, 0],   
-    [0, -1],  
-    [-1, 0],  
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
 ];
 
 export const newDate = () => {
@@ -49,3 +49,14 @@ export const dfs = (
         }
     }
 };
+
+export const createItem = (id: ItemId, tooltip: string): Item => {
+    return {
+        id,
+        image: ITEM_IMAGE_MAP[id],
+        tooltip,
+        selected: false,
+        uniqueId: crypto.randomUUID()
+    };
+};
+

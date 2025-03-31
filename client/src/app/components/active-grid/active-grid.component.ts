@@ -7,10 +7,11 @@ import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
 import { DEBOUNCE_TIME, ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
-import { Actions, Directions, ItemId, TileTypes } from '@common/enums';
-import { Grid } from '@common/interfaces';
+import { Actions, Directions, ItemId, ItemTypes, TileTypes } from '@common/enums';
+import { Grid, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subject, Subscription, takeUntil } from 'rxjs';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Component({
     selector: 'app-active-grid',
@@ -22,8 +23,6 @@ import { Subject, Subscription, takeUntil } from 'rxjs';
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
     @Output() visibilityChange = new EventEmitter<boolean>();
-    protected readonly itemId = ItemId;
-    protected readonly itemImageMap = ITEM_IMAGE_MAP;
     private _grid: Grid;
     private _activeGrid: Subscription;
     private _destroy$ = new Subject<void>();
@@ -35,6 +34,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         private actionService: ActionService,
         private turnService: TurnService,
         private alertService: AlertService,
+        private gameModeService: GameModeService,
     ) {}
 
     get grid() {
@@ -45,12 +45,21 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         return this.actionService.isActionClicked;
     }
 
+    isTeamMember(rowIndex: number, colIndex: number): boolean {
+        const player = this.grid?.board[rowIndex][colIndex]?.player;
+        if (player && this.gameModeService.isCtf()) {
+            return this.gameModeService.isPartOfOwnTeam(player.id);
+        }
+        return false;
+    }
+
     ngOnInit() {
         this.actionService.toggleDoorListener(this.activeGridService.gridSubject);
         this.activeGridService.loadGrid(this.playerService.roomId);
         this.activeGridService.grid$.subscribe((grid) => {
             if (grid) {
                 this._grid = grid;
+                this.gameModeService.onInit();
             }
         });
         this.activeGridService.init();
@@ -76,6 +85,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         this._destroy$.next();
         this._destroy$.complete();
         this.activeGridService.ngOnDestroy();
+        this.gameModeService.onReset();
     }
 
     tileClick(event: MouseEvent, position: Position) {
@@ -93,15 +103,23 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     onTileDoubleClick(event: Position) {
         const { x, y } = event;
         const cell = this._grid.board[x][y];
-        if (this.actionService.isActionClicked && !this.activeGridService.isMoving) {
+
+        if (this.actionService.isActionClicked && !this.activeGridService.isMoving && !this.isTeamMember(event.x, event.y)) {
             this.activeGridService.deselectPlayer();
+
             if (this.isDoor(x, y)) {
                 const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
                 this.actionService.sendToggledDoor({ x, y }, this.playerService.roomId, newState);
-            } else if (this.activeGridService.isOpposingPlayer(event)) {
-                this.actionService.isCombat = !!cell.canCombat;
-                this.startCombat();
+            } else {
+                const currentPlayerPosition = this.actionService.getPlayerPosition(this._grid) as Position;
+
+                if (this.actionService.isAdjacent(currentPlayerPosition, { x, y }) && this.activeGridService.isOpposingPlayer(event)) {
+                    this.actionService.isCombat = !!cell.canCombat;
+                    this.startCombat();
+                }
             }
+
+            this.actionService.isActionClicked = false;
         }
     }
 
@@ -135,6 +153,9 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     getItemImage(itemName: string): string {
+        if (itemName.includes(ItemTypes.STARTING_POINT)) {
+            return ITEM_IMAGE_MAP[ItemId.ITEM_STARTING_POINT_RED];
+        }
         return ITEM_IMAGE_MAP[itemName as ItemId];
     }
 
@@ -193,6 +214,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this.getAdjacentPlayers(rowIndex, colIndex) &&
             this.hasActionsLeft()
         );
+    }
+
+    makeStartingPointGlow(rowIndex: number, colIndex: number) {
+        return this.gameModeService.makeStartingPointGlow(rowIndex, colIndex);
+    }
+
+    showFlagHolder(player: Player | undefined) {
+        return this.gameModeService.showFlagHolder(player);
     }
 
     private openInfo(data: string, event: MouseEvent) {

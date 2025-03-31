@@ -1,102 +1,85 @@
 <div class="stats-container">
-
     <div class="stats-bar">
-      <div class="icon-wrapper">
-        <img draggable='false' src="assets/info_icon.png" alt="Info" class="info-icon">
-        <span class="tooltip">Détermine votre quantité de points de vie</span>
-      </div>
-      <label class="stat-label">
-        Vie
-    </label>
-        <div class="bar-container">
-          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-            <div
-              class="bar-square"
-              [ngClass]="{ 'filled-life': i - 1 < stats.life, 'empty': i - 1 >= stats.life }"
-              (click)="toggleStat(statsType.LIFE)">
-            </div>
-          }
-        </div>
-    </div>
-
-    <div class="stats-bar">
-      <div class="icon-wrapper">
-        <img draggable='false'  src="assets/info_icon.png" alt="Info" class="info-icon">
-        <span class="tooltip">Définit l'ordre des tours et les points de mouvement par tour.</span>
-      </div>
-      <label class="stat-label">
-        Rapidité
-    </label>
-        <div class="bar-container">
-          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-            <div
-              class="bar-square"
-              [ngClass]="{ 'filled-speed': i - 1 < stats.speed, 'empty': i - 1 >= stats.speed }"
-              (click)="toggleStat(statsType.SPEED)">
-            </div>
-          }
-        </div>
-    </div>
-
-    <div class="stats-row">
-        <div class="stats-bar">
-          <div class="icon-wrapper">
+        <div class="icon-wrapper">
             <img draggable='false' src="assets/info_icon.png" alt="Info" class="info-icon">
-            <span class="tooltip">Définit la puissance de vos attaques</span>
-          </div>
-          <label class="stat-label">
-            Attaque
-
+            <span class="tooltip">Détermine votre quantité de points de vie</span>
+        </div>
+        <label class="stat-label">
+            Vie
         </label>
-
-            <div class="bar-container">
-              @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="bar-container"  [ngClass]="{ 'clicked': isLifeOrSpeedMax() }" (click)="toggleStat(statsType.LIFE)">
+            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div
-                  class="bar-square"
-                  [ngClass]="{ 'filled-attack': i - 1 < stats.attack, 'empty': i - 1 >= stats.attack }"
-                  (click)="toggleStat(statsType.ATTACK)">
+                    class="bar-square"
+                    [ngClass]="{ 'filled-life': i - 1 < stats.life, 'empty': i - 1 >= stats.life }">
                 </div>
-              }
-            </div>
+            }
         </div>
-        @if(stats.attack === 4){
-          <div class="dice-container">
-               <img draggable='false'  src="assets/4_face.png" class="dice-4" />
-          </div>
-          }@else{
-            <img draggable='false' src="assets/6_face.png" class="dice-6" />
-          }
+    </div>
 
+    <div class="stats-bar">
+        <div class="icon-wrapper">
+            <img draggable='false' src="assets/info_icon.png" alt="Info" class="info-icon">
+            <span class="tooltip">Définit l'ordre des tours et les points de mouvement par tour.</span>
+        </div>
+        <label class="stat-label">
+            Rapidité
+        </label>
+        <div class="bar-container" [ngClass]="{ 'clicked': isLifeOrSpeedMax() }" (click)="toggleStat(statsType.SPEED)">
+            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                <div
+                    class="bar-square"
+                    [ngClass]="{ 'filled-speed': i - 1 < stats.speed, 'empty': i - 1 >= stats.speed }">
+                </div>
+            }
+        </div>
     </div>
 
     <div class="stats-row">
         <div class="stats-bar">
-          <div class="icon-wrapper">
-            <img draggable='false' src="assets/info_icon.png" alt="Info" class="info-icon">
-            <span class="tooltip">Réduit les dégâts reçus.</span>
-          </div>
-          <label class="stat-label">
-            Défense
-          </label>
-
-            <div class="bar-container">
-              @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-                <div
-                  class="bar-square"
-                  [ngClass]="{ 'filled-defense': i - 1 < stats.defense, 'empty': i - 1 >= stats.defense }"
-                  (click)="toggleStat(statsType.DEFENSE)">
+            <div class="icon-wrapper">
+                <img draggable='false' src="assets/info_icon.png" alt="Info" class="info-icon">
+                <span class="tooltip">Définit la puissance de vos attaques. 4 points d'attaques + dé.</span>
+            </div>
+            <label class="stat-label">
+                Attaque
+            </label>
+            <div class="bar-container" [ngClass]="{ 'clicked': isAttackOrDefenseMax() }" (click)="toggleStat(statsType.ATTACK)">
+                @for (i of [1, 2, 3, 4]; track i) {
+                    <div
+                        class="bar-square"
+                        [ngClass]="{ 'filled-attack': i - 1 < stats.attack, 'empty': i - 1 >= stats.attack }">
+                    </div>
+                }
+                <span class="game-text"> + </span>
+                <div class="dice-container" (click)="toggleStat(statsType.ATTACK)" style="cursor: pointer">
+                    <img draggable='false' [src]="stats.attack === 4 ? 'assets/4_face.png' : 'assets/6_face.png'" class="dice" />
                 </div>
-              }
             </div>
         </div>
-        @if(stats.defense === 4){
-        <div class="dice-container">
-             <img draggable='false' src="assets/4_face.png" class="dice-4" />
+    </div>
+
+    <div class="stats-row">
+        <div class="stats-bar">
+            <div class="icon-wrapper">
+                <img draggable='false' src="assets/info_icon.png" alt="Info" class="info-icon">
+                <span class="tooltip">Réduit les dégâts reçus. 4 points défenses + dé.</span>
+            </div>
+            <label class="stat-label">
+                Défense
+            </label>
+            <div class="bar-container" [ngClass]="{ 'clicked': isAttackOrDefenseMax() }" (click)="toggleStat(statsType.DEFENSE)">
+                @for (i of [1, 2, 3, 4]; track i) {
+                    <div
+                        class="bar-square"
+                        [ngClass]="{ 'filled-defense': i - 1 < stats.defense, 'empty': i - 1 >= stats.defense }">
+                    </div>
+                }
+                <span class="game-text"> + </span>
+                <div class="dice-container">
+                    <img class="dice" draggable='false' [src]="stats.defense === 4 ? 'assets/4_face.png' : 'assets/6_face.png'" />
+                </div>
+            </div>
         </div>
-        }@else{
-          <img draggable='false'  src="assets/6_face.png" class="dice-6" />
-        }
     </div>
 </div>
-
-

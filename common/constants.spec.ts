@@ -11,7 +11,7 @@ export const FAKE_ID = '123';
     export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:1} };
     export const PLAYER_4: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: 0, isIceApplied: false, isHost: false, position:{x:0,y:1} };
     export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:0} };
-    export const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars:[] };
+    export const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars: new Map<string, string>() };
     export const DEFAULT_ROOM_MOCK: RoomData = {
         ...NON_DEBUG_ROOM,
         gameState: {
@@ -297,7 +297,11 @@ export const MOCK_ROOM: RoomData = {
     playerMax: 4,
     playerMin: 2,
     players: MOCK_PLAYERS,
-    selectedAvatars: ['avatar1.png', 'avatar2.png', 'avatar3.png'],
+    selectedAvatars: new Map<string, string>([
+    ['client1', 'avatar1.png'],
+    ['client2', 'avatar2.png'],
+    ['client3', 'avatar3.png']
+  ]),
     isLocked: false,
     currentTurn: MOCK_PLAYERS[0],
     map:  {

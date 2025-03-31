@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
 import { AlertService } from '@app/services/alert/alert.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS } from '@common/avatar';
-import { GAME_ROOM_URL } from '@common/constants';
+import { GAME_ROOM_URL, MAX_INVENTORY_SIZE } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import {
     CreateGameResponse,
+    Item,
     KickPayload,
     Player,
     SelectAvatarResponse,
@@ -16,7 +17,7 @@ import {
     SocketResponse,
     VirtualPlayerPayload,
 } from '@common/interfaces';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -34,6 +35,8 @@ export class PlayerService implements OnDestroy {
     private _roomId: string = '';
     private destroy$ = new Subject<void>();
     private isInitialized = false;
+    private _inventory: Item[] = [];
+    private _inventorySubject: BehaviorSubject<Item[]> = new BehaviorSubject<Item[]>(this._inventory);
 
     constructor(
         private socketService: SocketService,
@@ -43,6 +46,10 @@ export class PlayerService implements OnDestroy {
     ) {
         this.setupListeners();
         this.isInitialized = true;
+    }
+
+    get inventory$() {
+        return this._inventorySubject.asObservable();
     }
     get avatar() {
         return this._avatar;
@@ -60,6 +67,11 @@ export class PlayerService implements OnDestroy {
         this._roomId = roomId;
     }
 
+    updateInventory(newInventory: Item[]): void {
+        this._inventory = newInventory;
+        this._inventorySubject.next(this._inventory);
+    }
+
     getPlayers(): Observable<Player[]> {
         if (this.roomId) {
             return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
@@ -71,9 +83,34 @@ export class PlayerService implements OnDestroy {
         }
     }
 
+    canAddToInventory(): boolean {
+        const inventory = this.player.inventory ?? [];
+        return inventory.length < MAX_INVENTORY_SIZE;
+    }
+
+    addItemToInventory(item: Item): void {
+        if (!this.player.inventory) {
+            this.player.inventory = [];
+        }
+        const inventory = this.player.inventory as Item[];
+        inventory.push(item);
+        this.player.inventory = inventory;
+        this.updateInventory(inventory);
+    }
+
+    removeItemFromInventory(item: Item): void {
+        if (!this.player.inventory) {
+            return;
+        }
+        const inventory = this.player.inventory as Item[];
+        this.player.inventory = inventory.filter((itemToCheck) => itemToCheck.id !== item.id);
+        this.updateInventory(this.player.inventory);
+    }
+
     ngOnDestroy() {
         this.destroy$.next();
         this.destroy$.complete();
+        this._inventorySubject.next([]);
         this.socketService.off(GameRoomEvents.KickUpdate);
         this.socketService.off(GameRoomEvents.RoomUpdate);
     }
@@ -178,8 +215,11 @@ export class PlayerService implements OnDestroy {
             isHost: false,
             avatar: AVATARS[0].name,
             stats: undefined,
+            inventory: [],
         };
         this.ngOnDestroy();
+        this._inventory = [];
+        this._inventorySubject.next([]);
         this.isInitialized = false;
     }
 }

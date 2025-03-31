@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { AlertService } from '@app/services/alert/alert.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
-import { CombatResults } from '@common/enums';
+import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
+import { CombatResults, GameModes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, GameStats, GlobalStats, Grid, Player } from '@common/interfaces';
-import { BehaviorSubject } from 'rxjs';
+import { CombatUpdate, GameStats, GlobalStats, Grid, NoMorePlayerPayload, Player } from '@common/interfaces';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -18,6 +19,7 @@ export class GameOverService {
     private _isVictory: boolean = false;
     private _gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
     private _winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
+    private _destroy$ = new Subject<void>();
 
     constructor(
         private socketService: SocketService,
@@ -25,6 +27,7 @@ export class GameOverService {
         private alertService: AlertService,
         private turnService: TurnService,
         private activeGridService: ActiveGridService,
+        private gameModeService: GameModeService,
     ) {}
 
     init() {
@@ -87,6 +90,8 @@ export class GameOverService {
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.NoMorePlayers);
         this.socketService.off(ActiveGameEvents.GameEnded);
+        this._destroy$.next();
+        this._destroy$.complete();
     }
 
     private resetGameOverState() {
@@ -95,19 +100,40 @@ export class GameOverService {
     }
 
     private listenForNoMorePlayers() {
-        this.socketService.on<{ player: Player }>(ActiveGameEvents.NoMorePlayers, () => {
+        this.socketService.on<NoMorePlayerPayload>(ActiveGameEvents.NoMorePlayers, () => {
             this._gameOverSubject.next(ActiveGameEvents.NoMorePlayers);
         });
     }
 
     private listenForWinner() {
-        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            if (data.message === CombatResults.ATTACK_DEFEATED) {
-                const winner = data.gameState?.players[0];
-                this._winnerSubject.next(winner);
-                this._gameOverSubject.next(ActiveGameEvents.CombatUpdate);
-            }
-        });
+        if (this.gameModeService.gameMode === GameModes.CLASSIC) {
+            this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+                if (data.message === CombatResults.ATTACK_DEFEATED) {
+                    const winner = data.gameState?.players[0];
+                    this._winnerSubject.next(winner);
+                    this._gameOverSubject.next(ActiveGameEvents.CombatUpdate);
+                }
+            });
+        } else {
+            this.gameModeService.winningTeamSubject.pipe(takeUntil(this._destroy$)).subscribe((team) => {
+                if (team.length !== 0) {
+                    if (team.some((player) => player.id === this.turnService.playerId)) {
+                        this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+                    } else {
+                        const winners = team.map((player) => player.name).join(', ');
+                        this.alertService.announceWinner(`Les gagnants sont: ${winners}`);
+                    }
+                    this.turnService.removeListeners();
+                    this.activeGridService.deselectPlayer();
+                    this.turnService.freezeTurn();
+                    setTimeout(() => {
+                        this.socketService.disconnect();
+                        this.resetGameOverState();
+                        this._isVictory = false;
+                    }, LONGER_SNACKBAR_TIME);
+                }
+            });
+        }
     }
 
     private listenForGameEnded() {

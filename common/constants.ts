@@ -55,6 +55,7 @@ export const MAX_PLAYER = new Map<number, number>([
 ]);
 
 export const MIN_PLAYER = 2;
+export const MAX_INVENTORY_SIZE = 2;
 
 export const BASE_STAT = 4;
 export const MAX_STAT = 6;
@@ -69,10 +70,21 @@ export const HOUR_CHANGE = 5;
 
 export const GAME_ROOM_URL = `${environment.serverUrl}/game-room`;
 export const VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR]);
+export const ITEM_VALID_TERRAINS = new Set([TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.OPENED_DOOR]);
 export const TURN_TIME = 30;
 export const COMBAT_TURN_TIME = 50;
 export const REDUCED_COMBAT_TIME = 31;
 const STARTING_IMAGE_PATH = './assets/items/';
+
+export const ADJACENT_POSITIONS = [
+    { x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, 
+];
+
+export const EXTENDED_DIRECTIONS = [
+    { x: -1, y: -1 }, { x: 1, y: -1 }, { x: -1, y: 1 }, { x: 1, y: 1 },
+    { x: 2, y: 0 }, { x: -2, y: 0 }, { x: 0, y: 2 }, { x: 0, y: -2 },
+];
+
 
 export const ITEM_IMAGE_MAP: Record<ItemId, string> = {
     [ItemId.ITEM_1]: `${STARTING_IMAGE_PATH}1.png`,
@@ -92,8 +104,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.ATTRIBUTES,
                 items: [
                     [
-                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Item 1' },
-                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Item 2' },
+                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Vous donne +2 Vies' },
+                        { id: ItemId.ITEM_3, image: ITEM_IMAGE_MAP[ItemId.ITEM_3], tooltip: 'Vous donne +2 défense et -1 attaque' },
                     ],
                 ],
             },
@@ -101,8 +113,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.CONDITIONAL,
                 items: [
                     [
-                        { id: ItemId.ITEM_3, image: ITEM_IMAGE_MAP[ItemId.ITEM_3], tooltip: 'Item 3' },
-                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: 'Item 4' },
+                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Si vous avez 3 Vies ou moins vous avez +2 attaque' },
+                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: "Si vous avez moins que 2 Vies votre adversaire ne peut pas faire plus qu'un dégat à la fois" },
                     ],
                 ],
             },
@@ -110,8 +122,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.FUNCTIONING,
                 items: [
                     [
-                        { id: ItemId.ITEM_5, image: ITEM_IMAGE_MAP[ItemId.ITEM_5], tooltip: 'Item 5' },
-                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: 'Item 6' },
+                        { id: ItemId.ITEM_5, image: ITEM_IMAGE_MAP[ItemId.ITEM_5], tooltip: 'Une deuxième vie est alloué lors de la première défaite du combat' },
+                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: 'Chaque fois que vous lancé un dé vous avez soit le maximum du dé ou le maximum moins un' },
                     ],
                 ],
             },
@@ -159,3 +171,5 @@ export const MAX_ESCAPE_ATTEMPTS = 2;
 export const MS_IN_SECOND = 1000;
 export const SECONDS_IN_MINUTE = 60;
 export const PADDED_SECONDS = 10;
+export const MAX_LISTENERS = 15;
+export const ITEM_DROP_DELAY = 5000;

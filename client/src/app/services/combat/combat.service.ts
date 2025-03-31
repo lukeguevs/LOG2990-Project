@@ -22,6 +22,7 @@ export class CombatService implements OnDestroy {
     private _combatWinner = new BehaviorSubject<string | undefined>(undefined);
     private _combatUpdateData: CombatUpdate | undefined;
     private _gameRoomPlayers: Player[] | undefined;
+    private _isInCombat = false;
 
     constructor(
         private playerService: PlayerService,
@@ -47,6 +48,7 @@ export class CombatService implements OnDestroy {
     set combatInitiator(combatInitiator: Player | undefined) {
         this._combatInitiator = combatInitiator;
     }
+
     set attackedPlayer(attackedPlayer: Player | undefined) {
         this._attackedPlayer = attackedPlayer;
     }
@@ -70,8 +72,8 @@ export class CombatService implements OnDestroy {
         this.socketService.sendMessage(ActiveGameEvents.CombatStarted, { playerId: player.id, action, roomId, target: defender } as PlayerAction);
     }
 
-    onCombatUpdate() {
-        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+    async onCombatUpdate() {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, async (data) => {
             this.diceRoll.emit({
                 defenseRoll: data.diceDefense as number,
                 attackRoll: data.diceAttack as number,
@@ -97,13 +99,15 @@ export class CombatService implements OnDestroy {
             if (playerHasMaxEscapeAttempts) {
                 this.cancelEscapes.emit();
             }
-
-            this.combatEnded(data);
+            if (data.message === CombatResults.ATTACK_DEFEATED || data.message === CombatResults.ESCAPE_SUCCEEDED) {
+                await this.combatEnded(data);
+            }
         });
     }
 
     onCombatStarted() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
+            this._isInCombat = true;
             this._combatUpdateData = data;
             const startingPlayer = data.gameState?.combat?.turn;
             const players = data.gameState?.players as Player[];
@@ -129,6 +133,7 @@ export class CombatService implements OnDestroy {
 
     onPlayerDisconnect() {
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
+            if (!this._isInCombat) return;
             const combatData = this._combatUpdateData as CombatUpdate;
             this.fetchPlayers(this.playerService.getPlayers())
                 .then(() => {
@@ -145,10 +150,7 @@ export class CombatService implements OnDestroy {
                         } else {
                             this.alertService.announceWinner(`Gagnant du combat est: ${combatWinner.name}`);
                         }
-                        this.turnService.unfreezeTurn(false);
                         this._combatWinner.next(combatWinner.id);
-                        this._combatUpdateData = undefined;
-                        this._gameRoomPlayers = undefined;
                     }
                     this.turnService.unfreezeTurn(false);
                     this._combatUpdateData = undefined;
@@ -166,6 +168,8 @@ export class CombatService implements OnDestroy {
     async combatEnded(data: CombatUpdate) {
         this._combatInitiator = undefined;
         this._attackedPlayer = undefined;
+        this._combatUpdateData = undefined;
+        this._isInCombat = false;
         const players = data.gameState?.players as Player[];
         const isPlayerInGame = players.some((player) => player.id === this.playerService.player.id);
         const winner = data.gameState?.players[0] as Player;
@@ -196,7 +200,7 @@ export class CombatService implements OnDestroy {
 
     async checkTurn(data: CombatUpdate) {
         const currentTurn = (await firstValueFrom(this.turnService.getCurrentTurn())) as Player;
-        if (data.gameState?.players[0]?.id !== currentTurn.id) {
+        if (data.gameState?.players[0]?.id !== currentTurn?.id) {
             this.turnService.nextTurn();
         }
     }

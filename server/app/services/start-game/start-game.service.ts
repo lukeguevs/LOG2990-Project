@@ -2,17 +2,32 @@ import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ItemCategory, ItemId, ItemTypes } from '@common/enums';
+import { GROUPED_ITEMS } from '@common/constants';
+import { Injectable } from '@nestjs/common';
+import { ItemCategory, ItemId, ItemTypes, GameModes } from '@common/enums';
 import { BoardCell, Coords } from '@common/interfaces';
-import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
     constructor(
         private gameRoom: GameRoomService,
         private boardService: BoardService,
-        private logger: Logger,
     ) {}
+
+    getTeams(roomId: string) {
+        const room = this.gameRoom.rooms.get(roomId);
+        if (room.map.gameMode === GameModes.CTF) {
+            const players = this.shuffleArray(room.players);
+
+            const midpoint = Math.ceil(players.length / 2);
+            const team1 = players.slice(0, midpoint);
+            const team2 = players.slice(midpoint);
+
+            return [team1, team2];
+        } else {
+            return undefined;
+        }
+    }
 
     async getGame(roomId: string) {
         const roomData = this.gameRoom.rooms.get(roomId);
@@ -42,18 +57,54 @@ export class StartGameService {
         return game;
     }
 
-    private placeRandomItems(board: BoardCell[][]) {
-        const itemIds = Object.values(ItemId).filter((id) => id.startsWith('item-') && !id.includes('StartingPoint') && id !== ItemId.ITEM_FLAG);
 
+    private getAvailableItemIds(board: BoardCell[][]): ItemId[] {
+        const allItemIds = Object.values(ItemId).filter(id => /^item-[1-6]-/.test(id));
+
+        const placedItems: ItemId[] = [];
         for (const row of board) {
             for (const cell of row) {
-                if (cell.item && cell.item.description.includes(ItemCategory.RANDOM)) {
-                    const randomIndex = Math.floor(Math.random() * itemIds.length);
-                    cell.item.name = itemIds[randomIndex];
-                    this.logger.log(cell.item.name);
+                if (cell.item?.name && !cell.item.description.includes(ItemCategory.RANDOM)) {
+                    placedItems.push(cell.item.name as ItemId);
                 }
             }
         }
+
+        return allItemIds.filter(id => !placedItems.includes(id));
+    }
+
+
+    private placeRandomItems(board: BoardCell[][]): void {
+        const availableItemIds = this.getAvailableItemIds(board);
+        const shuffledIds = this.shuffleArray(availableItemIds);
+        if (shuffledIds.length === 0) return;
+        let itemIndex = 0;
+        for (const row of board) {
+            for (const cell of row) {
+                if (cell.item?.description.includes(ItemCategory.RANDOM)) {
+                    cell.item.name = shuffledIds[itemIndex];
+                    cell.item.description = this.getTooltipById(shuffledIds[itemIndex]);
+                    itemIndex++;
+
+                    if (itemIndex >= shuffledIds.length) return;
+                }
+            }
+        }
+    }
+
+    private getTooltipById(itemId: ItemId): string | undefined {
+        for (const group of GROUPED_ITEMS) {
+            for (const section of group.sections) {
+                for (const row of section.items) {
+                    for (const item of row) {
+                        if (item.id === itemId) {
+                            return item.tooltip;
+                        }
+                    }
+                }
+            }
+        }
+        return undefined;
     }
 
     private shuffleArray<T>(array: T[]): T[] {

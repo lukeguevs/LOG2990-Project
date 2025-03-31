@@ -26,7 +26,7 @@ export class ChatGateWay {
     @SubscribeMessage(ChatEvents.RetrieveMessages)
     handleGetMessages(@MessageBody() roomId: string) {
         this.logger.log(`Messages taken in ${roomId}`);
-        const messages = this.chatService.getMessages(roomId);
+        const messages = this.chatService.getMessages(roomId) ?? [];
         this.server.to(roomId).emit(ChatEvents.GiveMessages, messages);
     }
 }

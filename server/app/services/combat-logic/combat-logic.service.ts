@@ -1,4 +1,5 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
 import { BASE_STAT, ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
@@ -7,7 +8,10 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class CombatService {
-    constructor(private gameRoomService: GameRoomService) {}
+    constructor(
+        private gameRoomService: GameRoomService,
+        private virtualPlayerService: VirtualPlayerService,
+    ) {}
 
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
         if (target && target.id !== playerId) {
@@ -33,6 +37,10 @@ export class CombatService {
                 ? defenderId
                 : attackerId;
 
+        const playerToFind = [attacker, defender].find((player) => player.id === firstTurnPlayer);
+        if (playerToFind.type) {
+            this.virtualPlayerService.combatAnswer(playerToFind, roomId);
+        }
         const secondTurnPlayer = firstTurnPlayer === attackerId ? defenderId : attackerId;
 
         room.gameState.combat = {
@@ -89,6 +97,9 @@ export class CombatService {
 
     processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
+        if (!room) {
+            return;
+        }
         const combat = room.gameState.combat;
         if (!combat) {
             return;
@@ -119,6 +130,9 @@ export class CombatService {
 
             combat.attacker = defender.id;
             combat.defender = attacker.id;
+            if (defender.type) {
+                this.virtualPlayerService.combatAnswer(defender, roomId);
+            }
             [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
             combat.turn = defender.id;
             return {
@@ -157,6 +171,9 @@ export class CombatService {
             combat.defender = attacker.id;
             [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
             combat.turn = defender.id;
+            if (defender.type) {
+                this.virtualPlayerService.combatAnswer(defender, roomId);
+            }
             return { message: CombatResults.ESCAPE_FAILED, gameState: room.gameState };
         }
     }

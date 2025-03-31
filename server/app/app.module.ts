@@ -11,11 +11,15 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { TurnService } from 'app/services/turns/turn-service';
 import { GameLogicGateway } from './gateways/game-logic/game-logic.gateway';
 import { GameRoomGateway } from './gateways/game-room/game-room.gateway';
+import { ItemGateway } from './gateways/items/items.gateway';
 import { TimerGateway } from './gateways/timer/timer.gateway';
 import { CombatService } from './services/combat-logic/combat-logic.service';
 import { MovementService } from './services/movement-logic/movement-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
-import { ActiveGameService } from './services/active-game/active-game.service';
+import { EndGameService } from './services/active-game/active-game.service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
+import { GameModeGateway } from './gateways/game-mode/game-mode.gateway';
+import { GameModeService } from './services/game-mode/game-mode.service';
 import { ChatGateWay } from './gateways/chat/chat.gateway';
 import { ChatService } from './services/chat/chat.service';
 @Module({
@@ -41,6 +45,7 @@ import { ChatService } from './services/chat/chat.service';
         GameRoomService,
         StartGameService,
         GameLogicGateway,
+        GameModeGateway,
         ChatGateWay,
         TimerService,
         TimerGateway,
@@ -48,7 +53,10 @@ import { ChatService } from './services/chat/chat.service';
         TurnService,
         DebugService,
         MovementService,
-        ActiveGameService,
+        EndGameService,
+        VirtualPlayerService,
+        ItemGateway,
+        GameModeService,
         ChatService,
     ],
 })

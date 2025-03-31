@@ -1,12 +1,16 @@
-import { Injectable } from '@nestjs/common';
-import { GameDisconnect, Player } from '@common/interfaces';
-import { Server } from 'socket.io';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { RANDOMIZER } from '@common/constants';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { TimerService } from '@app/services/time/time.service';
+import { RANDOMIZER } from '@common/constants';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { GameDisconnect, Player } from '@common/interfaces';
+import { Injectable } from '@nestjs/common';
+import { Server } from 'socket.io';
 @Injectable()
 export class TurnService {
-    constructor(private gameRoomService: GameRoomService) {}
+    constructor(
+        private gameRoomService: GameRoomService,
+        private timeService: TimerService,
+    ) {}
     findRoomFromClient(client: string): string | undefined {
         for (const [roomId, room] of this.gameRoomService.rooms.entries()) {
             const playerIndex = room.players.findIndex((player) => player.id === client);
@@ -65,13 +69,17 @@ export class TurnService {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
-
             this.gameRoomService.rooms.delete(roomId);
+            this.timeService.stopTimer({ roomId });
             return true;
         }
         if (room.gameState && room.gameState.combat) {
             if (!(room.gameState.combat.attacker === quittingPlayerId || room.gameState.combat.attacker === quittingPlayerId)) {
-                server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId, players: room.players } as GameDisconnect);
+                server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
+                    playerId: quittingPlayerId,
+                    players: room.players,
+                    itemInformation: { inventory: quittingPlayer.inventory, position: quittingPlayer.position },
+                } as GameDisconnect);
                 return true;
             }
         }
@@ -79,7 +87,12 @@ export class TurnService {
             this.nextTurn(roomId);
         }
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
-        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: quittingPlayerId, players: room.players });
+        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
+            roomId: roomId,
+            playerId: quittingPlayerId,
+            players: room.players,
+            itemInformation: { inventory: quittingPlayer.inventory ?? [], position: quittingPlayer.position },
+        });
 
         return true;
     }
