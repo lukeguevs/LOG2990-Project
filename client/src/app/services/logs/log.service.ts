@@ -60,6 +60,9 @@ export class LogService implements OnDestroy {
     }
 
     setupListeners() {
+        this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatInitiated, (data) => {
+            this.addLog(this.createNewLog(`Combat initié par ${data.gameState?.players[0].name} avec ${data.gameState?.players[1].name}.`));
+        });
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             this.handleCombatUpdate(data);
         });
