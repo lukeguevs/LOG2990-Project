@@ -222,7 +222,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
         return this.gameModeService.makeStartingPointGlow(rowIndex, colIndex);
     }
 
-    showFlagHolder (player: Player|undefined){
+    showFlagHolder(player: Player | undefined) {
         return this.gameModeService.showFlagHolder(player);
     }
 

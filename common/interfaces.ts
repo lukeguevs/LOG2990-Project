@@ -263,6 +263,7 @@ export interface MovePlayer {
     grid: Grid;
     player: Player;
     path: Path;
+    isRightClick?: boolean;
 }
 
 export interface PlayerNextPosition {

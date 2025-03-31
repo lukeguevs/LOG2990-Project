@@ -100,7 +100,9 @@ export class GameLogicGateway {
             });
 
             movingPlayer.position = nextPosition;
-            this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+            if (!data.isRightClick) {
+                this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+            }
             if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
                 const room = this.gameRoomService.rooms.get(data.roomId);
                 const player = room.players.find((p) => p.id === data.player.id);

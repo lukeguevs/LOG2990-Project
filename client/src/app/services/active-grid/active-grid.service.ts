@@ -134,7 +134,7 @@ export class ActiveGridService implements OnDestroy {
         } else if (activeClick.event.button === 2) {
             if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
                 const path = { positions: [activeClick.position], cost: 0, turns: 0 };
-                this.moveSelectedPlayer(path);
+                this.moveSelectedPlayer(path, activeClick.event.button === 2);
                 return;
             } else if (cell) {
                 if (cell.player) {
@@ -222,7 +222,7 @@ export class ActiveGridService implements OnDestroy {
         return playerPosition;
     }
 
-    moveSelectedPlayer(path: Path): void {
+    moveSelectedPlayer(path: Path, isRightClick?: boolean): void {
         if (!this._selectedPlayer || !this._selectedPosition) return;
 
         const grid = this._gridSubject.value;
@@ -236,6 +236,7 @@ export class ActiveGridService implements OnDestroy {
             grid,
             player: this._selectedPlayer,
             path,
+            isRightClick,
         });
     }
 
