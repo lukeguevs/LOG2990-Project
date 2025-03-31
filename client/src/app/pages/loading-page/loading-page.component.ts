@@ -22,7 +22,7 @@ import { ChatService } from '@app/services/chat/chat.service';
     styleUrls: ['./loading-page.component.scss'],
     imports: [CommonModule, PlayerCardComponent, MatTooltip, GameChatComponent],
     standalone: true,
-    providers:[ChatService]
+    providers: [ChatService],
 })
 export class LoadingPageComponent implements OnInit, OnDestroy {
     isLocked: boolean = false;
