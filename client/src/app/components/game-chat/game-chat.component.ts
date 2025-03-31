@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChatService } from '@app/services/chat/chat.service';
 import { Message } from '@common/interfaces';
@@ -11,11 +11,11 @@ import { DOM_DELAY } from '@common/constants';
     styleUrl: './game-chat.component.scss',
     standalone: true,
 })
-export class GameChatComponent implements OnInit, OnDestroy {
+export class GameChatComponent implements OnInit {
     @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
     messages: Message[] = [];
     messageText: string = '';
-    private _messagesSubscription = new Subscription();
+    _messagesSubscription = new Subscription();
 
     constructor(private chatService: ChatService) {}
 
@@ -25,11 +25,6 @@ export class GameChatComponent implements OnInit, OnDestroy {
             this.scrollToBottom();
         }, DOM_DELAY);
         this.messagesListener();
-    }
-
-    ngOnDestroy(): void {
-        this.chatService.ngOnDestroy();
-        this._messagesSubscription.unsubscribe();
     }
 
     isMyMessage(message: Message) {
