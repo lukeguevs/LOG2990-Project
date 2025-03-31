@@ -1,5 +1,5 @@
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
-import { ItemSearch } from '@app/interfaces/item-search-interface';
+import { GridInfo } from '@app/interfaces/item-search-interface';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TimerService } from '@app/services/time/time.service';
@@ -8,7 +8,7 @@ import { Actions, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums
 import { ActiveGameEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
@@ -27,6 +27,7 @@ export class VirtualPlayerService implements OnModuleInit {
         private movementService: MovementService,
         private timeService: TimerService,
         private gameModeService: GameModeService,
+        private logger: Logger,
     ) {}
 
     onModuleInit() {
@@ -40,13 +41,13 @@ export class VirtualPlayerService implements OnModuleInit {
                     const room = this.gameRoomService.rooms.get(roomId);
                     player.stats.speed = player.stats.maxSpeed;
 
-                    const items: ItemSearch = {
+                    const gridInfo: GridInfo = {
                         grid: room.map,
                         roomId,
                     };
 
                     if (player.type === VirtualPlayerTypes.DEFENSIVE) {
-                        const foundItems = await this.seekDefenseItems(player, items);
+                        const foundItems = await this.seekDefenseItems(player, gridInfo);
                         if (!foundItems) {
                             await this.seekPlayers(roomId, player, room);
                         }
@@ -123,8 +124,8 @@ export class VirtualPlayerService implements OnModuleInit {
         return positions;
     }
 
-    private async seekOffenseItems(player: Player, items: ItemSearch) {
-        while (await this.seekItems(player, items, true)) {
+    private async seekOffenseItems(player: Player, gridInfo: GridInfo) {
+        while (await this.seekItems(player, gridInfo, true)) {
             if (player.inventory.length > 1) {
                 return true;
             }
@@ -132,24 +133,25 @@ export class VirtualPlayerService implements OnModuleInit {
         return false;
     }
 
-    private async seekItems(player: Player, items: ItemSearch, isOffensive: boolean): Promise<boolean> {
-        const itemPositions = this.getItemPositions(items.grid, isOffensive);
+    private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean): Promise<boolean> {
+        const itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
         if (itemPositions.length === 0) {
             return false;
         }
 
-        const pathToItem = this.findPathToExactPosition(player, items.grid, itemPositions);
+        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions);
         if (!pathToItem) {
             return false;
         }
-        return await this.moveVirtualPlayer(items.roomId, player, pathToItem, items.grid);;
+        return await this.moveVirtualPlayer(gridInfo.roomId, player, pathToItem, gridInfo.grid);
     }
 
-    private async seekDefenseItems(player: Player, item: ItemSearch): Promise<boolean> {
-        while (await this.seekItems(player, item, false)) {
+    private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
+        while (await this.seekItems(player, gridInfo, false)) {
             if (player.inventory.length > 1) {
                 return true;
             }
+            this.logger.log("Found Items");
         }
         return false;
     }
@@ -236,6 +238,7 @@ export class VirtualPlayerService implements OnModuleInit {
         return player.stats.speed >= tileCost;
     }
     private async moveVirtualPlayer(roomId: string, player: Player, path: Path, grid: Grid) {
+        this.logger.log("Moving player...")
         let hasActionLeft = true;
         for (const nextPosition of path.positions) {
             await this.movementService.delay(MOVEMENT_DELAY);
