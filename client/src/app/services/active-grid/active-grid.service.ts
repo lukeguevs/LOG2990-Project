@@ -326,7 +326,6 @@ export class ActiveGridService implements OnDestroy {
     }
 
     private removeListeners() {
-        this.itemService.ngOnDestroy();
         this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
