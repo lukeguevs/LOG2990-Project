@@ -1,4 +1,4 @@
-import { ActiveGameService } from '@app/services/active-game/active-game.service';
+import { EndGameService } from '@app/services/active-game/active-game.service';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
@@ -23,7 +23,7 @@ export class GameLogicGateway {
         private movementService: MovementService,
         private readonly logger: Logger,
         private turnService: TurnService,
-        private activeGameService: ActiveGameService,
+        private endGameService: EndGameService,
     ) {}
 
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
@@ -95,7 +95,7 @@ export class GameLogicGateway {
 
             movingPlayer.position = nextPosition;
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
-            this.activeGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition, data.grid);
+            this.endGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition, data.grid);
 
             if (tile.item.name !== '' && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
                 if (tile.item.name.includes(ItemTypes.FLAG)) {
@@ -137,7 +137,7 @@ export class GameLogicGateway {
         const players = room.players;
         const allPlayers = room.disconnectedPlayers?.length > 0 ? [...players, ...room.disconnectedPlayers] : [...players];
 
-        this.activeGameService.setGlobalStats(data.grid, room);
+        this.endGameService.setGlobalStats(data.grid, room);
 
         this.server.to(data.roomId).emit(ActiveGameEvents.GameEnded, { players: allPlayers, globalStats: room.globalStats });
     }
