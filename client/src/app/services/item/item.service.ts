@@ -262,7 +262,7 @@ export class ItemService implements OnDestroy {
     }
 
     private dropItemsOnGrid(positions: Position[], inventory: Item[], grid: Grid): void {
-        const maxItemsToDrop = Math.min(positions.length, inventory.length ?? [], 2);
+        const maxItemsToDrop = Math.min(positions.length, inventory.length ?? 0, 2);
         for (let x = 0; x < maxItemsToDrop; x++) {
             const position = positions[x];
             if (position && grid.board[position.x] && grid.board[position.x][position.y]) {
