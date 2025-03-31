@@ -42,6 +42,7 @@ export class LogService implements OnDestroy {
         this.socketService.off(ActiveGameEvents.CombatInitiated);
         this.socketService.off(ActiveGameEvents.DoorUpdate);
         this.socketService.off(CTFEvents.FlagTaken);
+        this.socketService.off(CTFEvents.FlagCaptured);
     }
 
     filterLogs() {
