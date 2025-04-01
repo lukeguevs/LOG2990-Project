@@ -31,7 +31,7 @@ export class ItemGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.ResetInventory)
-    handleDroppedItems(@MessageBody() data:ItemUpdate){
+    handleDroppedItems(@MessageBody() data: ItemUpdate) {
         const room = this.gameRoomService.rooms.get(data.roomId);
         const player = room.players.find((p) => p.id === data.playerId);
         player.inventory = [];
@@ -60,7 +60,7 @@ export class ItemGateway {
         }, ITEM_DROP_DELAY);
     }
 
-    updateMapForItems(board:BoardCell[][], inventory:Item[], positions:Position[]){
+    updateMapForItems(board: BoardCell[][], inventory: Item[], positions: Position[]) {
         const maxItemsToDrop = Math.min(positions.length, inventory.length ?? 0, 2);
         for (let x = 0; x < maxItemsToDrop; x++) {
             const position = positions[x];
@@ -73,4 +73,3 @@ export class ItemGateway {
         }
     }
 }
-    
