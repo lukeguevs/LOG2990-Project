@@ -32,7 +32,6 @@ export class VirtualPlayerService implements OnModuleInit {
         private movementService: MovementService,
         private timeService: TimerService,
         private gameModeService: GameModeService,
-        private logger: Logger,
     ) {}
 
     onModuleInit() {
@@ -204,7 +203,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 }
             }
         }
-        this.logger.log(JSON.stringify(positions));
+        Logger.log(JSON.stringify(positions));
         return positions;
     }
 
