@@ -4,7 +4,7 @@ import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choi
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { BASE_STAT } from '@common/constants';
+import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import { TileTypes } from '@common/enums';
 import { BoardCell, Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
@@ -131,9 +131,9 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
 
     private updateEscapeAttempts(playerId: string): void {
         if (this._combatInitiator?.id === playerId && this._attackedPlayer) {
-            this._attackedPlayer.escapeAttempts = (this._attackedPlayer.escapeAttempts ?? 2) - 1;
+            this._attackedPlayer.escapeAttempts = (this._attackedPlayer.escapeAttempts ?? MAX_ESCAPE_ATTEMPTS) - 1;
         } else if (this._attackedPlayer?.id === playerId && this._combatInitiator) {
-            this._combatInitiator.escapeAttempts = (this._combatInitiator.escapeAttempts ?? 2) - 1;
+            this._combatInitiator.escapeAttempts = (this._combatInitiator.escapeAttempts ?? MAX_ESCAPE_ATTEMPTS) - 1;
         }
     }
 
@@ -148,8 +148,8 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
             }
 
             if (this._attackedPlayer?.id === attackPlayerId) {
-                this._initiatorDiceRoll = defenseRoll + BASE_STAT - (this._combatInitiator?.isIceApplied ? 2 : 0);
-                this._attackedDiceRoll = attackRoll + BASE_STAT - (this._attackedPlayer?.isIceApplied ? 2 : 0);
+                this._initiatorDiceRoll = defenseRoll + BASE_STAT - (this._combatInitiator?.isIceApplied ? ICE_DEBUFF : 0);
+                this._attackedDiceRoll = attackRoll + BASE_STAT - (this._attackedPlayer?.isIceApplied ? ICE_DEBUFF : 0);
                 if (this._initiatorDiceRoll < this._attackedDiceRoll && this._combatInitiator && this._combatInitiator.stats) {
                     this._combatInitiator.stats.life -= this._attackedDiceRoll - this._initiatorDiceRoll;
                 }
