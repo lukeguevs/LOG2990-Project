@@ -109,11 +109,14 @@ export class ItemService implements OnDestroy {
     onItemPickedUp(grid: Grid) {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving, (data) => {
             const itemPosition = data.itemPosition;
+            console.log(1);
             if (itemPosition && !grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.STARTING_POINT)) {
                 if (this.playerService.player.id === data.playerId) {
                     this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }
+                console.log(2);
                 grid.board[itemPosition.x][itemPosition.y].item.name = '';
+                grid.board[itemPosition.x][itemPosition.y].item.description = '';
             }
         });
     }
@@ -124,12 +127,12 @@ export class ItemService implements OnDestroy {
                 const loser = data.gameState?.players[1] as Player;
                 const loserPosition = loser.position as Position;
                 const inventory = loser.inventory as Item[];
-                if(loser.id === this.playerService.player.id){
+                if (loser.id === this.playerService.player.id) {
                     if (loser.inventory && loser.inventory?.length !== 0) {
                         const availablePositions = this.findAvailableTerrainForItem(loserPosition, grid.board);
                         this.socketService.sendMessage<ItemsDropped>(ActiveGameEvents.ItemsDropped, {
                             roomId: this.playerService.roomId,
-                            inventory: inventory,
+                            inventory,
                             positions: availablePositions,
                         });
                     }
@@ -141,7 +144,6 @@ export class ItemService implements OnDestroy {
                     }
                     this.resetInventory(loser.id);
                 }
-                    
             }
         });
     }
@@ -152,11 +154,10 @@ export class ItemService implements OnDestroy {
             const availablePositions = this.findAvailableTerrainForItem(data.itemInformation?.position as Position, grid.board);
             const inventory = data.itemInformation?.inventory as Item[];
             this.socketService.sendMessage<ItemsDropped>(ActiveGameEvents.ItemsDropped, {
-                    roomId: data.roomId,
-                    inventory:inventory,
-                    positions:availablePositions,
-                }
-            );
+                roomId: data.roomId,
+                inventory,
+                positions: availablePositions,
+            });
             if (disconnectedPlayerId === this.playerService.player.id) {
                 this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
                 this.playerService.updateInventory([]);

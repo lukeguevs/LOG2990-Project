@@ -74,7 +74,7 @@ export class VirtualPlayerService implements OnModuleInit {
                             hasActionsLeft: true,
                             hasOpenedDoor: false,
                         });
-
+                        Logger.log(firstStep);
                         const finalStep = await this.seekPlayers({
                             roomId,
                             player,
@@ -82,7 +82,7 @@ export class VirtualPlayerService implements OnModuleInit {
                             hasActionsLeft: firstStep.hasActionsLeft,
                             hasOpenedDoor: firstStep.hasOpenedDoor,
                         });
-
+                        Logger.log(finalStep);
                         if (finalStep.hasActionsLeft || finalStep.hasOpenedDoor) {
                             this.gameLogicGateway.handleEndTurn({ roomId });
                         }
@@ -214,7 +214,9 @@ export class VirtualPlayerService implements OnModuleInit {
         };
 
         if (offensiveSeek.hasActionsLeft) {
+            Logger.log(1);
             result = await this.seekPlayers(offensiveSeek, offensiveSeek.player.stats.speed);
+            Logger.log(2);
         }
 
         while (await this.seekItems(offensiveSeek.player, offensiveSeek.gridInfo, true)) {
@@ -222,7 +224,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 break;
             }
         }
-
+        Logger.log(3);
         return result;
     }
 
@@ -235,7 +237,6 @@ export class VirtualPlayerService implements OnModuleInit {
         const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
 
         if (!pathToItem || (pathToItem.positions[0] === player.position && pathToItem.positions.length === 1)) {
-            Logger.log("HERE");
             return false;
         }
 
@@ -256,7 +257,7 @@ export class VirtualPlayerService implements OnModuleInit {
             if (player.inventory.length > 1) {
                 return true;
             }
-            Logger.log('found an item')
+            Logger.log('found an item');
         }
         return false;
     }
@@ -292,11 +293,12 @@ export class VirtualPlayerService implements OnModuleInit {
 
         await this.movementService.delay(TAKE_ITEM_DELAY);
 
-        gridInfo.grid.board[itemPosition.x][itemPosition.y].item = undefined;
+        gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = '';
 
         this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
             itemPosition,
             playerId: player.id,
+            gridPosition: { x: itemPosition.x, y: itemPosition.y },
         });
     }
 
