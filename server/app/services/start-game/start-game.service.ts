@@ -3,9 +3,10 @@ import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { GROUPED_ITEMS } from '@common/constants';
-import { Injectable } from '@nestjs/common';
-import { ItemCategory, ItemId, ItemTypes, GameModes } from '@common/enums';
+import { GameModes, ItemCategory, ItemId, ItemTypes } from '@common/enums';
 import { BoardCell, Coords } from '@common/interfaces';
+import { shuffleArray } from '@common/shared-utils';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
@@ -17,7 +18,7 @@ export class StartGameService {
     getTeams(roomId: string) {
         const room = this.gameRoom.rooms.get(roomId);
         if (room.map.gameMode === GameModes.CTF) {
-            const players = this.shuffleArray(room.players);
+            const players = shuffleArray(room.players);
 
             const midpoint = Math.ceil(players.length / 2);
             const team1 = players.slice(0, midpoint);
@@ -38,7 +39,7 @@ export class StartGameService {
         const game = await this.getGame(roomId);
         const board = game.board;
         const roomPlayers = this.gameRoom.rooms.get(roomId).players;
-        const shuffledPlayers = this.shuffleArray(Array.from(roomPlayers));
+        const shuffledPlayers = shuffleArray(Array.from(roomPlayers));
         this.placeRandomItems(board);
 
         const startingPoints: Coords[] = [];
@@ -50,7 +51,7 @@ export class StartGameService {
             }
         }
 
-        const shuffledStartingPoints = this.shuffleArray(startingPoints);
+        const shuffledStartingPoints = shuffleArray(startingPoints);
 
         this.removeUnusedStartingPoints(board, { players: shuffledPlayers, startingPoints: shuffledStartingPoints }, roomId);
 
@@ -74,7 +75,7 @@ export class StartGameService {
 
     private placeRandomItems(board: BoardCell[][]): void {
         const availableItemIds = this.getAvailableItemIds(board);
-        const shuffledIds = this.shuffleArray(availableItemIds);
+        const shuffledIds = shuffleArray(availableItemIds);
         if (shuffledIds.length === 0) return;
         let itemIndex = 0;
         for (const row of board) {
@@ -103,14 +104,6 @@ export class StartGameService {
             }
         }
         return undefined;
-    }
-
-    private shuffleArray<T>(array: T[]): T[] {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
     }
 
     private removeUnusedStartingPoints(board: BoardCell[][], playerStarters: PlayersStarters, roomId: string): void {

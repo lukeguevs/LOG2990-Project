@@ -1,11 +1,11 @@
 import { EventEmitter, Injectable, OnDestroy } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { ADJACENT_POSITIONS, EXTENDED_DIRECTIONS, GROUPED_ITEMS, ITEM_VALID_TERRAINS } from '@common/constants';
+import { GROUPED_ITEMS } from '@common/constants';
 import { CombatResults, GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { BoardCell, CombatUpdate, GameDisconnect, Grid, Item, ItemsDropped, ItemUpdate, Player, Section } from '@common/interfaces';
-import { createItem } from '@common/shared-utils';
+import { CombatUpdate, GameDisconnect, Grid, Item, ItemsDropped, ItemUpdate, Player, Section } from '@common/interfaces';
+import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
 import { Position } from '@common/types';
 
 @Injectable({
@@ -126,7 +126,7 @@ export class ItemService implements OnDestroy {
                 const inventory = loser.inventory as Item[];
                 if(loser.id === this.playerService.player.id){
                     if (loser.inventory && loser.inventory?.length !== 0) {
-                        const availablePositions = this.findAvailableTerrainForItem(loserPosition, grid.board);
+                        const availablePositions = findAvailableTerrainForItem(loserPosition, grid.board);
                         this.socketService.sendMessage<ItemsDropped>(ActiveGameEvents.ItemsDropped, {
                             roomId: this.playerService.roomId,
                             inventory: inventory,
@@ -149,7 +149,7 @@ export class ItemService implements OnDestroy {
     onPlayerDisconnect(grid: Grid) {
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
             const disconnectedPlayerId = data.playerId;
-            const availablePositions = this.findAvailableTerrainForItem(data.itemInformation?.position as Position, grid.board);
+            const availablePositions = findAvailableTerrainForItem(data.itemInformation?.position as Position, grid.board);
             const inventory = data.itemInformation?.inventory as Item[];
             this.socketService.sendMessage<ItemsDropped>(ActiveGameEvents.ItemsDropped, {
                     roomId: data.roomId,
@@ -171,28 +171,6 @@ export class ItemService implements OnDestroy {
         });
     }
 
-    findAvailableTerrainForItem(position: Position, map: BoardCell[][]): Position[] {
-        const availablePositions: Position[] = [];
-        for (const dir of ADJACENT_POSITIONS) {
-            const newX = position.x + dir.x;
-            const newY = position.y + dir.y;
-
-            if (this.isValidPosition({ x: newX, y: newY }, map)) {
-                availablePositions.push({ x: newX, y: newY });
-            }
-        }
-        for (const dir of EXTENDED_DIRECTIONS) {
-            if (availablePositions.length >= 2) break;
-
-            const newX = position.x + dir.x;
-            const newY = position.y + dir.y;
-
-            if (this.isValidPosition({ x: newX, y: newY }, map)) {
-                availablePositions.push({ x: newX, y: newY });
-            }
-        }
-        return this.shuffleArray(availablePositions);
-    }
 
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
@@ -253,13 +231,6 @@ export class ItemService implements OnDestroy {
             });
         });
     }
-    private shuffleArray<T>(array: T[]): T[] {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
 
     private dropItemsOnGrid(positions: Position[], inventory: Item[], grid: Grid): void {
         const maxItemsToDrop = Math.min(positions.length, inventory.length ?? 0, 2);
@@ -277,15 +248,4 @@ export class ItemService implements OnDestroy {
         }
     }
 
-    private isValidPosition(position: Position, map: BoardCell[][]): boolean {
-        return (
-            position.x >= 0 &&
-            position.x < map.length &&
-            position.y >= 0 &&
-            position.y < map[0].length &&
-            ITEM_VALID_TERRAINS.has(map[position.x][position.y].tile) &&
-            map[position.x][position.y].item.name === '' &&
-            !map[position.x][position.y].player
-        );
-    }
 }
