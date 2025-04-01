@@ -1,3 +1,5 @@
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { DragDropService } from '@app/services/drag-drop/drag-drop.service';
 import { GridService } from '@app/services/grid-service/grid-service.service';
@@ -22,7 +24,7 @@ describe('GridService', () => {
         ]);
 
         TestBed.configureTestingModule({
-            providers: [GridService, { provide: DragDropService, useValue: dragDropSpy }],
+            providers: [GridService, { provide: DragDropService, useValue: dragDropSpy }, provideHttpClient(), provideHttpClientTesting()],
         });
 
         service = TestBed.inject(GridService);

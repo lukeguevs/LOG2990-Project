@@ -221,16 +221,20 @@ describe('ActiveGridComponent', () => {
         const mockGrid = {
             board: [[mockCurrentPlayerCell, mockOpposingPlayerCell]],
         } as Grid;
-
+    
         component['_grid'] = mockGrid;
         actionServiceMock.isActionClicked = true;
         activeGridServiceMock.isMoving = false;
+        
+        actionServiceMock.getPlayerPosition = jasmine.createSpy('getPlayerPosition').and.returnValue({ x: 0, y: 0 });
+        actionServiceMock.isAdjacent = jasmine.createSpy('isAdjacent').and.returnValue(true);
+        
         spyOn(component, 'isDoor').and.returnValue(false);
         activeGridServiceMock.isOpposingPlayer.and.returnValue(true);
         spyOn(component, 'startCombat');
-
+    
         component.onTileDoubleClick(mockOpposingPlayerCell.position);
-
+    
         expect(activeGridServiceMock.deselectPlayer).toHaveBeenCalled();
         expect(actionServiceMock.isCombat).toBeTrue();
         expect(component.startCombat).toHaveBeenCalled();
