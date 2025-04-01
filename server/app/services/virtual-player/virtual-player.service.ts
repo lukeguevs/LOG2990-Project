@@ -252,9 +252,11 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
         while (await this.seekItems(player, gridInfo, false)) {
+            Logger.log(player.inventory.length);
             if (player.inventory.length > 1) {
                 return true;
             }
+            Logger.log('found an item')
         }
         return false;
     }
