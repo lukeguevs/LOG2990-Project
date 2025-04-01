@@ -214,9 +214,7 @@ export class VirtualPlayerService implements OnModuleInit {
         };
 
         if (offensiveSeek.hasActionsLeft) {
-            Logger.log(1);
             result = await this.seekPlayers(offensiveSeek, offensiveSeek.player.stats.speed);
-            Logger.log(2);
         }
 
         while (await this.seekItems(offensiveSeek.player, offensiveSeek.gridInfo, true)) {
@@ -224,7 +222,6 @@ export class VirtualPlayerService implements OnModuleInit {
                 break;
             }
         }
-        Logger.log(3);
         return result;
     }
 
