@@ -2,12 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { ItemService } from './item.service';
 import { GameModes, GameSizes, ItemCounts, ItemTypes, ItemCategory } from '@common/enums';
 import { Item, Section } from '@common/interfaces';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('ItemService', () => {
     let service: ItemService;
 
     beforeEach(() => {
-        TestBed.configureTestingModule({});
+        TestBed.configureTestingModule({
+            providers: [provideHttpClient(), provideHttpClientTesting()]
+        }).compileComponents();
         service = TestBed.inject(ItemService);
     });
 

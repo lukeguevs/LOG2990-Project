@@ -302,7 +302,7 @@ export interface ToggleDoor {
     roomId?: string
 }
 
-export interface PlayerStats {
+export interface PlayerStats {  
     nCombats: number;
     nEvasions: number;
     nVictories: number;

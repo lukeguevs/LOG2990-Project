@@ -1,15 +1,18 @@
 import { provideHttpClient } from '@angular/common/http';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { AlertService } from '@app/services/alert/alert.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { MOCK_PLAYERS } from '@common/constants.spec';
-import { CombatResults } from '@common/enums';
+import { CombatResults, GameModes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Grid, Player } from '@common/interfaces';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { Router } from '@angular/router';
+import { GameModeService } from '../game-mode/game-mode.service';
+import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { SNACKBAR_TIME } from '@common/constants';
 
 describe('GameOverService', () => {
     let service: GameOverService;
@@ -19,6 +22,8 @@ describe('GameOverService', () => {
     let gameOverSubject: BehaviorSubject<ActiveGameEvents | undefined>;
     let winnerSubject: BehaviorSubject<Player | undefined>;
     let mockRouter: jasmine.SpyObj<Router>;
+    let mockGameModeService: jasmine.SpyObj<GameModeService>;
+    let mockActiveGridService: jasmine.SpyObj<ActiveGridService>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let socketEventSubject: Subject<any>;
 
@@ -32,11 +37,21 @@ describe('GameOverService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         socketEventSubject = new Subject<any>();
 
-        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners', 'freezeTurn', 'ngOnDestroy']);
-        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage', 'disconnect', 'off']);
+        mockTurnService = jasmine.createSpyObj('TurnService', ['removeListeners', 'freezeTurn', 'ngOnDestroy'], {
+            playerId: 'player1',
+        });
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'sendMessage', 'isConnected', 'disconnect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'announceWinner']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation', 'events', 'createUrlTree', 'serializeUrl']);
-
+        mockGameModeService = jasmine.createSpyObj('GameModeService', [], {
+            gameMode: GameModes.CLASSIC,
+            winningTeamSubject: new BehaviorSubject<Player[]>([])
+        });
+        mockActiveGridService = jasmine.createSpyObj('ActiveGridService', ['deselectPlayer'], {
+            roomId: 'room1',
+            gridSubject: new BehaviorSubject<Grid>({} as Grid)
+        });
+        
         mockSocketService.on.and.callFake((event, callback) => socketEventSubject.subscribe(callback));
 
         TestBed.configureTestingModule({
@@ -47,6 +62,8 @@ describe('GameOverService', () => {
                 { provide: AlertService, useValue: mockAlertService },
                 { provide: TurnService, useValue: mockTurnService },
                 { provide: Router, useValue: mockRouter },
+                { provide: GameModeService, useValue: mockGameModeService },
+                { provide: ActiveGridService, useValue: mockActiveGridService },
             ],
         });
 
@@ -110,13 +127,22 @@ describe('GameOverService', () => {
     it('should handle "GameOver" event and announce winner', fakeAsync(() => {
         MOCK_PLAYERS[0].victories = 3;
         service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[0], MOCK_PLAYERS[0], MOCK_ROOM_ID, MOCK_GRID);
-
+        
+        expect(mockAlertService.announceWinner).not.toHaveBeenCalled();
+        
+        tick(SNACKBAR_TIME - 1);
+        expect(mockAlertService.announceWinner).not.toHaveBeenCalled();
+        
+        tick(1);
         expect(mockAlertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNÉ!!!');
     }));
-
+    
     it('should announce winner with other player winning', fakeAsync(() => {
         service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[1], MOCK_PLAYERS[0], MOCK_ROOM_ID, MOCK_GRID);
-
+        
+        expect(mockAlertService.announceWinner).not.toHaveBeenCalled();
+        
+        tick(SNACKBAR_TIME);
         expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, le gagnant est: Player 2!');
     }));
 
