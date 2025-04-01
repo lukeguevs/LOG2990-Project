@@ -61,7 +61,7 @@ export class VirtualPlayerService implements OnModuleInit {
                                 hasActionsLeft: true,
                                 hasOpenedDoor: false,
                             });
-                            if (result?.hasActionsLeft) {
+                            if (result?.hasActionsLeft || result?.hasOpenedDoor) {
                                 this.gameLogicGateway.handleEndTurn({ roomId });
                             }
                         }
