@@ -1,6 +1,6 @@
 import { Grid } from "@common/interfaces";
 
-export interface ItemSearch {
+export interface GridInfo {
     roomId: string;
     grid: Grid;
 };
