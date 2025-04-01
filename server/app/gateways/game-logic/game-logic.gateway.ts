@@ -58,7 +58,13 @@ export class GameLogicGateway {
                         room.players[playerIndex].position = nextPosition;
                     }
                     if (room.currentTurn && room.currentTurn.type) {
-                        this.handleEndTurn({ roomId: data.roomId });
+                        this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
+                        if (result.gameState.players[0].type && room.currentTurn.id === result.gameState.players[0].id) {
+                            const virtualPlayerIndex = room.players.findIndex((playerToFind) => playerToFind.id === result.gameState.players[0].id);
+                            this.virtualPlayerService.afterCombatTurn(room.players[virtualPlayerIndex], data.roomId);
+                        } else {
+                            this.handleEndTurn({ roomId: data.roomId });
+                        }
                     }
                 }
                 return;

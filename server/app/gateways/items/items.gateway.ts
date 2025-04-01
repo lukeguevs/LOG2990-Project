@@ -1,7 +1,8 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ITEM_DROP_DELAY } from '@common/constants';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { ItemsDropped, ItemUpdate } from '@common/interfaces';
+import { BoardCell, Item, ItemsDropped, ItemUpdate } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
@@ -11,7 +12,7 @@ import { Server } from 'socket.io';
 export class ItemGateway {
     @WebSocketServer()
     server: Server;
-    private processedDisconnections = new Map<string, ItemsDropped>();
+    private processedConnections = new Map<string, ItemsDropped>();
 
     constructor(
         private readonly logger: Logger,
@@ -37,20 +38,21 @@ export class ItemGateway {
     @SubscribeMessage(ActiveGameEvents.ItemsDropped)
     handlePlayerDisconnected(@MessageBody() data: ItemsDropped) {
         const roomId = data.roomId;
-        if (this.processedDisconnections.has(roomId)) {
+        if (this.processedConnections.has(roomId)) {
             this.logger.log(`Reusing stored item drop data for room ${roomId}`);
-            const storedData = this.processedDisconnections.get(roomId);
+            const storedData = this.processedConnections.get(roomId);
             this.server.to(roomId).emit(ActiveGameEvents.ItemsDropped, storedData);
             return;
         }
 
         this.logger.log(`Processing first item drop event for room ${roomId}`);
-        this.processedDisconnections.set(roomId, data);
+        this.processedConnections.set(roomId, data);
         this.server.to(roomId).emit(ActiveGameEvents.ItemsDropped, data);
-
         setTimeout(() => {
-            this.processedDisconnections.delete(roomId);
+            this.processedConnections.delete(roomId);
             this.logger.log(`Cleared stored disconnection data for room ${roomId}`);
         }, ITEM_DROP_DELAY);
     }
+
 }
+    
