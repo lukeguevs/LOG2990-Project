@@ -21,6 +21,7 @@ import {
     VirtualPath,
     VirtualSeek,
 } from '@app/services/virtual-player/virtual-player-utils';
+import path from 'node:path';
 
 @Injectable()
 export class VirtualPlayerService implements OnModuleInit {
@@ -203,7 +204,6 @@ export class VirtualPlayerService implements OnModuleInit {
                 }
             }
         }
-        Logger.log(JSON.stringify(positions));
         return positions;
     }
 
@@ -231,13 +231,10 @@ export class VirtualPlayerService implements OnModuleInit {
             return false;
         }
 
-        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
+        let pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
 
-        if (!pathToItem || (pathToItem.positions[0] === player.position && pathToItem.positions.length === 1)) {
-            return false;
-        }
-
-        const moveResult = await this.moveVirtualPlayer({
+        
+        let moveResult = await this.moveVirtualPlayer({
             gridInfo,
             player,
             path: pathToItem,
@@ -245,16 +242,27 @@ export class VirtualPlayerService implements OnModuleInit {
             hasOpenedDoor: false,
         });
 
+        if (moveResult.hasOpenedDoor) pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
+        
+        moveResult = await this.moveVirtualPlayer({
+            gridInfo,
+            player,
+            path: pathToItem,
+            hasActionLeft: true,
+            hasOpenedDoor: false,
+        });
+
+        if (!pathToItem || (pathToItem.positions[0] === player.position && pathToItem.positions.length === 1)) {
+            return false;
+        }
         return moveResult.hasActionsLeft;
     }
 
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
         while (await this.seekItems(player, gridInfo, false)) {
-            Logger.log(player.inventory.length);
             if (player.inventory.length > 1) {
                 return true;
             }
-            Logger.log('found an item');
         }
         return false;
     }
@@ -385,6 +393,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 };
                 result.hasOpenedDoor = true;
                 result.hasActionsLeft = false;
+
                 break;
             }
 
