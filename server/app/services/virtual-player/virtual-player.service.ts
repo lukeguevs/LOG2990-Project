@@ -32,7 +32,6 @@ export class VirtualPlayerService implements OnModuleInit {
         private movementService: MovementService,
         private timeService: TimerService,
         private gameModeService: GameModeService,
-        private logger: Logger,
     ) {}
 
     onModuleInit() {
@@ -166,7 +165,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 }
             }
         }
-        this.logger.log(JSON.stringify(positions));
+        Logger.log(JSON.stringify(positions));
         return positions;
     }
 
@@ -200,9 +199,11 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
         while (await this.seekItems(player, gridInfo, false)) {
+            Logger.log(player.inventory.length);
             if (player.inventory.length > 1) {
                 return true;
             }
+            Logger.log('found an item')
         }
         return false;
     }
