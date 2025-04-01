@@ -403,7 +403,7 @@ export class VirtualPlayerService implements OnModuleInit {
             virtualPath.player.position = nextPosition;
 
             if (nextCell.item?.name) {
-                await this.collectItem(virtualPath.gridInfo, nextCell.position, virtualPath.player);
+                await this.collectItem(virtualPath.gridInfo, virtualPath.player.position, virtualPath.player);
             }
         }
 
