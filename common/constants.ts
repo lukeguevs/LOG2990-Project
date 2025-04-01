@@ -104,7 +104,7 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.ATTRIBUTES,
                 items: [
                     [
-                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Vous donne +2 Vies' },
+                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Vous donne +2 Vies et - 1 défense' },
                         { id: ItemId.ITEM_3, image: ITEM_IMAGE_MAP[ItemId.ITEM_3], tooltip: 'Vous donne +2 défense et -1 attaque' },
                     ],
                 ],
