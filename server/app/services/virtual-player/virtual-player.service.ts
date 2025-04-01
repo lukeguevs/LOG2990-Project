@@ -8,11 +8,12 @@ import { Actions, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums
 import { ActiveGameEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import {
     ATTACK_DECISION_TIME,
+    ITEM_INFO,
     MILLISECOND_MULTIPLIER,
     SeekResult,
     TAKE_ITEM_DELAY,
@@ -31,6 +32,7 @@ export class VirtualPlayerService implements OnModuleInit {
         private movementService: MovementService,
         private timeService: TimerService,
         private gameModeService: GameModeService,
+        private logger: Logger,
     ) {}
 
     onModuleInit() {
@@ -159,11 +161,12 @@ export class VirtualPlayerService implements OnModuleInit {
             for (let y = 0; y < grid.board[x].length; y++) {
                 const item = grid.board[x][y].item;
                 if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
-                //if (item.isOffensive === lookingForOffensiveItems)
-                positions.push({ x, y });
+                if (ITEM_INFO.get(item.name) === lookingForOffensiveItems) {
+                    positions.push({ x, y });
+                }
             }
         }
-
+        this.logger.log(JSON.stringify(positions));
         return positions;
     }
 
