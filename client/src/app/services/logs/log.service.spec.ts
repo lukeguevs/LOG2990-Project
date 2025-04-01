@@ -140,14 +140,12 @@ describe('LogService', () => {
 
     describe('handleCombatUpdate', () => {
         it('should return if combat has ended', () => {
-            service['_hasCombatEnded'] = true;
             const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
             const result = service['handleCombatUpdate'](update);
             expect(result).toBe(undefined);
         });
 
         it("should return if players don't exist", () => {
-            service['_hasCombatEnded'] = false;
             const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, '1', '2');
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             update.gameState.players = undefined as any;

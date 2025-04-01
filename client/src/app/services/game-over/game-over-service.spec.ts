@@ -161,7 +161,7 @@ describe('GameOverService', () => {
         });
     });
 
-    describe('listenForGameEnded (with Router)', () => {
+    describe('listenForGameEnded', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let mockGameStats: any;
         const SNACKBAR_TIME = 3000;
