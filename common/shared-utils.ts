@@ -67,7 +67,7 @@ export const findAvailableTerrainForItem = (position: Position, map: BoardCell[]
         const newX = position.x + dir.x;
         const newY = position.y + dir.y;
 
-        if (isValidPosition({ x: newX, y: newY }, map)) {
+        if (isValidPositionForItem({ x: newX, y: newY }, map)) {
             availablePositions.push({ x: newX, y: newY });
         }
     }
@@ -78,7 +78,7 @@ export const findAvailableTerrainForItem = (position: Position, map: BoardCell[]
         const newX = position.x + dir.x;
         const newY = position.y + dir.y;
 
-        if (isValidPosition({ x: newX, y: newY }, map)) {
+        if (isValidPositionForItem({ x: newX, y: newY }, map)) {
             availablePositions.push({ x: newX, y: newY });
         }
     }
@@ -94,7 +94,7 @@ export const shuffleArray = <T>(array: T[]): T[] => {
     return array;
 };
 
-export const isValidPosition = (position: Position, map: BoardCell[][]): boolean => (
+export const isValidPositionForItem = (position: Position, map: BoardCell[][]): boolean => (
     position.x >= 0 &&
     position.x < map.length &&
     position.y >= 0 &&
