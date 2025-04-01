@@ -1,5 +1,6 @@
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { GridInfo } from '@app/interfaces/item-search-interface';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TimerService } from '@app/services/time/time.service';
@@ -10,7 +11,6 @@ import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 const MILLISECOND_MULTIPLIER = 1000;
 const THINKING_TIME = 8000;
@@ -140,7 +140,7 @@ export class VirtualPlayerService implements OnModuleInit {
             for (let y = 0; y < grid.board[x].length; y++) {
                 const item = grid.board[x][y].item;
                 if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
-                //if (item.isOffensive === lookingForOffensiveItems)
+                // if (item.isOffensive === lookingForOffensiveItems)
                 positions.push({ x, y });
             }
         }

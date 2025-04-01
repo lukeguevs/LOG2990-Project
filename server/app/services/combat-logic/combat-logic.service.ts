@@ -12,7 +12,7 @@ export class CombatService {
     constructor(
         private gameRoomService: GameRoomService,
         private virtualPlayerService: VirtualPlayerService,
-        private itemService: ItemService
+        private itemService: ItemService,
     ) {}
 
     handleStartCombat(playerId: string, roomId: string, target?: Player) {
@@ -121,8 +121,8 @@ export class CombatService {
     handleAttack(attacker: Player, defender: Player, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
-        const attackResult = this.attack(attacker,defender, roomId);
-        if (this.itemService.applyRevive(roomId,defender.id) && !defender.isReviveUsed && attackResult.attackResult < 0) {
+        const attackResult = this.attack(attacker, defender, roomId);
+        if (this.itemService.applyRevive(roomId, defender.id) && !defender.isReviveUsed && attackResult.attackResult < 0) {
             defender.stats.life = 1;
             defender.isReviveUsed = true;
             combat.attacker = defender.id;
@@ -139,7 +139,6 @@ export class CombatService {
                 diceAttack: attackResult.diceAttackValue,
                 diceDefense: attackResult.diceDefenseValue,
             };
-
         } else if (attackResult.attackResult > 0) {
             defender.stats.life = attackResult.attackResult > defender.stats.maxLife ? defender.stats.maxLife : attackResult.attackResult;
 
@@ -157,7 +156,6 @@ export class CombatService {
                 diceAttack: attackResult.diceAttackValue,
                 diceDefense: attackResult.diceDefenseValue,
             };
-       
         } else {
             this.endCombat(roomId, attacker.id, defender.id);
             attacker.victories += 1;
@@ -204,19 +202,19 @@ export class CombatService {
         const combat = room.gameState.combat;
         const isDebug = room.isDebug;
         const initialDefenderLife = defender.stats.life;
-        const oneDamageCap = this.itemService.applyPoison(roomId,defender.id);
-        const daggerEffect = this.itemService.applyDagger(roomId,attacker.id);
+        const oneDamageCap = this.itemService.applyPoison(roomId, defender.id);
+        const daggerEffect = this.itemService.applyDagger(roomId, attacker.id);
         let effectiveAttack = attacker.stats.attack > BASE_STAT ? BASE_STAT : attacker.stats.attack;
-        if(daggerEffect){
+        if (daggerEffect) {
             effectiveAttack += 2;
         }
-        if(oneDamageCap){
+        if (oneDamageCap) {
             effectiveAttack = 1;
         }
-        const diceEffect = this.itemService.applyDiceEffect(roomId,attacker.id,combat.initialStats.attacker.attack);
+        const diceEffect = this.itemService.applyDiceEffect(roomId, attacker.id, combat.initialStats.attacker.attack);
         const effectiveDefense = defender.stats.defense > BASE_STAT ? BASE_STAT : defender.stats.defense;
         let diceAttackValue = this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
-        if(diceEffect){
+        if (diceEffect) {
             diceAttackValue = diceEffect;
         }
         const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);
@@ -226,11 +224,11 @@ export class CombatService {
         } else {
             attackResult = initialDefenderLife;
         }
-        return { 
-            damage, 
-            attackResult, 
-            diceAttackValue, 
-            diceDefenseValue, 
+        return {
+            damage,
+            attackResult,
+            diceAttackValue,
+            diceDefenseValue,
         };
     }
 
@@ -243,7 +241,7 @@ export class CombatService {
         }
         const board = room.map.board;
         const playerPosition = player.position;
-        if(board[playerPosition.x][playerPosition.y].tile === TileTypes.ICE){
+        if (board[playerPosition.x][playerPosition.y].tile === TileTypes.ICE) {
             player.stats.attack = BASE_STAT - ICE_DEBUFF;
             player.stats.defense = BASE_STAT - ICE_DEBUFF;
             player.isIceApplied = true;
@@ -272,15 +270,15 @@ export class CombatService {
         const combat = room.gameState.combat;
         room.gameState.combat = null;
         const attacker = room.gameState.players[0];
-        const defender =  room.gameState.players[1];
+        const defender = room.gameState.players[1];
         attacker.stats = combat.initialStats.attacker;
         defender.stats = combat.initialStats.defender;
         attacker.isReviveUsed = false;
         defender.isReviveUsed = false;
-        room.gameState.players.forEach(player => {
+        room.gameState.players.forEach((player) => {
             player.isIceApplied = false;
         });
-        
+
         if (combat && winnerId && loserId) {
             const winner = room.players.find((p) => p.id === winnerId);
             const loser = room.players.find((p) => p.id === loserId);

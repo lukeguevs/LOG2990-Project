@@ -57,9 +57,8 @@ export class StartGameService {
         return game;
     }
 
-
     private getAvailableItemIds(board: BoardCell[][]): ItemId[] {
-        const allItemIds = Object.values(ItemId).filter(id => /^item-[1-6]-/.test(id));
+        const allItemIds = Object.values(ItemId).filter((id) => /^item-[1-6]-/.test(id));
 
         const placedItems: ItemId[] = [];
         for (const row of board) {
@@ -70,9 +69,8 @@ export class StartGameService {
             }
         }
 
-        return allItemIds.filter(id => !placedItems.includes(id));
+        return allItemIds.filter((id) => !placedItems.includes(id));
     }
-
 
     private placeRandomItems(board: BoardCell[][]): void {
         const availableItemIds = this.getAvailableItemIds(board);
