@@ -22,6 +22,7 @@ export interface Player {
     startingPoint?: Position;
     escapeAttempts?: number;
     isIceApplied?: boolean;
+    isReviveUsed?:boolean;
     inventory?: Item[];
 }
 export interface Door {

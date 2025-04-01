@@ -211,7 +211,7 @@ describe('CombatService', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(0.5);
 
-            const result = combatService['attack'](defender, ROOM_ID);
+            const result = combatService['attack'](attacker,defender, ROOM_ID);
             expect(result.damage).toBeDefined();
             expect(result.attackResult).toBeDefined();
             expect(result.diceAttackValue).toBeDefined();
@@ -222,7 +222,7 @@ describe('CombatService', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValueOnce(0.9).mockReturnValueOnce(0.1);
 
-            const result = combatService['attack'](defender, ROOM_ID);
+            const result = combatService['attack'](attacker,defender, ROOM_ID);
             expect(result.damage).toBeLessThan(0);
             expect(result.attackResult).toBeLessThan(defender.stats.life);
         });
@@ -230,7 +230,7 @@ describe('CombatService', () => {
         it('should calculate non-negative damage correctly', () => {
             jest.spyOn(Math, 'random').mockReturnValueOnce(0).mockReturnValueOnce(1);
 
-            const result = combatService['attack'](defender, ROOM_ID);
+            const result = combatService['attack'](attacker, defender, ROOM_ID);
             expect(result.damage).toBeGreaterThanOrEqual(0);
         });
     });
