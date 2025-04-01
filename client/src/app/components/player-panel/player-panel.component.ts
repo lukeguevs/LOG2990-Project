@@ -93,6 +93,7 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
                 this._hasAppliedPotionBuff = false; 
             } else if (!hasPotionNow && this._hasAppliedPotionBuff ) {
                 const playerStats = this.player.stats as Stats;
+                this._buffedStats.defense += 1;
                 playerStats.life -= 2;
                 this._hasAppliedPotionBuff = false; 
             }
@@ -120,6 +121,7 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
             if (potion) {
                 const playerStats = this.player.stats as Stats;
                 playerStats.life += 2;
+                this._buffedStats.defense -= 1;
                 this._hasAppliedPotionBuff = true;
             }
         }

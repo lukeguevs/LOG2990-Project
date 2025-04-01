@@ -74,6 +74,7 @@ export class CombatService implements OnDestroy {
 
     async onCombatUpdate() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, async (data) => {
+            console.log(data);
             this.diceRoll.emit({
                 defenseRoll: data.diceDefense as number,
                 attackRoll: data.diceAttack as number,

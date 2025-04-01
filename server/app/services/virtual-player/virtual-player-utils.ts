@@ -1,4 +1,4 @@
-import { Grid, Path, Player, RoomData } from '@common/interfaces';
+import { Path, Player, RoomData } from '@common/interfaces';
 import { GridInfo } from '@app/interfaces/item-search-interface';
 import { ItemId } from '@common/enums';
 
@@ -17,7 +17,7 @@ export interface VirtualSeek {
 }
 
 export interface VirtualPath {
-    gridInfo: GridInfo
+    gridInfo: GridInfo;
     player: Player;
     path: Path;
     hasActionLeft: boolean;
@@ -33,7 +33,6 @@ export const ITEM_INFO: Map<string, boolean> = new Map<string, boolean>([
     [ItemId.ITEM_2, true],
     [ItemId.ITEM_3, false],
     [ItemId.ITEM_4, false],
-    [ItemId.ITEM_5,false],
-    [ItemId.ITEM_6, true]
+    [ItemId.ITEM_5, false],
+    [ItemId.ITEM_6, true],
 ]);
-
