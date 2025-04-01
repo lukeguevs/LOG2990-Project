@@ -1,4 +1,4 @@
-import { ITEM_IMAGE_MAP, VALID_TERRAINS } from './constants';
+import { ADJACENT_POSITIONS, EXTENDED_DIRECTIONS, ITEM_IMAGE_MAP, ITEM_VALID_TERRAINS, VALID_TERRAINS } from './constants';
 import { ItemId, TileTypes } from './enums';
 import { BoardCell, Item } from './interfaces';
 import { Position } from './types';
@@ -59,4 +59,48 @@ export const createItem = (id: ItemId, tooltip: string): Item => {
         uniqueId: crypto.randomUUID()
     };
 };
+
+export const findAvailableTerrainForItem = (position: Position, map: BoardCell[][]): Position[] => {
+    const availablePositions: Position[] = [];
+
+    for (const dir of ADJACENT_POSITIONS) {
+        const newX = position.x + dir.x;
+        const newY = position.y + dir.y;
+
+        if (isValidPosition({ x: newX, y: newY }, map)) {
+            availablePositions.push({ x: newX, y: newY });
+        }
+    }
+
+    for (const dir of EXTENDED_DIRECTIONS) {
+        if (availablePositions.length >= 2) break;
+
+        const newX = position.x + dir.x;
+        const newY = position.y + dir.y;
+
+        if (isValidPosition({ x: newX, y: newY }, map)) {
+            availablePositions.push({ x: newX, y: newY });
+        }
+    }
+
+    return shuffleArray(availablePositions);
+};
+
+export const shuffleArray = <T>(array: T[]): T[] => {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+};
+
+export const isValidPosition = (position: Position, map: BoardCell[][]): boolean => (
+    position.x >= 0 &&
+    position.x < map.length &&
+    position.y >= 0 &&
+    position.y < map[0].length &&
+    ITEM_VALID_TERRAINS.has(map[position.x][position.y].tile) &&
+    map[position.x][position.y].item.name === '' &&
+    !map[position.x][position.y].player
+);
 

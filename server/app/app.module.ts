@@ -9,18 +9,19 @@ import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TurnService } from 'app/services/turns/turn-service';
+import { ChatGateWay } from './gateways/chat/chat.gateway';
 import { GameLogicGateway } from './gateways/game-logic/game-logic.gateway';
+import { GameModeGateway } from './gateways/game-mode/game-mode.gateway';
 import { GameRoomGateway } from './gateways/game-room/game-room.gateway';
 import { ItemGateway } from './gateways/items/items.gateway';
 import { TimerGateway } from './gateways/timer/timer.gateway';
+import { ChatService } from './services/chat/chat.service';
 import { CombatService } from './services/combat-logic/combat-logic.service';
+import { GameModeService } from './services/game-mode/game-mode.service';
+import { ItemService } from './services/items/items.service';
 import { MovementService } from './services/movement-logic/movement-logic.service';
 import { StartGameService } from './services/start-game/start-game.service';
-import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
-import { GameModeGateway } from './gateways/game-mode/game-mode.gateway';
-import { GameModeService } from './services/game-mode/game-mode.service';
-import { ChatGateWay } from './gateways/chat/chat.gateway';
-import { ChatService } from './services/chat/chat.service';
+import { VirtualPlayerService } from './services/virtual-player/virtual-player.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -56,6 +57,7 @@ import { ChatService } from './services/chat/chat.service';
         ItemGateway,
         GameModeService,
         ChatService,
+        ItemService,
     ],
 })
 export class AppModule {}

@@ -1,5 +1,6 @@
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { GridInfo } from '@app/interfaces/item-search-interface';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TimerService } from '@app/services/time/time.service';
@@ -10,7 +11,6 @@ import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import {
     ATTACK_DECISION_TIME,
     ITEM_INFO,
