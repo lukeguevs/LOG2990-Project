@@ -17,10 +17,9 @@ export interface VirtualSeek {
 }
 
 export interface VirtualPath {
-    roomId: string;
+    gridInfo: GridInfo
     player: Player;
     path: Path;
-    grid: Grid;
     hasActionLeft: boolean;
     hasOpenedDoor?: boolean;
 }

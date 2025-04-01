@@ -235,14 +235,14 @@ export class VirtualPlayerService implements OnModuleInit {
         const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
 
         if (!pathToItem || (pathToItem.positions[0] === player.position && pathToItem.positions.length === 1)) {
+            Logger.log("HERE");
             return false;
         }
 
         const moveResult = await this.moveVirtualPlayer({
-            roomId: gridInfo.roomId,
+            gridInfo,
             player,
             path: pathToItem,
-            grid: gridInfo.grid,
             hasActionLeft: true,
             hasOpenedDoor: false,
         });
@@ -287,12 +287,14 @@ export class VirtualPlayerService implements OnModuleInit {
         return nearestPath;
     }
 
-    private async collectItem(roomId: string, itemPosition: Position, player: Player) {
+    private async collectItem(gridInfo: GridInfo, itemPosition: Position, player: Player) {
         if (!player.position) return;
 
         await this.movementService.delay(TAKE_ITEM_DELAY);
 
-        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
+        gridInfo.grid.board[itemPosition.x][itemPosition.y].item = undefined;
+
+        this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
             itemPosition,
             playerId: player.id,
         });
@@ -342,10 +344,12 @@ export class VirtualPlayerService implements OnModuleInit {
         }
 
         const moveResult = await this.moveVirtualPlayer({
-            roomId: offensiveSeek.roomId,
+            gridInfo: {
+                roomId: offensiveSeek.roomId,
+                grid: offensiveSeek.room.map,
+            },
             player: offensiveSeek.player,
             path: target,
-            grid: offensiveSeek.room.map,
             hasActionLeft: offensiveSeek.hasActionsLeft,
             hasOpenedDoor: offensiveSeek.hasOpenedDoor,
         });
@@ -372,11 +376,11 @@ export class VirtualPlayerService implements OnModuleInit {
 
         for (const nextPosition of virtualPath.path.positions) {
             await this.movementService.delay(MOVEMENT_DELAY);
-            const nextCell = virtualPath.grid.board[nextPosition.x][nextPosition.y];
+            const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
 
             if (nextCell.tile === TileTypes.DOOR && result.hasActionsLeft) {
-                await this.doorAction(virtualPath.roomId, nextPosition);
-                virtualPath.grid.board[nextPosition.x][nextPosition.y] = {
+                await this.doorAction(virtualPath.gridInfo.roomId, nextPosition);
+                virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y] = {
                     ...nextCell,
                     tile: TileTypes.OPENED_DOOR,
                 };
@@ -385,24 +389,24 @@ export class VirtualPlayerService implements OnModuleInit {
                 break;
             }
 
-            if (!this.canAffordMovement(virtualPath.player, virtualPath.grid, nextPosition)) {
+            if (!this.canAffordMovement(virtualPath.player, virtualPath.gridInfo.grid, nextPosition)) {
                 break;
             }
 
             if (virtualPath.player.position !== nextPosition) {
-                this.movementService.decreaseSpeed(virtualPath.player, virtualPath.grid, nextPosition);
+                this.movementService.decreaseSpeed(virtualPath.player, virtualPath.gridInfo.grid, nextPosition);
             }
 
-            this.emitPlayerPosition(virtualPath.roomId, virtualPath.player, nextPosition);
+            this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, nextPosition);
             virtualPath.player.position = nextPosition;
 
             if (nextCell.item?.name) {
-                await this.collectItem(virtualPath.roomId, nextCell.position, virtualPath.player);
+                await this.collectItem(virtualPath.gridInfo, nextCell.position, virtualPath.player);
             }
         }
 
         await this.movementService.delay(MOVEMENT_DELAY);
-        this.emitPlayerPosition(virtualPath.roomId, virtualPath.player, virtualPath.player.position);
+        this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, virtualPath.player.position);
 
         return result;
     }
