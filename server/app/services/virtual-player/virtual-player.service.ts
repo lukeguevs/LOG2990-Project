@@ -8,7 +8,7 @@ import { Actions, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums
 import { ActiveGameEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import {
