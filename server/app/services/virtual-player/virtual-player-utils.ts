@@ -1,5 +1,6 @@
 import { Grid, Path, Player, RoomData } from '@common/interfaces';
 import { GridInfo } from '@app/interfaces/item-search-interface';
+import { ItemId } from '@common/enums';
 
 export const MILLISECOND_MULTIPLIER = 1000;
 export const THINKING_TIME = 8000;
@@ -27,3 +28,13 @@ export interface SeekResult {
     hasActionsLeft: boolean;
     hasOpenedDoor?: boolean;
 }
+
+export const ITEM_INFO: Map<string, boolean> = new Map<string, boolean>([
+    [ItemId.ITEM_1, false],
+    [ItemId.ITEM_2, true],
+    [ItemId.ITEM_3, false],
+    [ItemId.ITEM_4, false],
+    [ItemId.ITEM_5,false],
+    [ItemId.ITEM_6, true]
+]);
+
