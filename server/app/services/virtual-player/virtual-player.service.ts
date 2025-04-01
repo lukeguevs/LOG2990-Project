@@ -9,7 +9,7 @@ import { Actions, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums
 import { ActiveGameEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
     ATTACK_DECISION_TIME,
@@ -90,7 +90,8 @@ export class VirtualPlayerService implements OnModuleInit {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
             },
-            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+            // TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+            1000,
         );
     }
 
@@ -224,7 +225,7 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean): Promise<boolean> {
-        const itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
+        let itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
         if (itemPositions.length === 0) {
             return false;
         }
@@ -240,15 +241,10 @@ export class VirtualPlayerService implements OnModuleInit {
             hasOpenedDoor: false,
         });
 
-        if (moveResult.hasOpenedDoor) pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
         
-        moveResult = await this.moveVirtualPlayer({
-            gridInfo,
-            player,
-            path: pathToItem,
-            hasActionLeft: true,
-            hasOpenedDoor: false,
-        });
+        if (moveResult.hasOpenedDoor) {
+            return await this.seekItems(player, gridInfo, isOffensive);
+        }
 
         if (!pathToItem || (pathToItem.positions[0] === player.position && pathToItem.positions.length === 1)) {
             return false;
@@ -334,6 +330,22 @@ export class VirtualPlayerService implements OnModuleInit {
         const playerPositions = this.getPlayerPositions(offensiveSeek.room.map, excludedPlayers);
         const target = this.findNearestPath(offensiveSeek.player, offensiveSeek.room.map, playerPositions, speed);
 
+        
+        const moveResult = await this.moveVirtualPlayer({
+            gridInfo: {
+                roomId: offensiveSeek.roomId,
+                grid: offensiveSeek.room.map,
+            },
+            player: offensiveSeek.player,
+            path: target,
+            hasActionLeft: offensiveSeek.hasActionsLeft,
+            hasOpenedDoor: offensiveSeek.hasOpenedDoor,
+        });
+
+        if (target.positions.length === 0 && moveResult.hasOpenedDoor) {
+            return await this.seekPlayers(offensiveSeek, speed);
+        }
+        
         if (!target || target.positions.length === 0) {
             if (speed !== Infinity) {
                 return {
@@ -347,18 +359,6 @@ export class VirtualPlayerService implements OnModuleInit {
                 hasOpenedDoor: offensiveSeek.hasOpenedDoor,
             };
         }
-
-        const moveResult = await this.moveVirtualPlayer({
-            gridInfo: {
-                roomId: offensiveSeek.roomId,
-                grid: offensiveSeek.room.map,
-            },
-            player: offensiveSeek.player,
-            path: target,
-            hasActionLeft: offensiveSeek.hasActionsLeft,
-            hasOpenedDoor: offensiveSeek.hasOpenedDoor,
-        });
-
         const adjacentPlayer = this.checkAdjacentPlayers(offensiveSeek.player, offensiveSeek.room);
         if (adjacentPlayer && moveResult.hasActionsLeft) {
             await this.handleCombatEncounter(offensiveSeek.roomId, offensiveSeek.player, adjacentPlayer);
