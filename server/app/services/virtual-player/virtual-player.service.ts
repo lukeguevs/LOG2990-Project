@@ -74,7 +74,6 @@ export class VirtualPlayerService implements OnModuleInit {
                             hasActionsLeft: true,
                             hasOpenedDoor: false,
                         });
-                        Logger.log(firstStep);
                         const finalStep = await this.seekPlayers({
                             roomId,
                             player,
@@ -82,7 +81,6 @@ export class VirtualPlayerService implements OnModuleInit {
                             hasActionsLeft: firstStep.hasActionsLeft,
                             hasOpenedDoor: firstStep.hasOpenedDoor,
                         });
-                        Logger.log(finalStep);
                         if (finalStep.hasActionsLeft || finalStep.hasOpenedDoor) {
                             this.gameLogicGateway.handleEndTurn({ roomId });
                         }
@@ -203,7 +201,6 @@ export class VirtualPlayerService implements OnModuleInit {
                 }
             }
         }
-        Logger.log(JSON.stringify(positions));
         return positions;
     }
 
@@ -250,11 +247,9 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
         while (await this.seekItems(player, gridInfo, false)) {
-            Logger.log(player.inventory.length);
             if (player.inventory.length > 1) {
                 return true;
             }
-            Logger.log('found an item');
         }
         return false;
     }
