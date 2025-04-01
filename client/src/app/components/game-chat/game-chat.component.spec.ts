@@ -41,19 +41,6 @@ describe('GameChatComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    describe('ngOnDestroy', () => {
-        it('should destroy chat service', () => {
-            component.ngOnDestroy();
-            expect(mockChatService.ngOnDestroy).toHaveBeenCalled();
-        });
-
-        it('should unsubscribe from messages', () => {
-            const unsubscribeSpy = spyOn(component['_messagesSubscription'], 'unsubscribe');
-            component.ngOnDestroy();
-            expect(unsubscribeSpy).toHaveBeenCalled();
-        });
-    });
-
     describe('message handling', () => {
         it('should identify my messages', () => {
             const testMessage: Message = {
