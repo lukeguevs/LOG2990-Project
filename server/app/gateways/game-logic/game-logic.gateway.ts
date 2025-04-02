@@ -60,6 +60,14 @@ export class GameLogicGateway {
                 }
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
                 if (room) {
+                    if (player.type) {
+                        for (const item of player.inventory) {
+                            if (item.id.includes(ItemTypes.FLAG)) {
+                                room.flagHolderId = undefined;
+                                this.server.to(data.roomId).emit(CTFEvents.FlagDropped);
+                            }
+                        }
+                    }
                     const playerIndex = room.players.findIndex((playerToFind) => playerToFind.id === player.id);
                     if (playerIndex !== -1) {
                         room.players[playerIndex].position = nextPosition;
