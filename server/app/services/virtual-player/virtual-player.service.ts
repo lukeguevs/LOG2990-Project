@@ -9,7 +9,7 @@ import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } 
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Item, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
     ATTACK_DECISION_TIME,
@@ -185,11 +185,9 @@ export class VirtualPlayerService implements OnModuleInit {
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
         if (player.inventory.length === 2) return true;
         while (await this.seekItems(player, gridInfo, false)) {
-            Logger.log(JSON.stringify(player.inventory));
             if (player.inventory.length > 1) {
                 return true;
             }
-            Logger.log("BLOCKING HERE");
         }
         while (await this.seekItems(player, gridInfo, true)) {
             if (player.inventory.length > 1) {
@@ -236,7 +234,7 @@ export class VirtualPlayerService implements OnModuleInit {
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
         }
 
-        let item = createItem(
+        const item = createItem(
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
         );
@@ -252,9 +250,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 playerId: player.id,
                 gridPosition: { x: itemPosition.x, y: itemPosition.y },
             });
-        }
-
-        else {
+        } else {
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = droppedItem.id;
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = droppedItem.tooltip;
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemUpdate, {
@@ -265,7 +261,6 @@ export class VirtualPlayerService implements OnModuleInit {
         }
     }
     private async addItem(player: Player, item: Item): Promise<Item | undefined> {
-        Logger.log(item);
         player.inventory.push(item);
         if (player.inventory.length <= 2) return undefined;
         let droppedItem = player.inventory.reverse().pop();

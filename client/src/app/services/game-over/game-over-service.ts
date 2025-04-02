@@ -41,32 +41,11 @@ export class GameOverService {
 
     handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
-            if (this._isVictory) return;
-            this.resetGameOverState();
-            this.socketService.disconnect();
-            setTimeout(() => {
-                this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
-            }, 1);
-            return;
+            this.noMorePlayers();
         }
 
-        if (isGameOver === ActiveGameEvents.CombatUpdate && winner?.victories) {
-            if (winner.victories >= WINNING_CONDITION) {
-                this._isVictory = true;
-                this.turnService.removeListeners();
-                if (currentPlayer.id === winner.id) {
-                    this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
-                } else {
-                    this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
-                }
-                this.activeGridService.deselectPlayer();
-                this.turnService.freezeTurn();
-                setTimeout(() => {
-                    this.socketService.disconnect();
-                    this.resetGameOverState();
-                    this._isVictory = false;
-                }, LONGER_SNACKBAR_TIME);
-            }
+        if (isGameOver === ActiveGameEvents.CombatUpdate && winner) {
+            this.gameOver(winner, currentPlayer);
             return;
         }
     }
@@ -101,21 +80,47 @@ export class GameOverService {
         } else {
             this.gameModeService.winningTeamSubject.pipe(takeUntil(this._destroy$)).subscribe((team) => {
                 if (team.length !== 0) {
-                    this.turnService.removeListeners();
-                    this.activeGridService.deselectPlayer();
                     if (team.some((player) => player.id === this.turnService.playerId)) {
                         this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
                     } else {
                         const winners = team.map((player) => player.name).join(', ');
-                        this.alertService.announceWinner(team.length === 1 ? `Partie terminée, le gagnant est: ${winners}`: `Partie terminée, les gagnants sont: ${winners}`);
+                        this.alertService.announceWinner(
+                            team.length === 1 ? `Partie terminée, le gagnant est: ${winners}` : `Partie terminée, les gagnants sont: ${winners}`,
+                        );
                     }
-                    setTimeout(() => {
-                        this.socketService.disconnect();
-                        this.resetGameOverState();
-                        this._isVictory = false;
-                    }, LONGER_SNACKBAR_TIME);
+                    this.handleGameEnd();
                 }
             });
         }
+    }
+    private gameOver(winner: Player, currentPlayer: Player) {
+        if (winner?.victories && winner.victories >= WINNING_CONDITION) {
+            this._isVictory = true;
+            if (currentPlayer.id === winner.id) {
+                this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+            } else {
+                this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
+            }
+            this.handleGameEnd();
+        }
+    }
+    private noMorePlayers() {
+        if (this._isVictory) return;
+        this.resetGameOverState();
+        this.socketService.disconnect();
+        setTimeout(() => {
+            this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
+        }, 1);
+        return;
+    }
+    private handleGameEnd() {
+        this.turnService.removeListeners();
+        this.activeGridService.deselectPlayer();
+        this.turnService.freezeTurn();
+        setTimeout(() => {
+            this.socketService.disconnect();
+            this.resetGameOverState();
+            this._isVictory = false;
+        }, LONGER_SNACKBAR_TIME);
     }
 }
