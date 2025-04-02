@@ -9,6 +9,12 @@ export interface Stats {
     maxSpeed?: number;
     maxLife?: number;
 }
+
+export interface SeekResult {
+    hasActionsLeft: boolean;
+    hasOpenedDoor?: boolean;
+}
+
 export interface Player {
     id: string;
     isHost: boolean;
@@ -22,8 +28,9 @@ export interface Player {
     startingPoint?: Position;
     escapeAttempts?: number;
     isIceApplied?: boolean;
-    isReviveUsed?:boolean;
+    isReviveUsed?: boolean;
     inventory?: Item[];
+    seekResult?: SeekResult
 }
 export interface Door {
     DoorState: any;

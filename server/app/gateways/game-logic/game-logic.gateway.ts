@@ -6,12 +6,13 @@ import { MOVEMENT_DELAY } from '@common/constants';
 import { BoardCell, CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Directions, ItemId, ItemTypes, CombatResults } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { createItem } from '@common/shared-utils';
+import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { ItemGateway } from '@app/gateways/items/items.gateway';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -26,6 +27,7 @@ export class GameLogicGateway {
         private gameModeService: GameModeService,
         private turnService: TurnService,
         private virtualPlayerService: VirtualPlayerService,
+        private itemGateway: ItemGateway,
     ) {}
 
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
@@ -48,11 +50,20 @@ export class GameLogicGateway {
                     player.position === player.startingPoint
                         ? player.startingPoint
                         : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
+                if (player.type) {
+                    const availablePositions = findAvailableTerrainForItem(player.position, room.map.board);
+                    this.itemGateway.handlePlayerDisconnected({
+                        roomId: data.roomId,
+                        inventory: player.inventory,
+                        positions: availablePositions,
+                    });
+                }
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
                 if (room) {
                     const playerIndex = room.players.findIndex((playerToFind) => playerToFind.id === player.id);
                     if (playerIndex !== -1) {
                         room.players[playerIndex].position = nextPosition;
+                        room.players[playerIndex].inventory = [];
                     }
                     if (room.currentTurn && room.currentTurn.type) {
                         this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);

@@ -170,7 +170,6 @@ export class ItemService implements OnDestroy {
         });
     }
 
-
     filterItemsByMapSize(items: Item[][]): Item[][] {
         let itemCount: number;
         if (items[0][0].id.includes(ItemTypes.STARTING_POINT)) {
