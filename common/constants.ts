@@ -172,3 +172,4 @@ export const ICE_DEBUFF = 2;
 export const MAX_ESCAPE_ATTEMPTS = 2;
 export const MAX_LISTENERS = 15;
 export const ITEM_DROP_DELAY = 5000;
+export const POPUP_HEIGHT = 200;
