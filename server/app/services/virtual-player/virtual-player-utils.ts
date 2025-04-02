@@ -31,4 +31,5 @@ export const ITEM_INFO: Map<string, boolean> = new Map<string, boolean>([
     [ItemId.ITEM_4, false],
     [ItemId.ITEM_5, false],
     [ItemId.ITEM_6, true],
+    [ItemId.ITEM_FLAG, true],
 ]);

@@ -205,12 +205,12 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean): Promise<boolean> {
+        if (player.stats.speed === 0) return false;
         const itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
         if (!itemPositions) {
             return false;
         }
-
-        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
+        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions);
         if (!pathToItem) {
             return false;
         }
@@ -225,6 +225,7 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
+        if (player.inventory.length === 2) return true;
         while (await this.seekItems(player, gridInfo, false)) {
             if (player.inventory.length > 1) {
                 return true;
@@ -235,6 +236,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 return true;
             }
         }
+
         return false;
     }
 
@@ -286,13 +288,16 @@ export class VirtualPlayerService implements OnModuleInit {
         });
     }
 
-    private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[], speed: number): Path | undefined {
+    private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
         if (!player.position || targetPositions.length === 0) return undefined;
         let bestPath: Path | undefined;
         let lowestCost = Infinity;
-
         for (const target of targetPositions) {
-            const pathResult = this.movementService.findPaths(grid, { ...player, stats: { ...player.stats, speed: speed ?? Infinity } }, target);
+            const pathResult = this.movementService.findPaths(
+                grid,
+                { ...player, stats: { ...player.stats, speed: player.type === VirtualPlayerTypes.DEFENSIVE ? Infinity : player.stats.speed } },
+                target,
+            );
             if (pathResult.path && pathResult.path.cost < lowestCost) {
                 lowestCost = pathResult.path.cost;
                 bestPath = pathResult.path;
