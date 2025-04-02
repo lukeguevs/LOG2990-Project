@@ -151,9 +151,11 @@ export class LogService implements OnDestroy {
     private attackType(attacker: Player, defender: Player, players: Player[], combat: CombatUpdate) {
         if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
         this.addLog(this.createNewLog(`${attacker.name} a attaqué ${defender.name}!`, players[0], players[1]));
+
         this.addLog(
             this.createNewLog(
-                `${attacker.name} a roulé un ${combat.diceAttack}, ${defender.name} a roulé ${combat.diceDefense}`,
+                `${attacker.name} a roulé un ${combat.finalDice ? combat.finalDice.attack : combat.diceAttack}, 
+                ${defender.name} a roulé ${combat.finalDice ? combat.finalDice.defense : combat.diceDefense}`,
                 players[0],
                 players[1],
             ),

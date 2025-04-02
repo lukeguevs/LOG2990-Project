@@ -163,8 +163,10 @@ export class CombatService {
             defender.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
             return {
                 message: CombatResults.ATTACK_DEFEATED, gameState: room.gameState, 
-                diceAttack: attackResult.diceAttackValue,
-                diceDefense: attackResult.diceDefenseValue,
+                finalDice: {
+                    attack: attackResult.diceAttackValue,
+                    defense: attackResult.diceDefenseValue
+                }
              };
         }
     }
