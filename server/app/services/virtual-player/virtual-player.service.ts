@@ -9,7 +9,7 @@ import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } 
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
     ATTACK_DECISION_TIME,
@@ -137,10 +137,10 @@ export class VirtualPlayerService implements OnModuleInit {
             for (let y = 0; y < grid.board[x].length; y++) {
                 const item = grid.board[x][y].item;
                 if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
+                if (item.name.includes(ItemTypes.FLAG)) {
+                    return [{ x, y }];
+                }
                 if (ITEM_INFO.get(item.name) === lookingForOffensiveItems) {
-                    positions.push({ x, y });
-                } else if (item.name.includes(ItemTypes.FLAG)) {
-                    positions.length = 0;
                     positions.push({ x, y });
                 }
             }
