@@ -258,7 +258,15 @@ export interface CombatUpdate extends SocketPayload {
     damage?: number;
     diceAttack?: number;
     diceDefense?: number;
+    finalDice?: FinalDice
 }
+
+export interface FinalDice {
+    attack: number;
+    defense: number;
+}
+
+
 
 export interface CombatAction {
     playerId: string;
