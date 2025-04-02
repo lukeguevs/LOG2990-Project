@@ -9,7 +9,7 @@ import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } 
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
     ATTACK_DECISION_TIME,
@@ -57,23 +57,16 @@ export class VirtualPlayerService implements OnModuleInit {
                         if (!room.flagHolderId) {
                             await this.seekItems(player, gridInfo, true, true);
                             if (player.inventory.some((item) => item.id.includes(ItemTypes.FLAG))) {
-                                path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
-                                await this.moveVirtualPlayer({ gridInfo, path, player });
                                 path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
+                                if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
                                 await this.moveVirtualPlayer({ gridInfo, path, player });
                             }
                             this.gameLogicGateway.handleEndTurn({ roomId });
                             return;
                         } else {
                             if (room.flagHolderId === player.id) {
-                                try {
-                                    path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
-                                } catch (error) {
-                                    Logger.log(error);
-                                }
-                                Logger.log(path);
+                                path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
                                 if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
-                                Logger.log(path);
                                 await this.moveVirtualPlayer({ gridInfo, path, player });
                                 this.gameLogicGateway.handleEndTurn({ roomId });
                                 return;
