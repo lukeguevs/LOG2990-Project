@@ -9,7 +9,7 @@ import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } 
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
     ATTACK_DECISION_TIME,
@@ -150,7 +150,9 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekDirectPlayerOrItems(offensiveSeek: VirtualSeek) {
         if (offensiveSeek.player.seekResult.hasActionsLeft) {
-            await this.seekPlayers(offensiveSeek, offensiveSeek.player.stats.speed);
+            if (await this.seekPlayers(offensiveSeek, offensiveSeek.player.stats.speed)) {
+                return;
+            }
         }
         while (await this.seekItems(offensiveSeek.player, offensiveSeek.gridInfo, true)) {
             if (offensiveSeek.player.inventory.length > 1) {
@@ -305,6 +307,7 @@ export class VirtualPlayerService implements OnModuleInit {
         if (adjacentPlayer && offensiveSeek.player.seekResult.hasActionsLeft) {
             await this.handleCombatEncounter(offensiveSeek.roomId, offensiveSeek.player, adjacentPlayer);
             offensiveSeek.player.seekResult.hasActionsLeft = false;
+            return true;
         }
 
         return;
@@ -321,14 +324,16 @@ export class VirtualPlayerService implements OnModuleInit {
             await this.movementService.delay(MOVEMENT_DELAY);
             const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
 
-            if (nextCell.tile === TileTypes.DOOR && virtualPath.player.seekResult.hasActionsLeft) {
-                await this.doorAction(virtualPath.gridInfo.roomId, nextPosition);
-                virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y] = {
-                    ...nextCell,
-                    tile: TileTypes.OPENED_DOOR,
-                };
-                virtualPath.player.seekResult.hasOpenedDoor = true;
-                virtualPath.player.seekResult.hasActionsLeft = false;
+            if (nextCell.tile === TileTypes.DOOR) {
+                if (virtualPath.player.seekResult.hasActionsLeft) {
+                    await this.doorAction(virtualPath.gridInfo.roomId, nextPosition);
+                    virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y] = {
+                        ...nextCell,
+                        tile: TileTypes.OPENED_DOOR,
+                    };
+                    virtualPath.player.seekResult.hasOpenedDoor = true;
+                    virtualPath.player.seekResult.hasActionsLeft = false;
+                }
             }
 
             if (!this.canAffordMovement(virtualPath.player, virtualPath.gridInfo.grid, nextPosition)) {
