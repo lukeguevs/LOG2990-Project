@@ -108,39 +108,55 @@ export class LogService implements OnDestroy {
 
         switch (combat.message) {
             case CombatResults.ATTACK_DEFEATED: {
-                const [winner, loser] = players as [Player, Player];
-                this.addLog(this.createNewLog(`Fin du combat. ${winner.name} a gagné. ${loser.name} a perdu.`, winner, loser));
-                if ((winner.victories as number) >= WINNING_CONDITION && !this.gameModeService.isCtf()) {
-                    this.endGameLog();
-                }
+                this.attackType(attacker, defender, players, combat);
+                this.fightEnded(players);
                 break;
             }
 
             case CombatResults.ATTACK_NOT_DEFEATED: {
-                if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
-                this.addLog(this.createNewLog(`${attacker.name} a attaqué ${defender.name}!`, players[0], players[1]));
-                this.addLog(
-                    this.createNewLog(
-                        `${attacker.name} a roulé un ${combat.diceAttack}, ${defender.name} a roulé ${combat.diceDefense}`,
-                        players[0],
-                        players[1],
-                    ),
-                );
+                this.attackType(attacker, defender, players, combat);
                 break;
             }
 
             case CombatResults.ESCAPE_SUCCEEDED:
-                if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
-                this.addLog(this.createNewLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]));
-                this.addLog(this.createNewLog(`${attacker.name} a fui ${defender.name}!`, players[0], players[1]));
+                this.escapeSucceeded(attacker, defender, players);
                 break;
 
             case CombatResults.ESCAPE_FAILED:
-                if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
-                this.addLog(this.createNewLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]));
-                this.addLog(this.createNewLog(`${attacker.name} n'a pas pu fuir ${defender.name}!`, players[0], players[1]));
+                this.escapeFailed(attacker, defender, players);
                 break;
         }
+    }
+
+    private fightEnded(players: Player[]) {
+        const [winner, loser] = players as [Player, Player];
+        this.addLog(this.createNewLog(`Fin du combat. ${winner.name} a gagné. ${loser.name} a perdu.`, winner, loser));
+        if ((winner.victories as number) >= WINNING_CONDITION && !this.gameModeService.isCtf()) {
+            this.endGameLog();
+        }
+    }
+
+    private escapeSucceeded(attacker: Player, defender: Player, players: Player[]) {
+        if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
+        this.addLog(this.createNewLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]));
+        this.addLog(this.createNewLog(`${attacker.name} a fui ${defender.name}!`, players[0], players[1]));
+    }
+
+    private escapeFailed(attacker: Player, defender: Player, players: Player[]) {
+        if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
+        this.addLog(this.createNewLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]));
+        this.addLog(this.createNewLog(`${attacker.name} n'a pas pu fuir ${defender.name}!`, players[0], players[1]));
+    }
+    private attackType(attacker: Player, defender: Player, players: Player[], combat: CombatUpdate) {
+        if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
+        this.addLog(this.createNewLog(`${attacker.name} a attaqué ${defender.name}!`, players[0], players[1]));
+        this.addLog(
+            this.createNewLog(
+                `${attacker.name} a roulé un ${combat.diceAttack}, ${defender.name} a roulé ${combat.diceDefense}`,
+                players[0],
+                players[1],
+            ),
+        );
     }
 
     private endGameLog() {
