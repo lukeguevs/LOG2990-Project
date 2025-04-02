@@ -199,7 +199,6 @@ export class VirtualPlayerService implements OnModuleInit {
         }
 
         while (await this.seekItems(offensiveSeek.player, offensiveSeek.gridInfo, true)) {
-            await this.seekPlayers(offensiveSeek, offensiveSeek.player.stats.speed);
             if (offensiveSeek.player.inventory.length > 1) {
                 break;
             }
@@ -208,18 +207,15 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean): Promise<boolean> {
-        const itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
+        let itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
         if (itemPositions.length === 0) {
             return false;
         }
 
-        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
+        let pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
 
-        if (!pathToItem || (pathToItem.positions[0] === player.position && pathToItem.positions.length === 1)) {
-            return false;
-        }
 
-        await this.moveVirtualPlayer({
+        let moveResult = await this.moveVirtualPlayer({
             gridInfo,
             player,
             path: pathToItem,
