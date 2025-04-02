@@ -77,6 +77,7 @@ export class VirtualPlayerService implements OnModuleInit {
                             if (!this.gameModeService.isPartOfTeam(player, flagHolder, room.teams)) {
                                 if (player.type === VirtualPlayerTypes.DEFENSIVE) {
                                     path = this.findPathToExactPosition(player, room.map, [flagHolder.startingPoint], true);
+                                    if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
                                     await this.moveVirtualPlayer({ gridInfo, path, player });
                                     this.gameLogicGateway.handleEndTurn({ roomId });
                                 } else {
@@ -161,6 +162,7 @@ export class VirtualPlayerService implements OnModuleInit {
                         if (!this.gameModeService.isPartOfTeam(player, flagHolder, room.teams)) {
                             if (player.type === VirtualPlayerTypes.DEFENSIVE) {
                                 path = this.findPathToExactPosition(player, room.map, [flagHolder.startingPoint], true);
+                                if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
                                 await this.moveVirtualPlayer({ gridInfo, path, player });
                                 this.gameLogicGateway.handleEndTurn({ roomId });
                             } else {
