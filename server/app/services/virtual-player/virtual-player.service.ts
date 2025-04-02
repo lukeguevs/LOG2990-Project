@@ -470,8 +470,23 @@ export class VirtualPlayerService implements OnModuleInit {
                     path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
                     if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
                     await this.moveVirtualPlayer({ gridInfo, path, player });
+                    if (
+                        this.getAdjacentPositions(player.position).includes(player.startingPoint) &&
+                        gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player &&
+                        !this.gameModeService.isPartOfTeam(
+                            player,
+                            gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player,
+                            room.teams,
+                        )
+                    ) {
+                        this.combatAction(gridInfo.roomId, player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player);
+                    }
                 }
-                if (player.position.x !== player.startingPoint.x || player.position.y !== player.startingPoint.y)
+                if (
+                    player.position.x !== player.startingPoint.x ||
+                    player.position.y !== player.startingPoint.y ||
+                    player.inventory.some((item) => item.id.includes(ItemTypes.FLAG))
+                )
                     this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
                 return true;
             } else {
@@ -479,6 +494,20 @@ export class VirtualPlayerService implements OnModuleInit {
                     path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
                     if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
                     await this.moveVirtualPlayer({ gridInfo, path, player });
+                    if (
+                        this.getAdjacentPositions(player.position).some(
+                            (position) => position.x === player.startingPoint.x && position.y === player.startingPoint.y,
+                        ) &&
+                        gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player &&
+                        !this.gameModeService.isPartOfTeam(
+                            player,
+                            gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player,
+                            room.teams,
+                        )
+                    ) {
+                        this.combatAction(gridInfo.roomId, player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player);
+                        return true;
+                    }
                     if (player.position.x !== player.startingPoint.x || player.position.y !== player.startingPoint.y)
                         this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
                     return true;
