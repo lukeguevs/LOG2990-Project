@@ -7,7 +7,7 @@ import { TimerService } from '@app/services/time/time.service';
 import { MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
 import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
+import { BoardCell, Grid, Item, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
@@ -226,7 +226,6 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async collectItem(gridInfo: GridInfo, itemPosition: Position, player: Player) {
         if (!player.position) return;
-        if (player.inventory?.length === 2) return;
 
         await this.movementService.delay(TAKE_ITEM_DELAY);
 
@@ -234,20 +233,44 @@ export class VirtualPlayerService implements OnModuleInit {
             this.gameModeService.flagTaken({ roomId: gridInfo.roomId, flagHolderId: player.id });
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
         }
-        player.inventory.push(
-            createItem(
-                gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
-                gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
-            ),
-        );
-        gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = '';
-        gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = '';
 
-        this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
-            itemPosition,
-            playerId: player.id,
-            gridPosition: { x: itemPosition.x, y: itemPosition.y },
-        });
+        let item = createItem(
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
+        );
+
+        const droppedItem = await this.addItem(player, item);
+
+        if (!droppedItem) {
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = '';
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = '';
+
+            this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
+                itemPosition,
+                playerId: player.id,
+                gridPosition: { x: itemPosition.x, y: itemPosition.y },
+            });
+        }
+
+        else {
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = droppedItem.id;
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = droppedItem.tooltip;
+            this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemUpdate, {
+                item: droppedItem,
+                playerId: player.id,
+                roomId: gridInfo.roomId,
+            });
+        }
+    }
+    private async addItem(player: Player, item: Item): Promise<Item> {
+        player.inventory.push(item);
+        if (player.inventory.length < 2) return;
+        let droppedItem = player.inventory.reverse().pop();
+        if (droppedItem.id === ItemId.ITEM_FLAG) {
+            droppedItem = player.inventory.pop();
+        }
+        player.inventory.reverse();
+        return droppedItem;
     }
 
     private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[], isLookingForFlag?: boolean): Path | undefined {

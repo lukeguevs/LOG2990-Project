@@ -217,7 +217,6 @@ export interface Item {
     tooltip: string;
     selected?: boolean;
     uniqueId?: string;
-    isOffensive?: boolean;
 }
 
 export interface Section {
