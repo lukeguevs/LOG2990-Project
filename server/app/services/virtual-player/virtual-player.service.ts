@@ -9,7 +9,7 @@ import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } 
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
     ATTACK_DECISION_TIME,
