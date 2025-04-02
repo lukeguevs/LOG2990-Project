@@ -262,9 +262,9 @@ export class VirtualPlayerService implements OnModuleInit {
             });
         }
     }
-    private async addItem(player: Player, item: Item): Promise<Item> {
+    private async addItem(player: Player, item: Item): Promise<Item | undefined> {
         player.inventory.push(item);
-        if (player.inventory.length < 2) return;
+        if (player.inventory.length < 2) return undefined;
         let droppedItem = player.inventory.reverse().pop();
         if (droppedItem.id === ItemId.ITEM_FLAG) {
             droppedItem = player.inventory.pop();
