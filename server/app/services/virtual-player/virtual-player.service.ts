@@ -432,18 +432,18 @@ export class VirtualPlayerService implements OnModuleInit {
             if (virtualPath.player.position !== nextPosition) {
                 this.movementService.decreaseSpeed(virtualPath.player, virtualPath.gridInfo.grid, nextPosition);
             }
-
             this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, nextPosition);
             virtualPath.player.position = nextPosition;
-
             if (nextCell.item?.name && !nextCell.item.name.includes(ItemTypes.STARTING_POINT)) {
                 await this.collectItem(virtualPath.gridInfo, virtualPath.player.position, virtualPath.player);
             }
             const flagHolderId = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId)?.flagHolderId;
             if (flagHolderId && flagHolderId === virtualPath.player.id) {
                 const winningTeam = this.gameModeService.checkFlagCaptured(virtualPath.gridInfo.roomId, virtualPath.player);
-                if (winningTeam) this.gameLogicGateway.server.to(virtualPath.gridInfo.roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
-                return;
+                if (winningTeam) {
+                    this.gameLogicGateway.server.to(virtualPath.gridInfo.roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
+                    return;
+                }
             }
         }
 
