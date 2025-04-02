@@ -3,7 +3,7 @@ import { GridInfo } from '@app/interfaces/item-search-interface';
 import { ItemId } from '@common/enums';
 
 export const MILLISECOND_MULTIPLIER = 1000;
-export const THINKING_TIME = 8000;
+export const THINKING_TIME = 2500;
 export const ATTACK_DECISION_TIME = 200;
 export const TAKE_ITEM_DELAY = 1000;
 

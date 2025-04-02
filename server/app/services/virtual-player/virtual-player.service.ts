@@ -82,13 +82,14 @@ export class VirtualPlayerService implements OnModuleInit {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
             },
-            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * (1 + Math.random()),
         );
     }
 
     combatAnswer(virtualPlayer: Player, roomId: string) {
+        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.MapRequest);
         setTimeout(
-            () => {
+            async () => {
                 if (this.shouldEscape(virtualPlayer)) {
                     this.gameLogicGateway.handleCombatAction({
                         playerId: virtualPlayer.id,
@@ -195,7 +196,6 @@ export class VirtualPlayerService implements OnModuleInit {
         if (offensiveSeek.player.seekResult.hasActionsLeft) {
             await this.seekPlayers(offensiveSeek, offensiveSeek.player.stats.speed);
         }
-
         while (await this.seekItems(offensiveSeek.player, offensiveSeek.gridInfo, true)) {
             if (offensiveSeek.player.inventory.length > 1) {
                 break;
@@ -206,11 +206,14 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean): Promise<boolean> {
         const itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
-        if (itemPositions.length === 0) {
+        if (!itemPositions) {
             return false;
         }
 
         const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
+        if (!pathToItem) {
+            return false;
+        }
 
         await this.moveVirtualPlayer({
             gridInfo,
@@ -223,6 +226,11 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
         while (await this.seekItems(player, gridInfo, false)) {
+            if (player.inventory.length > 1) {
+                return true;
+            }
+        }
+        while (await this.seekItems(player, gridInfo, true)) {
             if (player.inventory.length > 1) {
                 return true;
             }
@@ -280,7 +288,6 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[], speed: number): Path | undefined {
         if (!player.position || targetPositions.length === 0) return undefined;
-
         let bestPath: Path | undefined;
         let lowestCost = Infinity;
 
