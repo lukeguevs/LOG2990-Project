@@ -5,7 +5,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TimerService } from '@app/services/time/time.service';
 import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
-import { Actions, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
+import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
@@ -52,6 +52,13 @@ export class VirtualPlayerService implements OnModuleInit {
                         roomId,
                     };
                     player.seekResult = { hasActionsLeft: true, hasOpenedDoor: false };
+                    if (room.map.gameMode === GameModes.CTF) {
+                        if (!room.flagHolderId) {
+                            await this.seekItems(player, gridInfo, true, true);
+                        } else {
+                            // seek player or starting point
+                        }
+                    }
                     if (player.type === VirtualPlayerTypes.DEFENSIVE) {
                         await this.seekDefenseItems(player, gridInfo);
                         await this.seekPlayers({
@@ -186,6 +193,9 @@ export class VirtualPlayerService implements OnModuleInit {
                 if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
                 if (ITEM_INFO.get(item.name) === lookingForOffensiveItems) {
                     positions.push({ x, y });
+                } else if (item.name.includes(ItemTypes.FLAG)) {
+                    positions.length = 0;
+                    positions.push({ x, y });
                 }
             }
         }
@@ -204,13 +214,13 @@ export class VirtualPlayerService implements OnModuleInit {
         return;
     }
 
-    private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean): Promise<boolean> {
+    private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean, isLookingForFlag: boolean): Promise<boolean> {
         if (player.stats.speed === 0) return false;
         const itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
         if (!itemPositions) {
             return false;
         }
-        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions);
+        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isLookingForFlag);
         if (!pathToItem) {
             return false;
         }
@@ -288,14 +298,20 @@ export class VirtualPlayerService implements OnModuleInit {
         });
     }
 
-    private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[]): Path | undefined {
+    private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[], isLookingForFlag?: boolean): Path | undefined {
         if (!player.position || targetPositions.length === 0) return undefined;
         let bestPath: Path | undefined;
         let lowestCost = Infinity;
         for (const target of targetPositions) {
             const pathResult = this.movementService.findPaths(
                 grid,
-                { ...player, stats: { ...player.stats, speed: player.type === VirtualPlayerTypes.DEFENSIVE ? Infinity : player.stats.speed } },
+                {
+                    ...player,
+                    stats: {
+                        ...player.stats,
+                        speed: player.type === VirtualPlayerTypes.DEFENSIVE || isLookingForFlag ? Infinity : player.stats.speed,
+                    },
+                },
                 target,
             );
             if (pathResult.path && pathResult.path.cost < lowestCost) {
