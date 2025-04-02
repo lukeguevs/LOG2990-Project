@@ -480,6 +480,7 @@ export class VirtualPlayerService implements OnModuleInit {
                             room.teams,
                         )
                     ) {
+                        this.timeService.stopTimer({ roomId: gridInfo.roomId });
                         this.combatAction(gridInfo.roomId, player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player);
                         return true;
                     }
@@ -507,6 +508,7 @@ export class VirtualPlayerService implements OnModuleInit {
                             room.teams,
                         )
                     ) {
+                        this.timeService.stopTimer({ roomId: gridInfo.roomId });
                         this.combatAction(gridInfo.roomId, player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player);
                         return true;
                     }
