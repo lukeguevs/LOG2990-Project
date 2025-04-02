@@ -1,7 +1,7 @@
 import { TILE_COST } from '@common/constants';
 import { Grid, Neighbor, Path, PathfindingResult, Player, QueueItem } from '@common/interfaces';
 import { Position } from '@common/types';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { Directions, TileTypes } from '@common/enums';
 
 @Injectable()

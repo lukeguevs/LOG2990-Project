@@ -173,13 +173,11 @@ export class VirtualPlayerService implements OnModuleInit {
             return false;
         }
 
-        await this.moveVirtualPlayer({
+        return !(await this.moveVirtualPlayer({
             gridInfo,
             player,
             path: pathToItem,
-        });
-
-        return true;
+        }));
     }
 
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
@@ -346,14 +344,16 @@ export class VirtualPlayerService implements OnModuleInit {
             const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
 
             if (nextCell.tile === TileTypes.DOOR) {
+                virtualPath.player.seekResult.hasOpenedDoor = true;
                 if (virtualPath.player.seekResult.hasActionsLeft) {
                     await this.doorAction(virtualPath.gridInfo.roomId, nextPosition);
                     virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y] = {
                         ...nextCell,
                         tile: TileTypes.OPENED_DOOR,
                     };
-                    virtualPath.player.seekResult.hasOpenedDoor = true;
                     virtualPath.player.seekResult.hasActionsLeft = false;
+                } else {
+                    return true;
                 }
             }
 
@@ -417,7 +417,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private checkAdjacentPlayers(player: Player, room: RoomData): Player | undefined {
         if (room.teams) {
-            return this.checkAdjacentPositions(player.position, room.map, (pos, cell) =>
+            return this.checkAdjacentPositions(player.position, room.map, (_, cell) =>
                 cell.player &&
                 room.players.some(
                     (playerToFind) =>
