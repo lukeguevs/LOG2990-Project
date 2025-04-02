@@ -1,13 +1,13 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CombatUpdate, DebugResponse, FlagHolderPayload, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
-import { BehaviorSubject, Observable, take } from 'rxjs';
-import { SocketService } from '@app/services/socket/socket.service';
-import { ActiveGameEvents, CTFEvents, DebugEvents } from '@common/gateway-events';
-import { newDate } from '@common/shared-utils';
-import { CombatResults } from '@common/enums';
-import { PlayerService } from '@app/services/player/player.service';
-import { WINNING_CONDITION } from '@common/constants';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { WINNING_CONDITION } from '@common/constants';
+import { CombatResults } from '@common/enums';
+import { ActiveGameEvents, CTFEvents, DebugEvents } from '@common/gateway-events';
+import { CombatUpdate, DebugResponse, FlagHolderPayload, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
+import { newDate } from '@common/shared-utils';
+import { BehaviorSubject, Observable, take } from 'rxjs';
 
 @Injectable({
     providedIn: 'root',
@@ -64,6 +64,7 @@ export class LogService implements OnDestroy {
             this.addLog(this.createNewLog(`Combat initié par ${data.gameState?.players[0].name} avec ${data.gameState?.players[1].name}.`));
         });
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
+            console.log(data);
             this.handleCombatUpdate(data);
         });
 
@@ -108,8 +109,9 @@ export class LogService implements OnDestroy {
 
         switch (combat.message) {
             case CombatResults.ATTACK_DEFEATED: {
-                this.attackType(attacker, defender, players, combat);
-                this.fightEnded(players);
+                const [winner, loser] = [combat.gameState?.players[0], combat.gameState?.players[1]] as [Player, Player];
+                this.attackType(winner, loser, players, combat);
+                this.fightEnded(winner, loser);
                 break;
             }
 
@@ -128,8 +130,7 @@ export class LogService implements OnDestroy {
         }
     }
 
-    private fightEnded(players: Player[]) {
-        const [winner, loser] = players as [Player, Player];
+    private fightEnded(winner: Player, loser: Player) {
         this.addLog(this.createNewLog(`Fin du combat. ${winner.name} a gagné. ${loser.name} a perdu.`, winner, loser));
         if ((winner.victories as number) >= WINNING_CONDITION && !this.gameModeService.isCtf()) {
             this.endGameLog();
