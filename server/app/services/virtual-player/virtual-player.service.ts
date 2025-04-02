@@ -57,17 +57,26 @@ export class VirtualPlayerService implements OnModuleInit {
                         if (!room.flagHolderId) {
                             await this.seekItems(player, gridInfo, true, true);
                             if (player.inventory.some((item) => item.id.includes(ItemTypes.FLAG))) {
+                                path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
+                                await this.moveVirtualPlayer({ gridInfo, path, player });
                                 path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
-                                if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
                                 await this.moveVirtualPlayer({ gridInfo, path, player });
                             }
                             this.gameLogicGateway.handleEndTurn({ roomId });
                             return;
                         } else {
                             if (room.flagHolderId === player.id) {
-                                path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
+                                try {
+                                    path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
+                                } catch (error) {
+                                    Logger.log(error);
+                                }
+                                Logger.log(path);
                                 if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
+                                Logger.log(path);
                                 await this.moveVirtualPlayer({ gridInfo, path, player });
+                                this.gameLogicGateway.handleEndTurn({ roomId });
+                                return;
                             }
                             const flagHolder = room.players.find((playerToFind) => playerToFind.id === room.flagHolderId);
                             if (!this.gameModeService.isPartOfTeam(player, flagHolder, room.teams)) {
@@ -315,7 +324,7 @@ export class VirtualPlayerService implements OnModuleInit {
         await this.movementService.delay(TAKE_ITEM_DELAY);
 
         if (gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.FLAG)) {
-            this.gameRoomService.rooms.get(gridInfo.roomId).flagHolderId = player.id;
+            this.gameModeService.flagTaken({ roomId: gridInfo.roomId, flagHolderId: player.id });
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
         }
         player.inventory.push(
@@ -433,7 +442,7 @@ export class VirtualPlayerService implements OnModuleInit {
             const flagHolderId = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId)?.flagHolderId;
             if (flagHolderId && flagHolderId === virtualPath.player.id) {
                 const winningTeam = this.gameModeService.checkFlagCaptured(virtualPath.gridInfo.roomId, virtualPath.player);
-                this.gameLogicGateway.server.to(virtualPath.gridInfo.roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
+                if (winningTeam) this.gameLogicGateway.server.to(virtualPath.gridInfo.roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
                 return;
             }
         }
