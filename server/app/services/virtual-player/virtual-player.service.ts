@@ -53,16 +53,14 @@ export class VirtualPlayerService implements OnModuleInit {
                     };
                     player.seekResult = { hasActionsLeft: true, hasOpenedDoor: false };
                     if (player.type === VirtualPlayerTypes.DEFENSIVE) {
-                        const foundItems = await this.seekDefenseItems(player, gridInfo);
-                        if (!foundItems) {
-                            await this.seekPlayers({
-                                roomId,
-                                player,
-                                room,
-                            });
-                            if (player.seekResult.hasActionsLeft || player.seekResult.hasOpenedDoor) {
-                                this.gameLogicGateway.handleEndTurn({ roomId });
-                            }
+                        await this.seekDefenseItems(player, gridInfo);
+                        await this.seekPlayers({
+                            roomId,
+                            player,
+                            room,
+                        });
+                        if (player.seekResult.hasActionsLeft || player.seekResult.hasOpenedDoor) {
+                            this.gameLogicGateway.handleEndTurn({ roomId });
                         }
                     } else {
                         await this.seekDirectPlayerOrItems({
@@ -207,15 +205,14 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean): Promise<boolean> {
-        let itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
+        const itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
         if (itemPositions.length === 0) {
             return false;
         }
 
-        let pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
+        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
 
-
-        let moveResult = await this.moveVirtualPlayer({
+        await this.moveVirtualPlayer({
             gridInfo,
             player,
             path: pathToItem,
