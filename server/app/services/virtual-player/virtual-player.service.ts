@@ -57,8 +57,7 @@ export class VirtualPlayerService implements OnModuleInit {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
             },
-            // TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * (1 + Math.random()),
-            1000,
+            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * (1 + Math.random()),
         );
     }
 

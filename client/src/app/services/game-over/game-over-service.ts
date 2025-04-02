@@ -107,7 +107,7 @@ export class GameOverService {
                         this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
                     } else {
                         const winners = team.map((player) => player.name).join(', ');
-                        this.alertService.announceWinner(winners.length === 1 ? `Partie terminée, les gagnants sont: ${winners}`: `Partie terminée, le gagnant est: ${winners}`);
+                        this.alertService.announceWinner(team.length === 1 ? `Partie terminée, le gagnant est: ${winners}`: `Partie terminée, les gagnants sont: ${winners}`);
                     }
                     setTimeout(() => {
                         this.socketService.disconnect();

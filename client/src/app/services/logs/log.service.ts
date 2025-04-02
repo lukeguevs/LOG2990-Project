@@ -106,10 +106,10 @@ export class LogService implements OnDestroy {
         if (!players) return;
         const attacker = combat.gameState?.players.find((player) => combat.gameState?.combat?.attacker === player.id) as Player;
         const defender = combat.gameState?.players.find((player) => combat.gameState?.combat?.defender === player.id) as Player;
+        const [winner, loser] = [combat.gameState?.players[0], combat.gameState?.players[1]] as [Player, Player];
 
         switch (combat.message) {
             case CombatResults.ATTACK_DEFEATED: {
-                const [winner, loser] = [combat.gameState?.players[0], combat.gameState?.players[1]] as [Player, Player];
                 this.attackType(winner, loser, players, combat);
                 this.fightEnded(winner, loser);
                 break;
@@ -121,7 +121,7 @@ export class LogService implements OnDestroy {
             }
 
             case CombatResults.ESCAPE_SUCCEEDED:
-                this.escapeSucceeded(attacker, defender, players);
+                this.escapeSucceeded(winner, loser, players);
                 break;
 
             case CombatResults.ESCAPE_FAILED:
@@ -137,10 +137,10 @@ export class LogService implements OnDestroy {
         }
     }
 
-    private escapeSucceeded(attacker: Player, defender: Player, players: Player[]) {
-        if (this.playerService.player.id !== attacker.id && this.playerService.player.id !== defender.id) return;
-        this.addLog(this.createNewLog(`${attacker.name} tente de fuir ${defender.name}!`, players[0], players[1]));
-        this.addLog(this.createNewLog(`${attacker.name} a fui ${defender.name}!`, players[0], players[1]));
+    private escapeSucceeded(winner: Player, loser: Player, players: Player[]) {
+        if (this.playerService.player.id !== winner.id && this.playerService.player.id !== loser.id) return;
+        this.addLog(this.createNewLog(`${winner.name} tente de fuir ${loser.name}!`, players[0], players[1]));
+        this.addLog(this.createNewLog(`${winner.name} a fui ${loser.name}!`, players[0], players[1]));
     }
 
     private escapeFailed(attacker: Player, defender: Player, players: Player[]) {
