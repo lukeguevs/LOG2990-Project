@@ -103,12 +103,11 @@ export class GameOverService {
                 if (team.length !== 0) {
                     this.turnService.removeListeners();
                     this.activeGridService.deselectPlayer();
-                    this.turnService.freezeTurn();
                     if (team.some((player) => player.id === this.turnService.playerId)) {
                         this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
                     } else {
                         const winners = team.map((player) => player.name).join(', ');
-                        this.alertService.announceWinner(winners.length === 1 ? `Les gagnants sont: ${winners}`: `Le gagnant est: ${winners}`);
+                        this.alertService.announceWinner(winners.length === 1 ? `Partie terminée, les gagnants sont: ${winners}`: `Partie terminée, le gagnant est: ${winners}`);
                     }
                     setTimeout(() => {
                         this.socketService.disconnect();
