@@ -7,6 +7,7 @@ import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { CombatUpdate, GameDisconnect, Grid, Item, ItemsDropped, ItemUpdate, Player, Section } from '@common/interfaces';
 import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
 import { Position } from '@common/types';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Injectable({
     providedIn: 'root',
@@ -19,6 +20,7 @@ export class ItemService implements OnDestroy {
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
+        private gameModeService: GameModeService,
     ) {}
 
     get mapSize(): number {
@@ -136,7 +138,8 @@ export class ItemService implements OnDestroy {
                     }
 
                     if (loser.id === this.playerService.player.id) {
-                        this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
+                        if (this.gameModeService.flagHolder?.id === this.playerService.player.id)
+                            this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
                         this.playerService.updateInventory([]);
                         this.playerService.player.inventory = [];
                     }
@@ -157,7 +160,8 @@ export class ItemService implements OnDestroy {
                 positions: availablePositions,
             });
             if (disconnectedPlayerId === this.playerService.player.id) {
-                this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
+                if (this.gameModeService.flagHolder?.id === this.playerService.player.id)
+                    this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
                 this.playerService.updateInventory([]);
                 this.playerService.player.inventory = [];
             }
@@ -245,5 +249,4 @@ export class ItemService implements OnDestroy {
             }
         }
     }
-
 }

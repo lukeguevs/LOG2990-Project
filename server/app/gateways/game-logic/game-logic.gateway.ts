@@ -61,7 +61,7 @@ export class GameLogicGateway {
                     if (player.type) {
                         for (const item of player.inventory) {
                             if (item.id.includes(ItemTypes.FLAG)) {
-                                room.flagHolderId = undefined;
+                                this.gameModeService.flagDropped(data.roomId);
                                 this.server.to(data.roomId).emit(CTFEvents.FlagDropped);
                             }
                         }

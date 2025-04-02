@@ -4,7 +4,7 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TimerService } from '@app/services/time/time.service';
-import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
+import { MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
 import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
@@ -94,8 +94,10 @@ export class VirtualPlayerService implements OnModuleInit {
                 };
                 player.seekResult.hasActionsLeft = false;
                 player.seekResult.hasOpenedDoor = false;
-                if (!(await this.captureTheFlagSequence(room, player, gridInfo))) await this.virtualPlayerTurnSequence(player, gridInfo, room);
-                this.gameLogicGateway.handleEndTurn({ roomId });
+                if (!(await this.captureTheFlagSequence(room, player, gridInfo))) {
+                    await this.virtualPlayerTurnSequence(player, gridInfo, room);
+                    this.gameLogicGateway.handleEndTurn({ roomId });
+                }
             } catch (error) {
                 this.gameLogicGateway.handleEndTurn({ roomId });
             }
@@ -371,7 +373,6 @@ export class VirtualPlayerService implements OnModuleInit {
         this.timeService.stopTimer({ roomId, isCombat: true });
         await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
         this.combatAction(roomId, attacker, defender);
-        this.timeService.startTimer({ roomId, startValue: COMBAT_TIME, isCombat: true }, this.gameLogicGateway.server);
     }
 
     private combatAction(roomId: string, attacker: Player, defender: Player) {
@@ -480,6 +481,7 @@ export class VirtualPlayerService implements OnModuleInit {
                         )
                     ) {
                         this.combatAction(gridInfo.roomId, player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player);
+                        return true;
                     }
                 }
                 if (
