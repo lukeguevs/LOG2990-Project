@@ -37,7 +37,7 @@ export class GameLogicGateway {
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
-    handleCombatAction(@MessageBody() data: CombatAction) {
+    async handleCombatAction(@MessageBody() data: CombatAction) {
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
         if (result && 'gameState' in result) {
@@ -72,6 +72,7 @@ export class GameLogicGateway {
                         room.players[playerIndex].inventory = [];
                     }
                     if (room.currentTurn && room.currentTurn.type) {
+                        await this.movementService.delay(MOVEMENT_DELAY);
                         this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
                         if (result.gameState.players[0].type && room.currentTurn.id === result.gameState.players[0].id) {
                             const virtualPlayerIndex = room.players.findIndex((playerToFind) => playerToFind.id === result.gameState.players[0].id);
