@@ -21,6 +21,7 @@ import {
     VirtualSeek,
 } from '@app/services/virtual-player/virtual-player-utils';
 import { createItem } from '@common/shared-utils';
+import { EndGameService } from '@app/services/active-game/active-game.service';
 
 @Injectable()
 export class VirtualPlayerService implements OnModuleInit {
@@ -32,6 +33,7 @@ export class VirtualPlayerService implements OnModuleInit {
         private movementService: MovementService,
         private timeService: TimerService,
         private gameModeService: GameModeService,
+        private endGameService: EndGameService,
     ) {}
 
     onModuleInit() {
@@ -93,10 +95,9 @@ export class VirtualPlayerService implements OnModuleInit {
                     roomId,
                 };
                 player.seekResult.hasActionsLeft = false;
-                player.seekResult.hasOpenedDoor = false;
+                player.seekResult.hasOpenedDoor = true;
                 if (!(await this.captureTheFlagSequence(room, player, gridInfo))) {
                     await this.virtualPlayerTurnSequence(player, gridInfo, room);
-                    this.gameLogicGateway.handleEndTurn({ roomId });
                 }
             } catch (error) {
                 this.gameLogicGateway.handleEndTurn({ roomId });
@@ -339,6 +340,8 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async moveVirtualPlayer(virtualPath: VirtualPath) {
+        const room = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId);
+        const playerRef = room?.players.find((currentPlayer) => (currentPlayer.id = virtualPath.player.id));
         for (const nextPosition of virtualPath.path.positions) {
             await this.movementService.delay(MOVEMENT_DELAY);
             const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
@@ -360,13 +363,14 @@ export class VirtualPlayerService implements OnModuleInit {
             if (!this.canAffordMovement(virtualPath.player, virtualPath.gridInfo.grid, nextPosition)) {
                 break;
             }
-
+            this.endGameService.setTilesVisitedPercentage(room, playerRef, nextPosition, virtualPath.gridInfo.grid);
             if (virtualPath.player.position !== nextPosition) {
                 this.movementService.decreaseSpeed(virtualPath.player, virtualPath.gridInfo.grid, nextPosition);
             }
             this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, nextPosition);
             virtualPath.player.position = nextPosition;
             if (nextCell.item?.name && !nextCell.item.name.includes(ItemTypes.STARTING_POINT)) {
+                playerRef.playerStats.nItemsCollected = (playerRef.playerStats.nItemsCollected ?? 0) + 1;
                 await this.collectItem(virtualPath.gridInfo, virtualPath.player.position, virtualPath.player);
             }
             const flagHolderId = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId)?.flagHolderId;
