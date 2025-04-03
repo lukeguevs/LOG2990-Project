@@ -5,12 +5,14 @@ import { GameChatComponent } from '@app/components/game-chat/game-chat.component
 import { PlayerService } from '@app/services/player/player.service';
 import { MS_IN_SECOND, PADDED_SECONDS, SECONDS_IN_MINUTE } from '@common/constants';
 import { GameStats, GlobalStats, Player, PlayerStats } from '@common/interfaces';
+import { ChatService } from '@app/services/chat/chat.service';
 
 @Component({
     selector: 'app-end-page',
     templateUrl: './end-page.component.html',
     styleUrls: ['./end-page.component.scss'],
     imports: [CommonModule, GameChatComponent],
+    providers: [ChatService],
     standalone: true,
 })
 export class EndPageComponent implements OnInit, OnDestroy {
