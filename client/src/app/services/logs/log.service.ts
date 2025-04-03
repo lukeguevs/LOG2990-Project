@@ -3,9 +3,9 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { WINNING_CONDITION } from '@common/constants';
-import { CombatResults } from '@common/enums';
+import { CombatResults, ItemId } from '@common/enums';
 import { ActiveGameEvents, CTFEvents, DebugEvents } from '@common/gateway-events';
-import { CombatUpdate, DebugResponse, FlagHolderPayload, GameDisconnect, Log, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
+import { CombatUpdate, DebugResponse, FlagHolderPayload, GameDisconnect, ItemUpdate, Log, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
 import { newDate } from '@common/shared-utils';
 import { BehaviorSubject, Observable, take } from 'rxjs';
 
@@ -66,6 +66,13 @@ export class LogService implements OnDestroy {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
             console.log(data);
             this.handleCombatUpdate(data);
+        });
+
+
+        this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemPickedUp, (data) => {
+            if (data.item?.id === ItemId.ITEM_FLAG) return;
+            const player = this._remainingPlayers.value.find((player) => player.id === data.playerId);
+            this.addLog(this.createNewLog(`${player?.name} a ramassé un item!`, player));
         });
 
         this.socketService.on<TurnUpdate>(ActiveGameEvents.TurnUpdate, (data) => {

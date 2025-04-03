@@ -32,6 +32,7 @@ export enum ActiveGameEvents {
     ItemUpdate = 'itemUpdate',
     ItemsDropped = "itemsDropped",
     ResetInventory = "resetInventory",
+    ItemPickedUp = 'itemPickedUp',
 }
 
 export enum ChatEvents{

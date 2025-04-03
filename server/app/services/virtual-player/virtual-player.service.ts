@@ -243,7 +243,8 @@ export class VirtualPlayerService implements OnModuleInit {
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = '';
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = '';
 
-            this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
+            this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemPickedUp, {
+                item: droppedItem,
                 itemPosition,
                 playerId: player.id,
                 gridPosition: { x: itemPosition.x, y: itemPosition.y },

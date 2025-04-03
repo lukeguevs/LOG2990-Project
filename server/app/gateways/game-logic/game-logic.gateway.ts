@@ -154,6 +154,11 @@ export class GameLogicGateway {
                     playerInRoom.inventory = [];
                 }
                 playerInRoom.inventory.push(item);
+                this.server.to(data.roomId).emit(ActiveGameEvents.ItemPickedUp, {
+                    item: item,
+                    itemPosition: movingPlayer.position,
+                    playerId: movingPlayer.id,
+                });
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
                     player: movingPlayer,
                     nextPosition: movingPlayer.position,
@@ -172,7 +177,7 @@ export class GameLogicGateway {
             playerInRoom.position = nextPosition;
         }
 
-        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, { itemPosition: nextPosition, playerId: movingPlayer.id });
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
