@@ -342,7 +342,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async moveVirtualPlayer(virtualPath: VirtualPath) {
         const room = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId);
-        const playerRef = room?.players.find((currentPlayer) => (currentPlayer.id = virtualPath.player.id));
+        const playerRef = room?.players.find((currentPlayer) => currentPlayer.id === virtualPath.player.id);
         for (const nextPosition of virtualPath.path.positions) {
             await this.movementService.delay(MOVEMENT_DELAY);
             const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
