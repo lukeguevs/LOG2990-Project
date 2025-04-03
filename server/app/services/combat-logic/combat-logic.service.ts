@@ -29,6 +29,9 @@ export class CombatService {
         const defender = room.players.find((p) => p.id === defenderId);
         room.gameState = { players: [attacker, defender] };
 
+        attacker.playerStats.nCombats++;
+        defender.playerStats.nCombats++;
+
         const firstTurnPlayer =
             attacker.stats.maxSpeed > defender.stats.maxSpeed
                 ? attackerId
@@ -122,6 +125,10 @@ export class CombatService {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
         const attackResult = this.attack(attacker, defender, roomId);
+        if (attackResult.damage < 0) {
+            attacker.playerStats.hpDealt += Math.abs(attackResult.damage);
+            defender.playerStats.hpLost += Math.abs(attackResult.damage);
+        }
         if (this.itemService.applyRevive(roomId, defender.id) && !defender.isReviveUsed && attackResult.attackResult < 0) {
             defender.stats.life = 1;
             defender.isReviveUsed = true;
@@ -162,7 +169,7 @@ export class CombatService {
             attacker.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
             defender.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
             return {
-                message: CombatResults.ATTACK_DEFEATED, gameState: room.gameState, 
+                message: CombatResults.ATTACK_DEFEATED, gameState: room.gameState,
                 finalDice: {
                     attack: attackResult.diceAttackValue,
                     defense: attackResult.diceDefenseValue
@@ -178,6 +185,7 @@ export class CombatService {
         const escapeResult = this.escape();
         attacker.escapeAttempts = escapeCount - 1;
         if (escapeResult.success) {
+            attacker.playerStats.nEvasions++;
             attacker.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
             defender.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
             attacker.stats = combat.initialStats.attacker;
@@ -291,6 +299,8 @@ export class CombatService {
             if (winner && loser) {
                 const initialAttackerStats = combat.initialStats.attacker;
                 const initialDefenderStats = combat.initialStats.defender;
+                winner.playerStats.nVictories++;
+                loser.playerStats.nDefeats++;
 
                 winner.stats = initialAttackerStats;
                 loser.stats = initialDefenderStats;

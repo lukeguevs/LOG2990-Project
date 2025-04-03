@@ -64,7 +64,7 @@ describe('VsPopUpComponent', () => {
 
     describe('getter methods', () => {
         it('should return the correct background path', () => {
-            expect(component.backgroundPath).toBe('/assets/fire-background.gif');
+            expect(component.backgroundPath).toBe('../../../assets/fire-background.gif');
         });
     });
     describe('escape attempts handling', () => {

@@ -1,18 +1,21 @@
 import { Injectable } from '@angular/core';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { SocketService } from '@app/services/socket/socket.service';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
-import { CombatUpdate, NoMorePlayerPayload, Player } from '@common/interfaces';
-import { AlertService } from '@app/services/alert/alert.service';
-import { CombatResults, GameModes } from '@common/enums';
-import { TurnService } from '@app/services/turn/turn-service';
-import { LONGER_SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
+import { Router } from '@angular/router';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { AlertService } from '@app/services/alert/alert.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { SocketService } from '@app/services/socket/socket.service';
+import { TurnService } from '@app/services/turn/turn-service';
+import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
+import { CombatResults, GameModes } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatUpdate, GameStats, GlobalStats, Grid, NoMorePlayerPayload, Player } from '@common/interfaces';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+
 @Injectable({
     providedIn: 'root',
 })
 export class GameOverService {
+    gameStats: GameStats;
     private _isVictory: boolean = false;
     private _gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
     private _winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
@@ -20,6 +23,7 @@ export class GameOverService {
 
     constructor(
         private socketService: SocketService,
+        private router: Router,
         private alertService: AlertService,
         private turnService: TurnService,
         private activeGridService: ActiveGridService,
@@ -29,6 +33,13 @@ export class GameOverService {
     init() {
         this.listenForNoMorePlayers();
         this.listenForWinner();
+        this.listenForGameEnded();
+    }
+
+    cleanup() {
+        this.turnOffListeners();
+        this.resetGameOverState();
+        this._isVictory = false;
     }
 
     getGameOverStatus() {
@@ -39,7 +50,7 @@ export class GameOverService {
         return this._winnerSubject.asObservable();
     }
 
-    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
+    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player, roomId: string, grid: Grid) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
             this.noMorePlayers();
         }
@@ -53,6 +64,7 @@ export class GameOverService {
     turnOffListeners() {
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.NoMorePlayers);
+        this.socketService.off(ActiveGameEvents.GameEnded);
         this._destroy$.next();
         this._destroy$.complete();
     }
@@ -95,6 +107,10 @@ export class GameOverService {
     }
     private gameOver(winner: Player, currentPlayer: Player) {
         if (winner?.victories && winner.victories >= WINNING_CONDITION) {
+            this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
+                        roomId: this.activeGridService.roomId,
+                        grid: this.activeGridService.gridSubject.getValue(),
+                    });
             this._isVictory = true;
             if (currentPlayer.id === winner.id) {
                 this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
@@ -113,7 +129,24 @@ export class GameOverService {
         }, 1);
         return;
     }
+    private listenForGameEnded() {
+        this.socketService.on<GameStats>(ActiveGameEvents.GameEnded, (data) => {
+            this.gameStats = {
+                players: data.players || [],
+                globalStats: this.sanitizeGlobalStats(data.globalStats),
+            };
+            setTimeout(() => {
+                localStorage.setItem('gameStats', JSON.stringify(this.gameStats));
+                this.router.navigate(['/end']);
+            }, SNACKBAR_TIME);
+        });
+    }
+
     private handleGameEnd() {
+        this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
+                        roomId: this.activeGridService.roomId,
+                        grid: this.activeGridService.gridSubject.getValue(),
+                    });
         this.turnService.removeListeners();
         this.activeGridService.deselectPlayer();
         this.turnService.freezeTurn();
@@ -121,6 +154,17 @@ export class GameOverService {
             this.socketService.disconnect();
             this.resetGameOverState();
             this._isVictory = false;
-        }, LONGER_SNACKBAR_TIME);
+        }, SNACKBAR_TIME);
+    }
+    private sanitizeGlobalStats(globalStats?: Partial<GlobalStats>): GlobalStats {
+        return {
+            duration: globalStats?.duration || 0,
+            totalTurns: globalStats?.totalTurns || 0,
+            doorsUsed: globalStats?.doorsUsed || [],
+            doorsUsedPercent: globalStats?.doorsUsedPercent || 0,
+            tilesVisited: globalStats?.tilesVisited || [],
+            tilesVisitedPercentage: globalStats?.tilesVisitedPercentage || 0,
+            flagHolders: globalStats?.flagHolders || [],
+        };
     }
 }
