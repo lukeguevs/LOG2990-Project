@@ -65,14 +65,12 @@ export class LogService implements OnDestroy {
             this.addLog(this.createNewLog(`Combat initié par ${data.gameState?.players[0].name} avec ${data.gameState?.players[1].name}.`));
         });
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            console.log(data);
             this.handleCombatUpdate(data);
         });
 
-
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemPickedUp, (data) => {
             if (data.item?.id === ItemId.ITEM_FLAG) return;
-            const player = this._remainingPlayers.value.find((player) => player.id === data.playerId);
+            const player = this._remainingPlayers.value.find((playerToFind) => playerToFind.id === data.playerId);
             this.addLog(this.createNewLog(`${player?.name} a ramassé un item!`, player));
         });
 
@@ -146,8 +144,9 @@ export class LogService implements OnDestroy {
     }
 
     private escapeSucceeded(winner: Player, loser: Player, players: Player[]) {
-        if (this.playerService.player.id !== winner.id && this.playerService.player.id !== loser.id) return;
-        this.addLog(this.createNewLog(`${winner.name} tente de fuir ${loser.name}!`, players[0], players[1]));
+        if (this.playerService.player.id === winner.id || this.playerService.player.id === loser.id) {
+            this.addLog(this.createNewLog(`${winner.name} tente de fuir ${loser.name}!`, players[0], players[1]));
+        }
         this.addLog(this.createNewLog(`${winner.name} a fui ${loser.name}!`, players[0], players[1]));
     }
 
@@ -162,7 +161,7 @@ export class LogService implements OnDestroy {
 
         this.addLog(
             this.createNewLog(
-                `${attacker.name} a roulé un ${combat.finalDice ? combat.finalDice.attack : combat.diceAttack}, 
+                `${attacker.name} a roulé un ${combat.finalDice ? combat.finalDice.attack : combat.diceAttack},
                 ${defender.name} a roulé ${combat.finalDice ? combat.finalDice.defense : combat.diceDefense}`,
                 players[0],
                 players[1],
