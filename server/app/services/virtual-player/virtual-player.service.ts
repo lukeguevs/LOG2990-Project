@@ -21,7 +21,7 @@ import {
     VirtualSeek,
 } from '@app/services/virtual-player/virtual-player-utils';
 import { createItem } from '@common/shared-utils';
-import { EndGameService } from '@app/services/active-game/active-game.service';
+import { EndGameService } from '@app/services/active-game/end-game.service';
 
 @Injectable()
 export class VirtualPlayerService implements OnModuleInit {
@@ -199,9 +199,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private findNearestPath(sourcePlayer: Player, grid: Grid, targetPositions: Position[], speed: number): Path | undefined {
         if (!sourcePlayer.position || targetPositions.length === 0) return undefined;
-        let nearestPath: Path | undefined;
-        let shortestPathCost = Infinity;
-        let shortestPathLength = Infinity;
+        const paths: Path[] = [];
 
         for (const targetPosition of targetPositions) {
             for (const approachPosition of this.getAdjacentPositions(targetPosition)) {
@@ -212,15 +210,12 @@ export class VirtualPlayerService implements OnModuleInit {
                     { ...sourcePlayer, stats: { ...sourcePlayer.stats, speed } },
                     approachPosition,
                 );
-
-                if (pathResult.path && pathResult.path.cost <= shortestPathCost && pathResult.path.positions.length <= shortestPathLength) {
-                    shortestPathCost = pathResult.path.cost;
-                    shortestPathLength = pathResult.path.positions.length;
-                    nearestPath = pathResult.path;
+                if (pathResult && pathResult.path) {
+                    paths.push(pathResult.path);
                 }
             }
         }
-        return nearestPath;
+        return this.movementService.getBestPath(paths, []).path;
     }
 
     private async collectItem(gridInfo: GridInfo, itemPosition: Position, player: Player) {
@@ -273,8 +268,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[], isLookingForFlag?: boolean): Path | undefined {
         if (!player.position || targetPositions.length === 0) return undefined;
-        let bestPath: Path | undefined;
-        let lowestCost = Infinity;
+        const paths: Path[] = [];
         for (const target of targetPositions) {
             const pathResult = this.movementService.findPaths(
                 grid,
@@ -287,12 +281,11 @@ export class VirtualPlayerService implements OnModuleInit {
                 },
                 target,
             );
-            if (pathResult.path && pathResult.path.cost < lowestCost) {
-                lowestCost = pathResult.path.cost;
-                bestPath = pathResult.path;
+            if (pathResult && pathResult.path) {
+                paths.push(pathResult.path);
             }
         }
-        return bestPath;
+        return this.movementService.getBestPath(paths, []).path;
     }
 
     private async seekPlayers(offensiveSeek: VirtualSeek, speed: number = Infinity) {
@@ -342,7 +335,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private async moveVirtualPlayer(virtualPath: VirtualPath) {
         const room = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId);
-        const playerRef = room?.players.find((currentPlayer) => currentPlayer.id === virtualPath.player.id);
+        const playerRef = this.getPlayerRef(virtualPath.player.id, virtualPath.gridInfo.roomId);
         for (const nextPosition of virtualPath.path.positions) {
             await this.movementService.delay(MOVEMENT_DELAY);
             const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
@@ -364,7 +357,7 @@ export class VirtualPlayerService implements OnModuleInit {
             if (!this.canAffordMovement(virtualPath.player, virtualPath.gridInfo.grid, nextPosition)) {
                 break;
             }
-            this.endGameService.setTilesVisitedPercentage(room, playerRef, nextPosition, virtualPath.gridInfo.grid);
+            this.endGameService.setTilesVisitedPercentage(room, playerRef, nextPosition);
             if (virtualPath.player.position !== nextPosition) {
                 this.movementService.decreaseSpeed(virtualPath.player, virtualPath.gridInfo.grid, nextPosition);
             }
@@ -569,5 +562,9 @@ export class VirtualPlayerService implements OnModuleInit {
                 }
             }
         }
+    }
+    private getPlayerRef(playerId: string, roomId: string) {
+        const room = this.gameRoomService.rooms.get(roomId);
+        return room?.players.find((currentPlayer) => currentPlayer.id === playerId);
     }
 }

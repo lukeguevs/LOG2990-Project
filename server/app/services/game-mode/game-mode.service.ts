@@ -10,6 +10,9 @@ export class GameModeService {
         const room = this.gameRoomService.rooms.get(payload.roomId);
         if (room) {
             room.flagHolderId = payload.flagHolderId;
+            if (!room.globalStats.flagHolders.some((id) => id === payload.flagHolderId)) {
+                room.globalStats.flagHolders.push(payload.flagHolderId);
+            }
             return room.players.find((player) => player.id === payload.flagHolderId);
         }
     }
