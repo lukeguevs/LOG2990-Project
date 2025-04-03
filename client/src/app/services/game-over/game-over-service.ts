@@ -52,9 +52,13 @@ export class GameOverService {
                 this._isVictory = true;
                 this.turnService.removeListeners();
                 if (currentPlayer.id === winner.id) {
-                    setTimeout(() => { this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!')}, SNACKBAR_TIME);
+                    setTimeout(() => {
+                        this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+                    }, SNACKBAR_TIME);
                 } else {
-                    setTimeout(() => { this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`)}, SNACKBAR_TIME);
+                    setTimeout(() => {
+                        this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
+                    }, SNACKBAR_TIME);
                 }
                 this.activeGridService.deselectPlayer();
                 this.turnService.freezeTurn();

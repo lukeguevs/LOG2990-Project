@@ -20,14 +20,25 @@ import { combineLatest, Subscription } from 'rxjs';
 import { TimeService } from '@app/services/time/time.service';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { ActionService } from '@app/services/action/action.service';
-import { TurnService } from '@app/services/turn/turn-service'
-import { ChatService } from '@app/services/chat/chat.service'
+import { TurnService } from '@app/services/turn/turn-service';
+import { ChatService } from '@app/services/chat/chat.service';
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
     styleUrls: ['./active-game-page.component.scss'],
     imports: [ActiveGridComponent, LogChatComponent, TimerComponent, PlayerPanelComponent, PlayerListComponent, VsPopUpComponent, GameInfoComponent],
-    providers: [ChatService, ActionService, CombatService, TimeService, TurnService, ActiveGridService, GameOverService, DebugService, PlayerMovementService, LogService],
+    providers: [
+        ChatService,
+        ActionService,
+        CombatService,
+        TimeService,
+        TurnService,
+        ActiveGridService,
+        GameOverService,
+        DebugService,
+        PlayerMovementService,
+        LogService,
+    ],
 
     standalone: true,
 })
