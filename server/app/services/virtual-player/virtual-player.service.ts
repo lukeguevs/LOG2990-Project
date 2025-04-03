@@ -222,8 +222,7 @@ export class VirtualPlayerService implements OnModuleInit {
         if (!player.position) return;
 
         await this.movementService.delay(TAKE_ITEM_DELAY);
-        const playerRef = this.getPlayerRef(player.id, gridInfo.roomId);
-        playerRef.playerStats.nItemsCollected = (playerRef.playerStats.nItemsCollected ?? 0) + 1;
+
         if (gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.FLAG)) {
             this.gameModeService.flagTaken({ roomId: gridInfo.roomId, flagHolderId: player.id });
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
@@ -365,6 +364,7 @@ export class VirtualPlayerService implements OnModuleInit {
             this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, nextPosition);
             virtualPath.player.position = nextPosition;
             if (nextCell.item?.name && !nextCell.item.name.includes(ItemTypes.STARTING_POINT)) {
+                playerRef.playerStats.nItemsCollected = (playerRef.playerStats.nItemsCollected ?? 0) + 1;
                 await this.collectItem(virtualPath.gridInfo, virtualPath.player.position, virtualPath.player);
             }
             const flagHolderId = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId)?.flagHolderId;

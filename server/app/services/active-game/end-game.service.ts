@@ -6,21 +6,21 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class EndGameService {
-    setGlobalStats(grid: Grid, room: RoomData) {
-        const totalDoors = this.findTotalDoors(grid);
+    setGlobalStats(room: RoomData) {
+        const totalDoors = this.findTotalDoors(room.map);
         if (totalDoors > 0) room.globalStats.doorsUsedPercent = (room.globalStats.doorsUsed.length / totalDoors) * FULL_PERCENT;
         room.globalStats.duration = this.getDuration(room);
     }
 
-    setTilesVisitedPercentage(room: RoomData, movingPlayer: Player, nextPosition: Position, grid: Grid) {
-        const totalValidTiles = this.getTotalValidTiles(grid);
+    setTilesVisitedPercentage(room: RoomData, movingPlayer: Player, nextPosition: Position) {
+        const totalValidTiles = this.getTotalValidTiles(room.map);
 
         if (!room || !movingPlayer) return;
 
         if (!movingPlayer.playerStats.tilesVisited.some((tile) => tile.x === nextPosition.x && tile.y === nextPosition.y)) {
             movingPlayer.playerStats.tilesVisited.push(nextPosition);
 
-            if (grid) {
+            if (room.map) {
                 const percentage = (movingPlayer.playerStats.tilesVisited.length / totalValidTiles) * FULL_PERCENT;
                 movingPlayer.playerStats.tilesVisitedPercentage = parseFloat(percentage.toFixed(2));
             }
@@ -28,7 +28,7 @@ export class EndGameService {
         if (!room.globalStats.tilesVisited.some((tile) => tile.x === nextPosition.x && tile.y === nextPosition.y)) {
             room.globalStats.tilesVisited.push(nextPosition);
 
-            if (grid) {
+            if (room.map) {
                 const percentage = (room.globalStats.tilesVisited.length / totalValidTiles) * FULL_PERCENT;
                 room.globalStats.tilesVisitedPercentage = parseFloat(percentage.toFixed(2));
             }

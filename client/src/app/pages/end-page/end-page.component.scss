@@ -24,12 +24,16 @@ table {
 }
   
 th, td {
+    display: flex;
     width: 10%;
-    height: auto;
+    height: 5vmin;
     color: white;
     border: solid #ddd;
     padding: 1vmin;
     vertical-align: middle;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
 }
   
 th {
@@ -40,6 +44,13 @@ th {
 th:hover {
     cursor: pointer;
     background-color: #505050;
+}
+
+.header-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
 }
 
 td {
