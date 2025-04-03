@@ -214,7 +214,7 @@ export class CombatService {
         const diceEffect = this.itemService.applyDiceEffect(roomId, attacker.id, combat.initialStats.attacker.attack);
         const effectiveDefense = defender.stats.defense > BASE_STAT ? BASE_STAT : defender.stats.defense;
         let diceAttackValue = this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
-        if (diceEffect) {
+        if (diceEffect && !isDebug) {
             diceAttackValue = diceEffect;
         }
         const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);
