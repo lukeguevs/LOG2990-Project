@@ -9,6 +9,8 @@ import { GAME_DATA } from '@common/constants.spec';
 import { GameSizes, ItemId, TileTypes } from '@common/enums';
 import { BehaviorSubject } from 'rxjs';
 import { GameGridComponent } from './game-grid.component';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
@@ -44,6 +46,7 @@ describe('GameGridComponent', () => {
                 { provide: GridService, useValue: gridServiceSpyObj },
                 { provide: AlertService, useValue: alertSpyObj },
                 { provide: Router, useValue: routerSpyObj },
+                provideHttpClient(), provideHttpClientTesting(),
             ],
         }).compileComponents();
 

@@ -70,6 +70,7 @@ describe('ActiveGamePageComponent', () => {
             'handleGameOver',
             'init',
             'turnOffListeners',
+            'cleanup',
         ]);
         mockGameOverService.getGameOverStatus.and.returnValue(gameOverStatusSubject.asObservable());
         mockGameOverService.getWinner.and.returnValue(winnerSubject.asObservable());
@@ -123,6 +124,19 @@ describe('ActiveGamePageComponent', () => {
         component['vsPopUpComponent'] = mockVsPopUp as VsPopUpComponent;
 
         fixture.detectChanges();
+    });
+
+    afterEach(() => {
+        currentTurnSubject.complete();
+        blockPlayingSubject.complete();
+        gameOverStatusSubject.complete();
+        winnerSubject.complete();
+        onCombatStartSubject.complete();
+        onCombatEndedSubject.complete();
+        hasActionLeftSubject.complete();
+        gridSubject.complete();
+
+        fixture.destroy();
     });
 
     it('should create', () => {

@@ -4,6 +4,8 @@ import { GAME_DATA } from '@common/constants.spec';
 import { ItemId, ItemTypes, TileTypes } from '@common/enums';
 import { take } from 'rxjs';
 import { GridService } from '@app/services/grid-service/grid-service.service';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('GridService', () => {
     let service: GridService;
@@ -24,7 +26,7 @@ describe('GridService', () => {
         ]);
 
         TestBed.configureTestingModule({
-            providers: [GridService, { provide: DragDropService, useValue: spy }],
+            providers: [GridService, { provide: DragDropService, useValue: spy }, provideHttpClient(), provideHttpClientTesting()],
         });
 
         service = TestBed.inject(GridService);

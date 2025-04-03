@@ -117,7 +117,10 @@ describe('LoadingPageComponent', () => {
                 { id: '1', name: 'Simon' },
                 { id: '2', name: 'Nicolas' },
             ] as Player[],
-            selectedAvatars: ['Archer', 'Cubic'],
+            selectedAvatars: new Map<string, string>([
+                ['player1', 'Archer'],
+                ['player2', 'Cubic']
+            ]),
             isLocked: true,
         };
 

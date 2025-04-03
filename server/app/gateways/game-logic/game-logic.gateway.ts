@@ -1,8 +1,10 @@
+import { EndGameService } from '@app/services/active-game/active-game.service';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { MOVEMENT_DELAY } from '@common/constants';
+import { Grid } from '@common/interfaces';
 import { BoardCell, CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Directions, ItemId, ItemTypes, CombatResults } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
@@ -26,6 +28,7 @@ export class GameLogicGateway {
         private movementService: MovementService,
         private gameModeService: GameModeService,
         private turnService: TurnService,
+        private endGameService: EndGameService,
         private virtualPlayerService: VirtualPlayerService,
         private itemGateway: ItemGateway,
     ) {}
@@ -92,6 +95,12 @@ export class GameLogicGateway {
 
     @SubscribeMessage(ActiveGameEvents.ToggledDoor)
     handleDoorToggle(@MessageBody() data: ToggleDoor) {
+        const room = this.gameRoomService.rooms.get(data.roomId);
+
+        if (!room.globalStats.doorsUsed.some((tile) => tile.x === data.position.x && tile.y === data.position.y)) {
+            room.globalStats.doorsUsed.push(data.position);
+        }
+
         data.player = this.gameRoomService.rooms.get(data.roomId).currentTurn;
         this.server.to(data.roomId).emit(ActiveGameEvents.DoorUpdate, data);
     }
@@ -99,45 +108,57 @@ export class GameLogicGateway {
     @SubscribeMessage(ActiveGameEvents.MovePlayer)
     async handleMovePlayer(@MessageBody() data: MovePlayer) {
         const movingPlayer = data.player;
+        let playerInRoom;
         let nextPosition;
 
         this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
 
         for (let i = 0; i < data.path.positions.length; i++) {
+            const room = this.gameRoomService.rooms.get(data.roomId);
+            if (!room) return;
+            playerInRoom = room.players.find((player) => player.id === movingPlayer.id);
+
             nextPosition = data.path.positions[i];
+            const tile = data.grid.board[nextPosition.x][nextPosition.y];
             const prevPosition = i > 0 ? data.path.positions[i - 1] : movingPlayer.position;
             movingPlayer.position = prevPosition;
-
-            if (!nextPosition || !prevPosition) return;
 
             if (nextPosition.x > prevPosition.x) movingPlayer.lastDirection = Directions.RIGHT;
             else if (nextPosition.x < prevPosition.x) movingPlayer.lastDirection = Directions.LEFT;
 
-            const tile = data.grid.board[nextPosition.x][nextPosition.y];
-
             await this.movementService.delay(MOVEMENT_DELAY);
 
-            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
-                player: movingPlayer,
-                nextPosition,
-            });
+            if (!room || !playerInRoom) {
+                this.server.to(data.roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: movingPlayer.id });
+                break;
+            }
+
+            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
+
+            this.endGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition, data.grid);
 
             movingPlayer.position = nextPosition;
+
             if (!data.isRightClick) {
                 this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
             }
+
             if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
-                const room = this.gameRoomService.rooms.get(data.roomId);
-                const player = room.players.find((p) => p.id === data.player.id);
-                const item = createItem(tile.item.name as ItemId, tile.item.description);
-                if (!player.inventory) {
-                    player.inventory = [];
+                if (tile.item.name.includes(ItemTypes.FLAG)) {
+                    if (!room.globalStats.flagHolders.some((id) => id === playerInRoom.id)) {
+                        room.globalStats.flagHolders.push(playerInRoom.id);
+                    }
                 }
-                player.inventory.push(item);
+                const item = createItem(tile.item.name as ItemId, tile.item.description);
+                if (!playerInRoom.inventory) {
+                    playerInRoom.inventory = [];
+                }
+                playerInRoom.inventory.push(item);
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
                     player: movingPlayer,
                     nextPosition: movingPlayer.position,
                 });
+                playerInRoom.playerStats.nItemsCollected++;
                 break;
             }
             const winningTeam = this.gameModeService.checkFlagCaptured(data.roomId, movingPlayer);
@@ -147,7 +168,6 @@ export class GameLogicGateway {
             }
         }
 
-        const playerInRoom = this.gameRoomService.getPlayers(data.roomId).find((player) => player.id === movingPlayer.id);
         if (playerInRoom) {
             playerInRoom.position = nextPosition;
         }
@@ -157,6 +177,9 @@ export class GameLogicGateway {
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)
     handleEndTurn(@MessageBody() data: SocketPayload) {
+        const room = this.gameRoomService.rooms.get(data.roomId);
+        if (!room) return;
+
         const currentPlayer = this.turnService.nextTurn(data.roomId);
         if (!currentPlayer) {
             Logger.warn(`No active player found for room ${data.roomId}`);
@@ -166,7 +189,21 @@ export class GameLogicGateway {
             this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
             this.virtualPlayerService.turnAction(data.roomId, currentPlayer);
         }
+        room.globalStats.totalTurns++;
         this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
+    }
+
+    @SubscribeMessage(ActiveGameEvents.FetchStats)
+    handleEndGame(@MessageBody() data: { roomId: string; grid: Grid }) {
+        const room = this.gameRoomService.rooms.get(data.roomId);
+        if (!room) return;
+
+        const players = room.players;
+        const allPlayers = room.disconnectedPlayers?.length > 0 ? [...players, ...room.disconnectedPlayers] : [...players];
+
+        this.endGameService.setGlobalStats(data.grid, room);
+
+        this.server.to(data.roomId).emit(ActiveGameEvents.GameEnded, { players: allPlayers, globalStats: room.globalStats });
     }
 
     @SubscribeMessage(ActiveGameEvents.MapRequest)
