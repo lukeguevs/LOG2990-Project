@@ -205,7 +205,6 @@ export class GameLogicGateway {
         const players = room.players;
         const allPlayers = room.disconnectedPlayers?.length > 0 ? [...players, ...room.disconnectedPlayers] : [...players];
 
-        this.endGameService.setPlayersStats(allPlayers);
         this.endGameService.setGlobalStats(room);
 
         this.server.to(data.roomId).emit(ActiveGameEvents.GameEnded, { players: allPlayers, globalStats: room.globalStats });

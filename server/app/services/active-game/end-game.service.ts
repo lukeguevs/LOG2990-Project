@@ -6,12 +6,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class EndGameService {
-    setPlayersStats(allPlayers: Player[]) {
-        for (let player of allPlayers) {
-            player.playerStats.nVictories = player.victories;
-        }
-    }
-
     setGlobalStats(room: RoomData) {
         const totalDoors = this.findTotalDoors(room.map);
         if (totalDoors > 0) room.globalStats.doorsUsedPercent = (room.globalStats.doorsUsed.length / totalDoors) * FULL_PERCENT;
