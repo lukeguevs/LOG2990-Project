@@ -10,9 +10,9 @@ import { CombatResults, GameModes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Grid, Player } from '@common/interfaces';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { GameModeService } from '../game-mode/game-mode.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
-import { SNACKBAR_TIME } from '@common/constants';
+import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 
 describe('GameOverService', () => {
     let service: GameOverService;
@@ -28,8 +28,6 @@ describe('GameOverService', () => {
     let socketEventSubject: Subject<any>;
 
     const MOCK_PLAYER: Player = { id: 'player1', name: 'Player 1', victories: 3, isHost: false, position: { x: 0, y: 0 } };
-    const MOCK_GRID = {} as Grid;
-    const MOCK_ROOM_ID = '1234';
 
     beforeEach(() => {
         gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
@@ -45,13 +43,13 @@ describe('GameOverService', () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation', 'events', 'createUrlTree', 'serializeUrl']);
         mockGameModeService = jasmine.createSpyObj('GameModeService', [], {
             gameMode: GameModes.CLASSIC,
-            winningTeamSubject: new BehaviorSubject<Player[]>([])
+            winningTeamSubject: new BehaviorSubject<Player[]>([]),
         });
         mockActiveGridService = jasmine.createSpyObj('ActiveGridService', ['deselectPlayer'], {
             roomId: 'room1',
-            gridSubject: new BehaviorSubject<Grid>({} as Grid)
+            gridSubject: new BehaviorSubject<Grid>({} as Grid),
         });
-        
+
         mockSocketService.on.and.callFake((event, callback) => socketEventSubject.subscribe(callback));
 
         TestBed.configureTestingModule({
@@ -116,34 +114,12 @@ describe('GameOverService', () => {
         socketEventSubject.next({ player: MOCK_PLAYERS[0] });
 
         gameOverSubject.next(ActiveGameEvents.NoMorePlayers);
-        service.handleGameOver(ActiveGameEvents.NoMorePlayers, undefined, MOCK_PLAYERS[0], MOCK_ROOM_ID, MOCK_GRID);
+        service.handleGameOver(ActiveGameEvents.NoMorePlayers, undefined, MOCK_PLAYERS[0]);
 
         expect(mockSocketService.disconnect).toHaveBeenCalled();
         tick(1);
 
         expect(mockAlertService.alert).toHaveBeenCalledWith('Vous avez été déconnecté, vous étiez le dernier joueur!');
-    }));
-
-    it('should handle "GameOver" event and announce winner', fakeAsync(() => {
-        MOCK_PLAYERS[0].victories = 3;
-        service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[0], MOCK_PLAYERS[0], MOCK_ROOM_ID, MOCK_GRID);
-        
-        expect(mockAlertService.announceWinner).not.toHaveBeenCalled();
-        
-        tick(SNACKBAR_TIME - 1);
-        expect(mockAlertService.announceWinner).not.toHaveBeenCalled();
-        
-        tick(1);
-        expect(mockAlertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNÉ!!!');
-    }));
-    
-    it('should announce winner with other player winning', fakeAsync(() => {
-        service.handleGameOver(ActiveGameEvents.CombatUpdate, MOCK_PLAYERS[1], MOCK_PLAYERS[0], MOCK_ROOM_ID, MOCK_GRID);
-        
-        expect(mockAlertService.announceWinner).not.toHaveBeenCalled();
-        
-        tick(SNACKBAR_TIME);
-        expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, le gagnant est: Player 2!');
     }));
 
     it('should handle "NoMorePlayers" event and update state', () => {
@@ -159,7 +135,7 @@ describe('GameOverService', () => {
     it('should not process game over if _isVictory is true', () => {
         service['_isVictory'] = true;
 
-        service.handleGameOver(ActiveGameEvents.NoMorePlayers, undefined, MOCK_PLAYER, MOCK_ROOM_ID, MOCK_GRID);
+        service.handleGameOver(ActiveGameEvents.NoMorePlayers, undefined, MOCK_PLAYER);
 
         expect(mockSocketService.disconnect).not.toHaveBeenCalled();
         expect(mockAlertService.alert).not.toHaveBeenCalled();
@@ -190,7 +166,6 @@ describe('GameOverService', () => {
     describe('listenForGameEnded', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let mockGameStats: any;
-        const SNACKBAR_TIME = 3000;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let gameEndedCallback: (data: any) => void;
 
@@ -237,6 +212,15 @@ describe('GameOverService', () => {
             expect(storedStats).toBeTruthy();
             expect(mockRouter.navigate).toHaveBeenCalledWith(['/end']);
         });
+        it('should call gameOver when CombatUpdate event with winner is provided', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const gameOverSpy = spyOn(service as any, 'gameOver');
+            const winner: Player = MOCK_PLAYERS[0];
+            winner.victories = WINNING_CONDITION;
+            const currentPlayer = MOCK_PLAYERS[0];
+            service.handleGameOver(ActiveGameEvents.CombatUpdate, winner, currentPlayer);
+            expect(gameOverSpy).toHaveBeenCalledOnceWith(winner, currentPlayer);
+        });
     });
 
     describe('cleanup', () => {
@@ -275,5 +259,66 @@ describe('GameOverService', () => {
             expect(service['_gameOverSubject'].value).toBeUndefined();
             expect(service['_winnerSubject'].value).toBeUndefined();
         });
+    });
+    describe('Team Mode Winner Announcement', () => {
+        beforeEach(() => {
+            Object.defineProperty(mockTurnService, 'playerId', {
+                get: () => MOCK_PLAYERS[0].id,
+            });
+            Object.defineProperty(mockGameModeService, 'gameMode', {
+                get: () => GameModes.CTF,
+            });
+            service.init();
+        });
+
+        it('should announce victory when current player is in winning team', () => {
+            mockGameModeService.winningTeamSubject.next(MOCK_PLAYERS);
+
+            expect(mockAlertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNÉ!!!');
+            expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.FetchStats, {
+                roomId: mockActiveGridService.roomId,
+                grid: mockActiveGridService.gridSubject.value,
+            });
+        });
+
+        it('should announce single winner when one player wins', () => {
+            mockGameModeService.winningTeamSubject.next([MOCK_PLAYERS[1]]);
+
+            expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, le gagnant est: Player 2');
+        });
+        it('should announce winners when one team wins', () => {
+            mockGameModeService.winningTeamSubject.next([MOCK_PLAYERS[1], MOCK_PLAYERS[2]]);
+
+            expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, les gagnants sont: Player 2, Player 3' );
+        });
+
+        it('should not announce anything for empty team', () => {
+            mockGameModeService.winningTeamSubject.next([]);
+            expect(mockAlertService.announceWinner).not.toHaveBeenCalled();
+        });
+    });
+    it('should handle victory when player meets winning condition (current player wins)', () => {
+        const winningPlayer = MOCK_PLAYERS[0];
+        winningPlayer.victories = WINNING_CONDITION;
+        service['gameOver'](winningPlayer, winningPlayer);
+
+        expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.FetchStats, {
+            roomId: mockActiveGridService.roomId,
+            grid: mockActiveGridService.gridSubject.value,
+        });
+        expect(service['_isVictory']).toBeTrue();
+        expect(mockAlertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNÉ!!!');
+    });
+    it('should handle victory when  other player meets winning condition (current player wins)', () => {
+        const winningPlayer = MOCK_PLAYERS[0];
+        winningPlayer.victories = WINNING_CONDITION;
+        service['gameOver'](winningPlayer, MOCK_PLAYERS[1]);
+
+        expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.FetchStats, {
+            roomId: mockActiveGridService.roomId,
+            grid: mockActiveGridService.gridSubject.value,
+        });
+        expect(service['_isVictory']).toBeTrue();
+        expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, le gagnant est: Player 1!');
     });
 });

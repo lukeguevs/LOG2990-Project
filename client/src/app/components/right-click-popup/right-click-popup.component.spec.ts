@@ -6,7 +6,7 @@ import { RightClickPopupComponent } from './right-click-popup.component';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { Subject } from 'rxjs';
 
-fdescribe('RightClickPopupComponent', () => {
+describe('RightClickPopupComponent', () => {
     let component: RightClickPopupComponent;
     let fixture: ComponentFixture<RightClickPopupComponent>;
     let mockPlayer = { ...MOCK_PLAYERS[0] };
