@@ -12,13 +12,14 @@ import { Grid, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-active-grid',
     standalone: true,
     templateUrl: './active-grid.component.html',
     styleUrls: ['./active-grid.component.scss'],
-    imports: [NgStyle, CommonModule],
+    imports: [NgStyle, CommonModule, MatTooltipModule],
 })
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();

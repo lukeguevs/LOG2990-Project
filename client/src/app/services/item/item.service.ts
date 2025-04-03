@@ -1,12 +1,13 @@
 import { EventEmitter, Injectable, OnDestroy } from '@angular/core';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { ADJACENT_POSITIONS, EXTENDED_DIRECTIONS, GROUPED_ITEMS, ITEM_VALID_TERRAINS } from '@common/constants';
+import { GROUPED_ITEMS } from '@common/constants';
 import { CombatResults, GameModes, GameSizes, ItemCategory, ItemCounts, ItemId, ItemTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { BoardCell, CombatUpdate, GameDisconnect, Grid, Item, ItemsDropped, ItemUpdate, Player, Section } from '@common/interfaces';
-import { createItem } from '@common/shared-utils';
+import { CombatUpdate, GameDisconnect, Grid, Item, ItemsDropped, ItemUpdate, Player, Section } from '@common/interfaces';
+import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
 import { Position } from '@common/types';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Injectable({
     providedIn: 'root',
@@ -19,6 +20,7 @@ export class ItemService implements OnDestroy {
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
+        private gameModeService: GameModeService,
     ) {}
 
     get mapSize(): number {
@@ -47,7 +49,7 @@ export class ItemService implements OnDestroy {
 
     ngOnDestroy() {
         this.socketService.off(ActiveGameEvents.ItemUpdate);
-        this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
+        this.socketService.off(ActiveGameEvents.ItemPickedUp);
         this.socketService.off(ActiveGameEvents.PlayerDisconnect);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
     }
@@ -107,13 +109,15 @@ export class ItemService implements OnDestroy {
     }
 
     onItemPickedUp(grid: Grid) {
-        this.socketService.on<ItemUpdate>(ActiveGameEvents.PlayerStoppedMoving, (data) => {
+        this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemPickedUp, (data) => {
             const itemPosition = data.itemPosition;
             if (itemPosition && !grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.STARTING_POINT)) {
+                console.log(data);
                 if (this.playerService.player.id === data.playerId) {
                     this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }
                 grid.board[itemPosition.x][itemPosition.y].item.name = '';
+                grid.board[itemPosition.x][itemPosition.y].item.description = '';
             }
         });
     }
@@ -124,24 +128,24 @@ export class ItemService implements OnDestroy {
                 const loser = data.gameState?.players[1] as Player;
                 const loserPosition = loser.position as Position;
                 const inventory = loser.inventory as Item[];
-                if(loser.id === this.playerService.player.id){
+                if (loser.id === this.playerService.player.id) {
                     if (loser.inventory && loser.inventory?.length !== 0) {
-                        const availablePositions = this.findAvailableTerrainForItem(loserPosition, grid.board);
+                        const availablePositions = findAvailableTerrainForItem(loserPosition, grid.board);
                         this.socketService.sendMessage<ItemsDropped>(ActiveGameEvents.ItemsDropped, {
                             roomId: this.playerService.roomId,
-                            inventory: inventory,
+                            inventory,
                             positions: availablePositions,
                         });
                     }
 
                     if (loser.id === this.playerService.player.id) {
-                        this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
+                        if (this.gameModeService.flagHolder?.id === this.playerService.player.id)
+                            this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
                         this.playerService.updateInventory([]);
                         this.playerService.player.inventory = [];
                     }
                     this.resetInventory(loser.id);
                 }
-                    
             }
         });
     }
@@ -149,16 +153,16 @@ export class ItemService implements OnDestroy {
     onPlayerDisconnect(grid: Grid) {
         this.socketService.on<GameDisconnect>(ActiveGameEvents.PlayerDisconnect, (data) => {
             const disconnectedPlayerId = data.playerId;
-            const availablePositions = this.findAvailableTerrainForItem(data.itemInformation?.position as Position, grid.board);
+            const availablePositions = findAvailableTerrainForItem(data.itemInformation?.position as Position, grid.board);
             const inventory = data.itemInformation?.inventory as Item[];
             this.socketService.sendMessage<ItemsDropped>(ActiveGameEvents.ItemsDropped, {
-                    roomId: data.roomId,
-                    inventory:inventory,
-                    positions:availablePositions,
-                }
-            );
+                roomId: data.roomId,
+                inventory,
+                positions: availablePositions,
+            });
             if (disconnectedPlayerId === this.playerService.player.id) {
-                this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
+                if (this.gameModeService.flagHolder?.id === this.playerService.player.id)
+                    this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
                 this.playerService.updateInventory([]);
                 this.playerService.player.inventory = [];
             }
@@ -169,29 +173,6 @@ export class ItemService implements OnDestroy {
         this.socketService.on<ItemsDropped>(ActiveGameEvents.ItemsDropped, (data) => {
             this.dropItemsOnGrid(data.positions, data.inventory, grid);
         });
-    }
-
-    findAvailableTerrainForItem(position: Position, map: BoardCell[][]): Position[] {
-        const availablePositions: Position[] = [];
-        for (const dir of ADJACENT_POSITIONS) {
-            const newX = position.x + dir.x;
-            const newY = position.y + dir.y;
-
-            if (this.isValidPosition({ x: newX, y: newY }, map)) {
-                availablePositions.push({ x: newX, y: newY });
-            }
-        }
-        for (const dir of EXTENDED_DIRECTIONS) {
-            if (availablePositions.length >= 2) break;
-
-            const newX = position.x + dir.x;
-            const newY = position.y + dir.y;
-
-            if (this.isValidPosition({ x: newX, y: newY }, map)) {
-                availablePositions.push({ x: newX, y: newY });
-            }
-        }
-        return this.shuffleArray(availablePositions);
     }
 
     filterItemsByMapSize(items: Item[][]): Item[][] {
@@ -253,13 +234,6 @@ export class ItemService implements OnDestroy {
             });
         });
     }
-    private shuffleArray<T>(array: T[]): T[] {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
-        }
-        return array;
-    }
 
     private dropItemsOnGrid(positions: Position[], inventory: Item[], grid: Grid): void {
         const maxItemsToDrop = Math.min(positions.length, inventory.length ?? 0, 2);
@@ -275,17 +249,5 @@ export class ItemService implements OnDestroy {
                 }
             }
         }
-    }
-
-    private isValidPosition(position: Position, map: BoardCell[][]): boolean {
-        return (
-            position.x >= 0 &&
-            position.x < map.length &&
-            position.y >= 0 &&
-            position.y < map[0].length &&
-            ITEM_VALID_TERRAINS.has(map[position.x][position.y].tile) &&
-            map[position.x][position.y].item.name === '' &&
-            !map[position.x][position.y].player
-        );
     }
 }

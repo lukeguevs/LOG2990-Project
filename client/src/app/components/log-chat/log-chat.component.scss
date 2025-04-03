@@ -73,24 +73,6 @@
     scroll-behavior: smooth;
 }
 
-
-.logs-container::-webkit-scrollbar {
-    width: 1vmin ;
-}
-.logs-container::-webkit-scrollbar-track {
-    background-color: #222 !important;
-}
-
-.logs-container::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, #ff8c00, #ff0004); 
-    border-radius: 4px; 
-}
-
-.logs-container::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(to bottom, #ff4500, #ff0055);
-    transform: scale(1.1);
-}
-
 .log {
     color: white;
     margin-bottom: 1vmin;

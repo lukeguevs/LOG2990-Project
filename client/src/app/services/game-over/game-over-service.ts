@@ -8,7 +8,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 import { CombatResults, GameModes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, GameStats, GlobalStats, Grid, NoMorePlayerPayload, Player } from '@common/interfaces';
+import { CombatUpdate, GameStats, GlobalStats, NoMorePlayerPayload, Player } from '@common/interfaces';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 
 @Injectable({
@@ -50,37 +50,14 @@ export class GameOverService {
         return this._winnerSubject.asObservable();
     }
 
-    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player, roomId: string, grid: Grid) {
+    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
-            if (this._isVictory) return;
-            this.resetGameOverState();
-            this.socketService.disconnect();
-            setTimeout(() => {
-                this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
-            }, 1);
+            this.noMorePlayers();
             return;
         }
 
-        if (isGameOver === ActiveGameEvents.CombatUpdate && winner?.victories) {
-            if (winner.victories >= WINNING_CONDITION) {
-                this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
-                    roomId,
-                    grid,
-                });
-                this._isVictory = true;
-                this.turnService.removeListeners();
-                if (currentPlayer.id === winner.id) {
-                    setTimeout(() => {
-                        this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
-                    }, SNACKBAR_TIME);
-                } else {
-                    setTimeout(() => {
-                        this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
-                    }, SNACKBAR_TIME);
-                }
-                this.activeGridService.deselectPlayer();
-                this.turnService.freezeTurn();
-            }
+        if (isGameOver === ActiveGameEvents.CombatUpdate && winner) {
+            this.gameOver(winner, currentPlayer);
             return;
         }
     }
@@ -120,20 +97,39 @@ export class GameOverService {
                         this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
                     } else {
                         const winners = team.map((player) => player.name).join(', ');
-                        this.alertService.announceWinner(`Les gagnants sont: ${winners}`);
+                        this.alertService.announceWinner(
+                            team.length === 1 ? `Partie terminée, le gagnant est: ${winners}` : `Partie terminée, les gagnants sont: ${winners}`,
+                        );
                     }
-                    this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
-                        roomId: this.activeGridService.roomId,
-                        grid: this.activeGridService.gridSubject.getValue(),
-                    });
-                    this.turnService.removeListeners();
-                    this.activeGridService.deselectPlayer();
-                    this.turnService.freezeTurn();
+                    this.handleGameEnd();
                 }
             });
         }
     }
-
+    private gameOver(winner: Player, currentPlayer: Player) {
+        if (winner?.victories && winner.victories >= WINNING_CONDITION) {
+            this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
+                roomId: this.activeGridService.roomId,
+                grid: this.activeGridService.gridSubject.getValue(),
+            });
+            this._isVictory = true;
+            if (currentPlayer.id === winner.id) {
+                this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+            } else {
+                this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
+            }
+            this.handleGameEnd();
+        }
+    }
+    private noMorePlayers() {
+        if (this._isVictory) return;
+        this.resetGameOverState();
+        this.socketService.disconnect();
+        setTimeout(() => {
+            this.alertService.alert('Vous avez été déconnecté, vous étiez le dernier joueur!');
+        }, 1);
+        return;
+    }
     private listenForGameEnded() {
         this.socketService.on<GameStats>(ActiveGameEvents.GameEnded, (data) => {
             this.gameStats = {
@@ -145,6 +141,16 @@ export class GameOverService {
                 this.router.navigate(['/end']);
             }, SNACKBAR_TIME);
         });
+    }
+
+    private handleGameEnd() {
+        this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
+            roomId: this.activeGridService.roomId,
+            grid: this.activeGridService.gridSubject.getValue(),
+        });
+        this.turnService.removeListeners();
+        this.activeGridService.deselectPlayer();
+        this.turnService.freezeTurn();
     }
 
     private sanitizeGlobalStats(globalStats?: Partial<GlobalStats>): GlobalStats {

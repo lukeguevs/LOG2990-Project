@@ -88,7 +88,7 @@ export class TurnService {
         }
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
         server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
-            roomId: roomId,
+            roomId,
             playerId: quittingPlayerId,
             players: room.players,
             itemInformation: { inventory: quittingPlayer.inventory ?? [], position: quittingPlayer.position },

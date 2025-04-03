@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material/snack-bar';
 import { Router, NavigationStart } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { SNACKBAR_TIME } from '@common/constants';
+import { POPUP_HEIGHT, SNACKBAR_TIME } from '@common/constants';
 import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
@@ -51,11 +51,17 @@ export class AlertService {
         if (Object.values(TileTypes).includes(message as TileTypes)) {
             message = (TILE_INFO as Record<TileTypes, string>)[message as TileTypes];
         }
+        const screenHeight = window.innerHeight;
+        let topPosition = event.clientY;
+        const estimatedPopupHeight = POPUP_HEIGHT;
+        if (topPosition + estimatedPopupHeight > screenHeight) {
+            topPosition = screenHeight - estimatedPopupHeight;
+        }
         this.popUp.closeAll();
         this.popUp.open(RightClickPopupComponent, {
             hasBackdrop: false,
             data: message,
-            position: { top: `${event.clientY}px`, left: `${event.clientX}px` },
+            position: { top: `${topPosition}px`, left: `${event.clientX}px` },
         });
     }
 }

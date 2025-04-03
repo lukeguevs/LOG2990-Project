@@ -8,20 +8,21 @@ import { TimerService } from '@app/services/time/time.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { TurnService } from 'app/services/turns/turn-service';
-import { GameLogicGateway } from './gateways/game-logic/game-logic.gateway';
-import { GameRoomGateway } from './gateways/game-room/game-room.gateway';
-import { ItemGateway } from './gateways/items/items.gateway';
-import { TimerGateway } from './gateways/timer/timer.gateway';
-import { CombatService } from './services/combat-logic/combat-logic.service';
-import { MovementService } from './services/movement-logic/movement-logic.service';
-import { StartGameService } from './services/start-game/start-game.service';
-import { EndGameService } from './services/active-game/active-game.service';
+import { TurnService } from '@app/services/turns/turn-service';
+import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
+import { GameRoomGateway } from '@app/gateways/game-room/game-room.gateway';
+import { ItemGateway } from '@app/gateways/items/items.gateway';
+import { TimerGateway } from '@app/gateways/timer/timer.gateway';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { ItemService } from '@app/services/items/items.service';
+import { MovementService } from '@app/services/movement-logic/movement-logic.service';
+import { StartGameService } from '@app/services/start-game/start-game.service';
+import { EndGameService } from '@app/services/active-game/active-game.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
-import { GameModeGateway } from './gateways/game-mode/game-mode.gateway';
-import { GameModeService } from './services/game-mode/game-mode.service';
-import { ChatGateWay } from './gateways/chat/chat.gateway';
-import { ChatService } from './services/chat/chat.service';
+import { GameModeGateway } from '@app/gateways/game-mode/game-mode.gateway';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { ChatGateWay } from '@app/gateways/chat/chat.gateway';
+import { ChatService } from '@app/services/chat/chat.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -58,6 +59,7 @@ import { ChatService } from './services/chat/chat.service';
         ItemGateway,
         GameModeService,
         ChatService,
+        ItemService,
     ],
 })
 export class AppModule {}

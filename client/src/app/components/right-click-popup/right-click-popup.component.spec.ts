@@ -3,19 +3,27 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { AVATARS } from '@common/avatar';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 import { RightClickPopupComponent } from './right-click-popup.component';
+import { DebugService } from '@app/services/debug-service/debug-service.service';
+import { Subject } from 'rxjs';
 
 describe('RightClickPopupComponent', () => {
     let component: RightClickPopupComponent;
     let fixture: ComponentFixture<RightClickPopupComponent>;
     let mockPlayer = { ...MOCK_PLAYERS[0] };
+    let debugService: jasmine.SpyObj<DebugService>;
+    let dialogRefSpy: jasmine.SpyObj<MatDialogRef<RightClickPopupComponent>>;
 
     beforeEach(async () => {
         mockPlayer = { ...MOCK_PLAYERS[0] };
+        debugService = jasmine.createSpyObj('DebugService', [], { isDebug: new Subject<boolean>() });
+        dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+
         await TestBed.configureTestingModule({
             imports: [MatDialogModule],
             providers: [
                 { provide: MAT_DIALOG_DATA, useValue: mockPlayer },
-                { provide: MatDialogRef, useValue: {} },
+                { provide: MatDialogRef, useValue: dialogRefSpy },
+                { provide: DebugService, useValue: debugService },
             ],
         }).compileComponents();
 
@@ -37,17 +45,11 @@ describe('RightClickPopupComponent', () => {
     });
 
     it('should close the dialog when onClose is called', () => {
-        const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).dialogRef = dialogRefSpy;
         component.onClose();
         expect(dialogRefSpy.close).toHaveBeenCalled();
     });
 
     it('should close the dialog when backdrop is clicked', () => {
-        const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).dialogRef = dialogRefSpy;
         component.onBackdropClick();
         expect(dialogRefSpy.close).toHaveBeenCalled();
     });
@@ -74,6 +76,20 @@ describe('RightClickPopupComponent', () => {
             };
 
             expect(component.getPlayerImage(wrongPlayer)).toBe(AVATARS[0].icon);
+        });
+    });
+
+    describe('DebugService subscription', () => {
+        it('should close the dialog when debugService emits true', () => {
+            const isDebugSubject = debugService.isDebug as unknown as Subject<boolean>;
+            isDebugSubject.next(true);
+            expect(dialogRefSpy.close).toHaveBeenCalled();
+        });
+
+        it('should not close the dialog when debugService emits false', () => {
+            const isDebugSubject = debugService.isDebug as unknown as Subject<boolean>;
+            isDebugSubject.next(false);
+            expect(dialogRefSpy.close).not.toHaveBeenCalled();
         });
     });
 });

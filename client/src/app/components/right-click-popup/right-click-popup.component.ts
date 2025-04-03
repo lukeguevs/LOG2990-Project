@@ -2,6 +2,8 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Player } from '@common/interfaces';
 import { AVATARS } from '@common/avatar';
+import { DebugService } from '@app/services/debug-service/debug-service.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: 'app-right-click-popup',
@@ -15,8 +17,15 @@ export class RightClickPopupComponent implements OnInit {
 
     constructor(
         private dialogRef: MatDialogRef<RightClickPopupComponent>,
+        private debugService: DebugService,
         @Inject(MAT_DIALOG_DATA) public data: string | Player,
-    ) {}
+    ) {
+        this.debugService.isDebug.pipe(takeUntilDestroyed()).subscribe((isDebug) => {
+            if (isDebug) {
+                this.onClose();
+            }
+        });
+    }
 
     ngOnInit(): void {
         if (this.isPlayerData(this.data)) {

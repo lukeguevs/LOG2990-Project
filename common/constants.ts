@@ -77,7 +77,7 @@ export const REDUCED_COMBAT_TIME = 31;
 const STARTING_IMAGE_PATH = './assets/items/';
 
 export const ADJACENT_POSITIONS = [
-    { x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, 
+    { x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 },
 ];
 
 export const EXTENDED_DIRECTIONS = [
@@ -88,8 +88,6 @@ export const EXTENDED_DIRECTIONS = [
     { x: -2, y: -2 }, { x: 2, y: -2 }, { x: -2, y: 2 }, { x: 2, y: 2 },
     { x: 3, y: 0 }, { x: -3, y: 0 }, { x: 0, y: 3 }, { x: 0, y: -3 },
 ];
-
-
 
 export const ITEM_IMAGE_MAP: Record<ItemId, string> = {
     [ItemId.ITEM_1]: `${STARTING_IMAGE_PATH}1.png`,
@@ -109,8 +107,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.ATTRIBUTES,
                 items: [
                     [
-                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Vous donne +2 Vies et -1 défense', isOffensive: false} ,
-                        { id: ItemId.ITEM_3, image: ITEM_IMAGE_MAP[ItemId.ITEM_3], tooltip: 'Vous donne +2 défense et -1 attaque', isOffensive: false},
+                        { id: ItemId.ITEM_1, image: ITEM_IMAGE_MAP[ItemId.ITEM_1], tooltip: 'Vous donne +2 Vies et -1 défense'} ,
+                        { id: ItemId.ITEM_3, image: ITEM_IMAGE_MAP[ItemId.ITEM_3], tooltip: 'Vous donne +2 défense et -1 attaque'},
                     ],
                 ],
             },
@@ -118,8 +116,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.CONDITIONAL,
                 items: [
                     [
-                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Si vous avez 3 Vies ou moins vous avez +2 attaque', isOffensive: true},
-                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: "Si vous avez moins que 2 Vies votre adversaire ne peut pas faire plus qu'un dégat à la fois", isOffensive: false},
+                        { id: ItemId.ITEM_2, image: ITEM_IMAGE_MAP[ItemId.ITEM_2], tooltip: 'Si vous avez 3 Vies ou moins vous avez +2 attaque'},
+                        { id: ItemId.ITEM_4, image: ITEM_IMAGE_MAP[ItemId.ITEM_4], tooltip: "Si vous avez moins que 2 Vies votre adversaire ne peut pas faire plus qu'un dégat à la fois"},
                     ],
                 ],
             },
@@ -127,8 +125,8 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.FUNCTIONING,
                 items: [
                     [
-                        { id: ItemId.ITEM_5, image: ITEM_IMAGE_MAP[ItemId.ITEM_5], tooltip: 'Une deuxième vie est alloué lors de la première défaite du combat', isOffensive: false},
-                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: 'Chaque fois que vous lancé un dé vous avez soit le maximum du dé ou le maximum moins un', isOffensive: true },
+                        { id: ItemId.ITEM_5, image: ITEM_IMAGE_MAP[ItemId.ITEM_5], tooltip: 'Une deuxième vie est alloué lors de la première défaite du combat'},
+                        { id: ItemId.ITEM_6, image: ITEM_IMAGE_MAP[ItemId.ITEM_6], tooltip: "Chaque fois que vous lancé un dé d'attaque vous avez soit le maximum du dé ou le maximum moins un"},
                     ],
                 ],
             },
@@ -178,3 +176,4 @@ export const SECONDS_IN_MINUTE = 60;
 export const PADDED_SECONDS = 10;
 export const MAX_LISTENERS = 15;
 export const ITEM_DROP_DELAY = 5000;
+export const POPUP_HEIGHT = 200;

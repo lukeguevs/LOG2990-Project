@@ -26,18 +26,24 @@
             <img class="tile-image" alt="" [src]="getTileImage(rowIndex, colIndex)" draggable="false"/>
             @if (grid.board[rowIndex][colIndex].item.name !== '') {
                 @if(grid.board[rowIndex][colIndex].item.name.includes('StartingPoint')) {
-                    <img class="item-icon" alt=""
+                    <img class="item-icon" alt="" draggable="false"
                         [src]="getItemImage(grid.board[rowIndex][colIndex].item.name)"
                          />
                     @if (makeStartingPointGlow(rowIndex, colIndex)) {
                         <img class="is-flag-starting-point" alt=""
-                        [src]="'./assets/items/flag.png'"
+                        [src]="'./assets/items/flag.png'" draggable="false"
                          />
                     }
                 } @else if (!grid.board[rowIndex][colIndex].player) {
-                    <img class="item-icon" alt=""
+                    <img
+                    [matTooltip]="grid.board[rowIndex][colIndex].item.description"
+                    matTooltipClass="custom-tooltip"
+                    class="item-icon" alt=""
                         [src]="getItemImage(grid.board[rowIndex][colIndex].item.name)"
+                         draggable="false"
                     />
+
+                    
                 }
             }
             @if (grid.board[rowIndex][colIndex].player) {
@@ -50,7 +56,7 @@
                     draggable="false"/>
                 @if (showFlagHolder(grid.board[rowIndex][colIndex].player)){
                     <img class="flag-holder" alt=""
-                        [src]="'./assets/items/flag.png'"
+                        [src]="'./assets/items/flag.png'" draggable="false"
                     />
                 }
             }

@@ -8,12 +8,13 @@ import { Grid } from '@common/interfaces';
 import { BoardCell, CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { Directions, ItemId, ItemTypes, CombatResults } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { createItem } from '@common/shared-utils';
+import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { ItemGateway } from '@app/gateways/items/items.gateway';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -29,18 +30,17 @@ export class GameLogicGateway {
         private turnService: TurnService,
         private endGameService: EndGameService,
         private virtualPlayerService: VirtualPlayerService,
+        private itemGateway: ItemGateway,
     ) {}
 
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
-        Logger.log(`Combat Started by: ${data.playerId}`);
         const result = this.combatService.handleStartCombat(data.playerId, data.roomId, data.target);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
     }
 
     @SubscribeMessage(ActiveGameEvents.CombatAction)
-    handleCombatAction(@MessageBody() data: CombatAction) {
-        Logger.log(`Action for attacking player: ${data.action}`);
+    async handleCombatAction(@MessageBody() data: CombatAction) {
         const result = this.combatService.processCombatAction(data.action, data.roomId);
         this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
         if (result && 'gameState' in result) {
@@ -51,13 +51,31 @@ export class GameLogicGateway {
                     player.position === player.startingPoint
                         ? player.startingPoint
                         : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
+                if (player.type) {
+                    const availablePositions = findAvailableTerrainForItem(player.position, room.map.board);
+                    this.itemGateway.handlePlayerDisconnected({
+                        roomId: data.roomId,
+                        inventory: player.inventory,
+                        positions: availablePositions,
+                    });
+                }
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
                 if (room) {
+                    if (player.type) {
+                        for (const item of player.inventory) {
+                            if (item.id.includes(ItemTypes.FLAG)) {
+                                this.gameModeService.flagDropped(data.roomId);
+                                this.server.to(data.roomId).emit(CTFEvents.FlagDropped);
+                            }
+                        }
+                    }
                     const playerIndex = room.players.findIndex((playerToFind) => playerToFind.id === player.id);
                     if (playerIndex !== -1) {
                         room.players[playerIndex].position = nextPosition;
+                        room.players[playerIndex].inventory = [];
                     }
                     if (room.currentTurn && room.currentTurn.type) {
+                        await this.movementService.delay(MOVEMENT_DELAY);
                         this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
                         if (result.gameState.players[0].type && room.currentTurn.id === result.gameState.players[0].id) {
                             const virtualPlayerIndex = room.players.findIndex((playerToFind) => playerToFind.id === result.gameState.players[0].id);
@@ -77,7 +95,6 @@ export class GameLogicGateway {
 
     @SubscribeMessage(ActiveGameEvents.ToggledDoor)
     handleDoorToggle(@MessageBody() data: ToggleDoor) {
-        Logger.log(`Door toggled at: ${data.position}`);
         const room = this.gameRoomService.rooms.get(data.roomId);
 
         if (!room.globalStats.doorsUsed.some((tile) => tile.x === data.position.x && tile.y === data.position.y)) {
@@ -125,7 +142,7 @@ export class GameLogicGateway {
             if (!data.isRightClick) {
                 this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
             }
-            
+
             if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
                 if (tile.item.name.includes(ItemTypes.FLAG)) {
                     if (!room.globalStats.flagHolders.some((id) => id === playerInRoom.id)) {
@@ -137,6 +154,11 @@ export class GameLogicGateway {
                     playerInRoom.inventory = [];
                 }
                 playerInRoom.inventory.push(item);
+                this.server.to(data.roomId).emit(ActiveGameEvents.ItemPickedUp, {
+                    item: item,
+                    itemPosition: movingPlayer.position,
+                    playerId: movingPlayer.id,
+                });
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
                     player: movingPlayer,
                     nextPosition: movingPlayer.position,
@@ -155,7 +177,7 @@ export class GameLogicGateway {
             playerInRoom.position = nextPosition;
         }
 
-        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving, { itemPosition: nextPosition, playerId: movingPlayer.id });
+        this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
     }
 
     @SubscribeMessage(ActiveGameEvents.NextTurn)

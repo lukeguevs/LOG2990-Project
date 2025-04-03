@@ -1,21 +1,27 @@
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { GridInfo } from '@app/interfaces/item-search-interface';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TimerService } from '@app/services/time/time.service';
-import { COMBAT_TIME, MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
-import { Actions, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
-import { ActiveGameEvents } from '@common/gateway-events';
-import { BoardCell, Grid, Path, Player, RoomData } from '@common/interfaces';
+import { MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
+import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
+import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
+import { BoardCell, Grid, Item, Path, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
-
-const MILLISECOND_MULTIPLIER = 1000;
-const THINKING_TIME = 8000;
-const ATTACK_DECISION_TIME = 200;
-const TAKE_ITEM_DELAY = 2000;
+import {
+    ATTACK_DECISION_TIME,
+    ITEM_INFO,
+    MILLISECOND_MULTIPLIER,
+    TAKE_ITEM_DELAY,
+    THINKING_TIME,
+    VirtualPath,
+    VirtualSeek,
+} from '@app/services/virtual-player/virtual-player-utils';
+import { createItem } from '@common/shared-utils';
+import { EndGameService } from '@app/services/active-game/active-game.service';
 
 @Injectable()
 export class VirtualPlayerService implements OnModuleInit {
@@ -27,48 +33,39 @@ export class VirtualPlayerService implements OnModuleInit {
         private movementService: MovementService,
         private timeService: TimerService,
         private gameModeService: GameModeService,
+        private endGameService: EndGameService,
     ) {}
 
     onModuleInit() {
         this.gameLogicGateway = this.moduleRef.get(GameLogicGateway);
     }
 
-    async turnAction(roomId: string, player: Player) {
+    turnAction(roomId: string, player: Player) {
         setTimeout(
             async () => {
                 try {
                     const room = this.gameRoomService.rooms.get(roomId);
+                    if (!room) return;
+                    room.map.board[player.position.x][player.position.y].player = undefined;
                     player.stats.speed = player.stats.maxSpeed;
-
+                    player.inventory = player.inventory ?? [];
                     const gridInfo: GridInfo = {
                         grid: room.map,
                         roomId,
                     };
-
-                    if (player.type === VirtualPlayerTypes.DEFENSIVE) {
-                        const foundItems = await this.seekDefenseItems(player, gridInfo);
-                        if (!foundItems) {
-                            if (await this.seekPlayers(roomId, player, room)) {
-                                this.gameLogicGateway.handleEndTurn({ roomId });
-                            }
-                        }
-                    } else {
-                        const hasActionsLeft = await this.seekDirectPlayerOrItems(player, gridInfo, room, roomId);
-                        if (await this.seekPlayers(roomId, player, room, undefined, hasActionsLeft)) {
-                            this.gameLogicGateway.handleEndTurn({ roomId });
-                        }
-                    }
+                    player.seekResult = { hasActionsLeft: true, hasOpenedDoor: false };
+                    if (!(await this.captureTheFlagSequence(room, player, gridInfo))) await this.virtualPlayerTurnSequence(player, gridInfo, room);
                 } catch (error) {
                     this.gameLogicGateway.handleEndTurn({ roomId });
                 }
             },
-            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * Math.random(),
+            TURN_DELAY * MILLISECOND_MULTIPLIER + THINKING_TIME * (1 + Math.random()),
         );
     }
 
     combatAnswer(virtualPlayer: Player, roomId: string) {
         setTimeout(
-            () => {
+            async () => {
                 if (this.shouldEscape(virtualPlayer)) {
                     this.gameLogicGateway.handleCombatAction({
                         playerId: virtualPlayer.id,
@@ -89,22 +86,23 @@ export class VirtualPlayerService implements OnModuleInit {
 
     afterCombatTurn(player: Player, roomId: string) {
         setTimeout(async () => {
-            const room = this.gameRoomService.rooms.get(roomId);
-            const gridInfo: GridInfo = {
-                grid: room.map,
-                roomId,
-            };
-            if (player.type === VirtualPlayerTypes.DEFENSIVE) {
-                const foundItems = await this.seekDefenseItems(player, gridInfo);
-                if (!foundItems) {
-                    await this.seekPlayers(roomId, player, room, player.stats.speed, false);
+            try {
+                const room = this.gameRoomService.rooms.get(roomId);
+                if (!room) return;
+
+                const gridInfo: GridInfo = {
+                    grid: room.map,
+                    roomId,
+                };
+                player.seekResult.hasActionsLeft = false;
+                player.seekResult.hasOpenedDoor = true;
+                if (!(await this.captureTheFlagSequence(room, player, gridInfo))) {
+                    await this.virtualPlayerTurnSequence(player, gridInfo, room);
                 }
-            } else {
-                const hasActionsLeft = await this.seekDirectPlayerOrItems(player, gridInfo, room, roomId, false);
-                await this.seekPlayers(roomId, player, room, undefined, hasActionsLeft);
+            } catch (error) {
+                this.gameLogicGateway.handleEndTurn({ roomId });
             }
-            this.gameLogicGateway.handleEndTurn({ roomId });
-        }, TURN_DELAY);
+        }, TURN_DELAY * MILLISECOND_MULTIPLIER);
     }
 
     private getAdjacentPositions(position: Position): Position[] {
@@ -140,43 +138,62 @@ export class VirtualPlayerService implements OnModuleInit {
             for (let y = 0; y < grid.board[x].length; y++) {
                 const item = grid.board[x][y].item;
                 if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
-                //if (item.isOffensive === lookingForOffensiveItems)
-                positions.push({ x, y });
+                if (item.name.includes(ItemTypes.FLAG)) {
+                    return [{ x, y }];
+                }
+                if (ITEM_INFO.get(item.name) === lookingForOffensiveItems) {
+                    positions.push({ x, y });
+                }
             }
         }
-
         return positions;
     }
 
-    private async seekDirectPlayerOrItems(player: Player, gridInfo: GridInfo, room: RoomData, roomId: string, hasActionsLeft?: boolean) {
-        hasActionsLeft = await this.seekPlayers(roomId, player, room, player.stats.speed, hasActionsLeft);
-        while (await this.seekItems(player, gridInfo, true)) {
-            if (player.inventory.length > 1) {
-                return hasActionsLeft;
+    private async seekDirectPlayerOrItems(offensiveSeek: VirtualSeek) {
+        if (offensiveSeek.player.seekResult.hasActionsLeft) {
+            if (await this.seekPlayers(offensiveSeek, offensiveSeek.player.stats.speed)) {
+                return;
             }
         }
-        return hasActionsLeft;
+        while (await this.seekItems(offensiveSeek.player, offensiveSeek.gridInfo, true)) {
+            if (offensiveSeek.player.inventory.length > 1) {
+                break;
+            }
+        }
+        return;
     }
 
-    private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean): Promise<boolean> {
+    private async seekItems(player: Player, gridInfo: GridInfo, isOffensive: boolean, isLookingForFlag?: boolean): Promise<boolean> {
+        if (player.stats.speed === 0) return false;
         const itemPositions = this.getItemPositions(gridInfo.grid, isOffensive);
-        if (itemPositions.length === 0) {
+        if (!itemPositions) {
+            return false;
+        }
+        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isLookingForFlag);
+        if (!pathToItem) {
             return false;
         }
 
-        const pathToItem = this.findPathToExactPosition(player, gridInfo.grid, itemPositions, isOffensive ? player.stats.speed : Infinity);
-        if (!pathToItem || (pathToItem.positions[0] === player.position && pathToItem.positions.length === 1)) {
-            return false;
-        }
-        return await this.moveVirtualPlayer(gridInfo.roomId, player, pathToItem, gridInfo.grid);
+        return !(await this.moveVirtualPlayer({
+            gridInfo,
+            player,
+            path: pathToItem,
+        }));
     }
 
     private async seekDefenseItems(player: Player, gridInfo: GridInfo): Promise<boolean> {
+        if (player.inventory.length === 2) return true;
         while (await this.seekItems(player, gridInfo, false)) {
             if (player.inventory.length > 1) {
                 return true;
             }
         }
+        while (await this.seekItems(player, gridInfo, true)) {
+            if (player.inventory.length > 1) {
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -206,26 +223,70 @@ export class VirtualPlayerService implements OnModuleInit {
         return nearestPath;
     }
 
-    private async collectItem(roomId: string, itemPosition: Position, player: Player) {
+    private async collectItem(gridInfo: GridInfo, itemPosition: Position, player: Player) {
         if (!player.position) return;
 
         await this.movementService.delay(TAKE_ITEM_DELAY);
 
-        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.PlayerStoppedMoving, {
-            itemPosition,
-            playerId: player.id,
-        });
+        if (gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.FLAG)) {
+            this.gameModeService.flagTaken({ roomId: gridInfo.roomId, flagHolderId: player.id });
+            this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
+        }
+
+        const item = createItem(
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
+        );
+
+        const droppedItem = await this.addItem(player, item);
+
+        if (!droppedItem) {
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = '';
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = '';
+
+            this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemPickedUp, {
+                item: droppedItem,
+                itemPosition,
+                playerId: player.id,
+                gridPosition: { x: itemPosition.x, y: itemPosition.y },
+            });
+        } else {
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = droppedItem.id;
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = droppedItem.tooltip;
+            this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemUpdate, {
+                item: droppedItem,
+                playerId: player.id,
+                roomId: gridInfo.roomId,
+            });
+        }
+    }
+    private async addItem(player: Player, item: Item): Promise<Item | undefined> {
+        player.inventory.push(item);
+        if (player.inventory.length <= 2) return undefined;
+        let droppedItem = player.inventory.reverse().pop();
+        if (droppedItem.id === ItemId.ITEM_FLAG) {
+            droppedItem = player.inventory.pop();
+        }
+        player.inventory.reverse();
+        return droppedItem;
     }
 
-    private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[], speed: number): Path | undefined {
+    private findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[], isLookingForFlag?: boolean): Path | undefined {
         if (!player.position || targetPositions.length === 0) return undefined;
-
         let bestPath: Path | undefined;
         let lowestCost = Infinity;
-
         for (const target of targetPositions) {
-            const pathResult = this.movementService.findPaths(grid, { ...player, stats: { ...player.stats, speed: speed ?? Infinity } }, target);
-
+            const pathResult = this.movementService.findPaths(
+                grid,
+                {
+                    ...player,
+                    stats: {
+                        ...player.stats,
+                        speed: player.type === VirtualPlayerTypes.DEFENSIVE || isLookingForFlag ? Infinity : player.stats.speed,
+                    },
+                },
+                target,
+            );
             if (pathResult.path && pathResult.path.cost < lowestCost) {
                 lowestCost = pathResult.path.cost;
                 bestPath = pathResult.path;
@@ -234,27 +295,43 @@ export class VirtualPlayerService implements OnModuleInit {
         return bestPath;
     }
 
-    private async seekPlayers(roomId: string, player: Player, room: RoomData, speed: number = Infinity, hasActionLeft: boolean = true) {
-        const excludedPlayers: string[] = room.players
-            .filter((playerToCheck) => playerToCheck.id === player.id || this.gameModeService.isPartOfTeam(player, playerToCheck, room.teams))
-            .map((playerToCheck) => playerToCheck.id);
-        const playerPositions = this.getPlayerPositions(room.map, excludedPlayers);
-        const target = this.findNearestPath(player, room.map, playerPositions, speed);
+    private async seekPlayers(offensiveSeek: VirtualSeek, speed: number = Infinity) {
+        const excludedPlayers: string[] = offensiveSeek.room.players
+            .filter(
+                (playerToFind) =>
+                    playerToFind.id === offensiveSeek.player.id ||
+                    this.gameModeService.isPartOfTeam(offensiveSeek.player, playerToFind, offensiveSeek.room.teams),
+            )
+            .map((playerToFind) => playerToFind.id);
+
+        const playerPositions = this.getPlayerPositions(offensiveSeek.room.map, excludedPlayers);
+        const target = this.findNearestPath(offensiveSeek.player, offensiveSeek.room.map, playerPositions, speed);
 
         if (!target || target.positions.length === 0) {
-            if (speed !== Infinity) return;
-            this.gameLogicGateway.handleEndTurn({ roomId });
+            if (speed !== Infinity) {
+                return;
+            }
+            this.gameLogicGateway.handleEndTurn({ roomId: offensiveSeek.roomId });
             return;
         }
 
-        hasActionLeft = await this.moveVirtualPlayer(roomId, player, target, room.map, hasActionLeft);
+        await this.moveVirtualPlayer({
+            gridInfo: {
+                roomId: offensiveSeek.roomId,
+                grid: offensiveSeek.room.map,
+            },
+            player: offensiveSeek.player,
+            path: target,
+        });
 
-        const adjacentPlayer = this.checkAdjacentPlayers(player, room);
-        if (adjacentPlayer && hasActionLeft) {
-            await this.handleCombatEncounter(roomId, player, adjacentPlayer);
-            hasActionLeft = false;
+        const adjacentPlayer = this.checkAdjacentPlayers(offensiveSeek.player, offensiveSeek.room);
+        if (adjacentPlayer && offensiveSeek.player.seekResult.hasActionsLeft) {
+            await this.handleCombatEncounter(offensiveSeek.roomId, offensiveSeek.player, adjacentPlayer);
+            offensiveSeek.player.seekResult.hasActionsLeft = false;
+            return true;
         }
-        return hasActionLeft;
+
+        return;
     }
 
     private canAffordMovement(player: Player, grid: Grid, position: Position): boolean {
@@ -262,35 +339,57 @@ export class VirtualPlayerService implements OnModuleInit {
         const tileCost = TILE_COST.get(tile.tile) ?? 0;
         return player.stats.speed >= tileCost;
     }
-    private async moveVirtualPlayer(roomId: string, player: Player, path: Path, grid: Grid, hasActionLeft: boolean = true) {
-        for (const nextPosition of path.positions) {
+
+    private async moveVirtualPlayer(virtualPath: VirtualPath) {
+        const room = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId);
+        const playerRef = room?.players.find((currentPlayer) => (currentPlayer.id = virtualPath.player.id));
+        for (const nextPosition of virtualPath.path.positions) {
             await this.movementService.delay(MOVEMENT_DELAY);
-            const nextCell = grid.board[nextPosition.x][nextPosition.y];
+            const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
 
             if (nextCell.tile === TileTypes.DOOR) {
-                await this.doorAction(roomId, nextPosition);
-                grid.board[nextPosition.x][nextPosition.y] = {
-                    ...nextCell,
-                    tile: TileTypes.OPENED_DOOR,
-                };
-                hasActionLeft = false;
+                virtualPath.player.seekResult.hasOpenedDoor = true;
+                if (virtualPath.player.seekResult.hasActionsLeft) {
+                    await this.doorAction(virtualPath.gridInfo.roomId, nextPosition);
+                    virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y] = {
+                        ...nextCell,
+                        tile: TileTypes.OPENED_DOOR,
+                    };
+                    virtualPath.player.seekResult.hasActionsLeft = false;
+                } else {
+                    return true;
+                }
             }
-            if (!this.canAffordMovement(player, grid, nextPosition)) {
+
+            if (!this.canAffordMovement(virtualPath.player, virtualPath.gridInfo.grid, nextPosition)) {
                 break;
             }
-            if (player.position !== nextPosition) {
-                this.movementService.decreaseSpeed(player, grid, nextPosition);
+            this.endGameService.setTilesVisitedPercentage(room, playerRef, nextPosition, virtualPath.gridInfo.grid);
+            if (virtualPath.player.position !== nextPosition) {
+                this.movementService.decreaseSpeed(virtualPath.player, virtualPath.gridInfo.grid, nextPosition);
             }
-            this.emitPlayerPosition(roomId, player, nextPosition);
-            player.position = nextPosition;
-            if (nextCell.item.name) {
-                await this.collectItem(roomId, nextCell.position, player);
+            this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, nextPosition);
+            virtualPath.player.position = nextPosition;
+            if (nextCell.item?.name && !nextCell.item.name.includes(ItemTypes.STARTING_POINT)) {
+                playerRef.playerStats.nItemsCollected = (playerRef.playerStats.nItemsCollected ?? 0) + 1;
+                await this.collectItem(virtualPath.gridInfo, virtualPath.player.position, virtualPath.player);
+            }
+            const flagHolderId = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId)?.flagHolderId;
+            if (flagHolderId && flagHolderId === virtualPath.player.id) {
+                const winningTeam = this.gameModeService.checkFlagCaptured(virtualPath.gridInfo.roomId, virtualPath.player);
+                if (winningTeam) {
+                    this.gameLogicGateway.server.to(virtualPath.gridInfo.roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
+                    return;
+                }
             }
         }
+
         await this.movementService.delay(MOVEMENT_DELAY);
-        this.emitPlayerPosition(roomId, player, player.position);
-        return hasActionLeft;
+        this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, virtualPath.player.position);
+
+        return;
     }
+
     private emitPlayerPosition(roomId: string, player: Player, position: Position) {
         this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.PlayerNextPosition, {
             player,
@@ -299,10 +398,12 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private async handleCombatEncounter(roomId: string, attacker: Player, defender: Player) {
+        const players = this.gameRoomService.rooms.get(roomId).players;
+        const playerIndex = players.findIndex((playerToFind) => playerToFind.id === attacker.id);
+        players[playerIndex] = attacker;
         this.timeService.stopTimer({ roomId, isCombat: true });
         await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
         this.combatAction(roomId, attacker, defender);
-        this.timeService.startTimer({ roomId, startValue: COMBAT_TIME, isCombat: true }, this.gameLogicGateway.server);
     }
 
     private combatAction(roomId: string, attacker: Player, defender: Player) {
@@ -321,7 +422,7 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private checkAdjacentPlayers(player: Player, room: RoomData): Player | undefined {
         if (room.teams) {
-            return this.checkAdjacentPositions(player.position, room.map, (pos, cell) =>
+            return this.checkAdjacentPositions(player.position, room.map, (_, cell) =>
                 cell.player &&
                 room.players.some(
                     (playerToFind) =>
@@ -357,5 +458,116 @@ export class VirtualPlayerService implements OnModuleInit {
 
     private shouldEscape(player: Player): boolean {
         return player.type === VirtualPlayerTypes.DEFENSIVE && (player.escapeAttempts ?? 1) > 0 && player.stats.life !== player.stats.maxLife;
+    }
+
+    private async virtualPlayerTurnSequence(player: Player, gridInfo: GridInfo, room: RoomData) {
+        if (player.type === VirtualPlayerTypes.DEFENSIVE) {
+            await this.defensiveSequence(player, gridInfo, room);
+        } else {
+            await this.aggressiveSequence(player, gridInfo, room);
+        }
+        if (player.seekResult.hasActionsLeft || player.seekResult.hasOpenedDoor) {
+            this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
+        }
+    }
+    private async defensiveSequence(player: Player, gridInfo: GridInfo, room: RoomData) {
+        await this.seekDefenseItems(player, gridInfo);
+        await this.seekPlayers({
+            roomId: gridInfo.roomId,
+            player,
+            room,
+        });
+    }
+
+    private async aggressiveSequence(player: Player, gridInfo: GridInfo, room: RoomData) {
+        await this.seekDirectPlayerOrItems({
+            player,
+            gridInfo,
+            room,
+            roomId: gridInfo.roomId,
+        });
+        await this.seekPlayers({
+            roomId: gridInfo.roomId,
+            player,
+            room,
+        });
+    }
+
+    private async captureTheFlagSequence(room: RoomData, player: Player, gridInfo: GridInfo) {
+        if (room.map.gameMode === GameModes.CTF) {
+            let path: Path | undefined;
+            if (!room.flagHolderId) {
+                await this.seekItems(player, gridInfo, true, true);
+                if (player.inventory.some((item) => item.id.includes(ItemTypes.FLAG))) {
+                    path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
+                    if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
+                    await this.moveVirtualPlayer({ gridInfo, path, player });
+                    if (
+                        this.getAdjacentPositions(player.position).includes(player.startingPoint) &&
+                        gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player &&
+                        !this.gameModeService.isPartOfTeam(
+                            player,
+                            gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player,
+                            room.teams,
+                        )
+                    ) {
+                        this.timeService.stopTimer({ roomId: gridInfo.roomId });
+                        this.combatAction(gridInfo.roomId, player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player);
+                        return true;
+                    }
+                }
+                if (
+                    player.position.x !== player.startingPoint.x ||
+                    player.position.y !== player.startingPoint.y ||
+                    player.inventory.some((item) => item.id.includes(ItemTypes.FLAG))
+                )
+                    this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
+                return true;
+            } else {
+                if (room.flagHolderId === player.id) {
+                    path = this.findPathToExactPosition(player, room.map, [player.startingPoint], true);
+                    if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
+                    await this.moveVirtualPlayer({ gridInfo, path, player });
+                    if (
+                        this.getAdjacentPositions(player.position).some(
+                            (position) => position.x === player.startingPoint.x && position.y === player.startingPoint.y,
+                        ) &&
+                        gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player &&
+                        !this.gameModeService.isPartOfTeam(
+                            player,
+                            gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player,
+                            room.teams,
+                        )
+                    ) {
+                        this.timeService.stopTimer({ roomId: gridInfo.roomId });
+                        this.combatAction(gridInfo.roomId, player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player);
+                        return true;
+                    }
+                    if (player.position.x !== player.startingPoint.x || player.position.y !== player.startingPoint.y)
+                        this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
+                    return true;
+                }
+                const flagHolder = room.players.find((playerToFind) => playerToFind.id === room.flagHolderId);
+                if (!this.gameModeService.isPartOfTeam(player, flagHolder, room.teams)) {
+                    if (player.type === VirtualPlayerTypes.DEFENSIVE) {
+                        path = this.findPathToExactPosition(player, room.map, [flagHolder.startingPoint], true);
+                        if (!path) path = this.findNearestPath(player, room.map, [player.startingPoint], Infinity);
+                        await this.moveVirtualPlayer({ gridInfo, path, player });
+                        this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
+                    } else {
+                        path = this.findNearestPath(player, room.map, [flagHolder.position], Infinity);
+                        await this.moveVirtualPlayer({ gridInfo, path, player });
+                        const adjacentPlayer = this.checkAdjacentPlayers(player, room);
+                        if (adjacentPlayer && player.seekResult.hasActionsLeft) {
+                            await this.handleCombatEncounter(gridInfo.roomId, player, adjacentPlayer);
+                            player.seekResult.hasActionsLeft = false;
+                        } else {
+                            this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
+                        }
+                    }
+                    return true;
+                }
+            }
+        }
     }
 }

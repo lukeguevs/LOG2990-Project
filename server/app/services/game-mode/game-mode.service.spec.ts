@@ -117,14 +117,14 @@ describe('GameModeService', () => {
                 ...mockRoom,
                 players: [mockPlayer1WithVictories, mockPlayer2WithVictories],
                 teams: [[mockPlayer1WithVictories], [mockPlayer2WithVictories]],
-                flagHolderId: mockPlayer1WithVictories.id
+                flagHolderId: mockPlayer1WithVictories.id,
             };
             mockGameRoomService.rooms.set('victory-test-room', testRoom);
             const result = service.flagCaptured('victory-test-room');
             expect(result).toEqual([mockPlayer1WithVictories]);
-                // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(mockPlayer1WithVictories.victories).toBe(6); // 5 + 1
-                // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(mockPlayer2WithVictories.victories).toBe(3);
         });
 

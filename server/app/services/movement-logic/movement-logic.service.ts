@@ -25,7 +25,6 @@ export class MovementService {
         const visited = new Set<string>();
         const reachableTiles: Position[] = [];
         const allPaths: Path[] = [];
-
         if (!player.position) {
             return { reachableTiles: [] };
         }
