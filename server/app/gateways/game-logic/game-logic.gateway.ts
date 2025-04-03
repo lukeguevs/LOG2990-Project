@@ -1,20 +1,19 @@
-import { EndGameService } from '@app/services/active-game/active-game.service';
+import { ItemGateway } from '@app/gateways/items/items.gateway';
+import { EndGameService } from '@app/services/active-game/end-game.service';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
 import { MOVEMENT_DELAY } from '@common/constants';
-import { Grid } from '@common/interfaces';
-import { BoardCell, CombatAction, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
-import { Directions, ItemId, ItemTypes, CombatResults } from '@common/enums';
+import { CombatResults, Directions, ItemId, ItemTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
+import { BoardCell, CombatAction, Grid, MovePlayer, PlayerAction, SocketPayload, ToggleDoor } from '@common/interfaces';
 import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
-import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { ItemGateway } from '@app/gateways/items/items.gateway';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -135,7 +134,7 @@ export class GameLogicGateway {
 
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player: movingPlayer, nextPosition });
 
-            this.endGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition, data.grid);
+            this.endGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition);
 
             movingPlayer.position = nextPosition;
 
@@ -207,7 +206,7 @@ export class GameLogicGateway {
         const allPlayers = room.disconnectedPlayers?.length > 0 ? [...players, ...room.disconnectedPlayers] : [...players];
 
         this.endGameService.setPlayersStats(allPlayers);
-        this.endGameService.setGlobalStats(data.grid, room);
+        this.endGameService.setGlobalStats(room);
 
         this.server.to(data.roomId).emit(ActiveGameEvents.GameEnded, { players: allPlayers, globalStats: room.globalStats });
     }

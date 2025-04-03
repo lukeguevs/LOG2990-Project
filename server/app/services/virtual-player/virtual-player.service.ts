@@ -1,16 +1,10 @@
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { GridInfo } from '@app/interfaces/item-search-interface';
+import { EndGameService } from '@app/services/active-game/end-game.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TimerService } from '@app/services/time/time.service';
-import { MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
-import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
-import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { BoardCell, Grid, Item, Path, Player, RoomData } from '@common/interfaces';
-import { Position } from '@common/types';
-import { Injectable, OnModuleInit } from '@nestjs/common';
-import { ModuleRef } from '@nestjs/core';
 import {
     ATTACK_DECISION_TIME,
     ITEM_INFO,
@@ -20,8 +14,14 @@ import {
     VirtualPath,
     VirtualSeek,
 } from '@app/services/virtual-player/virtual-player-utils';
+import { MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
+import { Actions, GameModes, ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
+import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
+import { BoardCell, Grid, Item, Path, Player, RoomData } from '@common/interfaces';
 import { createItem } from '@common/shared-utils';
-import { EndGameService } from '@app/services/active-game/active-game.service';
+import { Position } from '@common/types';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export class VirtualPlayerService implements OnModuleInit {
