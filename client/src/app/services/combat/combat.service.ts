@@ -40,7 +40,9 @@ export class CombatService implements OnDestroy {
     get attackedPlayer() {
         return this._attackedPlayer;
     }
-
+    get combatUpdateData() {
+        return this._combatUpdateData;
+    }
     private get actionService(): ActionService {
         return this.injector.get(ActionService);
     }

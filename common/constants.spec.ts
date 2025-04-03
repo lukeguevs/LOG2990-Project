@@ -1,6 +1,6 @@
 import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
 import { Directions, TileTypes } from './enums';
-import { Combat, Player, RoomData, Stats, ToggleDoor } from './interfaces';
+import { BoardCell, Combat, CombatUpdate, Player, RoomData, Stats, ToggleDoor } from './interfaces';
 import { Game } from './types';
 
 export const validGameId = '123';
@@ -267,6 +267,21 @@ export const MOCK_PLAYERS: Player[] = [
     }
 ];
 
+export const MOCK_COMBAT_UPDATE: CombatUpdate = {
+    gameState: {
+        players: [PLAYER_1, PLAYER_2],
+        combat: {
+            attacker: PLAYER_1.id,
+            defender: PLAYER_2.id,
+            turn: PLAYER_1.id,
+            initialStats: {
+                attacker: PLAYER_1.stats!,
+                defender: PLAYER_2.stats!,
+            },
+        },
+    },
+    roomId: 'test-room',
+};
 export const MOCK_COMBAT: Combat = {
     attacker: 'player1000',
     defender: 'player2',
@@ -316,6 +331,17 @@ export const MOCK_ROOM: RoomData = {
         name: 'string',
     },
 };
+
+export const MOCK_BOARD: BoardCell[][] = [
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 0, y: 0 } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' }, position: { x: 0, y: 1 } },
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 0 } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 1 } },
+        ],
+    ];
 export const RANDOM_FRACTION2 = 0.6;
 
 export const TIME_BELOW_THRESHOLD = 3;
@@ -329,3 +355,4 @@ export const TOGGLE_DOOR_DATA: ToggleDoor = {
         isOpened: true,
         roomId: '123',
     };
+

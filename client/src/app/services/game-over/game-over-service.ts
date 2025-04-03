@@ -6,7 +6,7 @@ import { CombatUpdate, NoMorePlayerPayload, Player } from '@common/interfaces';
 import { AlertService } from '@app/services/alert/alert.service';
 import { CombatResults, GameModes } from '@common/enums';
 import { TurnService } from '@app/services/turn/turn-service';
-import { LONGER_SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
+import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 @Injectable({
@@ -55,9 +55,13 @@ export class GameOverService {
                 this._isVictory = true;
                 this.turnService.removeListeners();
                 if (currentPlayer.id === winner.id) {
-                    this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+                    setTimeout(() => {
+                        this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
+                    }, SNACKBAR_TIME);
                 } else {
-                    this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
+                    setTimeout(() => {
+                        this.alertService.announceWinner(`Partie terminée, le gagnant est: ${winner.name}!`);
+                    }, SNACKBAR_TIME);
                 }
                 this.activeGridService.deselectPlayer();
                 this.turnService.freezeTurn();

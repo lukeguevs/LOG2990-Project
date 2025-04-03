@@ -49,6 +49,7 @@ export class GameChatComponent implements OnInit {
     private messagesListener() {
         this._messagesSubscription = this.chatService.messages.subscribe((messages) => {
             this.messages = messages;
+            this.scrollToBottom();
         });
     }
 }

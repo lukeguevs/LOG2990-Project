@@ -24,6 +24,7 @@ import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { combineLatest, Subscription } from 'rxjs';
+
 @Component({
     selector: 'app-active-game-page',
     templateUrl: './active-game-page.component.html',
