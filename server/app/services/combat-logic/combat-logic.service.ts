@@ -256,7 +256,7 @@ export class CombatService {
             if (winner && loser) {
                 const initialAttackerStats = combat.initialStats.attacker;
                 const initialDefenderStats = combat.initialStats.defender;
-                winner.playerStats.nVictories++;
+                //winner.playerStats.nVictories++;
                 loser.playerStats.nDefeats++;
 
                 winner.stats = initialAttackerStats;

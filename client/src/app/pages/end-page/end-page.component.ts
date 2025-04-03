@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
-import { GameStats, GlobalStats, Player, PlayerStats } from '@common/interfaces';
-import { MS_IN_SECOND, SECONDS_IN_MINUTE, PADDED_SECONDS } from '@common/constants';
 import { Router } from '@angular/router';
+import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { PlayerService } from '@app/services/player/player.service';
+import { MS_IN_SECOND, PADDED_SECONDS, SECONDS_IN_MINUTE } from '@common/constants';
+import { GameStats, GlobalStats, Player, PlayerStats } from '@common/interfaces';
 
 @Component({
     selector: 'app-end-page',
@@ -17,7 +17,8 @@ export class EndPageComponent implements OnInit, OnDestroy {
     players: Player[] = [];
     globalStats: GlobalStats = this.getDefaultGlobalStats();
     formattedDuration = '0m 00s';
-    private ascending: boolean = false;
+    sortedColumn: keyof PlayerStats | 'name' | null = null;
+    isAscending: boolean = false;
 
     constructor(
         private router: Router,
@@ -43,18 +44,23 @@ export class EndPageComponent implements OnInit, OnDestroy {
     sortTable(column: keyof PlayerStats | 'name') {
         if (this.players.length === 0) return;
 
-        this.ascending = !this.ascending;
+        if (this.sortedColumn === column) {
+            this.isAscending = !this.isAscending;
+        } else {
+            this.sortedColumn = column;
+            this.isAscending = true;
+        }
 
         this.players.sort((a, b) => {
             if (column === 'name') {
                 const nameA = a.name?.toLowerCase() || '';
                 const nameB = b.name?.toLowerCase() || '';
-                return this.ascending ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
+                return this.isAscending ? nameA.localeCompare(nameB) : nameB.localeCompare(nameA);
             }
 
             const valueA = Number(a.playerStats?.[column]) || 0;
             const valueB = Number(b.playerStats?.[column]) || 0;
-            return this.ascending ? valueA - valueB : valueB - valueA;
+            return !this.isAscending ? valueA - valueB : valueB - valueA;
         });
     }
 

@@ -3,17 +3,80 @@
     <table>
         <thead>
             <tr class="game-text">
-                <th (click)="sortTable('name')">Nom des Joueurs</th>
-                <th (click)="sortTable('nCombats')">Combats</th>
-                <th (click)="sortTable('nEvasions')">Évasions</th>
-                <th (click)="sortTable('nVictories')">Victoires</th>
-                <th (click)="sortTable('nDefeats')">Défaites</th>
-                <th (click)="sortTable('hpLost')">PV Perdus</th>
-                <th (click)="sortTable('hpDealt')">PV Infligés</th>
-                <th (click)="sortTable('nItemsCollected')">Objets Ramassés</th>
-                <th (click)="sortTable('tilesVisitedPercentage')">% Tuiles Visitées</th>
+                <th (click)="sortTable('name')">
+                    <div class="header-container">
+                        Nom des Joueurs
+                        @if(sortedColumn === 'name') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
+                <th (click)="sortTable('nCombats')">
+                    <div class="header-container">
+                        Combats 
+                        @if(sortedColumn === 'nCombats') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
+                <th (click)="sortTable('nEvasions')">
+                    <div class="header-container">
+                        Évasions 
+                        @if(sortedColumn === 'nEvasions') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
+                <th (click)="sortTable('nVictories')">
+                    <div class="header-container">
+                        Victoires 
+                        @if(sortedColumn === 'nVictories') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
+                <th (click)="sortTable('nDefeats')">
+                    <div class="header-container">
+                        Défaites 
+                        @if(sortedColumn === 'nDefeats') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
+                <th (click)="sortTable('hpLost')">
+                    <div class="header-container">
+                        PV Perdus 
+                        @if(sortedColumn === 'hpLost') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
+                <th (click)="sortTable('hpDealt')">
+                    <div class="header-container">
+                        PV Infligés 
+                        @if(sortedColumn === 'hpDealt') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
+                <th (click)="sortTable('nItemsCollected')">
+                    <div class="header-container">
+                        Objets Ramassés 
+                        @if(sortedColumn === 'nItemsCollected') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
+                <th (click)="sortTable('tilesVisitedPercentage')">
+                    <div class="header-container">
+                        % Tuiles Visitées 
+                        @if(sortedColumn === 'tilesVisitedPercentage') {
+                            <span>{{ isAscending ? '▲' : '▼' }}</span>
+                        }
+                    </div>
+                </th>
             </tr>
-        </thead>
+        </thead>        
         <tbody>
             @for (player of players; track player.id) {
                 <tr class="game-text">
