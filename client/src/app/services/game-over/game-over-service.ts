@@ -8,7 +8,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 import { CombatResults, GameModes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, GameStats, GlobalStats, Grid, NoMorePlayerPayload, Player } from '@common/interfaces';
+import { CombatUpdate, GameStats, GlobalStats, NoMorePlayerPayload, Player } from '@common/interfaces';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 
 @Injectable({
@@ -50,9 +50,10 @@ export class GameOverService {
         return this._winnerSubject.asObservable();
     }
 
-    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player, roomId: string, grid: Grid) {
+    handleGameOver(isGameOver: ActiveGameEvents | undefined, winner: Player | undefined, currentPlayer: Player) {
         if (isGameOver === ActiveGameEvents.NoMorePlayers) {
             this.noMorePlayers();
+            return;
         }
 
         if (isGameOver === ActiveGameEvents.CombatUpdate && winner) {
@@ -108,9 +109,9 @@ export class GameOverService {
     private gameOver(winner: Player, currentPlayer: Player) {
         if (winner?.victories && winner.victories >= WINNING_CONDITION) {
             this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
-                        roomId: this.activeGridService.roomId,
-                        grid: this.activeGridService.gridSubject.getValue(),
-                    });
+                roomId: this.activeGridService.roomId,
+                grid: this.activeGridService.gridSubject.getValue(),
+            });
             this._isVictory = true;
             if (currentPlayer.id === winner.id) {
                 this.alertService.announceWinner('VOUS AVEZ GAGNÉ!!!');
@@ -144,18 +145,14 @@ export class GameOverService {
 
     private handleGameEnd() {
         this.socketService.sendMessage(ActiveGameEvents.FetchStats, {
-                        roomId: this.activeGridService.roomId,
-                        grid: this.activeGridService.gridSubject.getValue(),
-                    });
+            roomId: this.activeGridService.roomId,
+            grid: this.activeGridService.gridSubject.getValue(),
+        });
         this.turnService.removeListeners();
         this.activeGridService.deselectPlayer();
         this.turnService.freezeTurn();
-        setTimeout(() => {
-            this.socketService.disconnect();
-            this.resetGameOverState();
-            this._isVictory = false;
-        }, SNACKBAR_TIME);
     }
+
     private sanitizeGlobalStats(globalStats?: Partial<GlobalStats>): GlobalStats {
         return {
             duration: globalStats?.duration || 0,

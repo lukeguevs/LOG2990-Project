@@ -126,7 +126,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             ([isGameOver, winner]) => {
                 const grid = this.activeGridService.gridSubject.getValue();
                 if (!grid) return;
-                this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer(), this.playerService.roomId, grid);
+                this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
             },
         );
         this._combatActionSubscription = this.actionService.hasActionLeftSubject.subscribe((hasActionLeft) => {
