@@ -36,6 +36,7 @@ export class LogService implements OnDestroy {
     }
 
     ngOnDestroy(): void {
+        this.socketService.off(ActiveGameEvents.ItemPickedUp);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.NextTurn);
         this.socketService.off(ActiveGameEvents.PlayerDisconnect);
