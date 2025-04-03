@@ -9,7 +9,7 @@ import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Player, ToggleDoor } from '@common/interfaces';
 import { BehaviorSubject, of, Subject, Subscription } from 'rxjs';
 import { ActionService } from './action.service';
-import { CombatService } from '../combat/combat.service';
+import { CombatService } from '@app/services/combat/combat.service';
 
 describe('ActionService', () => {
     let actionService: ActionService;
@@ -58,11 +58,11 @@ describe('ActionService', () => {
 
         actionService = TestBed.inject(ActionService);
         combatService = TestBed.inject(CombatService);
-        
+
         actionService['_isCombat'] = false;
         actionService['_isAction'] = false;
         actionService['_turnSubscription'] = new Subscription();
-        
+
         combatService.combatInitiator = undefined;
         combatService.attackedPlayer = undefined;
     });
@@ -196,23 +196,25 @@ describe('ActionService', () => {
     describe('sendCombatAction', () => {
         it('should call combatService.sendCombatAction with correct parameters', () => {
             const spy = spyOn(combatService, 'sendCombatAction');
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             const roomId = MOCK_ROOM.mapId!;
             const player = MOCK_PLAYERS[0];
             const action = Actions.ATTACK;
-            
+
             actionService.sendCombatAction(roomId, player, action);
-            
+
             expect(spy).toHaveBeenCalledWith(roomId, player, Actions.ATTACK);
         });
 
         it('should handle ESCAPE action correctly', () => {
             const spy = spyOn(combatService, 'sendCombatAction');
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             const roomId = MOCK_ROOM.mapId!;
             const player = MOCK_PLAYERS[0];
             const action = Actions.ESCAPE;
-            
+
             actionService.sendCombatAction(roomId, player, action);
-            
+
             expect(spy).toHaveBeenCalledWith(roomId, player, action);
         });
     });
@@ -223,9 +225,9 @@ describe('ActionService', () => {
             const roomId = 'map1';
             const player = MOCK_PLAYERS[0];
             const action = Actions.ATTACK;
-            
+
             actionService.sendCombatInit(roomId, player, action);
-            
+
             expect(spy).toHaveBeenCalledWith(roomId, player, jasmine.stringMatching(/attack/i));
         });
 
@@ -234,9 +236,9 @@ describe('ActionService', () => {
             const roomId = 'map1';
             const player = MOCK_PLAYERS[0];
             const invalidAction = 'invalid_action';
-            
+
             actionService.sendCombatInit(roomId, player, invalidAction);
-            
+
             expect(spy).toHaveBeenCalled();
         });
     });
@@ -245,27 +247,27 @@ describe('ActionService', () => {
         it('should set combatInitiator when player is received', () => {
             const testPlayer = MOCK_PLAYERS[0];
             turnService.getCurrentTurn.and.returnValue(of(testPlayer));
-            
+
             actionService.getCurrentPlayer();
-            
+
             expect(combatService.combatInitiator).toEqual(testPlayer);
         });
 
         it('should handle undefined player', () => {
             turnService.getCurrentTurn.and.returnValue(of(undefined));
-            
+
             actionService.getCurrentPlayer();
-            
+
             expect(combatService.combatInitiator).toBeUndefined();
         });
 
         it('should unsubscribe from previous subscription', () => {
             const testSubject = new Subject<Player>();
             turnService.getCurrentTurn.and.returnValue(testSubject.asObservable());
-            
+
             actionService.getCurrentPlayer();
             actionService.getCurrentPlayer();
-            
+
             testSubject.complete();
             expect().nothing();
         });
@@ -274,9 +276,9 @@ describe('ActionService', () => {
     describe('getCombatWinner', () => {
         it('should call combatService.getCombatWinner', () => {
             const spy = spyOn(combatService, 'getCombatWinner');
-            
+
             actionService.getCombatWinner();
-            
+
             expect(spy).toHaveBeenCalled();
         });
     });
@@ -305,9 +307,9 @@ describe('ActionService', () => {
             const grid: Grid = JSON.parse(JSON.stringify(GAME_DATA));
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(actionService as any, 'getPlayerPosition').and.returnValue(null);
-            
+
             actionService['checkAdjacentPlayersOrDoors'](grid);
-            
+
             expect(combatService.combatInitiator).toBeUndefined();
             expect(combatService.attackedPlayer).toBeUndefined();
             expect(actionService['_isAction']).toBeFalse();
@@ -318,12 +320,12 @@ describe('ActionService', () => {
             const playerPos = { x: 1, y: 1 };
             const adjacentPlayer = MOCK_PLAYERS[1];
             grid.board[1][2].player = adjacentPlayer;
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(actionService as any, 'getPlayerPosition').and.returnValue(playerPos);
-            
+
             actionService['checkAdjacentPlayersOrDoors'](grid);
-            
+
             expect(combatService.attackedPlayer).toEqual(adjacentPlayer);
             expect(actionService['_isAction']).toBeTrue();
         });
@@ -332,34 +334,34 @@ describe('ActionService', () => {
             const grid: Grid = JSON.parse(JSON.stringify(GAME_DATA));
             const playerPos = { x: 1, y: 1 };
             grid.board[1][2].tile = TileTypes.DOOR;
-            
+
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(actionService as any, 'getPlayerPosition').and.returnValue(playerPos);
-            
+
             actionService['checkAdjacentPlayersOrDoors'](grid);
-            
+
             expect(actionService['_isAction']).toBeTrue();
         });
 
         it('should reset combat state when no adjacent actions', () => {
             const grid: Grid = JSON.parse(JSON.stringify(GAME_DATA));
             const playerPos = { x: 1, y: 1 };
-            
+
             for (const row of grid.board) {
                 for (const cell of row) {
-                        cell.player = undefined;
-                }   
+                    cell.player = undefined;
+                }
             }
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(actionService as any, 'getPlayerPosition').and.returnValue(playerPos);
             turnService.getCurrentTurn.and.returnValue(of(undefined));
-            
+
             actionService['checkAdjacentPlayersOrDoors'](grid);
-            
+
             expect(actionService['_isCombat']).toBeFalse();
             expect(combatService.attackedPlayer).toBeUndefined();
         });
-    }); 
+    });
 
     describe('getPlayerPosition', () => {
         it('should return player position when found', () => {

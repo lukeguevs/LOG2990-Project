@@ -105,7 +105,9 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.gridSubscription = this.activeGridService.grid$.subscribe((grid) => {
-            if(grid){this.board = grid.board;}
+            if (grid) {
+                this.board = grid.board;
+            }
         });
         this.escapeAttemptsSubscription = this.combatService.escapeAttemptsUpdated.subscribe(({ playerId }) => {
             this.updateEscapeAttempts(playerId);

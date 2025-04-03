@@ -1,6 +1,6 @@
 import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
 import { Directions, TileTypes } from './enums';
-import { BoardCell, Combat, Player, RoomData, Stats, ToggleDoor } from './interfaces';
+import { BoardCell, Combat, CombatUpdate, Player, RoomData, Stats, ToggleDoor } from './interfaces';
 import { Game } from './types';
 
 export const validGameId = '123';
@@ -267,6 +267,21 @@ export const MOCK_PLAYERS: Player[] = [
     }
 ];
 
+export const MOCK_COMBAT_UPDATE: CombatUpdate = {
+    gameState: {
+        players: [PLAYER_1, PLAYER_2],
+        combat: {
+            attacker: PLAYER_1.id,
+            defender: PLAYER_2.id,
+            turn: PLAYER_1.id,
+            initialStats: {
+                attacker: PLAYER_1.stats!,
+                defender: PLAYER_2.stats!,
+            },
+        },
+    },
+    roomId: 'test-room',
+};
 export const MOCK_COMBAT: Combat = {
     attacker: 'player1000',
     defender: 'player2',
