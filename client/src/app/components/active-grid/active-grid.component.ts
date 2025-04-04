@@ -1,5 +1,5 @@
 import { CommonModule, NgStyle } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActionService } from '@app/services/action/action.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { AlertService } from '@app/services/alert/alert.service';
@@ -12,14 +12,14 @@ import { Grid, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTooltip, MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-active-grid',
     standalone: true,
     templateUrl: './active-grid.component.html',
     styleUrls: ['./active-grid.component.scss'],
-    imports: [NgStyle, CommonModule, MatTooltipModule],
+    imports: [NgStyle, CommonModule, MatTooltipModule, MatTooltip],
 })
 export class ActiveGridComponent implements OnInit, OnDestroy {
     @Output() gridInitialized = new EventEmitter<Grid>();
@@ -29,6 +29,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     private _destroy$ = new Subject<void>();
     private hasBeenCalled = false;
 
+    @ViewChild('tooltip') tooltip?: MatTooltip | null = null;
     constructor(
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
@@ -52,6 +53,14 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             return this.gameModeService.isPartOfOwnTeam(player.id);
         }
         return false;
+    }
+
+
+    toggleTooltip(event: MouseEvent, tooltip: MatTooltip): void {
+        event.preventDefault();
+        event.stopPropagation();
+        tooltip.disabled = !tooltip.disabled;
+        setTimeout(() => { tooltip.show() }, 0);
     }
 
     ngOnInit() {
