@@ -39,8 +39,13 @@
                     [matTooltip]="grid.board[rowIndex][colIndex].item.description"
                     matTooltipClass="custom-tooltip"
                     class="item-icon" alt=""
-                        [src]="getItemImage(grid.board[rowIndex][colIndex].item.name)"
-                         draggable="false"
+                    [src]="getItemImage(grid.board[rowIndex][colIndex].item.name)"
+                    draggable="false"
+                    #tooltip="matTooltip"
+                    (contextmenu)="toggleTooltip($event, tooltip)"
+                    (mouseover)="tooltip.disabled = true"
+                    [matTooltipDisabled]="true"
+
                     />
 
                     
