@@ -58,8 +58,10 @@ export class TurnService {
     handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room || !room.map) return false;
-
+        
         const quittingPlayer = room.players.find((player) => player.id === quittingPlayerId);
+        room.disconnectedPlayers.push(quittingPlayer);
+
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
         this.gameRoomService.rooms.set(roomId, room);
 
@@ -72,7 +74,14 @@ export class TurnService {
             return true;
         }
         if (room.gameState && room.gameState.combat) {
-            if (!(room.gameState.combat.attacker === quittingPlayerId || room.gameState.combat.attacker === quittingPlayerId)) {
+            const combat = room.gameState.combat;
+            const winnerId = combat.attacker === quittingPlayerId ? combat.defender : combat.attacker;
+            const winningPlayer = room.players.find(player => player.id === winnerId);
+            if (winningPlayer) {
+                winningPlayer.playerStats.nVictories++;
+                quittingPlayer.playerStats.nDefeats++;
+            }
+            if (!(combat.attacker === quittingPlayerId || combat.attacker === quittingPlayerId)) {
                 server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
                     playerId: quittingPlayerId,
                     players: room.players,

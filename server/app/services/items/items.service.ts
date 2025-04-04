@@ -6,7 +6,6 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class ItemService {
     constructor(private gameRoomService: GameRoomService) {}
-    
 
     applyAttributesBuffs(roomId: string, playerId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
@@ -29,10 +28,7 @@ export class ItemService {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
         const poison = player.inventory.find((i) => i.id === ItemId.ITEM_4);
-        if (poison) {
-            return true;
-        }
-        return false;
+        return !!poison;
     }
 
     applyDagger(roomId: string, playerId: string) {
@@ -61,9 +57,6 @@ export class ItemService {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
         const revive = player.inventory.find((i) => i.id === ItemId.ITEM_5);
-        if (revive) {
-            return true;
-        }
-        return false;
+        return !!revive;
     }
 }

@@ -14,11 +14,11 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { GameOverService } from '@app/services/game-over/game-over-service';
 import { ItemService } from '@app/services/item/item.service';
-import { LogService } from '@app/services/logs/log.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { LogService } from '@app/services/logs/log.service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
@@ -125,6 +125,8 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         );
         this._gameOverSubscription = combineLatest([this.gameOverService.getGameOverStatus(), this.gameOverService.getWinner()]).subscribe(
             ([isGameOver, winner]) => {
+                const grid = this.activeGridService.gridSubject.getValue();
+                if (!grid) return;
                 this.gameOverService.handleGameOver(isGameOver, winner, this.turnService.getPlayer());
             },
         );
@@ -155,7 +157,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
             this._combatActionSubscription.unsubscribe();
         }
         this.turnService.ngOnDestroy();
-        this.gameOverService.turnOffListeners();
+        this.gameOverService.cleanup();
     }
 
     listenerStartCombat() {

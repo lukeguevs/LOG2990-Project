@@ -38,6 +38,8 @@ export class DebugComponent implements OnInit, OnDestroy {
     }
 
     getDebug() {
-        return this._debug;
+        return this._debug === DebugState.ON;
     }
+
+
 }

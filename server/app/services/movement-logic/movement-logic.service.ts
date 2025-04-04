@@ -25,7 +25,6 @@ export class MovementService {
         const visited = new Set<string>();
         const reachableTiles: Position[] = [];
         const allPaths: Path[] = [];
-
         if (!player.position) {
             return { reachableTiles: [] };
         }
@@ -65,6 +64,14 @@ export class MovementService {
         }
 
         return this.getBestPath(allPaths, reachableTiles);
+    }
+
+    getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
+        if (allPaths.length > 0) {
+            allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
+            return { path: allPaths[0], reachableTiles };
+        }
+        return { reachableTiles };
     }
 
     private processNeighbors(
@@ -133,13 +140,5 @@ export class MovementService {
     private getNextTile(queue: QueueItem[]): QueueItem | undefined {
         queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
         return queue.shift();
-    }
-
-    private getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
-        if (allPaths.length > 0) {
-            allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
-            return { path: allPaths[0], reachableTiles };
-        }
-        return { reachableTiles };
     }
 }

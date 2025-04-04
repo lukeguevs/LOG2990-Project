@@ -9,6 +9,12 @@ export interface Stats {
     maxSpeed?: number;
     maxLife?: number;
 }
+
+export interface SeekResult {
+    hasActionsLeft: boolean;
+    hasOpenedDoor?: boolean;
+}
+
 export interface Player {
     id: string;
     isHost: boolean;
@@ -22,8 +28,10 @@ export interface Player {
     startingPoint?: Position;
     escapeAttempts?: number;
     isIceApplied?: boolean;
-    isReviveUsed?:boolean;
+    isReviveUsed?: boolean;
     inventory?: Item[];
+    seekResult?: SeekResult
+    playerStats?: PlayerStats;
 }
 export interface Door {
     DoorState: any;
@@ -58,6 +66,9 @@ export interface RoomData {
     currentTurn?: Player;
     gameState?: GameState;
     map?: Grid;
+    startTime?: Date;
+    globalStats?: GlobalStats;
+    disconnectedPlayers?: Player[];
     flagHolderId?: string;
     messages?: Message[];
     logs?: Log[];
@@ -210,7 +221,6 @@ export interface Item {
     tooltip: string;
     selected?: boolean;
     uniqueId?: string;
-    isOffensive?: boolean;
 }
 
 export interface Section {
@@ -252,7 +262,15 @@ export interface CombatUpdate extends SocketPayload {
     damage?: number;
     diceAttack?: number;
     diceDefense?: number;
+    finalDice?: FinalDice
 }
+
+export interface FinalDice {
+    attack: number;
+    defense: number;
+}
+
+
 
 export interface CombatAction {
     playerId: string;
@@ -297,6 +315,33 @@ export interface ToggleDoor {
     isOpened: boolean;
     player?: Player;
     roomId?: string
+}
+
+export interface PlayerStats {
+    nCombats: number;
+    nEvasions: number;
+    nVictories: number;
+    nDefeats: number;
+    hpLost: number;
+    hpDealt: number;
+    nItemsCollected: number;
+    tilesVisited: Position[];
+    tilesVisitedPercentage: number;
+}
+
+export interface GlobalStats {
+    duration: number;
+    totalTurns: number;
+    tilesVisited: Position[];
+    tilesVisitedPercentage: number;
+    doorsUsed: Position[];
+    doorsUsedPercent: number;
+    flagHolders: string[];
+}
+
+export interface GameStats {
+    players: Player[];
+    globalStats: GlobalStats;
 }
 
 export interface GameData {

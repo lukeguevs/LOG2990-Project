@@ -1,9 +1,9 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChatService } from '@app/services/chat/chat.service';
+import { DOM_DELAY } from '@common/constants';
 import { Message } from '@common/interfaces';
 import { Subscription } from 'rxjs';
-import { DOM_DELAY } from '@common/constants';
 @Component({
     selector: 'app-game-chat',
     imports: [FormsModule],
@@ -15,7 +15,7 @@ export class GameChatComponent implements OnInit {
     @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
     messages: Message[] = [];
     messageText: string = '';
-    _messagesSubscription = new Subscription();
+    messagesSubscription = new Subscription();
 
     constructor(private chatService: ChatService) {}
 
@@ -47,7 +47,7 @@ export class GameChatComponent implements OnInit {
         }
     }
     private messagesListener() {
-        this._messagesSubscription = this.chatService.messages.subscribe((messages) => {
+        this.messagesSubscription = this.chatService.messages.subscribe((messages) => {
             this.messages = messages;
             this.scrollToBottom();
         });

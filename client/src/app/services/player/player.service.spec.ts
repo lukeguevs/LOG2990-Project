@@ -234,7 +234,7 @@ describe('PlayerService', () => {
             playerMax: MAX_PLAYERS_4,
             playerMin: MAX_PLAYERS_2,
             players: [MOCK_PLAYERS[0]],
-            selectedAvatars: [],
+            selectedAvatars: new Map(),
             isLocked: true,
         };
         socketServiceMock.on.and.callFake((event, callback) => {

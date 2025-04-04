@@ -97,6 +97,8 @@
 }
 
 .tile.can-combat {
+    z-index: 1000;
+    position: relative;
     cursor: pointer;
     animation: flickerShadow 1s infinite;
 }

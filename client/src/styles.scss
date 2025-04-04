@@ -116,7 +116,7 @@ input {
     cursor: pointer;
     background-color: #0056b3;
     border: 0.5vmin solid white;
-    color: #1010104D;
+    color: white;
 }
 
 .tool-container {
@@ -232,6 +232,26 @@ input {
     opacity: 1;
     animation: fadeOut 5s ease-in-out forwards;
     font-family: 'Press Start 2P', sans-serif;
+}
+
+
+
+::-webkit-scrollbar {
+    padding-left: 0.5vmin;
+    width: 1vmin ;
+}
+::-webkit-scrollbar-track {
+    background-color: #222 !important;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #ff8c00, #ff0004); 
+    border-radius: 4px; 
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #ff4500, #ff0055);
+    transform: scale(1.1);
 }
 
 

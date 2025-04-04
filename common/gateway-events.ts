@@ -24,11 +24,15 @@ export enum ActiveGameEvents {
     PlayerDisconnect = 'playerDisconnect',
     ToggledDoor = "toggledDoor",
     DoorUpdate = 'doorUpdated',
+    CombatWin = 'combatWin',
+    FetchStats = 'fetchStats',
+    GameEnded = 'gameEnded',
     MapRequest = 'mapRequest',
     ItemSwapped = 'itemSwapped',
     ItemUpdate = 'itemUpdate',
     ItemsDropped = "itemsDropped",
     ResetInventory = "resetInventory",
+    ItemPickedUp = 'itemPickedUp',
 }
 
 export enum ChatEvents{

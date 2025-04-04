@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { GridGame } from '@app/classes/grid/grid';
 import { DragDropService } from '@app/services/drag-drop/drag-drop.service';
 import { ItemService } from '@app/services/item/item.service';
-import { GROUPED_ITEMS, NON_TERRAIN_TILES } from '@common/constants';
+import { NON_TERRAIN_TILES } from '@common/constants';
 import { GameModes, ItemId, ItemTypes, TileTypes } from '@common/enums';
 import { BoardCell, Coords, DragStartEvent, Grid } from '@common/interfaces';
 import { BehaviorSubject, map, Observable, take } from 'rxjs';
@@ -156,7 +156,7 @@ export class GridService {
         return grid.map((row) =>
             row.map((tile) => ({
                 tile: tile.tile,
-                item: { ...tile.item, isOffensive: this.isOffensive(tile.item.description)},
+                item: { ...tile.item },
             })),
         );
     }
@@ -198,15 +198,6 @@ export class GridService {
         this._isDeleting = false;
     }
 
-    private isOffensive(description: string) {
-        return GROUPED_ITEMS.flatMap(group =>
-            group.sections.flatMap(section =>
-                section.items.flatMap(row =>
-                    row.filter(item => item.tooltip === description)
-                )
-            )
-        )[0]?.isOffensive ?? false;
-    };
 
 
     private updateItem(coords: Coords) {

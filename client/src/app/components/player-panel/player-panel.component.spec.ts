@@ -16,6 +16,8 @@ describe('PlayerPanelComponent', () => {
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockActionService: jasmine.SpyObj<ActionService>;
     let mockPlayer: Player;
+    let inventorySubject: Subject<any>;
+    let actionLeftSubject: Subject<boolean>;
 
     beforeEach(async () => {
         mockPlayer = {
@@ -37,12 +39,16 @@ describe('PlayerPanelComponent', () => {
             escapeAttempts: 0,
         };
 
+        inventorySubject = new Subject<any>();
+        actionLeftSubject = new Subject<boolean>();
+
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['getAvatarImagePath'], {
             player: mockPlayer,
+            inventory$: inventorySubject.asObservable(),
         });
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
         mockActionService = jasmine.createSpyObj('CombatService', [], {
-            hasActionLeftSubject: new Subject<boolean>(),
+            hasActionLeftSubject: actionLeftSubject,
         });
 
         await TestBed.configureTestingModule({
