@@ -20,7 +20,7 @@ import {
     VirtualPath,
     VirtualSeek,
 } from '@app/services/virtual-player/virtual-player-utils';
-import { createItem } from '@common/shared-utils';
+import { createItem, getBestPath } from '@common/shared-utils';
 import { EndGameService } from '@app/services/active-game/end-game.service';
 
 @Injectable()
@@ -215,7 +215,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 }
             }
         }
-        return this.movementService.getBestPath(paths, []).path;
+        return getBestPath(paths, []).path;
     }
 
     private async collectItem(gridInfo: GridInfo, itemPosition: Position, player: Player) {
@@ -285,7 +285,7 @@ export class VirtualPlayerService implements OnModuleInit {
                 paths.push(pathResult.path);
             }
         }
-        return this.movementService.getBestPath(paths, []).path;
+        return getBestPath(paths, []).path;
     }
 
     private async seekPlayers(offensiveSeek: VirtualSeek, speed: number = Infinity) {

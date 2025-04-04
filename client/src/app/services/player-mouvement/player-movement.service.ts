@@ -4,6 +4,7 @@ import { Directions, TileTypes } from '@common/enums';
 import { AddToQueueParams, Grid, Neighbor, Path, PathfindingResult, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
+import { getBestPath } from '@common/shared-utils';
 
 @Injectable({
     providedIn: 'root',
@@ -150,7 +151,7 @@ export class PlayerMovementService {
                 speed,
             });
         }
-        return this.getBestPath(allPaths, reachableTiles);
+        return getBestPath(allPaths, reachableTiles);
     }
 
     private isPlayerValid(player: Player): boolean {
@@ -168,14 +169,6 @@ export class PlayerMovementService {
 
     private isTargetPosition(position: Position, target?: Position): boolean {
         return target?.x === position.x && target?.y === position.y;
-    }
-
-    private getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
-        if (allPaths.length > 0) {
-            allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
-            return { path: allPaths[0], reachableTiles };
-        }
-        return { reachableTiles };
     }
 
     private getNextTile(queue: QueueItem[]): QueueItem | undefined {
