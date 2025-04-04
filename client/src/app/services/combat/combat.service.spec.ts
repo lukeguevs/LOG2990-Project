@@ -491,6 +491,7 @@ describe('CombatService', () => {
                 actionService.hasActionLeftSubject.next(true);
                 mockCombatData.message = CombatResults.ATTACK_DEFEATED;
                 playerService.player.id = PLAYER_1.id;
+                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
                 mockCombatData.gameState!.players[0].victories = 1;
 
                 await combatService['combatEnded'](mockCombatData);
@@ -586,6 +587,7 @@ describe('CombatService', () => {
         });
 
         it('should not call nextTurn when winner is current turn player', async () => {
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             mockCombatData.gameState!.players[0] = PLAYER_1;
             await combatService['checkTurn'](mockCombatData);
 
@@ -593,6 +595,7 @@ describe('CombatService', () => {
         });
 
         it('should call nextTurn when winner is not current turn player', async () => {
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             mockCombatData.gameState!.players[0] = PLAYER_2;
             await combatService['checkTurn'](mockCombatData);
 
