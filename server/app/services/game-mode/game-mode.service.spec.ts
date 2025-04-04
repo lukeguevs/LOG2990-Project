@@ -13,7 +13,7 @@ describe('GameModeService', () => {
 
     const mockRoom: RoomData = {
         players: [mockPlayer1, mockPlayer2],
-        selectedAvatars: [],
+        selectedAvatars: new Map(),
         playerMax: 4,
         playerMin: 2,
         isLocked: false,

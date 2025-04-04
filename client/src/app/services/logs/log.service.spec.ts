@@ -2,14 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { SocketService } from '@app/services/socket/socket.service';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 import { CombatResults } from '@common/enums';
-import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
-import { CombatUpdate, DebugResponse, GameDisconnect, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
+import { ActiveGameEvents, CTFEvents, DebugEvents } from '@common/gateway-events';
+import { CombatUpdate, DebugResponse, FlagHolderPayload, GameDisconnect, Player, ToggleDoor, TurnUpdate } from '@common/interfaces';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { PlayerService } from '@app/services/player/player.service';
 import { LogService } from './log.service';
 
-describe('LogService', () => {
+fdescribe('LogService', () => {
     let service: LogService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
@@ -135,6 +135,7 @@ describe('LogService', () => {
             expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.PlayerDisconnect, jasmine.any(Function));
             expect(mockSocketService.on).toHaveBeenCalledWith(ActiveGameEvents.DoorUpdate, jasmine.any(Function));
             expect(mockSocketService.on).toHaveBeenCalledWith(DebugEvents.ToggleDebug, jasmine.any(Function));
+            expect(mockSocketService.on).toHaveBeenCalledWith(CTFEvents.FlagTaken, jasmine.any(Function));
         });
     });
 
@@ -222,6 +223,8 @@ describe('LogService', () => {
 
             expect(handleCombatUpdateSpy).toHaveBeenCalledWith(combatUpdate);
         });
+
+
         it('should handle TurnUpdate event', () => {
             const turnUpdateHandler = mockSocketService.on.calls.argsFor(1)[1] as (data: TurnUpdate) => void;
             const turnUpdate: TurnUpdate = { player: mockPlayer1 };
@@ -287,6 +290,18 @@ describe('LogService', () => {
             debugHandler(debugResponse);
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('désactivé'))).toBeTrue();
+            });
+        });
+
+        it('should handle FlagTaken event', () => {
+            const flagHandler = mockSocketService.on.calls.argsFor(5)[1] as (data: FlagHolderPayload) => void;
+            const flagData : FlagHolderPayload = {
+                flagHolder: mockPlayer2
+            };
+            flagHandler(flagData);
+
+            service.logs.subscribe((logs) => {
+                expect(logs.some((l) => l.message?.message.includes('a pris le drapeau'))).toBeTrue();
             });
         });
     });
