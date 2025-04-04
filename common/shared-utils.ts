@@ -1,6 +1,6 @@
 import { ADJACENT_POSITIONS, EXTENDED_DIRECTIONS, ITEM_IMAGE_MAP, ITEM_VALID_TERRAINS, VALID_TERRAINS } from './constants';
-import { ItemId, TileTypes } from './enums';
-import { BoardCell, Item, Path, PathfindingResult } from './interfaces';
+import { Directions, ItemId, TileTypes } from './enums';
+import { BoardCell, Item, Neighbor, Path, PathfindingResult, QueueItem } from './interfaces';
 import { Position } from './types';
 
 export const DIRECTIONS: [number, number][] = [
@@ -110,5 +110,19 @@ export const getBestPath = (allPaths: Path[], reachableTiles: Position[]): Pathf
         return { path: allPaths[0], reachableTiles };
     }
     return { reachableTiles };
+}
+
+export const getNeighbors = (position: Position): Neighbor[] => {
+    return [
+        { position: { x: position.x + 1, y: position.y }, direction: Directions.RIGHT },
+        { position: { x: position.x - 1, y: position.y }, direction: Directions.LEFT },
+        { position: { x: position.x, y: position.y + 1 }, direction: Directions.UP },
+        { position: { x: position.x, y: position.y - 1 }, direction: Directions.DOWN },
+    ];
+}
+
+export const getNextTile = (queue: QueueItem[]): QueueItem | undefined => {
+    queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
+    return queue.shift();
 }
 

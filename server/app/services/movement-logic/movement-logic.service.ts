@@ -1,9 +1,9 @@
 import { TILE_COST } from '@common/constants';
-import { Grid, Neighbor, Path, PathfindingResult, Player, QueueItem } from '@common/interfaces';
+import { Grid, Path, PathfindingResult, Player, QueueItem } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
-import { Directions, TileTypes } from '@common/enums';
-import { getBestPath } from '@common/shared-utils';
+import { TileTypes } from '@common/enums';
+import { getBestPath, getNeighbors, getNextTile } from '@common/shared-utils';
 
 @Injectable()
 export class MovementService {
@@ -38,7 +38,7 @@ export class MovementService {
         });
 
         while (queue.length > 0) {
-            const current = this.getNextTile(queue);
+            const current = getNextTile(queue);
             if (!current) break;
 
             const { position, cost, path, turns, lastDirection } = current;
@@ -82,7 +82,7 @@ export class MovementService {
         },
     ) {
         const { position, path, cost, turns, lastDirection, costs, queue, speed } = params;
-        const neighbors = this.getNeighbors(position);
+        const neighbors = getNeighbors(position);
 
         for (const neighbor of neighbors) {
             if (!this.isValidMove(grid, neighbor.position, params.player)) continue;
@@ -112,15 +112,6 @@ export class MovementService {
         }
     }
 
-    private getNeighbors(position: Position): Neighbor[] {
-        return [
-            { position: { x: position.x + 1, y: position.y }, direction: Directions.RIGHT },
-            { position: { x: position.x - 1, y: position.y }, direction: Directions.LEFT },
-            { position: { x: position.x, y: position.y + 1 }, direction: Directions.UP },
-            { position: { x: position.x, y: position.y - 1 }, direction: Directions.DOWN },
-        ];
-    }
-
     private isValidMove(grid: Grid, position: Position, player: Player): boolean {
         if (position.x < 0 || position.y < 0 || position.x >= grid.gridSize || position.y >= grid.gridSize) {
             return false;
@@ -128,10 +119,5 @@ export class MovementService {
 
         const cell = grid.board[position.x][position.y];
         return cell.tile !== TileTypes.WALL && (!cell.player || cell.player.id === player.id);
-    }
-
-    private getNextTile(queue: QueueItem[]): QueueItem | undefined {
-        queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
-        return queue.shift();
     }
 }

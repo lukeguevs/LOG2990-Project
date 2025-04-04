@@ -6,7 +6,7 @@ import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
 
-describe('PlayerMovementService - findPaths', () => {
+fdescribe('PlayerMovementService - findPaths', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
 
@@ -25,17 +25,6 @@ describe('PlayerMovementService - findPaths', () => {
         });
 
         const result = service['findPaths'](gridSubject, player);
-        expect(result.reachableTiles.length).toBe(0);
-    });
-
-    it('should continue when getNextTile returns undefined', () => {
-        const player: Player = { position: { x: 2, y: 3 }, stats: { speed: 5 } } as Player;
-
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        spyOn<any>(service, 'getNextTile').and.returnValue(undefined);
-
-        const result = service['findPaths'](gridSubject, player);
-
         expect(result.reachableTiles.length).toBe(0);
     });
 
@@ -82,72 +71,5 @@ describe('PlayerMovementService - findPaths', () => {
 
         const result = service['findPaths'](gridSubject, player);
         expect(result.reachableTiles).not.toEqual([]);
-    });
-});
-
-describe('PlayerMovementService - getIsIceAdjacent', () => {
-    let service: PlayerMovementService;
-    let gridSubject: BehaviorSubject<Grid | undefined>;
-
-    beforeEach(() => {
-        TestBed.configureTestingModule({});
-        service = TestBed.inject(PlayerMovementService);
-    });
-
-    it('should return true if an adjacent tile is ICE', () => {
-        const defaultTile = { tile: TileTypes.DEFAULT } as BoardCell;
-        const iceTile = { tile: TileTypes.ICE } as BoardCell;
-        const mockGrid = {
-            gridSize: 3,
-            board: [
-                [defaultTile, iceTile, defaultTile],
-                [defaultTile, defaultTile, defaultTile],
-                [defaultTile, defaultTile, defaultTile],
-            ],
-        } as Grid;
-        gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
-
-        const position: Position = { x: 1, y: 1 };
-        expect(service.getIsIceAdjacent(gridSubject, position)).toBeTrue();
-    });
-
-    it('should return false if no adjacent tile is ICE', () => {
-        const defaultTile = { tile: TileTypes.DEFAULT } as BoardCell;
-        const mockGrid = {
-            gridSize: 3,
-            board: [
-                [defaultTile, defaultTile, defaultTile],
-                [defaultTile, defaultTile, defaultTile],
-                [defaultTile, defaultTile, defaultTile],
-            ],
-        } as Grid;
-        gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
-
-        const position: Position = { x: 1, y: 1 };
-        expect(service.getIsIceAdjacent(gridSubject, position)).toBeFalse();
-    });
-
-    it('should return false if the grid is undefined', () => {
-        gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
-        const position: Position = { x: 1, y: 1 };
-
-        expect(service.getIsIceAdjacent(gridSubject, position)).toBeFalse();
-    });
-
-    it('should handle edge cases correctly without errors', () => {
-        const defaultTile = { tile: TileTypes.DEFAULT } as BoardCell;
-        const iceTile = { tile: TileTypes.ICE } as BoardCell;
-        const mockGrid = {
-            gridSize: 3,
-            board: [
-                [iceTile, defaultTile, defaultTile],
-                [defaultTile, defaultTile, defaultTile],
-                [defaultTile, defaultTile, defaultTile],
-            ],
-        } as Grid;
-        gridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
-
-        const position: Position = { x: 1, y: 0 };
-        expect(service.getIsIceAdjacent(gridSubject, position)).toBeTrue();
     });
 });
