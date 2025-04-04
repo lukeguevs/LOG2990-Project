@@ -41,6 +41,7 @@
                 [disabled]="isLocked"
                 [matTooltip]="getVirtualPlayerText()"
                 [matTooltipDisabled]="!isLocked"
+                matTooltipClass="custom-tooltip"
         >Ajouter joueur virtuel</button>
         @if (isVirtualPlayerTypeVisible) {
             <div class="type-prompt game-text">
@@ -57,6 +58,7 @@
                 (click)="startGame()"
                 [disabled]="players.length < minPlayers || !isLocked || !canStartGame()"
                 [matTooltip]="getStartText()"
+                matTooltipClass="custom-tooltip"
         >Commencer partie</button>}
         <button class="button leave-game"
                 (click)="leaveGame()"

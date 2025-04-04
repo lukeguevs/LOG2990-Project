@@ -1,3 +1,9 @@
 <ng-container>
-    <p>Mode débug {{ getDebug() }}</p>
+    @if(getDebug()){
+    <p>Mode débug activé</p>
+    }
+    @else
+    {
+        <p style="color: white">Mode débug désactivé</p>
+    }
 </ng-container>
