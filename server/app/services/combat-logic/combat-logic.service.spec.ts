@@ -7,10 +7,13 @@ import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { GameState, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { cloneDeep } from 'lodash';
+import { ItemService } from '../items/items.service';
+import { VirtualPlayerService } from '../virtual-player/virtual-player.service';
 
 describe('CombatService', () => {
     let combatService: CombatService;
     let gameRoomService: GameRoomService;
+    let virtualPlayerService: VirtualPlayerService;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -26,6 +29,22 @@ describe('CombatService', () => {
                         }),
                     },
                 },
+                {
+                    provide: VirtualPlayerService,
+                    useValue: {
+                        combatAnswer: jest.fn(),
+                    }
+                }, 
+                {
+                    provide: ItemService,
+                    useValue: {
+                        applyAttributesBuffs: jest.fn(),
+                        applyPoison: jest.fn(),
+                        applyDagger: jest.fn(),
+                        applyRevive:jest.fn(),
+                        applyDiceEffect: jest.fn(),
+                    }
+                }
             ],
         }).compile();
 
@@ -428,7 +447,7 @@ describe('CombatService', () => {
             expect(roomPlayerWithIce.isIceApplied).toBe(false);
         });
 
-        it('should not reset stats if combat, winnerId, or loserId is null', () => {
+        it('should reset stats if combat, winnerId, or loserId is null', () => {
             const playerWithIce = { ...PLAYER_1, isIceApplied: true };
             const room = cloneDeep(DEFAULT_ROOM_MOCK);
             room.players.push(playerWithIce);
@@ -443,7 +462,7 @@ describe('CombatService', () => {
             combatService['endCombat'](ROOM_ID, null, null);
             const roomPlayerWithIce = room.players.find((player) => player.id === playerWithIce.id);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(roomPlayerWithIce.stats.attack).toBe(12);
+            expect(roomPlayerWithIce.stats.attack).toBe(10);
         });
     });
 

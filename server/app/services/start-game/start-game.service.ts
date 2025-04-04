@@ -91,7 +91,7 @@ export class StartGameService {
         }
     }
 
-    private getTooltipById(itemId: ItemId): string | undefined {
+    private getTooltipById(itemId: ItemId): string {
         for (const group of GROUPED_ITEMS) {
             for (const section of group.sections) {
                 for (const row of section.items) {
@@ -103,7 +103,6 @@ export class StartGameService {
                 }
             }
         }
-        return undefined;
     }
 
     private removeUnusedStartingPoints(board: BoardCell[][], playerStarters: PlayersStarters, roomId: string): void {
