@@ -21,7 +21,6 @@ import {
     VirtualSeek,
 } from '@app/services/virtual-player/virtual-player-utils';
 import { createItem, getBestPath } from '@common/shared-utils';
-import { EndGameService } from '@app/services/active-game/end-game.service';
 
 @Injectable()
 export class VirtualPlayerService implements OnModuleInit {
@@ -33,7 +32,6 @@ export class VirtualPlayerService implements OnModuleInit {
         private movementService: MovementService,
         private timeService: TimerService,
         private gameModeService: GameModeService,
-        private endGameService: EndGameService,
     ) {}
 
     onModuleInit() {
@@ -357,7 +355,7 @@ export class VirtualPlayerService implements OnModuleInit {
             if (!this.canAffordMovement(virtualPath.player, virtualPath.gridInfo.grid, nextPosition)) {
                 break;
             }
-            this.endGameService.setTilesVisitedPercentage(room, playerRef, nextPosition);
+            this.gameModeService.setTilesVisited(room, playerRef, nextPosition);
             if (virtualPath.player.position !== nextPosition) {
                 this.movementService.decreaseSpeed(virtualPath.player, virtualPath.gridInfo.grid, nextPosition);
             }
