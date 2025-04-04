@@ -1,6 +1,6 @@
 import { ADJACENT_POSITIONS, EXTENDED_DIRECTIONS, ITEM_IMAGE_MAP, ITEM_VALID_TERRAINS, VALID_TERRAINS } from './constants';
 import { ItemId, TileTypes } from './enums';
-import { BoardCell, Item } from './interfaces';
+import { BoardCell, Item, Path, PathfindingResult } from './interfaces';
 import { Position } from './types';
 
 export const DIRECTIONS: [number, number][] = [
@@ -103,4 +103,12 @@ export const isValidPosition = (position: Position, map: BoardCell[][]): boolean
     map[position.x][position.y].item.name === '' &&
     !map[position.x][position.y].player
 );
+
+export const getBestPath = (allPaths: Path[], reachableTiles: Position[]): PathfindingResult => {
+    if (allPaths.length > 0) {
+        allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
+        return { path: allPaths[0], reachableTiles };
+    }
+    return { reachableTiles };
+}
 

@@ -149,7 +149,7 @@ export class GameLogicGateway {
 
                 this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
                     player: movingPlayer,
-                    nextPosition
+                    nextPosition,
                 });
 
                 this.endGameService.setTilesVisitedPercentage(room, playerInRoom, nextPosition);

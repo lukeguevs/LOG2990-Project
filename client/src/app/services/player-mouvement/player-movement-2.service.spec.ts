@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { Directions, TileTypes } from '@common/enums';
-import { AddToQueueParams, Grid, Neighbor, Path, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
-import { Position } from '@common/types';
+import { AddToQueueParams, Grid, Neighbor, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
 
@@ -38,35 +37,6 @@ describe('PlayerMovementService - Specific Function Tests', () => {
             const result = service['findPaths'](gridSubject, player, target);
             expect(result.reachableTiles.length).toBeGreaterThan(0);
             expect(result.path).toBeDefined();
-        });
-    });
-
-    describe('getBestPath', () => {
-        it('should return only reachableTiles when allPaths is empty', () => {
-            const allPaths: Path[] = [];
-            const reachableTiles: Position[] = [
-                { x: 1, y: 1 },
-                { x: 2, y: 2 },
-            ];
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result).toEqual({ reachableTiles });
-            expect(result.path).toBeUndefined();
-        });
-
-        it('should return the best path when allPaths is not empty', () => {
-            const allPaths: Path[] = [
-                { positions: [{ x: 1, y: 1 }], cost: 5, turns: 1 },
-                { positions: [{ x: 2, y: 2 }], cost: 3, turns: 1 },
-            ];
-            const reachableTiles: Position[] = [
-                { x: 1, y: 1 },
-                { x: 2, y: 2 },
-            ];
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result).toEqual({
-                path: { positions: [{ x: 2, y: 2 }], cost: 3, turns: 1 },
-                reachableTiles,
-            });
         });
     });
 
@@ -272,58 +242,6 @@ describe('PlayerMovementService - Specific Function Tests', () => {
             const newCost = 5;
             const result = service['shouldAddToQueue'](costs, costKey, newCost);
             expect(result).toBeTrue();
-        });
-    });
-    describe('getBestPath', () => {
-        let allPaths: Path[];
-        let reachableTiles: Position[];
-
-        beforeEach(() => {
-            reachableTiles = [
-                { x: 1, y: 1 },
-                { x: 2, y: 2 },
-                { x: 3, y: 3 },
-            ];
-        });
-
-        it('should return the path with the lowest cost', () => {
-            allPaths = [
-                { positions: [{ x: 1, y: 1 }], cost: 5, turns: 1 },
-                { positions: [{ x: 2, y: 2 }], cost: 3, turns: 1 },
-                { positions: [{ x: 3, y: 3 }], cost: 7, turns: 1 },
-            ];
-
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result.path).toEqual(allPaths[0]);
-        });
-
-        it('should return the path with the fewest turns if cost and length are equal', () => {
-            allPaths = [
-                { positions: [{ x: 1, y: 1 }], cost: 5, turns: 2 },
-                { positions: [{ x: 2, y: 2 }], cost: 5, turns: 1 },
-                { positions: [{ x: 3, y: 3 }], cost: 5, turns: 3 },
-            ];
-
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result.path).toEqual(allPaths[0]);
-        });
-
-        it('should return the first path if cost, length, and turns are equal', () => {
-            allPaths = [
-                { positions: [{ x: 1, y: 1 }], cost: 5, turns: 1 },
-                { positions: [{ x: 2, y: 2 }], cost: 5, turns: 1 },
-                { positions: [{ x: 3, y: 3 }], cost: 5, turns: 1 },
-            ];
-
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result.path).toEqual(allPaths[0]);
-        });
-
-        it('should return only reachableTiles if allPaths is empty', () => {
-            allPaths = [];
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result.path).toBeUndefined();
-            expect(result.reachableTiles).toEqual(reachableTiles);
         });
     });
 });

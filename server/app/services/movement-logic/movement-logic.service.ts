@@ -3,6 +3,7 @@ import { Grid, Neighbor, Path, PathfindingResult, Player, QueueItem } from '@com
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
 import { Directions, TileTypes } from '@common/enums';
+import { getBestPath } from '@common/shared-utils';
 
 @Injectable()
 export class MovementService {
@@ -63,15 +64,7 @@ export class MovementService {
             });
         }
 
-        return this.getBestPath(allPaths, reachableTiles);
-    }
-
-    getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
-        if (allPaths.length > 0) {
-            allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
-            return { path: allPaths[0], reachableTiles };
-        }
-        return { reachableTiles };
+        return getBestPath(allPaths, reachableTiles);
     }
 
     private processNeighbors(
