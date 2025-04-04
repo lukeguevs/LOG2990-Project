@@ -1,9 +1,3 @@
 <ng-container>
-    @if(getDebug()){
-    <p>Mode débug activé</p>
-    }
-    @else
-    {
-        <p style="color: white">Mode débug désactivé</p>
-    }
+    <p [ngClass]="{'debugOFF': getDebug() === debugState.OFF}">Mode débug {{ getDebug() }}</p>
 </ng-container>

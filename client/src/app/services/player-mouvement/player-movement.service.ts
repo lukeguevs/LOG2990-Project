@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { TILE_COST } from '@common/constants';
-import { Directions, TileTypes } from '@common/enums';
+import { TileTypes } from '@common/enums';
 import { AddToQueueParams, Grid, Neighbor, Path, PathfindingResult, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
-import { getBestPath } from '@common/shared-utils';
+import { getBestPath, getNeighbors, getNextTile } from '@common/shared-utils';
 
 @Injectable({
     providedIn: 'root',
@@ -124,7 +124,7 @@ export class PlayerMovementService {
         this.initializeQueue(queue, player);
 
         while (queue.length) {
-            const current = this.getNextTile(queue);
+            const current = getNextTile(queue);
             if (!current) break;
 
             const { position, cost, path, turns, lastDirection } = current;
@@ -171,16 +171,10 @@ export class PlayerMovementService {
         return target?.x === position.x && target?.y === position.y;
     }
 
-    private getNextTile(queue: QueueItem[]): QueueItem | undefined {
-        if (queue.length === 0) return undefined;
-        queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
-        return queue.shift();
-    }
-
     private processNeighbors(gridSubject: BehaviorSubject<Grid | undefined>, params: ProcessNeighborsParams) {
         const { grid, position, path, cost, turns, lastDirection, costs, queue, speed } = params;
 
-        const neighbors = this.getNeighbors(position);
+        const neighbors = getNeighbors(position);
 
         for (const neighbor of neighbors) {
             if (this.shouldSkipNeighbor(gridSubject, neighbor)) continue;
@@ -197,15 +191,6 @@ export class PlayerMovementService {
                 this.addToQueue({ queue, neighbor, newCost, path, newTurns, direction: neighbor.direction });
             }
         }
-    }
-
-    private getNeighbors(position: Position): Neighbor[] {
-        return [
-            { position: { x: position.x + 1, y: position.y }, direction: Directions.RIGHT },
-            { position: { x: position.x - 1, y: position.y }, direction: Directions.LEFT },
-            { position: { x: position.x, y: position.y + 1 }, direction: Directions.UP },
-            { position: { x: position.x, y: position.y - 1 }, direction: Directions.DOWN },
-        ];
     }
 
     private shouldSkipNeighbor(gridSubject: BehaviorSubject<Grid | undefined>, neighbor: Neighbor): boolean {

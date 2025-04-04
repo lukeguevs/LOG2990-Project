@@ -5,7 +5,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { BehaviorSubject } from 'rxjs';
 import { DebugComponent } from './debug.component';
 
-describe('DebugComponent', () => {
+fdescribe('DebugComponent', () => {
     let component: DebugComponent;
     let fixture: ComponentFixture<DebugComponent>;
     let mockDebugService: jasmine.SpyObj<DebugService>;
@@ -53,25 +53,24 @@ describe('DebugComponent', () => {
     });
 
     it('should not toggle debug mode if the player is not the host', () => {
-        // Simulate player not being the host
         Object.defineProperty(mockPlayerService, 'player', {
             get: () => ({ isHost: false }),
         });
-        component.toggleDebug(); // Call toggleDebug
-        expect(mockDebugService.toggleDebug).not.toHaveBeenCalled(); // Verify service not called
+        component.toggleDebug();
+        expect(mockDebugService.toggleDebug).not.toHaveBeenCalled();
     });
 
     it('should update debug status correctly', () => {
-        expect(component.getDebug()).toBe(DebugState.OFF); // Initial state
-        debugStateSubject.next(true); // Simulate debug mode being turned on
-        fixture.detectChanges(); // Trigger change detection
-        expect(component.getDebug()).toBe(DebugState.ON); // Verify debug state
+        expect(component.getDebug()).toBe(DebugState.OFF);
+        debugStateSubject.next(true);
+        fixture.detectChanges();
+        expect(component.getDebug()).toBe(DebugState.ON);
     });
 
     it('should listen for "d" key press and toggle debug mode', () => {
-        spyOn(component, 'toggleDebug'); // Spy on toggleDebug method
-        const event = new KeyboardEvent('keydown', { key: 'd' }); // Create keydown event
-        document.dispatchEvent(event); // Dispatch the event
+        spyOn(component, 'toggleDebug');
+        const event = new KeyboardEvent('keydown', { key: 'd' });
+        document.dispatchEvent(event);
         expect(component.toggleDebug).toHaveBeenCalled();
     });
 
