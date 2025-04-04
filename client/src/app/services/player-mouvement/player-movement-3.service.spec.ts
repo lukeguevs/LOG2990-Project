@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GAME_DATA } from '@common/constants.spec';
 import { TileTypes } from '@common/enums';
-import { BoardCell, Grid, Player, QueueItem } from '@common/interfaces';
-import { Position } from '@common/types';
+import { Grid, Player, QueueItem } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
 
