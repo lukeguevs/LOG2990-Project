@@ -4,7 +4,10 @@
 </div>
 @if (areLogsChosen) {
     <div class="logs">
-        <div class="logs-container">
+        <div
+        (mouseover)="scrollDown = false"
+        (mouseleave)="scrollDown = true"
+        #logsContainer class="logs-container">
             @for (log of logs; track log) {
                 <div class="log">
                     <div class="log-date">
