@@ -19,10 +19,11 @@ import { MovementService } from '@app/services/movement-logic/movement-logic.ser
 import { StartGameService } from '@app/services/start-game/start-game.service';
 import { TimerService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turns/turn-service';
-import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -60,6 +61,7 @@ import { MongooseModule } from '@nestjs/mongoose';
         GameModeService,
         ChatService,
         ItemService,
+        VirtualMovementService,
     ],
 })
 export class AppModule {}

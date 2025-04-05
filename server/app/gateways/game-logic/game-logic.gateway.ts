@@ -5,7 +5,7 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { TurnService } from '@app/services/turns/turn-service';
-import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { MOVEMENT_DELAY } from '@common/constants';
 import { CombatResults, Directions, ItemId, ItemTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
@@ -188,7 +188,7 @@ export class GameLogicGateway {
             if (playerInRoom) {
                 playerInRoom.position = nextPosition;
             }
-
+            this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
             this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
         } catch {
             Logger.log('error happened');
