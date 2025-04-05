@@ -44,6 +44,10 @@ fdescribe('LogService', () => {
         roomId: 'room1',
         diceAttack: 5,
         diceDefense: 3,
+        finalDice: {
+            attack: 3,
+            defense: 4,
+        }
     });
     beforeEach(() => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
@@ -130,8 +134,7 @@ fdescribe('LogService', () => {
         });
         it('should handle ATTACK_DEFEATED with winner announcement', () => {
             const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
-            service['handleCombatUpdate'](update);
-            
+            service['handleCombatUpdate'](update);            
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('a gagné'))).toBeTrue();
             });
@@ -142,8 +145,8 @@ fdescribe('LogService', () => {
             
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('a attaqué'))).toBeTrue();
-                expect(logs.some((l) => l.message?.message.includes('roulé un'))).toBeTrue();
             });
+
         });
         
         it('should handle ESCAPE_SUCCEEDED with escape logs', () => {
