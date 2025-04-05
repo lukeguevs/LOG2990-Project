@@ -6,7 +6,7 @@ import { Grid, Neighbor, Player, QueueItem } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
 
-fdescribe('PlayerMovementService', () => {
+describe('PlayerMovementService', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
     let player: Player = MOCK_PLAYERS[0];

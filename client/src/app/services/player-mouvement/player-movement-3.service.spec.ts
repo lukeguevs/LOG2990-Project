@@ -6,7 +6,7 @@ import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
 
-fdescribe('PlayerMovementService', () => {
+describe('PlayerMovementService', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
 

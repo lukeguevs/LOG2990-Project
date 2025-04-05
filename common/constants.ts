@@ -176,4 +176,4 @@ export const SECONDS_IN_MINUTE = 60;
 export const PADDED_SECONDS = 10;
 export const MAX_LISTENERS = 15;
 export const ITEM_DROP_DELAY = 5000;
-export const POPUP_HEIGHT = 200;
+export const POPUP_HEIGHT = 250;
