@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
-import { CombatAction, MovePlayer, Player, RoomData } from '@common/interfaces';
+import { BoardCell, CombatAction, MovePlayer, Player, RoomData } from '@common/interfaces';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { ModuleRef } from '@nestjs/core';
 import { ItemGateway } from '@app/gateways/items/items.gateway';
@@ -83,6 +83,42 @@ export class GameLogicService implements OnModuleInit {
 
         await this.movementService.delay(MOVEMENT_DELAY);
 
+        this.moveLogic(room, playerInRoom, data, movingPlayer, nextPosition);
+
+        if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
+            if (this.handleItemPickup(tile, playerInRoom, movingPlayer, data.roomId)) {
+                return true;
+            }
+        }
+        return this.checkWinningTeam(data.roomId, movingPlayer);
+    }
+
+    private checkWinningTeam(roomId: string, player: Player) {
+        const winningTeam = this.gameModeService.checkFlagCaptured(roomId, player);
+        if (winningTeam) {
+            this.gameLogicGateway.server.to(roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
+            return true;
+        }
+    }
+    private handleItemPickup(tile: BoardCell, playerInRoom: Player, movingPlayer: Player, roomId: string) {
+        const item = createItem(tile.item.name as ItemId, tile.item.description);
+        if (!playerInRoom.inventory) {
+            playerInRoom.inventory = [];
+        }
+        playerInRoom.inventory.push(item);
+        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.ItemPickedUp, {
+            item,
+            itemPosition: movingPlayer.position,
+            playerId: movingPlayer.id,
+        });
+        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.PlayerNextPosition, {
+            player: movingPlayer,
+            nextPosition: movingPlayer.position,
+        });
+        playerInRoom.playerStats.nItemsCollected++;
+        return true;
+    }
+    private moveLogic(room: RoomData, playerInRoom: Player, data: MovePlayer, movingPlayer: Player, nextPosition: Position) {
         if (!room || !playerInRoom) {
             this.gameLogicGateway.server.to(data.roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: movingPlayer.id });
             return true;
@@ -99,30 +135,6 @@ export class GameLogicService implements OnModuleInit {
 
         if (!data.isRightClick) {
             this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
-        }
-
-        if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
-            const item = createItem(tile.item.name as ItemId, tile.item.description);
-            if (!playerInRoom.inventory) {
-                playerInRoom.inventory = [];
-            }
-            playerInRoom.inventory.push(item);
-            this.gameLogicGateway.server.to(data.roomId).emit(ActiveGameEvents.ItemPickedUp, {
-                item,
-                itemPosition: movingPlayer.position,
-                playerId: movingPlayer.id,
-            });
-            this.gameLogicGateway.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
-                player: movingPlayer,
-                nextPosition: movingPlayer.position,
-            });
-            playerInRoom.playerStats.nItemsCollected++;
-            return true;
-        }
-        const winningTeam = this.gameModeService.checkFlagCaptured(data.roomId, movingPlayer);
-        if (winningTeam) {
-            this.gameLogicGateway.server.to(data.roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
-            return true;
         }
     }
 }
