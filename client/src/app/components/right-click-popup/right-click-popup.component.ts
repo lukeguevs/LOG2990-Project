@@ -40,7 +40,7 @@ export class RightClickPopupComponent implements OnInit {
         if (this.isPlayerData(this.data)) {
             const player = this.data.player as Player;
             this.playerImage = this.getPlayerImage(player);
-            const playerName = player?.name ? `Joueur:\n ${player.name}\n` : '';
+            const playerName = `Joueur:\n ${player.name}\n`;
             this.displayText = playerName + tileInfo + itemDescription;
         } else {
             this.displayText = tileInfo + itemDescription;
