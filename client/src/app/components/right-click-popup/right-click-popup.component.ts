@@ -29,13 +29,13 @@ export class RightClickPopupComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        const tileInfo = this.data.tileInfo ?? '';
-        const itemDescription = this.data.item?.description ?? '';
+        const tileInfo = (this.data.tileInfo) ? `${this.data.tileInfo}\n` : '';
+        const itemDescription = this.data.item?.description ? `Item: ${this.data.item.description}\n` : '';
     
         if (this.isPlayerData(this.data)) {
             const player = this.data.player as Player;
             this.playerImage = this.getPlayerImage(player);
-            const playerName = player?.name ?? '';
+            const playerName = player?.name ? `Joueur: ${player.name}\n`: '';
             this.displayText = playerName + tileInfo + itemDescription;
         } else {
             this.displayText = tileInfo + itemDescription;
