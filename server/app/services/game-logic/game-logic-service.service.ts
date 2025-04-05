@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
-import { BoardCell, CombatAction, MovePlayer, Player, RoomData } from '@common/interfaces';
+import { CombatAction, Player, RoomData } from '@common/interfaces';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { ModuleRef } from '@nestjs/core';
 import { ItemGateway } from '@app/gateways/items/items.gateway';
@@ -12,7 +12,7 @@ import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { Position } from '@common/types';
-import { AttackResult } from '@app/interfaces/game-logic-interfaces';
+import { AttackResult, ItemPickup, MoveAction } from '@app/interfaces/game-logic-interfaces';
 
 @Injectable()
 export class GameLogicService implements OnModuleInit {
@@ -73,24 +73,31 @@ export class GameLogicService implements OnModuleInit {
     turnAction(roomId: string, currentPlayer: Player) {
         this.virtualPlayerService.turnAction(roomId, currentPlayer);
     }
-    async moveAction(room: RoomData, movingPlayer: Player, data: MovePlayer, index: number, playerInRoom: Player, nextPosition: Position) {
-        const tile = data.grid.board[nextPosition.x][nextPosition.y];
-        const prevPosition = index > 0 ? data.path.positions[index - 1] : movingPlayer.position;
-        movingPlayer.position = prevPosition;
+    async moveAction(moveAction: MoveAction) {
+        const tile = moveAction.data.grid.board[moveAction.nextPosition.x][moveAction.nextPosition.y];
+        const prevPosition = moveAction.index > 0 ? moveAction.data.path.positions[moveAction.index - 1] : moveAction.movingPlayer.position;
+        moveAction.movingPlayer.position = prevPosition;
 
-        if (nextPosition.x > prevPosition.x) movingPlayer.lastDirection = Directions.RIGHT;
-        else if (nextPosition.x < prevPosition.x) movingPlayer.lastDirection = Directions.LEFT;
+        if (moveAction.nextPosition.x > prevPosition.x) moveAction.movingPlayer.lastDirection = Directions.RIGHT;
+        else if (moveAction.nextPosition.x < prevPosition.x) moveAction.movingPlayer.lastDirection = Directions.LEFT;
 
         await this.movementService.delay(MOVEMENT_DELAY);
 
-        this.moveLogic(room, playerInRoom, data, movingPlayer, nextPosition);
+        this.moveLogic(moveAction);
 
         if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
-            if (this.handleItemPickup(tile, playerInRoom, movingPlayer, data.roomId)) {
+            if (
+                this.handleItemPickup({
+                    tile,
+                    playerInRoom: moveAction.playerInRoom,
+                    movingPlayer: moveAction.movingPlayer,
+                    roomId: moveAction.data.roomId,
+                })
+            ) {
                 return true;
             }
         }
-        return this.checkWinningTeam(data.roomId, movingPlayer);
+        return this.checkWinningTeam(moveAction.data.roomId, moveAction.movingPlayer);
     }
 
     private checkWinningTeam(roomId: string, player: Player) {
@@ -100,41 +107,41 @@ export class GameLogicService implements OnModuleInit {
             return true;
         }
     }
-    private handleItemPickup(tile: BoardCell, playerInRoom: Player, movingPlayer: Player, roomId: string) {
-        const item = createItem(tile.item.name as ItemId, tile.item.description);
-        if (!playerInRoom.inventory) {
-            playerInRoom.inventory = [];
+    private handleItemPickup(itemPickup: ItemPickup) {
+        const item = createItem(itemPickup.tile.item.name as ItemId, itemPickup.tile.item.description);
+        if (!itemPickup.playerInRoom.inventory) {
+            itemPickup.playerInRoom.inventory = [];
         }
-        playerInRoom.inventory.push(item);
-        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.ItemPickedUp, {
+        itemPickup.playerInRoom.inventory.push(item);
+        this.gameLogicGateway.server.to(itemPickup.roomId).emit(ActiveGameEvents.ItemPickedUp, {
             item,
-            itemPosition: movingPlayer.position,
-            playerId: movingPlayer.id,
+            itemPosition: itemPickup.movingPlayer.position,
+            playerId: itemPickup.movingPlayer.id,
         });
-        this.gameLogicGateway.server.to(roomId).emit(ActiveGameEvents.PlayerNextPosition, {
-            player: movingPlayer,
-            nextPosition: movingPlayer.position,
+        this.gameLogicGateway.server.to(itemPickup.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
+            player: itemPickup.movingPlayer,
+            nextPosition: itemPickup.movingPlayer.position,
         });
-        playerInRoom.playerStats.nItemsCollected++;
+        itemPickup.playerInRoom.playerStats.nItemsCollected++;
         return true;
     }
-    private moveLogic(room: RoomData, playerInRoom: Player, data: MovePlayer, movingPlayer: Player, nextPosition: Position) {
-        if (!room || !playerInRoom) {
-            this.gameLogicGateway.server.to(data.roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: movingPlayer.id });
+    private moveLogic(moveAction: MoveAction) {
+        if (!moveAction.room || !moveAction.playerInRoom) {
+            this.gameLogicGateway.server.to(moveAction.data.roomId).emit(ActiveGameEvents.PlayerDisconnect, { playerId: moveAction.movingPlayer.id });
             return true;
         }
 
-        this.gameLogicGateway.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
-            player: movingPlayer,
-            nextPosition,
+        this.gameLogicGateway.server.to(moveAction.data.roomId).emit(ActiveGameEvents.PlayerNextPosition, {
+            player: moveAction.movingPlayer,
+            nextPosition: moveAction.nextPosition,
         });
 
-        this.gameModeService.setTilesVisited(room, playerInRoom, nextPosition);
+        this.gameModeService.setTilesVisited(moveAction.room, moveAction.playerInRoom, moveAction.nextPosition);
 
-        movingPlayer.position = nextPosition;
+        moveAction.movingPlayer.position = moveAction.nextPosition;
 
-        if (!data.isRightClick) {
-            this.movementService.decreaseSpeed(movingPlayer, data.grid, nextPosition);
+        if (!moveAction.data.isRightClick) {
+            this.movementService.decreaseSpeed(moveAction.movingPlayer, moveAction.data.grid, moveAction.nextPosition);
         }
     }
 }

@@ -86,7 +86,7 @@ export class GameLogicGateway {
                 if (!room) return;
                 playerInRoom = room.players.find((player) => player.id === movingPlayer.id);
                 nextPosition = data.path.positions[i];
-                if (await this.gameLogic.moveAction(room, movingPlayer, data, i, playerInRoom, nextPosition)) {
+                if (await this.gameLogic.moveAction({ room, movingPlayer, data, index: i, playerInRoom, nextPosition })) {
                     break;
                 }
             }
