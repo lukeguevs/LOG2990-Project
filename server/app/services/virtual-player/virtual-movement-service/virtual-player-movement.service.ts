@@ -1,5 +1,5 @@
 import { MILLISECOND_MULTIPLIER, TAKE_ITEM_DELAY, VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
-import { MOVEMENT_DELAY, TILE_COST, TURN_DELAY } from '@common/constants';
+import { MOVEMENT_DELAY, TILE_COST } from '@common/constants';
 import { ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
@@ -30,7 +30,7 @@ export class VirtualMovementService implements OnModuleInit {
         const room = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId);
         const playerRef = this.getPlayerRef(virtualPath.player.id, virtualPath.gridInfo.roomId);
         for (const nextPosition of virtualPath.path.positions) {
-            await this.movementService.delay(MOVEMENT_DELAY);
+            await this.delay(MOVEMENT_DELAY);
             const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
 
             if (nextCell.tile === TileTypes.DOOR) {
@@ -70,7 +70,7 @@ export class VirtualMovementService implements OnModuleInit {
             }
         }
 
-        await this.movementService.delay(MOVEMENT_DELAY);
+        await this.delay(MOVEMENT_DELAY);
         this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, virtualPath.player.position);
 
         return;
@@ -158,7 +158,7 @@ export class VirtualMovementService implements OnModuleInit {
     private async collectItem(gridInfo: GridInfo, itemPosition: Position, player: Player) {
         if (!player.position) return;
 
-        await this.movementService.delay(TAKE_ITEM_DELAY);
+        await this.delay(TAKE_ITEM_DELAY);
 
         if (gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.FLAG)) {
             this.gameModeService.flagTaken({ roomId: gridInfo.roomId, flagHolderId: player.id });
@@ -203,7 +203,7 @@ export class VirtualMovementService implements OnModuleInit {
         return droppedItem;
     }
     private async doorAction(roomId: string, doorPosition: Position) {
-        await this.movementService.delay(TURN_DELAY * MILLISECOND_MULTIPLIER);
+        await this.delay(MILLISECOND_MULTIPLIER);
         this.gameLogicGateway.handleDoorToggle({ roomId, position: doorPosition, isOpened: true });
     }
     private canAffordMovement(player: Player, grid: Grid, position: Position): boolean {
