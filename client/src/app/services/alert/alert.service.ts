@@ -8,6 +8,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
 import { TILE_INFO } from '@app/services/alert/tile-info-const';
 import { WinnerAnnouncementComponent } from '@app/components/winner-announcement-popup/winner-announcement-popup.component';
+import { PopUpData } from '@app/interfaces/popUp.interface';
 
 @Injectable({
     providedIn: 'root',
@@ -47,9 +48,9 @@ export class AlertService {
             disableClose: false,
         });
     }
-    tileInfo(message: string, event: MouseEvent) {
-        if (Object.values(TileTypes).includes(message as TileTypes)) {
-            message = (TILE_INFO as Record<TileTypes, string>)[message as TileTypes];
+    tileInfo(message: PopUpData, event: MouseEvent) {
+        if (Object.values(TileTypes).includes(message.tile as TileTypes)) {
+            message.tileInfo = (TILE_INFO as Record<TileTypes, string>)[message.tile as TileTypes];
         }
         const screenHeight = window.innerHeight;
         let topPosition = event.clientY;
