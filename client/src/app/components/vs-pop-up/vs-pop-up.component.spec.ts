@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CombatService } from '@app/services/combat/combat.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { MOCK_PLAYERS, MOCK_BOARD } from '@common/constants.spec';
 import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
+import { MOCK_BOARD, MOCK_PLAYERS } from '@common/constants.spec';
 import { BoardCell, Player } from '@common/interfaces';
-import { VsPopUpComponent } from './vs-pop-up.component';
 import { of } from 'rxjs';
+import { VsPopUpComponent } from './vs-pop-up.component';
 
 describe('VsPopUpComponent', () => {
     let component: VsPopUpComponent;
