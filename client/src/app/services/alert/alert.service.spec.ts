@@ -3,7 +3,7 @@ import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material
 import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AlertService } from './alert.service';
-import { SNACKBAR_TIME } from '@common/constants';
+import { POPUP_HEIGHT, SNACKBAR_TIME } from '@common/constants';
 import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
 import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
@@ -104,14 +104,40 @@ describe('AlertService', () => {
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
             service.tileInfo(mockMessage, mockEvent);
-
-
-
             expect(dialogMock.closeAll).toHaveBeenCalled();
             expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
                 hasBackdrop: false,
                 data: mockMessage,
                 position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
+            });
+        });
+
+        it('should adjust topPosition to avoid overflow when popup would go off-screen', () => {
+            const screenHeight = 800;
+            const clientY = 780;
+            const expectedTop = screenHeight - POPUP_HEIGHT;
+        
+            // @ts-ignore override global window height
+            spyOnProperty(window, 'innerHeight').and.returnValue(screenHeight);
+        
+            const mockMessage = {
+                tile: TileTypes.ICE,
+            };
+        
+            const mockEvent = {
+                clientX: 150,
+                clientY,
+            } as MouseEvent;
+        
+            service.tileInfo(mockMessage, mockEvent);
+        
+            expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
+                hasBackdrop: false,
+                data: mockMessage,
+                position: {
+                    top: `${expectedTop}px`,
+                    left: `${mockEvent.clientX}px`,
+                },
             });
         });
 
@@ -130,6 +156,8 @@ describe('AlertService', () => {
                 position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
             });
         });
+
+
 
         it('should call closeAll before opening the popup', () => {
             const mockMessage = {
