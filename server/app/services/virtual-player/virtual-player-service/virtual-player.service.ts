@@ -343,7 +343,8 @@ export class VirtualPlayerService implements OnModuleInit {
             targetPositions: [gridInfo.flagHolder.startingPoint],
             isLookingForFlag: true,
         });
-        if (!path) path = this.virtualMovement.findNearestPath(player, room.map, { targetPositions: [player.startingPoint], speed: Infinity });
+        if (!path)
+            path = this.virtualMovement.findNearestPath(player, room.map, { targetPositions: [gridInfo.flagHolder.startingPoint], speed: Infinity });
         await this.virtualMovement.moveVirtualPlayer({ gridInfo, path, player });
         this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
     }
