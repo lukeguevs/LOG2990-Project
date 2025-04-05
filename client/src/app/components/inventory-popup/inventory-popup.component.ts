@@ -2,8 +2,10 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { ItemService } from '@app/services/item/item.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { TimeService } from '@app/services/time/time.service';
 import { ItemId } from '@common/enums';
 import { Item } from '@common/interfaces';
+import { shuffleArray } from '@common/shared-utils';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -17,11 +19,14 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
     private _isVisible: boolean = false;
     private _popUpSubscription!: Subscription;
     private _inventorySubscription!: Subscription;
+    private _timeSubscription!: Subscription;
+    private _endTurn: boolean = false;
 
     constructor(
         private itemService: ItemService,
         private playerService: PlayerService,
         private gameModeService: GameModeService,
+        private timeService: TimeService,
     ) {}
 
     get isVisible(): boolean {
@@ -44,14 +49,30 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
         this._inventorySubscription = this.playerService.inventory$.subscribe((updatedInventory) => {
             this._inventory = updatedInventory;
         });
+
+        this._timeSubscription = this.timeService.getTimeObservable().subscribe((time) => {
+            if(time as number <= 0){
+                this._endTurn = true;
+                this.closePopup();
+            }
+        });
     }
 
     closePopup() {
         if (this.getSelectedItemsCount() === 2) {
             this.removeItem();
             this._isVisible = false;
+        } else if (this.isVisible === true && this._endTurn == true){
+            const shuffledArrayOfItems = shuffleArray(this._inventory);
+            this.playerService.removeItemFromInventory(shuffledArrayOfItems[0]);
+            this.playerService.updateInventory(this._inventory);
+            this.itemService.itemSwapped(shuffledArrayOfItems[0],this._inventory);
+            this._isVisible = false;
+            this._endTurn = false;
         }
     }
+
+
 
     getSelectedItemsCount(): number {
         return this._inventory.filter((item) => item.selected === false).length;
@@ -87,5 +108,6 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
     ngOnDestroy() {
         this._popUpSubscription.unsubscribe();
         this._inventorySubscription.unsubscribe();
+        this._timeSubscription.unsubscribe();
     }
 }

@@ -40,7 +40,9 @@ export class CombatService implements OnDestroy {
     get attackedPlayer() {
         return this._attackedPlayer;
     }
-
+    get combatUpdateData() {
+        return this._combatUpdateData;
+    }
     private get actionService(): ActionService {
         return this.injector.get(ActionService);
     }
@@ -74,7 +76,6 @@ export class CombatService implements OnDestroy {
 
     async onCombatUpdate() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, async (data) => {
-            console.log(data);
             this.diceRoll.emit({
                 defenseRoll: data.diceDefense as number,
                 attackRoll: data.diceAttack as number,

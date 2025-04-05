@@ -1,35 +1,32 @@
-import { TestBed } from '@angular/core/testing';
-import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { EventEmitter, Injector } from '@angular/core';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ActionService } from '@app/services/action/action.service';
 import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
-import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
-import { Actions } from '@common/enums';
-import { Grid } from '@common/interfaces';
+import { MOCK_COMBAT_UPDATE, MOCK_PLAYERS, PLAYER_1, PLAYER_2 } from '@common/constants.spec';
+import { Actions, CombatResults } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatUpdate, GameDisconnect, Stats } from '@common/interfaces';
 import { BehaviorSubject, of } from 'rxjs';
 import { CombatService } from './combat.service';
-
+/* eslint-disable max-lines */
 describe('CombatService', () => {
     let combatService: CombatService;
-    let activeGridService: jasmine.SpyObj<ActiveGridService>;
     let playerService: jasmine.SpyObj<PlayerService>;
     let socketService: jasmine.SpyObj<SocketService>;
     let turnService: jasmine.SpyObj<TurnService>;
     let alertService: jasmine.SpyObj<AlertService>;
+    let actionService: jasmine.SpyObj<ActionService>;
+    let injector: jasmine.SpyObj<Injector>;
 
-    let mockGrid = MOCK_ROOM.map;
-    let mockGridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
     let mockPlayer = MOCK_PLAYERS[0];
+    let mockCombatUpdate = MOCK_COMBAT_UPDATE;
 
     beforeEach(() => {
-        mockGrid = MOCK_ROOM.map;
-        mockGridSubject = new BehaviorSubject<Grid | undefined>(mockGrid);
-        mockPlayer = MOCK_PLAYERS[0];
-
-        activeGridService = jasmine.createSpyObj('ActiveGridService', [], {
-            grid$: mockGridSubject.asObservable(),
-        });
+        mockPlayer = JSON.parse(JSON.stringify(MOCK_PLAYERS[0]));
+        mockCombatUpdate = JSON.parse(JSON.stringify(MOCK_COMBAT_UPDATE));
 
         playerService = jasmine.createSpyObj('PlayerService', ['getPlayers'], {
             player: mockPlayer,
@@ -46,14 +43,27 @@ describe('CombatService', () => {
 
         alertService = jasmine.createSpyObj('AlertService', ['announceWinner']);
 
+        actionService = jasmine.createSpyObj('ActionService', [], {
+            onCombatStart: new EventEmitter<void>(),
+            onCombatEnded: new EventEmitter<void>(),
+            hasActionLeftSubject: new BehaviorSubject<boolean>(false),
+        });
+
+        injector = jasmine.createSpyObj('Injector', ['get']);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        injector.get.and.callFake((token: any) => {
+            if (token === ActionService) return actionService;
+            throw new Error(`Unknown provider: ${token}`);
+        });
+
         TestBed.configureTestingModule({
             providers: [
                 CombatService,
-                { provide: ActiveGridService, useValue: activeGridService },
                 { provide: PlayerService, useValue: playerService },
                 { provide: SocketService, useValue: socketService },
                 { provide: TurnService, useValue: turnService },
                 { provide: AlertService, useValue: alertService },
+                { provide: Injector, useValue: injector },
             ],
         });
 
@@ -127,5 +137,469 @@ describe('CombatService', () => {
         const mock = MOCK_PLAYERS[0];
         combatService['attackedPlayer'] = mock;
         expect(combatService.attackedPlayer).toEqual(mock);
+    });
+
+    describe('onCombatUpdate', () => {
+        let mockCombatUpdateData: CombatUpdate;
+
+        beforeEach(() => {
+            mockCombatUpdateData = {
+                gameState: {
+                    combat: {
+                        attacker: 'attackerId',
+                        defender: 'defenderId',
+                        turn: 'currentPlayerId',
+                        initialStats: { attacker: { ...PLAYER_1.stats } as Stats, defender: { ...PLAYER_2.stats } as Stats },
+                    },
+                    players: [mockPlayer],
+                },
+                diceAttack: 3,
+                diceDefense: 2,
+                message: '',
+                roomId: '123',
+            };
+
+            playerService.player.id = 'currentPlayerId';
+        });
+
+        it('should emit diceRoll with correct data when combat update is received', () => {
+            spyOn(combatService.diceRoll, 'emit');
+
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+
+            expect(combatService.diceRoll.emit).toHaveBeenCalledWith({
+                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+                defenseRoll: mockCombatUpdateData.diceDefense!,
+                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+                attackRoll: mockCombatUpdateData.diceAttack!,
+                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+                attackingPlayerId: mockCombatUpdateData?.gameState?.combat?.attacker!,
+                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+                defendingPlayerId: mockCombatUpdateData?.gameState?.combat?.defender!,
+            });
+        });
+
+        it('should emit choicePopUp when current player is the starting player', () => {
+            spyOn(combatService.choicePopUp, 'emit');
+
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+
+            expect(combatService.choicePopUp.emit).toHaveBeenCalled();
+        });
+
+        it('should update escape attempts when escape failed', () => {
+            spyOn(combatService.escapeAttemptsUpdated, 'emit');
+            mockCombatUpdateData.message = CombatResults.ESCAPE_FAILED;
+
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+
+            expect(combatService.escapeAttemptsUpdated.emit).toHaveBeenCalledWith({
+                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+                playerId: mockCombatUpdateData.gameState?.combat?.turn!,
+            });
+        });
+
+        it('should emit cancelEscapes when player has max escape attempts', () => {
+            spyOn(combatService.cancelEscapes, 'emit');
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+            mockCombatUpdateData.gameState!.players = [
+                {
+                    ...mockPlayer,
+                    id: playerService.player.id,
+                    escapeAttempts: 0,
+                },
+            ];
+
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+
+            expect(combatService.cancelEscapes.emit).toHaveBeenCalled();
+        });
+
+        it('should call combatEnded when attack is defeated', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(combatService as any, 'combatEnded');
+            mockCombatUpdateData.message = CombatResults.ATTACK_DEFEATED;
+
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+
+            expect(combatService['combatEnded']).toHaveBeenCalledWith(mockCombatUpdateData);
+        });
+
+        it('should call combatEnded when escape succeeded', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(combatService as any, 'combatEnded');
+            mockCombatUpdateData.message = CombatResults.ESCAPE_SUCCEEDED;
+
+            const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
+            callback(mockCombatUpdateData);
+
+            expect(combatService['combatEnded']).toHaveBeenCalledWith(mockCombatUpdateData);
+        });
+    });
+
+    describe('setupCombatWinnerListener', () => {
+        let winnerCallback: (data: CombatUpdate) => void;
+
+        beforeEach(() => {
+            mockCombatUpdate = mockCombatUpdate = {
+                ...MOCK_COMBAT_UPDATE,
+                message: CombatResults.ATTACK_DEFEATED,
+                roomId: 'room1',
+            };
+            combatService['setupCombatWinnerListener']();
+            winnerCallback = socketService.on.calls.argsFor(0)[1];
+        });
+
+        it('should set combat winner when attack is defeated', () => {
+            spyOn(combatService['_combatWinner'], 'next');
+
+            winnerCallback(mockCombatUpdate);
+
+            expect(combatService['_combatWinner'].next).toHaveBeenCalledWith(PLAYER_1.id);
+        });
+
+        it('should not set combat winner for other messages', () => {
+            spyOn(combatService['_combatWinner'], 'next');
+            mockCombatUpdate.message = CombatResults.ESCAPE_SUCCEEDED;
+
+            winnerCallback(mockCombatUpdate);
+
+            expect(combatService['_combatWinner'].next).not.toHaveBeenCalled();
+        });
+    });
+    describe('fetchPlayers', () => {
+        it('should update _gameRoomPlayers with the emitted player array', fakeAsync(() => {
+            const mockPlayers = [PLAYER_1, PLAYER_2];
+            const playerObservable = of(mockPlayers);
+            combatService.fetchPlayers(playerObservable);
+            tick();
+            expect(combatService['_gameRoomPlayers']).toEqual(mockPlayers);
+        }));
+    });
+
+    describe('onPlayerDisconnect', () => {
+        let playerDisconnectCallback: (data: GameDisconnect) => void;
+        let combatEndedSpy: jasmine.Spy;
+        let fetchPlayersSpy: jasmine.Spy<() => Promise<void>>;
+
+        beforeEach(() => {
+            combatService['_isInCombat'] = true;
+            combatService['_combatUpdateData'] = MOCK_COMBAT_UPDATE;
+            combatService['_gameRoomPlayers'] = [PLAYER_1, PLAYER_2];
+            combatService['_combatWinner'] = new BehaviorSubject<string | undefined>(undefined);
+
+            combatEndedSpy = spyOn(actionService.onCombatEnded, 'emit');
+            fetchPlayersSpy = spyOn(combatService, 'fetchPlayers').and.callFake(async () => {
+                combatService['_gameRoomPlayers'] = [PLAYER_1, PLAYER_2];
+                return Promise.resolve();
+            });
+
+            alertService.announceWinner.calls.reset();
+            turnService.unfreezeTurn.calls.reset();
+            actionService.hasActionLeftSubject.next(false);
+
+            combatService['onPlayerDisconnect']();
+            playerDisconnectCallback = socketService.on.calls.mostRecent().args[1];
+        });
+
+        afterEach(() => {
+            combatEndedSpy.calls.reset();
+            alertService.announceWinner.calls.reset();
+            turnService.unfreezeTurn.calls.reset();
+        });
+
+        it('should do nothing if not in combat', fakeAsync(() => {
+            combatService['_isInCombat'] = false;
+            playerDisconnectCallback({ playerId: PLAYER_2.id });
+            tick();
+
+            expect(fetchPlayersSpy).not.toHaveBeenCalled();
+            expect(alertService.announceWinner).not.toHaveBeenCalled();
+            expect(turnService.unfreezeTurn).not.toHaveBeenCalled();
+        }));
+
+        it('should handle player disconnect during combat', fakeAsync(() => {
+            playerDisconnectCallback({ playerId: PLAYER_2.id });
+            tick();
+
+            expect(fetchPlayersSpy).toHaveBeenCalled();
+            expect(turnService.unfreezeTurn).toHaveBeenCalledWith(false);
+        }));
+
+        it('should announce winner when current player wins', fakeAsync(() => {
+            playerService.player.id = PLAYER_1.id;
+            playerDisconnectCallback({ playerId: PLAYER_2.id });
+            tick();
+
+            expect(alertService.announceWinner).toHaveBeenCalled();
+            expect(combatEndedSpy).toHaveBeenCalled();
+        }));
+
+        it('should announce winner when other player quits', fakeAsync(() => {
+            playerService.player.id = PLAYER_2.id;
+            playerDisconnectCallback({ playerId: PLAYER_1.id });
+            tick();
+
+            expect(alertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNE LE COMBAT');
+        }));
+
+        it('should cover the catch block by forcing fetchPlayers to reject', fakeAsync(() => {
+            fetchPlayersSpy.and.returnValue(Promise.reject(new Error('Mock error')));
+            combatService['_combatUpdateData'] = MOCK_COMBAT_UPDATE;
+            combatService['_gameRoomPlayers'] = [PLAYER_1, PLAYER_2];
+            playerDisconnectCallback({ playerId: PLAYER_1.id });
+            tick();
+        }));
+
+        it('should announce other player as winner when current player quits', fakeAsync(() => {
+            playerService.player.id = PLAYER_1.id;
+            combatService['_combatUpdateData'] = MOCK_COMBAT_UPDATE;
+            playerDisconnectCallback({ playerId: PLAYER_1.id });
+            tick();
+            expect(alertService.announceWinner).toHaveBeenCalledWith(`Gagnant du combat est: ${PLAYER_2.name}`);
+            expect(combatService['_combatWinner'].getValue()).toBe(PLAYER_2.id);
+            expect(actionService.onCombatEnded.emit).not.toHaveBeenCalled();
+        }));
+
+        it('should not announce winner if disconnected player was not in combat', fakeAsync(() => {
+            playerDisconnectCallback({ playerId: 'other-player' });
+            tick();
+
+            expect(alertService.announceWinner).not.toHaveBeenCalled();
+        }));
+
+        it('should reset combat data after handling disconnect', fakeAsync(() => {
+            playerDisconnectCallback({ playerId: PLAYER_2.id });
+            tick();
+
+            expect(combatService['_combatUpdateData']).toBeUndefined();
+            expect(combatService['_gameRoomPlayers']).toBeUndefined();
+        }));
+
+        it('should reset hasActionLeftSubject when true', fakeAsync(() => {
+            actionService.hasActionLeftSubject.next(true);
+            playerDisconnectCallback({ playerId: PLAYER_2.id });
+            tick();
+
+            expect(actionService.hasActionLeftSubject.value).toBeFalse();
+        }));
+
+        it('should not reset hasActionLeftSubject when false', fakeAsync(() => {
+            actionService.hasActionLeftSubject.next(false);
+            playerDisconnectCallback({ playerId: PLAYER_2.id });
+            tick();
+
+            expect(actionService.hasActionLeftSubject.value).toBeFalse();
+        }));
+    });
+
+    describe('combatUpdateData getter', () => {
+        it('should return the current combat update data', () => {
+            combatService['_combatUpdateData'] = MOCK_COMBAT_UPDATE;
+            const result = combatService.combatUpdateData;
+            expect(result).toEqual(MOCK_COMBAT_UPDATE);
+        });
+    });
+    describe('onCombatStarted', () => {
+        let combatStartCallback: (data: CombatUpdate) => void;
+        let mockCombatData: CombatUpdate;
+
+        beforeEach(() => {
+            mockCombatData = MOCK_COMBAT_UPDATE;
+
+            combatService['_isInCombat'] = false;
+            combatService['_combatUpdateData'] = undefined;
+            combatService['_combatInitiator'] = undefined;
+            combatService['_attackedPlayer'] = undefined;
+            socketService.on.and.callFake(<T>(event: string, callback: (data: T) => void) => {
+                if (event === ActiveGameEvents.CombatInitiated) {
+                    combatStartCallback = callback as (data: CombatUpdate) => void;
+                }
+            });
+
+            combatService['onCombatStarted']();
+        });
+
+        it('should set combat state and update data', () => {
+            combatStartCallback(mockCombatData);
+
+            expect(combatService['_isInCombat']).toBeTrue();
+            expect(combatService['_combatUpdateData']).toEqual(mockCombatData);
+        });
+
+        it('should set combat initiator and attacked player', () => {
+            combatStartCallback(mockCombatData);
+
+            expect(combatService.combatInitiator).toEqual(PLAYER_1);
+            expect(combatService.attackedPlayer).toEqual(PLAYER_2);
+        });
+
+        describe('when current player is in game', () => {
+            beforeEach(() => {
+                playerService.player.id = PLAYER_1.id;
+                spyOn(actionService.onCombatStart, 'emit');
+                spyOn(combatService.choicePopUp, 'emit');
+            });
+
+            it('should emit combat start event', () => {
+                combatStartCallback(mockCombatData);
+                expect(actionService.onCombatStart.emit).toHaveBeenCalled();
+            });
+
+            it('should emit choice popup when player is starting player', fakeAsync(() => {
+                combatStartCallback(mockCombatData);
+                tick();
+                expect(combatService.choicePopUp.emit).toHaveBeenCalled();
+            }));
+        });
+    });
+
+    describe('combatEnded', () => {
+        let mockCombatData: CombatUpdate;
+
+        beforeEach(() => {
+            mockCombatData = {
+                ...MOCK_COMBAT_UPDATE,
+                message: CombatResults.ATTACK_DEFEATED,
+            };
+
+            combatService['_combatInitiator'] = PLAYER_1;
+            combatService['_attackedPlayer'] = PLAYER_2;
+            combatService['_combatUpdateData'] = mockCombatData;
+            combatService['_isInCombat'] = true;
+
+            spyOn(actionService.onCombatEnded, 'emit');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(combatService as any, 'checkTurn').and.returnValue(Promise.resolve());
+        });
+
+        it('should reset combat state regardless of message', async () => {
+            await combatService['combatEnded'](mockCombatData);
+
+            expect(combatService['_combatInitiator']).toBeUndefined();
+            expect(combatService['_attackedPlayer']).toBeUndefined();
+            expect(combatService['_combatUpdateData']).toBeUndefined();
+            expect(combatService['_isInCombat']).toBeFalse();
+        });
+        describe('action left subject handling', () => {
+            it('should reset action left subject when true and victories <= 2', async () => {
+                actionService.hasActionLeftSubject.next(true);
+                mockCombatData.message = CombatResults.ATTACK_DEFEATED;
+                playerService.player.id = PLAYER_1.id;
+                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+                mockCombatData.gameState!.players[0].victories = 1;
+
+                await combatService['combatEnded'](mockCombatData);
+
+                expect(actionService.hasActionLeftSubject.getValue()).toBeFalse();
+            });
+        });
+        describe('when attack is defeated', () => {
+            beforeEach(() => {
+                mockCombatData.message = CombatResults.ATTACK_DEFEATED;
+            });
+
+            it('should emit combat ended and unfreeze turn', async () => {
+                await combatService['combatEnded'](mockCombatData);
+
+                expect(actionService.onCombatEnded.emit).toHaveBeenCalled();
+                expect(turnService.unfreezeTurn).toHaveBeenCalledWith(false);
+            });
+
+            describe('when current player is in game', () => {
+                beforeEach(() => {
+                    playerService.player.id = PLAYER_1.id;
+                });
+
+                it('should announce winner when current player wins', async () => {
+                    await combatService['combatEnded'](mockCombatData);
+
+                    expect(alertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNE LE COMBAT');
+                });
+
+                it('should announce other player when they win', async () => {
+                    playerService.player.id = PLAYER_2.id;
+                    await combatService['combatEnded'](mockCombatData);
+
+                    expect(alertService.announceWinner).toHaveBeenCalledWith(`Gagnant du combat est: ${PLAYER_1.name}`);
+                });
+
+                it('should call checkTurn when victories <= 2', async () => {
+                    await combatService['combatEnded'](mockCombatData);
+
+                    expect(combatService['checkTurn']).toHaveBeenCalledWith(mockCombatData);
+                });
+            });
+
+            describe('when current player is not in game', () => {
+                beforeEach(() => {
+                    playerService.player.id = 'other-player-id';
+                });
+
+                it('should not announce winner', async () => {
+                    await combatService['combatEnded'](mockCombatData);
+
+                    expect(alertService.announceWinner).not.toHaveBeenCalled();
+                });
+            });
+        });
+
+        describe('when escape succeeded', () => {
+            beforeEach(() => {
+                mockCombatData.message = CombatResults.ESCAPE_SUCCEEDED;
+            });
+
+            it('should emit combat ended and unfreeze turn', async () => {
+                await combatService['combatEnded'](mockCombatData);
+
+                expect(actionService.onCombatEnded.emit).toHaveBeenCalled();
+                expect(turnService.unfreezeTurn).toHaveBeenCalledWith(false);
+            });
+
+            it('should reset action left subject when true', async () => {
+                actionService.hasActionLeftSubject.next(true);
+
+                await combatService['combatEnded'](mockCombatData);
+
+                expect(actionService.hasActionLeftSubject.getValue()).toBeFalse();
+            });
+
+            it('should not announce winner', async () => {
+                await combatService['combatEnded'](mockCombatData);
+
+                expect(alertService.announceWinner).not.toHaveBeenCalled();
+            });
+        });
+    });
+
+    describe('checkTurn', () => {
+        let mockCombatData: CombatUpdate;
+
+        beforeEach(() => {
+            mockCombatData = JSON.parse(JSON.stringify(MOCK_COMBAT_UPDATE));
+
+            turnService.getCurrentTurn.and.returnValue(of(PLAYER_1));
+        });
+
+        it('should not call nextTurn when winner is current turn player', async () => {
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+            mockCombatData.gameState!.players[0] = PLAYER_1;
+            await combatService['checkTurn'](mockCombatData);
+
+            expect(turnService.nextTurn).not.toHaveBeenCalled();
+        });
+
+        it('should call nextTurn when winner is not current turn player', async () => {
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
+            mockCombatData.gameState!.players[0] = PLAYER_2;
+            await combatService['checkTurn'](mockCombatData);
+
+            expect(turnService.nextTurn).toHaveBeenCalled();
+        });
     });
 });
