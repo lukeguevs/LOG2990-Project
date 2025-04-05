@@ -5,5 +5,5 @@ export interface PopUpData {
     item?: ItemCell;
     tile?: TileTypes
     player?: Player;
-    tileInfo: string;
+    tileInfo?: string;
 }

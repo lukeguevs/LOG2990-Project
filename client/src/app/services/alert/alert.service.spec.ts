@@ -6,7 +6,6 @@ import { AlertService } from './alert.service';
 import { SNACKBAR_TIME } from '@common/constants';
 import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
-import { TILE_INFO } from '@app/services/alert/tile-info-const';
 import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 import { WinnerAnnouncementComponent } from '@app/components/winner-announcement-popup/winner-announcement-popup.component';
 
@@ -99,38 +98,46 @@ describe('AlertService', () => {
 
     describe('tileInfo', () => {
         it('should replace message with TILE_INFO value if message is a valid TileTypes', () => {
-            const tileType = TileTypes.ICE;
+            const mockMessage = {
+                tile: TileTypes.ICE,
+            };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
-            service.tileInfo(tileType, mockEvent);
+            service.tileInfo(mockMessage, mockEvent);
+
+
 
             expect(dialogMock.closeAll).toHaveBeenCalled();
             expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
                 hasBackdrop: false,
-                data: TILE_INFO[tileType],
+                data: mockMessage,
                 position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
             });
         });
 
         it('should pass message as-is if it is not a valid TileTypes', () => {
-            const message = 'Custom message';
+            const mockMessage = {
+                tile: TileTypes.ICE,
+            };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
-            service.tileInfo(message, mockEvent);
+            service.tileInfo(mockMessage, mockEvent);
 
             expect(dialogMock.closeAll).toHaveBeenCalled();
             expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
                 hasBackdrop: false,
-                data: message,
+                data: mockMessage,
                 position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
             });
         });
 
         it('should call closeAll before opening the popup', () => {
-            const message = 'Custom message';
+            const mockMessage = {
+                tile: TileTypes.ICE,
+            };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
-            service.tileInfo(message, mockEvent);
+            service.tileInfo(mockMessage, mockEvent);
 
             expect(dialogMock.closeAll).toHaveBeenCalledBefore(dialogMock.open);
         });
