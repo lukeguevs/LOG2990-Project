@@ -210,39 +210,42 @@ describe('ActiveGridService', () => {
         it('should return the player on right-click if the cell contains a player', () => {
             const position: Position = { x: 0, y: 0 };
             mockGrid.board[position.x][position.y].player = mockPlayer;
+            const item = mockGrid.board[position.x][position.y].item;
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
                 event: { button: 2 } as MouseEvent,
             };
             const result = service.handleClick(activeClick);
-            expect(result).toEqual(mockPlayer);
+            expect(result).toEqual({player: mockPlayer, tile: TileTypes.DEFAULT, item: item});
         });
 
         it('should return the tile on right-click if the cell contains a tile', () => {
             const position: Position = { x: 1, y: 1 };
             mockGrid.board[position.x][position.y].tile = iceMockTile;
+            const item = mockGrid.board[position.x][position.y].item;
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
                 event: { button: 2 } as MouseEvent,
             };
             const result = service.handleClick(activeClick);
-            expect(result).toEqual(iceMockTile);
+            expect(result).toEqual({player: undefined, tile: iceMockTile, item: item});
         });
 
         it('should return Default TileType on right-click if the cell is empty', () => {
             const position: Position = { x: 1, y: 1 };
             mockGrid.board[position.x][position.y].player = undefined;
             mockGrid.board[position.x][position.y].tile = TileTypes.DEFAULT;
-
+            const item = mockGrid.board[position.x][position.y].item;
+           
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
                 event: { button: 2 } as MouseEvent,
             };
             const result = service.handleClick(activeClick);
-            expect(result).toBe(TileTypes.DEFAULT);
+            expect(result).toEqual({ tile: TileTypes.DEFAULT, player: undefined, item: item });
         });
     });
 
