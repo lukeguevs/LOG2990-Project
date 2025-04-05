@@ -19,9 +19,10 @@ export interface VirtualPath {
     player: Player;
     path: Path;
 }
-export interface SeekResult {
-    hasActionsLeft: boolean;
-    hasOpenedDoor?: boolean;
+
+export interface ItemSeek {
+    isOffensive: boolean;
+    isLookingForFlag?: boolean;
 }
 
 export const ITEM_INFO: Map<string, boolean> = new Map<string, boolean>([

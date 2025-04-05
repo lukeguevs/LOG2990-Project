@@ -1,4 +1,4 @@
-import { MILLISECOND_MULTIPLIER, TAKE_ITEM_DELAY, VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
+import { ITEM_INFO, MILLISECOND_MULTIPLIER, TAKE_ITEM_DELAY, VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
 import { MOVEMENT_DELAY, TILE_COST } from '@common/constants';
 import { ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
@@ -140,6 +140,36 @@ export class VirtualMovementService implements OnModuleInit {
             }
         }
         return getBestPath(paths, []).path;
+    }
+    getPlayerPositions(grid: Grid, excludedPlayers: string[]): Position[] {
+        const positions: Position[] = [];
+        for (let x = 0; x < grid.board.length; x++) {
+            for (let y = 0; y < grid.board[x].length; y++) {
+                const player = grid.board[x][y].player;
+                if (player && !excludedPlayers.includes(player.id)) {
+                    positions.push({ x, y });
+                }
+            }
+        }
+        return positions;
+    }
+
+    getItemPositions(grid: Grid, lookingForOffensiveItems: boolean): Position[] {
+        const positions: Position[] = [];
+
+        for (let x = 0; x < grid.board.length; x++) {
+            for (let y = 0; y < grid.board[x].length; y++) {
+                const item = grid.board[x][y].item;
+                if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
+                if (item.name.includes(ItemTypes.FLAG)) {
+                    return [{ x, y }];
+                }
+                if (ITEM_INFO.get(item.name) === lookingForOffensiveItems) {
+                    positions.push({ x, y });
+                }
+            }
+        }
+        return positions;
     }
     async delay(time: number) {
         await this.movementService.delay(time);
