@@ -143,6 +143,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             (tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR) &&
             this.isMyTurn() &&
             !this.grid.board[rowIndex][colIndex].player &&
+            !this.grid.board[rowIndex][colIndex].item &&
             this.getIsAction() &&
             this.getAdjacentPlayers(rowIndex, colIndex) &&
             this.hasActionsLeft()

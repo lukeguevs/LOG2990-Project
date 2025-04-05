@@ -34,15 +34,7 @@ export class VirtualMovementService implements OnModuleInit {
             const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
 
             if (nextCell.tile === TileTypes.DOOR) {
-                virtualPath.player.seekResult.hasOpenedDoor = true;
-                if (virtualPath.player.seekResult.hasActionsLeft) {
-                    await this.doorAction(virtualPath.gridInfo.roomId, nextPosition);
-                    virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y] = {
-                        ...nextCell,
-                        tile: TileTypes.OPENED_DOOR,
-                    };
-                    virtualPath.player.seekResult.hasActionsLeft = false;
-                } else {
+                if (await this.handleDoorNextTile(virtualPath, nextCell, nextPosition)) {
                     return true;
                 }
             }
@@ -56,17 +48,8 @@ export class VirtualMovementService implements OnModuleInit {
             }
             this.emitPlayerPosition(virtualPath.gridInfo.roomId, virtualPath.player, nextPosition);
             virtualPath.player.position = nextPosition;
-            if (nextCell.item?.name && !nextCell.item.name.includes(ItemTypes.STARTING_POINT)) {
-                playerRef.playerStats.nItemsCollected = (playerRef.playerStats.nItemsCollected ?? 0) + 1;
-                await this.collectItem(virtualPath.gridInfo, virtualPath.player.position, virtualPath.player);
-            }
-            const flagHolderId = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId)?.flagHolderId;
-            if (flagHolderId && flagHolderId === virtualPath.player.id) {
-                const winningTeam = this.gameModeService.checkFlagCaptured(virtualPath.gridInfo.roomId, virtualPath.player);
-                if (winningTeam) {
-                    this.gameLogicGateway.server.to(virtualPath.gridInfo.roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
-                    return;
-                }
+            if (await this.nextCellCheck(nextCell, playerRef, virtualPath)) {
+                return;
             }
         }
 
@@ -174,7 +157,33 @@ export class VirtualMovementService implements OnModuleInit {
     async delay(time: number) {
         await this.movementService.delay(time);
     }
-
+    private async nextCellCheck(nextCell: BoardCell, playerRef: Player, virtualPath: VirtualPath) {
+        if (nextCell.item?.name && !nextCell.item.name.includes(ItemTypes.STARTING_POINT)) {
+            playerRef.playerStats.nItemsCollected = (playerRef.playerStats.nItemsCollected ?? 0) + 1;
+            await this.collectItem(virtualPath.gridInfo, virtualPath.player.position, virtualPath.player);
+        }
+        const flagHolderId = this.gameRoomService.rooms.get(virtualPath.gridInfo.roomId)?.flagHolderId;
+        if (flagHolderId && flagHolderId === virtualPath.player.id) {
+            const winningTeam = this.gameModeService.checkFlagCaptured(virtualPath.gridInfo.roomId, virtualPath.player);
+            if (winningTeam) {
+                this.gameLogicGateway.server.to(virtualPath.gridInfo.roomId).emit(CTFEvents.FlagCaptured, { winningTeam });
+                return true;
+            }
+        }
+    }
+    private async handleDoorNextTile(virtualPath: VirtualPath, nextCell: BoardCell, nextPosition: Position) {
+        virtualPath.player.seekResult.hasOpenedDoor = true;
+        if (virtualPath.player.seekResult.hasActionsLeft) {
+            await this.doorAction(virtualPath.gridInfo.roomId, nextPosition);
+            virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y] = {
+                ...nextCell,
+                tile: TileTypes.OPENED_DOOR,
+            };
+            virtualPath.player.seekResult.hasActionsLeft = false;
+        } else {
+            return true;
+        }
+    }
     private getPlayerRef(playerId: string, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         return room?.players.find((currentPlayer) => currentPlayer.id === playerId);
@@ -195,12 +204,7 @@ export class VirtualMovementService implements OnModuleInit {
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
         }
 
-        const item = createItem(
-            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
-            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
-        );
-
-        const droppedItem = await this.addItem(player, item);
+        const droppedItem = await this.handleCollectItem(gridInfo, player, itemPosition);
 
         if (!droppedItem) {
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = '';
@@ -221,6 +225,14 @@ export class VirtualMovementService implements OnModuleInit {
                 roomId: gridInfo.roomId,
             });
         }
+    }
+    private async handleCollectItem(gridInfo: GridInfo, player: Player, itemPosition: Position) {
+        const item = createItem(
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
+        );
+
+        return await this.addItem(player, item);
     }
     private async addItem(player: Player, item: Item): Promise<Item | undefined> {
         player.inventory.push(item);
