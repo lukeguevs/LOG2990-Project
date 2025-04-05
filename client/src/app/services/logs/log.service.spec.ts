@@ -47,7 +47,7 @@ fdescribe('LogService', () => {
         finalDice: {
             attack: 3,
             defense: 4,
-        }
+        } 
     });
     beforeEach(() => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
@@ -145,8 +145,16 @@ fdescribe('LogService', () => {
             
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('a attaqué'))).toBeTrue();
+                expect(logs.some((l) => l.message.message.includes(`${update.finalDice.attack}`)));
+                expect(logs.some((l) => l.message.message.includes(`${update.finalDice.defense}`)));
             });
 
+            const newUpdate = { ...update, finalDice: undefined };
+            service['handleCombatUpdate'](newUpdate);
+            service.logs.subscribe((logs) => {
+                expect(logs.some((l) => l.message.message.includes(`${update.diceAttack}`)));
+                expect(logs.some((l) => l.message.message.includes(`${update.diceDefense}`)));
+            });
         });
         
         it('should handle ESCAPE_SUCCEEDED with escape logs', () => {
@@ -323,7 +331,7 @@ fdescribe('LogService', () => {
         
         it('should create a log without players', () => {
             const log = service['createNewLog']('Test message');
-            
+
             expect(log.message?.player).toBeUndefined();
             expect(log.defendingPlayer).toBeUndefined();
         });
