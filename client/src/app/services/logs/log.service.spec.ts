@@ -9,7 +9,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { LogService } from './log.service';
 
-fdescribe('LogService', () => {
+describe('LogService', () => {
     let service: LogService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
