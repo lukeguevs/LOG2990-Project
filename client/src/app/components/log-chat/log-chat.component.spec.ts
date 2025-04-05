@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
 import { ElementRef } from '@angular/core';
 import { DOM_DELAY } from '@common/constants';
 
-fdescribe('LogChatComponent', () => {
+describe('LogChatComponent', () => {
     let component: LogChatComponent;
     let fixture: ComponentFixture<LogChatComponent>;
     let mockLogService: jasmine.SpyObj<LogService>;
