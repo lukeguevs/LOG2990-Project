@@ -15,7 +15,7 @@ import { Position } from '@common/types';
 import { AttackResult } from '@app/interfaces/game-logic-interfaces';
 
 @Injectable()
-export class GameLogicService implements OnModuleInit{
+export class GameLogicService implements OnModuleInit {
     private itemGateway: ItemGateway;
     private gameLogicGateway: GameLogicGateway;
     constructor(
@@ -31,7 +31,8 @@ export class GameLogicService implements OnModuleInit{
     }
 
     setNextPosition(player: Player, data: CombatAction, room: RoomData) {
-        const nextPosition = player.position === player.startingPoint
+        const nextPosition =
+            player.position === player.startingPoint
                 ? player.startingPoint
                 : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
         if (player.type) {
@@ -62,9 +63,7 @@ export class GameLogicService implements OnModuleInit{
             await this.movementService.delay(MOVEMENT_DELAY);
             this.gameLogicGateway.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
             if (result.gameState.players[0].type && room.currentTurn.id === result.gameState.players[0].id) {
-                const virtualPlayerIndex = room.players.findIndex(
-                    (playerToFind) => playerToFind.id === result.gameState.players[0].id,
-                );
+                const virtualPlayerIndex = room.players.findIndex((playerToFind) => playerToFind.id === result.gameState.players[0].id);
                 this.virtualPlayerService.afterCombatTurn(room.players[virtualPlayerIndex], data.roomId);
             } else {
                 this.gameLogicGateway.handleEndTurn({ roomId: data.roomId });
