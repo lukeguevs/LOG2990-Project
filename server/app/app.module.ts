@@ -24,6 +24,7 @@ import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
+import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 @Module({
     imports: [
         ConfigModule.forRoot({
@@ -62,6 +63,7 @@ import { VirtualMovementService } from '@app/services/virtual-player/virtual-mov
         ChatService,
         ItemService,
         VirtualMovementService,
+        GameLogicService,
     ],
 })
 export class AppModule {}

@@ -3,12 +3,14 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';
 import { EndGameService } from '@app/services/active-game/end-game.service';
 import { Position } from '@common/types';
+import { TurnService } from '@app/services/turns/turn-service';
 
 @Injectable()
 export class GameModeService {
     constructor(
         private gameRoomService: GameRoomService,
         private endService: EndGameService,
+        private turnService: TurnService,
     ) {}
 
     flagTaken(payload: FlagTakenPayload) {
@@ -67,5 +69,11 @@ export class GameModeService {
     }
     setTilesVisited(room: RoomData, movingPlayer: Player, nextPosition: Position) {
         this.endService.setTilesVisitedPercentage(room, movingPlayer, nextPosition);
+    }
+    setGlobalStats(room: RoomData) {
+        this.endService.setGlobalStats(room);
+    }
+    nextTurn(roomId: string) {
+        return this.turnService.nextTurn(roomId);
     }
 }
