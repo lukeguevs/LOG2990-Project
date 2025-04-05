@@ -1,4 +1,4 @@
-import { ITEM_INFO, MILLISECOND_MULTIPLIER, TAKE_ITEM_DELAY, VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
+import { ITEM_INFO, MILLISECOND_MULTIPLIER, PathSeek, TAKE_ITEM_DELAY, VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
 import { MOVEMENT_DELAY, TILE_COST } from '@common/constants';
 import { ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
@@ -80,7 +80,7 @@ export class VirtualMovementService implements OnModuleInit {
         grid: Grid,
         callback: (pos: Position, cell: BoardCell) => T | undefined,
     ): T | undefined {
-        if (!position) return undefined;
+        if (!position) return;
 
         for (const pos of this.getAdjacentPositions(position)) {
             if (this.isValidPosition(pos, grid)) {
@@ -88,7 +88,7 @@ export class VirtualMovementService implements OnModuleInit {
                 if (result) return result;
             }
         }
-        return undefined;
+        return;
     }
     isValidPosition(pos: Position, grid: Grid): boolean {
         return pos.x >= 0 && pos.y >= 0 && pos.x < grid.gridSize && pos.y < grid.gridSize;
@@ -101,16 +101,16 @@ export class VirtualMovementService implements OnModuleInit {
             { x: position.x, y: position.y - 1 },
         ];
     }
-    findNearestPath(sourcePlayer: Player, grid: Grid, targetPositions: Position[], speed: number): Path | undefined {
-        if (!sourcePlayer.position || targetPositions.length === 0) return undefined;
+    findNearestPath(sourcePlayer: Player, grid: Grid, pathSeek: PathSeek): Path | undefined {
+        if (!sourcePlayer.position || pathSeek.targetPositions.length === 0) return;
         const paths: Path[] = [];
 
-        for (const targetPosition of targetPositions) {
+        for (const targetPosition of pathSeek.targetPositions) {
             for (const approachPosition of this.getAdjacentPositions(targetPosition)) {
                 if (!this.isValidPosition(approachPosition, grid)) continue;
                 const pathResult = this.movementService.findPaths(
                     grid,
-                    { ...sourcePlayer, stats: { ...sourcePlayer.stats, speed } },
+                    { ...sourcePlayer, stats: { ...sourcePlayer.stats, speed: pathSeek.speed } },
                     approachPosition,
                 );
                 if (pathResult && pathResult.path) {
@@ -120,17 +120,17 @@ export class VirtualMovementService implements OnModuleInit {
         }
         return getBestPath(paths, []).path;
     }
-    findPathToExactPosition(player: Player, grid: Grid, targetPositions: Position[], isLookingForFlag?: boolean): Path | undefined {
-        if (!player.position || targetPositions.length === 0) return undefined;
+    findPathToExactPosition(player: Player, grid: Grid, pathSeek: PathSeek): Path | undefined {
+        if (!player.position || pathSeek.targetPositions.length === 0) return;
         const paths: Path[] = [];
-        for (const target of targetPositions) {
+        for (const target of pathSeek.targetPositions) {
             const pathResult = this.movementService.findPaths(
                 grid,
                 {
                     ...player,
                     stats: {
                         ...player.stats,
-                        speed: player.type === VirtualPlayerTypes.DEFENSIVE || isLookingForFlag ? Infinity : player.stats.speed,
+                        speed: player.type === VirtualPlayerTypes.DEFENSIVE || pathSeek.isLookingForFlag ? Infinity : player.stats.speed,
                     },
                 },
                 target,
@@ -224,7 +224,7 @@ export class VirtualMovementService implements OnModuleInit {
     }
     private async addItem(player: Player, item: Item): Promise<Item | undefined> {
         player.inventory.push(item);
-        if (player.inventory.length <= 2) return undefined;
+        if (player.inventory.length <= 2) return;
         let droppedItem = player.inventory.reverse().pop();
         if (droppedItem.id === ItemId.ITEM_FLAG) {
             droppedItem = player.inventory.pop();

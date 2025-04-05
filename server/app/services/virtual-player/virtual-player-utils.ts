@@ -1,6 +1,7 @@
 import { Path, Player, RoomData } from '@common/interfaces';
 import { GridInfo } from '@app/interfaces/item-search-interface';
 import { ItemId } from '@common/enums';
+import { Position } from '@common/types';
 
 export const MILLISECOND_MULTIPLIER = 1000;
 export const THINKING_TIME = 2500;
@@ -18,6 +19,12 @@ export interface VirtualPath {
     gridInfo: GridInfo;
     player: Player;
     path: Path;
+}
+
+export interface PathSeek {
+    targetPositions: Position[];
+    speed?: number;
+    isLookingForFlag?: boolean;
 }
 
 export interface ItemSeek {

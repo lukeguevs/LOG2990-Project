@@ -119,10 +119,13 @@ export class VirtualPlayerService implements OnModuleInit {
         if (!itemPositions) {
             return false;
         }
-        let pathToItem = this.virtualMovement.findPathToExactPosition(player, gridInfo.grid, itemPositions, itemSeek.isLookingForFlag);
+        let pathToItem = this.virtualMovement.findPathToExactPosition(player, gridInfo.grid, {
+            targetPositions: itemPositions,
+            isLookingForFlag: itemSeek.isLookingForFlag,
+        });
         if (!pathToItem) {
             if (itemSeek.isLookingForFlag) {
-                pathToItem = this.virtualMovement.findNearestPath(player, gridInfo.grid, itemPositions, Infinity);
+                pathToItem = this.virtualMovement.findNearestPath(player, gridInfo.grid, { targetPositions: itemPositions, speed: Infinity });
             } else return false;
         }
         return !(await this.virtualMovement.moveVirtualPlayer({
@@ -179,7 +182,10 @@ export class VirtualPlayerService implements OnModuleInit {
             .map((playerToFind) => playerToFind.id);
 
         const playerPositions = this.virtualMovement.getPlayerPositions(offensiveSeek.room.map, excludedPlayers);
-        return this.virtualMovement.findNearestPath(offensiveSeek.player, offensiveSeek.room.map, playerPositions, speed);
+        return this.virtualMovement.findNearestPath(offensiveSeek.player, offensiveSeek.room.map, {
+            targetPositions: playerPositions,
+            speed,
+        });
     }
 
     private async seekPlayerEnd(offensiveSeek: VirtualSeek) {
@@ -286,8 +292,15 @@ export class VirtualPlayerService implements OnModuleInit {
     }
     private async hasFlagSequence(player: Player, gridInfo: GridInfo, room: RoomData) {
         if (this.hasFlag(player)) {
-            let path = this.virtualMovement.findPathToExactPosition(player, room.map, [player.startingPoint], true);
-            if (!path) path = this.virtualMovement.findNearestPath(player, room.map, [player.startingPoint], Infinity);
+            let path = this.virtualMovement.findPathToExactPosition(player, room.map, {
+                targetPositions: [player.startingPoint],
+                isLookingForFlag: true,
+            });
+            if (!path)
+                path = this.virtualMovement.findNearestPath(player, room.map, {
+                    targetPositions: [player.startingPoint],
+                    speed: Infinity,
+                });
             await this.virtualMovement.moveVirtualPlayer({ gridInfo, path, player });
             if (this.isOpponentOnStartingPoint(player, gridInfo, room)) {
                 this.timeService.stopTimer({ roomId: gridInfo.roomId });
@@ -326,13 +339,16 @@ export class VirtualPlayerService implements OnModuleInit {
         return true;
     }
     private async flagTakenDefensive(player: Player, gridInfo: GridInfo, room: RoomData) {
-        let path = this.virtualMovement.findPathToExactPosition(player, room.map, [gridInfo.flagHolder.startingPoint], true);
-        if (!path) path = this.virtualMovement.findNearestPath(player, room.map, [player.startingPoint], Infinity);
+        let path = this.virtualMovement.findPathToExactPosition(player, room.map, {
+            targetPositions: [gridInfo.flagHolder.startingPoint],
+            isLookingForFlag: true,
+        });
+        if (!path) path = this.virtualMovement.findNearestPath(player, room.map, { targetPositions: [player.startingPoint], speed: Infinity });
         await this.virtualMovement.moveVirtualPlayer({ gridInfo, path, player });
         this.gameLogicGateway.handleEndTurn({ roomId: gridInfo.roomId });
     }
     private async flagTakenOffensive(player: Player, gridInfo: GridInfo, room: RoomData) {
-        const path = this.virtualMovement.findNearestPath(player, room.map, [gridInfo.flagHolder.position], Infinity);
+        const path = this.virtualMovement.findNearestPath(player, room.map, { targetPositions: [gridInfo.flagHolder.position], speed: Infinity });
         await this.virtualMovement.moveVirtualPlayer({ gridInfo, path, player });
         const adjacentPlayer = this.checkAdjacentPlayers(player, room);
         if (adjacentPlayer && player.seekResult.hasActionsLeft) {
