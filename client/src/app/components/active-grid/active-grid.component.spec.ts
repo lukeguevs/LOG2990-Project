@@ -250,7 +250,7 @@ describe('ActiveGridComponent', () => {
         component['_grid'] = mockGrid;
         actionServiceMock.isActionClicked = true;
         activeGridServiceMock.isMoving = false;
-        spyOn(component, 'isDoor').and.returnValue(true);
+        spyOn(component, 'isDoor').and.returnValue(false);
 
         component.onTileDoubleClick(mockPosition);
 
@@ -267,7 +267,7 @@ describe('ActiveGridComponent', () => {
         component['_grid'] = mockGrid;
         actionServiceMock.isActionClicked = true;
         activeGridServiceMock.isMoving = false;
-        spyOn(component, 'isDoor').and.returnValue(true);
+        spyOn(component, 'isDoor').and.returnValue(false);
 
         component.onTileDoubleClick(mockPosition);
 
