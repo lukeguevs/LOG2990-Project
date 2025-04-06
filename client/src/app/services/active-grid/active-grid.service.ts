@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, OnDestroy } from '@angular/core';
+import { inject, Injectable, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
@@ -29,13 +29,13 @@ export class ActiveGridService implements OnDestroy {
     private isFirstMove = true;
     private _isDebug = false;
     private _canStillMove = new BehaviorSubject<boolean>(true);
+    private router = inject(Router);
+    private http = inject(HttpClient);
     private readonly apiUrl = environment.serverUrl + '/game/start';
 
     constructor(
-        private http: HttpClient,
         private socketService: SocketService,
         private playerMovementService: PlayerMovementService,
-        private router: Router,
         private turnService: TurnService,
         private gameModeService: GameModeService,
         private itemService: ItemService,
@@ -144,11 +144,10 @@ export class ActiveGridService implements OnDestroy {
                     player: cell.player,
                     item: cell.item,
                     tile: cell.tile,
-                }
+                };
             }
-                
-            }
-            return;
+        }
+        return;
     }
 
     handleHovered(position: Position) {
