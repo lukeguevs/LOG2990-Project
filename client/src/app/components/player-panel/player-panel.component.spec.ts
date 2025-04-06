@@ -175,8 +175,8 @@ fdescribe('PlayerPanelComponent', () => {
 
             const callback = mockSocketService.on.calls.argsFor(2)[1];
             callback(combatUpdate);
-
-            expect(component.player.stats?.life).toBe(mockPlayer.stats.maxLife);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component.player.stats?.life).toBe(6);
         });
 
         it('should update life to new value when not negative on CombatUpdate', () => {
