@@ -65,7 +65,6 @@ describe('VirtualMovementService', () => {
             roomId: 'room1',
             grid: GAME_DATA as Grid,
         };
-
         const mockVirtualPath = {
             player: mockPlayer,
             gridInfo: mockGridInfo,
@@ -86,6 +85,9 @@ describe('VirtualMovementService', () => {
         });
 
         it('should move player through path positions', async () => {
+            mockVirtualPath.player.playerStats.nItemsCollected = undefined;
+            mockGridInfo.grid.board[2][0].item.name = ItemId.ITEM_STARTING_POINT_RED;
+            await service['nextCellCheck'](mockGridInfo.grid.board[1][0], mockPlayer, mockVirtualPath as VirtualPath);
             await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
 
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
@@ -100,17 +102,6 @@ describe('VirtualMovementService', () => {
             service['nextCellCheck'] = jest.fn().mockReturnValue(true);
             await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
             expect(mockPlayer.position).not.toEqual({ x: 2, y: 0 });
-        });
-
-        it('should handle door tile correctly', async () => {
-            mockGridInfo.grid.board[1][0].tile = TileTypes.DOOR;
-            mockGridInfo.grid.board[2][0].tile = TileTypes.DOOR;
-
-            await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
-
-            expect(mockGameLogicGateway.handleDoorToggle).toHaveBeenCalled();
-            expect(mockPlayer.seekResult.hasOpenedDoor).toBe(true);
-            expect(mockPlayer.seekResult.hasActionsLeft).toBe(false);
         });
 
         it('should collect item when moving to cell with item', async () => {
@@ -159,6 +150,20 @@ describe('VirtualMovementService', () => {
 
             expect(mockPlayer.position).not.toEqual({ x: 0, y: 0 });
         });
+
+        it('should handle door tile correctly', async () => {
+            mockGridInfo.grid.board[1][0].tile = TileTypes.DOOR;
+            mockGridInfo.grid.board[1][0].item = undefined;
+            mockGridInfo.grid.board[2][0].tile = TileTypes.DOOR;
+
+            await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
+            service.getItemPositions = jest.fn().mockReturnValue([{ x: 2, y: 0 }]);
+
+            expect(mockGameLogicGateway.handleDoorToggle).toHaveBeenCalled();
+            expect(mockPlayer.seekResult.hasOpenedDoor).toBe(true);
+            expect(mockPlayer.seekResult.hasActionsLeft).toBe(false);
+            mockGridInfo.grid.board[1][0].item = { name: '', description: '' };
+        });
     });
 
     describe('checkAdjacentPositions', () => {
@@ -173,6 +178,12 @@ describe('VirtualMovementService', () => {
             expect(callback).toHaveBeenCalledWith({ x: 1, y: 2 }, expect.anything());
             expect(callback).toHaveBeenCalledWith({ x: 2, y: 3 }, expect.anything());
             expect(callback).toHaveBeenCalledWith({ x: 2, y: 1 }, expect.anything());
+        });
+
+        it('should return early', () => {
+            const callback = jest.fn();
+            service.checkAdjacentPositions(undefined, mockGrid, callback);
+            expect(callback).toHaveBeenCalledTimes(0);
         });
 
         it('should return first truthy callback result', () => {
