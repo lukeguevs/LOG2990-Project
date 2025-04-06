@@ -58,7 +58,7 @@ export class TurnService {
     handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room || !room.map) return false;
-        
+
         const quittingPlayer = room.players.find((player) => player.id === quittingPlayerId);
         room.disconnectedPlayers.push(quittingPlayer);
 
@@ -76,7 +76,7 @@ export class TurnService {
         if (room.gameState && room.gameState.combat) {
             const combat = room.gameState.combat;
             const winnerId = combat.attacker === quittingPlayerId ? combat.defender : combat.attacker;
-            const winningPlayer = room.players.find(player => player.id === winnerId);
+            const winningPlayer = room.players.find((player) => player.id === winnerId);
             if (winningPlayer) {
                 winningPlayer.playerStats.nVictories++;
                 quittingPlayer.playerStats.nDefeats++;

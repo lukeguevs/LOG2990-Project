@@ -140,14 +140,15 @@ export class ActiveGridService implements OnDestroy {
                 this.moveSelectedPlayer(path, activeClick.event.button === 2);
                 return;
             } else if (cell) {
-                if (cell.player) {
-                    return cell.player;
-                } else {
-                    return cell.tile;
+                return {
+                    player: cell.player,
+                    item: cell.item,
+                    tile: cell.tile,
                 }
             }
-        }
-        return;
+                
+            }
+            return;
     }
 
     handleHovered(position: Position) {

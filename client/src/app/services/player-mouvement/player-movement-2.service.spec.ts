@@ -5,7 +5,7 @@ import { AddToQueueParams, Grid, Neighbor, Player, ProcessNeighborsParams, Queue
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
 
-fdescribe('PlayerMovementService - Specific Function Tests', () => {
+describe('PlayerMovementService - Specific Function Tests', () => {
     let service: PlayerMovementService;
     let gridSubject: BehaviorSubject<Grid | undefined>;
     const player: Player = MOCK_PLAYERS[0];

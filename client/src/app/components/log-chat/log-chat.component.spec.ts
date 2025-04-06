@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { LogChatComponent } from './log-chat.component';
 import { LogService } from '@app/services/logs/log.service';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
@@ -8,6 +8,8 @@ import { BehaviorSubject } from 'rxjs';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
+import { ElementRef } from '@angular/core';
+import { DOM_DELAY } from '@common/constants';
 
 describe('LogChatComponent', () => {
     let component: LogChatComponent;
@@ -73,6 +75,25 @@ describe('LogChatComponent', () => {
         });
     });
 
+    it('should scroll to the bottom if scrollDown is true and logsContainer is defined', fakeAsync(() => {
+        const scrollMock = {
+            scrollTop: 0,
+            scrollHeight: 1000,
+        };
+    
+        component.scrollDown = true;
+    
+        component['logsContainer'] = {
+            nativeElement: scrollMock,
+        } as ElementRef;
+    
+        component.scrollToBottom();
+    
+        tick(DOM_DELAY);
+    
+        expect(scrollMock.scrollTop).toBe(scrollMock.scrollHeight);
+    }));
+    
     describe('view switching', () => {
         it('should switch to chat view', () => {
             component.areLogsChosen = true;

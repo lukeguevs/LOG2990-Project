@@ -1,6 +1,6 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ItemService } from '@app/services/items/items.service';
-import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player.service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { BASE_STAT, ESCAPE_PERCENTAGE, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
 import { Player } from '@common/interfaces';
@@ -229,7 +229,7 @@ export class CombatService {
         const diceEffect = this.itemService.applyDiceEffect(roomId, attacker.id, combat.initialStats.attacker.attack);
         const effectiveDefense = defender.stats.defense > BASE_STAT ? BASE_STAT : defender.stats.defense;
         let diceAttackValue = this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
-        if (diceEffect) {
+        if (diceEffect && !isDebug) {
             diceAttackValue = diceEffect;
         }
         const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);

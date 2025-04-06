@@ -8,7 +8,7 @@ import { AVATARS } from '@common/avatar';
 import { DEBOUNCE_TIME, TILE_IMAGES } from '@common/constants';
 import { GAME_DATA } from '@common/constants.spec';
 import { Actions, Directions, TileTypes } from '@common/enums';
-import { Grid, Player } from '@common/interfaces';
+import { Grid, ItemCell, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, of, Subject, Subscription } from 'rxjs';
 import { ActiveGridComponent } from './active-grid.component';
@@ -250,7 +250,7 @@ describe('ActiveGridComponent', () => {
         component['_grid'] = mockGrid;
         actionServiceMock.isActionClicked = true;
         activeGridServiceMock.isMoving = false;
-        spyOn(component, 'isDoor').and.returnValue(true);
+        spyOn(component, 'isDoor').and.returnValue(false);
 
         component.onTileDoubleClick(mockPosition);
 
@@ -267,7 +267,7 @@ describe('ActiveGridComponent', () => {
         component['_grid'] = mockGrid;
         actionServiceMock.isActionClicked = true;
         activeGridServiceMock.isMoving = false;
-        spyOn(component, 'isDoor').and.returnValue(true);
+        spyOn(component, 'isDoor').and.returnValue(false);
 
         component.onTileDoubleClick(mockPosition);
 
@@ -429,7 +429,9 @@ describe('ActiveGridComponent', () => {
     it('should call openInfo if data is returned and isDebug is false', () => {
         const mockEvent = { preventDefault: jasmine.createSpy() } as unknown as MouseEvent;
         const mockPosition = { x: 1, y: 2 } as Position;
-        const mockData = { id: 'player1', avatar: AVATARS[0].name } as Player;
+        const mockPlayer = { id: 'player1', avatar: AVATARS[0].name } as Player;
+        const mockItem = { name: 'flag', description: 'flag' } as ItemCell;
+        const mockData = { player: mockPlayer, tile: TileTypes.DEFAULT, item: mockItem };
 
         spyOn(component, 'tileClick').and.returnValue(mockData);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -464,8 +466,10 @@ describe('ActiveGridComponent', () => {
     it('should not call openInfo if isDebug is true', () => {
         const mockEvent = { preventDefault: jasmine.createSpy() } as unknown as MouseEvent;
         const mockPosition = { x: 1, y: 2 } as Position;
-        const mockData = { id: 'player1', avatar: AVATARS[0].name } as Player;
-
+        const mockPlayer = { id: 'player1', avatar: AVATARS[0].name } as Player;
+        const mockItem = { name: 'flag', description: 'flag' } as ItemCell;
+        const mockData = { player: mockPlayer, tile: TileTypes.DEFAULT, item: mockItem };
+        
         spyOn(component, 'tileClick').and.returnValue(mockData);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn(component as any, 'openInfo');

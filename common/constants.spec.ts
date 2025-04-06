@@ -1,16 +1,27 @@
 import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
 import { Directions, TileTypes } from './enums';
-import { Combat, Player, RoomData, Stats, ToggleDoor } from './interfaces';
+import { BoardCell, Combat, CombatUpdate, Player, RoomData, Stats, ToggleDoor } from './interfaces';
 import { Game } from './types';
 
 export const validGameId = '123';
 export const FAKE_ID = '123';
     export const ROOM_ID = 'room1';
-    export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0} };
-    export const PLAYER_2: Player = { id: 'player2', stats: { speed: 8,maxSpeed: 8, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:1} };
-    export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:1} };
-    export const PLAYER_4: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: 0, isIceApplied: false, isHost: false, position:{x:0,y:1} };
-    export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:0} };
+    const PLAYER_STATS = {
+        nCombats: 0,
+        nEvasions: 0,
+        nVictories: 0,
+        nDefeats: 0,
+        hpLost: 0,
+        hpDealt: 0,
+        nItemsCollected: 0,
+        tilesVisited: [],
+        tilesVisitedPercentage: 0,
+    }
+    export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0},playerStats:PLAYER_STATS  };
+    export const PLAYER_2: Player = { id: 'player2', stats: { speed: 8,maxSpeed: 8, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:1},playerStats:PLAYER_STATS};
+    export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:1},playerStats:PLAYER_STATS }; 
+    export const PLAYER_4: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: 0, isIceApplied: false, isHost: false, position:{x:0,y:1},playerStats:PLAYER_STATS};
+    export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:0},playerStats:PLAYER_STATS};
     export const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars: new Map<string, string>() };
     export const DEFAULT_ROOM_MOCK: RoomData = {
         ...NON_DEBUG_ROOM,
@@ -267,6 +278,21 @@ export const MOCK_PLAYERS: Player[] = [
     }
 ];
 
+export const MOCK_COMBAT_UPDATE: CombatUpdate = {
+    gameState: {
+        players: [PLAYER_1, PLAYER_2],
+        combat: {
+            attacker: PLAYER_1.id,
+            defender: PLAYER_2.id,
+            turn: PLAYER_1.id,
+            initialStats: {
+                attacker: PLAYER_1.stats!,
+                defender: PLAYER_2.stats!,
+            },
+        },
+    },
+    roomId: 'test-room',
+};
 export const MOCK_COMBAT: Combat = {
     attacker: 'player1000',
     defender: 'player2',
@@ -316,6 +342,17 @@ export const MOCK_ROOM: RoomData = {
         name: 'string',
     },
 };
+
+export const MOCK_BOARD: BoardCell[][] = [
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 0, y: 0 } },
+            { tile: TileTypes.ICE, item: { name: '', description: '' }, position: { x: 0, y: 1 } },
+        ],
+        [
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 0 } },
+            { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 1 } },
+        ],
+    ];
 export const RANDOM_FRACTION2 = 0.6;
 
 export const TIME_BELOW_THRESHOLD = 3;
@@ -329,3 +366,4 @@ export const TOGGLE_DOOR_DATA: ToggleDoor = {
         isOpened: true,
         roomId: '123',
     };
+

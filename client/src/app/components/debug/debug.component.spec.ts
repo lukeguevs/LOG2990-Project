@@ -5,7 +5,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { BehaviorSubject } from 'rxjs';
 import { DebugComponent } from './debug.component';
 
-fdescribe('DebugComponent', () => {
+describe('DebugComponent', () => {
     let component: DebugComponent;
     let fixture: ComponentFixture<DebugComponent>;
     let mockDebugService: jasmine.SpyObj<DebugService>;

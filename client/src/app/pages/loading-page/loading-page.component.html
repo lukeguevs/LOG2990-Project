@@ -8,7 +8,7 @@
     </div>
 
     <div class="lobby">
-        <h3 class="game-text">Players
+        <h3 class="game-text">Joueurs
             <span [ngClass]="{
             'below-min-players': players.length < minPlayers,
             'above-min-players': players.length >= minPlayers}">
@@ -59,6 +59,7 @@
                 [disabled]="players.length < minPlayers || !isLocked || !canStartGame()"
                 [matTooltip]="getStartText()"
                 matTooltipClass="custom-tooltip"
+                [matTooltipPosition]="'above'"
         >Commencer partie</button>}
         <button class="button leave-game"
                 (click)="leaveGame()"

@@ -1,4 +1,6 @@
-<div class="popup-content">
+<div
+(mouseleave)="onClose()"
+class="popup-content">
   @if(playerImage){
   <img class="player-avatar" alt="" [src]="playerImage" draggable="false" fill />
   }

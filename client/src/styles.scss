@@ -74,7 +74,6 @@ body {
 body {
     margin: 0;
     font-family: Roboto, 'Helvetica Neue', sans-serif;
-    user-select: none;
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
@@ -154,12 +153,12 @@ input {
 }
 
 .custom-tooltip {
-    background-color: #f5deb3 !important;
+    background-color: #272727 !important;
     color: #000000 !important;
     font-family: 'Courier New', Courier, monospace !important;
     font-size: 2vmin !important;
     padding: 1vmin 1vmin !important;
-    border: 0.5vmin solid #a0522d !important;
+    border: 0.5vmin solid #2121213a !important;
     border-radius: 1vmin !important;
     box-shadow: 0.5vmin  0.5vmin 2pt rgba(0, 0, 0, 0.2) !important;
     align-items: center !important;

@@ -3,6 +3,7 @@ import { GameModeService } from './game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';
 import { MOCK_PLAYERS } from '@common/constants.spec';
+import { EndGameService } from '@app/services/active-game/end-game.service';
 
 describe('GameModeService', () => {
     let service: GameModeService;
@@ -13,7 +14,7 @@ describe('GameModeService', () => {
 
     const mockRoom: RoomData = {
         players: [mockPlayer1, mockPlayer2],
-        selectedAvatars: [],
+        selectedAvatars: new Map(),
         playerMax: 4,
         playerMin: 2,
         isLocked: false,
@@ -28,6 +29,7 @@ describe('GameModeService', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 GameModeService,
+                EndGameService,
                 {
                     provide: GameRoomService,
                     useValue: mockGameRoomService,

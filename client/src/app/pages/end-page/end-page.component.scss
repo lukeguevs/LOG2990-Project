@@ -8,7 +8,7 @@
 .game-text {
     color: white;
     background-color: black;
-    font-size: 1.8vmin;
+    font-size: 1.6vmin;
 }
 
 h3 {
@@ -67,9 +67,9 @@ td {
 }
 
 .chat {
-    --chat-width: 100;
+    --chat-width: 94;
     --chat-height: 40vmin;
-    --placeholder-font-size: 2.3vmin;
+    --placeholder-font-size: 1.7vmin;
     margin-bottom: 2vmin;
     left: 4vmin;
 }
@@ -80,7 +80,7 @@ td {
 
 .global-stats {
     color: white;
-    width: 95%;
+    width: 94%;
     top: 30vmin;
     border: solid #ddd;
     padding: 1vmin;

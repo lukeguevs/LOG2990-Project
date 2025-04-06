@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { AVATARS } from '@common/avatar';
-import { MOCK_PLAYERS } from '@common/constants.spec';
-import { RightClickPopupComponent } from './right-click-popup.component';
+import { PopUpData } from '@app/interfaces/popUp.interface';
+import { TILE_INFO } from '@app/services/alert/tile-info-const';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
+import { AVATARS } from '@common/avatar';
+import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
 import { Subject } from 'rxjs';
+import { RightClickPopupComponent } from './right-click-popup.component';
+import { ItemId } from '@common/enums';
 
 describe('RightClickPopupComponent', () => {
     let component: RightClickPopupComponent;
@@ -36,10 +39,47 @@ describe('RightClickPopupComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should correctly set the displayText when data is a string', () => {
-        const mockString = 'Test String';
-        component.data = mockString;
+    it('should correctly set the displayText', () => {
+        const mockData = {
+            player: MOCK_PLAYERS[0],
+            item: MOCK_ROOM.map?.board[0][0].item,
+            tileInfo: TILE_INFO.TuileDeBase,
+        } as PopUpData
+        component.data = mockData;
         component.ngOnInit();
+
+        const mockString = `Joueur:\n ${mockData.player?.name}\n` +
+            `${mockData.tileInfo}\n`
+
+        expect(component.displayText).toBe(mockString);
+    });
+
+    it('should correctly set the displayText if item is valid', () => {
+        let mockData = {
+            player: MOCK_PLAYERS[0],
+            item: { ...MOCK_ROOM.map?.board[0][0].item, description: ItemId.ITEM_1 },
+            tileInfo: TILE_INFO.TuileDeBase,
+        } as PopUpData
+        component.data = mockData;
+        component.ngOnInit();
+
+        const mockString = `Joueur:\n ${mockData.player?.name}\n` + `Item:\n ${mockData.item?.description}\n` +
+            `${mockData.tileInfo}\n`
+
+        expect(component.displayText).toBe(mockString);
+    });
+
+    it('should correctly set the displayText if item is a starting point', () => {
+        let mockData = {
+            player: MOCK_PLAYERS[0],
+            item: { ...MOCK_ROOM.map?.board[0][0].item, name: ItemId.ITEM_STARTING_POINT_RED },
+            tileInfo: TILE_INFO.TuileDeBase,
+        } as PopUpData
+        component.data = mockData;
+        component.ngOnInit();
+
+        const mockString = `Joueur:\n ${mockData.player?.name}\n` +
+            `${mockData.tileInfo}\n`
 
         expect(component.displayText).toBe(mockString);
     });

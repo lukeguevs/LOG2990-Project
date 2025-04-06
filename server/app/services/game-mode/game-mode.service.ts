@@ -1,10 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { FlagTakenPayload, Player } from '@common/interfaces';
+import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';
+import { EndGameService } from '@app/services/active-game/end-game.service';
+import { Position } from '@common/types';
+import { TurnService } from '@app/services/turns/turn-service';
 
 @Injectable()
 export class GameModeService {
-    constructor(private gameRoomService: GameRoomService) {}
+    constructor(
+        private gameRoomService: GameRoomService,
+        private endService: EndGameService,
+        private turnService: TurnService,
+    ) {}
 
     flagTaken(payload: FlagTakenPayload) {
         const room = this.gameRoomService.rooms.get(payload.roomId);
@@ -59,5 +66,14 @@ export class GameModeService {
             }
         }
         return false;
+    }
+    setTilesVisited(room: RoomData, movingPlayer: Player, nextPosition: Position) {
+        this.endService.setTilesVisitedPercentage(room, movingPlayer, nextPosition);
+    }
+    setGlobalStats(room: RoomData) {
+        this.endService.setGlobalStats(room);
+    }
+    nextTurn(roomId: string) {
+        return this.turnService.nextTurn(roomId);
     }
 }
