@@ -1,16 +1,17 @@
+import { TileTypes, GameModes } from './../../../../../common/enums';
 import { TestBed } from '@angular/core/testing';
 import { GameModeService } from './game-mode.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { GameModes } from '@common/enums';
-import { FlagCapturedPayload, FlagHolderPayload, Player } from '@common/interfaces';
-import { CTFEvents } from '@common/gateway-events';
+import { FlagCapturedPayload, FlagHolderPayload, Player, BoardCell } from '@common/interfaces';
+import { CTFEvents, ActiveGameEvents } from '@common/gateway-events';
 import { BehaviorSubject } from 'rxjs';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 
 describe('GameModeService', () => {
     let service: GameModeService;
     let socketServiceSpy: jasmine.SpyObj<SocketService>;
+    let playerServiceSpy: jasmine.SpyObj<PlayerService>;
 
     const mockPlayer: Player = MOCK_PLAYERS[0];
     const mockPlayer2: Player = MOCK_PLAYERS[1];
@@ -18,17 +19,18 @@ describe('GameModeService', () => {
     const mockTeams: Player[][] = [[mockPlayer], [mockPlayer2]];
 
     beforeEach(() => {
-        const playerSpy = jasmine.createSpyObj(
-            'PlayerService',
-            {},
-            {
-                player: mockPlayer,
-            },
-        );
-        const socketSpy = jasmine.createSpyObj('SocketService', ['on', 'off', 'sendMessage']);
+        playerServiceSpy = jasmine.createSpyObj('PlayerService', [], {
+            player: mockPlayer,
+            roomId: 'test-room',
+        });
+        socketServiceSpy = jasmine.createSpyObj('SocketService', ['on', 'off', 'sendMessage']);
 
         TestBed.configureTestingModule({
-            providers: [GameModeService, { provide: PlayerService, useValue: playerSpy }, { provide: SocketService, useValue: socketSpy }],
+            providers: [
+                GameModeService,
+                { provide: PlayerService, useValue: playerServiceSpy },
+                { provide: SocketService, useValue: socketServiceSpy },
+            ],
         });
 
         service = TestBed.inject(GameModeService);
@@ -42,7 +44,7 @@ describe('GameModeService', () => {
     describe('Properties', () => {
         it('should have default properties', () => {
             expect(service.gameMode).toBeUndefined();
-            expect(service.teams).toBeUndefined();
+            expect(service.teams).toEqual([]);
             expect(service.flagHolder).toBeUndefined();
         });
 
@@ -292,6 +294,58 @@ describe('GameModeService', () => {
             const winningTeamSubject = service.winningTeamSubject;
             expect(winningTeamSubject).toBeInstanceOf(BehaviorSubject);
             expect(winningTeamSubject.value).toEqual(mockWinningTeam);
+        });
+    });
+
+    describe('sendMap', () => {
+        const mockBoard: BoardCell[][] = [
+            [
+                {
+                    tile: TileTypes.WATER,
+                    item: { name: 'item1', description: 'description1' },
+                },
+            ],
+        ];
+
+        beforeEach(() => {
+            // Mock the roomId getter from playerService
+            (Object.getOwnPropertyDescriptor(playerServiceSpy, 'roomId')?.get as jasmine.Spy).and.returnValue('test-room');
+        });
+
+        it('should send map with current roomId and correct event type', () => {
+            service.sendMap(mockBoard);
+
+            expect(socketServiceSpy.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.MapRequest, {
+                roomId: 'test-room',
+                map: mockBoard,
+            });
+        });
+
+        it('should send the exact map data provided', () => {
+            const customMap: BoardCell[][] = [
+                [
+                    {
+                        tile: TileTypes.DEFAULT,
+                        item: { name: 'special-item', description: 'special-desc' },
+                    },
+                ],
+            ];
+
+            service.sendMap(customMap);
+
+            const sentData = socketServiceSpy.sendMessage.calls.mostRecent().args[1] as { roomId: string; map: BoardCell[][] };
+            expect(sentData.map).toBe(customMap);
+            expect(sentData.map[0][0].item.name).toBe('special-item');
+        });
+
+        it('should use the current roomId from playerService', () => {
+            // Change roomId for this specific test
+            (Object.getOwnPropertyDescriptor(playerServiceSpy, 'roomId')?.get as jasmine.Spy).and.returnValue('different-room');
+
+            service.sendMap(mockBoard);
+
+            const sentData = socketServiceSpy.sendMessage.calls.mostRecent().args[1] as { roomId: string; map: BoardCell[][] };
+            expect(sentData.roomId).toBe('different-room');
         });
     });
 });
