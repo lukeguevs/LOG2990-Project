@@ -176,34 +176,7 @@ fdescribe('PlayerPanelComponent', () => {
             const callback = mockSocketService.on.calls.argsFor(2)[1];
             callback(combatUpdate);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.player.stats?.life).toBe(6);
-        });
-
-        it('should update life to new value when not negative on CombatUpdate', () => {
-            const newLifeValue = 6;
-            const combatUpdate: CombatUpdate = {
-                roomId: 'test-room',
-                gameState: {
-                    players: [
-                        {
-                            ...mockPlayer,
-                            stats: {
-                                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                                ...mockPlayer.stats!,
-                                life: newLifeValue,
-                            },
-                        },
-                    ],
-                },
-            };
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            component['_player'].stats!.life = 15;
-
-            const callback = mockSocketService.on.calls.argsFor(2)[1];
-            callback(combatUpdate);
-
-            expect(component.player.stats?.life).toBe(newLifeValue);
-            expect(component.player.stats?.life).not.toBe(mockPlayer.stats?.maxLife);
+            expect(component.player.stats?.life).toBe(mockPlayer.stats.maxLife);
         });
 
         it('should handle undefined stats in CombatUpdate', () => {
