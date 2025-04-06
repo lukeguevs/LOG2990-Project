@@ -9,7 +9,7 @@ import { VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
 
-describe.only('VirtualMovementService', () => {
+describe('VirtualMovementService', () => {
     let service: VirtualMovementService;
     let mockGameRoomService: jest.Mocked<GameRoomService>;
     let mockMovementService: jest.Mocked<MovementService>;
