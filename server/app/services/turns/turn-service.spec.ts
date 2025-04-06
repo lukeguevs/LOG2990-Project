@@ -4,6 +4,7 @@ import { ActiveGameEvents } from '@common/gateway-events';
 import { GameState, Player, RoomData } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
+import { TimerService } from '../time/time.service';
 import { TurnService } from './turn-service';
 
 describe('TurnService', () => {
@@ -20,8 +21,12 @@ describe('TurnService', () => {
             rooms: roomsMap,
         };
 
+        const timerServiceMock = {
+            stopTimer: jest.fn(),
+        }
+
         const module: TestingModule = await Test.createTestingModule({
-            providers: [TurnService, { provide: GameRoomService, useValue: gameRoomServiceMock }],
+            providers: [TurnService, { provide: GameRoomService, useValue: gameRoomServiceMock }, {provide: TimerService, useValue:timerServiceMock}],
         }).compile();
 
         turnService = module.get<TurnService>(TurnService);
@@ -118,6 +123,11 @@ describe('TurnService', () => {
             expect(server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerDisconnect, {
                 playerId: MOCK_PLAYERS[2].id,
                 players: [MOCK_PLAYERS[0], MOCK_PLAYERS[1]],
+                roomId: 'room1',
+                itemInformation: {
+                    inventory:[],
+                    position:{x:2,y:2}
+                }
             });
         });
 

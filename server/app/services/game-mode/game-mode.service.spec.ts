@@ -1,13 +1,15 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameModeService } from './game-mode.service';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';
-import { MOCK_PLAYERS } from '@common/constants.spec';
 import { EndGameService } from '@app/services/active-game/end-game.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { GLOBAL_STATS, MOCK_PLAYERS } from '@common/constants.spec';
+import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';
+import { Test, TestingModule } from '@nestjs/testing';
+import { TurnService } from '../turns/turn-service';
+import { GameModeService } from './game-mode.service';
 
 describe('GameModeService', () => {
     let service: GameModeService;
     let mockGameRoomService: Partial<GameRoomService>;
+    let mockTurnService: jest.Mocked<TurnService>;
 
     const mockPlayer1: Player = MOCK_PLAYERS[0];
     const mockPlayer2: Player = MOCK_PLAYERS[2];
@@ -19,6 +21,7 @@ describe('GameModeService', () => {
         playerMin: 2,
         isLocked: false,
         teams: [[mockPlayer1], [mockPlayer2]],
+        globalStats: GLOBAL_STATS,
     };
 
     beforeEach(async () => {
@@ -34,6 +37,10 @@ describe('GameModeService', () => {
                     provide: GameRoomService,
                     useValue: mockGameRoomService,
                 },
+                {
+                    provide:TurnService,
+                    useValue: mockTurnService
+                }
             ],
         }).compile();
 

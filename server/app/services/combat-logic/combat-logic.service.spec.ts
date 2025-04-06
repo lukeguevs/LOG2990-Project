@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { ESCAPE_PERCENTAGE, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import { DEFAULT_ROOM_MOCK, FAKE_ID, NON_DEBUG_ROOM, PLAYER_1, PLAYER_2, PLAYER_3, PLAYER_4, PLAYER_5, ROOM_ID } from '@common/constants.spec';
 import { Actions, CombatResults, TileTypes } from '@common/enums';
@@ -8,7 +9,6 @@ import { GameState, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { cloneDeep } from 'lodash';
 import { ItemService } from '../items/items.service';
-import { VirtualPlayerService } from '../virtual-player/virtual-player.service';
 
 describe('CombatService', () => {
     let combatService: CombatService;
@@ -50,6 +50,7 @@ describe('CombatService', () => {
 
         combatService = module.get<CombatService>(CombatService);
         gameRoomService = module.get<GameRoomService>(GameRoomService);
+        virtualPlayerService = module.get<VirtualPlayerService>(VirtualPlayerService);
 
         gameRoomService.rooms.set(ROOM_ID, DEFAULT_ROOM_MOCK);
     });

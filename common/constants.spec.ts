@@ -3,10 +3,10 @@ import { Directions, TileTypes } from './enums';
 import { BoardCell, Combat, CombatUpdate, Player, RoomData, Stats, ToggleDoor } from './interfaces';
 import { Game } from './types';
 
-export const validGameId = '123';
-export const FAKE_ID = '123';
+    export const validGameId = '123';
+    export const FAKE_ID = '123';
     export const ROOM_ID = 'room1';
-    const PLAYER_STATS = {
+    export const PLAYER_STATS = {
         nCombats: 0,
         nEvasions: 0,
         nVictories: 0,
@@ -16,6 +16,16 @@ export const FAKE_ID = '123';
         nItemsCollected: 0,
         tilesVisited: [],
         tilesVisitedPercentage: 0,
+    }
+
+    export const GLOBAL_STATS = {    
+        duration: 0,
+        totalTurns: 0,
+        tilesVisited: [],
+        tilesVisitedPercentage: 0,
+        doorsUsed: [],
+        doorsUsedPercent: 0,
+        flagHolders: [],
     }
     export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0},playerStats:PLAYER_STATS  };
     export const PLAYER_2: Player = { id: 'player2', stats: { speed: 8,maxSpeed: 8, life: 100, attack: 10, defense: 5 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:1,y:1},playerStats:PLAYER_STATS};
@@ -243,6 +253,7 @@ export const MOCK_PLAYERS: Player[] = [
     victories: 5,
     position: { x: 0, y: 0 },
     lastDirection: Directions.RIGHT,
+    playerStats:PLAYER_STATS,
   },
   {
     id: 'player2',
@@ -259,6 +270,7 @@ export const MOCK_PLAYERS: Player[] = [
     victories: 5,
     position: { x: 1, y: 1 },
     lastDirection: Directions.RIGHT,
+    playerStats:PLAYER_STATS,
   },
   {
     id: 'player3',
@@ -275,6 +287,7 @@ export const MOCK_PLAYERS: Player[] = [
     victories: 3,
     position: { x: 2, y: 2 },
     lastDirection: Directions.LEFT,
+    playerStats:PLAYER_STATS,
     }
 ];
 
@@ -341,6 +354,7 @@ export const MOCK_ROOM: RoomData = {
         lastModified: 'string',
         name: 'string',
     },
+    disconnectedPlayers:[],
 };
 
 export const MOCK_BOARD: BoardCell[][] = [
