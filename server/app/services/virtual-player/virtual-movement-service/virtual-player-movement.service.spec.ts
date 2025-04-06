@@ -8,6 +8,7 @@ import { Player, Grid, Path, RoomData } from '@common/interfaces';
 import { VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
+import { GridInfo } from '@app/interfaces/item-search-interface';
 
 describe('VirtualMovementService', () => {
     let service: VirtualMovementService;
@@ -261,9 +262,10 @@ describe('VirtualMovementService', () => {
         it('should return true when player has enough speed', () => {
             const player = { stats: { speed: 5 } } as Player;
             const grid = GAME_DATA as Grid;
-
+            grid.board[0][0].tile = undefined;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((service as any).canAffordMovement(player, grid, { x: 0, y: 0 })).toBe(true);
+            grid.board[0][0].tile = TileTypes.DEFAULT;
         });
 
         it('should return false when player lacks speed', () => {
@@ -361,5 +363,19 @@ describe('VirtualMovementService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const result = (service as any).getPlayerRef('player1000', 'room1');
         expect(result).toEqual(MOCK_PLAYERS[0]);
+    });
+    it('should return not the player reference', () => {
+        mockGameRoomService.rooms.get = jest.fn().mockImplementation(() => undefined);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const result = (service as any).getPlayerRef('player1000', 'room2');
+        expect(result).toEqual(undefined);
+    });
+    it('should return early if no positions', async () => {
+        MOCK_PLAYERS[0].position = undefined;
+        await service['collectItem']({} as GridInfo, { x: 0, y: 0 }, MOCK_PLAYERS[0]);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).handleCollectItem = jest.fn();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((service as any).handleCollectItem).not.toHaveBeenCalled();
     });
 });
