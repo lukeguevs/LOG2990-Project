@@ -3,9 +3,9 @@ import { MovementService } from '@app/services/movement-logic/movement-logic.ser
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { ModuleRef } from '@nestjs/core';
-import { ItemId, ItemTypes, TileTypes } from '@common/enums';
-import { Player, Grid, Path } from '@common/interfaces';
-import { ITEM_INFO, VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
+import { ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
+import { Player, Grid, Path, RoomData } from '@common/interfaces';
+import { VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
 
@@ -48,10 +48,6 @@ describe.only('VirtualMovementService', () => {
 
         service = new VirtualMovementService(mockGameRoomService, mockMovementService, mockGameModeService, mockModuleRef);
         service['gameLogicGateway'] = mockGameLogicGateway;
-        // eslint-disable-next-line no-unused-vars
-        service['getPlayerRef'] = jest.fn().mockImplementation((playerId, _) => {
-            return MOCK_PLAYERS.find((player) => player.id === playerId);
-        });
     });
 
     describe('onModuleInit', () => {
@@ -82,6 +78,10 @@ describe.only('VirtualMovementService', () => {
         };
 
         beforeEach(() => {
+            // eslint-disable-next-line no-unused-vars
+            service['getPlayerRef'] = jest.fn().mockImplementation((playerId, _) => {
+                return MOCK_PLAYERS.find((player) => player.id === playerId);
+            });
             mockGridInfo.grid.board = GAME_DATA.board;
         });
 
@@ -132,6 +132,23 @@ describe.only('VirtualMovementService', () => {
                 roomId: 'room1',
                 flagHolderId: 'player1000',
             });
+        });
+        it('should handle item collection', async () => {
+            mockGridInfo.grid.board[1][0].item.name = ItemId.ITEM_1;
+            mockGridInfo.grid.board[2][0].item.name = ItemId.ITEM_FLAG;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            mockGameRoomService.rooms.set('room1', { players: MOCK_PLAYERS, flagHolderId: undefined } as any);
+
+            await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect(mockGridInfo.grid.board[2][0].item.name).toBeDefined();
+        });
+        it('should handle flag win', async () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            mockGameRoomService.rooms.set('room1', { players: MOCK_PLAYERS, flagHolderId: MOCK_PLAYERS[0].id } as any);
+            mockGameModeService['checkFlagCaptured'] = jest.fn().mockReturnValue(true);
+            await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
+            expect(mockGameLogicGateway.server.to).toHaveBeenCalled();
         });
 
         it('should stop movement when cannot afford next move', async () => {
@@ -206,16 +223,23 @@ describe.only('VirtualMovementService', () => {
     describe('getItemPositions', () => {
         it('should return flag position immediately when found', () => {
             const mockGrid = GAME_DATA as Grid;
-            mockGrid.board[1][0].item.name = ItemId.ITEM_FLAG;
+            mockGrid.board[1][0].item.name = ItemId.ITEM_1;
+            mockGrid.board[2][0].item.name = '';
 
-            const result = service.getItemPositions(mockGrid, true);
+            const result = service.getItemPositions(mockGrid, false);
             expect(result).toEqual([{ x: 1, y: 0 }]);
         });
 
         it('should return offensive items when requested', () => {
             const mockGrid = GAME_DATA as Grid;
+            mockGrid.board[1][0].item.name = ItemId.ITEM_2;
 
-            jest.spyOn(ITEM_INFO, 'get').mockImplementation((id) => id === ItemId.ITEM_FLAG);
+            const result = service.getItemPositions(mockGrid, true);
+            expect(result).toEqual([{ x: 1, y: 0 }]);
+        });
+        it('should return flag when requested', () => {
+            const mockGrid = GAME_DATA as Grid;
+            mockGrid.board[1][0].item.name = ItemId.ITEM_FLAG;
 
             const result = service.getItemPositions(mockGrid, true);
             expect(result).toEqual([{ x: 1, y: 0 }]);
@@ -237,5 +261,94 @@ describe.only('VirtualMovementService', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((service as any).canAffordMovement(player, grid, { x: 0, y: 0 })).toBe(false);
         });
+    });
+    describe('findPathToExactPosition', () => {
+        const mockPlayer = MOCK_PLAYERS[0];
+        const mockGrid: Grid = GAME_DATA as Grid;
+
+        it('should find path to exact position', () => {
+            const mockPath = { positions: [{ x: 1, y: 0 }] } as Path;
+            mockMovementService.findPaths.mockReturnValue({ path: mockPath, reachableTiles: [] });
+
+            const result = service.findPathToExactPosition(mockPlayer, mockGrid, {
+                targetPositions: [{ x: 2, y: 0 }],
+                speed: 5,
+            });
+
+            expect(result).toBe(mockPath);
+            expect(mockMovementService.findPaths).toHaveBeenCalledWith(
+                mockGrid,
+                expect.objectContaining({
+                    stats: expect.objectContaining({
+                        speed: mockPlayer.stats.speed,
+                    }),
+                }),
+                { x: 2, y: 0 },
+            );
+        });
+
+        it('should use infinite speed for defensive players', () => {
+            const defensivePlayer = { ...mockPlayer, type: VirtualPlayerTypes.DEFENSIVE };
+            service.findPathToExactPosition(defensivePlayer, mockGrid, {
+                targetPositions: [{ x: 2, y: 0 }],
+                speed: 5,
+            });
+
+            expect(mockMovementService.findPaths).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    stats: expect.objectContaining({
+                        speed: Infinity,
+                    }),
+                }),
+                expect.anything(),
+            );
+        });
+
+        it('should use infinite speed when looking for flag', () => {
+            service.findPathToExactPosition(mockPlayer, mockGrid, {
+                targetPositions: [{ x: 2, y: 0 }],
+                speed: 5,
+                isLookingForFlag: true,
+            });
+
+            expect(mockMovementService.findPaths).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    stats: expect.objectContaining({
+                        speed: Infinity,
+                    }),
+                }),
+                expect.anything(),
+            );
+        });
+
+        it('should return undefined if no player position', () => {
+            const playerWithoutPosition = { ...mockPlayer, position: undefined };
+            const result = service.findPathToExactPosition(playerWithoutPosition, mockGrid, {
+                targetPositions: [{ x: 2, y: 0 }],
+                speed: 5,
+            });
+            expect(result).toBeUndefined();
+        });
+
+        it('should return undefined if no target positions', () => {
+            const result = service.findPathToExactPosition(mockPlayer, mockGrid, {
+                targetPositions: [],
+                speed: 5,
+            });
+            expect(result).toBeUndefined();
+        });
+    });
+    it('should return the player reference', () => {
+        const mockRoomData: RoomData = {
+            players: MOCK_PLAYERS,
+            flagHolderId: MOCK_PLAYERS[0].id,
+        } as RoomData;
+
+        mockGameRoomService.rooms.get = jest.fn().mockImplementation(() => mockRoomData);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const result = (service as any).getPlayerRef('player1000', 'room1');
+        expect(result).toEqual(MOCK_PLAYERS[0]);
     });
 });
