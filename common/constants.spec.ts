@@ -19,11 +19,11 @@ import { Game } from './types';
     }
 
     export const UPDATED_PLAYER_STATS = {
-        ...PLAYER_STATS, 
-        nCombats: 2,   
+        ...PLAYER_STATS,
+        nCombats: 2,
     };
 
-    export const GLOBAL_STATS = {    
+    export const GLOBAL_STATS = {
         duration: 0,
         totalTurns: 0,
         tilesVisited: [],
@@ -34,7 +34,7 @@ import { Game } from './types';
     }
     export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 6, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0},playerStats:PLAYER_STATS, isReviveUsed: false  };
     export const PLAYER_2: Player = { id: 'player2', stats: { speed: 8,maxSpeed: 8, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false};
-    export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false }; 
+    export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false };
     export const PLAYER_4: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: 0, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false};
     export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false};
     export const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars: new Map<string, string>() };
@@ -255,6 +255,7 @@ export const MOCK_PLAYERS: Player[] = [
       defense: 5,
       maxSpeed: 20,
     },
+      seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined },
     victories: 5,
     position: { x: 0, y: 0 },
     lastDirection: Directions.RIGHT,
@@ -265,6 +266,7 @@ export const MOCK_PLAYERS: Player[] = [
     isHost: false,
     name: 'Player 2',
     avatar: 'Golden Punch',
+       seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined },
     stats: {
       life: 80,
       speed: 12,
@@ -289,6 +291,7 @@ export const MOCK_PLAYERS: Player[] = [
         defense: 6,
         maxSpeed: 22,
     },
+       seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined },
     victories: 3,
     position: { x: 2, y: 2 },
     lastDirection: Directions.LEFT,
