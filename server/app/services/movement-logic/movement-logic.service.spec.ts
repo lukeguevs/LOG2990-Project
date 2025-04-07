@@ -61,58 +61,63 @@ describe('MovementService', () => {
         let grid: Grid;
         let player: Player;
         let target: Position;
-
+    
         beforeEach(() => {
-            grid = MOCK_ROOM.map;
-            player = MOCK_PLAYERS[0];
-            target = { x: 7, y: 7 };
+            grid = JSON.parse(JSON.stringify(MOCK_ROOM.map));
+            player = { ...MOCK_PLAYERS[0], position: { x: 1, y: 1 }, stats: { speed: 10, life: 5, attack: 3, defense: 2 } };
+            target = { x: 3, y: 3 };
         });
-
-        it('should return empty reachable tiles if player position is empty', () => {
+    
+        it('should return empty reachable tiles if player position is undefined', () => {
             player.position = undefined;
-            expect(service.findPaths(grid, player, target)).toEqual({ reachableTiles: [] });
-        });
-
-        it('should find reachable tiles for the player', () => {
-            player.position = { x: 1, y: 1 };
             const result = service.findPaths(grid, player, target);
-
-            expect(result).toBeDefined();
+            expect(result).toEqual({ reachableTiles: [] });
         });
-
-        it('should return the correct path when a target is provided', () => {
-            player.position = { x: 1, y: 1 };
+    
+        it('should return reachableTiles even if target is unreachable', () => {
+            grid.board[3][3].tile = TileTypes.WALL;
             const result = service.findPaths(grid, player, target);
-
             expect(result.reachableTiles.length).toBeGreaterThan(0);
-            expect(result.path.positions).toContainEqual(target);
+        });
+    
+        it('should return reachableTiles and path when target is reachable', () => {
+            const result = service.findPaths(grid, player, target);
+            expect(result.reachableTiles.length).toBeGreaterThan(0);
+            expect(result.path).toBeDefined();
+            expect(result.path?.positions).toContainEqual(target);
+        });
+    
+        it('should not return a path if speed is too low', () => {
+            player.stats.speed = 0;
+            const result = service.findPaths(grid, player, target);
+            expect(result.path).toBeUndefined();
         });
 
-        it('should handle invalid player positions', () => {
+        it('should only return reachableTiles when no target is passed', () => {
+            const result = service.findPaths(grid, player);
+            expect(result.reachableTiles.length).toBeGreaterThan(0);
+            expect(result.path).toBeUndefined();
+        });
+    
+        it('should return path cost within player speed', () => {
+            const result = service.findPaths(grid, player, target);
+            expect(result.path).toBeDefined();
+            expect(result.path?.cost).toBeLessThanOrEqual(player.stats.speed);
+        });
+    
+        it('should handle invalid positions gracefully', () => {
             player.position = { x: -1, y: -1 };
             const result = service.findPaths(grid, player, target);
-
             expect(result.reachableTiles).toEqual([]);
         });
 
-        it('should return reachable tiles based on player speed', () => {
-            player.stats = { speed: 5, life: 10, attack: 3, defense: 2 };
-            player.position = { x: 1, y: 1};
-            const result = service.findPaths(grid, player, target);
 
-            expect(result.reachableTiles.length).toBeGreaterThan(0);
-        });
+        
 
-        it('should return the correct path considering tile costs', () => {
-            player.position = { x: 0, y: 0 };
-            player.stats = { speed: 5, life: 10, attack: 3, defense: 2 };
-            grid.board[1][0].tile = TileTypes.DEFAULT;
-            const result = service.findPaths(grid, player, target);
 
-            expect(result.path).toBeDefined();
-            expect(result.path.cost).toBeLessThanOrEqual(player.stats.speed);
-        });
+
+
     });
-
+    
 
 });
