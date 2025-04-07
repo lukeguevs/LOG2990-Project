@@ -11,7 +11,7 @@ import { VirtualPlayerTypes } from '@common/enums';
 import { SocketService } from '@app/services/socket/socket.service';
 import { CTFEvents } from '@common/gateway-events';
 
-fdescribe('PlayerListComponent', () => {
+describe('PlayerListComponent', () => {
     let component: PlayerListComponent;
     let fixture: ComponentFixture<PlayerListComponent>;
     let mockTurnService: jasmine.SpyObj<TurnService>;

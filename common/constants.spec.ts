@@ -1,6 +1,6 @@
 import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
-import { Directions, TileTypes } from './enums';
-import { BoardCell, Combat, CombatUpdate, Player, RoomData, Stats, ToggleDoor } from './interfaces';
+import { Directions, TileTypes, ItemId } from './enums';
+import { BoardCell, Combat, CombatUpdate, Player, RoomData, Stats, ToggleDoor, Item } from './interfaces';
 import { Game } from './types';
 
     export const validGameId = '123';
@@ -390,5 +390,27 @@ export const TOGGLE_DOOR_DATA: ToggleDoor = {
         position: { x: 0, y: 0 },
         isOpened: true,
         roomId: '123',
+    };
+
+export const POTION_ITEM: Item = {
+    id: ItemId.ITEM_1,
+    uniqueId: 'potion-1',
+    image: '',
+    tooltip: '',
+    selected: false,
+};
+export const SHIELD_ITEM: Item = {
+    id: ItemId.ITEM_3,
+    uniqueId: 'shield-1',
+    image: '',
+    tooltip: '',
+    selected: false,
+};
+export const FLAG: Item = {
+        id: ItemId.ITEM_FLAG,
+        uniqueId: 'item-1-flag',
+        image: '',
+        tooltip: '',
+        selected: false
     };
 

@@ -7,8 +7,7 @@ import { AVATARS } from '@common/avatar';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, Item, Player, Stats } from '@common/interfaces';
 import { Subject } from 'rxjs';
-import { MOCK_PLAYERS } from '@common/constants.spec';
-import { ItemId } from '@common/enums';
+import { MOCK_PLAYERS, POTION_ITEM, SHIELD_ITEM } from '@common/constants.spec';
 
 describe('PlayerPanelComponent', () => {
     let component: PlayerPanelComponent;
@@ -28,20 +27,8 @@ describe('PlayerPanelComponent', () => {
         maxLife: 10,
         maxSpeed: 5,
     };
-    const potionItem: Item = {
-        id: ItemId.ITEM_1,
-        uniqueId: 'potion-1',
-        image: '',
-        tooltip: '',
-        selected: false,
-    };
-    const shieldItem: Item = {
-        id: ItemId.ITEM_3,
-        uniqueId: 'shield-1',
-        image: '',
-        tooltip: '',
-        selected: false,
-    };
+    const potionItem: Item = POTION_ITEM;
+    const shieldItem: Item = SHIELD_ITEM;
 
     beforeEach(async () => {
         mockPlayer = MOCK_PLAYERS[0];
