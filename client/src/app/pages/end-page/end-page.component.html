@@ -79,7 +79,7 @@
         </thead>        
         <tbody>
             @for (player of players; track player.id) {
-                <tr class="game-text">
+                <tr class="game-text" [ngClass]="{'highlight-player': isCurrentUser(player)}">
                     <td>{{ player.name || 'Unknown' }}</td>
                     <td>{{ player.playerStats?.nCombats ?? 0 }}</td>
                     <td>{{ player.playerStats?.nEvasions ?? 0 }}</td>
