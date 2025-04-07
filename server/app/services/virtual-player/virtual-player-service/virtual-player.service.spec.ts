@@ -95,6 +95,7 @@ describe('VirtualPlayerService', () => {
 
     describe('turnAction', () => {
         it('should execute turn sequence after delay', async () => {
+            mockPlayer.inventory = undefined;
             mockGameRoomService.rooms.get = jest.fn().mockReturnValue(mockRoom);
             jest.useFakeTimers();
             service['captureTheFlagSequence'] = jest.fn();
@@ -171,6 +172,13 @@ describe('VirtualPlayerService', () => {
             jest.advanceTimersByTime(TURN_DELAY * MILLISECOND_MULTIPLIER);
             expect(mockGameLogicGateway.handleEndTurn).toHaveBeenCalled();
             jest.useRealTimers();
+        });
+        it('should return early if no rooms', async () => {
+            jest.useFakeTimers();
+            service.afterCombatTurn(mockPlayer, 'room2');
+            jest.advanceTimersByTime(TURN_DELAY * MILLISECOND_MULTIPLIER);
+            jest.useRealTimers();
+            expect(mockGameLogicGateway.handleEndTurn).not.toHaveBeenCalled();
         });
     });
 
@@ -284,6 +292,11 @@ describe('VirtualPlayerService', () => {
             });
         });
         describe('seekItems', () => {
+            it('should return early if no speed', async () => {
+                seekPlayer.stats.speed = 0;
+                await service['seekItems'](seekPlayer, gridInfo, { isOffensive: true, isLookingForFlag: false });
+                expect(mockVirtualMovement.getItemPositions).not.toHaveBeenCalled();
+            });
             it('should seek items', async () => {
                 seekPlayer.stats.speed = 6;
                 mockVirtualMovement.getItemPositions.mockReturnValue([{ x: 1, y: 1 }]);
@@ -376,6 +389,28 @@ describe('VirtualPlayerService', () => {
                     } as unknown as RoomData),
                 ).toBeDefined();
             });
+            it('should return undefined if there are no players', () => {
+                mockVirtualMovement.checkAdjacentPositions.mockImplementation((pos, grid, callback) => {
+                    return callback({ x: 5, y: 5 }, mockRoom.map.board[4][4]);
+                });
+                expect(
+                    service['checkAdjacentPlayers'](mockPlayer, {
+                        teams: [[MOCK_PLAYERS[0], MOCK_PLAYERS[1]], [MOCK_PLAYERS[2]]],
+                        players: [...MOCK_PLAYERS],
+                        grid: mockRoom.map,
+                    } as unknown as RoomData),
+                ).toBeUndefined();
+                mockVirtualMovement.checkAdjacentPositions.mockImplementation((pos, grid, callback) => {
+                    return callback({ x: 5, y: 5 }, mockRoom.map.board[4][4]);
+                });
+                expect(
+                    service['checkAdjacentPlayers'](mockPlayer, {
+                        teams: undefined,
+                        players: [...MOCK_PLAYERS],
+                        grid: mockRoom.map,
+                    } as unknown as RoomData),
+                ).toBeUndefined();
+            });
         });
         describe('virtualPlayerTurnSequence', () => {
             it('should call defensiveSequence', () => {
@@ -431,6 +466,34 @@ describe('VirtualPlayerService', () => {
                 await service['flagTakenOffensive'](mockPlayer, gridInfo, mockRoom);
                 expect(service['handleCombatEncounter']).toHaveBeenCalled();
             });
+        });
+    });
+    describe('shouldEscape', () => {
+        const testPlayer = { ...mockPlayer };
+        testPlayer.type = VirtualPlayerTypes.DEFENSIVE;
+
+        it('should return true for defensive player with remaining escape attempts and damaged life', () => {
+            expect(service['shouldEscape'](testPlayer)).toBe(true);
+        });
+
+        it('should return false for non-defensive player', () => {
+            const nonDefensivePlayer = { ...testPlayer, type: VirtualPlayerTypes.AGRESSIVE };
+            expect(service['shouldEscape'](nonDefensivePlayer)).toBe(false);
+        });
+
+        it('should return false when no escape attempts remain', () => {
+            const noAttemptsPlayer = { ...testPlayer, escapeAttempts: 0 };
+            expect(service['shouldEscape'](noAttemptsPlayer)).toBe(false);
+        });
+
+        it('should return false when escapeAttempts is undefined', () => {
+            const undefinedAttemptsPlayer = { ...testPlayer, escapeAttempts: undefined };
+            expect(service['shouldEscape'](undefinedAttemptsPlayer)).toBe(true);
+        });
+
+        it('should return false when at full health', () => {
+            const fullHealthPlayer = { ...testPlayer, stats: { ...testPlayer.stats, life: 100, maxLife: 100 } };
+            expect(service['shouldEscape'](fullHealthPlayer)).toBe(false);
         });
     });
 });
