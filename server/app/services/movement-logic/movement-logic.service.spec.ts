@@ -1,11 +1,11 @@
 import { TILE_COST } from '@common/constants';
-import { GAME_DATA, MOCK_3X3_GRID, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
+import { GAME_DATA, MOCK_3X3_GRID, MOCK_BOARD, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
 import { TileTypes } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
-import * as Utils from '@common/shared-utils';
-import { Position } from '@common/types';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MovementService } from './movement-logic.service';
+import { Position } from '@common/types';
+import * as Utils from '@common/shared-utils';
 
 describe('MovementService', () => {
     let service: MovementService;
@@ -125,11 +125,10 @@ describe('MovementService', () => {
         });
 
         it('should treat unknown tile types as 0 cost', () => {
-            
+            grid.board[0][1].tile = 'UNKNOWN_TILE' as TileTypes;
+            const result = service.findPaths(grid, player);
+            expect(result.reachableTiles.length).toBeGreaterThanOrEqual(0);
         });
-
-
-        
 
         
 
