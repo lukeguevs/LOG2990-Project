@@ -2,6 +2,7 @@ import { DebugService } from '@app/services/debug/debug-service.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { TimerService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turns/turn-service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { MOCK_ROOM } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
 import { DebugEvents, GameRoomEvents } from '@common/gateway-events';
@@ -19,6 +20,7 @@ describe('GameRoomGateway', () => {
     let broadcastAvatarUpdate: jest.SpyInstance;
     let broadcastRoomUpdate: jest.SpyInstance;
     let mockDebug: jest.Mocked<DebugService>;
+    let mockVirtualPlayers: jest.Mocked<VirtualPlayerService>;
 
     beforeEach(async () => {
         gameRoomService = {
@@ -69,6 +71,7 @@ describe('GameRoomGateway', () => {
                 { provide: TurnService, useClass: TurnService },
                 { provide: TimerService, useClass: TimerService },
                 { provide: DebugService, useValue: mockDebug },
+                { provide: VirtualPlayerService, useValue: mockVirtualPlayers },
             ],
         }).compile();
 
@@ -86,10 +89,10 @@ describe('GameRoomGateway', () => {
 
     describe('events', () => {
         const roomId = 'room1';
-        const payload = { roomId, player: 'player1', type: VirtualPlayerTypes.AGRESSIVE };
+        const payload = { roomId, player: 'player1', type: VirtualPlayerTypes.AGGRESSIVE };
         const room = {
             players: [],
-            selectedAvatars: [],
+            selectedAvatars: new Map(),
             playerMin: 1,
             playerMax: 4,
             isLocked: false,
@@ -104,7 +107,7 @@ describe('GameRoomGateway', () => {
         });
 
         it('should handle avatar update', () => {
-            gateway.handleAvatarUpdate(payload);
+            gateway.handleAvatarUpdate(client, payload);
 
             expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
         });

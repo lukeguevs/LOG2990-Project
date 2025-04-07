@@ -4,7 +4,7 @@ import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choi
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
+import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, SNACKBAR_TIME } from '@common/constants';
 import { TileTypes } from '@common/enums';
 import { BoardCell, Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
@@ -27,7 +27,9 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
     private escapeAttemptsSubscription?: Subscription;
     private diceRollSubscription?: Subscription;
     private gridSubscription?: Subscription;
+    private winnerIdSubscription?: Subscription;
     private board: BoardCell[][];
+    private _winnerId: string;
 
     constructor(
         private combatService: CombatService,
@@ -76,11 +78,20 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
     }
 
     endFight() {
-        this._combatInitiator = undefined;
-        this._attackedPlayer = undefined;
-        this._attackedDiceRoll = '-';
-        this._initiatorDiceRoll = '-';
-        this._isVisible = false;
+        if (this._combatInitiator && this._attackedPlayer && this._combatInitiator.stats && this._attackedPlayer.stats) {
+            if (this._combatInitiator.id === this._winnerId) {
+                this._attackedPlayer.stats.life = 0;
+            } else {
+                this._combatInitiator.stats.life = 0;
+            }
+        }
+        setTimeout(() => {
+            this._combatInitiator = undefined;
+            this._attackedPlayer = undefined;
+            this._attackedDiceRoll = '-';
+            this._initiatorDiceRoll = '-';
+            this._isVisible = false;
+        }, SNACKBAR_TIME);
     }
 
     rolePlayer(player: Player | undefined): string {
@@ -116,12 +127,19 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
         this.diceRollSubscription = this.combatService.diceRoll.subscribe(({ defenseRoll, attackRoll, defendingPlayerId }) => {
             this.handleDiceRoll(defenseRoll, attackRoll, defendingPlayerId);
         });
+
+        this.winnerIdSubscription = this.combatService.getCombatWinner().subscribe((winner) => {
+            if (winner) {
+                this._winnerId = winner;
+            }
+        });
     }
 
     ngOnDestroy(): void {
         this.gridSubscription?.unsubscribe();
         this.escapeAttemptsSubscription?.unsubscribe();
         this.diceRollSubscription?.unsubscribe();
+        this.winnerIdSubscription?.unsubscribe();
     }
 
     private isPlayerOnIceTile(player: Player): boolean {

@@ -49,7 +49,9 @@ describe('BoardServiceEndToEnd', () => {
 
     afterEach(async () => {
         jest.restoreAllMocks();
-        await boardModel.deleteMany({});
+        if (boardModel) {
+            await boardModel.deleteMany({});
+        }
     });
 
     afterAll(async () => {

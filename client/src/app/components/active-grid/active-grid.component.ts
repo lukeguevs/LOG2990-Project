@@ -1,8 +1,10 @@
 import { CommonModule, NgStyle } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, OnDestroy, OnInit, Output } from '@angular/core';
+import { PopUpData } from '@app/interfaces/popUp.interface';
 import { ActionService } from '@app/services/action/action.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { AlertService } from '@app/services/alert/alert.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { AVATARS } from '@common/avatar';
@@ -11,8 +13,6 @@ import { Actions, Directions, ItemId, ItemTypes, TileTypes } from '@common/enums
 import { Grid, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Subject, Subscription, takeUntil } from 'rxjs';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { PopUpData } from '@app/interfaces/popUp.interface';
 
 @Component({
     selector: 'app-active-grid',
@@ -28,13 +28,13 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     private _activeGrid: Subscription;
     private _destroy$ = new Subject<void>();
     private hasBeenCalled = false;
+    private alertService = inject(AlertService);
 
     constructor(
         private activeGridService: ActiveGridService,
         private playerService: PlayerService,
         private actionService: ActionService,
         private turnService: TurnService,
-        private alertService: AlertService,
         private gameModeService: GameModeService,
     ) {}
 
@@ -143,7 +143,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             (tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR) &&
             this.isMyTurn() &&
             !this.grid.board[rowIndex][colIndex].player &&
-            !this.grid.board[rowIndex][colIndex].item &&
+            !this.grid.board[rowIndex][colIndex].item.name &&
             this.getIsAction() &&
             this.getAdjacentPlayers(rowIndex, colIndex) &&
             this.hasActionsLeft()

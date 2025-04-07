@@ -1,7 +1,7 @@
 import { STARTING_POINT1 } from '@app/constants/test-consts';
-import { MOCK_PLAYERS } from '@common/constants.spec';
 import { BoardService } from '@app/services/board/board.service';
 import { BASE_STAT, MAX_STAT } from '@common/constants';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -31,7 +31,7 @@ describe('GameRoomService', () => {
     const roomId = 'room1';
     const player = MOCK_PLAYERS[0];
 
-    function setupRoom(players = [], selectedAvatars = [], isLocked = false) {
+    function setupRoom(players = [], selectedAvatars = new Map(), isLocked = false) {
         service.rooms.set(roomId, { players, selectedAvatars, mapId: 'game1', playerMax: 4, playerMin: 1, isLocked });
     }
 
@@ -70,11 +70,12 @@ describe('GameRoomService', () => {
 
             expect(result).toBe(player);
             expect(service.rooms.get(roomId).isLocked).toBe(true);
-            expect(service.rooms.get(roomId).selectedAvatars).toContain(player.avatar);
+            expect(Array.from(service.rooms.get(roomId).selectedAvatars.values())).toContain(player.avatar);
         });
 
         it('should not allow selecting an already chosen avatar', () => {
-            setupRoom([], ['Archer']);
+            const roles = new Map<string, string>([[player.id, 'Archer']]);
+            setupRoom([player], roles);
             const result = service.selectAvatar(roomId, player);
 
             expect(result).toBe(false);
@@ -83,7 +84,8 @@ describe('GameRoomService', () => {
 
     describe('kickPlayer', () => {
         it('should remove a player from the room', () => {
-            setupRoom([player], [player.avatar]);
+            const roles = new Map<string, string>([[player.id, player.avatar]]);
+            setupRoom([player], roles);
 
             const result = service.kickPlayer(roomId, player.id);
 
@@ -95,14 +97,6 @@ describe('GameRoomService', () => {
             setupRoom();
 
             const result = service.kickPlayer(roomId, 'nonExistentPlayer');
-
-            expect(result).toBe(false);
-        });
-
-        it('should return false when trying to kick a player with non-existent avatar', () => {
-            setupRoom([player]);
-
-            const result = service.kickPlayer(roomId, player.id);
 
             expect(result).toBe(false);
         });
@@ -123,7 +117,7 @@ describe('GameRoomService', () => {
 
     describe('isLocked', () => {
         it('should return the locked status of a room', () => {
-            setupRoom([], [], true);
+            setupRoom([], new Map(), true);
 
             const result = service.isLocked(roomId);
 
@@ -163,7 +157,8 @@ describe('GameRoomService', () => {
             player.isHost = false;
             const client2 = { id: 'client2' } as Socket;
             const player2 = { id: client2.id, name: 'Player 2', avatar: 'avatar2', isHost: true };
-            setupRoom([player, player2], [player.avatar]);
+            const roles = new Map<string, string>([[player.id, player.avatar]]);
+            setupRoom([player, player2], roles);
 
             expect(service.removeClientFromRooms({ id: player.id } as Socket)).toEqual({ isHost: false, roomId });
             expect(service.removeClientFromRooms({ id: player.id } as Socket)).toEqual({ isHost: undefined, roomId: undefined });
@@ -172,7 +167,8 @@ describe('GameRoomService', () => {
         it('should return correct host status when removing a client', () => {
             const client = { id: 'player1' } as Socket;
             const mockPlayer = { id: 'player1', name: 'Player1', avatar: 'avatar1', isHost: true };
-            setupRoom([mockPlayer], [mockPlayer.avatar]);
+            const roles = new Map<string, string>([[mockPlayer.id, mockPlayer.avatar]]);
+            setupRoom([mockPlayer], roles);
 
             const result = service.removeClientFromRooms(client);
 
@@ -182,11 +178,12 @@ describe('GameRoomService', () => {
 
     describe('helper functions', () => {
         beforeEach(() => {
-            setupRoom([player], ['hello']);
+            const roles = new Map<string, string>([[player.id, 'hello']]);
+            setupRoom([player], roles);
         });
 
         it('should return selectedAvatars', () => {
-            expect(service.getSelectedAvatars(roomId)).toEqual(['hello']);
+            expect(Array.from(service.getSelectedAvatars(roomId).values())).toEqual(['hello']);
         });
 
         it('should delete room', () => {

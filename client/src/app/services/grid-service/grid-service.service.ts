@@ -198,8 +198,6 @@ export class GridService {
         this._isDeleting = false;
     }
 
-
-
     private updateItem(coords: Coords) {
         this.grid$.pipe(take(1)).subscribe((grid) => {
             let id: string = this.getItem(coords)?.replace('tile-', '');

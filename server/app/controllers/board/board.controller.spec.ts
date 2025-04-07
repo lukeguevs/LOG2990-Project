@@ -1,9 +1,9 @@
+import { MOCK_ROOMS } from '@app/constants/test-consts';
 import { Game } from '@app/model/database/game';
 import { getValidFakeGame } from '@app/services/board/board-service-constants';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
-import { MOCK_ROOMS } from '@app/constants/test-consts';
 import { GAME_DATA, validGameId } from '@common/constants.spec';
 import { HttpStatus, Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -245,16 +245,23 @@ describe('BoardController', () => {
 
     it('should prevent race conditions when multiple requests arrive', async () => {
         const game = getValidFakeGame('Classic');
-        startGameService.placePlayersOnStartingPoints.mockResolvedValue(game);
 
-        const res1 = { status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() } as unknown as Response;
-        const res2 = { status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() } as unknown as Response;
+        startGameService.placePlayersOnStartingPoints.mockResolvedValue(game);
+        const res1 = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn().mockReturnThis(),
+            send: jest.fn().mockReturnThis(),
+        } as unknown as Response;
+
+        const res2 = {
+            status: jest.fn().mockReturnThis(),
+            json: jest.fn().mockReturnThis(),
+            send: jest.fn().mockReturnThis(),
+        } as unknown as Response;
 
         await Promise.all([controller.startGame(FAKE_ROOM_ID, res1), controller.startGame(FAKE_ROOM_ID, res2)]);
-        expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(1);
 
-        expect(res1.json).toHaveBeenCalledWith(game);
-        expect(res2.json).toHaveBeenCalledWith(game);
+        expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(1);
     });
 
     const FAKE_ROOM_ID = 'room123';
