@@ -460,7 +460,7 @@ describe('VirtualPlayerService', () => {
         describe('flagTakenOffensive', () => {
             it('should trigger player to cell combat', async () => {
                 mockPlayer.seekResult.hasActionsLeft = true;
-                mockPlayer.type = VirtualPlayerTypes.AGRESSIVE;
+                mockPlayer.type = VirtualPlayerTypes.AGGRESSIVE;
                 gridInfo.flagHolder = mockPlayer;
                 service['checkAdjacentPlayers'] = jest.fn().mockReturnValue(MOCK_PLAYERS[1]);
                 service['handleCombatEncounter'] = jest.fn();
@@ -478,7 +478,7 @@ describe('VirtualPlayerService', () => {
         });
 
         it('should return false for non-defensive player', () => {
-            const nonDefensivePlayer = { ...testPlayer, type: VirtualPlayerTypes.AGRESSIVE };
+            const nonDefensivePlayer = { ...testPlayer, type: VirtualPlayerTypes.AGGRESSIVE };
             expect(service['shouldEscape'](nonDefensivePlayer)).toBe(false);
         });
 

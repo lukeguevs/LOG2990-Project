@@ -267,7 +267,7 @@ export const MOCK_PLAYERS: Player[] = [
     isHost: false,
     name: 'Player 2',
     avatar: 'Golden Punch',
-       seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined },
+       seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined as unknown as boolean},
     stats: {
       life: 80,
       speed: 12,
@@ -294,7 +294,7 @@ export const MOCK_PLAYERS: Player[] = [
         maxSpeed: 22,
     },
       inventory: [],
-       seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined },
+       seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined as unknown as boolean},
     victories: 3,
     position: { x: 2, y: 2 },
     lastDirection: Directions.LEFT,
