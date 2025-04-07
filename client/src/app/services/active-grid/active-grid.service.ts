@@ -127,24 +127,18 @@ export class ActiveGridService implements OnDestroy {
 
     handleClick(activeClick: ActiveClick) {
         if (!activeClick.grid) return;
+    
         const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
-
-        if (activeClick.event.button === 0) {
-            if (this._selectedPlayer) {
-                const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
-                this.moveSelectedPlayer(path);
-            }
-        } else if (activeClick.event.button === 2) {
-            if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
-                const path = { positions: [activeClick.position], cost: 0, turns: 0 };
-                this.moveSelectedPlayer(path, activeClick.event.button === 2);
-                return;
+        const isRightClick = activeClick.event.button === 2;
+    
+        if (activeClick.event.button === 0 && this._selectedPlayer) {
+            const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
+            this.moveSelectedPlayer(path);
+        } else if (isRightClick) {
+            if (this.isTeleportable(activeClick)) {
+                this.moveSelectedPlayer({ positions: [activeClick.position], cost: 0, turns: 0 }, true);
             } else if (cell) {
-                return {
-                    player: cell.player,
-                    item: cell.item,
-                    tile: cell.tile,
-                };
+                return { player: cell.player, item: cell.item, tile: cell.tile };
             }
         }
         return;
@@ -243,6 +237,10 @@ export class ActiveGridService implements OnDestroy {
             path,
             isRightClick,
         });
+    }
+
+    private isTeleportable(activeClick: ActiveClick) {
+        return this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)
     }
 
     private selectPlayer(position: Position): void {
