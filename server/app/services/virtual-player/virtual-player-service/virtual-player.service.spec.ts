@@ -383,6 +383,7 @@ describe('VirtualPlayerService', () => {
                 });
                 expect(
                     service['checkAdjacentPlayers'](mockPlayer, {
+                        // eslint-disable-next-line max-lines
                         teams: undefined,
                         players: [...MOCK_PLAYERS],
                         grid: mockRoom.map,
