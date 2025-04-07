@@ -8,7 +8,7 @@ import { BoardCell, Player } from '@common/interfaces';
 import { of } from 'rxjs';
 import { VsPopUpComponent } from './vs-pop-up.component';
 
-fdescribe('VsPopUpComponent', () => {
+describe('VsPopUpComponent', () => {
     let component: VsPopUpComponent;
     let fixture: ComponentFixture<VsPopUpComponent>;
     let mockCombatService: jasmine.SpyObj<CombatService>;
