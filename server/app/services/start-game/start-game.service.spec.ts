@@ -115,7 +115,8 @@ describe('StartGameService', () => {
         gameRoom.rooms.get = jest.fn().mockReturnValue({ players: MOCK_PLAYERS });
 
         const availableItemIds = ['item-3-Bouclier', 'item-4-Poison'];
-        jest.spyOn(service as unknown, 'getAvailableItemIds').mockReturnValue(availableItemIds);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'getAvailableItemIds').mockReturnValue(availableItemIds);
 
         await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
 
@@ -143,8 +144,6 @@ describe('StartGameService', () => {
             { id: '2', name: 'Player2' },
         ];
         gameRoom.rooms.get = jest.fn().mockReturnValue({ players: MOCK_PLAYERS });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-
         await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
 
         expect(gameRoom.setStartingPoints).toHaveBeenCalledTimes(2);
