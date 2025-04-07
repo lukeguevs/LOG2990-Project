@@ -11,6 +11,7 @@ import { Grid, Item, Path, Player, RoomData } from '@common/interfaces';
 import { TURN_DELAY } from '@common/constants';
 import { GAME_DATA, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
 import { MILLISECOND_MULTIPLIER, VirtualSeek } from '@app/services/virtual-player/virtual-player-utils';
+import { GridInfo } from '@app/interfaces/item-search-interface';
 
 describe('VirtualPlayerService', () => {
     let service: VirtualPlayerService;
@@ -24,6 +25,10 @@ describe('VirtualPlayerService', () => {
     const mockPlayer: Player = MOCK_PLAYERS[0];
 
     const mockRoom: RoomData = MOCK_ROOM;
+    const gridInfo: GridInfo = {
+        grid: mockRoom.map,
+        roomId: 'room1',
+    };
 
     beforeEach(async () => {
         mockGameRoomService = {
@@ -99,7 +104,6 @@ describe('VirtualPlayerService', () => {
             expect(service['captureTheFlagSequence']).toHaveBeenCalled();
             jest.useRealTimers();
         });
-
         it('should handle early returns', async () => {
             mockGameRoomService.rooms.get = jest.fn().mockReturnValue(undefined);
             jest.useFakeTimers();
@@ -209,18 +213,16 @@ describe('VirtualPlayerService', () => {
     });
 
     describe('flagTakenSequence', () => {
+        let flagHolder = { ...mockPlayer, id: 'player2' };
+        let ctfRoom = {
+            ...mockRoom,
+            map: { ...mockRoom.map, gameMode: GameModes.CTF },
+            flagHolderId: 'player2',
+            players: [mockPlayer, flagHolder],
+        };
         it('should handle flag taken by opponent', async () => {
-            const flagHolder = { ...mockPlayer, id: 'player2' };
-            const ctfRoom = {
-                ...mockRoom,
-                map: { ...mockRoom.map, gameMode: GameModes.CTF },
-                flagHolderId: 'player2',
-                players: [mockPlayer, flagHolder],
-            };
-
-            mockGameRoomService.rooms.get = jest.fn().mockReturnValue(ctfRoom);
             mockVirtualMovement.findNearestPath.mockReturnValue({ positions: [], cost: 0, turns: 0 });
-
+            mockGameRoomService.rooms.get = jest.fn().mockReturnValue(ctfRoom);
             const result = await service['flagTakenSequence'](ctfRoom, mockPlayer, {
                 grid: ctfRoom.map,
                 roomId: 'room1',
@@ -229,14 +231,37 @@ describe('VirtualPlayerService', () => {
 
             expect(result).toBe(true);
             expect(mockVirtualMovement.moveVirtualPlayer).toHaveBeenCalled();
+
+            mockPlayer.type = VirtualPlayerTypes.DEFENSIVE;
+            await service['flagTakenSequence'](ctfRoom, mockPlayer, {
+                grid: ctfRoom.map,
+                roomId: 'room1',
+                flagHolder,
+            });
+            expect(mockVirtualMovement.moveVirtualPlayer).toHaveBeenCalled();
+        });
+        it('should handle flag taken by yourself', async () => {
+            flagHolder = { ...mockPlayer };
+            ctfRoom = {
+                ...mockRoom,
+                map: { ...mockRoom.map, gameMode: GameModes.CTF },
+                flagHolderId: mockPlayer.id,
+                players: [mockPlayer, flagHolder],
+            };
+            service['hasFlagSequence'] = jest.fn().mockResolvedValue(true);
+            mockGameRoomService.rooms.get = jest.fn().mockReturnValue(ctfRoom);
+            mockVirtualMovement.findNearestPath.mockReturnValue({ positions: [], cost: 0, turns: 0 });
+            await service['flagTakenSequence'](ctfRoom, mockPlayer, {
+                grid: ctfRoom.map,
+                roomId: 'room1',
+                flagHolder,
+            });
+
+            expect(service['hasFlagSequence']).toHaveBeenCalled();
         });
     });
     describe('seek', () => {
         const seekPlayer = { ...mockPlayer, inventory: mockPlayer.inventory, seekResult: mockPlayer.seekResult };
-        const gridInfo = {
-            grid: mockRoom.map,
-            roomId: 'room1',
-        };
         seekPlayer.inventory = ['item1' as unknown as Item, 'item2' as unknown as Item];
         seekPlayer.seekResult.hasActionsLeft = true;
         const seekParams = {
@@ -310,6 +335,89 @@ describe('VirtualPlayerService', () => {
                         return true;
                     });
                 expect(await service['seekDefenseItems'](seekPlayer, gridInfo)).toBe(true);
+            });
+            describe('seekPlayers', () => {
+                it('should seek players', async () => {
+                    seekPlayer.stats.speed = 6;
+                    service['getPlayerTarget'] = jest.fn().mockReturnValue({ positions: [{ x: 1, y: 1 }] });
+                    await service['seekPlayers'](seekParams);
+                    expect(mockVirtualMovement.moveVirtualPlayer).toHaveBeenCalled();
+                });
+            });
+            describe('seekPlayerEnd', () => {
+                it('should seek player end', async () => {
+                    service['checkAdjacentPlayers'] = jest.fn().mockReturnValue(MOCK_PLAYERS[1]);
+                    expect(await service['seekPlayerEnd'](seekParams)).toBe(true);
+                });
+            });
+        });
+        describe('checkAdjacentPlayers', () => {
+            it('should return player', () => {
+                mockPlayer.position = { x: 0, y: 0 };
+                mockRoom.map.board[0][1].player = MOCK_PLAYERS[2];
+                expect(
+                    service['checkAdjacentPlayers'](mockPlayer, {
+                        teams: [[MOCK_PLAYERS[0], MOCK_PLAYERS[1]], [MOCK_PLAYERS[2]]],
+                        players: [...MOCK_PLAYERS],
+                        grid: mockRoom.map,
+                    } as unknown as RoomData),
+                ).toBeUndefined();
+            });
+        });
+        describe('virtualPlayerTurnSequence', () => {
+            it('should call defensiveSequence', () => {
+                mockPlayer.type = VirtualPlayerTypes.DEFENSIVE;
+                service['defensiveSequence'] = jest.fn();
+                service['virtualPlayerTurnSequence'](mockPlayer, gridInfo, mockRoom);
+                expect(service['defensiveSequence']).toHaveBeenCalled();
+            });
+            it('should call flagTakenSequence', async () => {
+                service['flagTakenSequence'] = jest.fn();
+                mockRoom.flagHolderId = mockPlayer.id;
+                mockRoom.map.gameMode = GameModes.CTF;
+                await service['captureTheFlagSequence'](mockRoom, mockPlayer, gridInfo);
+                expect(service['flagTakenSequence']).toHaveBeenCalled();
+            });
+            it('isOpponentOnStartingPoint should return true', () => {
+                const originalIncludes = Array.prototype.includes;
+                // eslint-disable-next-line no-unused-vars
+                Array.prototype.includes = jest.fn().mockImplementation(function (_) {
+                    return true;
+                });
+                // eslint-disable-next-line max-lines
+                mockPlayer.startingPoint = { x: 0, y: 0 };
+                gridInfo.grid.board[0][0].player = MOCK_PLAYERS[2];
+                mockRoom.teams = [[MOCK_PLAYERS[0], MOCK_PLAYERS[1]], [MOCK_PLAYERS[2]]];
+                expect(service['isOpponentOnStartingPoint'](mockPlayer, gridInfo, mockRoom)).toBe(true);
+                Array.prototype.includes = originalIncludes;
+            });
+        });
+        describe('hasFlagSequence', () => {
+            it('should move player to startingPoint', async () => {
+                service['hasFlag'] = jest.fn().mockReturnValue(true);
+                mockVirtualMovement.findPathToExactPosition.mockReturnValue({} as Path);
+                service['isOpponentOnStartingPoint'] = jest.fn().mockReturnValue(true);
+                const result = await service['hasFlagSequence'](mockPlayer, gridInfo, mockRoom);
+                expect(mockVirtualMovement.moveVirtualPlayer).toHaveBeenCalled();
+                expect(result).toBe(true);
+            });
+            it('should move player near startingPoint', async () => {
+                service['hasFlag'] = jest.fn().mockReturnValue(true);
+                mockVirtualMovement.findPathToExactPosition.mockReturnValue(undefined);
+                mockVirtualMovement.findNearestPath.mockReturnValue({} as Path);
+                await service['hasFlagSequence'](mockPlayer, gridInfo, mockRoom);
+                expect(mockVirtualMovement.moveVirtualPlayer).toHaveBeenCalled();
+            });
+        });
+        describe('flagTakenOffensive', () => {
+            it('should trigger player to cell combat', async () => {
+                mockPlayer.seekResult.hasActionsLeft = true;
+                mockPlayer.type = VirtualPlayerTypes.AGRESSIVE;
+                gridInfo.flagHolder = mockPlayer;
+                service['checkAdjacentPlayers'] = jest.fn().mockReturnValue(MOCK_PLAYERS[1]);
+                service['handleCombatEncounter'] = jest.fn();
+                await service['flagTakenOffensive'](mockPlayer, gridInfo, mockRoom);
+                expect(service['handleCombatEncounter']).toHaveBeenCalled();
             });
         });
     });
