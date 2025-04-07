@@ -218,6 +218,7 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private checkAdjacentPlayers(player: Player, room: RoomData): Player | undefined {
+        console.log(room.teams);
         if (room.teams) {
             return this.virtualMovement.checkAdjacentPositions(player.position, room.map, (_, cell) =>
                 cell.player &&

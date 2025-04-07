@@ -355,13 +355,26 @@ describe('VirtualPlayerService', () => {
             it('should return player', () => {
                 mockPlayer.position = { x: 0, y: 0 };
                 mockRoom.map.board[0][1].player = MOCK_PLAYERS[2];
+                mockVirtualMovement.checkAdjacentPositions.mockImplementation((pos, grid, callback) => {
+                    return callback({ x: 0, y: 1 }, mockRoom.map.board[0][1]);
+                });
                 expect(
                     service['checkAdjacentPlayers'](mockPlayer, {
                         teams: [[MOCK_PLAYERS[0], MOCK_PLAYERS[1]], [MOCK_PLAYERS[2]]],
                         players: [...MOCK_PLAYERS],
                         grid: mockRoom.map,
                     } as unknown as RoomData),
-                ).toBeUndefined();
+                ).toBeDefined();
+                mockVirtualMovement.checkAdjacentPositions.mockImplementation((pos, grid, callback) => {
+                    return callback({ x: 0, y: 1 }, mockRoom.map.board[0][1]);
+                });
+                expect(
+                    service['checkAdjacentPlayers'](mockPlayer, {
+                        teams: undefined,
+                        players: [...MOCK_PLAYERS],
+                        grid: mockRoom.map,
+                    } as unknown as RoomData),
+                ).toBeDefined();
             });
         });
         describe('virtualPlayerTurnSequence', () => {
@@ -384,7 +397,6 @@ describe('VirtualPlayerService', () => {
                 Array.prototype.includes = jest.fn().mockImplementation(function (_) {
                     return true;
                 });
-                // eslint-disable-next-line max-lines
                 mockPlayer.startingPoint = { x: 0, y: 0 };
                 gridInfo.grid.board[0][0].player = MOCK_PLAYERS[2];
                 mockRoom.teams = [[MOCK_PLAYERS[0], MOCK_PLAYERS[1]], [MOCK_PLAYERS[2]]];
