@@ -25,11 +25,7 @@ describe('StartGameService', () => {
         jest.spyOn(sharedUtils, 'shuffleArray').mockImplementation((arr) => arr);
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                StartGameService,
-                { provide: GameRoomService, useValue: gameRoom },
-                { provide: BoardService, useValue: boardService },
-            ],
+            providers: [StartGameService, { provide: GameRoomService, useValue: gameRoom }, { provide: BoardService, useValue: boardService }],
         }).compile();
 
         service = module.get<StartGameService>(StartGameService);
@@ -81,7 +77,7 @@ describe('StartGameService', () => {
     it('should return undefined if game mode is not CTF', () => {
         const mockRoom = {
             players: [],
-            map: { gameMode: GameModes.CLASSIC }, 
+            map: { gameMode: GameModes.CLASSIC },
         };
 
         gameRoom.rooms.get = jest.fn().mockReturnValue(mockRoom);
@@ -105,7 +101,7 @@ describe('StartGameService', () => {
                 },
                 {
                     tile: TileTypes.DEFAULT,
-                    item: { name: 'item-1-Potion', description: 'Vous donne +2 Vies et -1 défense' }, 
+                    item: { name: 'item-1-Potion', description: 'Vous donne +2 Vies et -1 défense' },
                 },
             ],
         ];
@@ -118,8 +114,8 @@ describe('StartGameService', () => {
         boardService.getGameById = jest.fn().mockResolvedValue(game);
         gameRoom.rooms.get = jest.fn().mockReturnValue({ players: MOCK_PLAYERS });
 
-        const availableItemIds = ['item-3-Bouclier','item-4-Poison'];
-        jest.spyOn(service as any, 'getAvailableItemIds').mockReturnValue(availableItemIds);
+        const availableItemIds = ['item-3-Bouclier', 'item-4-Poison'];
+        jest.spyOn(service as unknown, 'getAvailableItemIds').mockReturnValue(availableItemIds);
 
         await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
 
@@ -127,7 +123,7 @@ describe('StartGameService', () => {
 
         expect(game.board[0][1].item.name).toBe(availableItemIds[1]);
 
-        expect(game.board[0][2].item.name).toBe('item-1-Potion'); 
+        expect(game.board[0][2].item.name).toBe('item-1-Potion');
         expect(game.board[0][2].item.description).toBe('Vous donne +2 Vies et -1 défense');
     });
 
@@ -166,5 +162,4 @@ describe('StartGameService', () => {
         expect(game.board[0][2].item.name).toBe('');
         expect(game.board[0][2].item.description).toBe('');
     });
-
 });

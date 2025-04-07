@@ -84,7 +84,7 @@ describe('GameRoomService', () => {
 
     describe('kickPlayer', () => {
         it('should remove a player from the room', () => {
-            const roles = new Map<string, string>([[player.id,player.avatar]]);
+            const roles = new Map<string, string>([[player.id, player.avatar]]);
             setupRoom([player], roles);
 
             const result = service.kickPlayer(roomId, player.id);
@@ -100,7 +100,6 @@ describe('GameRoomService', () => {
 
             expect(result).toBe(false);
         });
-
     });
 
     describe('addVirtualPlayer', () => {
@@ -158,7 +157,7 @@ describe('GameRoomService', () => {
             player.isHost = false;
             const client2 = { id: 'client2' } as Socket;
             const player2 = { id: client2.id, name: 'Player 2', avatar: 'avatar2', isHost: true };
-            const roles = new Map<string, string>([[player.id,player.avatar]]);
+            const roles = new Map<string, string>([[player.id, player.avatar]]);
             setupRoom([player, player2], roles);
 
             expect(service.removeClientFromRooms({ id: player.id } as Socket)).toEqual({ isHost: false, roomId });
@@ -168,7 +167,7 @@ describe('GameRoomService', () => {
         it('should return correct host status when removing a client', () => {
             const client = { id: 'player1' } as Socket;
             const mockPlayer = { id: 'player1', name: 'Player1', avatar: 'avatar1', isHost: true };
-            const roles = new Map<string, string>([[mockPlayer.id,mockPlayer.avatar]]);
+            const roles = new Map<string, string>([[mockPlayer.id, mockPlayer.avatar]]);
             setupRoom([mockPlayer], roles);
 
             const result = service.removeClientFromRooms(client);
@@ -179,8 +178,8 @@ describe('GameRoomService', () => {
 
     describe('helper functions', () => {
         beforeEach(() => {
-            const roles = new Map<string, string>([[player.id,'hello']]);
-            setupRoom([player], roles );
+            const roles = new Map<string, string>([[player.id, 'hello']]);
+            setupRoom([player], roles);
         });
 
         it('should return selectedAvatars', () => {

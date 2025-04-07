@@ -20,7 +20,7 @@ describe('GameRoomGateway', () => {
     let broadcastAvatarUpdate: jest.SpyInstance;
     let broadcastRoomUpdate: jest.SpyInstance;
     let mockDebug: jest.Mocked<DebugService>;
-    let mockVirtualPlayers: jest.Mocked<VirtualPlayerService>
+    let mockVirtualPlayers: jest.Mocked<VirtualPlayerService>;
 
     beforeEach(async () => {
         gameRoomService = {
@@ -71,7 +71,7 @@ describe('GameRoomGateway', () => {
                 { provide: TurnService, useClass: TurnService },
                 { provide: TimerService, useClass: TimerService },
                 { provide: DebugService, useValue: mockDebug },
-                {provide:VirtualPlayerService, useValue: mockVirtualPlayers}
+                { provide: VirtualPlayerService, useValue: mockVirtualPlayers },
             ],
         }).compile();
 
@@ -107,7 +107,7 @@ describe('GameRoomGateway', () => {
         });
 
         it('should handle avatar update', () => {
-            gateway.handleAvatarUpdate(client,payload);
+            gateway.handleAvatarUpdate(client, payload);
 
             expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
         });

@@ -11,16 +11,16 @@ describe('ItemService', () => {
         id: 'player1',
         inventory: [],
         stats: { life: 10, attack: 5, defense: 5 },
-        ...overrides
+        ...overrides,
     });
 
     const mockRoom = {
-        players: [mockPlayer()]
+        players: [mockPlayer()],
     };
 
     beforeEach(() => {
         mockGameRoomService = {
-            rooms: new Map<string, any>([['room1', mockRoom]])
+            rooms: new Map<string, unknown>([['room1', mockRoom]]),
         };
         itemService = new ItemService(mockGameRoomService as GameRoomService);
     });
@@ -93,7 +93,7 @@ describe('ItemService', () => {
             player.inventory = [{ id: ItemId.ITEM_6 }];
             const result = itemService.applyDiceEffect('room1', 'player1', 2);
             expect(typeof result).toBe('number');
-            expect(result).toBeGreaterThanOrEqual(1); 
+            expect(result).toBeGreaterThanOrEqual(1);
             expect(result).toBeLessThanOrEqual(2);
         });
 

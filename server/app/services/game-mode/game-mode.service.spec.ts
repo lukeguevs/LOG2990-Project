@@ -38,9 +38,9 @@ describe('GameModeService', () => {
                     useValue: mockGameRoomService,
                 },
                 {
-                    provide:TurnService,
-                    useValue: mockTurnService
-                }
+                    provide: TurnService,
+                    useValue: mockTurnService,
+                },
             ],
         }).compile();
 
