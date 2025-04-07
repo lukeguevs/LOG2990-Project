@@ -1,4 +1,4 @@
-import { EndGameService } from '@app/services/active-game/end-game.service';
+import { EndGameService } from '@app/services/end-game/end-game.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { GLOBAL_STATS, MOCK_PLAYERS } from '@common/constants.spec';
 import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';

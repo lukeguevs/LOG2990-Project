@@ -7,11 +7,12 @@ import { GameRoomGateway } from '@app/gateways/game-room/game-room.gateway';
 import { ItemGateway } from '@app/gateways/items/items.gateway';
 import { TimerGateway } from '@app/gateways/timer/timer.gateway';
 import { Game, gameSchema } from '@app/model/database/game';
-import { EndGameService } from '@app/services/active-game/end-game.service';
 import { BoardService } from '@app/services/board/board.service';
 import { ChatService } from '@app/services/chat/chat.service';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { DebugService } from '@app/services/debug/debug-service.service';
+import { EndGameService } from '@app/services/end-game/end-game.service';
+import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ItemService } from '@app/services/items/items.service';
@@ -19,12 +20,11 @@ import { MovementService } from '@app/services/movement-logic/movement-logic.ser
 import { StartGameService } from '@app/services/start-game/start-game.service';
 import { TimerService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turns/turn-service';
+import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
-import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 @Module({
     imports: [
         ConfigModule.forRoot({

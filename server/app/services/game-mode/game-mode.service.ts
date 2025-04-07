@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { EndGameService } from '@app/services/end-game/end-game.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';
-import { EndGameService } from '@app/services/active-game/end-game.service';
-import { Position } from '@common/types';
 import { TurnService } from '@app/services/turns/turn-service';
+import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';
+import { Position } from '@common/types';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameModeService {
