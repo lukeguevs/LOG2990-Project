@@ -1,14 +1,14 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
+import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, SNACKBAR_TIME } from '@common/constants';
 import { MOCK_BOARD, MOCK_PLAYERS } from '@common/constants.spec';
 import { BoardCell, Player } from '@common/interfaces';
 import { of } from 'rxjs';
 import { VsPopUpComponent } from './vs-pop-up.component';
 
-describe('VsPopUpComponent', () => {
+fdescribe('VsPopUpComponent', () => {
     let component: VsPopUpComponent;
     let fixture: ComponentFixture<VsPopUpComponent>;
     let mockCombatService: jasmine.SpyObj<CombatService>;
@@ -17,9 +17,11 @@ describe('VsPopUpComponent', () => {
     const mockBoard: BoardCell[][] = MOCK_BOARD;
 
     beforeEach(() => {
-        mockCombatService = jasmine.createSpyObj('CombatService', [], {
-            combatInitiator: MOCK_PLAYERS[0],
-            attackedPlayer: MOCK_PLAYERS[1],
+        const initiator = { ...MOCK_PLAYERS[0], stats: { ...MOCK_PLAYERS[0].stats } };
+        const attacked = { ...MOCK_PLAYERS[1], stats: { ...MOCK_PLAYERS[1].stats } };
+        mockCombatService = jasmine.createSpyObj('CombatService', ['getCombatWinner'], {
+            combatInitiator: initiator,
+            attackedPlayer: attacked,
             escapeAttemptsUpdated: of({ playerId: '1' }),
             diceRoll: of({ defenseRoll: 5, attackRoll: 6, defendingPlayerId: '1' }),
             combatUpdateData: {
@@ -30,6 +32,7 @@ describe('VsPopUpComponent', () => {
                 },
             },
         });
+        mockCombatService.getCombatWinner.and.returnValue(of(initiator.id));
 
         mockActiveGridService = jasmine.createSpyObj('ActiveGridService', [], {
             grid$: of({ board: mockBoard }),
@@ -91,15 +94,25 @@ describe('VsPopUpComponent', () => {
     });
 
     describe('endFight', () => {
-        it('should reset all combat state', () => {
+        beforeEach(() => {
             component.initiateFight();
+        });
+        it('should reset all combat state', fakeAsync(() => {
             component.endFight();
-
+            tick(SNACKBAR_TIME);
             expect(component.combatInitiator).toBeUndefined();
             expect(component.attackedPlayer).toBeUndefined();
             expect(component.isVisible).toBeFalse();
             expect(component.initiatorDiceRoll).toBe('-');
             expect(component.attackedDiceRoll).toBe('-');
+        }));
+
+        it('should set combaInitior life to 0 if he loses', () => {
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            component['_winnerId'] = component.attackedPlayer!.id;
+            component.endFight();
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            expect(component.combatInitiator!.stats!.life).toBe(0);
         });
     });
 
@@ -292,9 +305,9 @@ describe('VsPopUpComponent', () => {
             (component as any).handleDiceRoll(5, 6, '1');
 
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.initiatorDiceRoll).toBe(6 + BASE_STAT - ICE_DEBUFF); // With debuff
+            expect(component.initiatorDiceRoll).toBe(6 + BASE_STAT - ICE_DEBUFF);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.attackedDiceRoll).toBe(5 + BASE_STAT); // Without debuff
+            expect(component.attackedDiceRoll).toBe(5 + BASE_STAT);
         });
 
         it('should apply ICE_DEBUFF when attacked player is on ice', () => {
