@@ -212,33 +212,28 @@ export class CombatService {
     }
 
     private attack(attacker: Player, defender: Player, roomId: string) {
-        let attackResult = 0;
         const room = this.gameRoomService.rooms.get(roomId);
-        const combat = room.gameState.combat;
-        const isDebug = room.isDebug;
+        const { isDebug, gameState: { combat } } = room;
         const initialDefenderLife = defender.stats.life;
+        
         const oneDamageCap = this.itemService.applyPoison(roomId, defender.id);
         const daggerEffect = this.itemService.applyDagger(roomId, attacker.id);
-        let effectiveAttack = attacker.stats.attack > BASE_STAT ? BASE_STAT : attacker.stats.attack;
-        if (daggerEffect) {
-            effectiveAttack += 2;
-        }
-        if (oneDamageCap) {
-            effectiveAttack = 1;
-        }
         const diceEffect = this.itemService.applyDiceEffect(roomId, attacker.id, combat.initialStats.attacker.attack);
-        const effectiveDefense = defender.stats.defense > BASE_STAT ? BASE_STAT : defender.stats.defense;
-        let diceAttackValue = this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
-        if (diceEffect && !isDebug) {
-            diceAttackValue = diceEffect;
-        }
+
+        const effectiveAttack = oneDamageCap 
+            ? 1 
+            : Math.min(attacker.stats.attack, BASE_STAT) + (daggerEffect ? 2 : 0);
+        
+        const effectiveDefense = Math.min(defender.stats.defense, BASE_STAT);
+
+        let diceAttackValue = diceEffect && !isDebug 
+            ? diceEffect 
+            : this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
+        
         const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);
         const damage = diceDefenseValue + effectiveDefense - (diceAttackValue + effectiveAttack);
-        if (damage < 0) {
-            attackResult = initialDefenderLife + damage;
-        } else {
-            attackResult = initialDefenderLife;
-        }
+        const attackResult = Math.max(initialDefenderLife + Math.min(damage, 0), initialDefenderLife);
+        
         return {
             damage,
             attackResult,
@@ -265,13 +260,7 @@ export class CombatService {
     }
 
     private rollDice(numDice: number, isDebug: boolean, isAttack: boolean): number {
-        if (isDebug) {
-            if (isAttack) {
-                return numDice;
-            } else {
-                return 1;
-            }
-        }
+        if (isDebug) return isAttack ? numDice : 1;
         return Math.floor(Math.random() * numDice) + 1;
     }
 

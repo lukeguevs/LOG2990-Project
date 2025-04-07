@@ -71,14 +71,12 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
             }
         });
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            const defeatedPlayer = data.gameState?.players.find((p) => p.id === this.player.id);
-            if (defeatedPlayer && this._player.stats && defeatedPlayer.stats?.life) {
-                if (defeatedPlayer.stats?.life < 0 && this._player.stats.maxLife) {
-                    this._player.stats.life = this._player.stats.maxLife;
-                } else {
-                    this._player.stats.life = defeatedPlayer.stats?.life;
-                }
-            }
+            const defeatedPlayer = data.gameState?.players.find(p => p.id === this.player.id);
+            if (!defeatedPlayer?.stats?.life || !this._player?.stats) return;
+        
+            this._player.stats.life = defeatedPlayer.stats.life < 0 && this._player.stats.maxLife
+                ? this._player.stats.maxLife
+                : defeatedPlayer.stats.life;
         });
 
         this.actionService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {

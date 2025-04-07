@@ -81,7 +81,7 @@ export class TurnService {
                 winningPlayer.playerStats.nVictories++;
                 quittingPlayer.playerStats.nDefeats++;
             }
-            if (!(combat.attacker === quittingPlayerId || combat.attacker === quittingPlayerId)) {
+            if (!(combat.attacker === quittingPlayerId || combat.defender === quittingPlayerId)) {
                 server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
                     playerId: quittingPlayerId,
                     players: room.players,

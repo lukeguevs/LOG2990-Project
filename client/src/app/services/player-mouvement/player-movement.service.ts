@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { TILE_COST } from '@common/constants';
 import { TileTypes } from '@common/enums';
 import { AddToQueueParams, Grid, Neighbor, Path, PathfindingResult, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
+import { getBestPath, getNeighbors, getNextTile, isInBoardBounds } from '@common/shared-utils';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
-import { getBestPath, getNeighbors, getNextTile } from '@common/shared-utils';
 
 @Injectable({
     providedIn: 'root',
@@ -74,19 +74,21 @@ export class PlayerMovementService {
         ];
 
         for (const adjPos of adjacentPositions) {
-            if (
-                adjPos.x >= 0 &&
-                adjPos.x < grid.gridSize &&
-                adjPos.y >= 0 &&
-                adjPos.y < grid.gridSize &&
-                grid.board[adjPos.x][adjPos.y].tile === TileTypes.ICE
-            ) {
+
+            if (this.isIceTileInBounds(adjPos, grid)) {
                 return true;
             }
         }
         return false;
     }
 
+    private isIceTileInBounds(pos: Position, grid: Grid): boolean {
+        return (
+            isInBoardBounds(pos,grid.board.length) &&
+            grid.board[pos.x][pos.y].tile === TileTypes.ICE
+        );
+    }
+    
     private setPlayerPosition(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, position: Position) {
         const updatedPlayer = { ...player, position };
         this.updateGridCell(gridSubject, position, updatedPlayer);
@@ -105,7 +107,7 @@ export class PlayerMovementService {
 
     private findPaths(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, target?: Position): PathfindingResult {
         const grid = gridSubject.getValue();
-        const speed = player.stats?.speed;
+        const speed = player.stats?.speed; 
         const queue: QueueItem[] = [];
         const costs: Map<string, number> = new Map();
         const visited = new Set<string>();
