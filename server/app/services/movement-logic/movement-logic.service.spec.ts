@@ -1,5 +1,5 @@
 import { TILE_COST } from '@common/constants';
-import { GAME_DATA, MOCK_BOARD, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
+import { GAME_DATA, MOCK_3X3_GRID, MOCK_BOARD, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
 import { TileTypes } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -63,9 +63,9 @@ describe('MovementService', () => {
         let target: Position;
     
         beforeEach(() => {
-            grid = JSON.parse(JSON.stringify(MOCK_ROOM.map));
+            grid = MOCK_3X3_GRID;
             player = { ...MOCK_PLAYERS[0], position: { x: 1, y: 1 }, stats: { speed: 10, life: 5, attack: 3, defense: 2 } };
-            target = { x: 3, y: 3 };
+            target = { x: 2, y: 2 };
         });
     
         it('should return empty reachable tiles if player position is undefined', () => {
@@ -75,7 +75,7 @@ describe('MovementService', () => {
         });
     
         it('should return reachableTiles even if target is unreachable', () => {
-            grid.board[3][3].tile = TileTypes.WALL;
+            grid.board[2][2].tile = TileTypes.WALL;
             const result = service.findPaths(grid, player, target);
             expect(result.reachableTiles.length).toBeGreaterThan(0);
         });
@@ -110,11 +110,6 @@ describe('MovementService', () => {
             const result = service.findPaths(grid, player, target);
             expect(result.reachableTiles).toEqual([]);
         });
-
-
-        
-
-
 
 
     });

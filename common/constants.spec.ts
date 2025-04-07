@@ -42,6 +42,35 @@ export const FAKE_ID = '123';
         isDebug: false,
     };
 
+
+export const MOCK_3X3_GRID = {
+  _id: '1',
+  name: '1',
+  description: '3x3 grid',
+  gameMode: 'CTF',
+  isHidden: false,
+  imagePayload: '',
+  lastModified: '',
+  gridSize: 3,
+  board: [
+      [
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 0, y: 0 } },
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 0, y: 1 } },
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 0, y: 2 } },
+      ],
+      [
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 0 } },
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 1 } },
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 2 } },
+      ],
+      [
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 2, y: 0 } },
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 2, y: 1 } },
+          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 2, y: 2 } },
+      ],
+  ],
+};
+
 export const GAME_DATA = {
     name: 'test',
     description: 'test',
