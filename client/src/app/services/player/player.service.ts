@@ -69,6 +69,7 @@ export class PlayerService implements OnDestroy {
 
     updateInventory(newInventory: Item[]): void {
         this._inventory = newInventory;
+        this._player.inventory = [...newInventory];
         this._inventorySubject.next(this._inventory);
     }
 
