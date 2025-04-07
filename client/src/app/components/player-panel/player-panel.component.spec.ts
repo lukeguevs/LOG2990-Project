@@ -10,7 +10,7 @@ import { Subject } from 'rxjs';
 import { MOCK_PLAYERS } from '@common/constants.spec';
 import { ItemId } from '@common/enums';
 
-fdescribe('PlayerPanelComponent', () => {
+describe('PlayerPanelComponent', () => {
     let component: PlayerPanelComponent;
     let fixture: ComponentFixture<PlayerPanelComponent>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;

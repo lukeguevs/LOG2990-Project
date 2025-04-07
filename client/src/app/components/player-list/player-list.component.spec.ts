@@ -3,15 +3,21 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { MOCK_PLAYERS } from '@common/constants.spec';
-import { Player } from '@common/interfaces';
+import { Player, FlagHolderPayload } from '@common/interfaces';
 import { Subject } from 'rxjs';
 import { PlayerListComponent } from './player-list.component';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { VirtualPlayerTypes } from '@common/enums';
+import { SocketService } from '@app/services/socket/socket.service';
+import { CTFEvents } from '@common/gateway-events';
 
-describe('PlayerListComponent', () => {
+fdescribe('PlayerListComponent', () => {
     let component: PlayerListComponent;
     let fixture: ComponentFixture<PlayerListComponent>;
     let mockTurnService: jasmine.SpyObj<TurnService>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
+    let mockGameModeService: jasmine.SpyObj<GameModeService>;
+    let mockSocketService: jasmine.SpyObj<SocketService>;
     let combatWinnerSubject: Subject<string | undefined>;
 
     let currentTurnSubject: Subject<Player | undefined>;
@@ -29,6 +35,20 @@ describe('PlayerListComponent', () => {
 
         mockTurnService = jasmine.createSpyObj('TurnService', ['getCurrentTurn', 'getQuittingPlayerId']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['getPlayers']);
+        mockGameModeService = jasmine.createSpyObj('GameModeService', [
+            'getTeamNumber',
+            'isPartOfOwnTeam',
+            'isCtf'
+        ]);
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
+        mockSocketService.on.and.callFake(<T>(event: string, callback: (data: T) => void) => {
+            if (event === CTFEvents.FlagTaken) {
+                (mockSocketService as any).flagTakenCallback = callback;
+            } else if (event === CTFEvents.FlagDropped) {
+                (mockSocketService as any).flagDroppedCallback = callback;
+            }
+            return () => {};
+        });
 
         mockTurnService.getCurrentTurn.and.returnValue(currentTurnSubject.asObservable());
         mockPlayerService.getPlayers.and.returnValue(playersSubject.asObservable());
@@ -40,6 +60,8 @@ describe('PlayerListComponent', () => {
                 { provide: TurnService, useValue: mockTurnService },
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: CombatService, useValue: mockCombatService },
+                { provide: GameModeService, useValue: mockGameModeService },
+                { provide: SocketService, useValue: mockSocketService },
             ],
         }).compileComponents();
 
@@ -134,5 +156,110 @@ describe('PlayerListComponent', () => {
         combatWinnerSubject.next('player2');
 
         expect(component.staticPlayers[0].victories).toBe(1);
+    });
+    it('should call getTeamNumber from GameModeService', () => {
+        const playerId = 'test-player';
+        const expectedTeamNumber = 1;
+        mockGameModeService.getTeamNumber.and.returnValue(expectedTeamNumber);
+
+        const result = component.getTeamNumber(playerId);
+
+        expect(mockGameModeService.getTeamNumber).toHaveBeenCalledWith(playerId);
+        expect(result).toBe(expectedTeamNumber);
+    });
+
+    it('should call isPartOfOwnTeam from GameModeService', () => {
+        const playerId = 'test-player';
+        const expectedResult = true;
+        mockGameModeService.isPartOfOwnTeam.and.returnValue(expectedResult);
+
+        const result = component.isPartOfOwnTeam(playerId);
+
+        expect(mockGameModeService.isPartOfOwnTeam).toHaveBeenCalledWith(playerId);
+        expect(result).toBe(expectedResult);
+    });
+
+    it('should return DEF for defensive virtual player type', () => {
+        const player: Player = { 
+            id: 'virtual-player', 
+            name: 'Virtual Player', 
+            victories: 0, 
+            isHost: false, 
+            type: VirtualPlayerTypes.DEFENSIVE 
+        };
+
+        const result = component.virtualPlayerType(player);
+
+        expect(result).toBe('DEF');
+    });
+
+    it('should return AGG for aggressive virtual player type', () => {
+        const player: Player = { 
+            id: 'virtual-player', 
+            name: 'Virtual Player', 
+            victories: 0, 
+            isHost: false, 
+            type: VirtualPlayerTypes.AGGRESSIVE 
+        };
+
+        const result = component.virtualPlayerType(player);
+
+        expect(result).toBe('AGG');
+    });
+
+    it('should return --- for player with no type', () => {
+        const player: Player = { 
+            id: 'regular-player', 
+            name: 'Regular Player', 
+            victories: 0, 
+            isHost: false 
+        };
+
+        const result = component.virtualPlayerType(player);
+
+        expect(result).toBe('---');
+    });
+
+    it('should call isCtf from GameModeService', () => {
+        const expectedResult = true;
+        mockGameModeService.isCtf.and.returnValue(expectedResult);
+
+        const result = component.isCtf();
+
+        expect(mockGameModeService.isCtf).toHaveBeenCalled();
+        expect(result).toBe(expectedResult);
+    });
+     it('should set flagHolderId when FlagTaken event is received', () => {
+        component.ngOnInit();
+        const mockPayload = {
+            flagHolder: { id: 'player1', name: 'Player 1', victories: 0, isHost: false }
+        } as FlagHolderPayload;
+        const flagTakenCallback = (mockSocketService as any).flagTakenCallback;
+        flagTakenCallback(mockPayload);
+
+        expect(component.flagHolderId).toBe('player1');
+    });
+
+    it('should clear flagHolderId when FlagDropped event is received', () => {
+        component.ngOnInit();
+        component.flagHolderId = 'player1';
+        const flagDroppedCallback = (mockSocketService as any).flagDroppedCallback;
+        flagDroppedCallback();
+        expect(component.flagHolderId).toBeUndefined();
+    });
+
+    it('should unsubscribe from socket events on ngOnDestroy', () => {
+        component.ngOnInit();
+        component.ngOnDestroy();
+
+        expect(mockSocketService.off).toHaveBeenCalledWith(CTFEvents.FlagTaken);
+        expect(mockSocketService.off).toHaveBeenCalledWith(CTFEvents.FlagDropped);
+    });
+    it('should unsubscribe from socket events on ngOnDestroy', () => {
+        component.ngOnInit();
+        component.ngOnDestroy();
+
+        expect(mockSocketService.off).toHaveBeenCalledWith(CTFEvents.FlagTaken);
+        expect(mockSocketService.off).toHaveBeenCalledWith(CTFEvents.FlagDropped);
     });
 });
