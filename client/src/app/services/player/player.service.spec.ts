@@ -14,7 +14,7 @@ import { PlayerService } from './player.service';
 import { MAX_PLAYERS_2, MAX_PLAYERS_4, MOCK_PLAYERS } from '@common/constants.spec';
 import { MAX_INVENTORY_SIZE } from '@common/constants';
 
-fdescribe('PlayerService', () => {
+describe('PlayerService', () => {
     let service: PlayerService;
     let socketServiceMock: jasmine.SpyObj<SocketService>;
     let alertServiceMock: jasmine.SpyObj<AlertService>;
