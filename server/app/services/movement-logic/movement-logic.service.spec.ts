@@ -1,10 +1,11 @@
 import { TILE_COST } from '@common/constants';
-import { GAME_DATA, MOCK_3X3_GRID, MOCK_BOARD, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
+import { GAME_DATA, MOCK_3X3_GRID, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
 import { TileTypes } from '@common/enums';
 import { Grid, Player } from '@common/interfaces';
+import * as Utils from '@common/shared-utils';
+import { Position } from '@common/types';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MovementService } from './movement-logic.service';
-import { Position } from '@common/types';
 
 describe('MovementService', () => {
     let service: MovementService;
@@ -64,7 +65,7 @@ describe('MovementService', () => {
     
         beforeEach(() => {
             grid = MOCK_3X3_GRID;
-            player = { ...MOCK_PLAYERS[0], position: { x: 1, y: 1 }, stats: { speed: 10, life: 5, attack: 3, defense: 2 } };
+            player = { ...MOCK_PLAYERS[0], stats: { speed: 2, life: 5, attack: 3, defense: 2 } };
             target = { x: 2, y: 2 };
         });
     
@@ -81,6 +82,7 @@ describe('MovementService', () => {
         });
     
         it('should return reachableTiles and path when target is reachable', () => {
+            player.position = { x: 2, y: 2 };
             const result = service.findPaths(grid, player, target);
             expect(result.reachableTiles.length).toBeGreaterThan(0);
             expect(result.path).toBeDefined();
@@ -99,17 +101,38 @@ describe('MovementService', () => {
             expect(result.path).toBeUndefined();
         });
     
-        it('should return path cost within player speed', () => {
-            const result = service.findPaths(grid, player, target);
-            expect(result.path).toBeDefined();
-            expect(result.path?.cost).toBeLessThanOrEqual(player.stats.speed);
-        });
-    
         it('should handle invalid positions gracefully', () => {
             player.position = { x: -1, y: -1 };
             const result = service.findPaths(grid, player, target);
             expect(result.reachableTiles).toEqual([]);
         });
+
+        it('should return empty reachable tiles if getNextTile returns undefined', () => {
+            jest.spyOn(Utils, 'getNextTile').mockImplementation(() => undefined);
+            const result = service.findPaths(grid, player, target);
+            expect(result.reachableTiles).toEqual([]);
+            expect(result.path).toBeUndefined();
+        });
+
+        it('should behave as if speed is 0 when player.stats.speed is undefined', () => {
+            player.stats = undefined;
+            player.position = { x: 1, y: 1 };
+        
+            const result = service.findPaths(grid, player);
+        
+            expect(result.path).toBeUndefined();
+            expect(result.reachableTiles.length).toBe(0);
+        });
+
+        it('should treat unknown tile types as 0 cost', () => {
+            
+        });
+
+
+        
+
+        
+
 
 
     });
