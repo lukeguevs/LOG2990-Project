@@ -14,6 +14,17 @@ describe('CombatService', () => {
     let combatService: CombatService;
     let gameRoomService: GameRoomService;
     let virtualPlayerService: VirtualPlayerService;
+    let itemService: ItemService;
+    let attacker: Player;
+    let defender: Player;
+
+    const mockItemService = {
+        applyAttributesBuffs: jest.fn().mockImplementation(() => {}), 
+        applyPoison: jest.fn().mockReturnValue(false), 
+        applyDagger: jest.fn().mockReturnValue(false), 
+        applyDiceEffect: jest.fn().mockReturnValue(null), 
+        applyRevive: jest.fn().mockReturnValue(false), 
+      };
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -37,13 +48,7 @@ describe('CombatService', () => {
                 }, 
                 {
                     provide: ItemService,
-                    useValue: {
-                        applyAttributesBuffs: jest.fn(),
-                        applyPoison: jest.fn(),
-                        applyDagger: jest.fn(),
-                        applyRevive:jest.fn(),
-                        applyDiceEffect: jest.fn(),
-                    }
+                    useValue: mockItemService
                 }
             ],
         }).compile();
@@ -51,7 +56,7 @@ describe('CombatService', () => {
         combatService = module.get<CombatService>(CombatService);
         gameRoomService = module.get<GameRoomService>(GameRoomService);
         virtualPlayerService = module.get<VirtualPlayerService>(VirtualPlayerService);
-
+        itemService = module.get<ItemService>(ItemService);
         gameRoomService.rooms.set(ROOM_ID, DEFAULT_ROOM_MOCK);
     });
 
@@ -153,8 +158,8 @@ describe('CombatService', () => {
         });
 
         it('should handle attack and defeat the defender', () => {
-            const weakPlayer = { ...PLAYER_2, stats: { ...PLAYER_2.stats, life: 1 } };
-            const strongPlayer =  { ...PLAYER_1, stats: { ...PLAYER_1.stats, attack: 10 } };
+            const weakPlayer = { ...PLAYER_2, stats: { ...PLAYER_2.stats, life: 1, defense: 1 } };
+            const strongPlayer =  { ...PLAYER_1, stats: { ...PLAYER_1.stats, attack: 6 } };
             gameRoomService.rooms.set(ROOM_ID, {
                 ...NON_DEBUG_ROOM,
                 gameState: {
@@ -175,8 +180,7 @@ describe('CombatService', () => {
             expect(result.message).toBe(CombatResults.ATTACK_DEFEATED);
         });
     });
-    let attacker: Player;
-    let defender: Player;
+
     describe('handleEscape', () => {
         beforeEach(() => {
             attacker = cloneDeep(PLAYER_1);
@@ -216,23 +220,24 @@ describe('CombatService', () => {
 
     describe('attack', () => {
         beforeEach(() => {
-            attacker = cloneDeep(PLAYER_1);
-            defender = cloneDeep(PLAYER_2);
+            attacker = cloneDeep(PLAYER_2);
+            defender = cloneDeep(PLAYER_3);
 
             gameRoomService.rooms.set(ROOM_ID, {
                 ...NON_DEBUG_ROOM,
                 gameState: {
                     combat: {
-                        attacker: 'player1',
-                        defender: 'player2',
-                        turn: 'player1',
+                        attacker: 'player2',
+                        defender: 'player3',
+                        turn: 'player2',
                         initialStats: {
-                            attacker: { ...PLAYER_1.stats },
-                            defender: { ...PLAYER_2.stats },
+                            attacker: { ...PLAYER_2.stats },
+                            defender: { ...PLAYER_3.stats },
                         },
                     },
                     players: [attacker, defender],
                 },
+                players: [attacker, defender],
             });
         });
 
@@ -389,13 +394,13 @@ describe('CombatService', () => {
     describe('rollDice', () => {
         it('should return MAX_STAT if debug mode is on and it is an attack', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            const result = combatService['rollDice'](10, true, true);
-            expect(result).toBe(10);
+            const result = combatService['rollDice'](4, true, true);
+            expect(result).toBe(4);
         });
 
         it('should return 1 if debug mode is on and it is not an attack', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            const result = combatService['rollDice'](10, true, false);
+            const result = combatService['rollDice'](4, true, false);
             expect(result).toBe(1);
         });
 
@@ -403,7 +408,7 @@ describe('CombatService', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             jest.spyOn(Math, 'random').mockReturnValue(0.5);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            const result = combatService['rollDice'](10, false, true);
+            const result = combatService['rollDice'](4, false, true);
             expect(result).toBeGreaterThanOrEqual(1);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(result).toBeLessThanOrEqual(10);
@@ -426,7 +431,7 @@ describe('CombatService', () => {
 
     describe('endCombat', () => {
         it('should reset stats and end combat if there is a winner and loser', () => {
-            const playerWithIce = { ...PLAYER_1, isIceApplied: true };
+            const playerWithIce = { ...PLAYER_3, isIceApplied: true };
             const room = cloneDeep(NON_DEBUG_ROOM);
             room.players.push(playerWithIce);
 
@@ -435,7 +440,7 @@ describe('CombatService', () => {
                 gameState: {
                     combat: {
                         attacker: 'player1',
-                        defender: 'player2',
+                        defender: 'player3',
                         turn: 'player1',
                         initialStats: {
                             attacker: { ...playerWithIce.stats },
@@ -446,19 +451,20 @@ describe('CombatService', () => {
                     players: [playerWithIce, PLAYER_2],
                 },
                 isDebug: false,
+                players: [playerWithIce, PLAYER_2],
             });
 
-            combatService['endCombat'](ROOM_ID, 'player1', 'player2');
+            combatService['endCombat'](ROOM_ID, 'player3', 'player2');
             const roomPlayerWithIce = room.players.find((player) => player.id === playerWithIce.id);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(roomPlayerWithIce.stats.attack).toBe(10);
+            expect(roomPlayerWithIce.stats.attack).toBe(4);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(roomPlayerWithIce.stats.defense).toBe(4);
             expect(roomPlayerWithIce.isIceApplied).toBe(false);
         });
 
         it('should reset stats if combat, winnerId, or loserId is null', () => {
-            const playerWithIce = { ...PLAYER_1, isIceApplied: true };
+            const playerWithIce = { ...PLAYER_3, isIceApplied: true };
             const room = cloneDeep(DEFAULT_ROOM_MOCK);
             room.players.push(playerWithIce);
             gameRoomService.rooms.set(ROOM_ID, {
@@ -476,12 +482,13 @@ describe('CombatService', () => {
                     },
                     players: [playerWithIce, PLAYER_2],
                 },
+                players: [playerWithIce, PLAYER_2],
             });
 
             combatService['endCombat'](ROOM_ID, null, null);
             const roomPlayerWithIce = room.players.find((player) => player.id === playerWithIce.id);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(roomPlayerWithIce.stats.attack).toBe(10);
+            expect(roomPlayerWithIce.stats.attack).toBe(4);
         });
     });
 

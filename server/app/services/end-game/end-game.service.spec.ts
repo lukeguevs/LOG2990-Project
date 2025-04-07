@@ -1,14 +1,14 @@
 import {
-    DEFAULT_ROOM_MOCK,
-    GAME_DATA,
-    GLOBAL_STATS,
-    ITEMS,
-    PLAYER_1,
-    PLAYER_2,
-    PLAYER_3,
-    PLAYER_4,
-    PLAYER_STATS,
-    UPDATED_PLAYER_STATS
+  DEFAULT_ROOM_MOCK,
+  GAME_DATA,
+  GLOBAL_STATS,
+  ITEMS,
+  PLAYER_1,
+  PLAYER_2,
+  PLAYER_3,
+  PLAYER_4,
+  PLAYER_STATS,
+  UPDATED_PLAYER_STATS
 } from '@common/constants.spec';
 import { TileTypes } from '@common/enums';
 import { EndGameService } from './end-game.service';
@@ -29,7 +29,6 @@ describe('EndGameService', () => {
                 { tile: TileTypes.OPENED_DOOR, item: { name: '', description: '' } },
                 { tile: TileTypes.DOOR, item: { name: '', description: '' } }, ]] }, } };
         service.setGlobalStats(room);
-        console.log('DOORS USED %:', room.globalStats.doorsUsedPercent);
         expect(room.globalStats.doorsUsedPercent).toBeGreaterThanOrEqual(0);
     });
 
