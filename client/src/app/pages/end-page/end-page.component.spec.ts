@@ -109,6 +109,25 @@ describe('EndPageComponent', () => {
         });
     });
 
+    describe('isCurrentUser', () => {
+        it('should return true when player id matches current player id', () => {
+            const currentPlayer: Player = { id: '123', name: 'Current Player' } as Player;
+            playerServiceSpy.player = currentPlayer;
+            
+            const result = component.isCurrentUser(currentPlayer);
+            expect(result).toBeTrue();
+        });
+    
+        it('should return false when player id does not match current player id', () => {
+            const currentPlayer: Player = { id: '123', name: 'Current Player' } as Player;
+            const otherPlayer: Player = { id: '456', name: 'Other Player' } as Player;
+            playerServiceSpy.player = currentPlayer;
+            
+            const result = component.isCurrentUser(otherPlayer);
+            expect(result).toBeFalse();
+        });
+    });
+
     describe('playNewGame', () => {
         it('should call quitGame and navigate to game-creation', () => {
             component.playNewGame();
@@ -131,13 +150,13 @@ describe('EndPageComponent', () => {
             expect(component.players).toEqual(initialPlayers);
         });
 
-        it('should sort by name in descending order first (Z-A)', () => {
+        it('should sort by name in ascending order first (A-Z)', () => {
             component.sortTable('name');
             expect(component.players[0].name).toBe('Player 1');
             expect(component.players[1].name).toBe('Player 2');
-        });
+        });        
 
-        it('should sort by name in ascending order on second call (A-Z)', () => {
+        it('should sort by name in ascending order on second call (Z-A)', () => {
             component.sortTable('name');
             component.sortTable('name');
             expect(component.players[0].name).toBe('Player 2');
@@ -147,18 +166,18 @@ describe('EndPageComponent', () => {
         it('should sort by numeric stats in descending order first (largest first)', () => {
             component.sortTable('nCombats');
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.players[0].playerStats?.nCombats).toBe(3);
+            expect(component.players[0].playerStats?.nCombats).toBe(5);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.players[1].playerStats?.nCombats).toBe(5);
+            expect(component.players[1].playerStats?.nCombats).toBe(3);
         });
 
         it('should sort by numeric stats in ascending order on second call (smallest first)', () => {
             component.sortTable('nCombats');
             component.sortTable('nCombats');
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.players[0].playerStats?.nCombats).toBe(5);
+            expect(component.players[0].playerStats?.nCombats).toBe(3);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.players[1].playerStats?.nCombats).toBe(3);
+            expect(component.players[1].playerStats?.nCombats).toBe(5);
         });
 
         it('should handle undefined names correctly when sorting by name', () => {
@@ -185,8 +204,8 @@ describe('EndPageComponent', () => {
 
             component.sortTable('nCombats');
 
-            expect(component.players[0].id).toBe('1');
-            expect(component.players[1].id).toBe('2');
+            expect(component.players[0].id).toBe('2');
+            expect(component.players[1].id).toBe('1');
 
             component.players = [
                 { id: '1', name: 'Player A', playerStats: { nCombats: 3 } } as Player,
@@ -195,8 +214,8 @@ describe('EndPageComponent', () => {
 
             component.sortTable('nCombats');
 
-            expect(component.players[0].id).toBe('1');
-            expect(component.players[1].id).toBe('2');
+            expect(component.players[0].id).toBe('2');
+            expect(component.players[1].id).toBe('1');
         });
 
         it('should handle undefined numeric values in playerStats correctly', () => {
@@ -207,13 +226,13 @@ describe('EndPageComponent', () => {
 
             component.sortTable('nCombats');
 
-            expect(component.players[0].id).toBe('1');
-            expect(component.players[1].id).toBe('2');
+            expect(component.players[0].id).toBe('2');
+            expect(component.players[1].id).toBe('1');
 
             component.sortTable('nCombats');
 
-            expect(component.players[0].id).toBe('2');
-            expect(component.players[1].id).toBe('1');
+            expect(component.players[0].id).toBe('1');
+            expect(component.players[1].id).toBe('2');
         });
     });
 
