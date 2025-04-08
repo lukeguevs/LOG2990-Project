@@ -1,11 +1,13 @@
 .popup-overlay {
-    position: fixed;
+    position: absolute;
+    top: 0;
+    left: 0;
     justify-self: center;
     justify-content: center;
     display: grid;
     justify-items: center;
     z-index: 1000;
-    width: 100vmin;
+    width: 97vmin;
     height: 100vmin;
     background: rgba(0, 0, 0, 0.5);
     align-items: center;
