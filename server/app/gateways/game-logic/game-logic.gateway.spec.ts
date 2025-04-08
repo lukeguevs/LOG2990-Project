@@ -13,58 +13,58 @@ import { GameLogicGateway } from './game-logic.gateway';
 
 describe('GameLogicGateway', () => {
     let gateway: GameLogicGateway;
-    let mockGameRoomService: jest.Mocked<GameRoomService>;
-    let mockCombatService: jest.Mocked<CombatService>;
-    let mockGameModeService: jest.Mocked<GameModeService>;
-    let mockGameLogicService: jest.Mocked<GameLogicService>;
-    let mockServer: jest.Mocked<Server>;
-
-    const mockPlayer: Player = MOCK_PLAYERS[0];
-
+        let mockGameRoomService: jest.Mocked<GameRoomService>;
+        let mockCombatService: jest.Mocked<CombatService>;
+        let mockGameModeService: jest.Mocked<GameModeService>;
+        let mockGameLogicService: jest.Mocked<GameLogicService>;
+        let mockServer: jest.Mocked<Server>;
+    
+        const mockPlayer: Player = MOCK_PLAYERS[0];
+    
     const mockTargetPlayer: Player = MOCK_PLAYERS[1];
-
-    beforeEach(async () => {
-        mockGameRoomService = {
-            rooms: new Map(),
-            removeRoom: jest.fn(),
-        } as unknown as jest.Mocked<GameRoomService>;
-
-        mockCombatService = {
-            handleStartCombat: jest.fn(),
-            processCombatAction: jest.fn(),
-        } as unknown as jest.Mocked<CombatService>;
-
-        mockGameModeService = {
-            nextTurn: jest.fn(),
-            setGlobalStats: jest.fn(),
-        } as unknown as jest.Mocked<GameModeService>;
-
-        mockGameLogicService = {
-            setNextPosition: jest.fn(),
-            handleCombat: jest.fn(),
-            turnAction: jest.fn(),
-            moveAction: jest.fn(),
-        } as unknown as jest.Mocked<GameLogicService>;
-
-        mockServer = {
-            to: jest.fn().mockReturnThis(),
-            emit: jest.fn(),
-        } as unknown as jest.Mocked<Server>;
-
-        const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                GameLogicGateway,
-                { provide: GameRoomService, useValue: mockGameRoomService },
-                { provide: CombatService, useValue: mockCombatService },
-                { provide: GameModeService, useValue: mockGameModeService },
-                { provide: GameLogicService, useValue: mockGameLogicService },
-            ],
-        }).compile();
-
-        jest.spyOn(Logger, 'log');
-        gateway = module.get<GameLogicGateway>(GameLogicGateway);
-        gateway.server = mockServer;
-    });
+    
+        beforeEach(async () => {
+            mockGameRoomService = {
+                rooms: new Map(),
+                removeRoom: jest.fn(),
+            } as unknown as jest.Mocked<GameRoomService>;
+    
+            mockCombatService = {
+                handleStartCombat: jest.fn(),
+                processCombatAction: jest.fn(),
+            } as unknown as jest.Mocked<CombatService>;
+    
+            mockGameModeService = {
+                nextTurn: jest.fn(),
+                setGlobalStats: jest.fn(),
+            } as unknown as jest.Mocked<GameModeService>;
+    
+            mockGameLogicService = {
+                setNextPosition: jest.fn(),
+                handleCombat: jest.fn(),
+                turnAction: jest.fn(),
+                moveAction: jest.fn(),
+            } as unknown as jest.Mocked<GameLogicService>;
+    
+            mockServer = {
+                to: jest.fn().mockReturnThis(),
+                emit: jest.fn(),
+            } as unknown as jest.Mocked<Server>;
+    
+            const module: TestingModule = await Test.createTestingModule({
+                providers: [
+                    GameLogicGateway,
+                    { provide: GameRoomService, useValue: mockGameRoomService },
+                    { provide: CombatService, useValue: mockCombatService },
+                    { provide: GameModeService, useValue: mockGameModeService },
+                    { provide: GameLogicService, useValue: mockGameLogicService },
+                ],
+            }).compile();
+    
+            jest.spyOn(Logger, 'log');
+            gateway = module.get<GameLogicGateway>(GameLogicGateway);
+            gateway.server = mockServer;
+        });
 
     afterEach(() => {
         jest.clearAllMocks();
