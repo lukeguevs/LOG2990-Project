@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player/player.service';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-player-name-selection',
@@ -36,7 +37,7 @@ export class PlayerNameSelectionComponent {
         this.playerService.validateRoomId().then((response) => {
             if (response) {
                 this.playerService.selectAvatar();
-                this.router.navigate(['/stats/', response]).then();
+                this.router.navigate([`${Routes.Stats}/`, response]).then();
             }
         });
     }

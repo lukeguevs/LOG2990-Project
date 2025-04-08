@@ -15,6 +15,7 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { ChatService } from '@app/services/chat/chat.service';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-loading-page',
@@ -51,7 +52,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         if (this.playerService.roomId === '') {
-            this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+            this.router.navigate([Routes.Home]).then(() => this.alertService.alert('Vous avez quitter la partie'));
         }
         this.playerService.updateRoom();
         this.setupRoomUpdateListener();
@@ -160,7 +161,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
             }
         });
         this.socketService.on<GameRoomEvents.StartGame>(GameRoomEvents.StartGame, () => {
-            this.router.navigate(['/game']).then();
+            this.router.navigate([Routes.Game]).then();
         });
     }
 }

@@ -11,6 +11,7 @@ import { ITEM_IMAGE_MAP, TILE_IMAGES } from '@common/constants';
 import { ItemId, TileTypes } from '@common/enums';
 import { BoardCell, Coords, DragStartEvent } from '@common/interfaces';
 import { Subject, takeUntil } from 'rxjs';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-game-grid',
@@ -83,7 +84,7 @@ export class GameGridComponent implements OnInit, OnDestroy {
         try {
             this.gridService.init();
         } catch (error) {
-            this.router.navigate(['/admin']);
+            this.router.navigate([Routes.Admin]);
         }
         this.gridService.grid$.pipe(takeUntil(this.destroy$)).subscribe((updatedGrid) => {
             this._grid = updatedGrid;

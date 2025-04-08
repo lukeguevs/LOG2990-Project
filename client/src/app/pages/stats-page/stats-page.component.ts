@@ -10,6 +10,7 @@ import { Avatar, AVATARS } from '@common/avatar';
 import { SelectedAvatars } from '@common/interfaces';
 import { MatTooltip } from '@angular/material/tooltip';
 import { GameRoomEvents } from '@common/gateway-events';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-stats-page',
@@ -38,7 +39,7 @@ export class StatsPageComponent implements OnInit, OnDestroy {
             this.setupRoomUpdateListener();
             this.playerService.updateAvatars();
         } else {
-            this.router.navigate(['/home']).then(() => this.socketService.disconnect());
+            this.router.navigate([Routes.Home]).then(() => this.socketService.disconnect());
         }
     }
 

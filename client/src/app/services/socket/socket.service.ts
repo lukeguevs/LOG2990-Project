@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
+import { SocketListen } from '@app/enums/socket-enums';
 
 @Injectable({
     providedIn: 'root',
@@ -12,7 +13,7 @@ export class SocketService {
 
     constructor() {
         this.socket = io(environment.socketUrl, {
-            transports: ['websocket'],
+            transports: [SocketListen.WebSocket],
             autoConnect: false,
         });
 
@@ -46,15 +47,15 @@ export class SocketService {
         return this.socket.id as string;
     }
     private setupSocketListeners() {
-        this.socket.on('connect', () => {
+        this.socket.on(SocketListen.Connect, () => {
             this.connectionStatus.next(true);
         });
 
-        this.socket.on('disconnect', () => {
+        this.socket.on(SocketListen.Disconnect, () => {
             this.connectionStatus.next(false);
         });
 
-        this.socket.on('connect_error', () => {
+        this.socket.on(SocketListen.ConnectError, () => {
             this.connectionStatus.next(false);
         });
     }

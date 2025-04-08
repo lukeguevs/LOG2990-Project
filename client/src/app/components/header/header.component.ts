@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player/player.service';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-header',
@@ -14,6 +15,6 @@ export class HeaderComponent {
         private playerService: PlayerService,
     ) {}
     goHome() {
-        this.router.navigate(['/home']).then(() => this.playerService.quitGame());
+        this.router.navigate([Routes.Home]).then(() => this.playerService.quitGame());
     }
 }

@@ -1,8 +1,9 @@
 import { GRID_SIZE_ITEMS, VALID_TERRAINS, HALF_PERCENT, FULL_PERCENT } from '@common/constants';
-import { ItemTypes, TileTypes } from '@common/enums';
+import { GameModes, ItemTypes, TileTypes } from '@common/enums';
 import { BoardCell } from '@common/interfaces';
 import { dfs } from '@common/shared-utils';
 import { GridGame } from '@app/classes/grid/grid';
+import { VerifierAnswer } from '@app/enums/grid-verifier-enums';
 
 export class GridVerifier {
     game: GridGame;
@@ -17,28 +18,29 @@ export class GridVerifier {
         }
 
         if (this.calculateTerrainPercentage(grid) < HALF_PERCENT) {
-            errors += `-Les tuiles de terrain occupent seulement ${Math.floor(this.calculateTerrainPercentage(grid))}% de la carte.
-            DOIT ÊTRE >= 50%. \n`;
+            errors += `${VerifierAnswer.CalculateTerrainFirst} ${Math.floor(this.calculateTerrainPercentage(grid))}${
+                VerifierAnswer.CalculateTerrainSecond
+            }`;
         }
 
         if (!this.correctNumberOfItemsPlaced(game)) {
-            errors += '-Pas tous les items ont été placés. \n';
+            errors += VerifierAnswer.CorrectItems;
         }
 
-        if (game.gameMode === 'CTF' && !this.isFlagPlaced(grid)) {
-            errors += "-Le drapeau n'a pas été placé.\n";
+        if (game.gameMode === GameModes.CTF && !this.isFlagPlaced(grid)) {
+            errors += VerifierAnswer.FlagPlaced;
         }
 
         if (!this.validateItems(grid)) {
-            errors += '-Les items ne peuvent pas être placés sur des tuiles de mur.\n';
+            errors += VerifierAnswer.ValidateItems;
         }
 
         if (!this.areDoorsValid(game)) {
-            errors += '-Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe. \n';
+            errors += VerifierAnswer.DoorsValid;
         }
 
         if (!this.allStartingPointsPlaced(game)) {
-            errors += '-Pas tous les points de départ ont été placés.\n';
+            errors += VerifierAnswer.StartingPoint;
         }
 
         return errors;
@@ -111,14 +113,14 @@ export class GridVerifier {
             }
         }
         if (terrainSet.size === 0) {
-            error += '-Pas toutes les tuiles sont accessibles.\n';
+            error += VerifierAnswer.InaccessibleTiles;
         }
         const visited = new Set<string>();
         dfs({ x: startX, y: startY }, game.grid, visited);
 
         for (const tile of terrainSet) {
             if (!visited.has(tile)) {
-                error += '-Pas toutes les tuiles sont accessibles.\n';
+                error += VerifierAnswer.InaccessibleTiles;
                 return error;
             }
         }

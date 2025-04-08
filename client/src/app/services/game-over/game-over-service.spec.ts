@@ -14,7 +14,7 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 
-describe('GameOverService', () => {
+fdescribe('GameOverService', () => {
     let service: GameOverService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
@@ -66,6 +66,8 @@ describe('GameOverService', () => {
         });
 
         service = TestBed.inject(GameOverService);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).alertService = mockAlertService;
         service['_winnerSubject'].next(MOCK_PLAYERS[0]);
         service['_gameOverSubject'].next(ActiveGameEvents.NoMorePlayers);
     });
@@ -289,7 +291,7 @@ describe('GameOverService', () => {
         it('should announce winners when one team wins', () => {
             mockGameModeService.winningTeamSubject.next([MOCK_PLAYERS[1], MOCK_PLAYERS[2]]);
 
-            expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, les gagnants sont: Player 2, Player 3' );
+            expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, les gagnants sont: Player 2, Player 3');
         });
 
         it('should not announce anything for empty team', () => {

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { AlertService } from '@app/services/alert/alert.service';
@@ -10,6 +10,7 @@ import { CombatResults, GameModes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { CombatUpdate, GameStats, GlobalStats, NoMorePlayerPayload, Player } from '@common/interfaces';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { Routes } from '@app/enums/routes-enums';
 
 @Injectable({
     providedIn: 'root',
@@ -20,11 +21,11 @@ export class GameOverService {
     private _gameOverSubject = new BehaviorSubject<ActiveGameEvents | undefined>(undefined);
     private _winnerSubject = new BehaviorSubject<Player | undefined>(undefined);
     private _destroy$ = new Subject<void>();
+    private alertService = inject(AlertService);
 
     constructor(
         private socketService: SocketService,
         private router: Router,
-        private alertService: AlertService,
         private turnService: TurnService,
         private activeGridService: ActiveGridService,
         private gameModeService: GameModeService,
@@ -138,7 +139,7 @@ export class GameOverService {
             };
             setTimeout(() => {
                 localStorage.setItem('gameStats', JSON.stringify(this.gameStats));
-                this.router.navigate(['/end']);
+                this.router.navigate([Routes.End]);
             }, SNACKBAR_TIME);
         });
     }

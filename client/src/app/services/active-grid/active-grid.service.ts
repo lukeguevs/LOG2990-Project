@@ -13,6 +13,7 @@ import { DebugResponse, GameData, Grid, Path, Player, PlayerNextPosition } from 
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { Routes } from '@app/enums/routes-enums';
 
 @Injectable({
     providedIn: 'root',
@@ -31,7 +32,7 @@ export class ActiveGridService implements OnDestroy {
     private _canStillMove = new BehaviorSubject<boolean>(true);
     private router = inject(Router);
     private http = inject(HttpClient);
-    private readonly apiUrl = environment.serverUrl + '/game/start';
+    private readonly apiUrl = environment.serverUrl + Routes.StartGame;
 
     constructor(
         private socketService: SocketService,
@@ -88,7 +89,7 @@ export class ActiveGridService implements OnDestroy {
         const currentNavigation = this.router.getCurrentNavigation();
         if (currentNavigation) {
             const targetUrl = currentNavigation.finalUrl?.toString();
-            if (targetUrl && targetUrl.includes('/loading/')) {
+            if (targetUrl && targetUrl.includes(`${Routes.Loading}/`)) {
                 this.socketService.disconnect();
             }
         }
@@ -97,7 +98,7 @@ export class ActiveGridService implements OnDestroy {
 
     loadGrid(roomId: string): void {
         if (roomId === '') {
-            this.router.navigate(['/home']).then(() => this.turnService.alert('Vous avez quitter la partie'));
+            this.router.navigate([Routes.Home]).then(() => this.turnService.alert('Vous avez quitter la partie'));
             return;
         }
         this.playerMovementService.reachableTiles = [];
@@ -120,7 +121,7 @@ export class ActiveGridService implements OnDestroy {
                     this.socketService.disconnect();
                     this.reset();
                     const errorMessage = error.error?.error || 'An unknown error occurred';
-                    this.router.navigate(['/home']).then(() => this.turnService.alert(errorMessage));
+                    this.router.navigate([Routes.Home]).then(() => this.turnService.alert(errorMessage));
                 },
             });
     }
@@ -240,7 +241,7 @@ export class ActiveGridService implements OnDestroy {
     }
 
     private isTeleportable(activeClick: ActiveClick) {
-        return this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)
+        return this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position);
     }
 
     private selectPlayer(position: Position): void {

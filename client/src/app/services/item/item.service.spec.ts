@@ -10,7 +10,7 @@ describe('ItemService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting()]
+            providers: [provideHttpClient(), provideHttpClientTesting()],
         }).compileComponents();
         service = TestBed.inject(ItemService);
     });

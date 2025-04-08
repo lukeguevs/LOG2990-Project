@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { PopUpData } from '@app/interfaces/popUp.interface';
-import { TILE_INFO } from '@app/services/alert/tile-info-const';
+import { TILE_INFO } from '@app/constants/tile-info-const';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { AVATARS } from '@common/avatar';
 import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
