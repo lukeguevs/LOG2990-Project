@@ -21,6 +21,7 @@ table {
     margin: 2vmin 0;
     table-layout: fixed;
     border-collapse: collapse;
+    user-select: none;
 }
   
 th, td {
@@ -55,6 +56,11 @@ th:hover {
 
 td {
     background-color: black;
+}
+
+.highlight-player {
+    background-color: rgba(255, 255, 0, 0.281);
+    border: 1px solid yellow;
 }
 
 .right-container {

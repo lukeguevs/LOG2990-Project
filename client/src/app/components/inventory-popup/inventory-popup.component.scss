@@ -1,14 +1,16 @@
 .popup-overlay {
-    position: fixed;
+    position: absolute;
     top: 0;
-    left: 65vmin;
-    width: 100vmin;
+    left: 0;
+    justify-self: center;
+    justify-content: center;
+    display: grid;
+    justify-items: center;
+    z-index: 1000;
+    width: 97vmin;
     height: 100vmin;
     background: rgba(0, 0, 0, 0.5);
-    display: flex;
     align-items: center;
-    justify-content: center;
-    z-index: 1000;
 }
 
 h2{
@@ -73,8 +75,8 @@ p{
     align-items: center;
     color: black;
     font-weight: bold;
-    font-size: 5vmin; 
-    background: rgba(132, 130, 130, 0.5); 
+    font-size: 5vmin;
+    background: rgba(132, 130, 130, 0.5);
     border-radius: 1vmin;
     z-index: 10;
 }

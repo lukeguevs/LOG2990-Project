@@ -11,16 +11,17 @@ describe('ItemService', () => {
         id: 'player1',
         inventory: [],
         stats: { life: 10, attack: 5, defense: 5 },
-        ...overrides
+        ...overrides,
     });
 
     const mockRoom = {
-        players: [mockPlayer()]
+        players: [mockPlayer()],
     };
 
     beforeEach(() => {
         mockGameRoomService = {
-            rooms: new Map<string, any>([['room1', mockRoom]])
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            rooms: new Map<string, any>([['room1', mockRoom]]),
         };
         itemService = new ItemService(mockGameRoomService as GameRoomService);
     });
@@ -28,18 +29,22 @@ describe('ItemService', () => {
     describe('applyAttributesBuffs', () => {
         it('applies potion effect', () => {
             const player = mockRoom.players[0];
-            player.inventory = [{ id: ItemId.ITEM_1 }];
+            player.inventory = [{ id: ItemId.Item1 }];
             itemService.applyAttributesBuffs('room1', 'player1');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.life).toBe(12);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.defense).toBe(4);
         });
 
         it('applies shield effect when no potion', () => {
             const player = mockRoom.players[0];
             player.stats = { life: 10, attack: 5, defense: 5 };
-            player.inventory = [{ id: ItemId.ITEM_3 }];
+            player.inventory = [{ id: ItemId.Item3 }];
             itemService.applyAttributesBuffs('room1', 'player1');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.defense).toBe(7);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.attack).toBe(4);
         });
 
@@ -54,7 +59,7 @@ describe('ItemService', () => {
     describe('applyPoison', () => {
         it('returns true if player has poison', () => {
             const player = mockRoom.players[0];
-            player.inventory = [{ id: ItemId.ITEM_4 }];
+            player.inventory = [{ id: ItemId.Item4 }];
             expect(itemService.applyPoison('room1', 'player1')).toBe(true);
         });
 
@@ -68,7 +73,7 @@ describe('ItemService', () => {
     describe('applyDagger', () => {
         it('returns true if player has dagger and life is below threshold', () => {
             const player = mockRoom.players[0];
-            player.inventory = [{ id: ItemId.ITEM_2 }];
+            player.inventory = [{ id: ItemId.Item2 }];
             player.stats.life = DAGGER_LIFE_APPLY - 1;
             expect(itemService.applyDagger('room1', 'player1')).toBe(true);
         });
@@ -81,7 +86,7 @@ describe('ItemService', () => {
 
         it('returns false if dagger but life is high', () => {
             const player = mockRoom.players[0];
-            player.inventory = [{ id: ItemId.ITEM_2 }];
+            player.inventory = [{ id: ItemId.Item2 }];
             player.stats.life = DAGGER_LIFE_APPLY + 1;
             expect(itemService.applyDagger('room1', 'player1')).toBe(false);
         });
@@ -90,10 +95,10 @@ describe('ItemService', () => {
     describe('applyDiceEffect', () => {
         it('returns number if dice exists', () => {
             const player = mockRoom.players[0];
-            player.inventory = [{ id: ItemId.ITEM_6 }];
+            player.inventory = [{ id: ItemId.Item6 }];
             const result = itemService.applyDiceEffect('room1', 'player1', 2);
             expect(typeof result).toBe('number');
-            expect(result).toBeGreaterThanOrEqual(1); 
+            expect(result).toBeGreaterThanOrEqual(1);
             expect(result).toBeLessThanOrEqual(2);
         });
 
@@ -107,7 +112,7 @@ describe('ItemService', () => {
     describe('applyRevive', () => {
         it('returns true if revive item is present', () => {
             const player = mockRoom.players[0];
-            player.inventory = [{ id: ItemId.ITEM_5 }];
+            player.inventory = [{ id: ItemId.Item5 }];
             expect(itemService.applyRevive('room1', 'player1')).toBe(true);
         });
 

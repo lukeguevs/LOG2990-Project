@@ -6,6 +6,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { MS_IN_SECOND, PADDED_SECONDS, SECONDS_IN_MINUTE } from '@common/constants';
 import { GameStats, GlobalStats, Player, PlayerStats } from '@common/interfaces';
 import { ChatService } from '@app/services/chat/chat.service';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-end-page',
@@ -38,9 +39,13 @@ export class EndPageComponent implements OnInit, OnDestroy {
         localStorage.removeItem('gameStats');
     }
 
+    isCurrentUser(player: Player) {
+        return player.id === this.playerService.player.id;
+    }
+
     playNewGame() {
         this.playerService.quitGame();
-        this.router.navigate(['/game-creation']);
+        this.router.navigate([Routes.GameCreation]);
     }
 
     sortTable(column: keyof PlayerStats | 'name') {

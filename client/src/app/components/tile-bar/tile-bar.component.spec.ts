@@ -17,7 +17,7 @@ describe('TileBarComponent', () => {
             isDragging$: new BehaviorSubject<boolean>(false),
         });
         const gridSpyObj = jasmine.createSpyObj('GridService', [''], {
-            clickedTile: TileTypes.DEFAULT,
+            clickedTile: TileTypes.Default,
         });
 
         await TestBed.configureTestingModule({
@@ -52,23 +52,23 @@ describe('TileBarComponent', () => {
         component.currentTileDescription = 'Test';
         (dragDropServiceSpy.isDragging$ as BehaviorSubject<boolean>).next(true);
         expect(component.currentTileDescription).toBe('');
-        expect(gridServiceSpy.clickedTile).toBe(TileTypes.DEFAULT);
+        expect(gridServiceSpy.clickedTile).toBe(TileTypes.Default);
     });
 
     it('should get correct tile image', () => {
-        const testTile = TileTypes.WALL;
+        const testTile = TileTypes.Wall;
         const expectedImage = TILE_IMAGES.get(testTile);
         expect(component.getTileImage(testTile)).toBe(expectedImage || '');
     });
 
     it('should update currentTileDescription on onClick', () => {
-        const testTile = TileTypes.WALL;
+        const testTile = TileTypes.Wall;
         component.onClick(testTile);
         expect(component.currentTileDescription).toBe(testTile);
     });
 
     it('should reset currentTileDescription on second click', () => {
-        const testTile = TileTypes.WALL;
+        const testTile = TileTypes.Wall;
         component.onClick(testTile);
         component.onClick(testTile);
         expect(component.currentTileDescription).toBe('');

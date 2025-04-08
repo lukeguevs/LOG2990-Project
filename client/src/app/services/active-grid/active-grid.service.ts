@@ -13,6 +13,7 @@ import { DebugResponse, GameData, Grid, Path, Player, PlayerNextPosition } from 
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { Routes } from '@app/enums/routes-enums';
 
 @Injectable({
     providedIn: 'root',
@@ -31,7 +32,7 @@ export class ActiveGridService implements OnDestroy {
     private _canStillMove = new BehaviorSubject<boolean>(true);
     private router = inject(Router);
     private http = inject(HttpClient);
-    private readonly apiUrl = environment.serverUrl + '/game/start';
+    private readonly apiUrl = environment.serverUrl + Routes.StartGame;
 
     constructor(
         private socketService: SocketService,
@@ -88,7 +89,7 @@ export class ActiveGridService implements OnDestroy {
         const currentNavigation = this.router.getCurrentNavigation();
         if (currentNavigation) {
             const targetUrl = currentNavigation.finalUrl?.toString();
-            if (targetUrl && targetUrl.includes('/loading/')) {
+            if (targetUrl && targetUrl.includes(`${Routes.Loading}/`)) {
                 this.socketService.disconnect();
             }
         }
@@ -97,7 +98,7 @@ export class ActiveGridService implements OnDestroy {
 
     loadGrid(roomId: string): void {
         if (roomId === '') {
-            this.router.navigate(['/home']).then(() => this.turnService.alert('Vous avez quitter la partie'));
+            this.router.navigate([Routes.Home]).then(() => this.turnService.alert('Vous avez quitter la partie'));
             return;
         }
         this.playerMovementService.reachableTiles = [];
@@ -111,7 +112,7 @@ export class ActiveGridService implements OnDestroy {
                     if (gameData.teams) {
                         this.gameModeService.setTeams(gameData.teams);
                         this.gameModeService.gameMode = GameModes.CTF;
-                    } else this.gameModeService.gameMode = GameModes.CLASSIC;
+                    } else this.gameModeService.gameMode = GameModes.Classic;
                     this.setUpMovementListeners();
                     this.setLogicListeners();
                     this.itemService.setUpListeners(this.gridSubject.getValue() as Grid);
@@ -120,31 +121,25 @@ export class ActiveGridService implements OnDestroy {
                     this.socketService.disconnect();
                     this.reset();
                     const errorMessage = error.error?.error || 'An unknown error occurred';
-                    this.router.navigate(['/home']).then(() => this.turnService.alert(errorMessage));
+                    this.router.navigate([Routes.Home]).then(() => this.turnService.alert(errorMessage));
                 },
             });
     }
 
     handleClick(activeClick: ActiveClick) {
         if (!activeClick.grid) return;
-        const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
 
-        if (activeClick.event.button === 0) {
-            if (this._selectedPlayer) {
-                const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
-                this.moveSelectedPlayer(path);
-            }
-        } else if (activeClick.event.button === 2) {
-            if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
-                const path = { positions: [activeClick.position], cost: 0, turns: 0 };
-                this.moveSelectedPlayer(path, activeClick.event.button === 2);
-                return;
+        const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
+        const isRightClick = activeClick.event.button === 2;
+
+        if (activeClick.event.button === 0 && this._selectedPlayer) {
+            const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
+            this.moveSelectedPlayer(path);
+        } else if (isRightClick) {
+            if (this.isTeleportable(activeClick)) {
+                this.moveSelectedPlayer({ positions: [activeClick.position], cost: 0, turns: 0 }, true);
             } else if (cell) {
-                return {
-                    player: cell.player,
-                    item: cell.item,
-                    tile: cell.tile,
-                };
+                return { player: cell.player, item: cell.item, tile: cell.tile };
             }
         }
         return;
@@ -243,6 +238,10 @@ export class ActiveGridService implements OnDestroy {
             path,
             isRightClick,
         });
+    }
+
+    private isTeleportable(activeClick: ActiveClick) {
+        return this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position);
     }
 
     private selectPlayer(position: Position): void {

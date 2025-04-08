@@ -27,7 +27,7 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
     private _hasAppliedPotionBuff = false;
     private _hasAppliedShieldBuff = false;
     private _previousInventory: Item[] = [];
-    private _buffedStats: Stats = {attack:BASE_STAT,defense:BASE_STAT,life:BASE_STAT, speed:BASE_STAT};
+    private _buffedStats: Stats = { attack: BASE_STAT, defense: BASE_STAT, life: BASE_STAT, speed: BASE_STAT };
     constructor(
         private playerService: PlayerService,
         private socketService: SocketService,
@@ -56,7 +56,7 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         })?.image;
     }
 
-    get buffedStats(){
+    get buffedStats() {
         return this._buffedStats;
     }
 
@@ -71,14 +71,11 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
             }
         });
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            const defeatedPlayer = data.gameState?.players.find((p) => p.id === this.player.id);
-            if (defeatedPlayer && this._player.stats && defeatedPlayer.stats?.life) {
-                if (defeatedPlayer.stats?.life < 0 && this._player.stats.maxLife) {
-                    this._player.stats.life = this._player.stats.maxLife;
-                } else {
-                    this._player.stats.life = defeatedPlayer.stats?.life;
-                }
-            }
+            const defeatedPlayer = data.gameState?.players.find((playerToFind) => playerToFind.id === this.player.id);
+            if (!defeatedPlayer?.stats?.life || !this._player?.stats) return;
+
+            this._player.stats.life =
+                defeatedPlayer.stats.life < 0 && this._player.stats.maxLife ? this._player.stats.maxLife : defeatedPlayer.stats.life;
         });
 
         this.actionService.hasActionLeftSubject.pipe(takeUntil(this._destroy$)).subscribe((hasActionsLeft) => {
@@ -86,54 +83,33 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         });
 
         this.playerService.inventory$.pipe(takeUntil(this._destroy$)).subscribe((updatedInventory) => {
-            const hadPotionBefore = this._previousInventory.some(i => i.id === ItemId.ITEM_1);
-            const hasPotionNow = updatedInventory.some(i => i.id === ItemId.ITEM_1);
-            
+            const hadPotionBefore = this._previousInventory.some((i) => i.id === ItemId.Item1);
+            const hasPotionNow = updatedInventory.some((i) => i.id === ItemId.Item1);
+
             if (hasPotionNow && !hadPotionBefore) {
-                this._hasAppliedPotionBuff = false; 
-            } else if (!hasPotionNow && this._hasAppliedPotionBuff ) {
+                this._hasAppliedPotionBuff = false;
+            } else if (!hasPotionNow && this._hasAppliedPotionBuff) {
                 const playerStats = this.player.stats as Stats;
                 this._buffedStats.defense += 1;
                 playerStats.life -= 2;
-                this._hasAppliedPotionBuff = false; 
+                this._hasAppliedPotionBuff = false;
             }
 
-            const hadShieldBefore = this._previousInventory.some(i => i.id === ItemId.ITEM_3);
-            const hasShieldNow = updatedInventory.some(i => i.id === ItemId.ITEM_3);
-            
+            const hadShieldBefore = this._previousInventory.some((i) => i.id === ItemId.Item3);
+            const hasShieldNow = updatedInventory.some((i) => i.id === ItemId.Item3);
+
             if (hasShieldNow && !hadShieldBefore) {
                 this._hasAppliedShieldBuff = false;
             } else if (!hasShieldNow && this._hasAppliedShieldBuff) {
                 this._buffedStats.attack += 1;
                 this._buffedStats.defense -= 2;
-                this._hasAppliedShieldBuff = false; 
+                this._hasAppliedShieldBuff = false;
             }
 
             this._inventory = updatedInventory;
             this.applyBuffs();
-            this._previousInventory = [...updatedInventory]; 
+            this._previousInventory = [...updatedInventory];
         });
-    }
-        
-    private applyBuffs() {
-        if (!this._hasAppliedPotionBuff) {
-            const potion = this._inventory.find(i => i.id === ItemId.ITEM_1);
-            if (potion) {
-                const playerStats = this.player.stats as Stats;
-                playerStats.life += 2;
-                this._buffedStats.defense -= 1;
-                this._hasAppliedPotionBuff = true;
-            }
-        }
-
-        if (!this._hasAppliedShieldBuff) {
-            const shield = this._inventory.find(i => i.id === ItemId.ITEM_3);
-            if (shield) {
-                this._buffedStats.defense += 2;
-                this._buffedStats.attack -= 1;
-                this._hasAppliedShieldBuff = true;
-            }
-        }
     }
 
     ngOnDestroy(): void {
@@ -143,6 +119,27 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         this._destroy$.next();
         this._destroy$.complete();
         this._inventory = [];
-        this._buffedStats = {attack:BASE_STAT,defense:BASE_STAT,life:BASE_STAT, speed:BASE_STAT};
+        this._buffedStats = { attack: BASE_STAT, defense: BASE_STAT, life: BASE_STAT, speed: BASE_STAT };
+    }
+
+    private applyBuffs() {
+        if (!this._hasAppliedPotionBuff) {
+            const potion = this._inventory.find((i) => i.id === ItemId.Item1);
+            if (potion) {
+                const playerStats = this.player.stats as Stats;
+                playerStats.life += 2;
+                this._buffedStats.defense -= 1;
+                this._hasAppliedPotionBuff = true;
+            }
+        }
+
+        if (!this._hasAppliedShieldBuff) {
+            const shield = this._inventory.find((i) => i.id === ItemId.Item3);
+            if (shield) {
+                this._buffedStats.defense += 2;
+                this._buffedStats.attack -= 1;
+                this._hasAppliedShieldBuff = true;
+            }
+        }
     }
 }

@@ -6,7 +6,7 @@ import { POPUP_HEIGHT, SNACKBAR_TIME } from '@common/constants';
 import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
-import { TILE_INFO } from '@app/services/alert/tile-info-const';
+import { TILE_INFO } from '@app/constants/tile-info-const';
 import { WinnerAnnouncementComponent } from '@app/components/winner-announcement-popup/winner-announcement-popup.component';
 import { PopUpData } from '@app/interfaces/popUp.interface';
 

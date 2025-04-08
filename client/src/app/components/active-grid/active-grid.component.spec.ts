@@ -151,7 +151,7 @@ describe('ActiveGridComponent', () => {
 
     it('should return true if tile is a door and conditions are met', () => {
         component['_grid'] = {
-            board: [[{ tile: TileTypes.DOOR }], [{ tile: TileTypes.DEFAULT, player: activeGridServiceMock.player }]],
+            board: [[{ tile: TileTypes.Door }], [{ tile: TileTypes.Default, player: activeGridServiceMock.player }]],
         } as Grid;
         spyOn(component, 'isMyTurn').and.returnValue(true);
         spyOn(component, 'getIsAction').and.returnValue(true);
@@ -163,16 +163,16 @@ describe('ActiveGridComponent', () => {
 
     it('should return false if tile is not a door', () => {
         component['_grid'] = {
-            board: [[{ tile: TileTypes.DEFAULT }]],
+            board: [[{ tile: TileTypes.Default }]],
         } as Grid;
         expect(component.isDoor(0, 0)).toBeFalse();
     });
 
     it('should return the correct tile image', () => {
         component['_grid'] = {
-            board: [[{ tile: TileTypes.DEFAULT }]],
+            board: [[{ tile: TileTypes.Default }]],
         } as Grid;
-        const expectedImage = TILE_IMAGES.get(TileTypes.DEFAULT) as string;
+        const expectedImage = TILE_IMAGES.get(TileTypes.Default) as string;
         expect(component.getTileImage(0, 0)).toBe(expectedImage);
     });
 
@@ -207,13 +207,13 @@ describe('ActiveGridComponent', () => {
 
     it('should start combat if tile is an opposing player and conditions are met', () => {
         const mockCurrentPlayerCell = {
-            tile: TileTypes.DEFAULT,
+            tile: TileTypes.Default,
             canCombat: true,
             player: { id: 'player1' },
             position: { x: 0, y: 0 },
         };
         const mockOpposingPlayerCell = {
-            tile: TileTypes.DEFAULT,
+            tile: TileTypes.Default,
             canCombat: true,
             player: { id: 'player2' },
             position: { x: 0, y: 1 },
@@ -240,9 +240,9 @@ describe('ActiveGridComponent', () => {
         expect(component.startCombat).toHaveBeenCalled();
     });
 
-    it('should set newState to OPENED_DOOR if cell.tile is DOOR', () => {
+    it('should set newState to OpenedDoor if cell.tile is Door', () => {
         const mockPosition = { x: 1, y: 2 };
-        const mockCell = { tile: TileTypes.DOOR, canCombat: false };
+        const mockCell = { tile: TileTypes.Door, canCombat: false };
         const mockGrid = {
             board: [[], [null, null, mockCell]],
         } as Grid;
@@ -254,12 +254,12 @@ describe('ActiveGridComponent', () => {
 
         component.onTileDoubleClick(mockPosition);
 
-        expect(actionServiceMock.sendToggledDoor).toHaveBeenCalledWith(mockPosition, playerServiceMock.roomId, TileTypes.OPENED_DOOR);
+        expect(actionServiceMock.sendToggledDoor).toHaveBeenCalledWith(mockPosition, playerServiceMock.roomId, TileTypes.OpenedDoor);
     });
 
-    it('should set newState to DOOR if cell.tile is OPENED_DOOR', () => {
+    it('should set newState to Door if cell.tile is OpenedDoor', () => {
         const mockPosition = { x: 1, y: 2 };
-        const mockCell = { tile: TileTypes.OPENED_DOOR, canCombat: false };
+        const mockCell = { tile: TileTypes.OpenedDoor, canCombat: false };
         const mockGrid = {
             board: [[], [null, null, mockCell]],
         } as Grid;
@@ -271,7 +271,7 @@ describe('ActiveGridComponent', () => {
 
         component.onTileDoubleClick(mockPosition);
 
-        expect(actionServiceMock.sendToggledDoor).toHaveBeenCalledWith(mockPosition, playerServiceMock.roomId, TileTypes.DOOR);
+        expect(actionServiceMock.sendToggledDoor).toHaveBeenCalledWith(mockPosition, playerServiceMock.roomId, TileTypes.Door);
     });
 
     it('should call combatService.isSpecificPlayerAdjacent with correct parameters', () => {
@@ -304,7 +304,7 @@ describe('ActiveGridComponent', () => {
 
         expect(turnServiceMock.freezeTurn).toHaveBeenCalled();
 
-        expect(actionServiceMock.sendCombatInit).toHaveBeenCalledWith(playerServiceMock.roomId, playerServiceMock.player, Actions.START_COMBAT);
+        expect(actionServiceMock.sendCombatInit).toHaveBeenCalledWith(playerServiceMock.roomId, playerServiceMock.player, Actions.StartCombat);
     });
 
     it("should return true if it is the player's turn", () => {
@@ -328,24 +328,24 @@ describe('ActiveGridComponent', () => {
     });
 
     it("should return the player's last direction if it exists", () => {
-        const mockPlayer = { lastDirection: Directions.LEFT } as Player;
+        const mockPlayer = { lastDirection: Directions.Left } as Player;
         const mockGrid = {
             board: [[null, { player: mockPlayer }]],
         } as Grid;
 
         component['_grid'] = mockGrid;
-        expect(component.getPlayerLastDirection(0, 1)).toBe(Directions.LEFT);
+        expect(component.getPlayerLastDirection(0, 1)).toBe(Directions.Left);
     });
 
     /* eslint-disable max-lines */
-    it('should return Directions.RIGHT if player or lastDirection does not exist', () => {
-        const mockCell = { tile: TileTypes.DEFAULT };
+    it('should return Directions.Right if player or lastDirection does not exist', () => {
+        const mockCell = { tile: TileTypes.Default };
         const mockGrid = {
             board: [[mockCell]],
         } as Grid;
 
         component['_grid'] = mockGrid;
-        expect(component.getPlayerLastDirection(0, 0)).toBe(Directions.RIGHT);
+        expect(component.getPlayerLastDirection(0, 0)).toBe(Directions.Right);
     });
 
     it('should return true if combatService.hasActionLeft is true', () => {
@@ -431,7 +431,7 @@ describe('ActiveGridComponent', () => {
         const mockPosition = { x: 1, y: 2 } as Position;
         const mockPlayer = { id: 'player1', avatar: AVATARS[0].name } as Player;
         const mockItem = { name: 'flag', description: 'flag' } as ItemCell;
-        const mockData = { player: mockPlayer, tile: TileTypes.DEFAULT, item: mockItem };
+        const mockData = { player: mockPlayer, tile: TileTypes.Default, item: mockItem };
 
         spyOn(component, 'tileClick').and.returnValue(mockData);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -468,8 +468,8 @@ describe('ActiveGridComponent', () => {
         const mockPosition = { x: 1, y: 2 } as Position;
         const mockPlayer = { id: 'player1', avatar: AVATARS[0].name } as Player;
         const mockItem = { name: 'flag', description: 'flag' } as ItemCell;
-        const mockData = { player: mockPlayer, tile: TileTypes.DEFAULT, item: mockItem };
-        
+        const mockData = { player: mockPlayer, tile: TileTypes.Default, item: mockItem };
+
         spyOn(component, 'tileClick').and.returnValue(mockData);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         spyOn(component as any, 'openInfo');

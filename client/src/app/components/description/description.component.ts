@@ -6,6 +6,7 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { EditorService } from '@app/services/editor/editor.service';
 import { Grid } from '@common/interfaces';
 import { firstValueFrom } from 'rxjs';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-description',
@@ -36,7 +37,7 @@ export class DescriptionComponent implements OnInit {
         if (this.gameObject.name && this.gameObject.description) {
             try {
                 await this.validate();
-                await this.router.navigate(['/admin']);
+                await this.router.navigate([Routes.Admin]);
                 sessionStorage.clear();
             } catch (error) {
                 if (error instanceof HttpErrorResponse) {
@@ -81,11 +82,9 @@ export class DescriptionComponent implements OnInit {
             this.alertService.alert('Le nom et la description doivent contenir des caractères visibles');
             throw new Error();
         }
-        if (this.gameObject._id) {
-            await firstValueFrom(this.editorService.updateGame(this.gameObject));
-        } else {
-            await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
-        }
+        await firstValueFrom(
+            this._gameObject._id ? this.editorService.updateGame(this.gameObject) : this.editorService.validateAndAddMap(this.gameObject),
+        );
     }
     private removeExtraSpaces(input: string): string {
         return input.replace(/\s{2,}/g, ' ').trim();

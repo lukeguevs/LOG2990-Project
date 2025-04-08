@@ -13,9 +13,9 @@ export class EndGameService {
     }
 
     setTilesVisitedPercentage(room: RoomData, movingPlayer: Player, nextPosition: Position) {
-        const totalValidTiles = this.getTotalValidTiles(room.map);
-
         if (!room || !movingPlayer) return;
+
+        const totalValidTiles = this.getTotalValidTiles(room.map);
 
         if (!movingPlayer.playerStats.tilesVisited.some((tile) => tile.x === nextPosition.x && tile.y === nextPosition.y)) {
             movingPlayer.playerStats.tilesVisited.push(nextPosition);
@@ -45,9 +45,11 @@ export class EndGameService {
     private getTotalValidTiles(grid: Grid): number {
         let validTiles = 0;
 
+        if (!grid.board) return validTiles;
+
         for (const row of grid.board) {
             for (const tile of row) {
-                if (tile.tile !== TileTypes.WALL) {
+                if (tile.tile !== TileTypes.Wall) {
                     validTiles++;
                 }
             }
@@ -58,9 +60,11 @@ export class EndGameService {
     private findTotalDoors(grid: Grid): number {
         let nDoors = 0;
 
+        if (!grid.board) return nDoors;
+
         for (const row of grid.board) {
             for (const tile of row) {
-                if (tile.tile === TileTypes.DOOR || tile.tile === TileTypes.OPENED_DOOR) {
+                if (tile.tile === TileTypes.Door || tile.tile === TileTypes.OpenedDoor) {
                     nDoors++;
                 }
             }

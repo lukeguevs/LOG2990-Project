@@ -1,4 +1,5 @@
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { CombatResults } from '@common/enums';
@@ -7,7 +8,6 @@ import { BoardCell, CombatAction, Grid, MovePlayer, PlayerAction, SocketPayload,
 import { Injectable, Logger } from '@nestjs/common';
 import { MessageBody, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
-import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -47,7 +47,7 @@ export class GameLogicGateway {
                         await this.gameLogic.handleCombat(player, data, nextPosition, room, result);
                     }
                 }
-                if (result.message === CombatResults.ESCAPE_SUCCEEDED && room.currentTurn && room.currentTurn.type) {
+                if (result.message === CombatResults.EscapeSucceeded && room.currentTurn && room.currentTurn.type) {
                     this.handleEndTurn({ roomId: data.roomId });
                 }
             }

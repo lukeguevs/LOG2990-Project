@@ -21,7 +21,7 @@ describe('GameCardComponent', () => {
             description: 'Test Description',
             gameMode: 'Classic',
             isHidden: false,
-            gridSize: GameSizes.BIG,
+            gridSize: GameSizes.Big,
             imagePayload: 'base64ImageData',
             lastModified: '2025-02-04',
         };
@@ -35,7 +35,7 @@ describe('GameCardComponent', () => {
         it('should correctly bind input properties', () => {
             component.game.imagePayload = 'base64ImageData';
             component.game.name = 'Test Game';
-            component.game.gridSize = GameSizes.BIG;
+            component.game.gridSize = GameSizes.Big;
             component.game.gameMode = 'Classic';
             component.game.lastModified = '2025-02-04';
             component.game.isHidden = false;
@@ -45,7 +45,7 @@ describe('GameCardComponent', () => {
 
             expect(component.game.imagePayload).toBe('base64ImageData');
             expect(component.game.name).toBe('Test Game');
-            expect(component.game.gridSize).toBe(GameSizes.BIG);
+            expect(component.game.gridSize).toBe(GameSizes.Big);
             expect(component.game.gameMode).toBe('Classic');
             expect(component.game.lastModified).toBe('2025-02-04');
             expect(component.game.isHidden).toBeFalse();

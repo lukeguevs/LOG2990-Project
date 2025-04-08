@@ -71,8 +71,8 @@ fdescribe('ItemService', () => {
 
     describe('setSize', () => {
         it('should set the mapSize', () => {
-            service.mapSize = GameSizes.SMALL;
-            expect(service.mapSize).toBe(GameSizes.SMALL);
+            service.mapSize = GameSizes.Small;
+            expect(service.mapSize).toBe(GameSizes.Small);
         });
     });
 
@@ -88,7 +88,7 @@ fdescribe('ItemService', () => {
 
         beforeEach(() => {
             items = [
-                [{ id: ItemTypes.STARTING_POINT + '1' } as Item, { id: '2' } as Item],
+                [{ id: ItemTypes.StartingPoint + '1' } as Item, { id: '2' } as Item],
                 [{ id: '3' } as Item, { id: '4' } as Item],
                 [{ id: '5' } as Item, { id: '6' } as Item],
             ];
@@ -99,31 +99,31 @@ fdescribe('ItemService', () => {
             expect(service.filterItemsByMapSize(nonStartingItems)).toEqual(nonStartingItems);
         });
 
-        it('should filter items for SMALL map size', () => {
-            service.mapSize = GameSizes.SMALL;
+        it('should filter items for Small map size', () => {
+            service.mapSize = GameSizes.Small;
             const result = service.filterItemsByMapSize(items);
-            expect(result.length).toBe(Math.ceil(ItemCounts.SMALL_ITEM / 2));
+            expect(result.length).toBe(Math.ceil(ItemCounts.SmallItem / 2));
             expect(result[0].length).toBe(2);
         });
 
         it('should filter items for MED map size', () => {
-            service.mapSize = GameSizes.MEDIUM;
+            service.mapSize = GameSizes.Medium;
             const result = service.filterItemsByMapSize(items);
-            expect(result.length).toBe(Math.ceil(ItemCounts.MED_ITEM / 2));
+            expect(result.length).toBe(Math.ceil(ItemCounts.MediumItem / 2));
             expect(result[0].length).toBe(2);
         });
 
-        it('should filter items for BIG map size', () => {
-            service.mapSize = GameSizes.BIG;
+        it('should filter items for Big map size', () => {
+            service.mapSize = GameSizes.Big;
             const result = service.filterItemsByMapSize(items);
-            expect(result.length).toBe(Math.ceil(ItemCounts.BIG_ITEM / 2));
+            expect(result.length).toBe(Math.ceil(ItemCounts.BigItem / 2));
             expect(result[0].length).toBe(2);
         });
 
         it('should filter items for Random map size', () => {
-            service.mapSize = GameSizes.SMALL + 1;
+            service.mapSize = GameSizes.Small + 1;
             const result = service.filterItemsByMapSize(items);
-            expect(result.length).toBe(Math.ceil(ItemCounts.SMALL_ITEM / 2));
+            expect(result.length).toBe(Math.ceil(ItemCounts.SmallItem / 2));
             expect(result[0].length).toBe(2);
         });
     });
@@ -132,14 +132,14 @@ fdescribe('ItemService', () => {
         let sections: Section[];
 
         beforeEach(() => {
-            sections = [{ label: ItemCategory.FLAG } as Section, { label: ItemCategory.RANDOM } as Section];
+            sections = [{ label: ItemCategory.Flag } as Section, { label: ItemCategory.Random } as Section];
         });
 
         it('should filter out "Drapeau" section in Classic mode', () => {
-            service.mode = GameModes.CLASSIC;
+            service.mode = GameModes.Classic;
             const result = service.filterSectionsByMode(sections);
             expect(result.length).toBe(1);
-            expect(result[0].label).toBe(ItemCategory.RANDOM);
+            expect(result[0].label).toBe(ItemCategory.Random);
         });
 
         it('should return all sections in non-Classic mode', () => {

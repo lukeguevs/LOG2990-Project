@@ -10,15 +10,15 @@ export interface TestBoardCell {
 }
 
 export const getValidFakeGame = (gameMode: string): CreateGameDto => {
-    const gridSize = GameSizes.SMALL;
+    const gridSize = GameSizes.Small;
     const board: BoardCell[][] = Array.from({ length: gridSize }, () =>
         Array.from({ length: gridSize }, () => ({
-            tile: TileTypes.DEFAULT,
+            tile: TileTypes.Default,
             item: { name: '', description: '' },
         })),
     );
-    board[0][0].item.name = ItemTypes.STARTING_POINT;
-    board[0][1].item.name = ItemTypes.STARTING_POINT;
+    board[0][0].item.name = ItemTypes.StartingPoint;
+    board[0][1].item.name = ItemTypes.StartingPoint;
     board[0][2].item.name = 'Sword';
     board[0][3].item.name = 'Potion';
 

@@ -25,11 +25,7 @@ describe('StartGameService', () => {
         jest.spyOn(sharedUtils, 'shuffleArray').mockImplementation((arr) => arr);
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                StartGameService,
-                { provide: GameRoomService, useValue: gameRoom },
-                { provide: BoardService, useValue: boardService },
-            ],
+            providers: [StartGameService, { provide: GameRoomService, useValue: gameRoom }, { provide: BoardService, useValue: boardService }],
         }).compile();
 
         service = module.get<StartGameService>(StartGameService);
@@ -81,7 +77,7 @@ describe('StartGameService', () => {
     it('should return undefined if game mode is not CTF', () => {
         const mockRoom = {
             players: [],
-            map: { gameMode: GameModes.CLASSIC }, 
+            map: { gameMode: GameModes.Classic },
         };
 
         gameRoom.rooms.get = jest.fn().mockReturnValue(mockRoom);
@@ -91,21 +87,21 @@ describe('StartGameService', () => {
         expect(teams).toBeUndefined();
     });
 
-    it('should place random items correctly based on RANDOM category', async () => {
+    it('should place random items correctly based on Random category', async () => {
         const game = { ...GAME_DATA };
         game.board = [
             [
                 {
-                    tile: TileTypes.DEFAULT,
-                    item: { name: 'item-7', description: ItemCategory.RANDOM },
+                    tile: TileTypes.Default,
+                    item: { name: 'item-7', description: ItemCategory.Random },
                 },
                 {
-                    tile: TileTypes.DEFAULT,
-                    item: { name: 'item-7', description: ItemCategory.RANDOM },
+                    tile: TileTypes.Default,
+                    item: { name: 'item-7', description: ItemCategory.Random },
                 },
                 {
-                    tile: TileTypes.DEFAULT,
-                    item: { name: 'item-1-Potion', description: 'Vous donne +2 Vies et -1 défense' }, 
+                    tile: TileTypes.Default,
+                    item: { name: 'item-1-Potion', description: 'Vous donne +2 Vies et -1 défense' },
                 },
             ],
         ];
@@ -118,7 +114,8 @@ describe('StartGameService', () => {
         boardService.getGameById = jest.fn().mockResolvedValue(game);
         gameRoom.rooms.get = jest.fn().mockReturnValue({ players: MOCK_PLAYERS });
 
-        const availableItemIds = ['item-3-Bouclier','item-4-Poison'];
+        const availableItemIds = ['item-3-Bouclier', 'item-4-Poison'];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         jest.spyOn(service as any, 'getAvailableItemIds').mockReturnValue(availableItemIds);
 
         await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
@@ -127,7 +124,7 @@ describe('StartGameService', () => {
 
         expect(game.board[0][1].item.name).toBe(availableItemIds[1]);
 
-        expect(game.board[0][2].item.name).toBe('item-1-Potion'); 
+        expect(game.board[0][2].item.name).toBe('item-1-Potion');
         expect(game.board[0][2].item.description).toBe('Vous donne +2 Vies et -1 défense');
     });
 
@@ -135,9 +132,9 @@ describe('StartGameService', () => {
         const game = { ...GAME_DATA };
         game.board = [
             [
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' } },
             ],
         ];
         boardService.getGameById = jest.fn().mockResolvedValue(game);
@@ -147,8 +144,6 @@ describe('StartGameService', () => {
             { id: '2', name: 'Player2' },
         ];
         gameRoom.rooms.get = jest.fn().mockReturnValue({ players: MOCK_PLAYERS });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-
         await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
 
         expect(gameRoom.setStartingPoints).toHaveBeenCalledTimes(2);
@@ -166,5 +161,4 @@ describe('StartGameService', () => {
         expect(game.board[0][2].item.name).toBe('');
         expect(game.board[0][2].item.description).toBe('');
     });
-
 });

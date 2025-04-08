@@ -1,7 +1,8 @@
-import { EndGameService } from '@app/services/active-game/end-game.service';
+import { EndGameService } from '@app/services/end-game/end-game.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { GLOBAL_STATS, MOCK_PLAYERS } from '@common/constants.spec';
 import { FlagTakenPayload, Player, RoomData } from '@common/interfaces';
+import { Position } from '@common/types';
 import { Test, TestingModule } from '@nestjs/testing';
 import { TurnService } from '../turns/turn-service';
 import { GameModeService } from './game-mode.service';
@@ -10,9 +11,11 @@ describe('GameModeService', () => {
     let service: GameModeService;
     let mockGameRoomService: Partial<GameRoomService>;
     let mockTurnService: jest.Mocked<TurnService>;
+    let mockEndGameService: jest.Mocked<EndGameService>;
 
     const mockPlayer1: Player = MOCK_PLAYERS[0];
     const mockPlayer2: Player = MOCK_PLAYERS[2];
+    const mockPlayer3: Player = MOCK_PLAYERS[1];
 
     const mockRoom: RoomData = {
         players: [mockPlayer1, mockPlayer2],
@@ -29,18 +32,30 @@ describe('GameModeService', () => {
             rooms: new Map<string, RoomData>([['room1', mockRoom]]),
         };
 
+        mockTurnService = {
+            nextTurn: jest.fn(),
+        } as unknown as jest.Mocked<TurnService>;
+
+        mockEndGameService = {
+            setTilesVisitedPercentage: jest.fn(),
+            setGlobalStats: jest.fn(),
+        } as unknown as jest.Mocked<EndGameService>;
+
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 GameModeService,
-                EndGameService,
+                {
+                    provide: EndGameService,
+                    useValue: mockEndGameService,
+                },
                 {
                     provide: GameRoomService,
                     useValue: mockGameRoomService,
                 },
                 {
-                    provide:TurnService,
-                    useValue: mockTurnService
-                }
+                    provide: TurnService,
+                    useValue: mockTurnService,
+                },
             ],
         }).compile();
 
@@ -165,6 +180,58 @@ describe('GameModeService', () => {
             expect(result).toEqual([playerWithoutVictories]);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(playerWithoutVictories.victories).toBe(1);
+        });
+    });
+
+    describe('isPartOfTeam', () => {
+        it('should return true when both players are in the same team', () => {
+            const teamWithBothPlayers = [[mockPlayer1, mockPlayer3], [mockPlayer2]];
+            const result = service.isPartOfTeam(mockPlayer1, mockPlayer3, teamWithBothPlayers);
+            expect(result).toBe(true);
+        });
+
+        it('should return false when players are in different teams', () => {
+            const result = service.isPartOfTeam(mockPlayer1, mockPlayer2, mockRoom.teams);
+            expect(result).toBe(false);
+        });
+
+        it('should return false when teams array is empty', () => {
+            const result = service.isPartOfTeam(mockPlayer1, mockPlayer2, []);
+            expect(result).toBe(false);
+        });
+
+        it('should return false when teams are undefined', () => {
+            const result = service.isPartOfTeam(mockPlayer1, mockPlayer2, undefined);
+            expect(result).toBe(false);
+        });
+
+        it('should return false when one player is not in any team', () => {
+            const teamsWithoutPlayer2 = [[mockPlayer1], [mockPlayer3]];
+            const result = service.isPartOfTeam(mockPlayer1, mockPlayer2, teamsWithoutPlayer2);
+            expect(result).toBe(false);
+        });
+    });
+
+    describe('setTilesVisited', () => {
+        it('should call endService.setTilesVisitedPercentage with correct parameters', () => {
+            const nextPosition: Position = { x: 5, y: 5 };
+            service.setTilesVisited(mockRoom, mockPlayer1, nextPosition);
+            expect(mockEndGameService.setTilesVisitedPercentage).toHaveBeenCalledWith(mockRoom, mockPlayer1, nextPosition);
+        });
+    });
+
+    describe('setGlobalStats', () => {
+        it('should call endService.setGlobalStats with correct room', () => {
+            service.setGlobalStats(mockRoom);
+            expect(mockEndGameService.setGlobalStats).toHaveBeenCalledWith(mockRoom);
+        });
+    });
+
+    describe('nextTurn', () => {
+        it('should call turnService.nextTurn with correct roomId', () => {
+            const roomId = 'test-room';
+            service.nextTurn(roomId);
+            expect(mockTurnService.nextTurn).toHaveBeenCalledWith(roomId);
         });
     });
 });

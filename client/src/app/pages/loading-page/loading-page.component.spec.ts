@@ -5,10 +5,11 @@ import { AlertService } from '@app/services/alert/alert.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { MAX_PLAYERS_2, MAX_PLAYERS_4, MAX_PLAYERS_6 } from '@common/constants.spec';
-import { VirtualPlayerTypes } from '@common/enums';
+import { GameModes, VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;
@@ -17,6 +18,7 @@ describe('LoadingPageComponent', () => {
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
     let mockRouter: jasmine.SpyObj<Router>;
+    let mockGameModeService: jasmine.SpyObj<GameModeService>;
 
     beforeEach(async () => {
         mockPlayerService = jasmine.createSpyObj(
@@ -27,7 +29,7 @@ describe('LoadingPageComponent', () => {
                 roomId: '1234',
             },
         );
-
+        mockGameModeService = jasmine.createSpyObj('GameModeService', ['canStartGame']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -39,6 +41,7 @@ describe('LoadingPageComponent', () => {
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: Router, useValue: mockRouter },
                 { provide: AlertService, useValue: mockAlertService },
+                { provide: GameModeService, useValue: mockGameModeService },
             ],
         }).compileComponents();
     });
@@ -119,7 +122,7 @@ describe('LoadingPageComponent', () => {
             ] as Player[],
             selectedAvatars: new Map<string, string>([
                 ['player1', 'Archer'],
-                ['player2', 'Cubic']
+                ['player2', 'Cubic'],
             ]),
             isLocked: true,
         };
@@ -149,8 +152,8 @@ describe('LoadingPageComponent', () => {
     it('should add a virtual player when choosing type', () => {
         component.players = [];
         component.maxPlayers = MAX_PLAYERS_4;
-        component.onChooseVirtualPlayerType(VirtualPlayerTypes.AGRESSIVE as VirtualPlayerTypes);
-        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.AGRESSIVE);
+        component.onChooseVirtualPlayerType(VirtualPlayerTypes.Aggressive as VirtualPlayerTypes);
+        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.Aggressive);
     });
 
     it('should call playerService.quitGame() when leaveGame() is called', () => {
@@ -193,4 +196,55 @@ describe('LoadingPageComponent', () => {
         expect(component.loadingDots).toBe('');
         component.ngOnDestroy();
     }));
+    it('should call canStartGame from service', () => {
+        component.canStartGame();
+        expect(mockGameModeService.canStartGame).toHaveBeenCalled();
+    });
+    describe('getStartText', () => {
+        it('should return empty string when game is locked with enough players', () => {
+            component.isLocked = true;
+            component.players = [{}, {}] as Player[];
+            component.minPlayers = 2;
+            component.maxPlayers = 4;
+            mockGameModeService.gameMode = GameModes.Classic;
+
+            expect(component.getStartText()).toBe('');
+        });
+
+        it('should include locked message when game is not locked', () => {
+            component.isLocked = false;
+            expect(component.getStartText()).toContain('vérrouiller la partie');
+        });
+
+        it('should include min players message when players < minPlayers', () => {
+            component.players = [{}] as Player[];
+            component.minPlayers = 2;
+            expect(component.getStartText()).toContain('être un nombre pair de joueurs');
+        });
+
+        it('should include pair number message in team mode with odd players', () => {
+            component.players = [{}, {}, {}] as Player[];
+            component.maxPlayers = 4;
+            mockGameModeService.gameMode = GameModes.CTF;
+            expect(component.getStartText()).toContain('être un nombre pair de joueurs');
+        });
+
+        it('should combine multiple messages with commas', () => {
+            component.isLocked = false;
+            component.players = [{}] as Player[];
+            component.minPlayers = 2;
+            mockGameModeService.gameMode = GameModes.CTF;
+
+            const result = component.getStartText();
+            expect(result).toContain('vérrouiller la partie');
+            expect(result).toContain('être au moins deux joueurs');
+            expect(result).toContain('être un nombre pair de joueurs');
+            expect(result.match(/,/g)?.length).toBe(2);
+        });
+
+        it('should end with a period when there are messages', () => {
+            component.isLocked = false;
+            expect(component.getStartText().endsWith('.')).toBe(true);
+        });
+    });
 });
