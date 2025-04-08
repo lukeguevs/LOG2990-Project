@@ -15,6 +15,8 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { GameChatComponent } from '@app/components/game-chat/game-chat.component';
 import { ChatService } from '@app/services/chat/chat.service';
+import { Routes } from '@app/enums/routes-enums';
+import { Loading } from '@app/enums/loading-page-enums';
 
 @Component({
     selector: 'app-loading-page',
@@ -44,14 +46,14 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     ) {}
 
     get gridColumns(): string {
-        if (this.maxPlayers !== Players.BIG_MAP || this.players.length <= MAX_N_COLUMNS) {
+        if (this.maxPlayers !== Players.BigMap || this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
         } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
     }
 
     ngOnInit() {
         if (this.playerService.roomId === '') {
-            this.router.navigate(['/home']).then(() => this.alertService.alert('Vous avez quitter la partie'));
+            this.router.navigate([Routes.Home]).then(() => this.alertService.alert('Vous avez quitter la partie'));
         }
         this.playerService.updateRoom();
         this.setupRoomUpdateListener();
@@ -116,26 +118,26 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
         this.playerService.toggleLock();
     }
     getVirtualPlayerText(): string {
-        return 'Vous devez déverrouiller la partie';
+        return Loading.VirtualPlayer;
     }
     getStartText(): string {
-        let message = 'Vous devez';
+        let message: string = Loading.StartText;
         if (!this.isLocked) {
-            message += ' vérrouiller la partie';
+            message += Loading.Locked;
         }
         if (this.players.length < 2) {
-            if (message !== 'Vous devez') {
+            if (message !== Loading.StartText) {
                 message += ',';
             }
-            message += ' être au moins deux joueurs';
+            message += Loading.MinPlayers;
         }
-        if (this.gameModeService.gameMode !== GameModes.CLASSIC && this.players.length % 2 !== 0) {
-            if (message !== 'Vous devez') {
+        if (this.gameModeService.gameMode !== GameModes.Classic && this.players.length % 2 !== 0) {
+            if (message !== Loading.StartText) {
                 message += ',';
             }
-            message += ' être un nombre pair de joueurs';
+            message += Loading.PairNumber;
         }
-        if (message === 'Vous devez') {
+        if (message === Loading.StartText) {
             return '';
         } else {
             message += '.';
@@ -160,7 +162,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
             }
         });
         this.socketService.on<GameRoomEvents.StartGame>(GameRoomEvents.StartGame, () => {
-            this.router.navigate(['/game']).then();
+            this.router.navigate([Routes.Game]).then();
         });
     }
 }

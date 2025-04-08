@@ -97,7 +97,7 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
     }
 
     getItemName(itemId: string): string {
-        if (itemId.includes(ItemId.ITEM_FLAG)) {
+        if (itemId.includes(ItemId.ItemFlag)) {
             return 'Drapeau';
         }
         return itemId.replace(/^item-\d+-/, '');

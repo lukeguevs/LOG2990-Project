@@ -61,7 +61,7 @@ export class CombatService {
         attacker.isReviveUsed = false;
         defender.isReviveUsed = false;
 
-        return { message: CombatResults.COMBAT_STARTED, gameState: room.gameState };
+        return { message: CombatResults.CombatStarted, gameState: room.gameState };
     }
 
     findNextPlayerPosition(newStartingPosition: Position, roomId: string): Position | null {
@@ -101,7 +101,7 @@ export class CombatService {
         return newStartingPosition;
     }
 
-    processCombatAction(action: Actions.ATTACK | Actions.ESCAPE, roomId: string) {
+    processCombatAction(action: Actions.Attack | Actions.Escape, roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room) {
             return;
@@ -114,9 +114,9 @@ export class CombatService {
         const attacker = room.players.find((p) => p.id === combat.attacker);
         const defender = room.players.find((p) => p.id === combat.defender);
 
-        if (action === Actions.ATTACK) {
+        if (action === Actions.Attack) {
             return this.handleAttack(attacker, defender, roomId);
-        } else if (action === Actions.ESCAPE) {
+        } else if (action === Actions.Escape) {
             return this.handleEscape(attacker, defender, roomId);
         }
     }
@@ -140,7 +140,7 @@ export class CombatService {
             [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
             combat.turn = defender.id;
             return {
-                message: CombatResults.ATTACK_NOT_DEFEATED,
+                message: CombatResults.AttackNotDefeated,
                 gameState: room.gameState,
                 damage: attackResult.damage,
                 diceAttack: attackResult.diceAttackValue,
@@ -157,7 +157,7 @@ export class CombatService {
             [combat.initialStats.attacker, combat.initialStats.defender] = [combat.initialStats.defender, combat.initialStats.attacker];
             combat.turn = defender.id;
             return {
-                message: CombatResults.ATTACK_NOT_DEFEATED,
+                message: CombatResults.AttackNotDefeated,
                 gameState: room.gameState,
                 damage: attackResult.damage,
                 diceAttack: attackResult.diceAttackValue,
@@ -169,7 +169,7 @@ export class CombatService {
             attacker.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
             defender.escapeAttempts = MAX_ESCAPE_ATTEMPTS;
             return {
-                message: CombatResults.ATTACK_DEFEATED,
+                message: CombatResults.AttackDefeated,
                 gameState: room.gameState,
                 finalDice: {
                     attack: attackResult.diceAttackValue,
@@ -193,7 +193,7 @@ export class CombatService {
             defender.stats = combat.initialStats.defender;
             room.gameState.players = [attacker, defender];
             this.endCombat(roomId, null, null);
-            return { message: CombatResults.ESCAPE_SUCCEEDED, gameState: room.gameState };
+            return { message: CombatResults.EscapeSucceeded, gameState: room.gameState };
         } else {
             combat.attacker = defender.id;
             combat.defender = attacker.id;
@@ -202,7 +202,7 @@ export class CombatService {
             if (defender.type) {
                 this.virtualPlayerService.combatAnswer(defender, roomId);
             }
-            return { message: CombatResults.ESCAPE_FAILED, gameState: room.gameState };
+            return { message: CombatResults.EscapeFailed, gameState: room.gameState };
         }
     }
 
@@ -210,6 +210,37 @@ export class CombatService {
         const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize;
         return position.x >= 0 && position.x < gridSize && position.y >= 0 && position.y < gridSize;
     }
+
+    // private attack(attacker: Player, defender: Player, roomId: string) {
+    //     const room = this.gameRoomService.rooms.get(roomId);
+    //     const { isDebug, gameState: { combat } } = room;
+    //     const initialDefenderLife = defender.stats.life;
+
+    //     const oneDamageCap = this.itemService.applyPoison(roomId, defender.id);
+    //     const daggerEffect = this.itemService.applyDagger(roomId, attacker.id);
+    //     const diceEffect = this.itemService.applyDiceEffect(roomId, attacker.id, combat.initialStats.attacker.attack);
+
+    //     const effectiveAttack = oneDamageCap
+    //         ? 1
+    //         : Math.min(attacker.stats.attack, BASE_STAT) + (daggerEffect ? 2 : 0);
+
+    //     const effectiveDefense = Math.min(defender.stats.defense, BASE_STAT);
+
+    //     let diceAttackValue = diceEffect && !isDebug
+    //         ? diceEffect
+    //         : this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
+
+    //     const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);
+    //     const damage = diceDefenseValue + effectiveDefense - (diceAttackValue + effectiveAttack);
+    //     const attackResult = Math.max(initialDefenderLife + Math.min(damage, 0), initialDefenderLife);
+
+    //     return {
+    //         damage,
+    //         attackResult,
+    //         diceAttackValue,
+    //         diceDefenseValue,
+    //     };
+    // }
 
     private attack(attacker: Player, defender: Player, roomId: string) {
         let attackResult = 0;
@@ -256,7 +287,7 @@ export class CombatService {
         }
         const board = room.map.board;
         const playerPosition = player.position;
-        if (board[playerPosition.x][playerPosition.y].tile === TileTypes.ICE) {
+        if (board[playerPosition.x][playerPosition.y].tile === TileTypes.Ice) {
             player.stats.attack = BASE_STAT - ICE_DEBUFF;
             player.stats.defense = BASE_STAT - ICE_DEBUFF;
             player.isIceApplied = true;
@@ -265,13 +296,7 @@ export class CombatService {
     }
 
     private rollDice(numDice: number, isDebug: boolean, isAttack: boolean): number {
-        if (isDebug) {
-            if (isAttack) {
-                return numDice;
-            } else {
-                return 1;
-            }
-        }
+        if (isDebug) return isAttack ? numDice : 1;
         return Math.floor(Math.random() * numDice) + 1;
     }
 

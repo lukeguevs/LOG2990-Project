@@ -76,13 +76,13 @@ export class CombatChoiceComponent implements OnInit, OnDestroy {
         }
         this.isVisible = false;
 
-        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ATTACK);
+        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.Attack);
     }
 
     flee(): void {
         this.timeService.stopTimer(true);
         this.isVisible = false;
-        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.ESCAPE);
+        this.combatService.sendCombatAction(this.playerService.roomId, this.playerService.player, Actions.Escape);
     }
 
     ngOnDestroy(): void {

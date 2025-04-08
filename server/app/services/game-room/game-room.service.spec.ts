@@ -107,7 +107,7 @@ describe('GameRoomService', () => {
             setupRoom();
             service.rooms.get(roomId).playerMax = 1;
 
-            const virtualPlayer = service.addVirtualPlayer(roomId, VirtualPlayerTypes.DEFENSIVE);
+            const virtualPlayer = service.addVirtualPlayer(roomId, VirtualPlayerTypes.Defensive);
 
             expect(virtualPlayer).toBeDefined();
             expect(service.rooms.get(roomId).isLocked).toBe(true);
@@ -174,6 +174,17 @@ describe('GameRoomService', () => {
 
             expect(result).toEqual({ isHost: true, roomId });
         });
+
+        it('should return isHost false when client has avatar but is not in players array', () => {
+            const clientId = 'client1';
+            const selectedAvatars = new Map([[clientId, 'avatar1']]);
+            setupRoom([], selectedAvatars);
+    
+            const result = service.removeClientFromRooms({ id: clientId } as Socket);
+    
+            expect(result).toEqual({ isHost: false, roomId });
+            expect(service.rooms.get(roomId).selectedAvatars.has(clientId)).toBe(false);
+        });
     });
 
     describe('helper functions', () => {
@@ -238,5 +249,42 @@ describe('GameRoomService', () => {
         expect(updatedPlayer).toBeDefined();
         expect(updatedPlayer.startingPoint).toEqual(STARTING_POINT1);
         expect(updatedPlayer.position).toEqual(STARTING_POINT1);
+    });
+
+    describe('updateAvatar', () => {
+        it('should update the avatar for the specified client', () => {
+            const clientId = 'client1';
+            const initialAvatar = 'avatar1';
+            const newAvatar = 'avatar2';
+            const players = [{ id: clientId, name: 'Player 1', avatar: initialAvatar }];
+            const selectedAvatars = new Map([[clientId, initialAvatar]]);
+            setupRoom(players, selectedAvatars);
+    
+            const payload = { roomId, nextAvatar: newAvatar };
+            service.updateAvatar(payload, clientId);
+    
+            const updatedRoom = service.rooms.get(roomId);
+            expect(updatedRoom.selectedAvatars.get(clientId)).toBe(newAvatar);
+        });
+    
+        it('should update avatars for all players in the room', () => {
+            const client1 = { id: 'client1', name: 'Player 1', avatar: 'avatar1' };
+            const client2 = { id: 'client2', name: 'Player 2', avatar: 'avatar2' };
+            const players = [client1, client2];
+            const selectedAvatars = new Map();
+            setupRoom(players, selectedAvatars);
+    
+            const payload = { roomId, nextAvatar: 'newAvatar' };
+            service.updateAvatar(payload, 'client1');
+    
+            const updatedRoom = service.rooms.get(roomId);
+            expect(updatedRoom.selectedAvatars.get('client1')).toBe('newAvatar');
+            expect(updatedRoom.selectedAvatars.get('client2')).toBe('avatar2');
+        });
+    
+        it('should do nothing if room does not exist', () => {
+            const payload = { roomId: 'nonExistentRoom', nextAvatar: 'newAvatar' };
+            expect(() => service.updateAvatar(payload, 'client1')).not.toThrow();
+        });
     });
 });

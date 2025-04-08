@@ -75,7 +75,7 @@ describe('CombatChoiceComponent', () => {
             spyOn(component['_timeSubscription'], 'unsubscribe');
             component.attack();
             expect(mockTimeService.stopTimer).toHaveBeenCalledWith(true);
-            expect(mockCombatService.sendCombatAction).toHaveBeenCalledWith(mockPlayerService.roomId, mockPlayerService.player, Actions.ATTACK);
+            expect(mockCombatService.sendCombatAction).toHaveBeenCalledWith(mockPlayerService.roomId, mockPlayerService.player, Actions.Attack);
             expect(component.isVisible).toBeFalse();
             expect(component['_timeSubscription'].unsubscribe).toHaveBeenCalled();
         });
@@ -83,7 +83,7 @@ describe('CombatChoiceComponent', () => {
         it('should flee and stop timer', () => {
             component.flee();
             expect(mockTimeService.stopTimer).toHaveBeenCalledWith(true);
-            expect(mockCombatService.sendCombatAction).toHaveBeenCalledWith(mockPlayerService.roomId, mockPlayerService.player, Actions.ESCAPE);
+            expect(mockCombatService.sendCombatAction).toHaveBeenCalledWith(mockPlayerService.roomId, mockPlayerService.player, Actions.Escape);
             expect(component.isVisible).toBeFalse();
         });
 

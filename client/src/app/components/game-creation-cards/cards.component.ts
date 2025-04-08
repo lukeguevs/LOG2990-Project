@@ -53,7 +53,7 @@ export class CardsComponent implements OnInit, OnDestroy {
         switch (gameMode) {
             case GameModes.CTF:
                 return 'assets/ctf.png';
-            case GameModes.CLASSIC:
+            case GameModes.Classic:
                 return 'assets/classic.png';
             default:
                 return 'assets/classic.png';
@@ -62,14 +62,14 @@ export class CardsComponent implements OnInit, OnDestroy {
 
     getMaxPlayers(size: number): number {
         switch (size) {
-            case GameSizes.SMALL:
-                return Players.SMALL_MAP;
-            case GameSizes.MEDIUM:
-                return Players.MED_MAP;
-            case GameSizes.BIG:
-                return Players.BIG_MAP;
+            case GameSizes.Small:
+                return Players.SmallMap;
+            case GameSizes.Medium:
+                return Players.MediumMap;
+            case GameSizes.Big:
+                return Players.BigMap;
             default:
-                return Players.SMALL_MAP;
+                return Players.SmallMap;
         }
     }
     onCardClick(): void {
@@ -87,7 +87,7 @@ export class CardsComponent implements OnInit, OnDestroy {
                     }
                 },
                 error: (err) => {
-                    if (err.status === HttpMessage.NOT_FOUND) {
+                    if (err.status === HttpMessage.NotFound) {
                         this.alertService.alert("Le jeu n'existe plus.");
                         this.gameUpdated.emit();
                     } else {

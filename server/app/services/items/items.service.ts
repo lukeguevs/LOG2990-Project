@@ -13,8 +13,8 @@ export class ItemService {
         if (!player.inventory) {
             player.inventory = [];
         }
-        const potion = player.inventory.find((i) => i.id === ItemId.ITEM_1);
-        const shield = player.inventory.find((i) => i.id === ItemId.ITEM_3);
+        const potion = player.inventory.find((i) => i.id === ItemId.Item1);
+        const shield = player.inventory.find((i) => i.id === ItemId.Item3);
         if (potion) {
             player.stats.life += 2;
             player.stats.defense -= 1;
@@ -27,14 +27,14 @@ export class ItemService {
     applyPoison(roomId: string, playerId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-        const poison = player.inventory.find((i) => i.id === ItemId.ITEM_4);
+        const poison = player.inventory.find((i) => i.id === ItemId.Item4);
         return !!poison;
     }
 
     applyDagger(roomId: string, playerId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-        const dagger = player.inventory.find((i) => i.id === ItemId.ITEM_2);
+        const dagger = player.inventory.find((i) => i.id === ItemId.Item2);
         if (dagger) {
             if (player.stats.life < DAGGER_LIFE_APPLY) {
                 return true;
@@ -46,7 +46,7 @@ export class ItemService {
     applyDiceEffect(roomId: string, playerId: string, numDice: number) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-        const dice = player.inventory.find((i) => i.id === ItemId.ITEM_6);
+        const dice = player.inventory.find((i) => i.id === ItemId.Item6);
         if (dice) {
             return Math.floor(Math.random() * 2) + (numDice - 1);
         }
@@ -56,7 +56,7 @@ export class ItemService {
     applyRevive(roomId: string, playerId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-        const revive = player.inventory.find((i) => i.id === ItemId.ITEM_5);
+        const revive = player.inventory.find((i) => i.id === ItemId.Item5);
         return !!revive;
     }
 }

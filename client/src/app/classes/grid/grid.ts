@@ -20,7 +20,7 @@ export class GridGame {
     private initializeGrid(): BoardCell[][] {
         return Array.from({ length: this.size }, () =>
             Array.from({ length: this.size }, () => ({
-                tile: TileTypes.DEFAULT,
+                tile: TileTypes.Default,
                 item: { name: '', description: '' },
             })),
         );

@@ -25,7 +25,7 @@ describe('MovementService', () => {
             service.decreaseSpeed(player, grid, position);
 
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(player.stats?.speed).toBe(10 - (TILE_COST.get(TileTypes.DEFAULT) ?? 0));
+            expect(player.stats?.speed).toBe(10 - (TILE_COST.get(TileTypes.Default) ?? 0));
         });
 
         it('should not decrease speed if player has no stats', () => {

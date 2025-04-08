@@ -113,7 +113,7 @@ describe('DescriptionComponent', () => {
     it('should handle non-array HTTP error on submit', async () => {
         component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
         const errorResponse = new HttpErrorResponse({
-            status: HttpMessage.INTERNAL_SERVER_ERROR,
+            status: HttpMessage.InternalServerError,
             statusText: 'Internal Server Error',
         });
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));
@@ -125,7 +125,7 @@ describe('DescriptionComponent', () => {
     it('should handle name already used error on submit', async () => {
         component.gameObject = { name: 'Test Game', description: 'Test Description' } as Grid;
         const errorResponse = new HttpErrorResponse({
-            status: HttpMessage.INTERNAL_SERVER_ERROR,
+            status: HttpMessage.InternalServerError,
             error: 'Jeu non conforme',
         });
         editorServiceSpy.validateAndAddMap.and.returnValue(throwError(() => errorResponse));

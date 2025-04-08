@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { PopUpData } from '@app/interfaces/popUp.interface';
-import { TILE_INFO } from '@app/services/alert/tile-info-const';
+import { TILE_INFO } from '@app/constants/tile-info-const';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { AVATARS } from '@common/avatar';
 import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
@@ -57,7 +57,7 @@ describe('RightClickPopupComponent', () => {
     it('should correctly set the displayText if item is valid', () => {
         let mockData = {
             player: MOCK_PLAYERS[0],
-            item: { ...MOCK_ROOM.map?.board[0][0].item, description: ItemId.ITEM_1 },
+            item: { ...MOCK_ROOM.map?.board[0][0].item, description: ItemId.Item1 },
             tileInfo: TILE_INFO.TuileDeBase,
         } as PopUpData
         component.data = mockData;
@@ -72,7 +72,7 @@ describe('RightClickPopupComponent', () => {
     it('should correctly set the displayText if item is a starting point', () => {
         let mockData = {
             player: MOCK_PLAYERS[0],
-            item: { ...MOCK_ROOM.map?.board[0][0].item, name: ItemId.ITEM_STARTING_POINT_RED },
+            item: { ...MOCK_ROOM.map?.board[0][0].item, name: ItemId.ItemStartingPoint },
             tileInfo: TILE_INFO.TuileDeBase,
         } as PopUpData
         component.data = mockData;

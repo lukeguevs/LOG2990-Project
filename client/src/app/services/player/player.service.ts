@@ -18,6 +18,8 @@ import {
     VirtualPlayerPayload,
 } from '@common/interfaces';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
+import { Routes } from '@app/enums/routes-enums';
+import { PlayerRoutes } from '@app/enums/player-enums';
 
 @Injectable({
     providedIn: 'root',
@@ -75,7 +77,7 @@ export class PlayerService implements OnDestroy {
 
     getPlayers(): Observable<Player[]> {
         if (this.roomId) {
-            return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}/players`);
+            return this.http.get<Player[]>(`${GAME_ROOM_URL}/${this.roomId}${PlayerRoutes.Players}`);
         } else {
             return new Observable<Player[]>((observer) => {
                 observer.next([]);
@@ -121,7 +123,7 @@ export class PlayerService implements OnDestroy {
             this.setupListeners();
         }
         return new Promise((resolve, reject) => {
-            this.http.get(`${GAME_ROOM_URL}/validate/${roomId}`).subscribe({
+            this.http.get(`${GAME_ROOM_URL}${PlayerRoutes.Validate}/${roomId}`).subscribe({
                 next: () => resolve(roomId),
                 error: (error: HttpErrorResponse) => {
                     this.alertService.alert(error.error.message);
@@ -131,29 +133,31 @@ export class PlayerService implements OnDestroy {
         });
     }
     selectAvatar(): void {
-        this.http.post<SelectAvatarResponse>(`${GAME_ROOM_URL}/selectAvatar`, { roomId: this._roomId, player: this._player }).subscribe({
-            next: (response) => {
-                this._player = response.player;
-                if (response.player.avatar) this._avatar = response.player.avatar;
-                this.updateAvatars();
-                this.router.navigate(['/loading/', this.roomId]).then();
-            },
-            error: (error: HttpErrorResponse) => {
-                this.alertService.alert(error.error?.message);
-            },
-        });
+        this.http
+            .post<SelectAvatarResponse>(`${GAME_ROOM_URL}${PlayerRoutes.SelectAvatar}`, { roomId: this._roomId, player: this._player })
+            .subscribe({
+                next: (response) => {
+                    this._player = response.player;
+                    if (response.player.avatar) this._avatar = response.player.avatar;
+                    this.updateAvatars();
+                    this.router.navigate([`${Routes.Loading}/`, this.roomId]).then();
+                },
+                error: (error: HttpErrorResponse) => {
+                    this.alertService.alert(error.error?.message);
+                },
+            });
     }
     createGame(gameId: string): void {
         if (!this.isInitialized) {
             this.isInitialized = !this.isInitialized;
             this.setupListeners();
         }
-        this.http.post<CreateGameResponse>(`${GAME_ROOM_URL}/create`, { gameId }).subscribe({
+        this.http.post<CreateGameResponse>(`${GAME_ROOM_URL}${PlayerRoutes.Create}`, { gameId }).subscribe({
             next: (response) => {
                 if (response.roomId) {
                     this._roomId = response.roomId;
                     this.joinGame(this.roomId, true);
-                    this.router.navigate(['/stats']).then();
+                    this.router.navigate([Routes.Stats]).then();
                 }
             },
             error: (error: HttpErrorResponse) => {
@@ -195,7 +199,7 @@ export class PlayerService implements OnDestroy {
                 if (!isConnected) {
                     if (this._roomId) {
                         this.reset();
-                        this.router.navigate(['/home']).then(() => {
+                        this.router.navigate([Routes.Home]).then(() => {
                             this.alertService.alert('Vous avez quitté la partie');
                         });
                     }
@@ -205,7 +209,7 @@ export class PlayerService implements OnDestroy {
             });
         this.socketService.on<SocketResponse>(GameRoomEvents.KickUpdate, (data) => {
             this.reset();
-            if (data.message) this.router.navigate(['/home']).then(() => this.alertService.alert(data.message as string));
+            if (data.message) this.router.navigate([Routes.Home]).then(() => this.alertService.alert(data.message as string));
         });
     }
     private reset() {

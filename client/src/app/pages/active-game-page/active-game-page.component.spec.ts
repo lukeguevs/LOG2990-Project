@@ -185,12 +185,12 @@ describe('ActiveGamePageComponent', () => {
 
     it('should send escape action', () => {
         component.escapeAction();
-        expect(mockActionService.sendCombatAction).toHaveBeenCalledWith('room1', MOCK_PLAYERS[0], Actions.ESCAPE);
+        expect(mockActionService.sendCombatAction).toHaveBeenCalledWith('room1', MOCK_PLAYERS[0], Actions.Escape);
     });
 
     it('should send attack action', () => {
         component.attackAction();
-        expect(mockActionService.sendCombatAction).toHaveBeenCalledWith('room1', MOCK_PLAYERS[0], Actions.ATTACK);
+        expect(mockActionService.sendCombatAction).toHaveBeenCalledWith('room1', MOCK_PLAYERS[0], Actions.Attack);
     });
 
     it('should call playerService.quitGame when quitGame is called', () => {
