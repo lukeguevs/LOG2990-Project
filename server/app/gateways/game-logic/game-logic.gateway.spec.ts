@@ -1,4 +1,4 @@
-import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { GameLogicGateway } from './game-logic.gateway';
 import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
@@ -9,7 +9,7 @@ import { CombatAction, Player, PlayerAction, RoomData } from '@common/interfaces
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
-import { GameLogicGateway } from './game-logic.gateway';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 
 describe('GameLogicGateway', () => {
     let gateway: GameLogicGateway;
