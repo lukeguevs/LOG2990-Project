@@ -35,6 +35,7 @@ describe('BoardController', () => {
             initPlayers: jest.fn(),
             placePlayersOnStartingPoints: jest.fn(),
             getGame: jest.fn(),
+            getTeams: jest.fn(),
         } as unknown as jest.Mocked<StartGameService>;
 
         gameRoomService = {
@@ -247,6 +248,7 @@ describe('BoardController', () => {
         const game = getValidFakeGame('Classic');
 
         startGameService.placePlayersOnStartingPoints.mockResolvedValue(game);
+        startGameService.getTeams.mockReturnValue([]);
         const res1 = {
             status: jest.fn().mockReturnThis(),
             json: jest.fn().mockReturnThis(),
