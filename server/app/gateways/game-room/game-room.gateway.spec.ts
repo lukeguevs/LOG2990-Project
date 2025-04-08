@@ -3,7 +3,6 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { TimerService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
-import { MOCK_ROOM } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, DebugEvents, GameRoomEvents } from '@common/gateway-events';
 import { Logger } from '@nestjs/common';
@@ -183,7 +182,7 @@ describe('GameRoomGateway', () => {
         describe('handleStartGame', () => {
             it('should start the game and emit the correct events', () => {
                 const mockPlayer = {
-                    type: VirtualPlayerTypes.AGGRESSIVE,
+                    type: VirtualPlayerTypes.Aggressive,
                     playerStats: {},
                 } as unknown as Player;
             
@@ -195,7 +194,7 @@ describe('GameRoomGateway', () => {
             
                 const mockFirstTurnPlayer = {
                     ...mockPlayer,
-                    type: VirtualPlayerTypes.AGGRESSIVE,
+                    type: VirtualPlayerTypes.Aggressive,
                 };
             
                 gameRoomService.hasRoom.mockReturnValue(true);
