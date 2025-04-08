@@ -63,9 +63,7 @@ export class MovementService {
                 player,
             });
         }
-
-        const path = getBestPath(allPaths, reachableTiles);
-        return path;
+        return getBestPath(allPaths, reachableTiles);
     }
 
     private processNeighbors(

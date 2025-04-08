@@ -1,15 +1,14 @@
 import { TILE_COST } from '@common/constants';
-import { GAME_DATA, MOCK_3X3_GRID, MOCK_BOARD, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
+import { MOCK_3X3_GRID, MOCK_PLAYERS } from '@common/constants.spec';
 import { TileTypes } from '@common/enums';
-import { Grid, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { MovementService } from './movement-logic.service';
 import { Position } from '@common/types';
-import * as Utils from '@common/shared-utils';
+import * as utils from '@common/shared-utils';
 
 describe('MovementService', () => {
     let service: MovementService;
-    const grid = GAME_DATA as Grid;
+    const grid = MOCK_3X3_GRID;
     let player = MOCK_PLAYERS[0];
     const position = { x: 0, y: 0 };
 
@@ -59,12 +58,9 @@ describe('MovementService', () => {
     });
 
     describe('findPaths', () => {
-        let grid: Grid;
-        let player: Player;
         let target: Position;
 
         beforeEach(() => {
-            grid = MOCK_3X3_GRID;
             player = { ...MOCK_PLAYERS[0], stats: { speed: 2, life: 5, attack: 3, defense: 2 } };
             target = { x: 2, y: 2 };
         });
@@ -108,7 +104,7 @@ describe('MovementService', () => {
         });
 
         it('should return empty reachable tiles if getNextTile returns undefined', () => {
-            jest.spyOn(Utils, 'getNextTile').mockImplementation(() => undefined);
+            jest.spyOn(utils, 'getNextTile').mockImplementation(() => undefined);
             const result = service.findPaths(grid, player, target);
             expect(result.reachableTiles).toEqual([]);
             expect(result.path).toBeUndefined();

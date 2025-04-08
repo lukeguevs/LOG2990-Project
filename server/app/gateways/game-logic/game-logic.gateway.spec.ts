@@ -108,7 +108,7 @@ describe('GameLogicGateway', () => {
             action: Actions.ATTACK,
             roomId: 'room1',
         };
-        const mockResult = {
+        let mockResult = {
             message: CombatResults.ATTACK_NOT_DEFEATED,
             gameState: {
                 players: [mockPlayer, mockTargetPlayer],
@@ -141,7 +141,7 @@ describe('GameLogicGateway', () => {
 
         it('should handle escape success and end turn', async () => {
             mockData.action = Actions.ESCAPE;
-            const mockResult = {
+            mockResult = {
                 message: CombatResults.ESCAPE_SUCCEEDED,
                 gameState: {
                     players: [mockPlayer, mockTargetPlayer],

@@ -159,7 +159,7 @@ describe('GameLogicService', () => {
             players: [{ id: 'player1' }],
             currentTurn: { type: 'player', id: 'player1' },
         } as unknown as RoomData;
-        const result = {
+        let result = {
             gameState: {
                 players: [{ id: 'player1' }, { id: 'player2' }],
             },
@@ -184,7 +184,7 @@ describe('GameLogicService', () => {
         });
 
         it('should handle normal player turn after combat', async () => {
-            const result = {
+            result = {
                 gameState: {
                     players: [{ id: 'player2' }, { id: 'player1', type: 'player' }],
                 },
