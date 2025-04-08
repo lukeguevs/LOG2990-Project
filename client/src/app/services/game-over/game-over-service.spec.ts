@@ -14,7 +14,7 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { SNACKBAR_TIME, WINNING_CONDITION } from '@common/constants';
 
-fdescribe('GameOverService', () => {
+describe('GameOverService', () => {
     let service: GameOverService;
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
