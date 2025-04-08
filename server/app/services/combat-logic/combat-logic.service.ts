@@ -277,7 +277,8 @@ export class CombatService {
     private endCombat(roomId: string, winnerId: string | null, loserId: string | null) {
         const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
-        room.gameState.combat = null;
+        room.gameState.combat = undefined;
+        room.gameState.isEscape = true;
         const attacker = room.gameState.players[0];
         const defender = room.gameState.players[1];
         attacker.stats = combat.initialStats.attacker;
@@ -301,6 +302,7 @@ export class CombatService {
                 loser.stats = initialDefenderStats;
                 room.gameState.players = [winner, loser];
                 room.gameState.combat = undefined;
+                room.gameState.isEscape = false;
             }
         }
     }
