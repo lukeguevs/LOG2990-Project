@@ -23,13 +23,18 @@ export const isValidMove = (
 ): boolean => {
     const { x, y } = position;
     return (
-        x >= 0 &&
-        x < board.length &&
-        y >= 0 &&
-        y < board[0].length &&
+        isInBoardBounds(position,board.length) &&
         validTerrains.has(board[x][y]?.tile as TileTypes) &&
         !visitedCells.has(`${x},${y}`)
     );
+};
+
+export const isInBoardBounds = (
+    pos: Position, 
+    gridSize: number
+): boolean => {
+    return (pos.x >= 0 && pos.x < gridSize && 
+            pos.y >= 0 && pos.y < gridSize);
 };
 
 export const dfs = (
@@ -95,10 +100,7 @@ export const shuffleArray = <T>(array: T[]): T[] => {
 };
 
 export const isValidPositionForItem = (position: Position, map: BoardCell[][]): boolean => (
-    position.x >= 0 &&
-    position.x < map.length &&
-    position.y >= 0 &&
-    position.y < map[0].length &&
+    isInBoardBounds(position,map.length) &&
     ITEM_VALID_TERRAINS.has(map[position.x][position.y].tile) &&
     map[position.x][position.y].item.name === '' &&
     !map[position.x][position.y].player
