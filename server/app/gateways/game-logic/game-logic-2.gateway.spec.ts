@@ -261,6 +261,43 @@ describe('GameLogicGateway', () => {
             await gateway.handleEndGame(mockData);
             expect(Logger.log).toHaveBeenCalledWith(error);
         });
+
+        it(`should return early if room is not found`, async () => {
+            mockGameRoomService.rooms.get = jest.fn().mockReturnValue(undefined);
+
+            await gateway.handleEndGame(mockData);
+
+            expect(mockServer.emit).not.toHaveBeenCalled();
+        });
+
+        it(`should handle the case where is a disconnected player`, () => {
+            mockGameRoomService.rooms.set('room1', {
+                players: [mockTargetPlayer],
+                disconnectedPlayers: [mockPlayer],
+                globalStats: { totalTurns: 10 },
+            } as unknown as RoomData);
+
+            gateway.handleEndGame(mockData);
+
+            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.GameEnded, {
+                players: [mockTargetPlayer, mockPlayer],
+                globalStats: { totalTurns: 10 },
+            });
+        });
+
+        it(`should handle the case where disconnectedPlayers is undefined`, () => {
+            mockGameRoomService.rooms.set('room1', {
+                players: [mockPlayer, mockTargetPlayer],
+                globalStats: { totalTurns: 10 },
+            } as unknown as RoomData);
+
+            gateway.handleEndGame(mockData);
+
+            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.GameEnded, {
+                players: [mockPlayer, mockTargetPlayer],
+                globalStats: { totalTurns: 10 },
+            });
+        });
     });
 
     describe('handleMapRequest', () => {
