@@ -2,6 +2,7 @@
 import { DAGGER_LIFE_APPLY } from '@app/constants/test-consts';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { ItemService } from '@app/services/items/items.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { ESCAPE_PERCENTAGE, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import { DEFAULT_ROOM_MOCK, FAKE_ID, NON_DEBUG_ROOM, PLAYER_1, PLAYER_2, PLAYER_3, PLAYER_4, PLAYER_5, ROOM_ID, UPDATED_PLAYER_STATS } from '@common/constants.spec';
@@ -9,7 +10,6 @@ import { Actions, CombatResults, TileTypes, VirtualPlayerTypes } from '@common/e
 import { GameState, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { cloneDeep } from 'lodash';
-import { ItemService } from '@app/services/items/items.service';
 
 describe('CombatService', () => {
     let combatService: CombatService;
@@ -364,7 +364,7 @@ describe('CombatService', () => {
         it('should call combatAnswer when first turn player is virtual', () => {
             const virtualAttacker = { 
                 ...PLAYER_1, 
-                type: VirtualPlayerTypes.AGRESSIVE,
+                type: VirtualPlayerTypes.AGGRESSIVE,
                 stats: { ...PLAYER_1.stats, maxSpeed: PLAYER_2.stats.maxSpeed + 1 }
             };
             gameRoomService.rooms.set(ROOM_ID, {
@@ -412,7 +412,7 @@ describe('CombatService', () => {
         it('should call combatAnswer when revive is used and defender is virtual', () => {
             const virtualDefender = { 
                 ...PLAYER_2, 
-                type: VirtualPlayerTypes.AGRESSIVE,
+                type: VirtualPlayerTypes.AGGRESSIVE,
                 stats: { ...PLAYER_2.stats, life: 1 },
                 isReviveUsed: false
             };
