@@ -4,7 +4,7 @@ import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choi
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, SNACKBAR_TIME } from '@common/constants';
+import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
 import { TileTypes } from '@common/enums';
 import { BoardCell, Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
@@ -91,7 +91,7 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
             this._attackedDiceRoll = '-';
             this._initiatorDiceRoll = '-';
             this._isVisible = false;
-        }, SNACKBAR_TIME);
+        }, MS_IN_SECOND);
     }
 
     rolePlayer(player: Player | undefined): string {

@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, SNACKBAR_TIME } from '@common/constants';
+import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
 import { MOCK_BOARD, MOCK_PLAYERS } from '@common/constants.spec';
 import { BoardCell, Player } from '@common/interfaces';
 import { of } from 'rxjs';
@@ -99,7 +99,7 @@ describe('VsPopUpComponent', () => {
         });
         it('should reset all combat state', fakeAsync(() => {
             component.endFight();
-            tick(SNACKBAR_TIME);
+            tick(MS_IN_SECOND);
             expect(component.combatInitiator).toBeUndefined();
             expect(component.attackedPlayer).toBeUndefined();
             expect(component.isVisible).toBeFalse();

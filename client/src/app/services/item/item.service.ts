@@ -112,7 +112,6 @@ export class ItemService implements OnDestroy {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemPickedUp, (data) => {
             const itemPosition = data.itemPosition;
             if (itemPosition && !grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.STARTING_POINT)) {
-                console.log(data);
                 if (this.playerService.player.id === data.playerId) {
                     this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }
@@ -236,7 +235,7 @@ export class ItemService implements OnDestroy {
     }
 
     private dropItemsOnGrid(positions: Position[], inventory: Item[], grid: Grid): void {
-        const maxItemsToDrop = Math.min(positions.length, inventory.length ?? 0, 2);
+        const maxItemsToDrop = Math.min(positions.length, inventory.length, 2);
         for (let x = 0; x < maxItemsToDrop; x++) {
             const position = positions[x];
             if (position && grid.board[position.x] && grid.board[position.x][position.y]) {
