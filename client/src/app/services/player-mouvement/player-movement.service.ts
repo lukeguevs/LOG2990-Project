@@ -74,7 +74,6 @@ export class PlayerMovementService {
         ];
 
         for (const adjPos of adjacentPositions) {
-
             if (this.isIceTileInBounds(adjPos, grid)) {
                 return true;
             }
@@ -83,12 +82,9 @@ export class PlayerMovementService {
     }
 
     private isIceTileInBounds(pos: Position, grid: Grid): boolean {
-        return (
-            isInBoardBounds(pos,grid.board.length) &&
-            grid.board[pos.x][pos.y].tile === TileTypes.ICE
-        );
+        return isInBoardBounds(pos, grid.board.length) && grid.board[pos.x][pos.y].tile === TileTypes.ICE;
     }
-    
+
     private setPlayerPosition(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, position: Position) {
         const updatedPlayer = { ...player, position };
         this.updateGridCell(gridSubject, position, updatedPlayer);
@@ -107,7 +103,7 @@ export class PlayerMovementService {
 
     private findPaths(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, target?: Position): PathfindingResult {
         const grid = gridSubject.getValue();
-        const speed = player.stats?.speed; 
+        const speed = player.stats?.speed;
         const queue: QueueItem[] = [];
         const costs: Map<string, number> = new Map();
         const visited = new Set<string>();

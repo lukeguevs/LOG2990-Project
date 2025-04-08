@@ -82,9 +82,7 @@ export class DescriptionComponent implements OnInit {
             throw new Error();
         }
         await firstValueFrom(
-            this.gameObject._id
-              ? this.editorService.updateGame(this.gameObject)
-              : this.editorService.validateAndAddMap(this.gameObject)
+            this._gameObject._id ? this.editorService.updateGame(this.gameObject) : this.editorService.validateAndAddMap(this.gameObject),
         );
     }
     private removeExtraSpaces(input: string): string {

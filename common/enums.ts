@@ -1,6 +1,6 @@
 export enum VirtualPlayerTypes {
     DEFENSIVE = 'Défensif',
-    AGRESSIVE = 'Aggressif',
+    AGGRESSIVE = 'Aggressif',
 }
 
 export enum ItemCounts {

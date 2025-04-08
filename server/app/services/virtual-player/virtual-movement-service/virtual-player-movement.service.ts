@@ -1,4 +1,3 @@
-import { ITEM_INFO, MILLISECOND_MULTIPLIER, PathSeek, TAKE_ITEM_DELAY, VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
 import { MOVEMENT_DELAY, TILE_COST } from '@common/constants';
 import { ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
@@ -12,6 +11,8 @@ import { createItem, getBestPath } from '@common/shared-utils';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
+import { PathSeek, VirtualPath } from '@app/interfaces/virtual-player-interfaces';
+import { ITEM_INFO, MILLISECOND_MULTIPLIER, TAKE_ITEM_DELAY } from '@app/constants/virtual-player-consts';
 
 @Injectable()
 export class VirtualMovementService implements OnModuleInit {

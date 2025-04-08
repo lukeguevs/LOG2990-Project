@@ -55,7 +55,7 @@ describe('BoardServiceEndToEnd', () => {
     });
 
     afterAll(async () => {
-        if(connection){
+        if (connection) {
             await connection.close();
         }
         await mongoServer.stop({ doCleanup: true });

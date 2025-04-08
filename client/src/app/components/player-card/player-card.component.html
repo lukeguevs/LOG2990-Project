@@ -1,6 +1,6 @@
 <div class="player-card" [ngClass]="{'highlight-player': isCurrentUser()}">
     <img class="player-icon
-    {{ player.type === virtualPlayerTypes.AGRESSIVE ? 'bot-agressive' :
+    {{ player.type === virtualPlayerTypes.AGGRESSIVE ? 'bot-aggressive' :
        player.type === virtualPlayerTypes.DEFENSIVE ? 'bot-defensive' : '' }}"
      src="assets/waiting_view/{{ player.type ? 'bot' : (player.isHost ? 'crown' : 'player') }}.png"
      draggable="false"

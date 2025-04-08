@@ -14,7 +14,7 @@
     </div>
     <div class="input-container">
         <input id="placeholder" type="text" [(ngModel)]="messageText" (keydown.enter)="sendMessage(messageText)"
-            placeholder="Écrivez votre message" maxlength="200">
+            placeholder="Écrivez votre message" maxlength="200" autocomplete="off">
         <img src="../../../assets/images/arrow.png" alt="Send" id="send" (click)="sendMessage(messageText)"
             class="button-image"
             draggable="false"/>

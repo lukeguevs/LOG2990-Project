@@ -20,11 +20,11 @@ import { Game } from './types';
     }
 
     export const UPDATED_PLAYER_STATS = {
-        ...PLAYER_STATS, 
-        nCombats: 2,   
+        ...PLAYER_STATS,
+        nCombats: 2,
     };
 
-    export const GLOBAL_STATS = {    
+    export const GLOBAL_STATS = {
         duration: 0,
         totalTurns: 0,
         tilesVisited: [],
@@ -262,6 +262,8 @@ export const MOCK_PLAYERS: Player[] = [
       defense: 5,
       maxSpeed: 20,
     },
+      inventory: [],
+      seekResult: { hasOpenedDoor: undefined, hasActionsLeft: true },
     victories: 5,
     position: { x: 0, y: 0 },
     lastDirection: Directions.RIGHT,
@@ -272,6 +274,7 @@ export const MOCK_PLAYERS: Player[] = [
     isHost: false,
     name: 'Player 2',
     avatar: 'Golden Punch',
+       seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined as unknown as boolean},
     stats: {
       life: 80,
       speed: 12,
@@ -279,6 +282,7 @@ export const MOCK_PLAYERS: Player[] = [
       defense: 8,
       maxSpeed: 25,
     },
+      inventory: [],
     victories: 5,
     position: { x: 1, y: 1 },
     lastDirection: Directions.RIGHT,
@@ -296,6 +300,8 @@ export const MOCK_PLAYERS: Player[] = [
         defense: 6,
         maxSpeed: 22,
     },
+      inventory: [],
+       seekResult: { hasOpenedDoor: undefined, hasActionsLeft: undefined as unknown as boolean},
     victories: 3,
     position: { x: 2, y: 2 },
     lastDirection: Directions.LEFT,

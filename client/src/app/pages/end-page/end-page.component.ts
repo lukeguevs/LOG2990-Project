@@ -38,6 +38,10 @@ export class EndPageComponent implements OnInit, OnDestroy {
         localStorage.removeItem('gameStats');
     }
 
+    isCurrentUser(player: Player) {
+        return player.id === this.playerService.player.id;
+    }
+
     playNewGame() {
         this.playerService.quitGame();
         this.router.navigate(['/game-creation']);

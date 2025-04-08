@@ -245,27 +245,23 @@ describe('BoardController', () => {
 
     it('should prevent race conditions when multiple requests arrive', async () => {
         const game = getValidFakeGame('Classic');
-        
+
         startGameService.placePlayersOnStartingPoints.mockResolvedValue(game);
-        const res1 = { 
-            status: jest.fn().mockReturnThis(), 
+        const res1 = {
+            status: jest.fn().mockReturnThis(),
             json: jest.fn().mockReturnThis(),
-            send: jest.fn().mockReturnThis() 
+            send: jest.fn().mockReturnThis(),
         } as unknown as Response;
-        
-        const res2 = { 
-            status: jest.fn().mockReturnThis(), 
+
+        const res2 = {
+            status: jest.fn().mockReturnThis(),
             json: jest.fn().mockReturnThis(),
-            send: jest.fn().mockReturnThis()
+            send: jest.fn().mockReturnThis(),
         } as unknown as Response;
-    
-        await Promise.all([
-            controller.startGame(FAKE_ROOM_ID, res1), 
-            controller.startGame(FAKE_ROOM_ID, res2)
-        ]);
-        
+
+        await Promise.all([controller.startGame(FAKE_ROOM_ID, res1), controller.startGame(FAKE_ROOM_ID, res2)]);
+
         expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(1);
-        
     });
 
     const FAKE_ROOM_ID = 'room123';

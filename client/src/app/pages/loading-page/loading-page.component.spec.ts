@@ -149,8 +149,8 @@ describe('LoadingPageComponent', () => {
     it('should add a virtual player when choosing type', () => {
         component.players = [];
         component.maxPlayers = MAX_PLAYERS_4;
-        component.onChooseVirtualPlayerType(VirtualPlayerTypes.AGRESSIVE as VirtualPlayerTypes);
-        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.AGRESSIVE);
+        component.onChooseVirtualPlayerType(VirtualPlayerTypes.AGGRESSIVE as VirtualPlayerTypes);
+        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.AGGRESSIVE);
     });
 
     it('should call playerService.quitGame() when leaveGame() is called', () => {

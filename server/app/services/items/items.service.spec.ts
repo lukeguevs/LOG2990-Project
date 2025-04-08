@@ -11,16 +11,17 @@ describe('ItemService', () => {
         id: 'player1',
         inventory: [],
         stats: { life: 10, attack: 5, defense: 5 },
-        ...overrides
+        ...overrides,
     });
 
     const mockRoom = {
-        players: [mockPlayer()]
+        players: [mockPlayer()],
     };
 
     beforeEach(() => {
         mockGameRoomService = {
-            rooms: new Map<string, any>([['room1', mockRoom]])
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            rooms: new Map<string, any>([['room1', mockRoom]]),
         };
         itemService = new ItemService(mockGameRoomService as GameRoomService);
     });
@@ -30,7 +31,9 @@ describe('ItemService', () => {
             const player = mockRoom.players[0];
             player.inventory = [{ id: ItemId.ITEM_1 }];
             itemService.applyAttributesBuffs('room1', 'player1');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.life).toBe(12);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.defense).toBe(4);
         });
 
@@ -39,7 +42,9 @@ describe('ItemService', () => {
             player.stats = { life: 10, attack: 5, defense: 5 };
             player.inventory = [{ id: ItemId.ITEM_3 }];
             itemService.applyAttributesBuffs('room1', 'player1');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.defense).toBe(7);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.attack).toBe(4);
         });
 
@@ -93,7 +98,7 @@ describe('ItemService', () => {
             player.inventory = [{ id: ItemId.ITEM_6 }];
             const result = itemService.applyDiceEffect('room1', 'player1', 2);
             expect(typeof result).toBe('number');
-            expect(result).toBeGreaterThanOrEqual(1); 
+            expect(result).toBeGreaterThanOrEqual(1);
             expect(result).toBeLessThanOrEqual(2);
         });
 

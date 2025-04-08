@@ -7,11 +7,12 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { HttpMessage } from '@common/http-message';
-import { RoomData, SocketResponse } from '@common/interfaces';
+import { Item, RoomData, SocketResponse } from '@common/interfaces';
 import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
 import { MAX_PLAYERS_2, MAX_PLAYERS_4, MOCK_PLAYERS } from '@common/constants.spec';
+import { MAX_INVENTORY_SIZE } from '@common/constants';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -268,5 +269,157 @@ describe('PlayerService', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (service as any)._avatar = '123';
         expect(service.avatar).toBe('123');
+    });
+
+    describe('PlayerService inventory management', () => {    
+        it('should expose inventory as observable', (done) => {
+            const testItems: Item[] = [
+                { id: '1', image: 'img1', tooltip: 'Tooltip 1' },
+                { id: '2', image: 'img2', tooltip: 'Tooltip 2', selected: true, uniqueId: 'uniq-2' },
+            ];
+        
+            service.inventory$.subscribe({
+                next: (items) => {
+                    if (items.length > 0) {
+                        expect(items).toEqual(testItems);
+                        done();
+                    }
+                },
+                error: done.fail
+            });
+        
+            service.updateInventory(testItems);
+        });
+    
+        it('should update inventory and notify subscribers', () => {
+            const initialItems: Item[] = [{ id: '1', image: 'img1', tooltip: 'Tooltip 1' }];
+            const newItems: Item[] = [
+                { id: '1', image: 'img1', tooltip: 'Tooltip 1' },
+                { id: '2', image: 'img2', tooltip: 'Tooltip 2', selected: true },
+            ];
+    
+            let receivedItems: Item[] = [];
+            service.inventory$.subscribe(items => {
+                receivedItems = items;
+            });
+    
+            service.updateInventory(initialItems);
+            expect(receivedItems).toEqual(initialItems);
+    
+            service.updateInventory(newItems);
+            expect(receivedItems).toEqual(newItems);
+        });
+    
+        it('should check if item can be added to inventory', () => {
+            expect(service.canAddToInventory()).toBeTrue();
+    
+            service.player.inventory = Array(MAX_INVENTORY_SIZE - 1).fill({ id: '1', image: 'img', tooltip: 'tip' } as Item);
+            expect(service.canAddToInventory()).toBeTrue();
+    
+            service.player.inventory = Array(MAX_INVENTORY_SIZE).fill({ id: '1', image: 'img', tooltip: 'tip' } as Item);
+            expect(service.canAddToInventory()).toBeFalse();
+        });
+    
+        it('should add item to inventory', () => {
+            const initialItem: Item = { id: '1', image: 'img1', tooltip: 'Tooltip 1' };
+            const newItem: Item = { id: '2', image: 'img2', tooltip: 'Tooltip 2', uniqueId: 'uniq-2' };
+    
+            service.player.inventory = [initialItem];
+            service.addItemToInventory(newItem);
+    
+            expect(service.player.inventory).toEqual([initialItem, newItem]);
+        });
+    
+        it('should remove item from inventory by id', () => {
+            const item1: Item = { id: '1', image: 'img1', tooltip: 'Tooltip 1' };
+            const item2: Item = { id: '2', image: 'img2', tooltip: 'Tooltip 2', uniqueId: 'uniq-2' };
+            
+            service.player.inventory = [item1, item2];
+            service.removeItemFromInventory(item1);
+    
+            expect(service.player.inventory).toEqual([item2]);
+        });
+    
+        it('should handle removing non-existent item', () => {
+            const item1: Item = { id: '1', image: 'img1', tooltip: 'Tooltip 1' };
+            const item2: Item = { id: '2', image: 'img2', tooltip: 'Tooltip 2' };
+            const nonExistentItem: Item = { id: '3', image: 'img3', tooltip: 'Tooltip 3' };
+            
+            service.player.inventory = [item1, item2];
+            service.removeItemFromInventory(nonExistentItem);
+    
+            expect(service.player.inventory).toEqual([item1, item2]);
+        });
+    
+        it('should clear inventory on reset', () => {
+            const item1: Item = { id: '1', image: 'img1', tooltip: 'Tooltip 1', selected: true };
+            const item2: Item = { id: '2', image: 'img2', tooltip: 'Tooltip 2', uniqueId: 'uniq-2' };
+            
+            service.player.inventory = [item1, item2];
+            service['reset']();
+    
+            expect(service.player.inventory).toEqual([]);
+        });
+    
+        it('should maintain item selection state when updating inventory', () => {
+            const items: Item[] = [
+                { id: '1', image: 'img1', tooltip: 'Tooltip 1', selected: true },
+                { id: '2', image: 'img2', tooltip: 'Tooltip 2' },
+            ];
+    
+            service.updateInventory(items);
+            expect(service.player.inventory?.[0].selected).toBeTrue();
+            expect(service.player.inventory?.[1].selected).toBeFalsy();
+        });
+    
+        it('should handle items with uniqueId when updating inventory', () => {
+            const items: Item[] = [
+                { id: '1', image: 'img1', tooltip: 'Tooltip 1', uniqueId: 'uniq-1' },
+                { id: '2', image: 'img2', tooltip: 'Tooltip 2' },
+            ];
+    
+            service.updateInventory(items);
+            expect(service.player.inventory?.[0].uniqueId).toBe('uniq-1');
+            expect(service.player.inventory?.[1].uniqueId).toBeUndefined();
+        });
+    });
+
+    describe('Inventory Edge Cases', () => {
+        let testItem1: Item;
+        let testItem2: Item;
+
+        beforeEach(() => {
+            testItem1 = { id: '1', image: 'img1', tooltip: 'Tooltip 1' };
+            testItem2 = { id: '2', image: 'img2', tooltip: 'Tooltip 2' };
+        });
+
+        it('should initialize inventory when adding item to null inventory', () => {
+            service.player.inventory = undefined;
+            
+            service.addItemToInventory(testItem1);
+            
+            expect(service.player.inventory).toBeDefined();
+            expect(service.player.inventory!.length).toBe(1);
+            expect(service.player.inventory?.[0]).toEqual(jasmine.objectContaining(testItem1));
+        });
+    
+        it('should handle removeItemFromInventory when inventory is null', () => {
+            service.player.inventory = undefined;
+                        
+            expect(() => service.removeItemFromInventory(testItem1)).not.toThrow();
+            expect(service.player.inventory).toBeUndefined();
+        });
+    
+        it('should maintain inventory reference when adding items', () => {
+            service.player.inventory = undefined;
+            
+            service.addItemToInventory(testItem1);
+            const initialInventory = service.player.inventory;
+            
+            service.addItemToInventory(testItem2);
+            
+            expect(service.player.inventory).toEqual(initialInventory);
+            expect(service.player.inventory!.length).toBe(2);
+        });
     });
 });

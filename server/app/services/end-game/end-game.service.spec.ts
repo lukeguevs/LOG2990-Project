@@ -1,137 +1,298 @@
-import {
-  DEFAULT_ROOM_MOCK,
-  GAME_DATA,
-  GLOBAL_STATS,
-  ITEMS,
-  PLAYER_1,
-  PLAYER_2,
-  PLAYER_3,
-  PLAYER_4,
-  PLAYER_STATS,
-  UPDATED_PLAYER_STATS
-} from '@common/constants.spec';
-import { TileTypes } from '@common/enums';
+import { Test, TestingModule } from '@nestjs/testing';
 import { EndGameService } from './end-game.service';
+import { TileTypes } from '@common/enums';
+import { Grid, Player, RoomData } from '@common/interfaces';
+import { Position } from '@common/types';
 
 describe('EndGameService', () => {
-  let service: EndGameService;
+    let service: EndGameService;
 
-  beforeEach(() => {
-    service = new EndGameService();
-  });
+    beforeEach(async () => {
+        const module: TestingModule = await Test.createTestingModule({
+            providers: [EndGameService],
+        }).compile();
 
-  describe('setGlobalStats', () => {
-    it('should calculate doorsUsedPercent correctly', () => {
-      const room = {
-        ...DEFAULT_ROOM_MOCK, globalStats: { ...GLOBAL_STATS, doorsUsed: [{x:0,y:0}, {x:1,y:0}, {x:2,y:0} ], 
-        map: { ...DEFAULT_ROOM_MOCK.map, 
-        board: [[{ tile: TileTypes.DOOR, item: { name: '', description: '' } },
-                { tile: TileTypes.OPENED_DOOR, item: { name: '', description: '' } },
-                { tile: TileTypes.DOOR, item: { name: '', description: '' } }, ]] }, } };
-        service.setGlobalStats(room);
-        expect(room.globalStats.doorsUsedPercent).toBeGreaterThanOrEqual(0);
+        service = module.get<EndGameService>(EndGameService);
     });
 
-    it('should not calculate doorsUsedPercent when no doors exist', () => {
-      const room = { 
-        ...DEFAULT_ROOM_MOCK, 
-        map: { ...DEFAULT_ROOM_MOCK.map, board: [[{ tile: TileTypes.DEFAULT, item: null }]] },
-        globalStats: { ...GLOBAL_STATS }
-      };
-      service.setGlobalStats(room);
-      expect(room.globalStats.doorsUsedPercent).toEqual(0);
+    it('should be defined', () => {
+        expect(service).toBeDefined();
     });
 
-    it('should set duration when startTime exists', () => {
-      const startTime = new Date();
-      const room = { ...DEFAULT_ROOM_MOCK, startTime, globalStats: { ...GLOBAL_STATS } };
-      jest.spyOn(Date.prototype, 'getTime').mockReturnValueOnce(startTime.getTime() + 5000);
-      service.setGlobalStats(room);
-      expect(room.globalStats.duration).toBe(5000);
-    });
-  });
+    describe('setGlobalStats', () => {
+        it('should calculate doorsUsedPercent when there are doors', () => {
+            const room: RoomData = {
+                map: {
+                    board: [
+                        [{ tile: TileTypes.DOOR }, { tile: TileTypes.OPENED_DOOR }],
+                        [{ tile: TileTypes.WALL }, { tile: TileTypes.DOOR }],
+                    ],
+                },
+                globalStats: {
+                    doorsUsed: [{ x: 0, y: 0 }],
+                    doorsUsedPercent: 0,
+                    duration: 0,
+                    tilesVisited: [],
+                    tilesVisitedPercentage: 0,
+                },
+            } as RoomData;
 
-  describe('setTilesVisitedPercentage', () => {
-    it('should update stats for new tile visit', () => {
-      const room = { ...DEFAULT_ROOM_MOCK, globalStats: { ...GLOBAL_STATS } };
-      const player = { ...PLAYER_1, playerStats: { ...PLAYER_STATS } };
-      const position = { x: 0, y: 0 };
-      
-      service.setTilesVisitedPercentage(room, player, position);
-      
-      expect(player.playerStats.tilesVisited).toContainEqual(position);
-      expect(room.globalStats.tilesVisited).toContainEqual(position);
-      expect(player.playerStats.tilesVisitedPercentage).toBeGreaterThan(0);
-    });
+            service.setGlobalStats(room);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(room.globalStats.doorsUsedPercent).toBeCloseTo(33.33);
+        });
 
-    it('should not duplicate visits to same tile', () => {
-      const room = { ...DEFAULT_ROOM_MOCK, globalStats: { ...GLOBAL_STATS, tilesVisited: [{x:0,y:0}] } };
-      const player = { ...PLAYER_1, playerStats: { ...UPDATED_PLAYER_STATS, tilesVisited: [{x:0,y:0}] } };
-      const position = { x: 0, y: 0 };
-      
-      service.setTilesVisitedPercentage(room, player, position);
-      
-      expect(player.playerStats.tilesVisited.length).toBe(1);
-      expect(room.globalStats.tilesVisited.length).toBe(1);
-    });
-  });
+        it('should not calculate doorsUsedPercent when there are no doors', () => {
+            const room: RoomData = {
+                map: {
+                    board: [
+                        [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DEFAULT }],
+                        [{ tile: TileTypes.WALL }, { tile: TileTypes.DEFAULT }],
+                    ],
+                },
+                globalStats: {
+                    doorsUsed: [],
+                    doorsUsedPercent: 0,
+                    duration: 0,
+                    tilesVisited: [],
+                    tilesVisitedPercentage: 0,
+                },
+            } as RoomData;
 
-  describe('getDuration', () => {
-    it('should return correct duration', () => {
-      const startTime = new Date();
-      const room = { ...DEFAULT_ROOM_MOCK, startTime };
-      jest.spyOn(Date.prototype, 'getTime')
-        .mockReturnValueOnce(startTime.getTime())
-        .mockReturnValueOnce(startTime.getTime() + 1000);
-      
-      expect(service.getDuration(room)).toBe(1000);
-    });
+            service.setGlobalStats(room);
+            expect(room.globalStats.doorsUsedPercent).toBe(0);
+        });
 
-    it('should return 0 when no startTime', () => {
-      const room = { ...DEFAULT_ROOM_MOCK };
-      expect(service.getDuration(room)).toBe(0);
-    });
-  });
+        it('should set duration when startTime is defined', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            const startTime = new Date(Date.now() - 1000);
+            const room: RoomData = {
+                startTime,
+                map: { board: [] },
+                globalStats: {
+                    doorsUsed: [],
+                    doorsUsedPercent: 0,
+                    duration: 0,
+                    tilesVisited: [],
+                    tilesVisitedPercentage: 0,
+                },
+            } as RoomData;
 
-  describe('private methods', () => {
-    it('getTotalValidTiles should count non-wall tiles', () => {
-      const grid = GAME_DATA;
-      const count = (service as any)['getTotalValidTiles'](grid);
-      expect(count).toBeGreaterThan(0);
-    });
+            service.setGlobalStats(room);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(room.globalStats.duration).toBeGreaterThanOrEqual(1000);
+        });
 
-    it('findTotalDoors should count door tiles', () => {
-      const grid = DEFAULT_ROOM_MOCK.map;
-      const count = (service as any)['findTotalDoors'](grid);
-      expect(count).toBeDefined();
-    });
-  });
+        it('should set duration to 0 when startTime is undefined', () => {
+            const room: RoomData = {
+                map: { board: [] },
+                globalStats: {
+                    doorsUsed: [],
+                    doorsUsedPercent: 0,
+                    duration: 0,
+                    tilesVisited: [],
+                    tilesVisitedPercentage: 0,
+                },
+            } as RoomData;
 
-  describe('edge cases', () => {
-
-    it('should handle undefined player in setTilesVisitedPercentage', () => {
-      expect(() => service.setTilesVisitedPercentage(DEFAULT_ROOM_MOCK, undefined, {x:0,y:0})).not.toThrow();
-    });
-
-    it('should handle empty grid in private methods', () => {
-      expect((service as any)['getTotalValidTiles']({board:[]})).toBe(0);
-      expect((service as any)['findTotalDoors']({board:[]})).toBe(0);
-    });
-  });
-
-  describe('player interactions', () => {
-    it('should handle player with max escape attempts', () => {
-      const room = { ...DEFAULT_ROOM_MOCK, players: [PLAYER_4] };
-      expect(room.players[0].escapeAttempts).toBe(0);
+            service.setGlobalStats(room);
+            expect(room.globalStats.duration).toBe(0);
+        });
     });
 
-    it('should handle player with items', () => {
-      expect(PLAYER_1.inventory.length).toBe(ITEMS.length);
+    describe('setTilesVisitedPercentage', () => {
+        it('should update player and global stats when visiting new tile', () => {
+            const room: RoomData = {
+                map: {
+                    board: [
+                        [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DEFAULT }],
+                        [{ tile: TileTypes.WALL }, { tile: TileTypes.DEFAULT }],
+                    ],
+                },
+                globalStats: {
+                    tilesVisited: [],
+                    tilesVisitedPercentage: 0,
+                    doorsUsed: [],
+                    doorsUsedPercent: 0,
+                    duration: 0,
+                },
+            } as RoomData;
+
+            const player: Player = {
+                playerStats: {
+                    tilesVisited: [],
+                    tilesVisitedPercentage: 0,
+                },
+            } as Player;
+
+            const position: Position = { x: 0, y: 0 };
+
+            service.setTilesVisitedPercentage(room, player, position);
+
+            expect(player.playerStats.tilesVisited.length).toBe(1);
+            expect(room.globalStats.tilesVisited.length).toBe(1);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(player.playerStats.tilesVisitedPercentage).toBeCloseTo(33.33);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(room.globalStats.tilesVisitedPercentage).toBeCloseTo(33.33);
+        });
+
+        it('should not update stats when visiting already visited tile', () => {
+            const room: RoomData = {
+                map: {
+                    board: [
+                        [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DEFAULT }],
+                        [{ tile: TileTypes.WALL }, { tile: TileTypes.DEFAULT }],
+                    ],
+                },
+                globalStats: {
+                    tilesVisited: [{ x: 0, y: 0 }],
+                    tilesVisitedPercentage: 33.33,
+                    doorsUsed: [],
+                    doorsUsedPercent: 0,
+                    duration: 0,
+                },
+            } as RoomData;
+
+            const player: Player = {
+                playerStats: {
+                    tilesVisited: [{ x: 0, y: 0 }],
+                    tilesVisitedPercentage: 33.33,
+                },
+            } as Player;
+
+            const position: Position = { x: 0, y: 0 };
+
+            service.setTilesVisitedPercentage(room, player, position);
+
+            expect(player.playerStats.tilesVisited.length).toBe(1);
+            expect(room.globalStats.tilesVisited.length).toBe(1);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(player.playerStats.tilesVisitedPercentage).toBe(33.33);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(room.globalStats.tilesVisitedPercentage).toBe(33.33);
+        });
+
+        it('should do nothing when room or player is undefined', () => {
+            const position: Position = { x: 0, y: 0 };
+
+            expect(() => service.setTilesVisitedPercentage(undefined, {} as Player, position)).not.toThrow();
+
+            expect(() => service.setTilesVisitedPercentage({ map: { board: [] } } as RoomData, undefined, position)).not.toThrow();
+        });
     });
 
-    it('should handle multiple players correctly', () => {
-      const room = { ...DEFAULT_ROOM_MOCK, players: [PLAYER_1, PLAYER_2, PLAYER_3] };
-      expect(room.players.length).toBe(3);
+    describe('getDuration', () => {
+        it('should return correct duration when startTime is defined', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            const startTime = new Date(Date.now() - 1000);
+            const room: RoomData = {
+                startTime,
+                map: { board: [] },
+            } as RoomData;
+
+            const duration = service.getDuration(room);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(duration).toBeGreaterThanOrEqual(1000);
+        });
+
+        it('should return 0 when startTime is undefined', () => {
+            const room: RoomData = {
+                map: { board: [] },
+            } as RoomData;
+            const duration = service.getDuration(room);
+            expect(duration).toBe(0);
+        });
+
+        it('should return 0 when room is undefined', () => {
+            const duration = service.getDuration(undefined);
+            expect(duration).toBe(0);
+        });
     });
-  });
+
+    describe('getTotalValidTiles', () => {
+        it('should count all non-wall tiles', () => {
+            const grid = {
+                board: [
+                    [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DOOR }],
+                    [{ tile: TileTypes.WALL }, { tile: TileTypes.OPENED_DOOR }],
+                ],
+            } as Grid;
+
+            const count = service['getTotalValidTiles'](grid);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(count).toBe(3);
+        });
+
+        it('should return 0 for empty grid', () => {
+            const grid = { board: [] } as Grid;
+            const count = service['getTotalValidTiles'](grid);
+            expect(count).toBe(0);
+        });
+    });
+
+    describe('findTotalDoors', () => {
+        it('should count all door and opened door tiles', () => {
+            const grid = {
+                board: [
+                    [{ tile: TileTypes.DOOR }, { tile: TileTypes.DEFAULT }],
+                    [{ tile: TileTypes.OPENED_DOOR }, { tile: TileTypes.WALL }],
+                ],
+            } as Grid;
+
+            const count = service['findTotalDoors'](grid);
+            expect(count).toBe(2);
+        });
+
+        it('should return 0 when there are no doors', () => {
+            const grid = {
+                board: [
+                    [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DEFAULT }],
+                    [{ tile: TileTypes.WALL }, { tile: TileTypes.DEFAULT }],
+                ],
+            } as Grid;
+
+            const count = service['findTotalDoors'](grid);
+            expect(count).toBe(0);
+        });
+
+        it('should return 0 for empty grid', () => {
+            const grid = { board: [] } as Grid;
+            const count = service['findTotalDoors'](grid);
+            expect(count).toBe(0);
+        });
+
+        it('should return 0 when board is undefined', () => {
+            const grid = {} as Grid;
+            const count = service['findTotalDoors'](grid);
+            expect(count).toBe(0);
+        });
+    });
+
+    describe('getTotalValidTiles', () => {
+        it('should count all non-wall tiles', () => {
+            const grid = {
+                board: [
+                    [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DOOR }],
+                    [{ tile: TileTypes.WALL }, { tile: TileTypes.OPENED_DOOR }],
+                ],
+            } as Grid;
+
+            const count = service['getTotalValidTiles'](grid);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(count).toBe(3);
+        });
+
+        it('should return 0 for empty grid', () => {
+            const grid = { board: [] } as Grid;
+            const count = service['getTotalValidTiles'](grid);
+            expect(count).toBe(0);
+        });
+
+        it('should return 0 when board is undefined', () => {
+            const grid = {} as Grid;
+            const count = service['getTotalValidTiles'](grid);
+            expect(count).toBe(0);
+        });
+    });
 });

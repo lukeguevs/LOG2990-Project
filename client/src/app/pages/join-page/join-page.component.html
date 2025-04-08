@@ -18,7 +18,8 @@
                    pattern="[0-9]{4}"
                    maxlength="4"
                    placeholder="Code à 4 chiffres"
-                   #roomCodeInput="ngModel">
+                   #roomCodeInput="ngModel"
+                   autocomplete="off">
         </div>
         <button class='button' [class.disabled-button]="!isValidCode()" type="submit" [disabled]="!isValidCode()">Rejoindre la salle</button>
     </form>

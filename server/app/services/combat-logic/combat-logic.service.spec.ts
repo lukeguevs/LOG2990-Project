@@ -9,7 +9,7 @@ import { Actions, CombatResults, TileTypes, VirtualPlayerTypes } from '@common/e
 import { GameState, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { cloneDeep } from 'lodash';
-import { ItemService } from '../items/items.service';
+import { ItemService } from '@app/services/items/items.service';
 
 describe('CombatService', () => {
     let combatService: CombatService;
@@ -20,12 +20,12 @@ describe('CombatService', () => {
     let defender: Player;
 
     const mockItemService = {
-        applyAttributesBuffs: jest.fn().mockImplementation(() => {}), 
-        applyPoison: jest.fn().mockReturnValue(false), 
-        applyDagger: jest.fn().mockReturnValue(false), 
-        applyDiceEffect: jest.fn().mockReturnValue(null), 
-        applyRevive: jest.fn().mockReturnValue(false), 
-      };
+        applyAttributesBuffs: jest.fn().mockImplementation(() => {}),
+        applyPoison: jest.fn().mockReturnValue(false),
+        applyDagger: jest.fn().mockReturnValue(false),
+        applyDiceEffect: jest.fn().mockReturnValue(null),
+        applyRevive: jest.fn().mockReturnValue(false),
+    };
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -46,7 +46,7 @@ describe('CombatService', () => {
                     useValue: {
                         combatAnswer: jest.fn(),
                     }
-                }, 
+                },
                 {
                     provide: ItemService,
                     useValue: mockItemService
@@ -673,7 +673,7 @@ describe('CombatService', () => {
             gameRoomService.rooms.set(ROOM_ID, {
                 ...room,
                 gameState: {
-                    combat: 
+                    combat:
                     {
                         attacker: 'player1',
                         defender: 'player2',
@@ -712,7 +712,7 @@ describe('CombatService', () => {
                     players: [occupiedPlayer, PLAYER_2],
                 },
             });
-        
+
             const result = combatService.findNextPlayerPosition(newStartingPosition, ROOM_ID);
             expect(result).not.toEqual(newStartingPosition);
         });
