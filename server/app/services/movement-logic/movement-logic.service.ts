@@ -39,8 +39,7 @@ export class MovementService {
 
         while (queue.length > 0) {
             const current = getNextTile(queue);
-            if (!current)
-                break;
+            if (!current) break;
 
             const { position, cost, path, turns, lastDirection } = current;
 
@@ -122,5 +121,4 @@ export class MovementService {
         const cell = grid.board[position.x][position.y];
         return cell.tile !== TileTypes.WALL && (!cell.player || cell.player.id === player.id);
     }
-    
 }

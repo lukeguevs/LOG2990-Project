@@ -55,12 +55,12 @@ describe('CombatService', () => {
                     provide: VirtualPlayerService,
                     useValue: {
                         combatAnswer: jest.fn(),
-                    }
+                    },
                 },
                 {
                     provide: ItemService,
-                    useValue: mockItemService
-                }
+                    useValue: mockItemService,
+                },
             ],
         }).compile();
 
@@ -94,14 +94,14 @@ describe('CombatService', () => {
                 expect(result.message).toBe(CombatResults.COMBAT_STARTED);
                 expect(result.gameState.players).toEqual([
                     expect.objectContaining({
-                      ...PLAYER_1,
-                      playerStats: UPDATED_PLAYER_STATS
+                        ...PLAYER_1,
+                        playerStats: UPDATED_PLAYER_STATS,
                     }),
                     expect.objectContaining({
-                      ...PLAYER_2,
-                      playerStats: UPDATED_PLAYER_STATS
-                    })
-                  ]);
+                        ...PLAYER_2,
+                        playerStats: UPDATED_PLAYER_STATS,
+                    }),
+                ]);
             } else {
                 fail('Expected result to have gameState property');
             }
@@ -170,7 +170,7 @@ describe('CombatService', () => {
 
         it('should handle attack and defeat the defender', () => {
             const weakPlayer = { ...PLAYER_2, stats: { ...PLAYER_2.stats, life: 1, defense: 1 } };
-            const strongPlayer =  { ...PLAYER_1, stats: { ...PLAYER_1.stats, attack: 6 } };
+            const strongPlayer = { ...PLAYER_1, stats: { ...PLAYER_1.stats, attack: 6 } };
             gameRoomService.rooms.set(ROOM_ID, {
                 ...NON_DEBUG_ROOM,
                 gameState: {
@@ -282,7 +282,7 @@ describe('CombatService', () => {
 
     describe('isIce', () => {
         it('should not apply ice debuff if player is not on ice tile', () => {
-            const player1 = {...PLAYER_1, position: {x:0,y:1}};
+            const player1 = { ...PLAYER_1, position: { x: 0, y: 1 } };
             const player2 = cloneDeep(PLAYER_2);
             const room = cloneDeep(NON_DEBUG_ROOM);
             gameRoomService.rooms.set(ROOM_ID, {
@@ -291,7 +291,12 @@ describe('CombatService', () => {
                     players: [player1, player2],
                 },
                 map: {
-                    board: [[{ tile: TileTypes.ICE, player: player2, item: { name: '', description: '' } },{ tile: TileTypes.DEFAULT, player: player1, item: { name: '', description: '' } }]],
+                    board: [
+                        [
+                            { tile: TileTypes.ICE, player: player2, item: { name: '', description: '' } },
+                            { tile: TileTypes.DEFAULT, player: player1, item: { name: '', description: '' } },
+                        ],
+                    ],
                     name: 'test',
                     description: 'test',
                     imagePayload: 'test',
@@ -481,15 +486,14 @@ describe('CombatService', () => {
             gameRoomService.rooms.set(ROOM_ID, {
                 ...room,
                 gameState: {
-                    combat:
-                    {
+                    combat: {
                         attacker: 'player1',
                         defender: 'player2',
                         turn: 'player1',
                         initialStats: {
                             attacker: { ...playerWithIce.stats },
                             defender: { ...PLAYER_2.stats },
-                            }
+                        },
                     },
                     players: [playerWithIce, PLAYER_2],
                 },
@@ -512,10 +516,10 @@ describe('CombatService', () => {
 
         it('should return a new position if the starting position is occupied', () => {
             const newStartingPosition = { x: 1, y: 1 };
-            const occupiedPlayer = { ...PLAYER_1, position: {x:1,y:1} };
+            const occupiedPlayer = { ...PLAYER_1, position: { x: 1, y: 1 } };
             gameRoomService.rooms.set(ROOM_ID, {
                 ...DEFAULT_ROOM_MOCK,
-                players:[occupiedPlayer,PLAYER_2],
+                players: [occupiedPlayer, PLAYER_2],
                 gameState: {
                     players: [occupiedPlayer, PLAYER_2],
                 },
@@ -534,8 +538,8 @@ describe('CombatService', () => {
             const newStartingPosition = { x: 0, y: 0 };
             const room = cloneDeep(DEFAULT_ROOM_MOCK);
             room.players.push(PLAYER_1);
-            room.players.push({...PLAYER_3, position:{x:0,y:1}});
-            room.players.push({...PLAYER_5, position:{x:1,y:0}});
+            room.players.push({ ...PLAYER_3, position: { x: 0, y: 1 } });
+            room.players.push({ ...PLAYER_5, position: { x: 1, y: 0 } });
 
             gameRoomService.rooms.set(ROOM_ID, {
                 ...room,

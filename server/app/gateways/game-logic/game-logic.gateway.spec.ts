@@ -5,10 +5,10 @@ import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { Server } from 'socket.io';
-import { CombatResults, Actions, VirtualPlayerTypes } from '@common/enums';
-import { CombatAction, MovePlayer, Player, PlayerAction, SocketPayload, ToggleDoor, Grid, Path, RoomData } from '@common/interfaces';
+import { CombatResults, Actions } from '@common/enums';
+import { CombatAction, Player, PlayerAction, RoomData } from '@common/interfaces';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 import { Logger } from '@nestjs/common';
 
 describe('GameLogicGateway', () => {
@@ -22,17 +22,6 @@ describe('GameLogicGateway', () => {
     const mockPlayer: Player = MOCK_PLAYERS[0];
 
     const mockTargetPlayer: Player = MOCK_PLAYERS[1];
-
-    const mockPath: Path = {
-        positions: [
-            { x: 1, y: 0 },
-            { x: 2, y: 0 },
-        ],
-        cost: 10,
-        turns: 1,
-    };
-
-    const mockGrid: Grid = { ...GAME_DATA } as Grid;
 
     beforeEach(async () => {
         mockGameRoomService = {
@@ -102,7 +91,7 @@ describe('GameLogicGateway', () => {
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatInitiated, mockResult);
         });
 
-        it(`should log an error if handlePlayerAction provokes an error`, async () => {
+        it('should log an error if handlePlayerAction provokes an error', async () => {
             const error = new Error('Async combat error');
             mockCombatService.handleStartCombat.mockImplementation(() => {
                 throw error;
@@ -110,9 +99,7 @@ describe('GameLogicGateway', () => {
             await gateway.handlePlayerAction(mockData);
 
             expect(Logger.log).toHaveBeenCalledWith(error);
-        
         });
-
     });
 
     describe('handleCombatAction', () => {
@@ -143,7 +130,7 @@ describe('GameLogicGateway', () => {
             expect(mockGameLogicService.setNextPosition).toHaveBeenCalled();
         });
 
-        it(`should log an error if handlePlayerAction provokes an error`, async () => {
+        it('should log an error if handlePlayerAction provokes an error', async () => {
             const error = new Error('Async combat error');
             mockCombatService.processCombatAction.mockImplementation(() => {
                 throw error;
@@ -174,7 +161,7 @@ describe('GameLogicGateway', () => {
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, expect.anything());
         });
 
-        it(`should not process combat update if gameState is undefined`, async () => {
+        it('should not process combat update if gameState is undefined', async () => {
             mockResult.gameState = undefined;
             mockGameRoomService.rooms.set('room1', {
                 currentTurn: { type: 'human' },
@@ -188,4 +175,3 @@ describe('GameLogicGateway', () => {
         });
     });
 });
-

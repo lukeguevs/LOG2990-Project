@@ -62,25 +62,25 @@ describe('MovementService', () => {
         let grid: Grid;
         let player: Player;
         let target: Position;
-    
+
         beforeEach(() => {
             grid = MOCK_3X3_GRID;
             player = { ...MOCK_PLAYERS[0], stats: { speed: 2, life: 5, attack: 3, defense: 2 } };
             target = { x: 2, y: 2 };
         });
-    
+
         it('should return empty reachable tiles if player position is undefined', () => {
             player.position = undefined;
             const result = service.findPaths(grid, player, target);
             expect(result).toEqual({ reachableTiles: [] });
         });
-    
+
         it('should return reachableTiles even if target is unreachable', () => {
             grid.board[2][2].tile = TileTypes.WALL;
             const result = service.findPaths(grid, player, target);
             expect(result.reachableTiles.length).toBeGreaterThan(0);
         });
-    
+
         it('should return reachableTiles and path when target is reachable', () => {
             player.position = { x: 2, y: 2 };
             const result = service.findPaths(grid, player, target);
@@ -88,7 +88,7 @@ describe('MovementService', () => {
             expect(result.path).toBeDefined();
             expect(result.path?.positions).toContainEqual(target);
         });
-    
+
         it('should not return a path if speed is too low', () => {
             player.stats.speed = 0;
             const result = service.findPaths(grid, player, target);
@@ -100,7 +100,7 @@ describe('MovementService', () => {
             expect(result.reachableTiles.length).toBeGreaterThan(0);
             expect(result.path).toBeUndefined();
         });
-    
+
         it('should handle invalid positions gracefully', () => {
             player.position = { x: -1, y: -1 };
             const result = service.findPaths(grid, player, target);
@@ -117,9 +117,9 @@ describe('MovementService', () => {
         it('should behave as if speed is 0 when player.stats.speed is undefined', () => {
             player.stats = undefined;
             player.position = { x: 1, y: 1 };
-        
+
             const result = service.findPaths(grid, player);
-        
+
             expect(result.path).toBeUndefined();
             expect(result.reachableTiles.length).toBe(0);
         });
@@ -129,12 +129,5 @@ describe('MovementService', () => {
             const result = service.findPaths(grid, player);
             expect(result.reachableTiles.length).toBeGreaterThanOrEqual(0);
         });
-
-        
-
-
-
     });
-    
-
 });

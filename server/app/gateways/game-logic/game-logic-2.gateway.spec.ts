@@ -107,7 +107,7 @@ describe('GameLogicGateway', () => {
             );
         });
 
-        it(`it should log an error if handleDoorTile provokes an error`, async () => {
+        it('it should log an error if handleDoorTile provokes an error', async () => {
             const error = new Error('Async combat error');
             jest.spyOn(mockGameRoomService.rooms, 'get').mockImplementation(() => {
                 throw error;
@@ -116,17 +116,15 @@ describe('GameLogicGateway', () => {
             expect(Logger.log).toHaveBeenCalledWith(error);
         });
 
-        it(`should not push door used if door wasn't used`, async () => {
+        it("should not push door used if door wasn't used", async () => {
             mockGameRoomService.rooms.set('room1', {
                 currentTurn: { type: 'human' },
                 players: [mockPlayer, mockTargetPlayer],
                 globalStats: {
-                    doorsUsed: [
-                        { x: 1, y: 1 }
-                    ]
-                }
+                    doorsUsed: [{ x: 1, y: 1 }],
+                },
             } as unknown as RoomData);
-            
+
             await gateway.handleDoorToggle(mockData);
 
             expect(mockServer.to).toHaveBeenCalledWith('room1');
@@ -156,18 +154,18 @@ describe('GameLogicGateway', () => {
 
         it('should return early if room does not exist', async () => {
             mockGameRoomService.rooms.get = jest.fn().mockReturnValue(undefined);
-        
+
             await gateway.handleMovePlayer(mockData);
-        
+
             expect(mockGameLogicService.moveAction).not.toHaveBeenCalled();
-        
+
             expect(mockServer.to).toHaveBeenCalledWith(mockData.roomId);
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
             expect(mockServer.emit).not.toHaveBeenCalledWith(ActiveGameEvents.MapRequest);
             expect(mockServer.emit).not.toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
         });
 
-        it(`should log an error if handleMovePlayer provokes an error`, async () => {
+        it('should log an error if handleMovePlayer provokes an error', async () => {
             const error = new Error('Async combat error');
             jest.spyOn(mockGameRoomService.rooms, 'get').mockImplementation(() => {
                 throw error;
@@ -177,25 +175,22 @@ describe('GameLogicGateway', () => {
         });
 
         it('should break the loop when moveAction returns true', async () => {
-            const mockMoveAction = jest.fn()
-                .mockResolvedValueOnce(false)
-                .mockResolvedValueOnce(true); 
-        
+            const mockMoveAction = jest.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+
             mockGameLogicService.moveAction = mockMoveAction;
-        
+
             const mockRoom = {
                 players: [{ id: 'player1', position: { x: 0, y: 0 } }],
             };
-        
+
             mockGameRoomService.rooms.get = jest.fn().mockReturnValue(mockRoom);
-        
+
             await gateway.handleMovePlayer(mockData);
 
             expect(mockMoveAction).toHaveBeenCalledTimes(2);
-        
+
             expect(mockServer.to).toHaveBeenCalledWith('room1');
         });
-        
     });
 
     describe('handleEndTurn', () => {
@@ -214,7 +209,7 @@ describe('GameLogicGateway', () => {
             expect(mockGameLogicService.turnAction).toHaveBeenCalledWith('room1', nextPlayer);
         });
 
-        it(`should log an error if handleEndTurn provokes an error`, async () => {
+        it('should log an error if handleEndTurn provokes an error', async () => {
             const error = new Error('Async combat error');
             jest.spyOn(mockGameRoomService.rooms, 'get').mockImplementation(() => {
                 throw error;
@@ -223,7 +218,7 @@ describe('GameLogicGateway', () => {
             expect(Logger.log).toHaveBeenCalledWith(error);
         });
 
-        it(`should return early if room is not found`, async () => {
+        it('should return early if room is not found', async () => {
             mockGameRoomService.rooms.get = jest.fn().mockReturnValue(undefined);
 
             await gateway.handleEndTurn(mockData);
@@ -253,7 +248,7 @@ describe('GameLogicGateway', () => {
             });
         });
 
-        it(`should log an error if handleEndTurn provokes an error`, async () => {
+        it('should log an error if handleEndTurn provokes an error', async () => {
             const error = new Error('Async combat error');
             jest.spyOn(mockGameRoomService.rooms, 'get').mockImplementation(() => {
                 throw error;
@@ -262,7 +257,7 @@ describe('GameLogicGateway', () => {
             expect(Logger.log).toHaveBeenCalledWith(error);
         });
 
-        it(`should return early if room is not found`, async () => {
+        it('should return early if room is not found', async () => {
             mockGameRoomService.rooms.get = jest.fn().mockReturnValue(undefined);
 
             await gateway.handleEndGame(mockData);
@@ -270,7 +265,7 @@ describe('GameLogicGateway', () => {
             expect(mockServer.emit).not.toHaveBeenCalled();
         });
 
-        it(`should handle the case where is a disconnected player`, () => {
+        it('should handle the case where is a disconnected player', () => {
             mockGameRoomService.rooms.set('room1', {
                 players: [mockTargetPlayer],
                 disconnectedPlayers: [mockPlayer],
@@ -285,7 +280,7 @@ describe('GameLogicGateway', () => {
             });
         });
 
-        it(`should handle the case where disconnectedPlayers is undefined`, () => {
+        it('should handle the case where disconnectedPlayers is undefined', () => {
             mockGameRoomService.rooms.set('room1', {
                 players: [mockPlayer, mockTargetPlayer],
                 globalStats: { totalTurns: 10 },
@@ -314,7 +309,7 @@ describe('GameLogicGateway', () => {
             expect(mockRoom.map.board).toEqual(mockGrid.board);
         });
 
-        it(`should log an error if handleEndTurn provokes an error`, async () => {
+        it('should log an error if handleEndTurn provokes an error', async () => {
             const error = new Error('Async combat error');
             jest.spyOn(mockGameRoomService.rooms, 'get').mockImplementation(() => {
                 throw error;
