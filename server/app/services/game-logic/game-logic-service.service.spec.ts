@@ -1,18 +1,17 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
+import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
+import { ItemGateway } from '@app/gateways/items/items.gateway';
+import { AttackResult, ItemPickup, MoveAction } from '@app/interfaces/game-logic-interfaces';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
-import { ItemGateway } from '@app/gateways/items/items.gateway';
-import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
-import { ModuleRef } from '@nestjs/core';
-import { MOVEMENT_DELAY } from '@common/constants';
-import { Directions, ItemId, ItemTypes } from '@common/enums';
+import { Directions } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { CombatAction, Player, RoomData } from '@common/interfaces';
+import { ModuleRef } from '@nestjs/core';
+import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
-import { AttackResult } from '@app/interfaces/game-logic-interfaces';
 
 describe('GameLogicService', () => {
     let service: GameLogicService;
@@ -136,24 +135,25 @@ describe('GameLogicService', () => {
     });
 
     describe('handleCombat', () => {
+		const player = {
+			id: 'player1',
+			type: 'player',
+			inventory: [{ id: 'flag_red' }],
+			position: { x: 1, y: 1 },
+		} as unknown as Player;
+		const data = { roomId: 'room1' } as CombatAction;
+		const nextPosition = { x: 2, y: 2 };
+		const room = {
+			players: [{ id: 'player1' }],
+			currentTurn: { type: 'player', id: 'player1' },
+		} as unknown as RoomData;
+		const result = {
+			gameState: {
+				players: [{ id: 'player1', type: 'player' }, { id: 'player2' }],
+			},
+		} as AttackResult;
+
         it('should handle flag drop for player type', async () => {
-            const player = {
-                id: 'player1',
-                type: 'player',
-                inventory: [{ id: 'flag_red' }],
-                position: { x: 1, y: 1 },
-            } as unknown as Player;
-            const data = { roomId: 'room1' } as CombatAction;
-            const nextPosition = { x: 2, y: 2 };
-            const room = {
-                players: [{ id: 'player1' }],
-                currentTurn: { type: 'player', id: 'player1' },
-            } as unknown as RoomData;
-            const result = {
-                gameState: {
-                    players: [{ id: 'player1', type: 'player' }, { id: 'player2' }],
-                },
-            } as AttackResult;
 
             await service.handleCombat(player, data, nextPosition, room, result);
             expect(mockGameModeService.flagDropped).toHaveBeenCalledWith('room1');
@@ -161,70 +161,28 @@ describe('GameLogicService', () => {
         });
 
         it('should update player position and inventory', async () => {
-            const player = {
-                id: 'player1',
-                type: 'player',
-                inventory: ['item1'],
-                position: { x: 1, y: 1 },
-            } as unknown;
-            const data = { roomId: 'room1' } as unknown;
-            const nextPosition = { x: 2, y: 2 };
-            const room = {
-                players: [{ id: 'player1', inventory: ['item1'] }],
-                currentTurn: { type: 'player', id: 'player1' },
-            } as unknown;
-            const result = {
-                gameState: {
-                    players: [{ id: 'player1', type: 'player' }, { id: 'player2' }],
-                },
-            } as unknown;
-
             await service.handleCombat(player, data, nextPosition, room, result);
             expect(room.players[0].position).toEqual({ x: 2, y: 2 });
             expect(room.players[0].inventory).toEqual([]);
         });
 
         it('should handle virtual player turn after combat', async () => {
-            const player = {
-                id: 'player1',
-                type: 'player',
-                inventory: [],
-                position: { x: 1, y: 1 },
-            } as unknown;
-            const data = { roomId: 'room1' } as unknown;
-            const nextPosition = { x: 2, y: 2 };
-            const room = {
-                players: [{ id: 'virtual1', type: 'virtual' }, { id: 'player1' }],
-                currentTurn: { type: 'virtual', id: 'virtual1' },
-            } as unknown;
             const result = {
                 gameState: {
                     players: [{ id: 'virtual1', type: 'virtual' }, { id: 'player1' }],
                 },
-            } as unknown;
+            } as AttackResult;
 
             await service.handleCombat(player, data, nextPosition, room, result);
             expect(mockVirtualPlayerService.afterCombatTurn).toHaveBeenCalled();
         });
 
         it('should handle normal player turn after combat', async () => {
-            const player = {
-                id: 'player1',
-                type: 'player',
-                inventory: [],
-                position: { x: 1, y: 1 },
-            } as unknown;
-            const data = { roomId: 'room1' } as unknown;
-            const nextPosition = { x: 2, y: 2 };
-            const room = {
-                players: [{ id: 'player1' }],
-                currentTurn: { type: 'player', id: 'player1' },
-            } as unknown;
             const result = {
                 gameState: {
                     players: [{ id: 'player2' }, { id: 'player1', type: 'player' }],
                 },
-            } as unknown;
+            } as AttackResult;
 
             await service.handleCombat(player, data, nextPosition, room, result);
             expect(mockGameLogicGateway.handleEndTurn).toHaveBeenCalledWith({ roomId: 'room1' });
@@ -234,39 +192,39 @@ describe('GameLogicService', () => {
     describe('turnAction', () => {
         it('should call virtualPlayerService.turnAction', () => {
             const roomId = 'room1';
-            const currentPlayer = { id: 'player1', type: 'player' } as Player;
+            const currentPlayer = { id: 'player1', type: 'player' } as unknown as Player;
             service.turnAction(roomId, currentPlayer);
             expect(mockVirtualPlayerService.turnAction).toHaveBeenCalledWith(roomId, currentPlayer);
         });
     });
 
     describe('moveAction', () => {
+		const moveAction = {
+			data: {
+				roomId: 'room1',
+				grid: {
+					board: [[{ item: { name: 'sword', description: '' }, position: { x: 0, y: 0 } }]],
+				},
+				path: { positions: [{ x: 0, y: 0 }] },
+			},
+			movingPlayer: {
+				id: 'player1',
+				position: { x: 0, y: 0 },
+				lastDirection: Directions.RIGHT,
+				inventory: [],
+			},
+			playerInRoom: {
+				id: 'player1',
+				inventory: [],
+				playerStats: { nItemsCollected: 0 },
+			},
+			room: {
+				players: [{ id: 'player1' }],
+			},
+			nextPosition: { x: 0, y: 0 },
+			index: 0,
+		} as MoveAction;
         it('should handle item pickup', async () => {
-            const moveAction = {
-                data: {
-                    roomId: 'room1',
-                    grid: {
-                        board: [[{ item: { name: 'sword', description: '' }, position: { x: 0, y: 0 } }]],
-                    },
-                    path: { positions: [{ x: 0, y: 0 }] },
-                },
-                movingPlayer: {
-                    id: 'player1',
-                    position: { x: 0, y: 0 },
-                    lastDirection: Directions.RIGHT,
-                    inventory: [],
-                },
-                playerInRoom: {
-                    id: 'player1',
-                    inventory: [],
-                    playerStats: { nItemsCollected: 0 },
-                },
-                room: {
-                    players: [{ id: 'player1' }],
-                },
-                nextPosition: { x: 0, y: 0 },
-                index: 0,
-            } as unknown;
 
             const result = await service.moveAction(moveAction);
             expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(ActiveGameEvents.ItemPickedUp, expect.anything());
@@ -274,32 +232,6 @@ describe('GameLogicService', () => {
         });
 
         it('should handle winning team check', async () => {
-            const moveAction = {
-                data: {
-                    roomId: 'room1',
-                    grid: {
-                        board: [[{ item: { name: '', description: '' }, position: { x: 0, y: 0 } }]],
-                    },
-                    path: { positions: [{ x: 0, y: 0 }] },
-                },
-                movingPlayer: {
-                    id: 'player1',
-                    position: { x: 0, y: 0 },
-                    lastDirection: Directions.RIGHT,
-                    inventory: [],
-                },
-                playerInRoom: {
-                    id: 'player1',
-                    inventory: [],
-                    playerStats: { nItemsCollected: 0 },
-                },
-                room: {
-                    players: [{ id: 'player1' }],
-                },
-                nextPosition: { x: 0, y: 0 },
-                index: 0,
-            } as unknown;
-
             mockGameModeService.checkFlagCaptured = jest.fn().mockReturnValue('red');
             const result = await service.moveAction(moveAction);
             expect(result).toBe(true);
@@ -307,26 +239,6 @@ describe('GameLogicService', () => {
         });
 
         it('should handle player disconnect when room is missing', async () => {
-            const moveAction = {
-                data: {
-                    roomId: 'room1',
-                    grid: {
-                        board: [[]],
-                    },
-                    path: { positions: [{ x: 0, y: 0 }] },
-                },
-                movingPlayer: {
-                    id: 'player1',
-                    position: { x: 0, y: 0 },
-                    lastDirection: Directions.RIGHT,
-                    inventory: [],
-                },
-                playerInRoom: null,
-                room: null,
-                nextPosition: { x: 0, y: 0 },
-                index: 0,
-            } as unknown;
-
             const result = await service.moveAction(moveAction);
             expect(result).toBe(true);
             expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerDisconnect, { playerId: 'player1' });
@@ -361,10 +273,9 @@ describe('GameLogicService', () => {
                     },
                     nextPosition: { x: 1, y: 1 },
                     index: 0,
-                } as unknown;
+                } as MoveAction;
 
-                // Access private method
-                const result = await (service as unknown).moveLogic(moveAction);
+                const result = await (service as GameLogicService)['moveLogic'](moveAction);
 
                 expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(
                     ActiveGameEvents.PlayerNextPosition,
@@ -380,29 +291,29 @@ describe('GameLogicService', () => {
         });
 
         describe('handleItemPickup', () => {
-            it('should handle item pickup correctly', () => {
-                const itemPickup = {
-                    tile: {
-                        item: {
-                            name: 'sword',
-                            description: 'A sharp sword',
-                        },
-                        position: { x: 1, y: 1 },
-                    },
-                    playerInRoom: {
-                        inventory: [],
-                        playerStats: {
-                            nItemsCollected: 0,
-                        },
-                    },
-                    movingPlayer: {
-                        id: 'player1',
-                        position: { x: 1, y: 1 },
-                    },
-                    roomId: 'room1',
-                } as unknown;
+			it('should handle item pickup correctly', () => {
+				const itemPickup = {
+					tile: {
+						item: {
+							name: 'sword',
+							description: 'A sharp sword',
+						},
+						position: { x: 1, y: 1 },
+					},
+					playerInRoom: {
+						inventory: [],
+						playerStats: {
+							nItemsCollected: 0,
+						},
+					},
+					movingPlayer: {
+						id: 'player1',
+						position: { x: 1, y: 1 },
+					},
+					roomId: 'room1',
+				} as ItemPickup;
 
-                const result = (service as unknown).handleItemPickup(itemPickup);
+				const result = (service as GameLogicService)['handleItemPickup'](itemPickup);
 
                 expect(result).toBe(true);
                 expect(itemPickup.playerInRoom.inventory.length).toBe(1);
@@ -417,14 +328,13 @@ describe('GameLogicService', () => {
                 );
             });
         });
-
         describe('checkWinningTeam', () => {
             it('should return true and emit event when winning team exists', () => {
                 const roomId = 'room1';
                 const player = { id: 'player1' } as Player;
 
                 mockGameModeService.checkFlagCaptured = jest.fn().mockReturnValue('red');
-                const result = (service as unknown).checkWinningTeam(roomId, player);
+                const result = (service as GameLogicService)['checkWinningTeam'](roomId, player);
 
                 expect(result).toBe(true);
                 expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(CTFEvents.FlagCaptured, { winningTeam: 'red' });
@@ -435,7 +345,7 @@ describe('GameLogicService', () => {
                 const player = { id: 'player1' } as Player;
 
                 mockGameModeService.checkFlagCaptured = jest.fn().mockReturnValue(null);
-                const result = (service as unknown).checkWinningTeam(roomId, player);
+                const result = (service as GameLogicService)['checkWinningTeam'](roomId, player);
 
                 expect(result).toBeUndefined();
             });
