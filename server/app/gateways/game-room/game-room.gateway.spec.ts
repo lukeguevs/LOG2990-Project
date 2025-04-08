@@ -5,11 +5,12 @@ import { TurnService } from '@app/services/turns/turn-service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { MOCK_ROOM } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
-import { DebugEvents, GameRoomEvents } from '@common/gateway-events';
+import { ActiveGameEvents, DebugEvents, GameRoomEvents } from '@common/gateway-events';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameRoomGateway } from './game-room.gateway';
+import { Player, RoomData } from '@common/interfaces';
 
 describe('GameRoomGateway', () => {
     let gateway: GameRoomGateway;
@@ -21,6 +22,7 @@ describe('GameRoomGateway', () => {
     let broadcastRoomUpdate: jest.SpyInstance;
     let mockDebug: jest.Mocked<DebugService>;
     let mockVirtualPlayers: jest.Mocked<VirtualPlayerService>;
+    let mockTurnService: jest.Mocked<TurnService>;
 
     beforeEach(async () => {
         gameRoomService = {
@@ -31,6 +33,7 @@ describe('GameRoomGateway', () => {
             addVirtualPlayer: jest.fn(),
             removeClientFromRooms: jest.fn(),
             removeRoom: jest.fn(),
+            updateAvatar: jest.fn(),
         } as unknown as jest.Mocked<GameRoomService>;
 
         mockLogger = {
@@ -50,6 +53,16 @@ describe('GameRoomGateway', () => {
             },
         } as unknown as jest.Mocked<Server>;
 
+        mockTurnService = {
+            setFirstTurn: jest.fn(),
+            findRoomFromClient: jest.fn(),
+            handlePlayerQuit: jest.fn(),
+        } as unknown as jest.Mocked<TurnService>;
+
+        mockVirtualPlayers = {
+            turnAction: jest.fn(),
+        } as unknown as jest.Mocked<VirtualPlayerService>;
+
         client = {
             join: jest.fn(),
             leave: jest.fn(),
@@ -68,7 +81,7 @@ describe('GameRoomGateway', () => {
                 GameRoomGateway,
                 { provide: GameRoomService, useValue: gameRoomService },
                 { provide: Logger, useValue: mockLogger },
-                { provide: TurnService, useClass: TurnService },
+                { provide: TurnService, useValue: mockTurnService  },
                 { provide: TimerService, useClass: TimerService },
                 { provide: DebugService, useValue: mockDebug },
                 { provide: VirtualPlayerService, useValue: mockVirtualPlayers },
@@ -110,6 +123,19 @@ describe('GameRoomGateway', () => {
             gateway.handleAvatarUpdate(client, payload);
 
             expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
+        });
+
+        it('should handle avatar update with nextAvatar', () => {
+            const avatarPayload = {
+                roomId: 'room1',
+                nextAvatar: 'newAvatar',
+                player: 'player1'
+            };
+            
+            gateway.handleAvatarUpdate(client, avatarPayload);
+        
+            expect(gameRoomService.updateAvatar).toHaveBeenCalledWith(avatarPayload, client.id);
+            expect(broadcastAvatarUpdate).toHaveBeenCalledWith(avatarPayload.roomId);
         });
 
         it('should handle room update', () => {
@@ -154,14 +180,55 @@ describe('GameRoomGateway', () => {
             expect(broadcastAvatarUpdate).toHaveBeenCalledWith(payload.roomId);
         });
 
-        it('should handle start game', () => {
-            gameRoomService.hasRoom.mockReturnValue(true);
+        describe('handleStartGame', () => {
+            it('should start the game and emit the correct events', () => {
+                const mockPlayer = {
+                    type: VirtualPlayerTypes.AGGRESSIVE,
+                    playerStats: {},
+                } as unknown as Player;
+            
+                const mockRoom = {
+                    players: [mockPlayer],
+                    isDebug: true,
+                    disconnectedPlayers: ['someone'],
+                } as unknown as RoomData;
+            
+                const mockFirstTurnPlayer = {
+                    ...mockPlayer,
+                    type: VirtualPlayerTypes.AGGRESSIVE,
+                };
+            
+                gameRoomService.hasRoom.mockReturnValue(true);
+                gameRoomService.rooms.set(payload.roomId, mockRoom);
+                mockTurnService.setFirstTurn.mockReturnValue(mockFirstTurnPlayer);
+            
+                gateway.handleStartGame(payload);
+            
+                const room = gameRoomService.rooms.get(payload.roomId);
+            
+                expect(mockTurnService.setFirstTurn).toHaveBeenCalledWith(payload.roomId, room.players);
+                expect(mockVirtualPlayers.turnAction).toHaveBeenCalledWith(payload.roomId, mockFirstTurnPlayer);
+                expect(mockServer.to(payload.roomId).emit).toHaveBeenCalledWith(GameRoomEvents.StartGame);
+                expect(mockServer.to(payload.roomId).emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: mockFirstTurnPlayer });
+                expect(mockServer.to(payload.roomId).emit).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
+            });
+        
+            it('should not start the game if the room does not exist', () => {
+                gameRoomService.hasRoom.mockReturnValue(false);
+            
+                gateway.handleStartGame(payload);
+            
+                expect(mockServer.to).not.toHaveBeenCalled();
+            });
 
-            gameRoomService.rooms.set(payload.roomId, MOCK_ROOM);
-
-            gateway.handleStartGame(payload);
-
-            expect(mockServer.to).toHaveBeenCalled();
+            it('should not start the game if room has no players', () => {
+                gameRoomService.hasRoom.mockReturnValue(true);
+                gameRoomService.rooms.set(payload.roomId, { players: [] } as unknown as RoomData);
+            
+                gateway.handleStartGame(payload);
+            
+                expect(mockServer.to).not.toHaveBeenCalled();
+            });
         });
 
         it('should handle toggle debug', () => {
@@ -176,10 +243,8 @@ describe('GameRoomGateway', () => {
 
         it('should handle host leaving the room', () => {
             gameRoomService.rooms.set(roomId, room);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            jest.spyOn((gateway as any).turnService, 'findRoomFromClient').mockReturnValue(roomId);
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            jest.spyOn((gateway as any).turnService, 'handlePlayerQuit').mockReturnValue(true);
+            mockTurnService.findRoomFromClient.mockReturnValue(roomId);
+            mockTurnService.handlePlayerQuit.mockReturnValue(true);
             mockDebug.hasHostLeft.mockReturnValue(true);
 
             gateway.handleDisconnect(client);
