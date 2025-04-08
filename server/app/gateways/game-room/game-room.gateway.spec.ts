@@ -3,7 +3,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { TimerService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
-import { MOCK_ROOM } from '@common/constants.spec';
+import { MOCK_ROOM, PLAYER_1 } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
 import { DebugEvents, GameRoomEvents } from '@common/gateway-events';
 import { Logger } from '@nestjs/common';
@@ -36,6 +36,10 @@ describe('GameRoomGateway', () => {
         mockLogger = {
             log: jest.fn(),
         } as unknown as jest.Mocked<Logger>;
+
+        mockVirtualPlayers = {
+            turnAction:jest.fn()
+        } as unknown as jest.Mocked<VirtualPlayerService>;
 
         mockDebug = {
             toggleDebug: jest.fn(),
@@ -230,5 +234,42 @@ describe('GameRoomGateway', () => {
             expect(broadcastRoomUpdate).toHaveBeenCalledWith(roomId);
             expect(broadcastAvatarUpdate).toHaveBeenCalledWith(roomId);
         });
+
+        it('should call turnAction when player has type', () => {
+            const mockRoomWithTypedPlayer = {
+                ...MOCK_ROOM,
+                players: [
+                    {...PLAYER_1, type: VirtualPlayerTypes.DEFENSIVE}
+                ]
+            };
+            
+            gameRoomService.hasRoom.mockReturnValue(true);
+            gameRoomService.rooms.set(roomId, mockRoomWithTypedPlayer);
+            
+            mockVirtualPlayers.turnAction = jest.fn();
+    
+            gateway.handleStartGame(payload);
+    
+            expect(mockVirtualPlayers.turnAction).toHaveBeenCalledWith(
+                roomId,
+                expect.objectContaining({ type: VirtualPlayerTypes.DEFENSIVE })
+            );
+        });
+
+        it('should update avatar when nextAvatar is provided', () => {
+            const updatePayload = {
+                roomId: 'room1',
+                player: 'player1',
+                nextAvatar: 'new-avatar',
+            };
+        
+            gameRoomService.updateAvatar = jest.fn();
+        
+            gateway.handleAvatarUpdate(client, updatePayload);
+        
+            expect(gameRoomService.updateAvatar).toHaveBeenCalledWith(updatePayload, client.id);
+            expect(broadcastAvatarUpdate).toHaveBeenCalledWith(updatePayload.roomId);
+        });
+        
     });
 });

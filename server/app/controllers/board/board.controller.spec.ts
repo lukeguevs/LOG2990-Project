@@ -262,6 +262,7 @@ describe('BoardController', () => {
         await Promise.all([controller.startGame(FAKE_ROOM_ID, res1), controller.startGame(FAKE_ROOM_ID, res2)]);
 
         expect(startGameService.placePlayersOnStartingPoints).toHaveBeenCalledTimes(1);
+        expect(res2.json).toBeCalled();
     });
 
     const FAKE_ROOM_ID = 'room123';

@@ -94,14 +94,17 @@ describe('StartGameService', () => {
                 {
                     tile: TileTypes.DEFAULT,
                     item: { name: 'item-7', description: ItemCategory.RANDOM },
+                    position: {x:0,y:0},
                 },
                 {
                     tile: TileTypes.DEFAULT,
                     item: { name: 'item-7', description: ItemCategory.RANDOM },
+                    position: {x:0,y:0},
                 },
                 {
                     tile: TileTypes.DEFAULT,
                     item: { name: 'item-1-Potion', description: 'Vous donne +2 Vies et -1 défense' },
+                    position: {x:0,y:0},
                 },
             ],
         ];
@@ -132,9 +135,9 @@ describe('StartGameService', () => {
         const game = { ...GAME_DATA };
         game.board = [
             [
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
+                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' },position: {x:0,y:0}, },
+                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' },position: {x:0,y:0}, },
+                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' },position: {x:0,y:0}, },
             ],
         ];
         boardService.getGameById = jest.fn().mockResolvedValue(game);
