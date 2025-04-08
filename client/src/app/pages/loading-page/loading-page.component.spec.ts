@@ -11,7 +11,7 @@ import { LockResponse, Player, RoomData } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
-fdescribe('LoadingPageComponent', () => {
+describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;
     let fixture: ComponentFixture<LoadingPageComponent>;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
