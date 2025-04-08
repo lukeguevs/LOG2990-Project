@@ -36,12 +36,14 @@ import { Game } from './types';
 
 
     export const ITEMS = [createItem('item-1-Potion' as ItemId, 'test'),createItem('item-3-Bouclier' as ItemId, 'test2')];
+    export const ITEMS_ATTACK = [createItem('item-4-Poison' as ItemId, 'test3'), createItem('item-6-Dé' as ItemId, 'test6')];
     export const NEW_ITEM = createItem('item-2-Dague' as ItemId, 'test3');
     export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 6, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0},playerStats:PLAYER_STATS, isReviveUsed: false, inventory: ITEMS };
     export const PLAYER_2: Player = { id: 'player2', stats: { speed: 8,maxSpeed: 8, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false};
     export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false }; 
-    export const PLAYER_4: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: 0, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false};
-    export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false};
+    export const PLAYER_4: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: 0, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false, inventory:[NEW_ITEM,createItem('item-5-Revie' as ItemId, 'test5')]};
+    export const PLAYER_5: Player = { id: 'player5', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false, inventory: ITEMS_ATTACK};
+    export const PLAYER_6: Player = { id: 'player6', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false, inventory: []};
     export const NON_DEBUG_ROOM: RoomData = { players: [PLAYER_1, PLAYER_2], gameState: {players:[]}, isDebug: false, playerMax:4,playerMin:2, isLocked:false, selectedAvatars: new Map<string, string>() };
     export const DEFAULT_ROOM_MOCK: RoomData = {
         ...NON_DEBUG_ROOM,
