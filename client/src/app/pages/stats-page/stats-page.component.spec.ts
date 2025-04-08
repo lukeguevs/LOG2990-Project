@@ -54,31 +54,6 @@ describe('StatsPageComponent', () => {
             expect(mockPlayerService.updateAvatars).toHaveBeenCalled();
         }));
 
-        // it('should fall back to first available avatar when current becomes unavailable', () => {
-        //     component.avatars = AVATARS.map(avatar => ({
-        //         ...avatar,
-        //         isAvailable: avatar.name === 'Archer'
-        //     }));
-
-        //     const cubicAvatar = AVATARS.find(a => a.name === 'Cubic')!;
-        //     component.selectedAvatar = cubicAvatar;
-        //     component['currentPlayerAvatar'] = 'Cubic';
-        //     mockPlayerService.player.avatar = 'Cubic';
-
-        //     expect(component.isAvailable(cubicAvatar)).toBeFalse();
-
-        //     spyOn(component, 'onAvatarSelected').and.callThrough();
-
-        //     component['selectFirstAvailableAvatar']();
-
-        //     expect(component.onAvatarSelected).toHaveBeenCalledWith(
-        //         jasmine.objectContaining({name: 'Archer'})
-        //     );
-        //     expect(component.selectedAvatar.name).toBe('Archer');
-        //     expect(component['currentPlayerAvatar']).toBe('Archer');
-        //     expect(mockPlayerService.player.avatar).toBe('Archer');
-        // });
-
         describe('navigation cases', () => {
             beforeEach(() => {
                 mockRouter.navigate.calls.reset();

@@ -43,9 +43,9 @@ describe('PlayerListComponent', () => {
                 (mockSocketService as any).flagTakenCallback = callback;
             } else if (event === CTFEvents.FlagDropped) {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-
                 (mockSocketService as any).flagDroppedCallback = callback;
             }
+            // eslint-disable-next-line @typescript-eslint/no-empty-function
             return () => {};
         });
 
@@ -100,33 +100,37 @@ describe('PlayerListComponent', () => {
         playersSubject.next(MOCK_PLAYERS);
 
         quittingPlayerIdSubject.next(MOCK_PLAYERS[0].id);
-
-        expect(component.disconnectedPlayers).toContain(MOCK_PLAYERS[0]);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((component as any)._disconnectedPlayers).toContain(MOCK_PLAYERS[0]);
     });
 
     it('should not add player to disconnectedPlayers if playerId is not in players list', () => {
         playersSubject.next(MOCK_PLAYERS);
 
         quittingPlayerIdSubject.next('invalid-id');
-
-        expect(component.disconnectedPlayers.length).toBe(0);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((component as any)._disconnectedPlayers.length).toBe(0);
     });
 
     it('should return true from isPlayerDisconnected if player is disconnected', () => {
-        component.staticPlayers = MOCK_PLAYERS;
-        component.disconnectedPlayers = [MOCK_PLAYERS[0]];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any)._staticPlayers = MOCK_PLAYERS;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any)._disconnectedPlayers = [MOCK_PLAYERS[0]];
 
         expect(component.isPlayerDisconnected(MOCK_PLAYERS[0].id)).toBeTrue();
     });
 
     it('should return false from isPlayerDisconnected if player is not disconnected', () => {
-        component.disconnectedPlayers = [MOCK_PLAYERS[0]];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any)._disconnectedPlayers = [MOCK_PLAYERS[0]];
 
         expect(component.isPlayerDisconnected(MOCK_PLAYERS[1].id)).toBeFalse();
     });
 
     it('should unsubscribe from all subscriptions on ngOnDestroy', () => {
-        const unsubscribeSpy = spyOn(component.subscription, 'unsubscribe');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const unsubscribeSpy = spyOn((component as any)._subscription, 'unsubscribe');
         component.ngOnDestroy();
         expect(unsubscribeSpy).toHaveBeenCalled();
     });
@@ -145,7 +149,8 @@ describe('PlayerListComponent', () => {
 
     it('should increment victories when combat winner is announced', () => {
         const player = { id: 'player2', name: 'Player 2', victories: undefined, isHost: false };
-        component.staticPlayers = [player];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any)._staticPlayers = [player];
         combatWinnerSubject.next('player2');
 
         expect(component.staticPlayers[0].victories).toBe(1);
@@ -242,7 +247,8 @@ describe('PlayerListComponent', () => {
 
     it('should clear flagHolderId when FlagDropped event is received', () => {
         component.ngOnInit();
-        component.flagHolderId = 'player1';
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any)._flagHolderId = 'player1';
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const flagDroppedCallback = (mockSocketService as any).flagDroppedCallback;
         flagDroppedCallback();

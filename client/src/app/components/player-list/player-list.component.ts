@@ -18,11 +18,11 @@ import { VirtualPlayerTypes } from '@common/enums';
     standalone: true,
 })
 export class PlayerListComponent implements OnDestroy, OnInit {
-    staticPlayers: Player[] = [];
-    disconnectedPlayers: Player[] = [];
-    currentTurn: Player | undefined;
-    subscription: Subscription = new Subscription();
-    flagHolderId: string | undefined;
+    private _staticPlayers: Player[] = [];
+    private _disconnectedPlayers: Player[] = [];
+    private _currentTurn: Player | undefined;
+    private _subscription: Subscription = new Subscription();
+    private _flagHolderId: string | undefined;
 
     constructor(
         private combatService: CombatService,
@@ -32,19 +32,28 @@ export class PlayerListComponent implements OnDestroy, OnInit {
         private socketService: SocketService,
     ) {}
 
+    get currentTurn() {
+        return this._currentTurn;
+    }
+    get flagHolderId() {
+        return this._flagHolderId;
+    }
+    get staticPlayers() {
+        return this._staticPlayers;
+    }
     ngOnInit() {
         this.trackPlayerChanges();
     }
 
     ngOnDestroy() {
-        this.subscription.unsubscribe();
+        this._subscription.unsubscribe();
         this.socketService.off(CTFEvents.FlagTaken);
         this.socketService.off(CTFEvents.FlagDropped);
     }
 
     isPlayerDisconnected(playerId: string): boolean {
-        if (!this.staticPlayers.length) return false;
-        return this.disconnectedPlayers.some((p) => p.id === playerId);
+        if (!this._staticPlayers.length) return false;
+        return this._disconnectedPlayers.some((playerToFind) => playerToFind.id === playerId);
     }
 
     isCtf() {
@@ -68,42 +77,42 @@ export class PlayerListComponent implements OnDestroy, OnInit {
 
     private trackPlayerChanges(): void {
         this.socketService.on<FlagHolderPayload>(CTFEvents.FlagTaken, (data) => {
-            this.flagHolderId = data.flagHolder.id;
+            this._flagHolderId = data.flagHolder.id;
         });
         this.socketService.on(CTFEvents.FlagDropped, () => {
-            this.flagHolderId = undefined;
+            this._flagHolderId = undefined;
         });
-        this.subscription.add(
+        this._subscription.add(
             this.turnService.getCurrentTurn().subscribe({
                 next: (player) => {
-                    this.currentTurn = player;
+                    this._currentTurn = player;
                 },
             }),
         );
-        this.subscription.add(
+        this._subscription.add(
             this.playerService.getPlayers().subscribe({
                 next: (staticPlayers) => {
-                    if (this.staticPlayers.length === 0) {
-                        this.staticPlayers = [...staticPlayers];
+                    if (this._staticPlayers.length === 0) {
+                        this._staticPlayers = [...staticPlayers];
                     }
                 },
             }),
         );
-        this.subscription.add(
+        this._subscription.add(
             this.turnService.getQuittingPlayerId().subscribe((playerId) => {
-                const player = this.staticPlayers.find((p) => p.id === playerId);
+                const player = this._staticPlayers.find((playerToFind) => playerToFind.id === playerId);
                 if (player) {
-                    this.disconnectedPlayers.push(player);
+                    this._disconnectedPlayers.push(player);
                 }
             }),
         );
 
-        this.subscription.add(
+        this._subscription.add(
             this.combatService.getCombatWinner().subscribe((winnerId) => {
-                const player = this.staticPlayers.find((p) => p.id === winnerId);
+                const player = this._staticPlayers.find((playerToFind) => playerToFind.id === winnerId);
                 if (player) {
                     player.victories = (player.victories ?? 0) + 1;
-                    this.staticPlayers = [...this.staticPlayers];
+                    this._staticPlayers = [...this._staticPlayers];
                 }
             }),
         );
