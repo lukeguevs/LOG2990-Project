@@ -10,8 +10,9 @@ import { Actions, GameModes, VirtualPlayerTypes } from '@common/enums';
 import { Grid, Item, Path, Player, RoomData } from '@common/interfaces';
 import { TURN_DELAY } from '@common/constants';
 import { GAME_DATA, MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
-import { MILLISECOND_MULTIPLIER, VirtualSeek } from '@app/services/virtual-player/virtual-player-utils';
 import { GridInfo } from '@app/interfaces/item-search-interface';
+import { MILLISECOND_MULTIPLIER } from '@app/constants/virtual-player-consts';
+import { VirtualSeek } from '@app/interfaces/virtual-player-interfaces';
 
 describe('VirtualPlayerService', () => {
     let service: VirtualPlayerService;
@@ -382,8 +383,8 @@ describe('VirtualPlayerService', () => {
                     return callback({ x: 0, y: 1 }, mockRoom.map.board[0][1]);
                 });
                 expect(
+                    // eslint-disable-next-line max-lines
                     service['checkAdjacentPlayers'](mockPlayer, {
-                        // eslint-disable-next-line max-lines
                         teams: undefined,
                         players: [...MOCK_PLAYERS],
                         grid: mockRoom.map,

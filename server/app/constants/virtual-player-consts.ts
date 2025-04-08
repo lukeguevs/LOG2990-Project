@@ -1,0 +1,14 @@
+import { ItemId } from '@common/enums';
+export const ITEM_INFO: Map<string, boolean> = new Map<string, boolean>([
+    [ItemId.ITEM_1, false],
+    [ItemId.ITEM_2, true],
+    [ItemId.ITEM_3, false],
+    [ItemId.ITEM_4, false],
+    [ItemId.ITEM_5, false],
+    [ItemId.ITEM_6, true],
+    [ItemId.ITEM_FLAG, true],
+]);
+export const MILLISECOND_MULTIPLIER = 1000;
+export const THINKING_TIME = 2500;
+export const ATTACK_DECISION_TIME = 200;
+export const TAKE_ITEM_DELAY = 1000;

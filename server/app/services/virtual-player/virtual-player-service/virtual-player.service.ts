@@ -8,14 +8,9 @@ import { Actions, GameModes, ItemTypes, VirtualPlayerTypes } from '@common/enums
 import { Player, RoomData } from '@common/interfaces';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import {
-    ATTACK_DECISION_TIME,
-    ItemSeek,
-    MILLISECOND_MULTIPLIER,
-    THINKING_TIME,
-    VirtualSeek,
-} from '@app/services/virtual-player/virtual-player-utils';
 import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
+import { ATTACK_DECISION_TIME, MILLISECOND_MULTIPLIER, THINKING_TIME } from '@app/constants/virtual-player-consts';
+import { ItemSeek, VirtualSeek } from '@app/interfaces/virtual-player-interfaces';
 
 @Injectable()
 export class VirtualPlayerService implements OnModuleInit {

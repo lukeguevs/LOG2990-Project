@@ -5,10 +5,10 @@ import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { ModuleRef } from '@nestjs/core';
 import { ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { Player, Grid, Path, RoomData } from '@common/interfaces';
-import { VirtualPath } from '@app/services/virtual-player/virtual-player-utils';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { VirtualMovementService } from '@app/services/virtual-player/virtual-movement-service/virtual-player-movement.service';
 import { GridInfo } from '@app/interfaces/item-search-interface';
+import { VirtualPath } from '@app/interfaces/virtual-player-interfaces';
 
 describe('VirtualMovementService', () => {
     let service: VirtualMovementService;
