@@ -47,7 +47,7 @@ describe('LogService', () => {
         finalDice: {
             attack: 3,
             defense: 4,
-        }
+        },
     });
     beforeEach(() => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
@@ -199,16 +199,17 @@ describe('LogService', () => {
     });
 
     describe('socket event handlers', () => {
-
         it('should handle CombatInitiated event', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const combatInitiatedSpy = spyOn(service as any, 'addLog').and.callThrough()
+            const combatInitiatedSpy = spyOn(service as any, 'addLog').and.callThrough();
             const combatInitiatedHandler = mockSocketService.on.calls.argsFor(0)[1] as (data: CombatUpdate) => void;
             const combatUpdate = mockCombatUpdate(CombatResults.AttackDefeated, mockPlayer1.id, mockPlayer2.id);
             combatInitiatedHandler(combatUpdate);
             expect(combatInitiatedSpy).toHaveBeenCalledWith(
-                service['createNewLog'](`Combat initié par ${combatUpdate.gameState?.players[0].name} avec ${combatUpdate.gameState?.players[1].name}.`)
-            )
+                service['createNewLog'](
+                    `Combat initié par ${combatUpdate.gameState?.players[0].name} avec ${combatUpdate.gameState?.players[1].name}.`,
+                ),
+            );
         });
 
         it('should handle CombatUpdate event and process different combat outcomes', () => {
@@ -222,19 +223,18 @@ describe('LogService', () => {
         });
         it('should handle ItemPickedUp event', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const itemPickedUpSpy = spyOn(service as any, 'addLog').and.callThrough()
+            const itemPickedUpSpy = spyOn(service as any, 'addLog').and.callThrough();
             const itemPickedUpHandler = mockSocketService.on.calls.argsFor(2)[1] as (data: ItemUpdate) => void;
             const itemPickedUp = {
                 playerId: MOCK_PLAYERS[0].id,
-                item: MOCK_ROOM.map?.board[0][0].item
-            } as ItemUpdate
+                item: MOCK_ROOM.map?.board[0][0].item,
+            } as ItemUpdate;
             itemPickedUpHandler(itemPickedUp);
             expect(itemPickedUpSpy).toHaveBeenCalled();
             itemPickedUpSpy.calls.reset();
             if (itemPickedUp.item) itemPickedUp.item.id = ItemId.ItemFlag;
             itemPickedUpHandler(itemPickedUp);
             expect(itemPickedUpSpy).not.toHaveBeenCalled();
-
         });
         it('should handle TurnUpdate event', () => {
             const turnUpdateHandler = mockSocketService.on.calls.argsFor(3)[1] as (data: TurnUpdate) => void;
@@ -297,8 +297,8 @@ describe('LogService', () => {
         });
         it('should handle FlagTaken event', () => {
             const flagHandler = mockSocketService.on.calls.argsFor(7)[1] as (data: FlagHolderPayload) => void;
-            const flagData : FlagHolderPayload = {
-                flagHolder: mockPlayer2
+            const flagData: FlagHolderPayload = {
+                flagHolder: mockPlayer2,
             };
             flagHandler(flagData);
 
@@ -307,12 +307,12 @@ describe('LogService', () => {
             });
         });
         it('should handle FlagCaptured event', () => {
-             // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const endGameLogSpy = spyOn(service as any, 'endGameLog').and.callThrough();
             const flagHandler = mockSocketService.on.calls.argsFor(8)[1] as () => void;
             flagHandler();
             expect(endGameLogSpy).toHaveBeenCalled();
-        })
+        });
     });
     describe('createNewLog', () => {
         it('should create a log with message and player', () => {

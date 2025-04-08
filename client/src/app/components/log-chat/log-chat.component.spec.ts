@@ -80,20 +80,20 @@ describe('LogChatComponent', () => {
             scrollTop: 0,
             scrollHeight: 1000,
         };
-    
+
         component.scrollDown = true;
-    
+
         component['logsContainer'] = {
             nativeElement: scrollMock,
         } as ElementRef;
-    
+
         component.scrollToBottom();
-    
+
         tick(DOM_DELAY);
-    
+
         expect(scrollMock.scrollTop).toBe(scrollMock.scrollHeight);
     }));
-    
+
     describe('view switching', () => {
         it('should switch to chat view', () => {
             component.areLogsChosen = true;

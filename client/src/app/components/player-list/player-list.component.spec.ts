@@ -35,16 +35,15 @@ describe('PlayerListComponent', () => {
 
         mockTurnService = jasmine.createSpyObj('TurnService', ['getCurrentTurn', 'getQuittingPlayerId']);
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['getPlayers']);
-        mockGameModeService = jasmine.createSpyObj('GameModeService', [
-            'getTeamNumber',
-            'isPartOfOwnTeam',
-            'isCtf'
-        ]);
+        mockGameModeService = jasmine.createSpyObj('GameModeService', ['getTeamNumber', 'isPartOfOwnTeam', 'isCtf']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
         mockSocketService.on.and.callFake(<T>(event: string, callback: (data: T) => void) => {
             if (event === CTFEvents.FlagTaken) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 (mockSocketService as any).flagTakenCallback = callback;
             } else if (event === CTFEvents.FlagDropped) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
                 (mockSocketService as any).flagDroppedCallback = callback;
             }
             return () => {};
@@ -180,12 +179,12 @@ describe('PlayerListComponent', () => {
     });
 
     it('should return DEF for defensive virtual player type', () => {
-        const player: Player = { 
-            id: 'virtual-player', 
-            name: 'Virtual Player', 
-            victories: 0, 
-            isHost: false, 
-            type: VirtualPlayerTypes.Defensive
+        const player: Player = {
+            id: 'virtual-player',
+            name: 'Virtual Player',
+            victories: 0,
+            isHost: false,
+            type: VirtualPlayerTypes.Defensive,
         };
 
         const result = component.virtualPlayerType(player);
@@ -194,12 +193,12 @@ describe('PlayerListComponent', () => {
     });
 
     it('should return AGG for aggressive virtual player type', () => {
-        const player: Player = { 
-            id: 'virtual-player', 
-            name: 'Virtual Player', 
-            victories: 0, 
-            isHost: false, 
-            type: VirtualPlayerTypes.Aggressive
+        const player: Player = {
+            id: 'virtual-player',
+            name: 'Virtual Player',
+            victories: 0,
+            isHost: false,
+            type: VirtualPlayerTypes.Aggressive,
         };
 
         const result = component.virtualPlayerType(player);
@@ -208,11 +207,11 @@ describe('PlayerListComponent', () => {
     });
 
     it('should return --- for player with no type', () => {
-        const player: Player = { 
-            id: 'regular-player', 
-            name: 'Regular Player', 
-            victories: 0, 
-            isHost: false 
+        const player: Player = {
+            id: 'regular-player',
+            name: 'Regular Player',
+            victories: 0,
+            isHost: false,
         };
 
         const result = component.virtualPlayerType(player);
@@ -229,11 +228,12 @@ describe('PlayerListComponent', () => {
         expect(mockGameModeService.isCtf).toHaveBeenCalled();
         expect(result).toBe(expectedResult);
     });
-     it('should set flagHolderId when FlagTaken event is received', () => {
+    it('should set flagHolderId when FlagTaken event is received', () => {
         component.ngOnInit();
         const mockPayload = {
-            flagHolder: { id: 'player1', name: 'Player 1', victories: 0, isHost: false }
+            flagHolder: { id: 'player1', name: 'Player 1', victories: 0, isHost: false },
         } as FlagHolderPayload;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const flagTakenCallback = (mockSocketService as any).flagTakenCallback;
         flagTakenCallback(mockPayload);
 
@@ -243,6 +243,7 @@ describe('PlayerListComponent', () => {
     it('should clear flagHolderId when FlagDropped event is received', () => {
         component.ngOnInit();
         component.flagHolderId = 'player1';
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const flagDroppedCallback = (mockSocketService as any).flagDroppedCallback;
         flagDroppedCallback();
         expect(component.flagHolderId).toBeUndefined();
