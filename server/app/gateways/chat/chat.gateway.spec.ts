@@ -13,6 +13,7 @@ describe('ChatGateway', () => {
     let server: Server;
     let logger: Partial<Logger>;
     const player = MOCK_PLAYERS[0];
+    const roomId = 'room1';
 
     beforeEach(async () => {
         logger = { log: jest.fn() };
@@ -22,7 +23,7 @@ describe('ChatGateway', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [ChatGateWay, { provide: ChatService, useValue: chatService }, { provide: Logger, useValue: logger }],
         }).compile();
-
+        
         chatGateway = module.get<ChatGateWay>(ChatGateWay);
         server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as unknown as Server;
         chatGateway.server = server;
@@ -47,7 +48,6 @@ describe('ChatGateway', () => {
     });
 
     it('should handle retrieving messages', () => {
-        const roomId = 'room1';
         const messages = [{ player, message: 'Hello', date: new Date().toISOString() }];
         (chatService.getMessages as jest.Mock).mockReturnValue(messages);
 
@@ -58,4 +58,10 @@ describe('ChatGateway', () => {
         expect(server.to).toHaveBeenCalledWith(roomId);
         expect(server.to(roomId).emit).toHaveBeenCalledWith(ChatEvents.GiveMessages, messages);
     });
+
+    it(`should set messages to an empty array if they don't exist in a room`, async () => {
+        jest.spyOn(chatService, 'getMessages').mockImplementation(undefined);
+        chatGateway.handleGetMessages(roomId);
+        expect(server.emit).toHaveBeenCalledWith(ChatEvents.GiveMessages, [])
+    })
 });
