@@ -4,7 +4,6 @@
 
     <div class="player-info left-info">
         <p>{{ rolePlayer(combatInitiator) }} {{ combatInitiator?.name }}</p>
-         <!-- <p> attaquant: olithedragon33</p> -->
         <p>Dernière action: {{initiatorDiceRoll}}</p>
         <p>Évasions restantes: {{ combatInitiator?.escapeAttempts?? 2 }}</p>
         <p> <img src="assets/player_pannel_icons/heart.png" alt="Vie" style="width: 3vmin; height: 2vmin;" />
@@ -13,7 +12,6 @@
     </div>
     <div class="player-info right-info">
         <p>{{ rolePlayer(attackedPlayer) }} {{ attackedPlayer?.name }}</p>
-        <!-- <p> defenseur: olithedragon33</p> -->
         <p>Dernière action: {{attackedDiceRoll}}</p>
         <p>Évasions restantes: {{ attackedPlayer?.escapeAttempts?? 2 }}</p>
         <p> <img src="assets/player_pannel_icons/heart.png" alt="Vie" style="width: 3vmin; height: 2vmin;" />

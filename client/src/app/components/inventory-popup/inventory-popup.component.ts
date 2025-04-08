@@ -62,7 +62,7 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
         if (this.getItemsCount() === 2) {
             this.removeItem();
             this._isVisible = false;
-        } else if (this.isVisible === true && this._endTurn == true) {
+        } else if (this.isVisible && this._endTurn) {
             const shuffledArrayOfItems = shuffleArray(this._inventory);
             this.playerService.removeItemFromInventory(shuffledArrayOfItems[0]);
             this.playerService.updateInventory(this._inventory);
@@ -78,7 +78,7 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
 
     removeItem(): void {
         const removedItem = this._inventory.find((item) => item.selected === true) as Item;
-        if (removedItem.id === ItemId.ItemFlag) {
+        if (removedItem && removedItem.id === ItemId.ItemFlag) {
             this.gameModeService.flagHolder = undefined;
         }
         this._inventory = this._inventory.filter((item) => item.selected === false);
