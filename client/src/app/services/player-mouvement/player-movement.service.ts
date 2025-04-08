@@ -114,7 +114,7 @@ export class PlayerMovementService {
         const reachableTiles: Position[] = [];
         const allPaths: Path[] = [];
 
-        if (!grid || speed === undefined || !player.position) {
+        if (!grid || !speed || !player.position) {
             return { reachableTiles: [] };
         }
         if (!this.isPlayerValid(player)) {

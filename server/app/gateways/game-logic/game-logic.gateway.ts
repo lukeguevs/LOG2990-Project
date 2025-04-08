@@ -39,7 +39,7 @@ export class GameLogicGateway {
             this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
             if (result && 'gameState' in result) {
                 const room = this.gameRoomService.rooms.get(data.roomId);
-                if (result.gameState?.combat) {
+                if (result.gameState?.combat === undefined) {
                     const player = result.gameState.players[1];
                     const nextPosition = this.gameLogic.setNextPosition(player, data, room);
                     this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
