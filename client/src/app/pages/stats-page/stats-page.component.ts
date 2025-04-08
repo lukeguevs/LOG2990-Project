@@ -21,7 +21,6 @@ import { Routes } from '@app/enums/routes-enums';
 })
 export class StatsPageComponent implements OnInit, OnDestroy {
     @Input() selectedAvatar: Avatar;
-    selectedAvatars: string[] = [];
     avatars = AVATARS.map((avatar) => ({ ...avatar, isAvailable: true }));
     isValid: boolean = false;
     showUsernameInput: boolean = false;
@@ -79,7 +78,6 @@ export class StatsPageComponent implements OnInit, OnDestroy {
 
     private setupRoomUpdateListener() {
         this.socketService.on<SelectedAvatars>(GameRoomEvents.AvatarUpdate, (data) => {
-            this.selectedAvatars = data.selectedAvatars;
             this.updateAvatarsAvailability(data.selectedAvatars);
 
             if (!this.initialSelectionMade) {

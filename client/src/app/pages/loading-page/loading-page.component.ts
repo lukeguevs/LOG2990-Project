@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { AVATARS } from '@common/avatar';
 import { LOADING_DOTS_INTERVAL, MAX_N_COLUMNS, N_LOADING_DOTS } from '@common/constants';
 import { GameModes, Players, VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
@@ -34,8 +33,6 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     minPlayers: number;
     maxPlayers: number;
     isVirtualPlayerTypeVisible: boolean;
-
-    protected readonly avatars = AVATARS;
     private loadingDotsSubscription: Subscription;
     constructor(
         private socketService: SocketService,
