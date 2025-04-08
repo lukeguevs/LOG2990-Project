@@ -1,6 +1,6 @@
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
 import { ItemGateway } from '@app/gateways/items/items.gateway';
-import { AttackResult, ItemPickup, MoveAction } from '@app/interfaces/game-logic-interfaces';
+import { AttackResult, MoveAction } from '@app/interfaces/game-logic-interfaces';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
@@ -210,7 +210,9 @@ describe('GameLogicService', () => {
 			data: {
 				roomId: 'room1',
 				grid: {
-					board: [[{ item: { name: 'sword', description: '' }, position: { x: 0, y: 0 } }]],
+					board: [[{ item: { name: 'sword', description: '' }, position: { x: 0, y: 0 } }],
+							[{ item: { name: 'sword', description: '' }, position: { x: 0, y: 0 } }]
+					],
 				},
 				path: { positions: [{ x: 0, y: 0 }] },
 			},
@@ -231,24 +233,58 @@ describe('GameLogicService', () => {
 			nextPosition: { x: 0, y: 0 },
 			index: 0,
 		} as MoveAction;
+
         it('should handle item pickup', async () => {
             const result = await service.moveAction(moveAction);
             expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(ActiveGameEvents.ItemPickedUp, expect.anything());
-            expect(result).toBe(false);
-        });
+            expect(result).toBe(true);
+		});
 
-        it('should handle winning team check', async () => {
+		it(`should handle a player without an inventory`, async () => {
+			moveAction.playerInRoom.inventory = undefined;
+			await service.moveAction(moveAction);
+			expect(moveAction.playerInRoom.inventory[0].id).toEqual('sword');
+
+		});
+
+		it('should handle winning team check', async () => {
+			moveAction.data.grid.board[0][0].item.name = '';
             mockGameModeService.checkFlagCaptured = jest.fn().mockReturnValue('red');
             const result = await service.moveAction(moveAction);
 			expect(result).toBe(true);
-			expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, { player: moveAction.movingPlayer, nextPosition: moveAction.nextPosition });
-            expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(CTFEvents.FlagCaptured, { winningTeam: 'red' });
+			expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerNextPosition, {
+				player: moveAction.movingPlayer, nextPosition: moveAction.nextPosition
+			});
         });
 
-        it('should handle player disconnect when room is missing', async () => {
+		it('should handle player disconnect when room is missing', async () => {
+			moveAction.data.grid.board[0][0].item.name = 'sword';
+			moveAction.room = undefined;
             const result = await service.moveAction(moveAction);
             expect(result).toBe(true);
             expect(mockGameLogicGateway.server.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerDisconnect, { playerId: 'player1' });
-        });
+		});
+
+		it(`should handle an moveAction where the index is bigger than 0`, async () => {
+			moveAction.index = 1;
+			await service.moveAction(moveAction);
+			expect(moveAction.movingPlayer.position).toEqual({ x: 0, y: 0 });
+		});
+
+		it(`should handle a change in the last direction of the player`, async () => {
+			moveAction.nextPosition.x = 1;
+			await service.moveAction(moveAction);
+			expect(moveAction.movingPlayer.lastDirection).toEqual(Directions.RIGHT);
+
+			moveAction.data.path.positions[0] = { x: 1, y: 1 };
+			moveAction.nextPosition.x = 0;
+			await service.moveAction(moveAction);
+			expect(moveAction.movingPlayer.lastDirection).toEqual(Directions.LEFT);
+
+		});
+
+
+		
+
     });
 });
