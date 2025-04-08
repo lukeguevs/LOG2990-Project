@@ -3,7 +3,7 @@ import { BoardCell } from '@common/interfaces';
 import { GridGame } from '@app/classes/grid/grid';
 import { GAME_DATA } from '@common/constants.spec';
 
-fdescribe('GridGame', () => {
+describe('GridGame', () => {
     describe('Getters and Setters', () => {
         let gridGame: GridGame;
         const mockGrid: BoardCell[][] = GAME_DATA.board;
