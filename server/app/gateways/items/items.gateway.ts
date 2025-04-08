@@ -13,9 +13,7 @@ export class ItemGateway {
     server: Server;
     private processedConnections = new Map<string, ItemsDropped>();
 
-    constructor(
-        private gameRoomService: GameRoomService,
-    ) {}
+    constructor(private gameRoomService: GameRoomService) {}
 
     @SubscribeMessage(ActiveGameEvents.ItemSwapped)
     handleItemSwap(@MessageBody() data: ItemUpdate) {

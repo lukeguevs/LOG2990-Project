@@ -63,7 +63,6 @@ export class MovementService {
                 player,
             });
         }
-
         return getBestPath(allPaths, reachableTiles);
     }
 

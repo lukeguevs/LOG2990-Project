@@ -59,10 +59,10 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
     }
 
     closePopup() {
-        if (this.getSelectedItemsCount() === 2) {
+        if (this.getItemsCount() === 2) {
             this.removeItem();
             this._isVisible = false;
-        } else if (this.isVisible && this._endTurn) {
+        } else if (this.isVisible === true && this._endTurn == true) {
             const shuffledArrayOfItems = shuffleArray(this._inventory);
             this.playerService.removeItemFromInventory(shuffledArrayOfItems[0]);
             this.playerService.updateInventory(this._inventory);
@@ -72,19 +72,19 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
         }
     }
 
-    getSelectedItemsCount(): number {
+    getItemsCount(): number {
         return this._inventory.filter((item) => item.selected === false).length;
     }
 
     removeItem(): void {
-        const removedItem = this._inventory.filter((item) => item.selected === true);
-        if (removedItem && removedItem[0].id === ItemId.ItemFlag) {
+        const removedItem = this._inventory.find((item) => item.selected === true) as Item;
+        if (removedItem.id === ItemId.ItemFlag) {
             this.gameModeService.flagHolder = undefined;
         }
         this._inventory = this._inventory.filter((item) => item.selected === false);
-        this.playerService.removeItemFromInventory(removedItem[0]);
+        this.playerService.removeItemFromInventory(removedItem);
         this.playerService.updateInventory(this._inventory);
-        this.itemService.itemSwapped(removedItem[0], this._inventory);
+        this.itemService.itemSwapped(removedItem, this._inventory);
     }
 
     toggleItem(item: Item) {
