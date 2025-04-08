@@ -72,7 +72,7 @@ describe('MovementService', () => {
         });
 
         it('should return reachableTiles even if target is unreachable', () => {
-            grid.board[2][2].tile = TileTypes.WALL;
+            grid.board[2][2].tile = TileTypes.Wall;
             const result = service.findPaths(grid, player, target);
             expect(result.reachableTiles.length).toBeGreaterThan(0);
         });

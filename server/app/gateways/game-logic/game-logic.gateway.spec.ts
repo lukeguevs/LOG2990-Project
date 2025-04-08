@@ -71,13 +71,13 @@ describe('GameLogicGateway', () => {
     });
 
     describe('handlePlayerAction', () => {
+        const mockData: PlayerAction = {
+            playerId: 'player1',
+            roomId: 'room1',
+            target: mockTargetPlayer,
+            action: Actions.Attack,
+        };
         it('should handle combat start and emit CombatInitiated', () => {
-            const mockData: PlayerAction = {
-                playerId: 'player1',
-                roomId: 'room1',
-                target: mockTargetPlayer,
-                action: Actions.Attack,
-            };
             const mockResult = {
                 message: CombatResults.CombatStarted,
                 gameState: { players: [mockPlayer, mockTargetPlayer] },
@@ -97,18 +97,25 @@ describe('GameLogicGateway', () => {
                 throw error;
             });
             await gateway.handlePlayerAction(mockData);
-
+            
             expect(Logger.log).toHaveBeenCalledWith(error);
         });
     });
-
+    
     describe('handleCombatAction', () => {
+        const mockData: CombatAction = {
+            playerId: 'player1',
+            action: Actions.Attack,
+            roomId: 'room1',
+        };
+        const mockResult = {
+            message: CombatResults.EscapeSucceeded,
+            gameState: {
+                players: [mockPlayer, mockTargetPlayer],
+                combat: undefined,
+            },
+        };
         it('should process combat action and emit updates', async () => {
-            const mockData: CombatAction = {
-                playerId: 'player1',
-                action: Actions.Attack,
-                roomId: 'room1',
-            };
             const mockResult = {
                 message: CombatResults.AttackNotDefeated,
                 gameState: {
@@ -140,18 +147,6 @@ describe('GameLogicGateway', () => {
         });
 
         it('should handle escape success and end turn', async () => {
-            const mockData: CombatAction = {
-                playerId: 'player1',
-                action: Actions.Attack,
-                roomId: 'room1',
-            };
-            const mockResult = {
-                message: CombatResults.EscapeSucceeded,
-                gameState: {
-                    players: [mockPlayer, mockTargetPlayer],
-                    combat: undefined,
-                },
-            };
             mockCombatService.processCombatAction.mockReturnValue(mockResult);
             mockGameRoomService.rooms.set('room1', {
                 currentTurn: { type: 'human' },
@@ -188,13 +183,13 @@ describe('GameLogicGateway', () => {
     });
 
     describe('handleMovePlayer', () => {
+        const mockData: MovePlayer = {
+            player: mockPlayer,
+            roomId: 'room1',
+            path: mockPath,
+            grid: mockGrid,
+        };
         it('should move player through path and emit updates', async () => {
-            const mockData: MovePlayer = {
-                player: mockPlayer,
-                roomId: 'room1',
-                path: mockPath,
-                grid: mockGrid,
-            };
             mockGameRoomService.rooms.set('room1', {
                 players: [mockPlayer],
             } as unknown as RoomData);

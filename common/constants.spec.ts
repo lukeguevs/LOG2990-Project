@@ -85,19 +85,19 @@ export const MOCK_3X3_GRID = {
   gridSize: 3,
   board: [
       [
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 0, y: 0 } },
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 0, y: 1 } },
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 0, y: 2 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 0, y: 0 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 0, y: 1 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 0, y: 2 } },
       ],
       [
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 0 } },
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 1 } },
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 1, y: 2 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 1, y: 0 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 1, y: 1 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 1, y: 2 } },
       ],
       [
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 2, y: 0 } },
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 2, y: 1 } },
-          { tile: TileTypes.DEFAULT, item: { name: '', description: '' }, position: { x: 2, y: 2 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 2, y: 0 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 2, y: 1 } },
+          { tile: TileTypes.Default, item: { name: '', description: '' }, position: { x: 2, y: 2 } },
       ],
   ],
 };

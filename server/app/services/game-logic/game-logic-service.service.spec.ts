@@ -178,7 +178,7 @@ describe('GameLogicService', () => {
         });
 
         it('should handle virtual player turn after combat', async () => {
-            result.gameState.players[0].type = VirtualPlayerTypes.AGGRESSIVE;
+            result.gameState.players[0].type = VirtualPlayerTypes.Aggressive;
             await service.handleCombat(player, data, nextPosition, room, result);
             expect(mockVirtualPlayerService.afterCombatTurn).toHaveBeenCalled();
         });
@@ -219,7 +219,7 @@ describe('GameLogicService', () => {
             movingPlayer: {
                 id: 'player1',
                 position: { x: 0, y: 0 },
-                lastDirection: Directions.RIGHT,
+                lastDirection: Directions.Right,
                 inventory: [],
             },
             playerInRoom: {
@@ -274,12 +274,12 @@ describe('GameLogicService', () => {
         it('should handle a change in the last direction of the player', async () => {
             moveAction.nextPosition.x = 1;
             await service.moveAction(moveAction);
-            expect(moveAction.movingPlayer.lastDirection).toEqual(Directions.RIGHT);
+            expect(moveAction.movingPlayer.lastDirection).toEqual(Directions.Right);
 
             moveAction.data.path.positions[0] = { x: 1, y: 1 };
             moveAction.nextPosition.x = 0;
             await service.moveAction(moveAction);
-            expect(moveAction.movingPlayer.lastDirection).toEqual(Directions.LEFT);
+            expect(moveAction.movingPlayer.lastDirection).toEqual(Directions.Left);
         });
     });
 });
