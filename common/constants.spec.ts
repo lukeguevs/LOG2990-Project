@@ -407,10 +407,31 @@ export const SHIELD_ITEM: Item = {
     selected: false,
 };
 export const FLAG: Item = {
-        id: ItemId.ITEM_FLAG,
-        uniqueId: 'item-1-flag',
-        image: '',
-        tooltip: '',
-        selected: false
-    };
+    id: ItemId.ITEM_FLAG,
+    uniqueId: 'item-1-flag',
+    image: '',
+    tooltip: '',
+    selected: false
+};
+export const SELECTED_POTION_ITEM: Item = {
+    id: ItemId.ITEM_1,
+    uniqueId: 'potion-2',
+    image: '',
+    tooltip: '',
+    selected: true,
+}
+export const SELECTED_DAGUE_ITEM: Item = {
+    id: ItemId.ITEM_2,
+    uniqueId: 'dague-2',
+    image: '',
+    tooltip: '',
+    selected: true,
+}
+export const SELECTED_FLAG: Item = {
+    id: ItemId.ITEM_FLAG,
+    uniqueId: 'item-1-flag-selected',
+    image: '',
+    tooltip: '',
+    selected: true
+}
 

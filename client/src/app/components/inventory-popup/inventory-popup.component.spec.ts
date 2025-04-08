@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { InventoryPopUpComponent } from './inventory-popup.component';
 import { ItemService } from '@app/services/item/item.service';
@@ -10,7 +10,8 @@ import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { TimeService } from '@app/services/time/time.service';
 import { ItemId } from '@common/enums';
 import { Item } from '@common/interfaces';
-import { FLAG, SHIELD_ITEM } from '@common/constants.spec';
+import { FLAG, SHIELD_ITEM, SELECTED_POTION_ITEM, SELECTED_DAGUE_ITEM, SELECTED_FLAG } from '@common/constants.spec';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 
 fdescribe('InventoryPopUpComponent', () => {
     let component: InventoryPopUpComponent;
@@ -19,6 +20,7 @@ fdescribe('InventoryPopUpComponent', () => {
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockGameModeService: jasmine.SpyObj<GameModeService>;
     let mockTimeService: jasmine.SpyObj<TimeService>;
+    let timeSubject: Subject<number>;
 
     const mockFlag: Item = FLAG;
     const mockShield: Item = SHIELD_ITEM
@@ -29,6 +31,8 @@ fdescribe('InventoryPopUpComponent', () => {
     ];
 
     beforeEach(async () => {
+        timeSubject = new Subject<number>();
+
         mockItemService = jasmine.createSpyObj('ItemService', ['itemSwapped'], {
             inventoryPopUp: of(null)
         });
@@ -37,7 +41,7 @@ fdescribe('InventoryPopUpComponent', () => {
         });
         mockGameModeService = jasmine.createSpyObj('GameModeService', [], { flagHolder: undefined });
         mockTimeService = jasmine.createSpyObj('TimeService', ['getTimeObservable']);
-        mockTimeService.getTimeObservable.and.returnValue(of(10));
+        mockTimeService.getTimeObservable.and.returnValue(timeSubject.asObservable());
 
         await TestBed.configureTestingModule({
             imports: [InventoryPopUpComponent],
@@ -54,6 +58,10 @@ fdescribe('InventoryPopUpComponent', () => {
         fixture = TestBed.createComponent(InventoryPopUpComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+    });
+
+    afterEach(() => {
+    component.ngOnDestroy();
     });
 
     it('should create', () => {
@@ -74,52 +82,13 @@ fdescribe('InventoryPopUpComponent', () => {
         expect(component.inventory).toEqual(mockInventory);
     });
 
-    it('should set endTurn to true when time <= 0', () => {
-        mockTimeService.getTimeObservable.and.returnValue(of(0));
-        component.setUpListener();
-        expect(component['_endTurn']).toBeTrue();
-    });
-
-    it('should close popup and remove item when endTurn is true', () => {
-        component['_endTurn'] = true;
-        component['_isVisible'] = true;
-        spyOn(component['playerService'], 'removeItemFromInventory').and.callThrough();
-        
-        component.closePopup();
-        
-        expect(component['playerService'].removeItemFromInventory).toHaveBeenCalled();
-        expect(component.isVisible).toBeFalse();
-        expect(component['_endTurn']).toBeFalse();
-    });
-
-    it('should close popup and remove selected item when 2 items are selected', () => {
-        component['_inventory'] = [
-            { ...mockFlag, selected: true },
-            { ...mockShield }
-        ];
-        spyOn(component['playerService'], 'removeItemFromInventory').and.callThrough();
-        
-        component.closePopup();
-        
-        expect(component['playerService'].removeItemFromInventory).toHaveBeenCalled();
-        expect(component.isVisible).toBeFalse();
-    });
 
     it('should get correct selected items count', () => {
         component['_inventory'] = [
             { ...mockFlag, selected: false },
             { ...mockShield}
         ];
-        expect(component.getSelectedItemsCount()).toBe(1);
-    });
-
-    it('should remove item and update flagHolder if item is flag', () => {
-        component['_inventory'] = [{ ...mockFlag, selected: true }];
-        component.removeItem();
-        
-        expect(component['gameModeService'].flagHolder).toBeUndefined();
-        expect(component['playerService'].removeItemFromInventory).toHaveBeenCalledWith(mockFlag);
-        expect(component.inventory.length).toBe(0);
+        expect(component.getItemsCount()).toBe(2);
     });
 
     it('should toggle item selection', () => {
@@ -136,6 +105,7 @@ fdescribe('InventoryPopUpComponent', () => {
         expect(component.getItemName('item-2-test')).toBe('test');
     });
 
+
     it('should unsubscribe on destroy', () => {
         const popUpUnsubscribeSpy = spyOn(component['_popUpSubscription'], 'unsubscribe');
         const inventoryUnsubscribeSpy = spyOn(component['_inventorySubscription'], 'unsubscribe');
@@ -147,4 +117,107 @@ fdescribe('InventoryPopUpComponent', () => {
         expect(inventoryUnsubscribeSpy).toHaveBeenCalled();
         expect(timeUnsubscribeSpy).toHaveBeenCalled();
     });
+
+    describe('closePopup()', () => {
+        let mockInventory: Item[];
+
+        beforeEach(() => {
+            mockInventory = [
+                mockFlag,
+                mockShield
+            ];
+            component['_inventory'] = [...mockInventory];
+            mockPlayerService.removeItemFromInventory.calls.reset();
+            mockPlayerService.updateInventory.calls.reset();
+            mockItemService.itemSwapped.calls.reset();
+        });
+
+it('should remove item and hide popup when exactly 2 items are NOT selected', () => {
+
+    component['_inventory'] = [
+        mockFlag,
+        mockShield,
+        SELECTED_DAGUE_ITEM
+    ];
+    
+    component.closePopup();
+    expect(mockPlayerService.removeItemFromInventory).toHaveBeenCalled();
+    expect(component.isVisible).toBeFalse();
+    component['_inventory'] = [
+        SELECTED_POTION_ITEM,
+        mockShield
+    ];
+    
+    component.closePopup();
+    expect(mockPlayerService.removeItemFromInventory).toHaveBeenCalled();
+    expect(component.isVisible).toBeFalse();
+});
+
+        it('should shuffle inventory, remove random item and hide popup when endTurn is true', () => {
+            component['_isVisible'] = true;
+            component['_endTurn'] = true;
+            component['_inventory'] = [
+                mockShield,
+                SELECTED_DAGUE_ITEM
+            ];
+            
+            component.closePopup();
+            expect(mockPlayerService.removeItemFromInventory).toHaveBeenCalled();
+            expect(mockPlayerService.updateInventory).toHaveBeenCalled();
+            expect(mockItemService.itemSwapped).toHaveBeenCalled();
+            
+            expect(component.isVisible).toBeFalse();
+            expect(component['_endTurn']).toBeFalse();
+        });
+
+        it('should do nothing when conditions are not met', () => {
+            component['_inventory'] = [
+                SELECTED_POTION_ITEM,
+                mockShield
+            ];
+            component['_isVisible'] = true;
+            component['_endTurn'] = false;
+            
+            component.closePopup();
+            
+            expect(mockPlayerService.removeItemFromInventory).not.toHaveBeenCalled();
+            expect(mockPlayerService.updateInventory).not.toHaveBeenCalled();
+            expect(mockItemService.itemSwapped).not.toHaveBeenCalled();
+            expect(component.isVisible).toBeTrue();
+        });
+
+        it('should handle empty inventory gracefully when endTurn is true', () => {
+            component['_isVisible'] = true;
+            component['_endTurn'] = true;
+            component['_inventory'] = [];
+            
+            expect(() => component.closePopup()).not.toThrow();
+            expect(component.isVisible).toBeFalse(); 
+        });
+    });
+
+    it('should close popup when time ≤ 0', () => {
+        component['_isVisible'] = true;
+        component['_inventory'] = [
+            { ...mockFlag, selected: true },
+            { ...mockShield }
+        ];
+
+        timeSubject.next(0);
+
+        expect(component.isVisible).toBeFalse();
+        expect(mockPlayerService.removeItemFromInventory).toHaveBeenCalled();
+    });
+
+    it('should clear flagHolder when removing a flag item', () => {
+
+        component['_inventory'] = [SELECTED_FLAG];
+        mockGameModeService.flagHolder = MOCK_PLAYERS[0];
+
+        component.removeItem();
+
+        expect(mockGameModeService.flagHolder).toBeUndefined();
+        expect(mockPlayerService.removeItemFromInventory).toHaveBeenCalledWith(SELECTED_FLAG);
+    });
+    
 });
