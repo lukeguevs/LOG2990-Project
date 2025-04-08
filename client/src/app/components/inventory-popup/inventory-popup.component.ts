@@ -51,7 +51,7 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
         });
 
         this._timeSubscription = this.timeService.getTimeObservable().subscribe((time) => {
-            if(time as number <= 0){
+            if ((time as number) <= 0) {
                 this._endTurn = true;
                 this.closePopup();
             }
@@ -62,11 +62,11 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
         if (this.getItemsCount() === 2) {
             this.removeItem();
             this._isVisible = false;
-        } else if (this.isVisible === true && this._endTurn == true){
+        } else if (this.isVisible === true && this._endTurn == true) {
             const shuffledArrayOfItems = shuffleArray(this._inventory);
             this.playerService.removeItemFromInventory(shuffledArrayOfItems[0]);
             this.playerService.updateInventory(this._inventory);
-            this.itemService.itemSwapped(shuffledArrayOfItems[0],this._inventory);
+            this.itemService.itemSwapped(shuffledArrayOfItems[0], this._inventory);
             this._isVisible = false;
             this._endTurn = false;
         }
