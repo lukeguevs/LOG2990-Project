@@ -285,7 +285,7 @@ describe('PlayerService', () => {
                         done();
                     }
                 },
-                error: done.fail
+                error: done.fail,
             });
 
             service.updateInventory(testItems);
@@ -299,7 +299,7 @@ describe('PlayerService', () => {
             ];
 
             let receivedItems: Item[] = [];
-            service.inventory$.subscribe(items => {
+            service.inventory$.subscribe((items) => {
                 receivedItems = items;
             });
 
