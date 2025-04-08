@@ -69,7 +69,7 @@ export class LogService implements OnDestroy {
         });
 
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemPickedUp, (data) => {
-            if (data.item?.id === ItemId.ITEM_FLAG) return;
+            if (data.item?.id === ItemId.ItemFlag) return;
             const player = this._remainingPlayers.value.find((playerToFind) => playerToFind.id === data.playerId);
             this.addLog(this.createNewLog(`${player?.name} a ramassé un item!`, player));
         });
@@ -115,22 +115,22 @@ export class LogService implements OnDestroy {
         const [winner, loser] = [combat.gameState?.players[0], combat.gameState?.players[1]] as [Player, Player];
 
         switch (combat.message) {
-            case CombatResults.ATTACK_DEFEATED: {
+            case CombatResults.AttackDefeated: {
                 this.attackType(winner, loser, players, combat);
                 this.fightEnded(winner, loser);
                 break;
             }
 
-            case CombatResults.ATTACK_NOT_DEFEATED: {
+            case CombatResults.AttackNotDefeated: {
                 this.attackType(attacker, defender, players, combat);
                 break;
             }
 
-            case CombatResults.ESCAPE_SUCCEEDED:
+            case CombatResults.EscapeSucceeded:
                 this.escapeSucceeded(winner, loser, players);
                 break;
 
-            case CombatResults.ESCAPE_FAILED:
+            case CombatResults.EscapeFailed:
                 this.escapeFailed(attacker, defender, players);
                 break;
         }

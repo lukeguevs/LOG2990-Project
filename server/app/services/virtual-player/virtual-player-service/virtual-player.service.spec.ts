@@ -133,7 +133,7 @@ describe('VirtualPlayerService', () => {
         it('should choose to escape when defensive and low health', async () => {
             const defensivePlayer = {
                 ...mockPlayer,
-                type: VirtualPlayerTypes.DEFENSIVE,
+                type: VirtualPlayerTypes.Defensive,
                 stats: { ...mockPlayer.stats, life: 50 },
             };
 
@@ -141,7 +141,7 @@ describe('VirtualPlayerService', () => {
             service.combatAnswer(defensivePlayer, 'room1');
             jest.advanceTimersByTime(TURN_DELAY * MILLISECOND_MULTIPLIER + MILLISECOND_MULTIPLIER);
 
-            expect(mockGameLogicGateway.handleCombatAction).toHaveBeenCalledWith(expect.objectContaining({ action: Actions.ESCAPE }));
+            expect(mockGameLogicGateway.handleCombatAction).toHaveBeenCalledWith(expect.objectContaining({ action: Actions.Escape }));
             jest.useRealTimers();
         });
 
@@ -150,7 +150,7 @@ describe('VirtualPlayerService', () => {
             service.combatAnswer(mockPlayer, 'room1');
             jest.advanceTimersByTime(TURN_DELAY * MILLISECOND_MULTIPLIER + MILLISECOND_MULTIPLIER);
 
-            expect(mockGameLogicGateway.handleCombatAction).toHaveBeenCalledWith(expect.objectContaining({ action: Actions.ATTACK }));
+            expect(mockGameLogicGateway.handleCombatAction).toHaveBeenCalledWith(expect.objectContaining({ action: Actions.Attack }));
             jest.useRealTimers();
         });
     });
@@ -241,7 +241,7 @@ describe('VirtualPlayerService', () => {
             expect(result).toBe(true);
             expect(mockVirtualMovement.moveVirtualPlayer).toHaveBeenCalled();
 
-            mockPlayer.type = VirtualPlayerTypes.DEFENSIVE;
+            mockPlayer.type = VirtualPlayerTypes.Defensive;
             await service['flagTakenSequence'](ctfRoom, mockPlayer, {
                 grid: ctfRoom.map,
                 roomId: 'room1',
@@ -416,7 +416,7 @@ describe('VirtualPlayerService', () => {
         });
         describe('virtualPlayerTurnSequence', () => {
             it('should call defensiveSequence', () => {
-                mockPlayer.type = VirtualPlayerTypes.DEFENSIVE;
+                mockPlayer.type = VirtualPlayerTypes.Defensive;
                 service['defensiveSequence'] = jest.fn();
                 service['virtualPlayerTurnSequence'](mockPlayer, gridInfo, mockRoom);
                 expect(service['defensiveSequence']).toHaveBeenCalled();
@@ -461,7 +461,7 @@ describe('VirtualPlayerService', () => {
         describe('flagTakenOffensive', () => {
             it('should trigger player to cell combat', async () => {
                 mockPlayer.seekResult.hasActionsLeft = true;
-                mockPlayer.type = VirtualPlayerTypes.AGGRESSIVE;
+                mockPlayer.type = VirtualPlayerTypes.Aggressive;
                 gridInfo.flagHolder = mockPlayer;
                 service['checkAdjacentPlayers'] = jest.fn().mockReturnValue(MOCK_PLAYERS[1]);
                 service['handleCombatEncounter'] = jest.fn();
@@ -472,14 +472,14 @@ describe('VirtualPlayerService', () => {
     });
     describe('shouldEscape', () => {
         const testPlayer = { ...mockPlayer };
-        testPlayer.type = VirtualPlayerTypes.DEFENSIVE;
+        testPlayer.type = VirtualPlayerTypes.Defensive;
 
         it('should return true for defensive player with remaining escape attempts and damaged life', () => {
             expect(service['shouldEscape'](testPlayer)).toBe(true);
         });
 
         it('should return false for non-defensive player', () => {
-            const nonDefensivePlayer = { ...testPlayer, type: VirtualPlayerTypes.AGGRESSIVE };
+            const nonDefensivePlayer = { ...testPlayer, type: VirtualPlayerTypes.Aggressive };
             expect(service['shouldEscape'](nonDefensivePlayer)).toBe(false);
         });
 

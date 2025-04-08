@@ -57,14 +57,14 @@ export class ActionService implements OnDestroy {
 
     sendToggledDoor(position: Position, roomId: string, state: TileTypes) {
         if (this.hasActionLeftSubject.getValue()) {
-            const isOpened = state === TileTypes.OPENED_DOOR;
+            const isOpened = state === TileTypes.OpenedDoor;
             this.socketService.sendMessage(ActiveGameEvents.ToggledDoor, { position, roomId, isOpened } as ToggleDoor);
         }
     }
 
     onToggledDoor(gridSubject: BehaviorSubject<Grid | undefined>, data: ToggleDoor) {
         const grid = gridSubject.getValue() as Grid;
-        grid.board[data.position.x][data.position.y].tile = data.isOpened ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
+        grid.board[data.position.x][data.position.y].tile = data.isOpened ? TileTypes.OpenedDoor : TileTypes.Door;
         gridSubject.next(grid);
         if (this.turnService.isMyTurn()) {
             this.hasActionLeftSubject.next(false);
@@ -123,7 +123,7 @@ export class ActionService implements OnDestroy {
         this.socketService.off(ActiveGameEvents.DoorUpdate);
     }
 
-    sendCombatAction(roomId: string, player: Player, action: Actions.ATTACK | Actions.ESCAPE) {
+    sendCombatAction(roomId: string, player: Player, action: Actions.Attack | Actions.Escape) {
         this.combatService.sendCombatAction(roomId, player, action);
     }
     sendCombatInit(roomId: string, player: Player, action: string) {
@@ -173,7 +173,7 @@ export class ActionService implements OnDestroy {
             if (this.isValidPosition(pos, grid)) {
                 const tile = grid.board[pos.x][pos.y];
                 const hasPlayer = tile.player !== undefined;
-                const hasDoor = tile.tile === TileTypes.DOOR || tile.tile === TileTypes.OPENED_DOOR;
+                const hasDoor = tile.tile === TileTypes.Door || tile.tile === TileTypes.OpenedDoor;
 
                 if (hasPlayer) {
                     this.combatService.attackedPlayer = tile.player as Player;

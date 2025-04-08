@@ -1,6 +1,6 @@
 import { MOCK_ROOMS } from '@app/constants/test-consts';
 import { Game } from '@app/model/database/game';
-import { getValidFakeGame } from '@app/services/board/board-service-constants';
+import { getValidFakeGame } from '@app/constants/board-service-constants';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { StartGameService } from '@app/services/start-game/start-game.service';
@@ -77,7 +77,7 @@ describe('BoardController', () => {
         await controller.getAllGames(res);
     });
 
-    it('getAllGames() should return INTERNAL_SERVER_ERROR when service unable to fetch games', async () => {
+    it('getAllGames() should return InternalServerError when service unable to fetch games', async () => {
         boardService.getAllGames.mockRejectedValue([]);
 
         const res = {} as unknown as Response;
@@ -107,7 +107,7 @@ describe('BoardController', () => {
         await controller.getGame('', res);
     });
 
-    it('getGame() should return NOT_FOUND when service unable to fetch the game', async () => {
+    it('getGame() should return NotFound when service unable to fetch the game', async () => {
         boardService.getGameById.mockRejectedValue([]);
 
         const res = {} as unknown as Response;
@@ -133,7 +133,7 @@ describe('BoardController', () => {
         expect(res.status).toHaveBeenCalledWith(HttpStatus.CREATED);
     });
 
-    it('validateGameMap() should return BAD_REQUEST if validation fails', async () => {
+    it('validateGameMap() should return BadRequest if validation fails', async () => {
         jest.spyOn(boardService, 'validateAndSaveGame').mockResolvedValue(['Validation failed']);
 
         const res = {
@@ -159,7 +159,7 @@ describe('BoardController', () => {
         expect(res.json).toHaveBeenCalled();
     });
 
-    it('editingGame() should return NOT_FOUND if service is not able modify the game', async () => {
+    it('editingGame() should return NotFound if service is not able modify the game', async () => {
         boardService.modifyGame.mockResolvedValue(['Validation failed']);
 
         const res = {} as unknown as Response;
@@ -185,7 +185,7 @@ describe('BoardController', () => {
         await controller.deleteGame(validGameId, res);
     });
 
-    it('deleteGame() should return NOT_FOUND when service cannot delete the game', async () => {
+    it('deleteGame() should return NotFound when service cannot delete the game', async () => {
         boardService.deleteGameById.mockRejectedValue(undefined);
 
         const res = {} as unknown as Response;
@@ -214,7 +214,7 @@ describe('BoardController', () => {
         await controller.updateVisibility(validGameId, res);
     });
 
-    it('updateVisibility() should return INTERNAL_SERVER_ERROR if service unable to update game visibility', async () => {
+    it('updateVisibility() should return InternalServerError if service unable to update game visibility', async () => {
         boardService.toggleGameVisibility.mockRejectedValue(undefined);
         const res = {} as unknown as Response;
         res.status = (code) => {
@@ -229,7 +229,7 @@ describe('BoardController', () => {
         await controller.updateVisibility('', res);
     });
 
-    it('should return INTERNAL_SERVER_ERROR if map cannot be retrieved', async () => {
+    it('should return InternalServerError if map cannot be retrieved', async () => {
         startGameService.placePlayersOnStartingPoints.mockRejectedValue(new Error('Failed to get game'));
 
         const res = {

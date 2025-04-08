@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatTooltip } from '@angular/material/tooltip';
 import { GameSizes } from '@common/enums';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-map-settings',
@@ -13,7 +14,7 @@ import { GameSizes } from '@common/enums';
 })
 export class MapSettingsComponent {
     gameMode: string = 'Classic';
-    mapSize: number = GameSizes.SMALL;
+    mapSize: number = GameSizes.Small;
 
     constructor(private router: Router) {}
 
@@ -22,6 +23,6 @@ export class MapSettingsComponent {
         sessionStorage.clear();
         const gameToEdit = { gridSize: this.mapSize, gameMode: this.gameMode };
         sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
-        this.router.navigate(['map-editor']);
+        this.router.navigate([Routes.MapEditor]);
     }
 }

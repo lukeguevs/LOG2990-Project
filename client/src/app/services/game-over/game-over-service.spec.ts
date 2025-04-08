@@ -42,7 +42,7 @@ describe('GameOverService', () => {
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'announceWinner']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation', 'events', 'createUrlTree', 'serializeUrl']);
         mockGameModeService = jasmine.createSpyObj('GameModeService', [], {
-            gameMode: GameModes.CLASSIC,
+            gameMode: GameModes.Classic,
             winningTeamSubject: new BehaviorSubject<Player[]>([]),
         });
         mockActiveGridService = jasmine.createSpyObj('ActiveGridService', ['deselectPlayer'], {
@@ -66,6 +66,8 @@ describe('GameOverService', () => {
         });
 
         service = TestBed.inject(GameOverService);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).alertService = mockAlertService;
         service['_winnerSubject'].next(MOCK_PLAYERS[0]);
         service['_gameOverSubject'].next(ActiveGameEvents.NoMorePlayers);
     });
@@ -145,7 +147,7 @@ describe('GameOverService', () => {
         service.init();
 
         const combatUpdateData: CombatUpdate = {
-            message: CombatResults.ATTACK_DEFEATED,
+            message: CombatResults.AttackDefeated,
             gameState: {
                 players: [MOCK_PLAYERS[0]],
             },
@@ -289,7 +291,7 @@ describe('GameOverService', () => {
         it('should announce winners when one team wins', () => {
             mockGameModeService.winningTeamSubject.next([MOCK_PLAYERS[1], MOCK_PLAYERS[2]]);
 
-            expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, les gagnants sont: Player 2, Player 3' );
+            expect(mockAlertService.announceWinner).toHaveBeenCalledWith('Partie terminée, les gagnants sont: Player 2, Player 3');
         });
 
         it('should not announce anything for empty team', () => {

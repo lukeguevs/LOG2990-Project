@@ -102,7 +102,7 @@ describe('GameRoomGateway', () => {
 
     describe('events', () => {
         const roomId = 'room1';
-        const payload = { roomId, player: 'player1', type: VirtualPlayerTypes.AGGRESSIVE };
+        const payload = { roomId, player: 'player1', type: VirtualPlayerTypes.Aggressive };
         const room = {
             players: [],
             selectedAvatars: new Map(),

@@ -87,7 +87,7 @@ describe('VirtualMovementService', () => {
 
         it('should move player through path positions', async () => {
             mockVirtualPath.player.playerStats.nItemsCollected = undefined;
-            mockGridInfo.grid.board[2][0].item.name = ItemId.ITEM_STARTING_POINT_RED;
+            mockGridInfo.grid.board[2][0].item.name = ItemId.ItemStartingPoint;
             await service['nextCellCheck'](mockGridInfo.grid.board[1][0], mockPlayer, mockVirtualPath as VirtualPath);
             await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
 
@@ -106,7 +106,7 @@ describe('VirtualMovementService', () => {
         });
 
         it('should collect item when moving to cell with item', async () => {
-            mockGridInfo.grid.board[1][0].item.name = ItemId.ITEM_FLAG;
+            mockGridInfo.grid.board[1][0].item.name = ItemId.ItemFlag;
             await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
 
             expect(mockMovementService.delay).toHaveBeenCalledWith(expect.any(Number));
@@ -114,7 +114,7 @@ describe('VirtualMovementService', () => {
         });
 
         it('should handle flag collection', async () => {
-            mockGridInfo.grid.board[1][0].item.name = ItemTypes.FLAG;
+            mockGridInfo.grid.board[1][0].item.name = ItemTypes.Flag;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             mockGameRoomService.rooms.set('room1', { players: MOCK_PLAYERS, flagHolderId: undefined } as any);
 
@@ -126,8 +126,8 @@ describe('VirtualMovementService', () => {
             });
         });
         it('should handle item collection', async () => {
-            mockGridInfo.grid.board[1][0].item.name = ItemId.ITEM_1;
-            mockGridInfo.grid.board[2][0].item.name = ItemId.ITEM_FLAG;
+            mockGridInfo.grid.board[1][0].item.name = ItemId.Item1;
+            mockGridInfo.grid.board[2][0].item.name = ItemId.ItemFlag;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             mockGameRoomService.rooms.set('room1', { players: MOCK_PLAYERS, flagHolderId: undefined } as any);
 
@@ -145,7 +145,7 @@ describe('VirtualMovementService', () => {
 
         it('should stop movement when cannot afford next move', async () => {
             mockPlayer.stats.speed = 1;
-            mockGridInfo.grid.board[1][0].tile = TileTypes.WATER;
+            mockGridInfo.grid.board[1][0].tile = TileTypes.Water;
 
             await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
 
@@ -153,9 +153,9 @@ describe('VirtualMovementService', () => {
         });
 
         it('should handle door tile correctly', async () => {
-            mockGridInfo.grid.board[1][0].tile = TileTypes.DOOR;
+            mockGridInfo.grid.board[1][0].tile = TileTypes.Door;
             mockGridInfo.grid.board[1][0].item = undefined;
-            mockGridInfo.grid.board[2][0].tile = TileTypes.DOOR;
+            mockGridInfo.grid.board[2][0].tile = TileTypes.Door;
 
             await service.moveVirtualPlayer(mockVirtualPath as VirtualPath);
             service.getItemPositions = jest.fn().mockReturnValue([{ x: 2, y: 0 }]);
@@ -235,7 +235,7 @@ describe('VirtualMovementService', () => {
     describe('getItemPositions', () => {
         it('should return flag position immediately when found', () => {
             const mockGrid = GAME_DATA as Grid;
-            mockGrid.board[1][0].item.name = ItemId.ITEM_1;
+            mockGrid.board[1][0].item.name = ItemId.Item1;
             mockGrid.board[2][0].item.name = '';
 
             const result = service.getItemPositions(mockGrid, false);
@@ -244,14 +244,14 @@ describe('VirtualMovementService', () => {
 
         it('should return offensive items when requested', () => {
             const mockGrid = GAME_DATA as Grid;
-            mockGrid.board[1][0].item.name = ItemId.ITEM_2;
+            mockGrid.board[1][0].item.name = ItemId.Item2;
 
             const result = service.getItemPositions(mockGrid, true);
             expect(result).toEqual([{ x: 1, y: 0 }]);
         });
         it('should return flag when requested', () => {
             const mockGrid = GAME_DATA as Grid;
-            mockGrid.board[1][0].item.name = ItemId.ITEM_FLAG;
+            mockGrid.board[1][0].item.name = ItemId.ItemFlag;
 
             const result = service.getItemPositions(mockGrid, true);
             expect(result).toEqual([{ x: 1, y: 0 }]);
@@ -265,7 +265,7 @@ describe('VirtualMovementService', () => {
             grid.board[0][0].tile = undefined;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect((service as any).canAffordMovement(player, grid, { x: 0, y: 0 })).toBe(true);
-            grid.board[0][0].tile = TileTypes.DEFAULT;
+            grid.board[0][0].tile = TileTypes.Default;
         });
 
         it('should return false when player lacks speed', () => {
@@ -301,7 +301,7 @@ describe('VirtualMovementService', () => {
         });
 
         it('should use infinite speed for defensive players', () => {
-            const defensivePlayer = { ...mockPlayer, type: VirtualPlayerTypes.DEFENSIVE };
+            const defensivePlayer = { ...mockPlayer, type: VirtualPlayerTypes.Defensive };
             service.findPathToExactPosition(defensivePlayer, mockGrid, {
                 targetPositions: [{ x: 2, y: 0 }],
                 speed: 5,

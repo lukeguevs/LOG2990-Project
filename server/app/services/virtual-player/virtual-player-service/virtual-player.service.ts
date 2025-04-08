@@ -58,13 +58,13 @@ export class VirtualPlayerService implements OnModuleInit {
                 if (this.shouldEscape(virtualPlayer)) {
                     this.gameLogicGateway.handleCombatAction({
                         playerId: virtualPlayer.id,
-                        action: Actions.ESCAPE,
+                        action: Actions.Escape,
                         roomId,
                     });
                 } else {
                     this.gameLogicGateway.handleCombatAction({
                         playerId: virtualPlayer.id,
-                        action: Actions.ATTACK,
+                        action: Actions.Attack,
                         roomId,
                     });
                 }
@@ -208,7 +208,7 @@ export class VirtualPlayerService implements OnModuleInit {
             roomId,
             playerId: attacker.id,
             target: defender,
-            action: Actions.ATTACK,
+            action: Actions.Attack,
         });
     }
 
@@ -233,11 +233,11 @@ export class VirtualPlayerService implements OnModuleInit {
     }
 
     private shouldEscape(player: Player): boolean {
-        return player.type === VirtualPlayerTypes.DEFENSIVE && (player.escapeAttempts ?? 1) > 0 && player.stats.life !== player.stats.maxLife;
+        return player.type === VirtualPlayerTypes.Defensive && (player.escapeAttempts ?? 1) > 0 && player.stats.life !== player.stats.maxLife;
     }
 
     private async virtualPlayerTurnSequence(player: Player, gridInfo: GridInfo, room: RoomData) {
-        if (player.type === VirtualPlayerTypes.DEFENSIVE) {
+        if (player.type === VirtualPlayerTypes.Defensive) {
             await this.defensiveSequence(player, gridInfo, room);
         } else {
             await this.aggressiveSequence(player, gridInfo, room);
@@ -310,7 +310,7 @@ export class VirtualPlayerService implements OnModuleInit {
         return player.position.x !== player.startingPoint.x || player.position.y !== player.startingPoint.y || this.hasFlag(player);
     }
     private hasFlag(player: Player) {
-        return player.inventory.some((item) => item.id.includes(ItemTypes.FLAG));
+        return player.inventory.some((item) => item.id.includes(ItemTypes.Flag));
     }
     private async getFlagSequence(player: Player, gridInfo: GridInfo, room: RoomData) {
         await this.seekItems(player, gridInfo, { isOffensive: true, isLookingForFlag: true });
@@ -326,7 +326,7 @@ export class VirtualPlayerService implements OnModuleInit {
         }
     }
     private async flagTakenByOpponentSequence(player: Player, gridInfo: GridInfo, room: RoomData) {
-        if (player.type === VirtualPlayerTypes.DEFENSIVE) {
+        if (player.type === VirtualPlayerTypes.Defensive) {
             await this.flagTakenDefensive(player, gridInfo, room);
         } else {
             await this.flagTakenOffensive(player, gridInfo, room);

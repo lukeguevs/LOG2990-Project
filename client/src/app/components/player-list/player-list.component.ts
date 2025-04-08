@@ -61,7 +61,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
 
     virtualPlayerType(player: Player) {
         if (player.type) {
-            return player.type === VirtualPlayerTypes.DEFENSIVE ? 'DEF' : 'AGG';
+            return player.type === VirtualPlayerTypes.Defensive ? 'DEF' : 'AGG';
         }
         return '---';
     }

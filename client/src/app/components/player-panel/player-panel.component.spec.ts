@@ -5,9 +5,9 @@ import { SocketService } from '@app/services/socket/socket.service';
 import { ActionService } from '@app/services/action/action.service';
 import { AVATARS } from '@common/avatar';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { CombatUpdate, Item, Player } from '@common/interfaces';
+import { CombatUpdate, Item, Player, Stats } from '@common/interfaces';
 import { Subject } from 'rxjs';
-import { MOCK_PLAYERS } from '@common/constants.spec';
+import { MOCK_PLAYERS, POTION_ITEM, SHIELD_ITEM } from '@common/constants.spec';
 
 describe('PlayerPanelComponent', () => {
     let component: PlayerPanelComponent;
@@ -19,9 +19,24 @@ describe('PlayerPanelComponent', () => {
     let mockInventory: Item[];
     let mockHasActionLeftSubject: Subject<boolean>;
     let mockInventorySubject: Subject<Item[]>;
+    const completeStats: Stats = {
+        life: 10,
+        speed: 5,
+        attack: 4,
+        defense: 6,
+        maxLife: 10,
+        maxSpeed: 5,
+    };
+    const potionItem: Item = POTION_ITEM;
+    const shieldItem: Item = SHIELD_ITEM;
 
     beforeEach(async () => {
         mockPlayer = MOCK_PLAYERS[0];
+
+        mockPlayer = {
+            ...mockPlayer,
+            stats: { ...completeStats },
+        };
 
         mockInventory = [
             {
@@ -58,6 +73,7 @@ describe('PlayerPanelComponent', () => {
 
         fixture = TestBed.createComponent(PlayerPanelComponent);
         component = fixture.componentInstance;
+        component['_player'] = { ...mockPlayer };
         fixture.detectChanges();
     });
 
@@ -209,6 +225,108 @@ describe('PlayerPanelComponent', () => {
         it('should update inventory when PlayerService emits', () => {
             mockInventorySubject.next(mockInventory);
             expect(component.inventory).toEqual(mockInventory);
+        });
+    });
+
+    describe('Inventory Subscription', () => {
+        it('should reset potion buff flag when gaining a potion', () => {
+            component['_hasAppliedPotionBuff'] = true;
+            component['_previousInventory'] = [];
+            component['_player'].stats = { ...completeStats };
+            component['_buffedStats'] = { attack: 4, defense: 6, life: 10, speed: 5 };
+
+            mockInventorySubject.next([potionItem]);
+
+            expect(component['_hasAppliedPotionBuff']).toBeTrue();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_player'].stats.life).toBe(12);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].defense).toBe(5);
+        });
+
+        it('should remove potion buff effects when losing a potion after having it', () => {
+            component['_hasAppliedPotionBuff'] = true;
+            component['_previousInventory'] = [potionItem];
+            component['_player'].stats = { ...completeStats };
+            component['_buffedStats'] = { attack: 4, defense: 5, life: 10, speed: 5 };
+
+            mockInventorySubject.next([]);
+
+            expect(component['_hasAppliedPotionBuff']).toBeFalse();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].defense).toBe(6);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_player'].stats.life).toBe(8);
+        });
+
+        it('should apply potion buff when gaining a potion for the first time', () => {
+            component['_hasAppliedPotionBuff'] = false;
+            component['_previousInventory'] = [];
+            component['_player'].stats = { ...completeStats };
+            component['_buffedStats'] = { attack: 4, defense: 6, life: 10, speed: 5 };
+
+            mockInventorySubject.next([potionItem]);
+
+            expect(component['_hasAppliedPotionBuff']).toBeTrue();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_player'].stats.life).toBe(12);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].defense).toBe(5);
+        });
+        it('should reset shield buff flag when gaining a shield', () => {
+            component['_hasAppliedShieldBuff'] = true;
+            component['_previousInventory'] = [];
+
+            mockInventorySubject.next([shieldItem]);
+
+            expect(component['_hasAppliedShieldBuff']).toBeTrue();
+        });
+
+        it('should remove shield buff effects when losing a shield after having it', () => {
+            component['_hasAppliedShieldBuff'] = true;
+            component['_previousInventory'] = [shieldItem];
+            component['_buffedStats'] = { attack: 4, defense: 5, life: 10, speed: 5 };
+
+            mockInventorySubject.next([]);
+
+            expect(component['_hasAppliedShieldBuff']).toBeFalse();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].attack).toBe(5);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].defense).toBe(3);
+        });
+
+        it('should apply shield buff when gaining a shield for the first time', () => {
+            component['_hasAppliedShieldBuff'] = false;
+            component['_previousInventory'] = [];
+            component['_buffedStats'] = { attack: 4, defense: 6, life: 10, speed: 5 };
+
+            mockInventorySubject.next([shieldItem]);
+
+            expect(component['_hasAppliedShieldBuff']).toBeTrue();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].attack).toBe(3);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].defense).toBe(8);
+        });
+
+        it('should handle both potion and shield buffs simultaneously', () => {
+            component['_hasAppliedPotionBuff'] = false;
+            component['_hasAppliedShieldBuff'] = false;
+            component['_previousInventory'] = [];
+            component['_player'].stats = { ...completeStats };
+            component['_buffedStats'] = { attack: 4, defense: 6, life: 10, speed: 5 };
+
+            mockInventorySubject.next([potionItem, shieldItem]);
+
+            expect(component['_hasAppliedPotionBuff']).toBeTrue();
+            expect(component['_hasAppliedShieldBuff']).toBeTrue();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_player'].stats.life).toBe(12);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].defense).toBe(7);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(component['_buffedStats'].attack).toBe(3);
         });
     });
 

@@ -150,14 +150,14 @@ describe('PlayerMovementService', () => {
         it('should return the correct cost when the tile type exists in TILE_COST', () => {
             const grid = gridSubject.getValue();
             if (grid) {
-                const tileType = TileTypes.WALL;
+                const tileType = TileTypes.Wall;
                 const expectedCost = TILE_COST.get(tileType) ?? 0;
 
                 grid.board[1][1] = { tile: tileType, item: { name: '', description: '' } };
 
                 const neighbor: Neighbor = {
                     position: { x: 1, y: 1 },
-                    direction: Directions.RIGHT,
+                    direction: Directions.Right,
                 };
 
                 const result = service['getNeighborTileCost'](grid, neighbor);
@@ -168,12 +168,12 @@ describe('PlayerMovementService', () => {
         it('should return 0 when the tile type does not exist in TILE_COST', () => {
             const grid = gridSubject.getValue();
             if (grid) {
-                const tileType = TileTypes.DOOR;
+                const tileType = TileTypes.Door;
                 grid.board[1][1] = { tile: tileType, item: { name: '', description: '' } };
 
                 const neighbor: Neighbor = {
                     position: { x: 1, y: 1 },
-                    direction: Directions.RIGHT,
+                    direction: Directions.Right,
                 };
 
                 const result = service['getNeighborTileCost'](grid, neighbor);

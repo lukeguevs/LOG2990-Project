@@ -107,7 +107,7 @@ describe('GameRoomService', () => {
             setupRoom();
             service.rooms.get(roomId).playerMax = 1;
 
-            const virtualPlayer = service.addVirtualPlayer(roomId, VirtualPlayerTypes.DEFENSIVE);
+            const virtualPlayer = service.addVirtualPlayer(roomId, VirtualPlayerTypes.Defensive);
 
             expect(virtualPlayer).toBeDefined();
             expect(service.rooms.get(roomId).isLocked).toBe(true);

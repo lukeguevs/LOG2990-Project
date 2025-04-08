@@ -51,7 +51,7 @@ describe('GameCreationPageComponent', () => {
 
     it('should set cards to an empty array when getAllGames fails', () => {
         const errorResponse = new HttpErrorResponse({
-            status: HttpMessage.NOT_FOUND,
+            status: HttpMessage.NotFound,
             statusText: 'games not found',
         });
 

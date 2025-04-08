@@ -9,9 +9,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 const gridSizeItems = new Map<string, number>([
-    ['10', ItemCounts.SMALL_ITEM],
-    ['15', ItemCounts.MED_ITEM],
-    ['20', ItemCounts.BIG_ITEM],
+    ['10', ItemCounts.SmallItem],
+    ['15', ItemCounts.MediumItem],
+    ['20', ItemCounts.BigItem],
 ]);
 
 @Injectable()
@@ -128,7 +128,7 @@ export class BoardService {
         for (let row = 0; row < gridSize; row++) {
             for (let col = 0; col < gridSize; col++) {
                 const tile = board[row]?.[col]?.tile;
-                if ([TileTypes.DOOR, TileTypes.OPENED_DOOR].includes(tile) && !this.isDoorValid(board, row, col)) {
+                if ([TileTypes.Door, TileTypes.OpenedDoor].includes(tile) && !this.isDoorValid(board, row, col)) {
                     errors.push(`Placement de porte invalide à ligne ${row + 1}, colonne ${col + 1}.`);
                 }
             }
@@ -155,7 +155,7 @@ export class BoardService {
         if (!this.validateItems(gameData.board)) errors.push('Les items ne peuvent pas être sur des tuiles de Mur');
     }
     private isWall(tile: TileTypes): boolean {
-        return tile === TileTypes.WALL;
+        return tile === TileTypes.Wall;
     }
 
     private isValidTerrain(tile: TileTypes, terrain: Set<TileTypes>): boolean {
@@ -163,7 +163,7 @@ export class BoardService {
     }
 
     private isDoorValid(board: BoardCell[][], row: number, col: number): boolean {
-        const terrain = [TileTypes.DEFAULT, TileTypes.ICE, TileTypes.WATER];
+        const terrain = [TileTypes.Default, TileTypes.Ice, TileTypes.Water];
         const terrainSet = new Set(terrain);
 
         const tileUp = (board[row - 1] as BoardCell[])[col].tile as TileTypes;
@@ -188,7 +188,7 @@ export class BoardService {
             for (let j = 0; j < cols; j++) {
                 const itemName = board[i][j].item.name;
                 const tileName = board[i][j].tile;
-                if (itemName.includes(ItemTypes.STARTING_POINT)) {
+                if (itemName.includes(ItemTypes.StartingPoint)) {
                     startX = i;
                     startY = j;
                 }
@@ -212,7 +212,7 @@ export class BoardService {
     }
 
     private calculateTerrainPercentage(board: BoardCell[][]): number {
-        const terrain = [TileTypes.ICE, TileTypes.WATER, TileTypes.DEFAULT, TileTypes.DOOR, TileTypes.OPENED_DOOR];
+        const terrain = [TileTypes.Ice, TileTypes.Water, TileTypes.Default, TileTypes.Door, TileTypes.OpenedDoor];
         const totalTiles = board.length * board[0].length;
         const terrainTiles = board.flat().filter((tile) => terrain.includes(tile.tile)).length;
         return (terrainTiles / totalTiles) * FULL_PERCENT;
@@ -220,7 +220,7 @@ export class BoardService {
 
     private allStartingPointsPlaced(game: CreateGameDto): boolean {
         const requiredStartingPoints = gridSizeItems.get(game.gridSize.toString());
-        const actualStartingPoints = game.board.flat().filter((tile) => tile.item.name.includes(ItemTypes.STARTING_POINT)).length;
+        const actualStartingPoints = game.board.flat().filter((tile) => tile.item.name.includes(ItemTypes.StartingPoint)).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
@@ -233,21 +233,21 @@ export class BoardService {
                 (tile) =>
                     tile.item.name &&
                     tile.item.name !== '' &&
-                    !tile.item.name.includes(ItemTypes.STARTING_POINT) &&
-                    !tile.item.name.includes(ItemTypes.FLAG),
+                    !tile.item.name.includes(ItemTypes.StartingPoint) &&
+                    !tile.item.name.includes(ItemTypes.Flag),
             ).length;
 
         return actualItems === requiredItems;
     }
 
     private isFlagPlaced(board: BoardCell[][]): boolean {
-        return board.flat().some((tile) => tile.item.name.includes(ItemTypes.FLAG));
+        return board.flat().some((tile) => tile.item.name.includes(ItemTypes.Flag));
     }
 
     private validateItems(board: BoardCell[][]): boolean {
         for (const row of board) {
             for (const cell of row) {
-                if (cell.tile === TileTypes.WALL && cell.item.name) {
+                if (cell.tile === TileTypes.Wall && cell.item.name) {
                     return false;
                 }
             }

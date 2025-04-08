@@ -39,7 +39,7 @@ export class GameLogicGateway {
             this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
             if (result && 'gameState' in result) {
                 const room = this.gameRoomService.rooms.get(data.roomId);
-                if (result.gameState?.combat) {
+                if (result.gameState?.combat === undefined) {
                     const player = result.gameState.players[1];
                     const nextPosition = this.gameLogic.setNextPosition(player, data, room);
                     this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
@@ -47,7 +47,7 @@ export class GameLogicGateway {
                         await this.gameLogic.handleCombat(player, data, nextPosition, room, result);
                     }
                 }
-                if (result.message === CombatResults.ESCAPE_SUCCEEDED && room.currentTurn && room.currentTurn.type) {
+                if (result.message === CombatResults.EscapeSucceeded && room.currentTurn && room.currentTurn.type) {
                     this.handleEndTurn({ roomId: data.roomId });
                 }
             }

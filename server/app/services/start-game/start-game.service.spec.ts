@@ -77,7 +77,7 @@ describe('StartGameService', () => {
     it('should return undefined if game mode is not CTF', () => {
         const mockRoom = {
             players: [],
-            map: { gameMode: GameModes.CLASSIC },
+            map: { gameMode: GameModes.Classic },
         };
 
         gameRoom.rooms.get = jest.fn().mockReturnValue(mockRoom);
@@ -87,20 +87,20 @@ describe('StartGameService', () => {
         expect(teams).toBeUndefined();
     });
 
-    it('should place random items correctly based on RANDOM category', async () => {
+    it('should place random items correctly based on Random category', async () => {
         const game = { ...GAME_DATA };
         game.board = [
             [
                 {
-                    tile: TileTypes.DEFAULT,
-                    item: { name: 'item-7', description: ItemCategory.RANDOM },
+                    tile: TileTypes.Default,
+                    item: { name: 'item-7', description: ItemCategory.Random },
                 },
                 {
-                    tile: TileTypes.DEFAULT,
-                    item: { name: 'item-7', description: ItemCategory.RANDOM },
+                    tile: TileTypes.Default,
+                    item: { name: 'item-7', description: ItemCategory.Random },
                 },
                 {
-                    tile: TileTypes.DEFAULT,
+                    tile: TileTypes.Default,
                     item: { name: 'item-1-Potion', description: 'Vous donne +2 Vies et -1 défense' },
                 },
             ],
@@ -132,9 +132,9 @@ describe('StartGameService', () => {
         const game = { ...GAME_DATA };
         game.board = [
             [
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' } },
             ],
         ];
         boardService.getGameById = jest.fn().mockResolvedValue(game);

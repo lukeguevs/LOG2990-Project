@@ -25,7 +25,7 @@ describe('ActiveGridService', () => {
     let mockGrid: Grid = GAME_DATA as Grid;
     const mockPlayer = MOCK_PLAYERS[0];
     const mockSpeed = 5;
-    const iceMockTile = TileTypes.ICE;
+    const iceMockTile = TileTypes.Ice;
 
     beforeEach(() => {
         const socketSpy = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off', 'disconnect']);
@@ -217,7 +217,7 @@ describe('ActiveGridService', () => {
                 event: { button: 2 } as MouseEvent,
             };
             const result = service.handleClick(activeClick);
-            expect(result).toEqual({player: mockPlayer, tile: TileTypes.DEFAULT, item: item});
+            expect(result).toEqual({ player: mockPlayer, tile: TileTypes.Default, item });
         });
 
         it('should return the tile on right-click if the cell contains a tile', () => {
@@ -230,22 +230,22 @@ describe('ActiveGridService', () => {
                 event: { button: 2 } as MouseEvent,
             };
             const result = service.handleClick(activeClick);
-            expect(result).toEqual({player: undefined, tile: iceMockTile, item: item});
+            expect(result).toEqual({ player: undefined, tile: iceMockTile, item });
         });
 
         it('should return Default TileType on right-click if the cell is empty', () => {
             const position: Position = { x: 1, y: 1 };
             mockGrid.board[position.x][position.y].player = undefined;
-            mockGrid.board[position.x][position.y].tile = TileTypes.DEFAULT;
+            mockGrid.board[position.x][position.y].tile = TileTypes.Default;
             const item = mockGrid.board[position.x][position.y].item;
-           
+
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
                 event: { button: 2 } as MouseEvent,
             };
             const result = service.handleClick(activeClick);
-            expect(result).toEqual({ tile: TileTypes.DEFAULT, player: undefined, item: item });
+            expect(result).toEqual({ tile: TileTypes.Default, player: undefined, item });
         });
     });
 
@@ -464,10 +464,10 @@ describe('ActiveGridService', () => {
                 stats: { speed: mockSpeed, maxSpeed: undefined } as Stats,
             } as Player;
 
-            const emptyCell = { tile: TileTypes.DEFAULT, player: undefined };
+            const emptyCell = { tile: TileTypes.Default, player: undefined };
 
             const playerCell = {
-                tile: TileTypes.DEFAULT,
+                tile: TileTypes.Default,
                 player,
             } as BoardCell;
 
@@ -502,10 +502,10 @@ describe('ActiveGridService', () => {
                 stats: { speed: mockSpeed, maxSpeed: 6 } as Stats,
             } as Player;
 
-            const emptyCell = { tile: TileTypes.DEFAULT, player: undefined };
+            const emptyCell = { tile: TileTypes.Default, player: undefined };
 
             const playerCell = {
-                tile: TileTypes.DEFAULT,
+                tile: TileTypes.Default,
                 player,
             } as BoardCell;
 
@@ -658,9 +658,9 @@ describe('ActiveGridService', () => {
 
     describe('checkPlayerPosition', () => {
         it('should return the correct player position when the player is on the grid', () => {
-            const emptyCell = { tile: TileTypes.DEFAULT, player: undefined } as BoardCell;
+            const emptyCell = { tile: TileTypes.Default, player: undefined } as BoardCell;
             const playerCell = {
-                tile: TileTypes.DEFAULT,
+                tile: TileTypes.Default,
                 player: { id: 'player1', name: 'Player 1', stats: {} as Stats } as Player,
             } as BoardCell;
 
@@ -679,7 +679,7 @@ describe('ActiveGridService', () => {
         });
 
         it('should return { x: -1, y: -1 } when the player is not on the grid', () => {
-            const emptyTile = { tile: TileTypes.DEFAULT, player: undefined } as BoardCell;
+            const emptyTile = { tile: TileTypes.Default, player: undefined } as BoardCell;
             const mockGridWithoutPlayer: Grid = {
                 ...mockGrid,
                 board: [

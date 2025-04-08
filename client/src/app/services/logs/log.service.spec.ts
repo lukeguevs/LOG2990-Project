@@ -47,7 +47,7 @@ describe('LogService', () => {
         finalDice: {
             attack: 3,
             defense: 4,
-        } 
+        }
     });
     beforeEach(() => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
@@ -81,7 +81,7 @@ describe('LogService', () => {
         });
         it('should filter logs to show only those related to current player', () => {
             service.filterLogs();
-            
+
             service.logs.subscribe((logs) => {
                 expect(logs.length).toBe(2);
                 expect(logs.some((l) => l.message?.player?.id === mockPlayer1.id)).toBeTrue();
@@ -92,7 +92,7 @@ describe('LogService', () => {
         it('should unfilter logs when called again', () => {
             service.filterLogs();
             service.filterLogs();
-            
+
             service.logs.subscribe((logs) => {
                 // eslint-disable-next-line @typescript-eslint/no-magic-numbers
                 expect(logs.length).toBe(3);
@@ -121,28 +121,28 @@ describe('LogService', () => {
     });
     describe('handleCombatUpdate', () => {
         it('should return if combat has ended', () => {
-            const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
+            const update = mockCombatUpdate(CombatResults.AttackDefeated, mockPlayer1.id, mockPlayer2.id);
             const result = service['handleCombatUpdate'](update);
             expect(result).toBe(undefined);
         });
         it("should return if players don't exist", () => {
-            const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, '1', '2');
+            const update = mockCombatUpdate(CombatResults.AttackDefeated, '1', '2');
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             update.gameState.players = undefined as any;
             const result = service['handleCombatUpdate'](update);
             expect(result).toBe(undefined);
         });
-        it('should handle ATTACK_DEFEATED with winner announcement', () => {
-            const update = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
-            service['handleCombatUpdate'](update);            
+        it('should handle AttackDefeated with winner announcement', () => {
+            const update = mockCombatUpdate(CombatResults.AttackDefeated, mockPlayer1.id, mockPlayer2.id);
+            service['handleCombatUpdate'](update);
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('a gagné'))).toBeTrue();
             });
         });
-        it('should handle ATTACK_NOT_DEFEATED with attack log', () => {
-            const update = mockCombatUpdate(CombatResults.ATTACK_NOT_DEFEATED, mockPlayer1.id, mockPlayer2.id);
+        it('should handle AttackNotDefeated with attack log', () => {
+            const update = mockCombatUpdate(CombatResults.AttackNotDefeated, mockPlayer1.id, mockPlayer2.id);
             service['handleCombatUpdate'](update);
-            
+
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('a attaqué'))).toBeTrue();
                 expect(logs.some((l) => l.message.message.includes(`${update.finalDice.attack}`)));
@@ -156,11 +156,11 @@ describe('LogService', () => {
                 expect(logs.some((l) => l.message.message.includes(`${update.diceDefense}`)));
             });
         });
-        
-        it('should handle ESCAPE_SUCCEEDED with escape logs', () => {
-            const update = mockCombatUpdate(CombatResults.ESCAPE_SUCCEEDED, mockPlayer1.id, mockPlayer2.id);
+
+        it('should handle EscapeSucceeded with escape logs', () => {
+            const update = mockCombatUpdate(CombatResults.EscapeSucceeded, mockPlayer1.id, mockPlayer2.id);
             service['handleCombatUpdate'](update);
-            
+
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('tente de fuir'))).toBeTrue();
                 expect(logs.some((l) => l.message?.message.includes('a fui'))).toBeTrue();
@@ -171,11 +171,11 @@ describe('LogService', () => {
             const result = service['handleCombatUpdate'](update);
             expect(result).toBe(undefined);
         });
-        
-        it('should handle ESCAPE_FAILED with escape logs', () => {
-            const update = mockCombatUpdate(CombatResults.ESCAPE_FAILED, mockPlayer1.id, mockPlayer2.id);
+
+        it('should handle EscapeFailed with escape logs', () => {
+            const update = mockCombatUpdate(CombatResults.EscapeFailed, mockPlayer1.id, mockPlayer2.id);
             service['handleCombatUpdate'](update);
-            
+
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('tente de fuir'))).toBeTrue();
                 expect(logs.some((l) => l.message?.message.includes('pas pu fuir'))).toBeTrue();
@@ -186,25 +186,25 @@ describe('LogService', () => {
             const result = service['handleCombatUpdate'](update);
             expect(result).toBe(undefined);
         });
-        
+
         it('should not add logs for combat updates not involving current player', () => {
-            const update = mockCombatUpdate(CombatResults.ATTACK_NOT_DEFEATED, mockPlayer2.id, MOCK_PLAYERS[2].id);
+            const update = mockCombatUpdate(CombatResults.AttackNotDefeated, mockPlayer2.id, MOCK_PLAYERS[2].id);
             update.gameState.players = [mockPlayer2, MOCK_PLAYERS[2]];
             service['handleCombatUpdate'](update);
-            
+
             service.logs.subscribe((logs) => {
                 expect(logs.length).toBe(0);
             });
         });
     });
-    
+
     describe('socket event handlers', () => {
 
         it('should handle CombatInitiated event', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const combatInitiatedSpy = spyOn(service as any, 'addLog').and.callThrough()
             const combatInitiatedHandler = mockSocketService.on.calls.argsFor(0)[1] as (data: CombatUpdate) => void;
-            const combatUpdate = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
+            const combatUpdate = mockCombatUpdate(CombatResults.AttackDefeated, mockPlayer1.id, mockPlayer2.id);
             combatInitiatedHandler(combatUpdate);
             expect(combatInitiatedSpy).toHaveBeenCalledWith(
                 service['createNewLog'](`Combat initié par ${combatUpdate.gameState?.players[0].name} avec ${combatUpdate.gameState?.players[1].name}.`)
@@ -215,9 +215,9 @@ describe('LogService', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const handleCombatUpdateSpy = spyOn(service as any, 'handleCombatUpdate').and.callThrough();
             const combatUpdateHandler = mockSocketService.on.calls.argsFor(1)[1] as (data: CombatUpdate) => void;
-            const combatUpdate = mockCombatUpdate(CombatResults.ATTACK_DEFEATED, mockPlayer1.id, mockPlayer2.id);
+            const combatUpdate = mockCombatUpdate(CombatResults.AttackDefeated, mockPlayer1.id, mockPlayer2.id);
             combatUpdateHandler(combatUpdate);
-            
+
             expect(handleCombatUpdateSpy).toHaveBeenCalledWith(combatUpdate);
         });
         it('should handle ItemPickedUp event', () => {
@@ -231,7 +231,7 @@ describe('LogService', () => {
             itemPickedUpHandler(itemPickedUp);
             expect(itemPickedUpSpy).toHaveBeenCalled();
             itemPickedUpSpy.calls.reset();
-            if (itemPickedUp.item) itemPickedUp.item.id = ItemId.ITEM_FLAG;
+            if (itemPickedUp.item) itemPickedUp.item.id = ItemId.ItemFlag;
             itemPickedUpHandler(itemPickedUp);
             expect(itemPickedUpSpy).not.toHaveBeenCalled();
 
@@ -239,9 +239,9 @@ describe('LogService', () => {
         it('should handle TurnUpdate event', () => {
             const turnUpdateHandler = mockSocketService.on.calls.argsFor(3)[1] as (data: TurnUpdate) => void;
             const turnUpdate: TurnUpdate = { player: mockPlayer1 };
-            
+
             turnUpdateHandler(turnUpdate);
-            
+
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('tour de'))).toBeTrue();
             });
@@ -259,7 +259,7 @@ describe('LogService', () => {
             });
             expect(service['_remainingPlayers'].value).toEqual([mockPlayer2]);
         });
-        
+
         it('should handle DoorUpdate event', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const doorHandler = mockSocketService.on.calls.argsFor(5)[1] as (data: ToggleDoor) => void;
@@ -272,7 +272,7 @@ describe('LogService', () => {
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('ouverte'))).toBeTrue();
             });
-            
+
             doorUpdate.isOpened = false;
             doorHandler(doorUpdate);
             service.logs.subscribe((logs) => {
@@ -301,7 +301,7 @@ describe('LogService', () => {
                 flagHolder: mockPlayer2
             };
             flagHandler(flagData);
-            
+
             service.logs.subscribe((logs) => {
                 expect(logs.some((l) => l.message?.message.includes('a pris le drapeau'))).toBeTrue();
             });
@@ -317,18 +317,18 @@ describe('LogService', () => {
     describe('createNewLog', () => {
         it('should create a log with message and player', () => {
             const log = service['createNewLog']('Test message', mockPlayer1);
-            
+
             expect(log.message?.message).toBe('Test message');
             expect(log.message?.player).toBe(mockPlayer1);
             expect(log.message?.time).toBeDefined();
         });
-        
+
         it('should create a log with defending player', () => {
             const log = service['createNewLog']('Test message', mockPlayer1, mockPlayer2);
-            
+
             expect(log.defendingPlayer).toBe(mockPlayer2);
         });
-        
+
         it('should create a log without players', () => {
             const log = service['createNewLog']('Test message');
 

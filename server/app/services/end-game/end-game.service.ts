@@ -49,7 +49,7 @@ export class EndGameService {
 
         for (const row of grid.board) {
             for (const tile of row) {
-                if (tile.tile !== TileTypes.WALL) {
+                if (tile.tile !== TileTypes.Wall) {
                     validTiles++;
                 }
             }
@@ -64,7 +64,7 @@ export class EndGameService {
 
         for (const row of grid.board) {
             for (const tile of row) {
-                if (tile.tile === TileTypes.DOOR || tile.tile === TileTypes.OPENED_DOOR) {
+                if (tile.tile === TileTypes.Door || tile.tile === TileTypes.OpenedDoor) {
                     nDoors++;
                 }
             }

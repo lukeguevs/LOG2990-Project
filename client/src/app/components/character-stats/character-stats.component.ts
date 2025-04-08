@@ -33,7 +33,7 @@ export class CharacterStatsComponent {
         return this.isLifeOrSpeedMax() && this.isAttackOrDefenseMax();
     }
 
-    toggleStat(statType: StatsType.LIFE | StatsType.SPEED | StatsType.ATTACK | StatsType.DEFENSE) {
+    toggleStat(statType: StatsType.Life | StatsType.Speed | StatsType.Attack | StatsType.Defense) {
         const oppositeStat = STAT_PAIRS[statType];
         this.boostStat(this.stats[statType], oppositeStat, statType);
         this.updateValidationAndPlayerService();
@@ -51,7 +51,7 @@ export class CharacterStatsComponent {
         if (currentStat < MAX_STAT) {
             this.stats[statType] = Math.min(MAX_STAT, currentStat + BOOST);
 
-            if (statType === StatsType.SPEED) {
+            if (statType === StatsType.Speed) {
                 this.stats.maxSpeed = this.stats.speed;
             }
 

@@ -83,8 +83,8 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         });
 
         this.playerService.inventory$.pipe(takeUntil(this._destroy$)).subscribe((updatedInventory) => {
-            const hadPotionBefore = this._previousInventory.some((itemToFind) => itemToFind.id === ItemId.ITEM_1);
-            const hasPotionNow = updatedInventory.some((itemToFind) => itemToFind.id === ItemId.ITEM_1);
+            const hadPotionBefore = this._previousInventory.some((i) => i.id === ItemId.Item1);
+            const hasPotionNow = updatedInventory.some((i) => i.id === ItemId.Item1);
 
             if (hasPotionNow && !hadPotionBefore) {
                 this._hasAppliedPotionBuff = false;
@@ -95,8 +95,8 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
                 this._hasAppliedPotionBuff = false;
             }
 
-            const hadShieldBefore = this._previousInventory.some((itemToFind) => itemToFind.id === ItemId.ITEM_3);
-            const hasShieldNow = updatedInventory.some((itemToFind) => itemToFind.id === ItemId.ITEM_3);
+            const hadShieldBefore = this._previousInventory.some((i) => i.id === ItemId.Item3);
+            const hasShieldNow = updatedInventory.some((i) => i.id === ItemId.Item3);
 
             if (hasShieldNow && !hadShieldBefore) {
                 this._hasAppliedShieldBuff = false;
@@ -124,7 +124,7 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
 
     private applyBuffs() {
         if (!this._hasAppliedPotionBuff) {
-            const potion = this._inventory.find((i) => i.id === ItemId.ITEM_1);
+            const potion = this._inventory.find((i) => i.id === ItemId.Item1);
             if (potion) {
                 const playerStats = this.player.stats as Stats;
                 playerStats.life += 2;
@@ -134,7 +134,7 @@ export class PlayerPanelComponent implements OnInit, OnDestroy {
         }
 
         if (!this._hasAppliedShieldBuff) {
-            const shield = this._inventory.find((itemToFind) => itemToFind.id === ItemId.ITEM_3);
+            const shield = this._inventory.find((i) => i.id === ItemId.Item3);
             if (shield) {
                 this._buffedStats.defense += 2;
                 this._buffedStats.attack -= 1;

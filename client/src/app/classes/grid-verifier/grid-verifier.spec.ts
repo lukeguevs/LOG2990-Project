@@ -10,12 +10,12 @@ describe('GridVerifier', () => {
         TestBed.configureTestingModule({
             providers: [GridVerifier],
         });
-        game = new GridGame(GameSizes.SMALL, GameModes.CLASSIC);
+        game = new GridGame(GameSizes.Small, GameModes.Classic);
 
-        game.grid[0][0].item.name = ItemTypes.STARTING_POINT;
-        game.grid[0][1].item.name = ItemTypes.STARTING_POINT;
-        game.grid[0][2].item.name = ItemTypes.ITEM;
-        game.grid[0][3].item.name = ItemTypes.ITEM;
+        game.grid[0][0].item.name = ItemTypes.StartingPoint;
+        game.grid[0][1].item.name = ItemTypes.StartingPoint;
+        game.grid[0][2].item.name = ItemTypes.Item;
+        game.grid[0][3].item.name = ItemTypes.Item;
     });
 
     describe('validateGameMapFromFrontend', () => {
@@ -27,7 +27,7 @@ describe('GridVerifier', () => {
         it('should return an error if terrain percentage is less than 50%', () => {
             for (const row of game.grid) {
                 for (const col of row) {
-                    col.tile = TileTypes.WALL;
+                    col.tile = TileTypes.Wall;
                 }
             }
 
@@ -62,7 +62,7 @@ describe('GridVerifier', () => {
         });
 
         it('should return an error if items are placed on wall tiles', () => {
-            game.grid[0][0].tile = TileTypes.WALL;
+            game.grid[0][0].tile = TileTypes.Wall;
 
             const errors = GridVerifier.validateGameMapFromFrontend(game);
             expect(errors).toContain('Les items ne peuvent pas être placés sur des tuiles de mur');
@@ -70,33 +70,33 @@ describe('GridVerifier', () => {
 
         describe('areDoorsValid', () => {
             it('should validate a horizontally valid door', () => {
-                game.grid[1][1].tile = TileTypes.DOOR;
-                game.grid[1][0].tile = TileTypes.WALL;
-                game.grid[1][2].tile = TileTypes.WALL;
+                game.grid[1][1].tile = TileTypes.Door;
+                game.grid[1][0].tile = TileTypes.Wall;
+                game.grid[1][2].tile = TileTypes.Wall;
                 expect(GridVerifier['areDoorsValid'](game)).toBeTrue();
             });
 
             it('should valide a vertically valid door', () => {
-                game.grid[1][1].tile = TileTypes.DOOR;
-                game.grid[0][1].tile = TileTypes.WALL;
-                game.grid[2][1].tile = TileTypes.WALL;
+                game.grid[1][1].tile = TileTypes.Door;
+                game.grid[0][1].tile = TileTypes.Wall;
+                game.grid[2][1].tile = TileTypes.Wall;
                 expect(GridVerifier['areDoorsValid'](game)).toBeTrue();
             });
         });
 
         it('should return an error if door is on the edge of the board', () => {
-            game.grid[0][0].tile = TileTypes.DOOR;
+            game.grid[0][0].tile = TileTypes.Door;
 
             const errors = GridVerifier.validateGameMapFromFrontend(game);
             expect(errors).toContain('Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe');
         });
 
         it('should return an error if door has walls on both its axes', () => {
-            game.grid[1][0].tile = TileTypes.DOOR;
-            game.grid[1][1].tile = TileTypes.DOOR;
-            game.grid[1][2].tile = TileTypes.WALL;
-            game.grid[0][1].tile = TileTypes.DOOR;
-            game.grid[2][1].tile = TileTypes.DOOR;
+            game.grid[1][0].tile = TileTypes.Door;
+            game.grid[1][1].tile = TileTypes.Door;
+            game.grid[1][2].tile = TileTypes.Wall;
+            game.grid[0][1].tile = TileTypes.Door;
+            game.grid[2][1].tile = TileTypes.Door;
 
             const errors = GridVerifier.validateGameMapFromFrontend(game);
             expect(errors).toContain('Les portes DOIVENT avoir des murs collés SEULEMENT sur un axe');
@@ -117,10 +117,10 @@ describe('GridVerifier', () => {
         });
 
         it('should return an error if not all terrains are accessible', () => {
-            game.grid[9][9].tile = TileTypes.ICE;
-            game.grid[9][8].tile = TileTypes.WALL;
-            game.grid[8][9].tile = TileTypes.WALL;
-            game.grid[8][8].tile = TileTypes.WALL;
+            game.grid[9][9].tile = TileTypes.Ice;
+            game.grid[9][8].tile = TileTypes.Wall;
+            game.grid[8][9].tile = TileTypes.Wall;
+            game.grid[8][8].tile = TileTypes.Wall;
             const errors = GridVerifier.validateGameMapFromFrontend(game);
             expect(errors.includes('Pas toutes les tuiles sont accessibles.\n')).toBeTruthy();
         });

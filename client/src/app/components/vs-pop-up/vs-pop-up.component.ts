@@ -146,7 +146,7 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
         if (!player.position || !this.board) return false;
 
         const tile = this.board[player.position.x]?.[player.position.y];
-        return tile?.tile === TileTypes.ICE;
+        return tile?.tile === TileTypes.Ice;
     }
 
     private updateEscapeAttempts(playerId: string): void {

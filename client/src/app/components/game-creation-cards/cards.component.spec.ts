@@ -38,7 +38,7 @@ describe('CardsComponent', () => {
 
         fixture = TestBed.createComponent(CardsComponent);
         component = fixture.componentInstance;
-        component.gameData = { _id: '1', gameMode: GameModes.CTF, gridSize: GameSizes.SMALL } as Game;
+        component.gameData = { _id: '1', gameMode: GameModes.CTF, gridSize: GameSizes.Small } as Game;
         mockSocketService.isConnected.and.returnValue(of(true));
         fixture.detectChanges();
     });
@@ -49,21 +49,21 @@ describe('CardsComponent', () => {
 
     it('should set gameModeImage and maxPlayers on init', () => {
         expect(component.gameModeImage).toBe('assets/ctf.png');
-        expect(component.maxPlayers).toBe(Players.SMALL_MAP);
+        expect(component.maxPlayers).toBe(Players.SmallMap);
     });
 
     it('should return correct game mode image', () => {
         expect(component.getGameModeImage(GameModes.CTF)).toBe('assets/ctf.png');
-        expect(component.getGameModeImage(GameModes.CLASSIC)).toBe('assets/classic.png');
+        expect(component.getGameModeImage(GameModes.Classic)).toBe('assets/classic.png');
         expect(component.getGameModeImage('unknown')).toBe('assets/classic.png');
     });
 
     it('should return correct max players', () => {
-        expect(component.getMaxPlayers(GameSizes.SMALL)).toBe(Players.SMALL_MAP);
-        expect(component.getMaxPlayers(GameSizes.MEDIUM)).toBe(Players.MED_MAP);
-        expect(component.getMaxPlayers(GameSizes.BIG)).toBe(Players.BIG_MAP);
+        expect(component.getMaxPlayers(GameSizes.Small)).toBe(Players.SmallMap);
+        expect(component.getMaxPlayers(GameSizes.Medium)).toBe(Players.MediumMap);
+        expect(component.getMaxPlayers(GameSizes.Big)).toBe(Players.BigMap);
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        expect(component.getMaxPlayers(999)).toBe(Players.SMALL_MAP);
+        expect(component.getMaxPlayers(999)).toBe(Players.SmallMap);
     });
 
     it('should handle card click for visible game', () => {
@@ -81,7 +81,7 @@ describe('CardsComponent', () => {
     });
 
     it('should handle not found error', () => {
-        mockAdminService.getGameById.and.returnValue(throwError(() => ({ status: HttpMessage.NOT_FOUND })));
+        mockAdminService.getGameById.and.returnValue(throwError(() => ({ status: HttpMessage.NotFound })));
         spyOn(component.gameUpdated, 'emit');
         component.onCardClick();
         expect(mockAlertService.alert).toHaveBeenCalledWith("Le jeu n'existe plus.");
