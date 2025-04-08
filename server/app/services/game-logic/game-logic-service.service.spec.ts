@@ -24,7 +24,8 @@ describe('GameLogicService', () => {
     let mockModuleRef: Partial<ModuleRef>;
     let mockServer: Server
 
-    beforeEach(async () => {
+	beforeEach(async () => {
+		mockServer = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as unknown as Server;
         mockCombatService = {
             findNextPlayerPosition: jest.fn(),
         };
@@ -52,12 +53,23 @@ describe('GameLogicService', () => {
         mockGameLogicGateway = {
 			server: mockServer,
             handleEndTurn: jest.fn(),
-        };
+		};
+		
+		mockItemGateway = {
+			handleDroppedItems: jest.fn(),
+			server: mockServer
+		};
+	  
+		mockGameLogicGateway = {
+			handleEndTurn: jest.fn(),
+			server: mockServer,
+		};
 
         mockModuleRef = {
             get: jest.fn().mockImplementation((type) => {
                 if (type === ItemGateway) return mockItemGateway;
-                if (type === GameLogicGateway) return mockGameLogicGateway;
+				if (type === GameLogicGateway) return mockGameLogicGateway;
+				return null;
             }),
         };
 
@@ -68,11 +80,14 @@ describe('GameLogicService', () => {
                 { provide: ModuleRef, useValue: mockModuleRef },
                 { provide: GameModeService, useValue: mockGameModeService },
                 { provide: MovementService, useValue: mockMovementService },
-                { provide: VirtualPlayerService, useValue: mockVirtualPlayerService },
+				{ provide: VirtualPlayerService, useValue: mockVirtualPlayerService },
+				{ provide: ItemGateway, useValue: mockItemGateway },
+        		{ provide: GameLogicGateway, useValue: mockGameLogicGateway },
             ],
         }).compile();
 
-        service = module.get<GameLogicService>(GameLogicService);
+		service = module.get<GameLogicService>(GameLogicService);
+		service.onModuleInit();
     });
 
     it('should be defined', () => {
