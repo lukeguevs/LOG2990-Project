@@ -13,7 +13,7 @@ import { GameSizes } from '@common/enums';
 })
 export class MapSettingsComponent {
     gameMode: string = 'Classic';
-    mapSize: number = GameSizes.SMALL;
+    mapSize: number = GameSizes.Small;
 
     constructor(private router: Router) {}
 

@@ -33,7 +33,7 @@ export class RightClickPopupComponent implements OnInit {
         const itemName = this.data.item?.name;
         const tileInfo = this.data.tileInfo ? `${this.data.tileInfo}\n` : '';
         const itemDescription =
-            this.data.item?.description && itemName !== ItemId.ITEM_FLAG && itemName !== ItemId.ITEM_STARTING_POINT_RED
+            this.data.item?.description && itemName !== ItemId.ItemFlag && itemName !== ItemId.ItemStartingPoint
                 ? `Item:\n ${this.data.item.description}\n`
                 : '';
 

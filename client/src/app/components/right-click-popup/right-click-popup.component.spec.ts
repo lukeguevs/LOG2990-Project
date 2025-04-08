@@ -57,7 +57,7 @@ describe('RightClickPopupComponent', () => {
     it('should correctly set the displayText if item is valid', () => {
         let mockData = {
             player: MOCK_PLAYERS[0],
-            item: { ...MOCK_ROOM.map?.board[0][0].item, description: ItemId.ITEM_1 },
+            item: { ...MOCK_ROOM.map?.board[0][0].item, description: ItemId.Item1 },
             tileInfo: TILE_INFO.TuileDeBase,
         } as PopUpData
         component.data = mockData;
@@ -72,7 +72,7 @@ describe('RightClickPopupComponent', () => {
     it('should correctly set the displayText if item is a starting point', () => {
         let mockData = {
             player: MOCK_PLAYERS[0],
-            item: { ...MOCK_ROOM.map?.board[0][0].item, name: ItemId.ITEM_STARTING_POINT_RED },
+            item: { ...MOCK_ROOM.map?.board[0][0].item, name: ItemId.ItemStartingPoint },
             tileInfo: TILE_INFO.TuileDeBase,
         } as PopUpData
         component.data = mockData;

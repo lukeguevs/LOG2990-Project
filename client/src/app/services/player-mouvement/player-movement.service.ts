@@ -56,8 +56,8 @@ export class PlayerMovementService {
         if (!this.isPositionValid(grid, position)) return false;
 
         return (
-            grid.board[position.x][position.y].tile !== TileTypes.WALL &&
-            grid.board[position.x][position.y].tile !== TileTypes.DOOR &&
+            grid.board[position.x][position.y].tile !== TileTypes.Wall &&
+            grid.board[position.x][position.y].tile !== TileTypes.Door &&
             !grid.board[position.x][position.y].player
         );
     }
@@ -82,7 +82,7 @@ export class PlayerMovementService {
     }
 
     private isIceTileInBounds(pos: Position, grid: Grid): boolean {
-        return isInBoardBounds(pos, grid.board.length) && grid.board[pos.x][pos.y].tile === TileTypes.ICE;
+        return isInBoardBounds(pos, grid.board.length) && grid.board[pos.x][pos.y].tile === TileTypes.Ice;
     }
 
     private setPlayerPosition(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, position: Position) {

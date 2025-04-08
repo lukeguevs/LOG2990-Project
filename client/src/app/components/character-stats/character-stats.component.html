@@ -7,7 +7,7 @@
         <label class="stat-label">
             Vie
         </label>
-        <div class="bar-container"  [ngClass]="{ 'clicked': isLifeOrSpeedMax() }" (click)="toggleStat(statsType.LIFE)">
+        <div class="bar-container"  [ngClass]="{ 'clicked': isLifeOrSpeedMax() }" (click)="toggleStat(statsType.Life)">
             @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div
                     class="bar-square"
@@ -25,7 +25,7 @@
         <label class="stat-label">
             Rapidité
         </label>
-        <div class="bar-container" [ngClass]="{ 'clicked': isLifeOrSpeedMax() }" (click)="toggleStat(statsType.SPEED)">
+        <div class="bar-container" [ngClass]="{ 'clicked': isLifeOrSpeedMax() }" (click)="toggleStat(statsType.Speed)">
             @for (i of [1, 2, 3, 4, 5, 6]; track i) {
                 <div
                     class="bar-square"
@@ -44,7 +44,7 @@
             <label class="stat-label">
                 Attaque
             </label>
-            <div class="bar-container" [ngClass]="{ 'clicked': isAttackOrDefenseMax() }" (click)="toggleStat(statsType.ATTACK)">
+            <div class="bar-container" [ngClass]="{ 'clicked': isAttackOrDefenseMax() }" (click)="toggleStat(statsType.Attack)">
                 @for (i of [1, 2, 3, 4]; track i) {
                     <div
                         class="bar-square"
@@ -52,7 +52,7 @@
                     </div>
                 }
                 <span class="game-text"> + </span>
-                <div class="dice-container" (click)="toggleStat(statsType.ATTACK)" style="cursor: pointer">
+                <div class="dice-container" (click)="toggleStat(statsType.Attack)" style="cursor: pointer">
                     <img draggable='false' [src]="stats.attack === 4 ? 'assets/4_face.png' : 'assets/6_face.png'" class="dice" />
                 </div>
             </div>
@@ -68,7 +68,7 @@
             <label class="stat-label">
                 Défense
             </label>
-            <div class="bar-container" [ngClass]="{ 'clicked': isAttackOrDefenseMax() }" (click)="toggleStat(statsType.DEFENSE)">
+            <div class="bar-container" [ngClass]="{ 'clicked': isAttackOrDefenseMax() }" (click)="toggleStat(statsType.Defense)">
                 @for (i of [1, 2, 3, 4]; track i) {
                     <div
                         class="bar-square"

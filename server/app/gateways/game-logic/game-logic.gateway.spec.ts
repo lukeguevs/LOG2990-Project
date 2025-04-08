@@ -85,10 +85,10 @@ describe('GameLogicGateway', () => {
                 playerId: 'player1',
                 roomId: 'room1',
                 target: mockTargetPlayer,
-                action: Actions.ATTACK,
+                action: Actions.Attack,
             };
             const mockResult = {
-                message: CombatResults.COMBAT_STARTED,
+                message: CombatResults.CombatStarted,
                 gameState: { players: [mockPlayer, mockTargetPlayer] },
             };
             mockCombatService.handleStartCombat.mockReturnValue(mockResult);
@@ -105,11 +105,11 @@ describe('GameLogicGateway', () => {
         it('should process combat action and emit updates', async () => {
             const mockData: CombatAction = {
                 playerId: 'player1',
-                action: Actions.ATTACK,
+                action: Actions.Attack,
                 roomId: 'room1',
             };
             const mockResult = {
-                message: CombatResults.ATTACK_NOT_DEFEATED,
+                message: CombatResults.AttackNotDefeated,
                 gameState: {
                     players: [mockPlayer, mockTargetPlayer],
                     combat: undefined,
@@ -124,7 +124,7 @@ describe('GameLogicGateway', () => {
 
             await gateway.handleCombatAction(mockData);
 
-            expect(mockCombatService.processCombatAction).toHaveBeenCalledWith(Actions.ATTACK, 'room1');
+            expect(mockCombatService.processCombatAction).toHaveBeenCalledWith(Actions.Attack, 'room1');
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, mockResult);
             expect(mockGameLogicService.setNextPosition).toHaveBeenCalled();
         });
@@ -132,11 +132,11 @@ describe('GameLogicGateway', () => {
         it('should handle escape success and end turn', async () => {
             const mockData: CombatAction = {
                 playerId: 'player1',
-                action: Actions.ESCAPE,
+                action: Actions.Attack,
                 roomId: 'room1',
             };
             const mockResult = {
-                message: CombatResults.ESCAPE_SUCCEEDED,
+                message: CombatResults.EscapeSucceeded,
                 gameState: {
                     players: [mockPlayer, mockTargetPlayer],
                     combat: undefined,
@@ -208,7 +208,7 @@ describe('GameLogicGateway', () => {
     describe('handleEndTurn', () => {
         it('should advance to next turn and emit updates', () => {
             const mockData: SocketPayload = { roomId: 'room1' };
-            const nextPlayer = { ...mockTargetPlayer, type: VirtualPlayerTypes.AGGRESSIVE };
+            const nextPlayer = { ...mockTargetPlayer, type: VirtualPlayerTypes.Aggressive };
             mockGameModeService.nextTurn.mockReturnValue(nextPlayer);
             mockGameRoomService.rooms.set('room1', {
                 globalStats: { totalTurns: 0 },

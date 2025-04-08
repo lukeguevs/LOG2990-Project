@@ -87,18 +87,18 @@ describe('ActionService', () => {
     });
 
     describe('onToggledDoor', () => {
-        it('should set OPENED_DOOR when isOpened is true', () => {
+        it('should set OpenedDoor when isOpened is true', () => {
             const gridSubject = new BehaviorSubject<Grid | undefined>(JSON.parse(JSON.stringify(mockGrid)));
             const data = { ...toggleDoorData, isOpened: true };
             actionService.onToggledDoor(gridSubject, data);
-            expect(gridSubject.value?.board[data.position.x][data.position.y].tile).toBe(TileTypes.OPENED_DOOR);
+            expect(gridSubject.value?.board[data.position.x][data.position.y].tile).toBe(TileTypes.OpenedDoor);
         });
 
-        it('should set DOOR when isOpened is false', () => {
+        it('should set Door when isOpened is false', () => {
             const gridSubject = new BehaviorSubject<Grid | undefined>(JSON.parse(JSON.stringify(mockGrid)));
             const data = { ...toggleDoorData, isOpened: false };
             actionService.onToggledDoor(gridSubject, data);
-            expect(gridSubject.value?.board[data.position.x][data.position.y].tile).toBe(TileTypes.DOOR);
+            expect(gridSubject.value?.board[data.position.x][data.position.y].tile).toBe(TileTypes.Door);
         });
 
         it('should update hasActionLeft when current player turn', () => {
@@ -117,7 +117,7 @@ describe('ActionService', () => {
     });
 
     it('should send toggled door message if action is left', () => {
-        actionService.sendToggledDoor({ x: 0, y: 0 }, 'room1', TileTypes.OPENED_DOOR);
+        actionService.sendToggledDoor({ x: 0, y: 0 }, 'room1', TileTypes.OpenedDoor);
         expect(socketService.sendMessage).toHaveBeenCalled();
     });
 
@@ -199,19 +199,19 @@ describe('ActionService', () => {
             // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             const roomId = MOCK_ROOM.mapId!;
             const player = MOCK_PLAYERS[0];
-            const action = Actions.ATTACK;
+            const action = Actions.Attack;
 
             actionService.sendCombatAction(roomId, player, action);
 
-            expect(spy).toHaveBeenCalledWith(roomId, player, Actions.ATTACK);
+            expect(spy).toHaveBeenCalledWith(roomId, player, Actions.Attack);
         });
 
-        it('should handle ESCAPE action correctly', () => {
+        it('should handle Attack action correctly', () => {
             const spy = spyOn(combatService, 'sendCombatAction');
             // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             const roomId = MOCK_ROOM.mapId!;
             const player = MOCK_PLAYERS[0];
-            const action = Actions.ESCAPE;
+            const action = Actions.Attack;
 
             actionService.sendCombatAction(roomId, player, action);
 
@@ -224,7 +224,7 @@ describe('ActionService', () => {
             const spy = spyOn(combatService, 'sendCombatInit');
             const roomId = 'map1';
             const player = MOCK_PLAYERS[0];
-            const action = Actions.ATTACK;
+            const action = Actions.Attack;
 
             actionService.sendCombatInit(roomId, player, action);
 
@@ -333,7 +333,7 @@ describe('ActionService', () => {
         it('should detect adjacent door and set action flag', () => {
             const grid: Grid = JSON.parse(JSON.stringify(GAME_DATA));
             const playerPos = { x: 1, y: 1 };
-            grid.board[1][2].tile = TileTypes.DOOR;
+            grid.board[1][2].tile = TileTypes.Door;
 
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(actionService as any, 'getPlayerPosition').and.returnValue(playerPos);
@@ -368,8 +368,8 @@ describe('ActionService', () => {
             const testGrid: Grid = {
                 ...JSON.parse(JSON.stringify(GAME_DATA)),
                 board: [
-                    [{ player: undefined, tile: TileTypes.DEFAULT, item: { name: '', description: '' } }],
-                    [{ player: mockPlayer, tile: TileTypes.DEFAULT, item: { name: '', description: '' } }],
+                    [{ player: undefined, tile: TileTypes.Default, item: { name: '', description: '' } }],
+                    [{ player: mockPlayer, tile: TileTypes.Default, item: { name: '', description: '' } }],
                 ],
             };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any

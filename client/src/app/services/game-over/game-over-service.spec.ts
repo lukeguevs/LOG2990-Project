@@ -42,7 +42,7 @@ describe('GameOverService', () => {
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert', 'announceWinner']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate', 'getCurrentNavigation', 'events', 'createUrlTree', 'serializeUrl']);
         mockGameModeService = jasmine.createSpyObj('GameModeService', [], {
-            gameMode: GameModes.CLASSIC,
+            gameMode: GameModes.Classic,
             winningTeamSubject: new BehaviorSubject<Player[]>([]),
         });
         mockActiveGridService = jasmine.createSpyObj('ActiveGridService', ['deselectPlayer'], {
@@ -145,7 +145,7 @@ describe('GameOverService', () => {
         service.init();
 
         const combatUpdateData: CombatUpdate = {
-            message: CombatResults.ATTACK_DEFEATED,
+            message: CombatResults.AttackDefeated,
             gameState: {
                 players: [MOCK_PLAYERS[0]],
             },

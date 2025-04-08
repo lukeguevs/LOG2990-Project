@@ -75,20 +75,20 @@ describe('CombatService', () => {
     });
 
     it('should send combat action', () => {
-        combatService.sendCombatAction('room1', mockPlayer, Actions.ATTACK);
+        combatService.sendCombatAction('room1', mockPlayer, Actions.Attack);
         expect(socketService.sendMessage).toHaveBeenCalledWith('combatAction', {
             playerId: mockPlayer.id,
-            action: Actions.ATTACK,
+            action: Actions.Attack,
             roomId: 'room1',
         });
     });
 
     it('should send combat init', () => {
         combatService['attackedPlayer'] = MOCK_PLAYERS[0];
-        combatService.sendCombatInit('room1', MOCK_PLAYERS[0], Actions.ATTACK);
+        combatService.sendCombatInit('room1', MOCK_PLAYERS[0], Actions.Attack);
         expect(socketService.sendMessage).toHaveBeenCalledWith('combatStarted', {
             playerId: MOCK_PLAYERS[0].id,
-            action: Actions.ATTACK,
+            action: Actions.Attack,
             roomId: 'room1',
             target: MOCK_PLAYERS[0],
         });
@@ -191,7 +191,7 @@ describe('CombatService', () => {
 
         it('should update escape attempts when escape failed', () => {
             spyOn(combatService.escapeAttemptsUpdated, 'emit');
-            mockCombatUpdateData.message = CombatResults.ESCAPE_FAILED;
+            mockCombatUpdateData.message = CombatResults.EscapeFailed;
 
             const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
             callback(mockCombatUpdateData);
@@ -222,7 +222,7 @@ describe('CombatService', () => {
         it('should call combatEnded when attack is defeated', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(combatService as any, 'combatEnded');
-            mockCombatUpdateData.message = CombatResults.ATTACK_DEFEATED;
+            mockCombatUpdateData.message = CombatResults.AttackDefeated;
 
             const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
             callback(mockCombatUpdateData);
@@ -233,7 +233,7 @@ describe('CombatService', () => {
         it('should call combatEnded when escape succeeded', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(combatService as any, 'combatEnded');
-            mockCombatUpdateData.message = CombatResults.ESCAPE_SUCCEEDED;
+            mockCombatUpdateData.message = CombatResults.EscapeSucceeded;
 
             const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
             callback(mockCombatUpdateData);
@@ -248,7 +248,7 @@ describe('CombatService', () => {
         beforeEach(() => {
             mockCombatUpdate = mockCombatUpdate = {
                 ...MOCK_COMBAT_UPDATE,
-                message: CombatResults.ATTACK_DEFEATED,
+                message: CombatResults.AttackDefeated,
                 roomId: 'room1',
             };
             combatService['setupCombatWinnerListener']();
@@ -265,7 +265,7 @@ describe('CombatService', () => {
 
         it('should not set combat winner for other messages', () => {
             spyOn(combatService['_combatWinner'], 'next');
-            mockCombatUpdate.message = CombatResults.ESCAPE_SUCCEEDED;
+            mockCombatUpdate.message = CombatResults.EscapeSucceeded;
 
             winnerCallback(mockCombatUpdate);
 
@@ -465,7 +465,7 @@ describe('CombatService', () => {
         beforeEach(() => {
             mockCombatData = {
                 ...MOCK_COMBAT_UPDATE,
-                message: CombatResults.ATTACK_DEFEATED,
+                message: CombatResults.AttackDefeated,
             };
 
             combatService['_combatInitiator'] = PLAYER_1;
@@ -489,7 +489,7 @@ describe('CombatService', () => {
         describe('action left subject handling', () => {
             it('should reset action left subject when true and victories <= 2', async () => {
                 actionService.hasActionLeftSubject.next(true);
-                mockCombatData.message = CombatResults.ATTACK_DEFEATED;
+                mockCombatData.message = CombatResults.AttackDefeated;
                 playerService.player.id = PLAYER_1.id;
                 // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
                 mockCombatData.gameState!.players[0].victories = 1;
@@ -501,7 +501,7 @@ describe('CombatService', () => {
         });
         describe('when attack is defeated', () => {
             beforeEach(() => {
-                mockCombatData.message = CombatResults.ATTACK_DEFEATED;
+                mockCombatData.message = CombatResults.AttackDefeated;
             });
 
             it('should emit combat ended and unfreeze turn', async () => {
@@ -551,7 +551,7 @@ describe('CombatService', () => {
 
         describe('when escape succeeded', () => {
             beforeEach(() => {
-                mockCombatData.message = CombatResults.ESCAPE_SUCCEEDED;
+                mockCombatData.message = CombatResults.EscapeSucceeded;
             });
 
             it('should emit combat ended and unfreeze turn', async () => {

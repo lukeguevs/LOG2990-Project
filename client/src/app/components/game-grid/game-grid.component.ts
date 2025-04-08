@@ -53,7 +53,7 @@ export class GameGridComponent implements OnInit, OnDestroy {
         this.visibilityChange.emit(true);
     }
     getCursorStyle(): string {
-        if (this.gridService.clickedTile !== TileTypes.DEFAULT) {
+        if (this.gridService.clickedTile !== TileTypes.Default) {
             return 'default';
         } else {
             return 'grab';
@@ -120,7 +120,7 @@ export class GameGridComponent implements OnInit, OnDestroy {
 
     getItemDescription(coords: Coords): string {
         const grid = this.gridService.gridSubject.value;
-        if (this.gridService.clickedTile !== TileTypes.DEFAULT) return '';
+        if (this.gridService.clickedTile !== TileTypes.Default) return '';
         return grid[coords.row][coords.col].item.description;
     }
 

@@ -80,7 +80,7 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
 
     removeItem(): void {
         const removedItem = this._inventory.filter((item) => item.selected === true);
-        if (removedItem[0].id === ItemId.ITEM_FLAG) {
+        if (removedItem[0].id === ItemId.ItemFlag) {
             this.gameModeService.flagHolder = undefined;
         }
         this._inventory = this._inventory.filter((item) => item.selected === false);
@@ -99,7 +99,7 @@ export class InventoryPopUpComponent implements OnInit, OnDestroy {
     }
 
     getItemName(itemId: string): string {
-        if (itemId.includes(ItemId.ITEM_FLAG)) {
+        if (itemId.includes(ItemId.ItemFlag)) {
             return 'Drapeau';
         }
         return itemId.replace(/^item-\d+-/, '');

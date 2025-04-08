@@ -25,14 +25,14 @@ describe('DragDropService', () => {
     });
 
     it('should set item counter', () => {
-        service.setItemCounter(GameSizes.SMALL);
-        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.SMALL_ITEM);
-        service.setItemCounter(GameSizes.MEDIUM);
-        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.MED_ITEM);
-        service.setItemCounter(GameSizes.BIG);
-        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.BIG_ITEM);
+        service.setItemCounter(GameSizes.Small);
+        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.SmallItem);
+        service.setItemCounter(GameSizes.Medium);
+        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.MediumItem);
+        service.setItemCounter(GameSizes.Big);
+        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.BigItem);
         service.setItemCounter(0);
-        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.MED_ITEM);
+        expect(service.observeItemCounter().getValue()).toBe(ItemCounts.MediumItem);
     });
 
     it('should set isDragging', () => {
@@ -43,51 +43,51 @@ describe('DragDropService', () => {
     });
 
     it('should increment startCounter', () => {
-        service.setItemCounter(GameSizes.BIG);
+        service.setItemCounter(GameSizes.Big);
         service.incrementStartCounter();
-        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BIG_ITEM + 1);
-        service.setItemCounter(GameSizes.MEDIUM);
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BigItem + 1);
+        service.setItemCounter(GameSizes.Medium);
         service.incrementStartCounter();
-        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MED_ITEM + 1);
-        service.setItemCounter(GameSizes.SMALL);
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MediumItem + 1);
+        service.setItemCounter(GameSizes.Small);
         service.incrementStartCounter();
-        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.SMALL_ITEM + 1);
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.SmallItem + 1);
     });
 
     it('should decrement startCounter', () => {
-        service.setItemCounter(GameSizes.BIG);
+        service.setItemCounter(GameSizes.Big);
         service.decrementStartCounter();
-        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BIG_ITEM - 1);
-        service.setItemCounter(GameSizes.MEDIUM);
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BigItem - 1);
+        service.setItemCounter(GameSizes.Medium);
         service.decrementStartCounter();
-        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MED_ITEM - 1);
-        service.setItemCounter(GameSizes.SMALL);
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MediumItem - 1);
+        service.setItemCounter(GameSizes.Small);
         service.decrementStartCounter();
-        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.SMALL_ITEM - 1);
+        expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.SmallItem - 1);
     });
 
     it('should increment itemCounter', () => {
-        service.setItemCounter(GameSizes.BIG);
+        service.setItemCounter(GameSizes.Big);
         service.incrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BIG_ITEM + 1);
-        service.setItemCounter(GameSizes.MEDIUM);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BigItem + 1);
+        service.setItemCounter(GameSizes.Medium);
         service.incrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MED_ITEM + 1);
-        service.setItemCounter(GameSizes.SMALL);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MediumItem + 1);
+        service.setItemCounter(GameSizes.Small);
         service.incrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.SMALL_ITEM + 1);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.SmallItem + 1);
     });
 
     it('should decrement itemCounter', () => {
-        service.setItemCounter(GameSizes.BIG);
+        service.setItemCounter(GameSizes.Big);
         service.decrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BIG_ITEM - 1);
-        service.setItemCounter(GameSizes.MEDIUM);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BigItem - 1);
+        service.setItemCounter(GameSizes.Medium);
         service.decrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MED_ITEM - 1);
-        service.setItemCounter(GameSizes.SMALL);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MediumItem - 1);
+        service.setItemCounter(GameSizes.Small);
         service.decrementItemCounter();
-        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.SMALL_ITEM - 1);
+        expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.SmallItem - 1);
     });
 
     describe('onDragStart', () => {
@@ -171,7 +171,7 @@ describe('DragDropService', () => {
 
         it('should decrement itemCounter if dragged element is Item', () => {
             const mockTarget = document.createElement('div');
-            mockTarget.id = ItemId.ITEM_1;
+            mockTarget.id = ItemId.Item1;
             const mockEvent = new DragEvent('dragend');
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
 
@@ -182,7 +182,7 @@ describe('DragDropService', () => {
         });
         it('should decrement startCounter if dragged element is StartPoint', () => {
             const mockTarget = document.createElement('div');
-            mockTarget.id = ItemId.ITEM_STARTING_POINT_RED;
+            mockTarget.id = ItemId.ItemStartingPoint;
             const mockEvent = new DragEvent('dragend');
             Object.defineProperty(mockEvent, 'target', { value: mockTarget });
 
@@ -196,12 +196,12 @@ describe('DragDropService', () => {
     describe('giveItemId', () => {
         it('should handle item-7 with multiple instances', () => {
             const grid: BoardCell[][] = [
-                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.ITEM_7 + 'A', description: '' } }],
-                [{ tile: TileTypes.DEFAULT, item: { name: ItemId.ITEM_7 + 'B', description: '' } }],
+                [{ tile: TileTypes.Default, item: { name: ItemId.Item7 + 'A', description: '' } }],
+                [{ tile: TileTypes.Default, item: { name: ItemId.Item7 + 'B', description: '' } }],
             ];
 
-            expect(service.giveItemId(ItemId.ITEM_1, grid)).toBe(ItemId.ITEM_1);
-            expect(service.giveItemId(ItemId.ITEM_7, grid)).toBe(ItemId.ITEM_7 + 'C');
+            expect(service.giveItemId(ItemId.Item1, grid)).toBe(ItemId.Item1);
+            expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'C');
         });
 
         it('should handle suffix overflow', () => {
@@ -209,17 +209,17 @@ describe('DragDropService', () => {
             const LETTER_VALUE = 65;
             const grid: BoardCell[][] = [
                 [...Array(ALPHABET_LENGTH)].map((_, i) => ({
-                    tile: TileTypes.DEFAULT,
-                    item: { name: `${ItemId.ITEM_7}${String.fromCharCode(LETTER_VALUE + i)}`, description: '' },
+                    tile: TileTypes.Default,
+                    item: { name: `${ItemId.Item7}${String.fromCharCode(LETTER_VALUE + i)}`, description: '' },
                 })),
             ];
-            expect(service.giveItemId(ItemId.ITEM_7, grid)).toBe(ItemId.ITEM_7 + 'A1');
+            expect(service.giveItemId(ItemId.Item7, grid)).toBe(ItemId.Item7 + 'A1');
         });
     });
     describe('incrementObject', () => {
         it('should increment start counter for starting point item', () => {
             const mockElement = document.createElement('div');
-            mockElement.id = ItemId.ITEM_STARTING_POINT_RED;
+            mockElement.id = ItemId.ItemStartingPoint;
             spyOn(service, 'incrementStartCounter');
 
             service.incrementObject(mockElement);
@@ -253,7 +253,7 @@ describe('DragDropService', () => {
     describe('decrementObject', () => {
         it('should decrement start counter for starting point item', () => {
             const mockElement = document.createElement('div');
-            mockElement.id = ItemId.ITEM_STARTING_POINT_RED;
+            mockElement.id = ItemId.ItemStartingPoint;
             spyOn(service, 'decrementStartCounter');
 
             service.decrementObject(mockElement);

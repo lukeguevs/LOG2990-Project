@@ -82,9 +82,9 @@ export class GameOverService {
     }
 
     private listenForWinner() {
-        if (this.gameModeService.gameMode === GameModes.CLASSIC) {
+        if (this.gameModeService.gameMode === GameModes.Classic) {
             this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-                if (data.message === CombatResults.ATTACK_DEFEATED) {
+                if (data.message === CombatResults.AttackDefeated) {
                     const winner = data.gameState?.players[0];
                     this._winnerSubject.next(winner);
                     this._gameOverSubject.next(ActiveGameEvents.CombatUpdate);

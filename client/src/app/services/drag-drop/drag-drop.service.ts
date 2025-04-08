@@ -32,14 +32,14 @@ export class DragDropService {
         this.startCounter.next(this.startCounter.value - 1);
     }
     incrementObject(item: HTMLElement): void {
-        if (item.id.includes(ItemId.ITEM_STARTING_POINT_RED)) {
+        if (item.id.includes(ItemId.ItemStartingPoint)) {
             this.incrementStartCounter();
         } else if (/\d/.test(item.id)) {
             this.incrementItemCounter();
         }
     }
     decrementObject(item: HTMLElement) {
-        if (item.id.includes(ItemId.ITEM_STARTING_POINT_RED)) {
+        if (item.id.includes(ItemId.ItemStartingPoint)) {
             this.decrementStartCounter();
         } else if (/\d/.test(item.id)) {
             this.decrementItemCounter();
@@ -56,17 +56,17 @@ export class DragDropService {
     setItemCounter(value: number): void {
         let itemCount: number;
         switch (value) {
-            case GameSizes.SMALL:
-                itemCount = ItemCounts.SMALL_ITEM;
+            case GameSizes.Small:
+                itemCount = ItemCounts.SmallItem;
                 break;
-            case GameSizes.MEDIUM:
-                itemCount = ItemCounts.MED_ITEM;
+            case GameSizes.Medium:
+                itemCount = ItemCounts.MediumItem;
                 break;
-            case GameSizes.BIG:
-                itemCount = ItemCounts.BIG_ITEM;
+            case GameSizes.Big:
+                itemCount = ItemCounts.BigItem;
                 break;
             default:
-                itemCount = ItemCounts.MED_ITEM;
+                itemCount = ItemCounts.MediumItem;
         }
         this.startCounter.next(itemCount);
         this.itemCounter.next(itemCount);
@@ -92,7 +92,7 @@ export class DragDropService {
             }
         } else if (/\d/.test(draggedItem.id)) {
             this.itemCounter.next(this.itemCounter.value - 1);
-        } else if (draggedItem.id.includes(ItemId.ITEM_STARTING_POINT_RED)) {
+        } else if (draggedItem.id.includes(ItemId.ItemStartingPoint)) {
             this.startCounter.next(this.startCounter.value - 1);
         }
         this.setIsDragging(false);
@@ -120,7 +120,7 @@ export class DragDropService {
     }
 
     giveItemId(id: string, grid: BoardCell[][]) {
-        if (id === ItemId.ITEM_7 || id === ItemId.ITEM_STARTING_POINT_RED) {
+        if (id === ItemId.Item7 || id === ItemId.ItemStartingPoint) {
             const items: string[] = [];
             for (const row of grid) {
                 for (const tile of row) {

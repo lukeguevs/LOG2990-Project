@@ -1,12 +1,12 @@
 import { ItemId } from '@common/enums';
 export const ITEM_INFO: Map<string, boolean> = new Map<string, boolean>([
-    [ItemId.ITEM_1, false],
-    [ItemId.ITEM_2, true],
-    [ItemId.ITEM_3, false],
-    [ItemId.ITEM_4, false],
-    [ItemId.ITEM_5, false],
-    [ItemId.ITEM_6, true],
-    [ItemId.ITEM_FLAG, true],
+    [ItemId.Item1, false],
+    [ItemId.Item2, true],
+    [ItemId.Item3, false],
+    [ItemId.Item4, false],
+    [ItemId.Item5, false],
+    [ItemId.Item6, true],
+    [ItemId.ItemFlag, true],
 ]);
 export const MILLISECOND_MULTIPLIER = 1000;
 export const THINKING_TIME = 2500;

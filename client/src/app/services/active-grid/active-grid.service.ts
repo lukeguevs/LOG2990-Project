@@ -111,7 +111,7 @@ export class ActiveGridService implements OnDestroy {
                     if (gameData.teams) {
                         this.gameModeService.setTeams(gameData.teams);
                         this.gameModeService.gameMode = GameModes.CTF;
-                    } else this.gameModeService.gameMode = GameModes.CLASSIC;
+                    } else this.gameModeService.gameMode = GameModes.Classic;
                     this.setUpMovementListeners();
                     this.setLogicListeners();
                     this.itemService.setUpListeners(this.gridSubject.getValue() as Grid);
@@ -127,10 +127,10 @@ export class ActiveGridService implements OnDestroy {
 
     handleClick(activeClick: ActiveClick) {
         if (!activeClick.grid) return;
-    
+
         const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
         const isRightClick = activeClick.event.button === 2;
-    
+
         if (activeClick.event.button === 0 && this._selectedPlayer) {
             const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
             this.moveSelectedPlayer(path);

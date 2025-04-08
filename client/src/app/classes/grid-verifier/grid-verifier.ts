@@ -45,7 +45,7 @@ export class GridVerifier {
     }
 
     private static isDoorValid(grid: BoardCell[][], row: number, col: number): boolean {
-        const terrain = [TileTypes.DEFAULT, TileTypes.ICE, TileTypes.WATER];
+        const terrain = [TileTypes.Default, TileTypes.Ice, TileTypes.Water];
 
         const isValidRow = row >= 0 && row < grid.length;
         const isValidCol = col >= 0 && col < grid[0].length;
@@ -53,14 +53,14 @@ export class GridVerifier {
         if (!isValidRow || !isValidCol) return false;
 
         const horizontalValid =
-            grid[row]?.[col - 1]?.tile === TileTypes.WALL &&
-            grid[row]?.[col + 1]?.tile === TileTypes.WALL &&
+            grid[row]?.[col - 1]?.tile === TileTypes.Wall &&
+            grid[row]?.[col + 1]?.tile === TileTypes.Wall &&
             terrain.includes(grid[row - 1]?.[col]?.tile as TileTypes) &&
             terrain.includes(grid[row + 1]?.[col]?.tile as TileTypes);
 
         const verticalValid =
-            grid[row - 1]?.[col]?.tile === TileTypes.WALL &&
-            grid[row + 1]?.[col]?.tile === TileTypes.WALL &&
+            grid[row - 1]?.[col]?.tile === TileTypes.Wall &&
+            grid[row + 1]?.[col]?.tile === TileTypes.Wall &&
             terrain.includes(grid[row]?.[col - 1]?.tile as TileTypes) &&
             terrain.includes(grid[row]?.[col + 1]?.tile as TileTypes);
 
@@ -68,7 +68,7 @@ export class GridVerifier {
     }
 
     private static areDoorsValid(game: GridGame): boolean {
-        const portes = [TileTypes.OPENED_DOOR, TileTypes.DOOR];
+        const portes = [TileTypes.OpenedDoor, TileTypes.Door];
 
         for (let i = 0; i < game.size; i++) {
             for (let j = 0; j < game.size; j++) {
@@ -81,7 +81,7 @@ export class GridVerifier {
     }
 
     private static calculateTerrainPercentage(grid: BoardCell[][]): number {
-        const terrainTiles = [TileTypes.WATER, TileTypes.ICE, TileTypes.DEFAULT];
+        const terrainTiles = [TileTypes.Water, TileTypes.Ice, TileTypes.Default];
         const totalTiles = grid.length * grid[0].length;
         const totalTerrainTiles = grid.flat().filter((tile) => terrainTiles.includes(tile.tile as TileTypes)).length;
         return (totalTerrainTiles / totalTiles) * FULL_PERCENT;
@@ -89,7 +89,7 @@ export class GridVerifier {
 
     private static allStartingPointsPlaced(game: GridGame): boolean {
         const requiredStartingPoints = GRID_SIZE_ITEMS.get(game.size.toString());
-        const actualStartingPoints = game.grid.flat().filter((tile) => tile.item?.name.includes(ItemTypes.STARTING_POINT)).length;
+        const actualStartingPoints = game.grid.flat().filter((tile) => tile.item?.name.includes(ItemTypes.StartingPoint)).length;
         return actualStartingPoints === requiredStartingPoints;
     }
 
@@ -130,19 +130,19 @@ export class GridVerifier {
         const actualItems = game.grid
             .flat()
             .filter(
-                (tile) => tile.item.name && !tile.item?.name.includes(ItemTypes.STARTING_POINT) && !tile.item?.name.includes(ItemTypes.FLAG),
+                (tile) => tile.item.name && !tile.item?.name.includes(ItemTypes.StartingPoint) && !tile.item?.name.includes(ItemTypes.Flag),
             ).length;
         return actualItems === requiredItems;
     }
 
     private static isFlagPlaced(grid: BoardCell[][]): boolean {
-        return grid.flat().some((tile) => tile.item?.name.includes(ItemTypes.FLAG));
+        return grid.flat().some((tile) => tile.item?.name.includes(ItemTypes.Flag));
     }
 
     private static validateItems(board: BoardCell[][]): boolean {
         for (const row of board) {
             for (const cell of row) {
-                if (cell.tile === TileTypes.WALL && cell.item.name) {
+                if (cell.tile === TileTypes.Wall && cell.item.name) {
                     return false;
                 }
             }

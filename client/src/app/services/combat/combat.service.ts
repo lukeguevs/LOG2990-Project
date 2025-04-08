@@ -65,7 +65,7 @@ export class CombatService implements OnDestroy {
         return this._combatWinner.asObservable();
     }
 
-    sendCombatAction(roomId: string, player: Player, action: Actions.ATTACK | Actions.ESCAPE) {
+    sendCombatAction(roomId: string, player: Player, action: Actions.Attack | Actions.Escape) {
         this.socketService.sendMessage(ActiveGameEvents.CombatAction, { playerId: player.id, action, roomId } as CombatAction);
     }
 
@@ -85,7 +85,7 @@ export class CombatService implements OnDestroy {
             const startingPlayer = data.gameState?.combat?.turn;
             this._combatUpdateData = data;
 
-            if (data.message === CombatResults.ESCAPE_FAILED) {
+            if (data.message === CombatResults.EscapeFailed) {
                 this.updateEscapeAttempts(startingPlayer);
                 if (startingPlayer === this.playerService.player.id) {
                     this.choicePopUp.emit();
@@ -101,7 +101,7 @@ export class CombatService implements OnDestroy {
             if (playerHasMaxEscapeAttempts) {
                 this.cancelEscapes.emit();
             }
-            if (data.message === CombatResults.ATTACK_DEFEATED || data.message === CombatResults.ESCAPE_SUCCEEDED) {
+            if (data.message === CombatResults.AttackDefeated || data.message === CombatResults.EscapeSucceeded) {
                 await this.combatEnded(data);
             }
         });
@@ -175,7 +175,7 @@ export class CombatService implements OnDestroy {
         const players = data.gameState?.players as Player[];
         const isPlayerInGame = players.some((player) => player.id === this.playerService.player.id);
         const winner = data.gameState?.players[0] as Player;
-        if (data.message === CombatResults.ATTACK_DEFEATED) {
+        if (data.message === CombatResults.AttackDefeated) {
             this.actionService.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
             if (isPlayerInGame) {
@@ -191,7 +191,7 @@ export class CombatService implements OnDestroy {
                     }
                 }
             }
-        } else if (data.message === CombatResults.ESCAPE_SUCCEEDED) {
+        } else if (data.message === CombatResults.EscapeSucceeded) {
             this.actionService.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
             if (this.actionService.hasActionLeftSubject.getValue()) {
@@ -213,7 +213,7 @@ export class CombatService implements OnDestroy {
 
     setupCombatWinnerListener() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, (data) => {
-            if (data.message === CombatResults.ATTACK_DEFEATED) {
+            if (data.message === CombatResults.AttackDefeated) {
                 const winnerId = data.gameState?.players[0].id;
                 this._combatWinner.next(winnerId);
             }

@@ -44,7 +44,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     ) {}
 
     get gridColumns(): string {
-        if (this.maxPlayers !== Players.BIG_MAP || this.players.length <= MAX_N_COLUMNS) {
+        if (this.maxPlayers !== Players.BigMap || this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
         } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
     }
@@ -129,7 +129,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
             }
             message += ' être au moins deux joueurs';
         }
-        if (this.gameModeService.gameMode !== GameModes.CLASSIC && this.players.length % 2 !== 0) {
+        if (this.gameModeService.gameMode !== GameModes.Classic && this.players.length % 2 !== 0) {
             if (message !== 'Vous devez') {
                 message += ',';
             }

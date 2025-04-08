@@ -119,7 +119,7 @@ describe('LoadingPageComponent', () => {
             ] as Player[],
             selectedAvatars: new Map<string, string>([
                 ['player1', 'Archer'],
-                ['player2', 'Cubic']
+                ['player2', 'Cubic'],
             ]),
             isLocked: true,
         };
@@ -149,8 +149,8 @@ describe('LoadingPageComponent', () => {
     it('should add a virtual player when choosing type', () => {
         component.players = [];
         component.maxPlayers = MAX_PLAYERS_4;
-        component.onChooseVirtualPlayerType(VirtualPlayerTypes.AGGRESSIVE as VirtualPlayerTypes);
-        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.AGGRESSIVE);
+        component.onChooseVirtualPlayerType(VirtualPlayerTypes.Aggressive as VirtualPlayerTypes);
+        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.Aggressive);
     });
 
     it('should call playerService.quitGame() when leaveGame() is called', () => {
