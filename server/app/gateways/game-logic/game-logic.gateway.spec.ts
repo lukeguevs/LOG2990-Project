@@ -61,7 +61,7 @@ describe('GameLogicGateway', () => {
             ],
         }).compile();
 
-        jest.spyOn(Logger, 'log').mockImplementation(() => {});
+        jest.spyOn(Logger, 'log');
         gateway = module.get<GameLogicGateway>(GameLogicGateway);
         gateway.server = mockServer;
     });
