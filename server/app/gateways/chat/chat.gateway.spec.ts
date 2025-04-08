@@ -23,7 +23,7 @@ describe('ChatGateway', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [ChatGateWay, { provide: ChatService, useValue: chatService }, { provide: Logger, useValue: logger }],
         }).compile();
-        
+
         chatGateway = module.get<ChatGateWay>(ChatGateWay);
         server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as unknown as Server;
         chatGateway.server = server;
@@ -59,9 +59,9 @@ describe('ChatGateway', () => {
         expect(server.to(roomId).emit).toHaveBeenCalledWith(ChatEvents.GiveMessages, messages);
     });
 
-    it(`should set messages to an empty array if they don't exist in a room`, async () => {
+    it("should set messages to an empty array if they don't exist in a room", async () => {
         jest.spyOn(chatService, 'getMessages').mockImplementation(undefined);
         chatGateway.handleGetMessages(roomId);
-        expect(server.emit).toHaveBeenCalledWith(ChatEvents.GiveMessages, [])
-    })
+        expect(server.emit).toHaveBeenCalledWith(ChatEvents.GiveMessages, []);
+    });
 });

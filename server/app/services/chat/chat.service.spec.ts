@@ -50,12 +50,10 @@ describe('ChatService', () => {
         expect(retrievedMessages).toEqual(messages);
     });
 
-    it(`should return an empty array if the room doesn't have a messages attribute`, () => {
+    it("should return an empty array if the room doesn't have a messages attribute", () => {
         MOCK_ROOM.messages = undefined;
         gameRoomService.rooms.set(roomId, MOCK_ROOM);
         const result = chatService.getMessages(roomId);
         expect(result).toEqual([]);
-        
-
     });
 });
