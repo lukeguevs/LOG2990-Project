@@ -5,8 +5,8 @@ import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { Server } from 'socket.io';
-import { CombatResults, Actions, VirtualPlayerTypes } from '@common/enums';
-import { CombatAction, MovePlayer, Player, PlayerAction, SocketPayload, ToggleDoor, Grid, Path, RoomData } from '@common/interfaces';
+import { VirtualPlayerTypes } from '@common/enums';
+import { MovePlayer, Player, SocketPayload, ToggleDoor, Grid, Path, RoomData } from '@common/interfaces';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { Logger } from '@nestjs/common';
@@ -152,6 +152,19 @@ describe('GameLogicGateway', () => {
             expect(mockGameLogicService.moveAction).toHaveBeenCalledTimes(2);
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.MapRequest);
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
+        });
+
+        it('should return early if room does not exist', async () => {
+            mockGameRoomService.rooms.get = jest.fn().mockReturnValue(undefined);
+        
+            await gateway.handleMovePlayer(mockData);
+        
+            expect(mockGameLogicService.moveAction).not.toHaveBeenCalled();
+        
+            expect(mockServer.to).toHaveBeenCalledWith(mockData.roomId);
+            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
+            expect(mockServer.emit).not.toHaveBeenCalledWith(ActiveGameEvents.MapRequest);
+            expect(mockServer.emit).not.toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
         });
 
         it(`should log an error if handleMovePlayer provokes an error`, async () => {
