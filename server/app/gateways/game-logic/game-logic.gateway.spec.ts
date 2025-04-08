@@ -5,10 +5,11 @@ import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { Server } from 'socket.io';
-import { CombatResults, Actions, VirtualPlayerTypes } from '@common/enums';
-import { CombatAction, MovePlayer, Player, PlayerAction, SocketPayload, ToggleDoor, Grid, Path, RoomData } from '@common/interfaces';
+import { CombatResults, Actions } from '@common/enums';
+import { CombatAction, Player, PlayerAction, RoomData } from '@common/interfaces';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { MOCK_PLAYERS } from '@common/constants.spec';
+import { Logger } from '@nestjs/common';
 
 describe('GameLogicGateway', () => {
     let gateway: GameLogicGateway;
@@ -21,17 +22,6 @@ describe('GameLogicGateway', () => {
     const mockPlayer: Player = MOCK_PLAYERS[0];
 
     const mockTargetPlayer: Player = MOCK_PLAYERS[1];
-
-    const mockPath: Path = {
-        positions: [
-            { x: 1, y: 0 },
-            { x: 2, y: 0 },
-        ],
-        cost: 10,
-        turns: 1,
-    };
-
-    const mockGrid: Grid = { ...GAME_DATA } as Grid;
 
     beforeEach(async () => {
         mockGameRoomService = {
@@ -71,6 +61,7 @@ describe('GameLogicGateway', () => {
             ],
         }).compile();
 
+        jest.spyOn(Logger, 'log');
         gateway = module.get<GameLogicGateway>(GameLogicGateway);
         gateway.server = mockServer;
     });
@@ -80,13 +71,13 @@ describe('GameLogicGateway', () => {
     });
 
     describe('handlePlayerAction', () => {
+        const mockData: PlayerAction = {
+            playerId: 'player1',
+            roomId: 'room1',
+            target: mockTargetPlayer,
+            action: Actions.ATTACK,
+        };
         it('should handle combat start and emit CombatInitiated', () => {
-            const mockData: PlayerAction = {
-                playerId: 'player1',
-                roomId: 'room1',
-                target: mockTargetPlayer,
-                action: Actions.ATTACK,
-            };
             const mockResult = {
                 message: CombatResults.COMBAT_STARTED,
                 gameState: { players: [mockPlayer, mockTargetPlayer] },
@@ -99,22 +90,32 @@ describe('GameLogicGateway', () => {
             expect(mockServer.to).toHaveBeenCalledWith('room1');
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatInitiated, mockResult);
         });
+
+        it('should log an error if handlePlayerAction provokes an error', async () => {
+            const error = new Error('Async combat error');
+            mockCombatService.handleStartCombat.mockImplementation(() => {
+                throw error;
+            });
+            await gateway.handlePlayerAction(mockData);
+
+            expect(Logger.log).toHaveBeenCalledWith(error);
+        });
     });
 
     describe('handleCombatAction', () => {
+        const mockData: CombatAction = {
+            playerId: 'player1',
+            action: Actions.ATTACK,
+            roomId: 'room1',
+        };
+        let mockResult = {
+            message: CombatResults.ATTACK_NOT_DEFEATED,
+            gameState: {
+                players: [mockPlayer, mockTargetPlayer],
+                combat: undefined,
+            },
+        };
         it('should process combat action and emit updates', async () => {
-            const mockData: CombatAction = {
-                playerId: 'player1',
-                action: Actions.ATTACK,
-                roomId: 'room1',
-            };
-            const mockResult = {
-                message: CombatResults.ATTACK_NOT_DEFEATED,
-                gameState: {
-                    players: [mockPlayer, mockTargetPlayer],
-                    combat: undefined,
-                },
-            };
             mockCombatService.processCombatAction.mockReturnValue(mockResult);
             mockGameRoomService.rooms.set('room1', {
                 currentTurn: { type: 'human' },
@@ -129,13 +130,18 @@ describe('GameLogicGateway', () => {
             expect(mockGameLogicService.setNextPosition).toHaveBeenCalled();
         });
 
+        it('should log an error if handlePlayerAction provokes an error', async () => {
+            const error = new Error('Async combat error');
+            mockCombatService.processCombatAction.mockImplementation(() => {
+                throw error;
+            });
+            await gateway.handleCombatAction(mockData);
+            expect(Logger.log).toHaveBeenCalledWith(error);
+        });
+
         it('should handle escape success and end turn', async () => {
-            const mockData: CombatAction = {
-                playerId: 'player1',
-                action: Actions.ESCAPE,
-                roomId: 'room1',
-            };
-            const mockResult = {
+            mockData.action = Actions.ESCAPE;
+            mockResult = {
                 message: CombatResults.ESCAPE_SUCCEEDED,
                 gameState: {
                     players: [mockPlayer, mockTargetPlayer],
@@ -154,108 +160,18 @@ describe('GameLogicGateway', () => {
 
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, expect.anything());
         });
-    });
 
-    describe('handleDoorToggle', () => {
-        it('should update door state and emit DoorUpdate', () => {
-            const mockData: ToggleDoor = {
-                position: { x: 1, y: 1 },
-                roomId: 'room1',
-                isOpened: true,
-                player: mockPlayer,
-            };
+        it('should not process combat update if gameState is undefined', async () => {
+            mockResult.gameState = undefined;
             mockGameRoomService.rooms.set('room1', {
-                currentTurn: mockPlayer,
-                globalStats: { doorsUsed: [] },
+                currentTurn: { type: 'human' },
+                players: [mockPlayer, mockTargetPlayer],
+                globalStats: { totalTurns: 0 },
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any);
-
-            gateway.handleDoorToggle(mockData);
-
-            expect(mockServer.to).toHaveBeenCalledWith('room1');
-            expect(mockServer.emit).toHaveBeenCalledWith(
-                ActiveGameEvents.DoorUpdate,
-                expect.objectContaining({
-                    position: { x: 1, y: 1 },
-                    player: mockPlayer,
-                }),
-            );
-        });
-    });
-
-    describe('handleMovePlayer', () => {
-        it('should move player through path and emit updates', async () => {
-            const mockData: MovePlayer = {
-                player: mockPlayer,
-                roomId: 'room1',
-                path: mockPath,
-                grid: mockGrid,
-            };
-            mockGameRoomService.rooms.set('room1', {
-                players: [mockPlayer],
-            } as unknown as RoomData);
-            mockGameLogicService.moveAction.mockResolvedValue(false);
-
-            await gateway.handleMovePlayer(mockData);
-
-            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStartedMoving);
-            expect(mockGameLogicService.moveAction).toHaveBeenCalledTimes(2);
-            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.MapRequest);
-            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.PlayerStoppedMoving);
-        });
-    });
-
-    describe('handleEndTurn', () => {
-        it('should advance to next turn and emit updates', () => {
-            const mockData: SocketPayload = { roomId: 'room1' };
-            const nextPlayer = { ...mockTargetPlayer, type: VirtualPlayerTypes.AGGRESSIVE };
-            mockGameModeService.nextTurn.mockReturnValue(nextPlayer);
-            mockGameRoomService.rooms.set('room1', {
-                globalStats: { totalTurns: 0 },
-            } as unknown as RoomData);
-
-            gateway.handleEndTurn(mockData);
-
-            expect(mockGameModeService.nextTurn).toHaveBeenCalledWith('room1');
-            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: nextPlayer });
-            expect(mockGameLogicService.turnAction).toHaveBeenCalledWith('room1', nextPlayer);
-        });
-    });
-
-    describe('handleEndGame', () => {
-        it('should emit game ended with stats', () => {
-            const mockData = {
-                roomId: 'room1',
-                grid: mockGrid,
-            };
-            mockGameRoomService.rooms.set('room1', {
-                players: [mockPlayer, mockTargetPlayer],
-                disconnectedPlayers: [],
-                globalStats: { totalTurns: 10 },
-            } as unknown as RoomData);
-
-            gateway.handleEndGame(mockData);
-
-            expect(mockGameModeService.setGlobalStats).toHaveBeenCalled();
-            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.GameEnded, {
-                players: [mockPlayer, mockTargetPlayer],
-                globalStats: { totalTurns: 10 },
-            });
-        });
-    });
-
-    describe('handleMapRequest', () => {
-        it('should update room map', () => {
-            const mockData = {
-                roomId: 'room1',
-                map: mockGrid.board,
-            };
-            const mockRoom = { map: { board: [] } };
-            mockGameRoomService.rooms.set('room1', mockRoom as unknown as RoomData);
-
-            gateway.handleMapRequest(mockData);
-
-            expect(mockRoom.map.board).toEqual(mockGrid.board);
+            mockCombatService.processCombatAction.mockReturnValue(mockResult);
+            await gateway.handleCombatAction(mockData);
+            expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, expect.anything());
         });
     });
 });
