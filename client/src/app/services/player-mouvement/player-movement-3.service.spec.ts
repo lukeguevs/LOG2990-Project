@@ -69,10 +69,10 @@ describe('PlayerMovementService', () => {
             Array.prototype.shift = function () {
                 return undefined;
             };
-
-            const processNeighborsSpy = spyOn<unknown>(service, 'processNeighbors');
-
-            spyOn<unknown>(service, 'initializeQueue').and.callFake((queue: QueueItem[]) => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const processNeighborsSpy = spyOn<any>(service, 'processNeighbors');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn<any>(service, 'initializeQueue').and.callFake((queue: QueueItem[]) => {
                 queue.push({
                     position: { x: 1, y: 1 },
                     cost: 0,
@@ -102,8 +102,10 @@ describe('PlayerMovementService', () => {
         });
 
         it('should return false when position is invalid', () => {
-            expect(service.getIsIceAdjacent(gridSubject, null as unknown)).toBeFalse();
-            expect(service.getIsIceAdjacent(gridSubject, undefined as unknown)).toBeFalse();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect(service.getIsIceAdjacent(gridSubject, null as any)).toBeFalse();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect(service.getIsIceAdjacent(gridSubject, undefined as any)).toBeFalse();
         });
 
         describe('when checking adjacency', () => {

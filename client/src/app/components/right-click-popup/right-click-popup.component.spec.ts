@@ -9,7 +9,7 @@ import { Subject } from 'rxjs';
 import { RightClickPopupComponent } from './right-click-popup.component';
 import { ItemId } from '@common/enums';
 
-describe('RightClickPopupComponent', () => {
+fdescribe('RightClickPopupComponent', () => {
     let component: RightClickPopupComponent;
     let fixture: ComponentFixture<RightClickPopupComponent>;
     let mockPlayer = { ...MOCK_PLAYERS[0] };

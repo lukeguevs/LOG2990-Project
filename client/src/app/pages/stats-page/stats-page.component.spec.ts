@@ -167,9 +167,12 @@ describe('StatsPageComponent', () => {
 
     describe('setupRoomUpdateListener', () => {
         it('should update avatars availability and make initial selection when first called', () => {
-            spyOn(component as unknown, 'updateAvatarsAvailability');
-            spyOn(component as unknown, 'makeInitialSelection');
-            spyOn(component as unknown, 'selectFirstAvailableAvatar');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'updateAvatarsAvailability');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'makeInitialSelection');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'selectFirstAvailableAvatar');
 
             component['setupRoomUpdateListener']();
             const callback = mockSocketService.on.calls.mostRecent().args[1];
@@ -181,9 +184,12 @@ describe('StatsPageComponent', () => {
         });
 
         it('should update avatars availability and select first available avatar on subsequent calls', () => {
-            spyOn(component as unknown, 'updateAvatarsAvailability');
-            spyOn(component as unknown, 'makeInitialSelection');
-            spyOn(component as unknown, 'selectFirstAvailableAvatar');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'updateAvatarsAvailability');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'makeInitialSelection');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'selectFirstAvailableAvatar');
 
             component['initialSelectionMade'] = true;
 

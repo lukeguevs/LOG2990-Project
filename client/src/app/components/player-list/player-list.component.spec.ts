@@ -39,9 +39,12 @@ describe('PlayerListComponent', () => {
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off']);
         mockSocketService.on.and.callFake(<T>(event: string, callback: (data: T) => void) => {
             if (event === CTFEvents.FlagTaken) {
-                (mockSocketService as unknown).flagTakenCallback = callback;
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                (mockSocketService as any).flagTakenCallback = callback;
             } else if (event === CTFEvents.FlagDropped) {
-                (mockSocketService as unknown).flagDroppedCallback = callback;
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
+                (mockSocketService as any).flagDroppedCallback = callback;
             }
             return () => {};
         });
@@ -230,7 +233,8 @@ describe('PlayerListComponent', () => {
         const mockPayload = {
             flagHolder: { id: 'player1', name: 'Player 1', victories: 0, isHost: false },
         } as FlagHolderPayload;
-        const flagTakenCallback = (mockSocketService as unknown).flagTakenCallback;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const flagTakenCallback = (mockSocketService as any).flagTakenCallback;
         flagTakenCallback(mockPayload);
 
         expect(component.flagHolderId).toBe('player1');
@@ -239,7 +243,8 @@ describe('PlayerListComponent', () => {
     it('should clear flagHolderId when FlagDropped event is received', () => {
         component.ngOnInit();
         component.flagHolderId = 'player1';
-        const flagDroppedCallback = (mockSocketService as unknown).flagDroppedCallback;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const flagDroppedCallback = (mockSocketService as any).flagDroppedCallback;
         flagDroppedCallback();
         expect(component.flagHolderId).toBeUndefined();
     });
