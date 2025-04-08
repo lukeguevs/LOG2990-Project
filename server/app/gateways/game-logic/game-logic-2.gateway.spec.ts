@@ -222,6 +222,14 @@ describe('GameLogicGateway', () => {
             await gateway.handleEndTurn(mockData);
             expect(Logger.log).toHaveBeenCalledWith(error);
         });
+
+        it(`should return early if room is not found`, async () => {
+            mockGameRoomService.rooms.get = jest.fn().mockReturnValue(undefined);
+
+            await gateway.handleEndTurn(mockData);
+
+            expect(mockServer.emit).not.toHaveBeenCalled();
+        });
     });
 
     describe('handleEndGame', () => {
