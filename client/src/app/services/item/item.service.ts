@@ -112,7 +112,6 @@ export class ItemService implements OnDestroy {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemPickedUp, (data) => {
             const itemPosition = data.itemPosition;
             if (itemPosition && !grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.STARTING_POINT)) {
-                console.log(data);
                 if (this.playerService.player.id === data.playerId) {
                     this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }

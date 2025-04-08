@@ -1,6 +1,7 @@
 import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
-import { Directions, TileTypes } from './enums';
+import { Directions, ItemId, TileTypes } from './enums';
 import { BoardCell, Combat, CombatUpdate, Player, RoomData, Stats, ToggleDoor } from './interfaces';
+import { createItem } from './shared-utils';
 import { Game } from './types';
 
     export const validGameId = '123';
@@ -32,7 +33,11 @@ import { Game } from './types';
         doorsUsedPercent: 0,
         flagHolders: [],
     }
-    export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 6, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0},playerStats:PLAYER_STATS, isReviveUsed: false  };
+
+
+    export const ITEMS = [createItem('item-1-Potion' as ItemId, 'test'),createItem('item-3-Bouclier' as ItemId, 'test2')];
+    export const NEW_ITEM = createItem('item-2-Dague' as ItemId, 'test3');
+    export const PLAYER_1: Player = { id: 'player1', stats: { speed:10, maxSpeed: 10, life: 6, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost:true, position:{x:0,y:0},playerStats:PLAYER_STATS, isReviveUsed: false, inventory: ITEMS };
     export const PLAYER_2: Player = { id: 'player2', stats: { speed: 8,maxSpeed: 8, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false};
     export const PLAYER_3: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: MAX_ESCAPE_ATTEMPTS, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false };
     export const PLAYER_4: Player = { id: 'player3', stats: { speed: 5,maxSpeed: 5, life: 4, attack: 4, defense: 4 }, victories: 0, escapeAttempts: 0, isIceApplied: false, isHost: false, position:{x:0,y:0},playerStats:PLAYER_STATS,isReviveUsed: false};

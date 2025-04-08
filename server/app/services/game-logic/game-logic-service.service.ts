@@ -1,18 +1,18 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
-import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
-import { CombatAction, Player, RoomData } from '@common/interfaces';
-import { CombatService } from '@app/services/combat-logic/combat-logic.service';
-import { ModuleRef } from '@nestjs/core';
-import { ItemGateway } from '@app/gateways/items/items.gateway';
-import { Directions, ItemId, ItemTypes } from '@common/enums';
-import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { MOVEMENT_DELAY } from '@common/constants';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
+import { ItemGateway } from '@app/gateways/items/items.gateway';
+import { AttackResult, ItemPickup, MoveAction } from '@app/interfaces/game-logic-interfaces';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
+import { MOVEMENT_DELAY } from '@common/constants';
+import { Directions, ItemId, ItemTypes } from '@common/enums';
+import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
+import { CombatAction, Player, RoomData } from '@common/interfaces';
+import { createItem, findAvailableTerrainForItem } from '@common/shared-utils';
 import { Position } from '@common/types';
-import { AttackResult, ItemPickup, MoveAction } from '@app/interfaces/game-logic-interfaces';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 
 @Injectable()
 export class GameLogicService implements OnModuleInit {
@@ -37,7 +37,7 @@ export class GameLogicService implements OnModuleInit {
                 : this.combatService.findNextPlayerPosition(player.startingPoint, data.roomId);
         if (player.type) {
             const availablePositions = findAvailableTerrainForItem(player.position, room.map.board);
-            this.itemGateway.handlePlayerDisconnected({
+            this.itemGateway.handleDroppedItems({
                 roomId: data.roomId,
                 inventory: player.inventory,
                 positions: availablePositions,

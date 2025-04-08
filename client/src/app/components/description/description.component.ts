@@ -81,11 +81,9 @@ export class DescriptionComponent implements OnInit {
             this.alertService.alert('Le nom et la description doivent contenir des caractères visibles');
             throw new Error();
         }
-        if (this.gameObject._id) {
-            await firstValueFrom(this.editorService.updateGame(this.gameObject));
-        } else {
-            await firstValueFrom(this.editorService.validateAndAddMap(this.gameObject));
-        }
+        await firstValueFrom(
+            this._gameObject._id ? this.editorService.updateGame(this.gameObject) : this.editorService.validateAndAddMap(this.gameObject),
+        );
     }
     private removeExtraSpaces(input: string): string {
         return input.replace(/\s{2,}/g, ' ').trim();
