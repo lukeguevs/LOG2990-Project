@@ -6,8 +6,6 @@ import { GridGame } from '@app/classes/grid/grid';
 import { VerifierAnswer } from '@app/enums/grid-verifier-enums';
 
 export class GridVerifier {
-    game: GridGame;
-
     static validateGameMapFromFrontend(game: GridGame): string {
         const { grid } = game;
 
