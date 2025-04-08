@@ -5,10 +5,11 @@ import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
 import { Server } from 'socket.io';
-import { CombatResults, Actions, VirtualPlayerTypes } from '@common/enums';
-import { CombatAction, MovePlayer, Player, PlayerAction, SocketPayload, ToggleDoor, Grid, Path, RoomData } from '@common/interfaces';
+import { CombatResults, Actions } from '@common/enums';
+import { CombatAction, Player, PlayerAction, RoomData } from '@common/interfaces';
 import { ActiveGameEvents } from '@common/gateway-events';
-import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
+import { MOCK_PLAYERS } from '@common/constants.spec';
+import { Logger } from '@nestjs/common';
 
 describe('GameLogicGateway', () => {
     let gateway: GameLogicGateway;
@@ -21,17 +22,6 @@ describe('GameLogicGateway', () => {
     const mockPlayer: Player = MOCK_PLAYERS[0];
 
     const mockTargetPlayer: Player = MOCK_PLAYERS[1];
-
-    const mockPath: Path = {
-        positions: [
-            { x: 1, y: 0 },
-            { x: 2, y: 0 },
-        ],
-        cost: 10,
-        turns: 1,
-    };
-
-    const mockGrid: Grid = { ...GAME_DATA } as Grid;
 
     beforeEach(async () => {
         mockGameRoomService = {
@@ -71,6 +61,7 @@ describe('GameLogicGateway', () => {
             ],
         }).compile();
 
+        jest.spyOn(Logger, 'log');
         gateway = module.get<GameLogicGateway>(GameLogicGateway);
         gateway.server = mockServer;
     });
@@ -98,6 +89,16 @@ describe('GameLogicGateway', () => {
             expect(mockCombatService.handleStartCombat).toHaveBeenCalledWith('player1', 'room1', mockTargetPlayer);
             expect(mockServer.to).toHaveBeenCalledWith('room1');
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatInitiated, mockResult);
+        });
+
+        it('should log an error if handlePlayerAction provokes an error', async () => {
+            const error = new Error('Async combat error');
+            mockCombatService.handleStartCombat.mockImplementation(() => {
+                throw error;
+            });
+            await gateway.handlePlayerAction(mockData);
+
+            expect(Logger.log).toHaveBeenCalledWith(error);
         });
     });
 
@@ -129,6 +130,15 @@ describe('GameLogicGateway', () => {
             expect(mockGameLogicService.setNextPosition).toHaveBeenCalled();
         });
 
+        it('should log an error if handlePlayerAction provokes an error', async () => {
+            const error = new Error('Async combat error');
+            mockCombatService.processCombatAction.mockImplementation(() => {
+                throw error;
+            });
+            await gateway.handleCombatAction(mockData);
+            expect(Logger.log).toHaveBeenCalledWith(error);
+        });
+
         it('should handle escape success and end turn', async () => {
             const mockData: CombatAction = {
                 playerId: 'player1',
@@ -154,19 +164,13 @@ describe('GameLogicGateway', () => {
 
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, expect.anything());
         });
-    });
 
-    describe('handleDoorToggle', () => {
-        it('should update door state and emit DoorUpdate', () => {
-            const mockData: ToggleDoor = {
-                position: { x: 1, y: 1 },
-                roomId: 'room1',
-                isOpened: true,
-                player: mockPlayer,
-            };
+        it('should not process combat update if gameState is undefined', async () => {
+            mockResult.gameState = undefined;
             mockGameRoomService.rooms.set('room1', {
-                currentTurn: mockPlayer,
-                globalStats: { doorsUsed: [] },
+                currentTurn: { type: 'human' },
+                players: [mockPlayer, mockTargetPlayer],
+                globalStats: { totalTurns: 0 },
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
             } as any);
 
