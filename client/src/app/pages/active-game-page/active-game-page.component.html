@@ -1,4 +1,11 @@
 <div class="game-layout">
+    @if(isGameStart()) {
+        @if(!isCTF()) {
+            <div class="gameInfoPopup">Gagnez 3 combats pour remporter la partie</div>
+        } @else {
+            <div class="gameInfoPopup">Prenez le drapeau et ramener le à votre point de départ pour faire gagner votre équipe </div>
+        }
+    }
     @if(isTurnPopupVisible){
     <div class="gameInfoPopup">C'est à votre tour</div>
     }

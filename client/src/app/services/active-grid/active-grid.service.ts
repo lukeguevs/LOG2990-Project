@@ -74,6 +74,10 @@ export class ActiveGridService implements OnDestroy {
         this._isDebug = isDebug;
     }
 
+    isCTF() {
+        return this.gameModeService.isCtf();
+    }
+
     ngOnDestroy() {
         this.removeListeners();
         this.reset();
