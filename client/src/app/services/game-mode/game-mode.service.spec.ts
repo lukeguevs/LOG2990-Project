@@ -72,7 +72,7 @@ describe('GameModeService', () => {
 
     describe('canStartGame', () => {
         it('should return true for non-CTF mode regardless of player count', () => {
-            service.gameMode = GameModes.CLASSIC;
+            service.gameMode = GameModes.Classic;
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(service.canStartGame(3)).toBeTrue();
         });
@@ -177,7 +177,7 @@ describe('GameModeService', () => {
 
     describe('isCtf', () => {
         it('should return false when game mode is not CTF', () => {
-            service.gameMode = GameModes.CLASSIC;
+            service.gameMode = GameModes.Classic;
             expect(service.isCtf()).toBeFalse();
         });
 
@@ -199,7 +199,7 @@ describe('GameModeService', () => {
         });
 
         it('should not set up CTF listeners when game mode is not CTF', () => {
-            service.gameMode = GameModes.CLASSIC;
+            service.gameMode = GameModes.Classic;
             service.onInit();
             expect(socketServiceSpy.on).not.toHaveBeenCalled();
         });
@@ -301,7 +301,7 @@ describe('GameModeService', () => {
         const mockBoard: BoardCell[][] = [
             [
                 {
-                    tile: TileTypes.WATER,
+                    tile: TileTypes.Water,
                     item: { name: 'item1', description: 'description1' },
                 },
             ],
@@ -325,7 +325,7 @@ describe('GameModeService', () => {
             const customMap: BoardCell[][] = [
                 [
                     {
-                        tile: TileTypes.DEFAULT,
+                        tile: TileTypes.Default,
                         item: { name: 'special-item', description: 'special-desc' },
                     },
                 ],

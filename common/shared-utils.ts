@@ -30,10 +30,10 @@ export const isValidMove = (
 };
 
 export const isInBoardBounds = (
-    pos: Position, 
+    pos: Position,
     gridSize: number
 ): boolean => {
-    return (pos.x >= 0 && pos.x < gridSize && 
+    return (pos.x >= 0 && pos.x < gridSize &&
             pos.y >= 0 && pos.y < gridSize);
 };
 
@@ -116,10 +116,10 @@ export const getBestPath = (allPaths: Path[], reachableTiles: Position[]): Pathf
 
 export const getNeighbors = (position: Position): Neighbor[] => {
     return [
-        { position: { x: position.x + 1, y: position.y }, direction: Directions.RIGHT },
-        { position: { x: position.x - 1, y: position.y }, direction: Directions.LEFT },
-        { position: { x: position.x, y: position.y + 1 }, direction: Directions.UP },
-        { position: { x: position.x, y: position.y - 1 }, direction: Directions.DOWN },
+        { position: { x: position.x + 1, y: position.y }, direction: Directions.Right },
+        { position: { x: position.x - 1, y: position.y }, direction: Directions.Left },
+        { position: { x: position.x, y: position.y + 1 }, direction: Directions.Up },
+        { position: { x: position.x, y: position.y - 1 }, direction: Directions.Down },
     ];
 }
 

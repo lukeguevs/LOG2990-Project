@@ -5,6 +5,7 @@ import { CollapsibleMenuComponent } from '@app/components/collapsible-menu/colla
 import { GameCardComponent } from '@app/components/game-card/game-card.component';
 import { AdminService } from '@app/services/admin-service/admin-service';
 import { Game } from '@common/types';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-admin-page',
@@ -55,7 +56,7 @@ export class AdminPageComponent implements OnInit {
             this.adminService.getGameById(id).subscribe({
                 next: () => {
                     sessionStorage.setItem('gameToEdit', JSON.stringify(gameToEdit));
-                    this.router.navigate(['/map-editor']);
+                    this.router.navigate([Routes.MapEditor]);
                 },
                 error: (err) => {
                     this.errorMessage = 'Error trying to edit game: ' + err.message;

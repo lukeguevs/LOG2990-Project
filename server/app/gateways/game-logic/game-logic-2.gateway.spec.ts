@@ -196,7 +196,7 @@ describe('GameLogicGateway', () => {
     describe('handleEndTurn', () => {
         const mockData: SocketPayload = { roomId: 'room1' };
         it('should advance to next turn and emit updates', () => {
-            const nextPlayer = { ...mockTargetPlayer, type: VirtualPlayerTypes.AGGRESSIVE };
+            const nextPlayer = { ...mockTargetPlayer, type: VirtualPlayerTypes.Aggressive };
             mockGameModeService.nextTurn.mockReturnValue(nextPlayer);
             mockGameRoomService.rooms.set('room1', {
                 globalStats: { totalTurns: 0 },

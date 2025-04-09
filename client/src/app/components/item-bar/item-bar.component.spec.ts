@@ -110,7 +110,7 @@ describe('ItemBarComponent', () => {
         const mockGame = { gridSize: '10', gameMode: 'Classic' };
         spyOn(sessionStorage, 'getItem').and.returnValue(JSON.stringify(mockGame));
         component.ngOnInit();
-        expect(itemServiceSpy.mapSize).toBe(GameSizes.SMALL);
+        expect(itemServiceSpy.mapSize).toBe(GameSizes.Small);
         expect(itemServiceSpy.mode).toBe('Classic');
     });
 
@@ -180,10 +180,10 @@ describe('ItemBarComponent', () => {
 
         it('should handle drop event for starting point item correctly', () => {
             const mockElement = document.createElement('div');
-            mockElement.id = ItemId.ITEM_STARTING_POINT_RED;
+            mockElement.id = ItemId.ItemStartingPoint;
             const event = {
                 dataTransfer: {
-                    getData: jasmine.createSpy().and.returnValue(ItemId.ITEM_STARTING_POINT_RED),
+                    getData: jasmine.createSpy().and.returnValue(ItemId.ItemStartingPoint),
                 },
             } as unknown as DragEvent;
 
@@ -192,7 +192,7 @@ describe('ItemBarComponent', () => {
             component.onDrop(event);
 
             expect(dragDropServiceSpy.setIsDragging).toHaveBeenCalledWith(false);
-            expect(document.getElementById).toHaveBeenCalledWith(ItemId.ITEM_STARTING_POINT_RED);
+            expect(document.getElementById).toHaveBeenCalledWith(ItemId.ItemStartingPoint);
             expect(dragDropServiceSpy.setDraggable).toHaveBeenCalledWith(mockElement, true);
             expect(dragDropServiceSpy.incrementStartCounter).toHaveBeenCalled();
         });

@@ -45,7 +45,7 @@ export class StartGameService {
         const startingPoints: Coords[] = [];
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-                if (board[rowIndex][colIndex].item.name.includes(ItemTypes.STARTING_POINT)) {
+                if (board[rowIndex][colIndex].item.name.includes(ItemTypes.StartingPoint)) {
                     startingPoints.push({ row: rowIndex, col: colIndex });
                 }
             }
@@ -64,7 +64,7 @@ export class StartGameService {
         const placedItems: ItemId[] = [];
         for (const row of board) {
             for (const cell of row) {
-                if (cell.item.name !== '' && !cell.item.description.includes(ItemCategory.RANDOM)) {
+                if (cell.item.name !== '' && !cell.item.description.includes(ItemCategory.Random)) {
                     placedItems.push(cell.item.name as ItemId);
                 }
             }
@@ -80,7 +80,7 @@ export class StartGameService {
         if (shuffledIds.length !== 0) {
             for (const row of board) {
                 for (const cell of row) {
-                    if (cell.item.description.includes(ItemCategory.RANDOM)) {
+                    if (cell.item.description.includes(ItemCategory.Random)) {
                         cell.item.name = shuffledIds[itemIndex];
                         cell.item.description = this.getTooltipById(shuffledIds[itemIndex]);
                         itemIndex++;

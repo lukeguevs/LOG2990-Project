@@ -10,6 +10,7 @@ import { Avatar, AVATARS } from '@common/avatar';
 import { SelectedAvatars } from '@common/interfaces';
 import { MatTooltip } from '@angular/material/tooltip';
 import { GameRoomEvents } from '@common/gateway-events';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-stats-page',
@@ -20,7 +21,6 @@ import { GameRoomEvents } from '@common/gateway-events';
 })
 export class StatsPageComponent implements OnInit, OnDestroy {
     @Input() selectedAvatar: Avatar;
-    selectedAvatars: string[] = [];
     avatars = AVATARS.map((avatar) => ({ ...avatar, isAvailable: true }));
     isValid: boolean = false;
     showUsernameInput: boolean = false;
@@ -38,7 +38,7 @@ export class StatsPageComponent implements OnInit, OnDestroy {
             this.setupRoomUpdateListener();
             this.playerService.updateAvatars();
         } else {
-            this.router.navigate(['/home']).then(() => this.socketService.disconnect());
+            this.router.navigate([Routes.Home]).then(() => this.socketService.disconnect());
         }
     }
 
@@ -78,7 +78,6 @@ export class StatsPageComponent implements OnInit, OnDestroy {
 
     private setupRoomUpdateListener() {
         this.socketService.on<SelectedAvatars>(GameRoomEvents.AvatarUpdate, (data) => {
-            this.selectedAvatars = data.selectedAvatars;
             this.updateAvatarsAvailability(data.selectedAvatars);
 
             if (!this.initialSelectionMade) {

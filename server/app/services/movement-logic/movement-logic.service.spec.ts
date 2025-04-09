@@ -26,7 +26,7 @@ describe('MovementService', () => {
             service.decreaseSpeed(player, grid, position);
 
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(player.stats?.speed).toBe(10 - (TILE_COST.get(TileTypes.DEFAULT) ?? 0));
+            expect(player.stats?.speed).toBe(10 - (TILE_COST.get(TileTypes.Default) ?? 0));
         });
 
         it('should not decrease speed if player has no stats', () => {
@@ -72,7 +72,7 @@ describe('MovementService', () => {
         });
 
         it('should return reachableTiles even if target is unreachable', () => {
-            grid.board[2][2].tile = TileTypes.WALL;
+            grid.board[2][2].tile = TileTypes.Wall;
             const result = service.findPaths(grid, player, target);
             expect(result.reachableTiles.length).toBeGreaterThan(0);
         });

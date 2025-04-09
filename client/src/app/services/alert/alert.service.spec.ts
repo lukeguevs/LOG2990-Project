@@ -99,7 +99,7 @@ describe('AlertService', () => {
     describe('tileInfo', () => {
         it('should replace message with TILE_INFO value if message is a valid TileTypes', () => {
             const mockMessage = {
-                tile: TileTypes.ICE,
+                tile: TileTypes.Ice,
             };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
@@ -116,21 +116,21 @@ describe('AlertService', () => {
             const screenHeight = 800;
             const clientY = 780;
             const expectedTop = screenHeight - POPUP_HEIGHT;
-        
+
             // @ts-ignore override global window height
             spyOnProperty(window, 'innerHeight').and.returnValue(screenHeight);
-        
+
             const mockMessage = {
-                tile: TileTypes.ICE,
+                tile: TileTypes.Ice,
             };
-        
+
             const mockEvent = {
                 clientX: 150,
                 clientY,
             } as MouseEvent;
-        
+
             service.tileInfo(mockMessage, mockEvent);
-        
+
             expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
                 hasBackdrop: false,
                 data: mockMessage,
@@ -143,7 +143,7 @@ describe('AlertService', () => {
 
         it('should pass message as-is if it is not a valid TileTypes', () => {
             const mockMessage = {
-                tile: TileTypes.ICE,
+                tile: TileTypes.Ice,
             };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
@@ -157,11 +157,9 @@ describe('AlertService', () => {
             });
         });
 
-
-
         it('should call closeAll before opening the popup', () => {
             const mockMessage = {
-                tile: TileTypes.ICE,
+                tile: TileTypes.Ice,
             };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 

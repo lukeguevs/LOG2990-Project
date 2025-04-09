@@ -56,13 +56,13 @@ describe('CharacterStatsComponent', () => {
 
     describe('toggleStatLS', () => {
         it('should boost life and reset speed', () => {
-            component.toggleStat(StatsType.LIFE);
+            component.toggleStat(StatsType.Life);
             expect(component.stats.life).toBe(BASE_STAT + BOOST);
             expect(component.stats.speed).toBe(BASE_STAT);
         });
 
         it('should boost speed and reset life', () => {
-            component.toggleStat(StatsType.SPEED);
+            component.toggleStat(StatsType.Speed);
             expect(component.stats.speed).toBe(BASE_STAT + BOOST);
             expect(component.stats.life).toBe(BASE_STAT);
         });
@@ -70,13 +70,13 @@ describe('CharacterStatsComponent', () => {
 
     describe('toggleStatAD', () => {
         it('should boost attack and reset defense', () => {
-            component.toggleStat(StatsType.ATTACK);
+            component.toggleStat(StatsType.Attack);
             expect(component.stats.attack).toBe(BASE_STAT + BOOST);
             expect(component.stats.defense).toBe(BASE_STAT);
         });
 
         it('should boost defense and reset attack', () => {
-            component.toggleStat(StatsType.DEFENSE);
+            component.toggleStat(StatsType.Defense);
             expect(component.stats.defense).toBe(BASE_STAT + BOOST);
             expect(component.stats.attack).toBe(BASE_STAT);
         });
@@ -84,12 +84,12 @@ describe('CharacterStatsComponent', () => {
 
     it('should emit isValidChange when stats are updated', () => {
         spyOn(component.isValidChange, 'emit');
-        component.toggleStat(StatsType.LIFE);
+        component.toggleStat(StatsType.Life);
         expect(component.isValidChange.emit).toHaveBeenCalled();
     });
 
     it('should update player service stats when stats are updated', () => {
-        component.toggleStat(StatsType.LIFE);
+        component.toggleStat(StatsType.Life);
         expect(mockPlayerService.player.stats).toEqual(component.stats);
     });
 });

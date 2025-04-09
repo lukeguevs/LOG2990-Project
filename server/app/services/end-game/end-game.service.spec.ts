@@ -24,8 +24,8 @@ describe('EndGameService', () => {
             const room: RoomData = {
                 map: {
                     board: [
-                        [{ tile: TileTypes.DOOR }, { tile: TileTypes.OPENED_DOOR }],
-                        [{ tile: TileTypes.WALL }, { tile: TileTypes.DOOR }],
+                        [{ tile: TileTypes.Door }, { tile: TileTypes.OpenedDoor }],
+                        [{ tile: TileTypes.Wall }, { tile: TileTypes.Door }],
                     ],
                 },
                 globalStats: {
@@ -46,8 +46,8 @@ describe('EndGameService', () => {
             const room: RoomData = {
                 map: {
                     board: [
-                        [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DEFAULT }],
-                        [{ tile: TileTypes.WALL }, { tile: TileTypes.DEFAULT }],
+                        [{ tile: TileTypes.Default }, { tile: TileTypes.Default }],
+                        [{ tile: TileTypes.Wall }, { tile: TileTypes.Default }],
                     ],
                 },
                 globalStats: {
@@ -105,8 +105,8 @@ describe('EndGameService', () => {
             const room: RoomData = {
                 map: {
                     board: [
-                        [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DEFAULT }],
-                        [{ tile: TileTypes.WALL }, { tile: TileTypes.DEFAULT }],
+                        [{ tile: TileTypes.Default }, { tile: TileTypes.Default }],
+                        [{ tile: TileTypes.Wall }, { tile: TileTypes.Default }],
                     ],
                 },
                 globalStats: {
@@ -141,8 +141,8 @@ describe('EndGameService', () => {
             const room: RoomData = {
                 map: {
                     board: [
-                        [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DEFAULT }],
-                        [{ tile: TileTypes.WALL }, { tile: TileTypes.DEFAULT }],
+                        [{ tile: TileTypes.Default }, { tile: TileTypes.Default }],
+                        [{ tile: TileTypes.Wall }, { tile: TileTypes.Default }],
                     ],
                 },
                 globalStats: {
@@ -214,8 +214,8 @@ describe('EndGameService', () => {
         it('should count all non-wall tiles', () => {
             const grid = {
                 board: [
-                    [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DOOR }],
-                    [{ tile: TileTypes.WALL }, { tile: TileTypes.OPENED_DOOR }],
+                    [{ tile: TileTypes.Default }, { tile: TileTypes.Door }],
+                    [{ tile: TileTypes.Wall }, { tile: TileTypes.OpenedDoor }],
                 ],
             } as Grid;
 
@@ -235,8 +235,8 @@ describe('EndGameService', () => {
         it('should count all door and opened door tiles', () => {
             const grid = {
                 board: [
-                    [{ tile: TileTypes.DOOR }, { tile: TileTypes.DEFAULT }],
-                    [{ tile: TileTypes.OPENED_DOOR }, { tile: TileTypes.WALL }],
+                    [{ tile: TileTypes.Door }, { tile: TileTypes.Default }],
+                    [{ tile: TileTypes.OpenedDoor }, { tile: TileTypes.Wall }],
                 ],
             } as Grid;
 
@@ -247,8 +247,8 @@ describe('EndGameService', () => {
         it('should return 0 when there are no doors', () => {
             const grid = {
                 board: [
-                    [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DEFAULT }],
-                    [{ tile: TileTypes.WALL }, { tile: TileTypes.DEFAULT }],
+                    [{ tile: TileTypes.Default }, { tile: TileTypes.Default }],
+                    [{ tile: TileTypes.Wall }, { tile: TileTypes.Default }],
                 ],
             } as Grid;
 
@@ -273,8 +273,8 @@ describe('EndGameService', () => {
         it('should count all non-wall tiles', () => {
             const grid = {
                 board: [
-                    [{ tile: TileTypes.DEFAULT }, { tile: TileTypes.DOOR }],
-                    [{ tile: TileTypes.WALL }, { tile: TileTypes.OPENED_DOOR }],
+                    [{ tile: TileTypes.Default }, { tile: TileTypes.Door }],
+                    [{ tile: TileTypes.Wall }, { tile: TileTypes.OpenedDoor }],
                 ],
             } as Grid;
 

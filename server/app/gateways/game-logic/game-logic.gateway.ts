@@ -47,7 +47,7 @@ export class GameLogicGateway {
                         await this.gameLogic.handleCombat(player, data, nextPosition, room, result);
                     }
                 }
-                if (result.message === CombatResults.ESCAPE_SUCCEEDED && room.currentTurn && room.currentTurn.type) {
+                if (result.message === CombatResults.EscapeSucceeded && room.currentTurn && room.currentTurn.type) {
                     this.handleEndTurn({ roomId: data.roomId });
                 }
             }

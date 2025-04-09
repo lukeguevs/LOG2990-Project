@@ -175,11 +175,11 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
 
     escapeAction() {
-        this.actionService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ESCAPE);
+        this.actionService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.Escape);
     }
 
     attackAction() {
-        this.actionService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.ATTACK);
+        this.actionService.sendCombatAction(this.playerService.roomId, this.playerService.player as Player, Actions.Attack);
     }
 
     quitGame() {

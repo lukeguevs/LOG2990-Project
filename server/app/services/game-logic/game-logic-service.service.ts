@@ -48,7 +48,7 @@ export class GameLogicService implements OnModuleInit {
     async handleCombat(player: Player, data: CombatAction, nextPosition: Position, room: RoomData, result: AttackResult) {
         if (player.type) {
             for (const item of player.inventory) {
-                if (item.id.includes(ItemTypes.FLAG)) {
+                if (item.id.includes(ItemTypes.Flag)) {
                     this.gameModeService.flagDropped(data.roomId);
                     this.gameLogicGateway.server.to(data.roomId).emit(CTFEvents.FlagDropped);
                 }
@@ -78,14 +78,14 @@ export class GameLogicService implements OnModuleInit {
         const prevPosition = moveAction.index > 0 ? moveAction.data.path.positions[moveAction.index - 1] : moveAction.movingPlayer.position;
         moveAction.movingPlayer.position = prevPosition;
 
-        if (moveAction.nextPosition.x > prevPosition.x) moveAction.movingPlayer.lastDirection = Directions.RIGHT;
-        else if (moveAction.nextPosition.x < prevPosition.x) moveAction.movingPlayer.lastDirection = Directions.LEFT;
+        if (moveAction.nextPosition.x > prevPosition.x) moveAction.movingPlayer.lastDirection = Directions.Right;
+        else if (moveAction.nextPosition.x < prevPosition.x) moveAction.movingPlayer.lastDirection = Directions.Left;
 
         await this.movementService.delay(MOVEMENT_DELAY);
 
         this.moveLogic(moveAction);
 
-        if (tile.item.name && !tile.item.name.includes(ItemTypes.STARTING_POINT)) {
+        if (tile.item.name && !tile.item.name.includes(ItemTypes.StartingPoint)) {
             if (
                 this.handleItemPickup({
                     tile,

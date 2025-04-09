@@ -24,7 +24,7 @@ export interface Player {
     type?: VirtualPlayerTypes;
     victories?: number;
     position?: Position;
-    lastDirection?: Directions.LEFT | Directions.RIGHT;
+    lastDirection?: Directions.Left | Directions.Right;
     startingPoint?: Position;
     escapeAttempts?: number;
     isIceApplied?: boolean;
@@ -35,7 +35,7 @@ export interface Player {
 }
 export interface Door {
     DoorState: any;
-    state: DoorState.OPEN | DoorState.CLOSED;
+    state: DoorState.Open | DoorState.Closed;
     position: Position;
 }
 
@@ -275,7 +275,7 @@ export interface FinalDice {
 
 export interface CombatAction {
     playerId: string;
-    action: Actions.ATTACK | Actions.ESCAPE;
+    action: Actions.Attack | Actions.Escape;
     roomId: string;
 }
 

@@ -49,7 +49,7 @@ describe('MapSettingsComponent', () => {
                 gameMode: 'Classic',
             }),
         );
-        expect(routerSpy.navigate).toHaveBeenCalledWith(['map-editor']);
+        expect(routerSpy.navigate).toHaveBeenCalledWith(['/map-editor']);
     });
 
     it('should use updated values when submitting', async () => {

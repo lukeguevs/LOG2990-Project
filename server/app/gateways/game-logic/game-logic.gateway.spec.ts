@@ -1,70 +1,70 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { GameLogicGateway } from './game-logic.gateway';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { CombatService } from '@app/services/combat-logic/combat-logic.service';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { GameLogicService } from '@app/services/game-logic/game-logic-service.service';
-import { Server } from 'socket.io';
-import { CombatResults, Actions } from '@common/enums';
-import { CombatAction, Player, PlayerAction, RoomData } from '@common/interfaces';
-import { ActiveGameEvents } from '@common/gateway-events';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MOCK_PLAYERS } from '@common/constants.spec';
+import { Actions, CombatResults } from '@common/enums';
+import { ActiveGameEvents } from '@common/gateway-events';
+import { CombatAction, Player, PlayerAction, RoomData } from '@common/interfaces';
 import { Logger } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server } from 'socket.io';
+import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 
 describe('GameLogicGateway', () => {
     let gateway: GameLogicGateway;
-    let mockGameRoomService: jest.Mocked<GameRoomService>;
-    let mockCombatService: jest.Mocked<CombatService>;
-    let mockGameModeService: jest.Mocked<GameModeService>;
-    let mockGameLogicService: jest.Mocked<GameLogicService>;
-    let mockServer: jest.Mocked<Server>;
-
-    const mockPlayer: Player = MOCK_PLAYERS[0];
-
+        let mockGameRoomService: jest.Mocked<GameRoomService>;
+        let mockCombatService: jest.Mocked<CombatService>;
+        let mockGameModeService: jest.Mocked<GameModeService>;
+        let mockGameLogicService: jest.Mocked<GameLogicService>;
+        let mockServer: jest.Mocked<Server>;
+    
+        const mockPlayer: Player = MOCK_PLAYERS[0];
+    
     const mockTargetPlayer: Player = MOCK_PLAYERS[1];
-
-    beforeEach(async () => {
-        mockGameRoomService = {
-            rooms: new Map(),
-            removeRoom: jest.fn(),
-        } as unknown as jest.Mocked<GameRoomService>;
-
-        mockCombatService = {
-            handleStartCombat: jest.fn(),
-            processCombatAction: jest.fn(),
-        } as unknown as jest.Mocked<CombatService>;
-
-        mockGameModeService = {
-            nextTurn: jest.fn(),
-            setGlobalStats: jest.fn(),
-        } as unknown as jest.Mocked<GameModeService>;
-
-        mockGameLogicService = {
-            setNextPosition: jest.fn(),
-            handleCombat: jest.fn(),
-            turnAction: jest.fn(),
-            moveAction: jest.fn(),
-        } as unknown as jest.Mocked<GameLogicService>;
-
-        mockServer = {
-            to: jest.fn().mockReturnThis(),
-            emit: jest.fn(),
-        } as unknown as jest.Mocked<Server>;
-
-        const module: TestingModule = await Test.createTestingModule({
-            providers: [
-                GameLogicGateway,
-                { provide: GameRoomService, useValue: mockGameRoomService },
-                { provide: CombatService, useValue: mockCombatService },
-                { provide: GameModeService, useValue: mockGameModeService },
-                { provide: GameLogicService, useValue: mockGameLogicService },
-            ],
-        }).compile();
-
-        jest.spyOn(Logger, 'log');
-        gateway = module.get<GameLogicGateway>(GameLogicGateway);
-        gateway.server = mockServer;
-    });
+    
+        beforeEach(async () => {
+            mockGameRoomService = {
+                rooms: new Map(),
+                removeRoom: jest.fn(),
+            } as unknown as jest.Mocked<GameRoomService>;
+    
+            mockCombatService = {
+                handleStartCombat: jest.fn(),
+                processCombatAction: jest.fn(),
+            } as unknown as jest.Mocked<CombatService>;
+    
+            mockGameModeService = {
+                nextTurn: jest.fn(),
+                setGlobalStats: jest.fn(),
+            } as unknown as jest.Mocked<GameModeService>;
+    
+            mockGameLogicService = {
+                setNextPosition: jest.fn(),
+                handleCombat: jest.fn(),
+                turnAction: jest.fn(),
+                moveAction: jest.fn(),
+            } as unknown as jest.Mocked<GameLogicService>;
+    
+            mockServer = {
+                to: jest.fn().mockReturnThis(),
+                emit: jest.fn(),
+            } as unknown as jest.Mocked<Server>;
+    
+            const module: TestingModule = await Test.createTestingModule({
+                providers: [
+                    GameLogicGateway,
+                    { provide: GameRoomService, useValue: mockGameRoomService },
+                    { provide: CombatService, useValue: mockCombatService },
+                    { provide: GameModeService, useValue: mockGameModeService },
+                    { provide: GameLogicService, useValue: mockGameLogicService },
+                ],
+            }).compile();
+    
+            jest.spyOn(Logger, 'log');
+            gateway = module.get<GameLogicGateway>(GameLogicGateway);
+            gateway.server = mockServer;
+        });
 
     afterEach(() => {
         jest.clearAllMocks();
@@ -75,11 +75,11 @@ describe('GameLogicGateway', () => {
             playerId: 'player1',
             roomId: 'room1',
             target: mockTargetPlayer,
-            action: Actions.ATTACK,
+            action: Actions.Attack,
         };
         it('should handle combat start and emit CombatInitiated', () => {
             const mockResult = {
-                message: CombatResults.COMBAT_STARTED,
+                message: CombatResults.CombatStarted,
                 gameState: { players: [mockPlayer, mockTargetPlayer] },
             };
             mockCombatService.handleStartCombat.mockReturnValue(mockResult);
@@ -105,11 +105,11 @@ describe('GameLogicGateway', () => {
     describe('handleCombatAction', () => {
         const mockData: CombatAction = {
             playerId: 'player1',
-            action: Actions.ATTACK,
+            action: Actions.Attack,
             roomId: 'room1',
         };
         let mockResult = {
-            message: CombatResults.ATTACK_NOT_DEFEATED,
+            message: CombatResults.AttackNotDefeated,
             gameState: {
                 players: [mockPlayer, mockTargetPlayer],
                 combat: undefined,
@@ -125,7 +125,7 @@ describe('GameLogicGateway', () => {
 
             await gateway.handleCombatAction(mockData);
 
-            expect(mockCombatService.processCombatAction).toHaveBeenCalledWith(Actions.ATTACK, 'room1');
+            expect(mockCombatService.processCombatAction).toHaveBeenCalledWith(Actions.Attack, 'room1');
             expect(mockServer.emit).toHaveBeenCalledWith(ActiveGameEvents.CombatUpdate, mockResult);
             expect(mockGameLogicService.setNextPosition).toHaveBeenCalled();
         });
@@ -140,9 +140,9 @@ describe('GameLogicGateway', () => {
         });
 
         it('should handle escape success and end turn', async () => {
-            mockData.action = Actions.ESCAPE;
+            mockData.action = Actions.Escape;
             mockResult = {
-                message: CombatResults.ESCAPE_SUCCEEDED,
+                message: CombatResults.EscapeSucceeded,
                 gameState: {
                     players: [mockPlayer, mockTargetPlayer],
                     combat: undefined,

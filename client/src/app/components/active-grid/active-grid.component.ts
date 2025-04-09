@@ -109,7 +109,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
             this.activeGridService.deselectPlayer();
 
             if (this.isDoor(x, y)) {
-                const newState = cell.tile === TileTypes.DOOR ? TileTypes.OPENED_DOOR : TileTypes.DOOR;
+                const newState = cell.tile === TileTypes.Door ? TileTypes.OpenedDoor : TileTypes.Door;
                 this.actionService.sendToggledDoor({ x, y }, this.playerService.roomId, newState);
             } else {
                 const currentPlayerPosition = this.actionService.getPlayerPosition(this._grid) as Position;
@@ -126,7 +126,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
 
     startCombat() {
         this.turnService.freezeTurn();
-        this.actionService.sendCombatInit(this.playerService.roomId, this.playerService.player, Actions.START_COMBAT);
+        this.actionService.sendCombatInit(this.playerService.roomId, this.playerService.player, Actions.StartCombat);
     }
 
     getAdjacentPlayers(rowIndex: number, colIndex: number) {
@@ -140,7 +140,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     isDoor(rowIndex: number, colIndex: number) {
         const tile = this._grid.board[rowIndex][colIndex].tile;
         return (
-            (tile === TileTypes.DOOR || tile === TileTypes.OPENED_DOOR) &&
+            (tile === TileTypes.Door || tile === TileTypes.OpenedDoor) &&
             this.isMyTurn() &&
             !this.grid.board[rowIndex][colIndex].player &&
             !this.grid.board[rowIndex][colIndex].item.name &&
@@ -155,8 +155,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     getItemImage(itemName: string): string {
-        if (itemName.includes(ItemTypes.STARTING_POINT)) {
-            return ITEM_IMAGE_MAP[ItemId.ITEM_STARTING_POINT_RED];
+        if (itemName.includes(ItemTypes.StartingPoint)) {
+            return ITEM_IMAGE_MAP[ItemId.ItemStartingPoint];
         }
         return ITEM_IMAGE_MAP[itemName as ItemId];
     }
@@ -200,7 +200,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     getPlayerLastDirection(rowIndex: number, colIndex: number): string {
-        return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.RIGHT;
+        return this.grid?.board?.[rowIndex]?.[colIndex]?.player?.lastDirection || Directions.Right;
     }
 
     hasActionsLeft() {

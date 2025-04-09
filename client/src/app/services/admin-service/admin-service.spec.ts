@@ -42,10 +42,10 @@ describe('AdminService', () => {
         });
 
         it('should handle errors', () => {
-            httpClientSpy.get.and.returnValue(throwError(() => ({ status: HttpMessage.INTERNAL_SERVER_ERROR })));
+            httpClientSpy.get.and.returnValue(throwError(() => ({ status: HttpMessage.InternalServerError })));
             service.getAllGames().subscribe({
                 next: () => fail('Expected an error, but got a success response'),
-                error: (error) => expect(error.status).toBe(HttpMessage.INTERNAL_SERVER_ERROR),
+                error: (error) => expect(error.status).toBe(HttpMessage.InternalServerError),
             });
         });
     });

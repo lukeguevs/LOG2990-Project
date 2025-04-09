@@ -117,6 +117,6 @@ export class MovementService {
         }
 
         const cell = grid.board[position.x][position.y];
-        return cell.tile !== TileTypes.WALL && (!cell.player || cell.player.id === player.id);
+        return cell.tile !== TileTypes.Wall && (!cell.player || cell.player.id === player.id);
     }
 }

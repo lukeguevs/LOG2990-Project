@@ -91,7 +91,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
                 path: { positions: [], cost: 0, turns: 0 },
                 cost: 0,
                 turns: 0,
-                lastDirection: Directions.RIGHT,
+                lastDirection: Directions.Right,
                 costs: new Map<string, number>(),
                 queue: [],
                 speed: 10,
@@ -104,7 +104,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
             }
         });
         it('should skip a neighbor if the new cost exceeds speed', () => {
-            grid.board[2][1] = { tile: TileTypes.WALL, item: { name: '1', description: '1' } };
+            grid.board[2][1] = { tile: TileTypes.Wall, item: { name: '1', description: '1' } };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(true);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -114,8 +114,8 @@ describe('PlayerMovementService - Specific Function Tests', () => {
         });
 
         it('should add a neighbor to the queue if the new cost does not exceed speed', () => {
-            grid.board[2][1] = { tile: TileTypes.DEFAULT, item: { name: '1', description: '1' } };
-            const neighbor: Neighbor = { position: { x: 2, y: 1 }, direction: Directions.RIGHT };
+            grid.board[2][1] = { tile: TileTypes.Default, item: { name: '1', description: '1' } };
+            const neighbor: Neighbor = { position: { x: 2, y: 1 }, direction: Directions.Right };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -128,7 +128,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
         });
 
         it('should skip a neighbor if shouldSkipNeighbor returns true', () => {
-            grid.board[2][1] = { tile: TileTypes.DEFAULT, item: { name: '1', description: '1' } };
+            grid.board[2][1] = { tile: TileTypes.Default, item: { name: '1', description: '1' } };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -141,7 +141,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
 
     describe('shouldSkipNeighbor', () => {
         it('should return true if neighbor is not a valid move', () => {
-            const neighbor: Neighbor = { position: { x: -1, y: -1 }, direction: Directions.RIGHT };
+            const neighbor: Neighbor = { position: { x: -1, y: -1 }, direction: Directions.Right };
             const result = service['shouldSkipNeighbor'](gridSubject, neighbor);
             expect(result).toBeTrue();
         });
@@ -160,23 +160,23 @@ describe('PlayerMovementService - Specific Function Tests', () => {
     describe('calculateTurns', () => {
         it('should increment turns if direction changes', () => {
             const turns = 1;
-            const lastDirection = Directions.RIGHT;
-            const currentDirection = Directions.UP;
+            const lastDirection = Directions.Right;
+            const currentDirection = Directions.Up;
             const result = service['calculateTurns'](turns, lastDirection, currentDirection);
             expect(result).toBe(2);
         });
 
         it('should not increment turns if direction does not change', () => {
             const turns = 1;
-            const lastDirection = Directions.RIGHT;
-            const currentDirection = Directions.RIGHT;
+            const lastDirection = Directions.Right;
+            const currentDirection = Directions.Right;
             const result = service['calculateTurns'](turns, lastDirection, currentDirection);
             expect(result).toBe(1);
         });
 
         it('should return initial turns if lastDirection is undefined', () => {
             const turns = 1;
-            const result = service['calculateTurns'](turns, undefined, Directions.RIGHT);
+            const result = service['calculateTurns'](turns, undefined, Directions.Right);
             expect(result).toBe(1);
         });
     });
@@ -186,11 +186,11 @@ describe('PlayerMovementService - Specific Function Tests', () => {
             const queue: QueueItem[] = [];
             const params: AddToQueueParams = {
                 queue,
-                neighbor: { position: { x: 1, y: 1 }, direction: Directions.RIGHT },
+                neighbor: { position: { x: 1, y: 1 }, direction: Directions.Right },
                 newCost: 5,
                 path: { positions: [], cost: 0, turns: 0 },
                 newTurns: 1,
-                direction: Directions.RIGHT,
+                direction: Directions.Right,
             };
             service['addToQueue'](params);
             expect(queue.length).toBe(1);

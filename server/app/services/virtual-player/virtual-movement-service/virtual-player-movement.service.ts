@@ -34,7 +34,7 @@ export class VirtualMovementService implements OnModuleInit {
             await this.delay(MOVEMENT_DELAY);
             const nextCell = virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y];
 
-            if (nextCell.tile === TileTypes.DOOR) {
+            if (nextCell.tile === TileTypes.Door) {
                 if (await this.handleDoorNextTile(virtualPath, nextCell, nextPosition)) {
                     return true;
                 }
@@ -114,7 +114,7 @@ export class VirtualMovementService implements OnModuleInit {
                     ...player,
                     stats: {
                         ...player.stats,
-                        speed: player.type === VirtualPlayerTypes.DEFENSIVE || pathSeek.isLookingForFlag ? Infinity : player.stats.speed,
+                        speed: player.type === VirtualPlayerTypes.Defensive || pathSeek.isLookingForFlag ? Infinity : player.stats.speed,
                     },
                 },
                 target,
@@ -144,8 +144,8 @@ export class VirtualMovementService implements OnModuleInit {
         for (let x = 0; x < grid.board.length; x++) {
             for (let y = 0; y < grid.board[x].length; y++) {
                 const item = grid.board[x][y].item;
-                if (!item.name || item.name.includes(ItemTypes.STARTING_POINT)) continue;
-                if (item.name.includes(ItemTypes.FLAG)) {
+                if (!item.name || item.name.includes(ItemTypes.StartingPoint)) continue;
+                if (item.name.includes(ItemTypes.Flag)) {
                     return [{ x, y }];
                 }
                 if (ITEM_INFO.get(item.name) === lookingForOffensiveItems) {
@@ -159,7 +159,7 @@ export class VirtualMovementService implements OnModuleInit {
         await this.movementService.delay(time);
     }
     private async nextCellCheck(nextCell: BoardCell, playerRef: Player, virtualPath: VirtualPath) {
-        if (nextCell.item?.name && !nextCell.item.name.includes(ItemTypes.STARTING_POINT)) {
+        if (nextCell.item?.name && !nextCell.item.name.includes(ItemTypes.StartingPoint)) {
             playerRef.playerStats.nItemsCollected = (playerRef.playerStats.nItemsCollected ?? 0) + 1;
             await this.collectItem(virtualPath.gridInfo, virtualPath.player.position, virtualPath.player);
         }
@@ -178,7 +178,7 @@ export class VirtualMovementService implements OnModuleInit {
             await this.doorAction(virtualPath.gridInfo.roomId, nextPosition);
             virtualPath.gridInfo.grid.board[nextPosition.x][nextPosition.y] = {
                 ...nextCell,
-                tile: TileTypes.OPENED_DOOR,
+                tile: TileTypes.OpenedDoor,
             };
             virtualPath.player.seekResult.hasActionsLeft = false;
         } else {
@@ -200,7 +200,7 @@ export class VirtualMovementService implements OnModuleInit {
 
         await this.delay(TAKE_ITEM_DELAY);
 
-        if (gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.FLAG)) {
+        if (gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.Flag)) {
             this.gameModeService.flagTaken({ roomId: gridInfo.roomId, flagHolderId: player.id });
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
         }
@@ -239,7 +239,7 @@ export class VirtualMovementService implements OnModuleInit {
         player.inventory.push(item);
         if (player.inventory.length <= 2) return;
         let droppedItem = player.inventory.reverse().pop();
-        if (droppedItem.id === ItemId.ITEM_FLAG) {
+        if (droppedItem.id === ItemId.ItemFlag) {
             droppedItem = player.inventory.pop();
         }
         player.inventory.reverse();

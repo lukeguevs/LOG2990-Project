@@ -4,12 +4,13 @@ import { Game } from '@common/types';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { FORMAT_CHARACTERS, HOUR_CHANGE } from '@common/constants';
+import { AdminRoutes } from '@app/enums/admin-routes';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AdminService {
-    private readonly apiUrl = environment.serverUrl + '/game/';
+    private readonly apiUrl = environment.serverUrl + AdminRoutes.Game;
 
     constructor(private http: HttpClient) {}
 
@@ -22,7 +23,7 @@ export class AdminService {
     }
 
     updateVisibility(id: string): Observable<void> {
-        return this.http.patch<void>(`${this.apiUrl}isHidden/${id}`, {});
+        return this.http.patch<void>(`${this.apiUrl}${AdminRoutes.IsHidden}${id}`, {});
     }
 
     deleteGame(id: string): Observable<void> {
