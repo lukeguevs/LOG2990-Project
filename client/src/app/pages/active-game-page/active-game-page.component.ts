@@ -65,6 +65,7 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     private _turnSubscription: Subscription;
     private _gameOverSubscription: Subscription;
     private _combatActionSubscription: Subscription;
+    private _isGameStart: boolean = true;
 
     constructor(
         private actionService: ActionService,
@@ -94,6 +95,13 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
         event.preventDefault();
     }
 
+    isGameStart() {
+        return this._isGameStart;
+    }
+
+    isCTF() {
+        return this.activeGridService.isCTF();
+    }
     isAction() {
         this.actionService.isActionClicked = !this.actionService.isActionClicked;
         if (this.actionService.isActionClicked) {
@@ -112,9 +120,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
     }
     ngOnInit() {
         this._turnSubscription = combineLatest([this.turnService.getCurrentTurn(), this.turnService.blockPlaying]).subscribe(
-            // We want current turn events but not the argument given
-            // eslint-disable-next-line no-unused-vars
-            ([_, blockPlaying]) => {
+            ([player, blockPlaying]) => {
+                if (player) {
+                    this._isGameStart = false;
+                }
                 this._isMyTurn = this.turnService.isMyTurn();
                 if (this._isMyTurn && !blockPlaying) {
                     this.actionService.isActionClicked = false;
