@@ -13,7 +13,7 @@ import { Server } from 'socket.io';
 @Injectable()
 export class GameLogicGateway {
     @WebSocketServer()
-    server: Server;
+    private _server: Server;
 
     constructor(
         private gameRoomService: GameRoomService,
@@ -22,11 +22,15 @@ export class GameLogicGateway {
         private gameLogic: GameLogicService,
     ) {}
 
+    get server() {
+        return this._server;
+    }
+
     @SubscribeMessage(ActiveGameEvents.CombatStarted)
     handlePlayerAction(@MessageBody() data: PlayerAction) {
         try {
             const result = this.combatService.handleStartCombat(data.playerId, data.roomId, data.target);
-            this.server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
+            this._server.to(data.roomId).emit(ActiveGameEvents.CombatInitiated, result);
         } catch (error) {
             Logger.log(error);
         }
@@ -36,13 +40,13 @@ export class GameLogicGateway {
     async handleCombatAction(@MessageBody() data: CombatAction) {
         try {
             const result = this.combatService.processCombatAction(data.action, data.roomId);
-            this.server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
+            this._server.to(data.roomId).emit(ActiveGameEvents.CombatUpdate, result);
             if (result && 'gameState' in result) {
                 const room = this.gameRoomService.rooms.get(data.roomId);
                 if (!result.gameState?.isEscape && !result.gameState.combat) {
                     const player = result.gameState.players[1];
                     const nextPosition = this.gameLogic.setNextPosition(player, data, room);
-                    this.server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
+                    this._server.to(data.roomId).emit(ActiveGameEvents.PlayerNextPosition, { player, nextPosition });
                     if (room) {
                         await this.gameLogic.handleCombat(player, data, nextPosition, room, result);
                     }
@@ -66,7 +70,7 @@ export class GameLogicGateway {
             }
 
             data.player = this.gameRoomService.rooms.get(data.roomId).currentTurn;
-            this.server.to(data.roomId).emit(ActiveGameEvents.DoorUpdate, data);
+            this._server.to(data.roomId).emit(ActiveGameEvents.DoorUpdate, data);
         } catch (error) {
             Logger.log(error);
         }
@@ -79,7 +83,7 @@ export class GameLogicGateway {
             let playerInRoom;
             let nextPosition;
 
-            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
+            this._server.to(data.roomId).emit(ActiveGameEvents.PlayerStartedMoving);
 
             for (let i = 0; i < data.path.positions.length; i++) {
                 const room = this.gameRoomService.rooms.get(data.roomId);
@@ -94,8 +98,8 @@ export class GameLogicGateway {
             if (playerInRoom) {
                 playerInRoom.position = nextPosition;
             }
-            this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
-            this.server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
+            this._server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
+            this._server.to(data.roomId).emit(ActiveGameEvents.PlayerStoppedMoving);
         } catch (error) {
             Logger.log(error);
         }
@@ -113,11 +117,11 @@ export class GameLogicGateway {
                 return;
             }
             if (currentPlayer.type) {
-                this.server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
+                this._server.to(data.roomId).emit(ActiveGameEvents.MapRequest);
                 this.gameLogic.turnAction(data.roomId, currentPlayer);
             }
             room.globalStats.totalTurns++;
-            this.server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
+            this._server.to(data.roomId).emit(ActiveGameEvents.TurnUpdate, { player: currentPlayer });
         } catch (error) {
             Logger.log(error);
         }
@@ -133,7 +137,7 @@ export class GameLogicGateway {
             const allPlayers = room.disconnectedPlayers?.length > 0 ? [...players, ...room.disconnectedPlayers] : [...players];
 
             this.gameModeService.setGlobalStats(room);
-            this.server.to(data.roomId).emit(ActiveGameEvents.GameEnded, {
+            this._server.to(data.roomId).emit(ActiveGameEvents.GameEnded, {
                 players: allPlayers,
                 globalStats: room.globalStats,
             });

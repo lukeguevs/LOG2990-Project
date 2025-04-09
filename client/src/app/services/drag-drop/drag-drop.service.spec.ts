@@ -15,6 +15,11 @@ describe('DragDropService', () => {
         expect(service).toBeTruthy();
     });
 
+    it('should get the observer', () => {
+        const observer = service.isDragging$;
+        expect(observer).toBeTruthy();
+    });
+
     it('should initialize isDragging as false', () => {
         expect(service.getIsDragging()).toBeFalse();
     });
@@ -56,13 +61,16 @@ describe('DragDropService', () => {
 
     it('should decrement startCounter', () => {
         service.setItemCounter(GameSizes.Big);
-        service.decrementStartCounter();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).decrementStartCounter();
         expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.BigItem - 1);
         service.setItemCounter(GameSizes.Medium);
-        service.decrementStartCounter();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).decrementStartCounter();
         expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.MediumItem - 1);
         service.setItemCounter(GameSizes.Small);
-        service.decrementStartCounter();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).decrementStartCounter();
         expect(service.observeStartCounter().getValue()).toEqual(ItemCounts.SmallItem - 1);
     });
 
@@ -80,13 +88,16 @@ describe('DragDropService', () => {
 
     it('should decrement itemCounter', () => {
         service.setItemCounter(GameSizes.Big);
-        service.decrementItemCounter();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).decrementItemCounter();
         expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.BigItem - 1);
         service.setItemCounter(GameSizes.Medium);
-        service.decrementItemCounter();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).decrementItemCounter();
         expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.MediumItem - 1);
         service.setItemCounter(GameSizes.Small);
-        service.decrementItemCounter();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (service as any).decrementItemCounter();
         expect(service.observeItemCounter().getValue()).toEqual(ItemCounts.SmallItem - 1);
     });
 
@@ -254,33 +265,38 @@ describe('DragDropService', () => {
         it('should decrement start counter for starting point item', () => {
             const mockElement = document.createElement('div');
             mockElement.id = ItemId.ItemStartingPoint;
-            spyOn(service, 'decrementStartCounter');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(service as any, 'decrementStartCounter');
 
             service.decrementObject(mockElement);
-
-            expect(service.decrementStartCounter).toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((service as any).decrementStartCounter).toHaveBeenCalled();
         });
 
         it('should decrement item counter for numbered item', () => {
             const mockElement = document.createElement('div');
             mockElement.id = 'item1';
-            spyOn(service, 'decrementItemCounter');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(service as any, 'decrementItemCounter');
 
             service.decrementObject(mockElement);
-
-            expect(service.decrementItemCounter).toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((service as any).decrementItemCounter).toHaveBeenCalled();
         });
 
         it('should not decrement any counter for other items', () => {
             const mockElement = document.createElement('div');
             mockElement.id = 'someOtherItem';
-            spyOn(service, 'decrementStartCounter');
-            spyOn(service, 'decrementItemCounter');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(service as any, 'decrementStartCounter');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(service as any, 'decrementItemCounter');
 
             service.decrementObject(mockElement);
-
-            expect(service.decrementStartCounter).not.toHaveBeenCalled();
-            expect(service.decrementItemCounter).not.toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((service as any).decrementStartCounter).not.toHaveBeenCalled();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((service as any).decrementItemCounter).not.toHaveBeenCalled();
         });
     });
 });

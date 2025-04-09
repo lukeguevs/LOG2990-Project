@@ -57,6 +57,7 @@ describe('AppComponent', () => {
     });
 
     it('should have correct excluded routes', () => {
-        expect(component.excludedRoutes).toContain('/home');
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((component as any).excludedRoutes).toContain('/home');
     });
 });

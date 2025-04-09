@@ -15,14 +15,17 @@ import { Routes } from '@app/enums/routes-enums';
     imports: [CommonModule, RouterLink, GameCardComponent, CollapsibleMenuComponent],
 })
 export class AdminPageComponent implements OnInit {
-    games: Game[] = [];
-    errorMessage: string = '';
+    private games: Game[] = [];
+    private _errorMessage: string = '';
 
     constructor(
         private adminService: AdminService,
         private router: Router,
     ) {}
 
+    get errorMessage() {
+        return this._errorMessage;
+    }
     filteredGames(mode: string): Game[] {
         return this.games.filter((game) => game.gameMode === mode);
     }
@@ -45,7 +48,7 @@ export class AdminPageComponent implements OnInit {
                 this.games = data;
             },
             error: (err) => {
-                this.errorMessage = err;
+                this._errorMessage = err;
             },
         });
     }
@@ -59,7 +62,7 @@ export class AdminPageComponent implements OnInit {
                     this.router.navigate([Routes.MapEditor]);
                 },
                 error: (err) => {
-                    this.errorMessage = 'Error trying to edit game: ' + err.message;
+                    this._errorMessage = 'Error trying to edit game: ' + err.message;
                 },
             });
         }
@@ -71,7 +74,7 @@ export class AdminPageComponent implements OnInit {
             gameToHide.isHidden = !gameToHide.isHidden;
             this.adminService.updateVisibility(id).subscribe({
                 error: (err) => {
-                    this.errorMessage = 'Error updating game visibility: ' + err.message;
+                    this._errorMessage = 'Error updating game visibility: ' + err.message;
                 },
             });
         }
@@ -85,7 +88,7 @@ export class AdminPageComponent implements OnInit {
 
             this.adminService.deleteGame(gameToDelete._id).subscribe({
                 error: (err) => {
-                    this.errorMessage = 'Error deleting game:' + err.message;
+                    this._errorMessage = 'Error deleting game:' + err.message;
                     this.fetchGames();
                 },
             });
