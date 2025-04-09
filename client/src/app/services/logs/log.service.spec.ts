@@ -237,6 +237,7 @@ describe('LogService', () => {
             expect(itemPickedUpSpy).not.toHaveBeenCalled();
         });
         it('should handle TurnUpdate event', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const turnUpdateHandler = mockSocketService.on.calls.argsFor(3)[1] as (data: TurnUpdate) => void;
             const turnUpdate: TurnUpdate = { player: mockPlayer1 };
 
@@ -248,6 +249,7 @@ describe('LogService', () => {
         });
 
         it('should handle PlayerDisconnect event', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const disconnectHandler = mockSocketService.on.calls.argsFor(4)[1] as (data: GameDisconnect) => void;
             const disconnect: GameDisconnect = {
                 playerId: mockPlayer1.id,
@@ -296,6 +298,7 @@ describe('LogService', () => {
             });
         });
         it('should handle FlagTaken event', () => {
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const flagHandler = mockSocketService.on.calls.argsFor(7)[1] as (data: FlagHolderPayload) => void;
             const flagData: FlagHolderPayload = {
                 flagHolder: mockPlayer2,
@@ -309,6 +312,7 @@ describe('LogService', () => {
         it('should handle FlagCaptured event', () => {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const endGameLogSpy = spyOn(service as any, 'endGameLog').and.callThrough();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const flagHandler = mockSocketService.on.calls.argsFor(8)[1] as () => void;
             flagHandler();
             expect(endGameLogSpy).toHaveBeenCalled();
