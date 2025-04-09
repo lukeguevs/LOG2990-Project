@@ -130,7 +130,6 @@ export class CombatService {
             defender.playerStats.hpLost += Math.abs(attackResult.damage);
         }
         if (this.itemService.applyRevive(roomId, defender.id) && !defender.isReviveUsed && attackResult.attackResult < 0) {
-            console.log('Revive');
             defender.stats.life = 1;
             defender.isReviveUsed = true;
             combat.attacker = defender.id;
@@ -213,37 +212,6 @@ export class CombatService {
         const gridSize = this.gameRoomService.rooms.get(roomId).map.gridSize;
         return position.x >= 0 && position.x < gridSize && position.y >= 0 && position.y < gridSize;
     }
-
-    // private attack(attacker: Player, defender: Player, roomId: string) {
-    //     const room = this.gameRoomService.rooms.get(roomId);
-    //     const { isDebug, gameState: { combat } } = room;
-    //     const initialDefenderLife = defender.stats.life;
-
-    //     const oneDamageCap = this.itemService.applyPoison(roomId, defender.id);
-    //     const daggerEffect = this.itemService.applyDagger(roomId, attacker.id);
-    //     const diceEffect = this.itemService.applyDiceEffect(roomId, attacker.id, combat.initialStats.attacker.attack);
-
-    //     const effectiveAttack = oneDamageCap
-    //         ? 1
-    //         : Math.min(attacker.stats.attack, BASE_STAT) + (daggerEffect ? 2 : 0);
-
-    //     const effectiveDefense = Math.min(defender.stats.defense, BASE_STAT);
-
-    //     let diceAttackValue = diceEffect && !isDebug
-    //         ? diceEffect
-    //         : this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
-
-    //     const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);
-    //     const damage = diceDefenseValue + effectiveDefense - (diceAttackValue + effectiveAttack);
-    //     const attackResult = Math.max(initialDefenderLife + Math.min(damage, 0), initialDefenderLife);
-
-    //     return {
-    //         damage,
-    //         attackResult,
-    //         diceAttackValue,
-    //         diceDefenseValue,
-    //     };
-    // }
 
     private attack(attacker: Player, defender: Player, roomId: string) {
         let attackResult = 0;
