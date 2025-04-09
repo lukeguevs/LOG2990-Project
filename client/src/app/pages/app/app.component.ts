@@ -13,7 +13,7 @@ import { filter } from 'rxjs/operators';
 })
 export class AppComponent implements OnInit {
     showHeader = true;
-    excludedRoutes = ['/home', '/game'];
+    private excludedRoutes = ['/home', '/game'];
     constructor(
         private router: Router,
         private socketService: SocketService,

@@ -63,11 +63,16 @@ describe('GameLogicGateway', () => {
 
         jest.spyOn(Logger, 'log');
         gateway = module.get<GameLogicGateway>(GameLogicGateway);
-        gateway.server = mockServer;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (gateway as any)._server = mockServer;
     });
 
     afterEach(() => {
         jest.clearAllMocks();
+    });
+
+    it('should get server', () => {
+        expect(gateway.server).toBeTruthy();
     });
 
     describe('handlePlayerAction', () => {
