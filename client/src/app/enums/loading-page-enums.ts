@@ -4,5 +4,4 @@ export enum Loading {
     Locked = ' vérrouiller la partie',
     MinPlayers = ' être au moins deux joueurs',
     PairNumber = ' être un nombre pair de joueurs',
-
 }

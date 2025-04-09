@@ -3,7 +3,7 @@ import { TileTypes } from '@common/enums';
 import { Grid, Player, QueueItem } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
-//import * as sharedUtils from '@common/shared-utils';
+// import * as sharedUtils from '@common/shared-utils';
 
 describe('PlayerMovementService', () => {
     let service: PlayerMovementService;
@@ -66,10 +66,12 @@ describe('PlayerMovementService', () => {
             const player: Player = { position: { x: 2, y: 3 }, stats: { speed: 5 } } as Player;
 
             const originalShift = Array.prototype.shift;
-            Array.prototype.shift = function() { return undefined; };
-
+            Array.prototype.shift = function () {
+                return undefined;
+            };
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const processNeighborsSpy = spyOn<any>(service, 'processNeighbors');
-
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn<any>(service, 'initializeQueue').and.callFake((queue: QueueItem[]) => {
                 queue.push({
                     position: { x: 1, y: 1 },
@@ -100,7 +102,9 @@ describe('PlayerMovementService', () => {
         });
 
         it('should return false when position is invalid', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect(service.getIsIceAdjacent(gridSubject, null as any)).toBeFalse();
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             expect(service.getIsIceAdjacent(gridSubject, undefined as any)).toBeFalse();
         });
 
@@ -136,7 +140,7 @@ describe('PlayerMovementService', () => {
             });
 
             it('should return false for south edge position', () => {
-                expect(service.getIsIceAdjacent(gridSubject, { x: mockGrid.gridSize-1, y: 1 })).toBeFalse();
+                expect(service.getIsIceAdjacent(gridSubject, { x: mockGrid.gridSize - 1, y: 1 })).toBeFalse();
             });
 
             it('should return false for west edge position', () => {
@@ -144,7 +148,7 @@ describe('PlayerMovementService', () => {
             });
 
             it('should return false for east edge position', () => {
-                expect(service.getIsIceAdjacent(gridSubject, { x: 1, y: mockGrid.gridSize-1 })).toBeFalse();
+                expect(service.getIsIceAdjacent(gridSubject, { x: 1, y: mockGrid.gridSize - 1 })).toBeFalse();
             });
 
             it('should return true when edge position has adjacent Ice', () => {
@@ -160,21 +164,21 @@ describe('PlayerMovementService', () => {
             });
 
             it('should return false for top-right corner', () => {
-                expect(service.getIsIceAdjacent(gridSubject, { x: 0, y: mockGrid.gridSize-1 })).toBeFalse();
+                expect(service.getIsIceAdjacent(gridSubject, { x: 0, y: mockGrid.gridSize - 1 })).toBeFalse();
             });
 
             it('should return false for bottom-left corner', () => {
-                expect(service.getIsIceAdjacent(gridSubject, { x: mockGrid.gridSize-1, y: 0 })).toBeFalse();
+                expect(service.getIsIceAdjacent(gridSubject, { x: mockGrid.gridSize - 1, y: 0 })).toBeFalse();
             });
 
             it('should return false for bottom-right corner', () => {
-                expect(service.getIsIceAdjacent(gridSubject, { x: mockGrid.gridSize-1, y: mockGrid.gridSize-1 })).toBeFalse();
+                expect(service.getIsIceAdjacent(gridSubject, { x: mockGrid.gridSize - 1, y: mockGrid.gridSize - 1 })).toBeFalse();
             });
 
             it('should return true when corner has adjacent Ice', () => {
-                mockGrid.board[mockGrid.gridSize-1][mockGrid.gridSize-2].tile = TileTypes.Ice;
+                mockGrid.board[mockGrid.gridSize - 1][mockGrid.gridSize - 2].tile = TileTypes.Ice;
                 gridSubject.next(mockGrid);
-                expect(service.getIsIceAdjacent(gridSubject, { x: mockGrid.gridSize-1, y: mockGrid.gridSize-1 })).toBeTrue();
+                expect(service.getIsIceAdjacent(gridSubject, { x: mockGrid.gridSize - 1, y: mockGrid.gridSize - 1 })).toBeTrue();
             });
         });
     });

@@ -157,8 +157,6 @@ describe('AlertService', () => {
             });
         });
 
-
-
         it('should call closeAll before opening the popup', () => {
             const mockMessage = {
                 tile: TileTypes.Ice,

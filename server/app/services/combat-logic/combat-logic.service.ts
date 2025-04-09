@@ -130,6 +130,7 @@ export class CombatService {
             defender.playerStats.hpLost += Math.abs(attackResult.damage);
         }
         if (this.itemService.applyRevive(roomId, defender.id) && !defender.isReviveUsed && attackResult.attackResult < 0) {
+            console.log('Revive');
             defender.stats.life = 1;
             defender.isReviveUsed = true;
             combat.attacker = defender.id;
@@ -145,6 +146,8 @@ export class CombatService {
                 damage: attackResult.damage,
                 diceAttack: attackResult.diceAttackValue,
                 diceDefense: attackResult.diceDefenseValue,
+                defense: attackResult.effectiveDefense,
+                attack: attackResult.effectiveAttack,
             };
         } else if (attackResult.attackResult > 0) {
             defender.stats.life = attackResult.attackResult > defender.stats.maxLife ? defender.stats.maxLife : attackResult.attackResult;
@@ -275,6 +278,8 @@ export class CombatService {
             attackResult,
             diceAttackValue,
             diceDefenseValue,
+            effectiveDefense,
+            effectiveAttack,
         };
     }
 

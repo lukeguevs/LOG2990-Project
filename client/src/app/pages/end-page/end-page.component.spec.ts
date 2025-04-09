@@ -113,16 +113,16 @@ describe('EndPageComponent', () => {
         it('should return true when player id matches current player id', () => {
             const currentPlayer: Player = { id: '123', name: 'Current Player' } as Player;
             playerServiceSpy.player = currentPlayer;
-            
+
             const result = component.isCurrentUser(currentPlayer);
             expect(result).toBeTrue();
         });
-    
+
         it('should return false when player id does not match current player id', () => {
             const currentPlayer: Player = { id: '123', name: 'Current Player' } as Player;
             const otherPlayer: Player = { id: '456', name: 'Other Player' } as Player;
             playerServiceSpy.player = currentPlayer;
-            
+
             const result = component.isCurrentUser(otherPlayer);
             expect(result).toBeFalse();
         });
@@ -154,7 +154,7 @@ describe('EndPageComponent', () => {
             component.sortTable('name');
             expect(component.players[0].name).toBe('Player 1');
             expect(component.players[1].name).toBe('Player 2');
-        });        
+        });
 
         it('should sort by name in ascending order on second call (Z-A)', () => {
             component.sortTable('name');
