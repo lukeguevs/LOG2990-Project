@@ -3,14 +3,13 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { TimerService } from '@app/services/time/time.service';
 import { TurnService } from '@app/services/turns/turn-service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
-import { MOCK_ROOM, PLAYER_1 } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, DebugEvents, GameRoomEvents } from '@common/gateway-events';
+import { Player, RoomData } from '@common/interfaces';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameRoomGateway } from './game-room.gateway';
-import { Player, RoomData } from '@common/interfaces';
 
 describe('GameRoomGateway', () => {
     let gateway: GameRoomGateway;
@@ -41,7 +40,7 @@ describe('GameRoomGateway', () => {
         } as unknown as jest.Mocked<Logger>;
 
         mockVirtualPlayers = {
-            turnAction:jest.fn()
+            turnAction: jest.fn(),
         } as unknown as jest.Mocked<VirtualPlayerService>;
 
         mockDebug = {
@@ -85,7 +84,7 @@ describe('GameRoomGateway', () => {
                 GameRoomGateway,
                 { provide: GameRoomService, useValue: gameRoomService },
                 { provide: Logger, useValue: mockLogger },
-                { provide: TurnService, useValue: mockTurnService  },
+                { provide: TurnService, useValue: mockTurnService },
                 { provide: TimerService, useClass: TimerService },
                 { provide: DebugService, useValue: mockDebug },
                 { provide: VirtualPlayerService, useValue: mockVirtualPlayers },
@@ -133,11 +132,11 @@ describe('GameRoomGateway', () => {
             const avatarPayload = {
                 roomId: 'room1',
                 nextAvatar: 'newAvatar',
-                player: 'player1'
+                player: 'player1',
             };
-            
+
             gateway.handleAvatarUpdate(client, avatarPayload);
-        
+
             expect(gameRoomService.updateAvatar).toHaveBeenCalledWith(avatarPayload, client.id);
             expect(broadcastAvatarUpdate).toHaveBeenCalledWith(avatarPayload.roomId);
         });
@@ -190,47 +189,47 @@ describe('GameRoomGateway', () => {
                     type: VirtualPlayerTypes.Aggressive,
                     playerStats: {},
                 } as unknown as Player;
-            
+
                 const mockRoom = {
                     players: [mockPlayer],
                     isDebug: true,
                     disconnectedPlayers: ['someone'],
                 } as unknown as RoomData;
-            
+
                 const mockFirstTurnPlayer = {
                     ...mockPlayer,
                     type: VirtualPlayerTypes.Aggressive,
                 };
-            
+
                 gameRoomService.hasRoom.mockReturnValue(true);
                 gameRoomService.rooms.set(payload.roomId, mockRoom);
                 mockTurnService.setFirstTurn.mockReturnValue(mockFirstTurnPlayer);
-            
+
                 gateway.handleStartGame(payload);
-            
+                // eslint-disable-next-line @typescript-eslint/no-shadow
                 const room = gameRoomService.rooms.get(payload.roomId);
-            
+
                 expect(mockTurnService.setFirstTurn).toHaveBeenCalledWith(payload.roomId, room.players);
                 expect(mockVirtualPlayers.turnAction).toHaveBeenCalledWith(payload.roomId, mockFirstTurnPlayer);
                 expect(mockServer.to(payload.roomId).emit).toHaveBeenCalledWith(GameRoomEvents.StartGame);
                 expect(mockServer.to(payload.roomId).emit).toHaveBeenCalledWith(ActiveGameEvents.TurnUpdate, { player: mockFirstTurnPlayer });
                 expect(mockServer.to(payload.roomId).emit).toHaveBeenCalledWith(DebugEvents.ToggleDebug, { isDebug: room.isDebug });
             });
-        
+
             it('should not start the game if the room does not exist', () => {
                 gameRoomService.hasRoom.mockReturnValue(false);
-            
+
                 gateway.handleStartGame(payload);
-            
+
                 expect(mockServer.to).not.toHaveBeenCalled();
             });
 
             it('should not start the game if room has no players', () => {
                 gameRoomService.hasRoom.mockReturnValue(true);
                 gameRoomService.rooms.set(payload.roomId, { players: [] } as unknown as RoomData);
-            
+
                 gateway.handleStartGame(payload);
-            
+
                 expect(mockServer.to).not.toHaveBeenCalled();
             });
         });
@@ -300,41 +299,19 @@ describe('GameRoomGateway', () => {
             expect(broadcastAvatarUpdate).toHaveBeenCalledWith(roomId);
         });
 
-        it('should call turnAction when player has type', () => {
-            const mockRoomWithTypedPlayer = {
-                ...MOCK_ROOM,
-                players: [
-                    {...PLAYER_1, type: VirtualPlayerTypes.Defensive}
-                ]
-            };
-            
-            gameRoomService.hasRoom.mockReturnValue(true);
-            gameRoomService.rooms.set(roomId, mockRoomWithTypedPlayer);
-            
-            mockVirtualPlayers.turnAction = jest.fn();
-    
-            gateway.handleStartGame(payload);
-    
-            expect(mockVirtualPlayers.turnAction).toHaveBeenCalledWith(
-                roomId,
-                expect.objectContaining({ type: VirtualPlayerTypes.Defensive })
-            );
-        });
-
         it('should update avatar when nextAvatar is provided', () => {
             const updatePayload = {
                 roomId: 'room1',
                 player: 'player1',
                 nextAvatar: 'new-avatar',
             };
-        
+
             gameRoomService.updateAvatar = jest.fn();
-        
+
             gateway.handleAvatarUpdate(client, updatePayload);
-        
+
             expect(gameRoomService.updateAvatar).toHaveBeenCalledWith(updatePayload, client.id);
             expect(broadcastAvatarUpdate).toHaveBeenCalledWith(updatePayload.roomId);
         });
-        
     });
 });
