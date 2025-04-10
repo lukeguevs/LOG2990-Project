@@ -71,7 +71,6 @@ describe('TurnService', () => {
             const player2: Player = MOCK_PLAYERS[1];
             room.players = [player1, player2];
             room.currentTurn = player1;
-
             roomsMap.set(roomId, room);
 
             const result = turnService.nextTurn(roomId);
@@ -118,6 +117,7 @@ describe('TurnService', () => {
             } as unknown as GameState;
             room.players = MOCK_PLAYERS;
             room.currentTurn = MOCK_PLAYERS[0];
+            room.flagHolderId = MOCK_PLAYERS[0].id;
             turnService.setFirstTurn('nonExistentRoom', MOCK_PLAYERS);
         });
 

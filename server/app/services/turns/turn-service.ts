@@ -1,7 +1,7 @@
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { TimerService } from '@app/services/time/time.service';
 import { RANDOMIZER } from '@common/constants';
-import { ActiveGameEvents } from '@common/gateway-events';
+import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { GameDisconnect, Player } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
@@ -90,8 +90,12 @@ export class TurnService {
             }
         }
         let nextTurn: Player;
-        if (room.currentTurn?.id === quittingPlayerId) {
+        if (room.currentTurn?.id === quittingPlayerId || room.currentTurn?.type) {
             nextTurn = this.nextTurn(roomId);
+        }
+        if (room.flagHolderId === room.currentTurn?.id) {
+            room.flagHolderId = undefined;
+            server.to(roomId).emit(CTFEvents.FlagDropped);
         }
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
         server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
