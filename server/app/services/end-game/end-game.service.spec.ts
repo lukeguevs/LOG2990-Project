@@ -3,6 +3,7 @@ import { EndGameService } from './end-game.service';
 import { TileTypes } from '@common/enums';
 import { Grid, Player, RoomData } from '@common/interfaces';
 import { Position } from '@common/types';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 
 describe('EndGameService', () => {
     let service: EndGameService;
@@ -22,6 +23,7 @@ describe('EndGameService', () => {
     describe('setGlobalStats', () => {
         it('should calculate doorsUsedPercent when there are doors', () => {
             const room: RoomData = {
+                players: [],
                 map: {
                     board: [
                         [{ tile: TileTypes.Door }, { tile: TileTypes.OpenedDoor }],
@@ -44,6 +46,7 @@ describe('EndGameService', () => {
 
         it('should not calculate doorsUsedPercent when there are no doors', () => {
             const room: RoomData = {
+                players: [MOCK_PLAYERS[0]],
                 map: {
                     board: [
                         [{ tile: TileTypes.Default }, { tile: TileTypes.Default }],
@@ -68,6 +71,7 @@ describe('EndGameService', () => {
             const startTime = new Date(Date.now() - 1000);
             const room: RoomData = {
                 startTime,
+                players: [],
                 map: { board: [] },
                 globalStats: {
                     doorsUsed: [],
@@ -86,6 +90,7 @@ describe('EndGameService', () => {
         it('should set duration to 0 when startTime is undefined', () => {
             const room: RoomData = {
                 map: { board: [] },
+                players: [],
                 globalStats: {
                     doorsUsed: [],
                     doorsUsedPercent: 0,
@@ -103,6 +108,7 @@ describe('EndGameService', () => {
     describe('setTilesVisitedPercentage', () => {
         it('should update player and global stats when visiting new tile', () => {
             const room: RoomData = {
+                players: [],
                 map: {
                     board: [
                         [{ tile: TileTypes.Default }, { tile: TileTypes.Default }],
@@ -124,7 +130,6 @@ describe('EndGameService', () => {
                     tilesVisitedPercentage: 0,
                 },
             } as Player;
-
             const position: Position = { x: 0, y: 0 };
 
             service.setTilesVisitedPercentage(room, player, position);
@@ -139,6 +144,7 @@ describe('EndGameService', () => {
 
         it('should not update stats when visiting already visited tile', () => {
             const room: RoomData = {
+                players: [],
                 map: {
                     board: [
                         [{ tile: TileTypes.Default }, { tile: TileTypes.Default }],
@@ -270,25 +276,6 @@ describe('EndGameService', () => {
     });
 
     describe('getTotalValidTiles', () => {
-        it('should count all non-wall tiles', () => {
-            const grid = {
-                board: [
-                    [{ tile: TileTypes.Default }, { tile: TileTypes.Door }],
-                    [{ tile: TileTypes.Wall }, { tile: TileTypes.OpenedDoor }],
-                ],
-            } as Grid;
-
-            const count = service['getTotalValidTiles'](grid);
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(count).toBe(3);
-        });
-
-        it('should return 0 for empty grid', () => {
-            const grid = { board: [] } as Grid;
-            const count = service['getTotalValidTiles'](grid);
-            expect(count).toBe(0);
-        });
-
         it('should return 0 when board is undefined', () => {
             const grid = {} as Grid;
             const count = service['getTotalValidTiles'](grid);

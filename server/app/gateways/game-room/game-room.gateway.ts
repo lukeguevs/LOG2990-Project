@@ -98,8 +98,8 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                     doorsUsedPercent: 0,
                     flagHolders: [],
                 };
-                room.players.forEach((p) => {
-                    p.playerStats = {
+                room.players.forEach((playerToCheck) => {
+                    playerToCheck.playerStats = {
                         nCombats: 0,
                         nEvasions: 0,
                         nVictories: 0,
