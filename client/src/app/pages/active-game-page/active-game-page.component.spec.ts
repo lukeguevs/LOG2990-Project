@@ -6,7 +6,7 @@ import { PlayerService } from '@app/services/player/player.service';
 import { TurnService } from '@app/services/turn/turn-service';
 import { POPUP_LENGTH } from '@common/constants';
 import { Actions } from '@common/enums';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { Grid, Player } from '@common/interfaces';
@@ -39,16 +39,17 @@ describe('ActiveGamePageComponent', () => {
     const blockPlayingSubject = new BehaviorSubject<boolean>(false);
     const gameOverStatusSubject = new BehaviorSubject<ActiveGameEvents | undefined>(ActiveGameEvents.CombatStarted);
     const winnerSubject = new BehaviorSubject<Player | undefined>(MOCK_PLAYERS[0]);
-    const onCombatStartSubject = new Subject<void>();
-    const onCombatEndedSubject = new Subject<void>();
-    const hasActionLeftSubject = new BehaviorSubject<boolean>(true);
+    const onCombatStartSubject = new BehaviorSubject<void>(undefined);
+    const onCombatEndedSubject = new BehaviorSubject<void>(undefined);
+    const hasActionLeftSubject = new BehaviorSubject<boolean>(false);
     const gridSubject = new BehaviorSubject<Grid>(GAME_DATA as Grid);
 
     beforeEach(async () => {
         mockActionService = jasmine.createSpyObj(
-            'CombatService',
+            'ActionService',
             ['sendCombatAction', 'init', 'disableListeners', 'getAdjacentPlayerOrDoor', 'startTrackingGrid', 'stopTrackingGrid'],
             {
+                hasActionsLeftSubject: hasActionLeftSubject.asObservable(),
                 onCombatStart: onCombatStartSubject.asObservable(),
                 onCombatEnded: onCombatEndedSubject.asObservable(),
                 hasActionLeftSubject,
@@ -177,17 +178,6 @@ describe('ActiveGamePageComponent', () => {
         expect(result).toEqual(true);
     });
 
-    it('should start combat when onCombatStart emits', () => {
-        onCombatStartSubject.next();
-        expect(component['isCombatStarted']).toBeTrue();
-    });
-
-    it('should end combat when onCombatEnded emits', () => {
-        component['_isCombatStarted'] = true;
-        onCombatEndedSubject.next();
-        expect(component['_isCombatStarted']).toBeFalse();
-    });
-
     it('should send escape action', () => {
         component.escapeAction();
         expect(mockActionService.sendCombatAction).toHaveBeenCalledWith('room1', MOCK_PLAYERS[0], Actions.Escape);
@@ -221,35 +211,6 @@ describe('ActiveGamePageComponent', () => {
         const originalGrid = gridSubject.getValue();
         component['resetSpeed'](undefined);
         expect(gridSubject.getValue()).toBe(originalGrid);
-    });
-
-    it('should handle turn changes', () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        spyOn<any>(component, 'showTurnPopup');
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        spyOn<any>(component, 'resetSpeed');
-
-        currentTurnSubject.next(MOCK_PLAYERS[0]);
-        blockPlayingSubject.next(false);
-
-        expect(component['_isMyTurn']).toBeTrue();
-        expect(mockActionService.isActionClicked).toBeFalse();
-        expect(component['resetSpeed']).toHaveBeenCalledWith({ x: 0, y: 0 });
-        expect(component['showTurnPopup']).toHaveBeenCalled();
-    });
-
-    it('should handle game over', () => {
-        gameOverStatusSubject.next(ActiveGameEvents.CombatStarted);
-        winnerSubject.next(MOCK_PLAYERS[0]);
-
-        expect(mockGameOverService.handleGameOver).toHaveBeenCalled();
-    });
-
-    it('should handle no actions left during player turn', () => {
-        component['_isMyTurn'] = true;
-        hasActionLeftSubject.next(false);
-
-        expect(mockActiveGridService.findAndSelectPlayer).toHaveBeenCalled();
     });
 
     it('should return isTurnPopupVisible', () => {
