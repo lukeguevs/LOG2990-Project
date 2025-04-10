@@ -52,6 +52,7 @@ export interface Combat {
 export interface GameState {
     players: Player[];
     combat?: Combat;
+    isEscape?: boolean;
 }
 
 export interface RoomData {

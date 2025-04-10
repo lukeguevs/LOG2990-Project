@@ -179,9 +179,9 @@ describe('GameRoomService', () => {
             const clientId = 'client1';
             const selectedAvatars = new Map([[clientId, 'avatar1']]);
             setupRoom([], selectedAvatars);
-    
+
             const result = service.removeClientFromRooms({ id: clientId } as Socket);
-    
+
             expect(result).toEqual({ isHost: false, roomId });
             expect(service.rooms.get(roomId).selectedAvatars.has(clientId)).toBe(false);
         });
@@ -259,29 +259,29 @@ describe('GameRoomService', () => {
             const players = [{ id: clientId, name: 'Player 1', avatar: initialAvatar }];
             const selectedAvatars = new Map([[clientId, initialAvatar]]);
             setupRoom(players, selectedAvatars);
-    
+
             const payload = { roomId, nextAvatar: newAvatar };
             service.updateAvatar(payload, clientId);
-    
+
             const updatedRoom = service.rooms.get(roomId);
             expect(updatedRoom.selectedAvatars.get(clientId)).toBe(newAvatar);
         });
-    
+
         it('should update avatars for all players in the room', () => {
             const client1 = { id: 'client1', name: 'Player 1', avatar: 'avatar1' };
             const client2 = { id: 'client2', name: 'Player 2', avatar: 'avatar2' };
             const players = [client1, client2];
             const selectedAvatars = new Map();
             setupRoom(players, selectedAvatars);
-    
+
             const payload = { roomId, nextAvatar: 'newAvatar' };
             service.updateAvatar(payload, 'client1');
-    
+
             const updatedRoom = service.rooms.get(roomId);
             expect(updatedRoom.selectedAvatars.get('client1')).toBe('newAvatar');
             expect(updatedRoom.selectedAvatars.get('client2')).toBe('avatar2');
         });
-    
+
         it('should do nothing if room does not exist', () => {
             const payload = { roomId: 'nonExistentRoom', nextAvatar: 'newAvatar' };
             expect(() => service.updateAvatar(payload, 'client1')).not.toThrow();

@@ -1,6 +1,8 @@
 /* eslint-disable max-lines */
+import { DAGGER_LIFE_APPLY } from '@app/constants/test-consts';
 import { CombatService } from '@app/services/combat-logic/combat-logic.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { ItemService } from '@app/services/items/items.service';
 import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 import { ESCAPE_PERCENTAGE, MAX_ESCAPE_ATTEMPTS } from '@common/constants';
 import {
@@ -15,21 +17,20 @@ import {
     ROOM_ID,
     UPDATED_PLAYER_STATS,
 } from '@common/constants.spec';
-import { Actions, CombatResults, TileTypes } from '@common/enums';
+import { Actions, CombatResults, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { GameState, Player } from '@common/interfaces';
 import { Test, TestingModule } from '@nestjs/testing';
 import { cloneDeep } from 'lodash';
-import { ItemService } from '@app/services/items/items.service';
 
 describe('CombatService', () => {
     let combatService: CombatService;
     let gameRoomService: GameRoomService;
     let virtualPlayerService: VirtualPlayerService;
-    let itemService: ItemService;
     let attacker: Player;
     let defender: Player;
 
     const mockItemService = {
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
         applyAttributesBuffs: jest.fn().mockImplementation(() => {}),
         applyPoison: jest.fn().mockReturnValue(false),
         applyDagger: jest.fn().mockReturnValue(false),
@@ -67,7 +68,6 @@ describe('CombatService', () => {
         combatService = module.get<CombatService>(CombatService);
         gameRoomService = module.get<GameRoomService>(GameRoomService);
         virtualPlayerService = module.get<VirtualPlayerService>(VirtualPlayerService);
-        itemService = module.get<ItemService>(ItemService);
         gameRoomService.rooms.set(ROOM_ID, DEFAULT_ROOM_MOCK);
     });
 
@@ -278,6 +278,207 @@ describe('CombatService', () => {
             const result = combatService['attack'](attacker, defender, ROOM_ID);
             expect(result.damage).toBeGreaterThanOrEqual(0);
         });
+
+        describe('item effects', () => {
+            beforeEach(() => {
+                attacker = cloneDeep(PLAYER_4);
+                defender = cloneDeep(PLAYER_5);
+
+                gameRoomService.rooms.set(ROOM_ID, {
+                    ...NON_DEBUG_ROOM,
+                    gameState: {
+                        combat: {
+                            attacker: attacker.id,
+                            defender: defender.id,
+                            turn: attacker.id,
+                            initialStats: {
+                                attacker: { ...attacker.stats },
+                                defender: { ...defender.stats },
+                            },
+                        },
+                        players: [attacker, defender],
+                    },
+                    isDebug: false,
+                    players: [attacker, defender],
+                });
+            });
+
+            it('should apply poison effect (oneDamageCap)', () => {
+                mockItemService.applyPoison.mockReturnValueOnce(true);
+
+                const result = combatService['attack'](attacker, defender, ROOM_ID);
+
+                expect(mockItemService.applyPoison).toHaveBeenCalledWith(ROOM_ID, defender.id);
+                expect(result.damage).toBeGreaterThanOrEqual(-1);
+            });
+
+            it('should apply dagger effect (+2 attack when life < threshold)', () => {
+                mockItemService.applyDagger.mockReturnValueOnce(true);
+                attacker.stats.life = DAGGER_LIFE_APPLY - 1;
+
+                const result = combatService['attack'](attacker, defender, ROOM_ID);
+
+                expect(mockItemService.applyDagger).toHaveBeenCalledWith(ROOM_ID, attacker.id);
+                expect(result.damage).toBeLessThan(0);
+            });
+
+            it('should apply dice effect (override dice roll)', () => {
+                const fixedDiceValue = 5;
+                mockItemService.applyDiceEffect.mockReturnValueOnce(fixedDiceValue);
+
+                const result = combatService['attack'](attacker, defender, ROOM_ID);
+
+                expect(mockItemService.applyDiceEffect).toHaveBeenCalledWith(ROOM_ID, attacker.id, attacker.stats.attack);
+                expect(result.diceAttackValue).toBe(fixedDiceValue);
+            });
+
+            it('should apply revive effect', () => {
+                mockItemService.applyRevive.mockReturnValueOnce(true);
+                const weakDefender = { ...attacker, stats: { ...PLAYER_2.stats, life: 1 }, isReviveUsed: false };
+
+                gameRoomService.rooms.set(ROOM_ID, {
+                    ...NON_DEBUG_ROOM,
+                    gameState: {
+                        combat: {
+                            attacker: PLAYER_1.id,
+                            defender: weakDefender.id,
+                            turn: PLAYER_1.id,
+                            initialStats: {
+                                attacker: { ...PLAYER_1.stats },
+                                defender: { ...weakDefender.stats },
+                            },
+                        },
+                        players: [PLAYER_1, weakDefender],
+                    },
+                    players: [PLAYER_1, weakDefender],
+                });
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                jest.spyOn(combatService as any, 'attack').mockReturnValueOnce({
+                    damage: -10,
+                    attackResult: -9,
+                    diceAttackValue: 6,
+                    diceDefenseValue: 1,
+                });
+
+                const result = combatService.handleAttack(PLAYER_1, weakDefender, ROOM_ID);
+                expect(result.message).toBe(CombatResults.AttackNotDefeated);
+                expect(weakDefender.stats.life).toBe(1);
+                expect(weakDefender.isReviveUsed).toBe(true);
+            });
+        });
+    });
+
+    describe('VirtualPlayers', () => {
+        it('should call combatAnswer when first turn player is virtual', () => {
+            const virtualAttacker = {
+                ...PLAYER_1,
+                type: VirtualPlayerTypes.Aggressive,
+                stats: { ...PLAYER_1.stats, maxSpeed: PLAYER_2.stats.maxSpeed + 1 },
+            };
+            gameRoomService.rooms.set(ROOM_ID, {
+                ...DEFAULT_ROOM_MOCK,
+                players: [virtualAttacker, PLAYER_2],
+            });
+
+            combatService.startCombat(virtualAttacker.id, PLAYER_2.id, ROOM_ID);
+            expect(virtualPlayerService.combatAnswer).toHaveBeenCalledWith(virtualAttacker, ROOM_ID);
+        });
+
+        it('should call combatAnswer when defender becomes attacker and is virtual', () => {
+            const virtualDefender = {
+                ...PLAYER_2,
+                type: VirtualPlayerTypes.Defensive,
+                stats: { ...PLAYER_2.stats, life: 10 },
+            };
+            gameRoomService.rooms.set(ROOM_ID, {
+                ...NON_DEBUG_ROOM,
+                gameState: {
+                    combat: {
+                        attacker: PLAYER_1.id,
+                        defender: virtualDefender.id,
+                        turn: PLAYER_1.id,
+                        initialStats: {
+                            attacker: { ...PLAYER_1.stats },
+                            defender: { ...virtualDefender.stats },
+                        },
+                    },
+                    players: [PLAYER_1, virtualDefender],
+                },
+            });
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(combatService as any, 'attack').mockReturnValue({
+                damage: -1,
+                attackResult: 9,
+                diceAttackValue: 3,
+                diceDefenseValue: 2,
+            });
+
+            combatService.handleAttack(PLAYER_1, virtualDefender, ROOM_ID);
+            expect(virtualPlayerService.combatAnswer).toHaveBeenCalledWith(virtualDefender, ROOM_ID);
+        });
+
+        it('should call combatAnswer when revive is used and defender is virtual', () => {
+            const virtualDefender = {
+                ...PLAYER_2,
+                type: VirtualPlayerTypes.Aggressive,
+                stats: { ...PLAYER_2.stats, life: 1 },
+                isReviveUsed: false,
+            };
+            gameRoomService.rooms.set(ROOM_ID, {
+                ...NON_DEBUG_ROOM,
+                gameState: {
+                    combat: {
+                        attacker: PLAYER_1.id,
+                        defender: virtualDefender.id,
+                        turn: PLAYER_1.id,
+                        initialStats: {
+                            attacker: { ...PLAYER_1.stats },
+                            defender: { ...virtualDefender.stats },
+                        },
+                    },
+                    players: [PLAYER_1, virtualDefender],
+                },
+            });
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            mockItemService.applyRevive.mockReturnValueOnce(true);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(combatService as any, 'attack').mockReturnValue({
+                damage: -10,
+                attackResult: -9,
+                diceAttackValue: 6,
+                diceDefenseValue: 1,
+            });
+
+            combatService.handleAttack(PLAYER_1, virtualDefender, ROOM_ID);
+            expect(virtualPlayerService.combatAnswer).toHaveBeenCalledWith(virtualDefender, ROOM_ID);
+        });
+
+        it('should call combatAnswer when escape fails and defender is virtual', () => {
+            const virtualDefender = {
+                ...PLAYER_2,
+                type: VirtualPlayerTypes.Defensive,
+            };
+            gameRoomService.rooms.set(ROOM_ID, {
+                ...NON_DEBUG_ROOM,
+                gameState: {
+                    combat: {
+                        attacker: PLAYER_1.id,
+                        defender: virtualDefender.id,
+                        turn: PLAYER_1.id,
+                        initialStats: {
+                            attacker: { ...PLAYER_1.stats },
+                            defender: { ...virtualDefender.stats },
+                        },
+                    },
+                    players: [PLAYER_1, virtualDefender],
+                },
+            });
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            jest.spyOn(combatService as any, 'escape').mockReturnValue({ success: false });
+
+            combatService.handleEscape(PLAYER_1, virtualDefender, ROOM_ID);
+            expect(virtualPlayerService.combatAnswer).toHaveBeenCalledWith(virtualDefender, ROOM_ID);
+        });
     });
 
     describe('isIce', () => {
@@ -291,7 +492,12 @@ describe('CombatService', () => {
                     players: [player1, player2],
                 },
                 map: {
-                    board: [[{ tile: TileTypes.Ice, player: player2, item: { name: '', description: '' } },{ tile: TileTypes.Default, player: player1, item: { name: '', description: '' } }]],
+                    board: [
+                        [
+                            { tile: TileTypes.Ice, player: player2, item: { name: '', description: '' } },
+                            { tile: TileTypes.Default, player: player1, item: { name: '', description: '' } },
+                        ],
+                    ],
                     name: 'test',
                     description: 'test',
                     imagePayload: 'test',
@@ -406,6 +612,7 @@ describe('CombatService', () => {
         it('should return MAX_STAT if debug mode is on and it is an attack', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             const result = combatService['rollDice'](4, true, true);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(result).toBe(4);
         });
 
