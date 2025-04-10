@@ -18,7 +18,7 @@ export class StartGameService {
     getTeams(roomId: string) {
         const room = this.gameRoom.rooms.get(roomId);
         if (room.map.gameMode === GameModes.CTF) {
-            const players = shuffleArray(room.players);
+            const players = shuffleArray([...room.players]);
 
             const midpoint = Math.ceil(players.length / 2);
             const team1 = players.slice(0, midpoint);
