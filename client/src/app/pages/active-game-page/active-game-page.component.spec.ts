@@ -23,6 +23,7 @@ import { TimeService } from '@app/services/time/time.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { ActionService } from '@app/services/action/action.service';
+import { InventoryPopUpComponent } from '@app/components/inventory-popup/inventory-popup.component';
 
 describe('ActiveGamePageComponent', () => {
     let component: ActiveGamePageComponent;
@@ -81,10 +82,14 @@ describe('ActiveGamePageComponent', () => {
         });
         mockPlayerService.getPlayers.and.returnValue(of(MOCK_PLAYERS));
 
-        mockActiveGridService = jasmine.createSpyObj('ActiveGridService', ['ngOnDestroy', 'loadGrid', 'deselectPlayer', 'findAndSelectPlayer'], {
-            isMoving: false,
-            gridSubject,
-        });
+        mockActiveGridService = jasmine.createSpyObj(
+            'ActiveGridService',
+            ['isCTF', 'ngOnDestroy', 'loadGrid', 'deselectPlayer', 'findAndSelectPlayer'],
+            {
+                isMoving: false,
+                gridSubject,
+            },
+        );
 
         await TestBed.configureTestingModule({
             imports: [
@@ -95,6 +100,7 @@ describe('ActiveGamePageComponent', () => {
                 MockComponent(PlayerPanelComponent),
                 MockComponent(PlayerListComponent),
                 MockComponent(GameInfoComponent),
+                MockComponent(InventoryPopUpComponent),
             ],
             providers: [
                 provideHttpClient(),
