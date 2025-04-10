@@ -167,8 +167,8 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
 
     private handleDiceRoll(data: CombatUpdate): void {
         if (this._combatInitiator?.stats && this._attackedPlayer?.stats) {
-            const initiator = data.gameState?.players.find((player) => player.id === this._combatInitiator?.id);
-            const attacked = data.gameState?.players.find((player) => player.id === this._attackedPlayer?.id);
+            const initiator = data.gameState?.players.find((player) => player.id === this._combatInitiator?.id) as Player;
+            const attacked = data.gameState?.players.find((player) => player.id === this._attackedPlayer?.id) as Player;
             if (initiator?.stats && attacked?.stats) {
                 this._combatInitiator.stats.life = initiator.stats.life;
                 this._attackedPlayer.stats.life = attacked.stats.life;
@@ -177,19 +177,15 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
             this._isInitiatorAttacker = this._combatInitiator?.id === data.gameState?.combat?.attacker;
 
             if (this._isInitiatorAttacker) {
-                if (data.diceAttack) this._initiatorDiceRoll = data.diceAttack;
-                if (data.diceDefense) this._attackedDiceRoll = data.diceDefense;
-                if (data.attack && data.defense) {
-                    this._combatInitiator.stats.attack = data.attack;
-                    this._attackedPlayer.stats.defense = data.defense;
-                }
+                this._initiatorDiceRoll = data.diceAttack as number;
+                this._attackedDiceRoll = data.diceDefense as number;
+                this._attackedPlayer.stats.attack = data.attack as number;
+                this._combatInitiator.stats.defense = data.defense as number;
             } else {
-                if (data.diceAttack) this._attackedDiceRoll = data.diceAttack;
-                if (data.diceDefense) this._initiatorDiceRoll = data.diceDefense;
-                if (data.attack && data.defense) {
-                    this._attackedPlayer.stats.attack = data.attack;
-                    this._combatInitiator.stats.defense = data.defense;
-                }
+                this._attackedDiceRoll = data.diceAttack as number;
+                this._initiatorDiceRoll = data.diceDefense as number;
+                this._combatInitiator.stats.attack = data.attack as number;
+                this._attackedPlayer.stats.defense = data.defense as number;              
             }
         }
     }

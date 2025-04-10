@@ -107,7 +107,6 @@ export class CombatService {
         if (!combat) {
             return;
         }
-
         const attacker = room.players.find((p) => p.id === combat.attacker);
         const defender = room.players.find((p) => p.id === combat.defender);
 
@@ -161,6 +160,8 @@ export class CombatService {
                 damage: attackResult.damage,
                 diceAttack: attackResult.diceAttackValue,
                 diceDefense: attackResult.diceDefenseValue,
+                defense: attackResult.effectiveDefense,
+                attack: attackResult.effectiveAttack,
             };
         } else {
             this.endCombat(roomId, attacker.id, defender.id);
@@ -212,7 +213,7 @@ export class CombatService {
 
     private attack(attacker: Player, defender: Player, roomId: string) {
         let attackResult = 0;
-        const room = this.gameRoomService.rooms.get(roomId);
+        const room = this.gameRoomService.rooms.get(roomId);  
         const combat = room.gameState.combat;
         const isDebug = room.isDebug;
         const initialDefenderLife = defender.stats.life;
@@ -226,7 +227,7 @@ export class CombatService {
             effectiveAttack = 1;
         }
         const diceEffect = this.itemService.applyDiceEffect(roomId, attacker.id, combat.initialStats.attacker.attack);
-        const effectiveDefense = defender.stats.defense > BASE_STAT ? BASE_STAT : defender.stats.defense;
+        const effectiveDefense = Math.min(defender.stats.defense, BASE_STAT);
         let diceAttackValue = this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
         if (diceEffect && !isDebug) {
             diceAttackValue = diceEffect;
