@@ -10,14 +10,14 @@
 
 .player-card {
     color: white;
-    border: 2px solid white;
+    border: 0.3vmin solid white;
     border-radius: 3vmin;
     width: 36vmin;
     height: 37vmin;
     display: flex;
     flex-direction: column;
     text-align: left;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 0.2vmin 0.4vmin rgba(0, 0, 0, 0.2);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     padding: 2.5vmin;
 }
@@ -37,11 +37,11 @@
 }
 
 .name-container {
-    margin-bottom: 8px;
+    margin-bottom: 2vmin;
 }
 
 h3 {
-    font-size: 1rem;
+    font-size: 2vmin;
     color: #ffa500;
     margin: 0;
     white-space: nowrap;
@@ -112,14 +112,14 @@ h3 {
     transition: opacity 0.2s ease-in-out;
     pointer-events: none;
     z-index: 1000;
-    margin-bottom: 5px; 
+    margin-bottom: 0.2vmin; 
     line-height: 1.4; 
 }
 
 .stat-bonus {
     color: white; 
     font-weight: bold;
-    margin-left: 4px;
+    margin-left: 0.5vmin;
   }
 
 .inventory-item:hover .tooltip {
@@ -127,7 +127,7 @@ h3 {
 }
 
 .stats-container {
-    margin-top: 10px;
+    margin-top: 1vmin;
 }
 
 ul {
@@ -138,11 +138,11 @@ ul {
 ul li {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 2px 0;
-    font-size: 0.5rem;
+    gap: 0.2vmin;
+    padding: 0.1vmin 0;
+    font-size: 1vmin;
     color: #ddd;
-    border-bottom: 1px solid #444;
+    border-bottom: 0.1vmin solid #444;
 }
 
 ul li:last-child {
@@ -150,8 +150,8 @@ ul li:last-child {
 }
 
 .stat-icon {
-    width: 16px;
-    height: 16px;
+    width: 1vmin;
+    height: 1vmin;
     object-fit: contain;
 }
 
@@ -165,7 +165,7 @@ ul li:last-child {
 .stat-item {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 0.2vmin;
 }
 
 @media (max-width: 20vmin) {
@@ -188,7 +188,7 @@ ul li:last-child {
     }
 
     h3 {
-        font-size: 0.9rem;
+        font-size: 1vmin;
     }
 
     ul li {
