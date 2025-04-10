@@ -313,8 +313,9 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.initiatorDiceRoll).toBe(6);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.attackedDiceRoll).toBe(4);
             expect(component.isInitiatorAttacker).toBeTrue();
         });
@@ -330,8 +331,9 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.initiatorDiceRoll).toBe(3);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(component.attackedDiceRoll).toBe(5);
             expect(component.isInitiatorAttacker).toBeFalse();
         });
@@ -349,8 +351,9 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
             expect(initiator.stats!.defense).toBe(3);
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
             expect(attacked.stats!.attack).toBe(7);
         });
 
@@ -367,8 +370,9 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
             expect(initiator.stats!.attack).toBe(6);
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             expect(attacked.stats!.defense).toBe(2);
         });
 
@@ -384,8 +388,9 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
             expect(initiator.stats!.life).toBe(8);
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
             expect(attacked.stats!.life).toBe(7);
         });
 

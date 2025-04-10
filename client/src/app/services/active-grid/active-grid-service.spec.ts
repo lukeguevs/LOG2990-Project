@@ -19,7 +19,7 @@ import { AlertService } from '../alert/alert.service';
 
 describe('ActiveGridService', () => {
     let service: ActiveGridService;
-    //let httpTestingController: HttpTestingController;
+    // let httpTestingController: HttpTestingController;
     let socketServiceMock: jasmine.SpyObj<SocketService>;
     let playerMovementServiceMock: jasmine.SpyObj<PlayerMovementService>;
     let routerMock: jasmine.SpyObj<Router>;
@@ -30,16 +30,9 @@ describe('ActiveGridService', () => {
     const iceMockTile = TileTypes.Ice;
 
     beforeEach(() => {
-        const socketSpy = jasmine.createSpyObj('SocketService', [
-            'sendMessage', 
-            'on', 
-            'off', 
-            'disconnect',
-            'isConnected',
-            'getSocketId',
-        ]);
+        const socketSpy = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off', 'disconnect', 'isConnected', 'getSocketId']);
         socketSpy.isConnected.and.returnValue(new BehaviorSubject(true));
-        
+
         const playerMovementSpy = jasmine.createSpyObj('PlayerMovementService', [
             'getShortestPath',
             'isValidMove',
@@ -71,12 +64,12 @@ describe('ActiveGridService', () => {
                 { provide: PlayerMovementService, useValue: playerMovementSpy },
                 { provide: Router, useValue: routerSpy },
                 { provide: TurnService, useValue: turnServiceSpy },
-                { provide: AlertService, useValue: alertServiceSpy},
+                { provide: AlertService, useValue: alertServiceSpy },
             ],
         });
 
         service = TestBed.inject(ActiveGridService);
-        //httpTestingController = TestBed.inject(HttpTestingController);
+        // httpTestingController = TestBed.inject(HttpTestingController);
         socketServiceMock = TestBed.inject(SocketService) as jasmine.SpyObj<SocketService>;
         playerMovementServiceMock = TestBed.inject(PlayerMovementService) as jasmine.SpyObj<PlayerMovementService>;
         routerMock = TestBed.inject(Router) as jasmine.SpyObj<Router>;
@@ -195,122 +188,118 @@ describe('ActiveGridService', () => {
             service['_selectedPlayer'] = mockPlayer;
             service['_selectedPosition'] = { x: 0, y: 0 };
         });
-    
+
         it('should handle left-click events correctly', () => {
             const mockPosition: Position = { x: 0, y: 0 };
             const mockPath: Path = { positions: [mockPosition], cost: 0, turns: 0 };
-    
+
             playerMovementServiceMock.getShortestPath.and.returnValue(mockPath);
-            
+
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position: mockPosition,
-                event: { button: 0 } as MouseEvent
+                event: { button: 0 } as MouseEvent,
             };
-            
+
             service.handleClick(activeClick);
-            
-            expect(playerMovementServiceMock.getShortestPath).toHaveBeenCalledWith(
-                service['_gridSubject'], 
-                mockPlayer, 
-                mockPosition
-            );
-            
+
+            expect(playerMovementServiceMock.getShortestPath).toHaveBeenCalledWith(service['_gridSubject'], mockPlayer, mockPosition);
+
             expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(
-                ActiveGameEvents.MovePlayer, 
-                jasmine.objectContaining({
-                    roomId: 'test-room',
-                    grid: mockGrid,
-                    player: mockPlayer,
-                    path: mockPath
-                })
-            );
-        });
-    
-        it('should handle debug right-click events correctly', () => {
-            const mockPosition: Position = { x: 0, y: 0 };
-            const mockPath: Path = { positions: [mockPosition], cost: 0, turns: 0 };
-    
-            service['_isDebug'] = true;
-            playerMovementServiceMock.isValidMove.and.returnValue(true);
-            playerMovementServiceMock.getShortestPath.and.returnValue(mockPath);
-            
-            const activeClick: ActiveClick = {
-                grid: mockGrid,
-                position: mockPosition,
-                event: { button: 2, stopPropagation: jasmine.createSpy() } as unknown as MouseEvent
-            };
-            
-            service.handleClick(activeClick);
-            
-            expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(
-                ActiveGameEvents.MovePlayer, 
+                ActiveGameEvents.MovePlayer,
                 jasmine.objectContaining({
                     roomId: 'test-room',
                     grid: mockGrid,
                     player: mockPlayer,
                     path: mockPath,
-                    isRightClick: true
-                })
+                }),
             );
         });
-    
+
+        it('should handle debug right-click events correctly', () => {
+            const mockPosition: Position = { x: 0, y: 0 };
+            const mockPath: Path = { positions: [mockPosition], cost: 0, turns: 0 };
+
+            service['_isDebug'] = true;
+            playerMovementServiceMock.isValidMove.and.returnValue(true);
+            playerMovementServiceMock.getShortestPath.and.returnValue(mockPath);
+
+            const activeClick: ActiveClick = {
+                grid: mockGrid,
+                position: mockPosition,
+                event: { button: 2, stopPropagation: jasmine.createSpy() } as unknown as MouseEvent,
+            };
+
+            service.handleClick(activeClick);
+
+            expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(
+                ActiveGameEvents.MovePlayer,
+                jasmine.objectContaining({
+                    roomId: 'test-room',
+                    grid: mockGrid,
+                    player: mockPlayer,
+                    path: mockPath,
+                    isRightClick: true,
+                }),
+            );
+        });
+
         it('should return the player on right-click if the cell contains a player', () => {
             const position: Position = { x: 0, y: 0 };
-            mockGrid.board[position.x][position.y].tile = TileTypes.Default
+            mockGrid.board[position.x][position.y].tile = TileTypes.Default;
             mockGrid.board[position.x][position.y].player = mockPlayer;
             const item = mockGrid.board[position.x][position.y].item;
-            
+
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
                 event: { button: 2 } as MouseEvent,
             };
-            
+
             const result = service.handleClick(activeClick);
-            expect(result).toEqual({ 
+            expect(result).toEqual({
                 player: mockPlayer,
-                tile: TileTypes.Default, 
-                item 
+                tile: TileTypes.Default,
+                item,
             });
         });
-    
+
         it('should return the tile on right-click if the cell contains a tile', () => {
             const position: Position = { x: 1, y: 1 };
             mockGrid.board[position.x][position.y].tile = iceMockTile;
             const item = mockGrid.board[position.x][position.y].item;
-            
+
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
                 event: { button: 2 } as MouseEvent,
             };
-            
+
             const result = service.handleClick(activeClick);
-            expect(result).toEqual({ 
-                player: undefined, 
-                tile: iceMockTile, 
-                item 
+            expect(result).toEqual({
+                player: undefined,
+                tile: iceMockTile,
+                item,
             });
         });
-    
+
         it('should return Default TileType on right-click if the cell is empty', () => {
             const position: Position = { x: 1, y: 1 };
             mockGrid.board[position.x][position.y].player = undefined;
             mockGrid.board[position.x][position.y].tile = TileTypes.Default;
             const item = mockGrid.board[position.x][position.y].item;
-    
+
             const activeClick: ActiveClick = {
                 grid: mockGrid,
                 position,
                 event: { button: 2 } as MouseEvent,
             };
-            
+
             const result = service.handleClick(activeClick);
-            expect(result).toEqual({ 
-                tile: TileTypes.Default, 
-                player: undefined, 
-                item 
+            expect(result).toEqual({
+                tile: TileTypes.Default,
+                player: undefined,
+                item,
             });
         });
     });
@@ -435,17 +424,17 @@ describe('ActiveGridService', () => {
         let playerStartedMovingCallback: (data: unknown) => void;
         let playerNextPositionCallback: (data: PlayerNextPosition) => void;
         let playerStoppedMovingCallback: (data: unknown) => void;
-    
+
         beforeEach(() => {
             service['_isMoving'] = false;
-            
+
             const mockGrid = JSON.parse(JSON.stringify(GAME_DATA));
             service['_gridSubject'].next(mockGrid);
-    
+
             playerMovementServiceMock.movePlayer.and.returnValue(Promise.resolve());
-            
-            findAndSelectPlayerSpy = spyOn(service as any, 'findAndSelectPlayer');
-    
+
+            findAndSelectPlayerSpy = spyOn(service as unknown, 'findAndSelectPlayer');
+
             socketServiceMock.on.and.callFake(<T>(eventName: string, callback: (data: T) => void) => {
                 if (eventName === ActiveGameEvents.PlayerStartedMoving) {
                     playerStartedMovingCallback = callback as () => void;
@@ -456,64 +445,63 @@ describe('ActiveGridService', () => {
                 }
                 return socketServiceMock;
             });
-    
-            (service as any).setUpMovementListeners();
+
+            (service as unknown).setUpMovementListeners();
         });
-    
+
         it('should set _isMoving to true when PlayerStartedMoving event is triggered', () => {
             playerStartedMovingCallback({});
             expect(service['_isMoving']).toBeTrue();
         });
-    
+
         it('should call movePlayer and update _canStillMove when PlayerNextPosition event is triggered', async () => {
             const mockNextPosition: Position = { x: 1, y: 1 };
-            const mockData: PlayerNextPosition = { 
-                player: mockPlayer, 
-                nextPosition: mockNextPosition 
+            const mockData: PlayerNextPosition = {
+                player: mockPlayer,
+                nextPosition: mockNextPosition,
             };
-        
+
             const mockGrid = JSON.parse(JSON.stringify(GAME_DATA));
             mockGrid.board[0][0].player = mockPlayer;
             service['_gridSubject'].next(mockGrid);
-        
-            //service['_canStillMove'].next(false);
+
+            // service['_canStillMove'].next(false);
             service['_selectedPlayer'] = mockPlayer;
-            
+
             playerMovementServiceMock.movePlayer.and.returnValue(Promise.resolve());
-            
-            playerMovementServiceMock.reachableTiles = [{ x: 1, y: 1 }, { x: 0, y: 1 }];
-            
+
+            playerMovementServiceMock.reachableTiles = [
+                { x: 1, y: 1 },
+                { x: 0, y: 1 },
+            ];
+
             mockPlayer.stats = { speed: 1, maxSpeed: 2 } as Stats;
-            
+
             playerNextPositionCallback(mockData);
-        
-            expect(playerMovementServiceMock.movePlayer).toHaveBeenCalledWith(
-                service['_gridSubject'], 
-                mockPlayer, 
-                mockNextPosition
-            );
-        
+
+            expect(playerMovementServiceMock.movePlayer).toHaveBeenCalledWith(service['_gridSubject'], mockPlayer, mockNextPosition);
+
             await Promise.resolve();
-        
+
             expect(service['_canStillMove'].value).toBeTrue();
         });
-    
-        it('should toggle _isMoving and call findAndSelectPlayer when PlayerStoppedMoving event triggered and is player\'s turn', () => {
+
+        it("should toggle _isMoving and call findAndSelectPlayer when PlayerStoppedMoving event triggered and is player's turn", () => {
             service['_isMoving'] = true;
             turnServiceMock.isMyTurn.and.returnValue(true);
-    
+
             playerStoppedMovingCallback({});
-    
+
             expect(service['_isMoving']).toBeFalse();
             expect(findAndSelectPlayerSpy).toHaveBeenCalled();
         });
-    
-        it('should not call findAndSelectPlayer when PlayerStoppedMoving event is triggered and it is not the player\'s turn', () => {
+
+        it("should not call findAndSelectPlayer when PlayerStoppedMoving event is triggered and it is not the player's turn", () => {
             service['_isMoving'] = true;
             turnServiceMock.isMyTurn.and.returnValue(false);
-    
+
             playerStoppedMovingCallback({});
-    
+
             expect(service['_isMoving']).toBeFalse();
             expect(findAndSelectPlayerSpy).not.toHaveBeenCalled();
         });
@@ -809,17 +797,17 @@ describe('ActiveGridService', () => {
         let quittingPlayerIdSubject: Subject<string>;
         let toggleDebugCallback: (response: DebugResponse) => void;
         let sendMapListenerCallback: () => void;
-    
+
         beforeEach(() => {
             blockPlayingSubject = new BehaviorSubject<boolean>(false);
             Object.defineProperty(turnServiceMock, 'blockPlaying', {
                 value: blockPlayingSubject,
                 writable: true,
             });
-    
+
             quittingPlayerIdSubject = new Subject<string>();
             turnServiceMock.getQuittingPlayerId.and.returnValue(quittingPlayerIdSubject);
-    
+
             socketServiceMock.on.and.callFake(<T>(eventName: string, callback: (data: T) => void) => {
                 if (eventName === DebugEvents.ToggleDebug) {
                     toggleDebugCallback = callback as (response: DebugResponse) => void;
@@ -828,58 +816,58 @@ describe('ActiveGridService', () => {
                 }
                 return socketServiceMock;
             });
-    
-            spyOn(service as any, 'findAndSelectPlayer');
-            spyOn(service as any, 'deselectPlayer');
-            spyOn(service as any, 'removeStartingPoint');
-            
-            (service as any).setLogicListeners();
+
+            spyOn(service as unknown, 'findAndSelectPlayer');
+            spyOn(service as unknown, 'deselectPlayer');
+            spyOn(service as unknown, 'removeStartingPoint');
+
+            (service as unknown).setLogicListeners();
         });
-    
+
         it("should set isFirstMove and call findAndSelectPlayer when blockPlaying emits false and it's player's turn", () => {
             turnServiceMock.isMyTurn.and.returnValue(true);
             blockPlayingSubject.next(false);
-    
+
             expect(service['isFirstMove']).toBeTrue();
-            expect((service as any).findAndSelectPlayer).toHaveBeenCalled();
+            expect((service as unknown).findAndSelectPlayer).toHaveBeenCalled();
         });
-    
+
         it('should call deselectPlayer when blockPlaying emits true and player is not moving', () => {
             service['_isMoving'] = false;
             blockPlayingSubject.next(true);
-            
-            expect((service as any).deselectPlayer).toHaveBeenCalled();
+
+            expect((service as unknown).deselectPlayer).toHaveBeenCalled();
         });
-    
+
         it('should not call deselectPlayer when blockPlaying emits true and player is moving', () => {
             service['_isMoving'] = true;
             blockPlayingSubject.next(true);
-            
-            expect((service as any).deselectPlayer).not.toHaveBeenCalled();
+
+            expect((service as unknown).deselectPlayer).not.toHaveBeenCalled();
         });
-    
+
         it('should update _isDebug when ToggleDebug event is triggered', () => {
             const mockResponse: DebugResponse = { isDebug: true };
-            
+
             toggleDebugCallback(mockResponse);
-    
+
             expect(service['_isDebug']).toBeTrue();
         });
-    
+
         it('should call removeStartingPoint when a player quits', () => {
             const mockPlayerId = 'player1';
             quittingPlayerIdSubject.next(mockPlayerId);
-            
-            expect((service as any).removeStartingPoint).toHaveBeenCalledWith(mockPlayerId);
+
+            expect((service as unknown).removeStartingPoint).toHaveBeenCalledWith(mockPlayerId);
         });
-    
+
         it('should call gameModeService.sendMap when MapRequest event is triggered', () => {
             service['_gridSubject'].next(mockGrid);
-            
+
             spyOn(service['gameModeService'], 'sendMap');
-            
+
             sendMapListenerCallback();
-    
+
             expect(service['gameModeService'].sendMap).toHaveBeenCalledWith(mockGrid.board);
         });
     });

@@ -375,7 +375,7 @@ describe('ActionService', () => {
             };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const result = (actionService as any).getPlayerPosition(testGrid);
-            expect(result).toEqual({ x: 1, y: 0 });
+            expect(result).toEqual({ x: 1, y: 0 } as Position);
         });
     });
 
@@ -390,9 +390,9 @@ describe('ActionService', () => {
 
     describe('isAdjacent', () => {
         it('should return true for adjacent positions', () => {
-            const pos1 = { x: 2, y: 2 };
-            expect(actionService.isAdjacent(pos1, { x: 1, y: 2 })).toBeTrue();
-            expect(actionService.isAdjacent(pos1, { x: 3, y: 2 })).toBeTrue();
+            const pos1 = { x: 2, y: 2 } as Position;
+            expect(actionService.isAdjacent(pos1, { x: 1, y: 2 } as Position)).toBeTrue();
+            expect(actionService.isAdjacent(pos1, { x: 3, y: 2 } as Position)).toBeTrue();
         });
     });
 });

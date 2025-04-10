@@ -181,7 +181,7 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
                 this._attackedDiceRoll = data.diceAttack as number;
                 this._initiatorDiceRoll = data.diceDefense as number;
                 this._combatInitiator.stats.attack = data.attack as number;
-                this._attackedPlayer.stats.defense = data.defense as number;              
+                this._attackedPlayer.stats.defense = data.defense as number;
             }
         }
     }
