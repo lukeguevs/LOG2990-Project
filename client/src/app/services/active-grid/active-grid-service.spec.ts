@@ -14,8 +14,8 @@ import { BoardCell, DebugResponse, Grid, Path, Player, PlayerNextPosition, Stats
 import { Position } from '@common/types';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { ActiveGridService } from './active-grid.service';
 import { AlertService } from '../alert/alert.service';
+import { ActiveGridService } from './active-grid.service';
 
 describe('ActiveGridService', () => {
     let service: ActiveGridService;
@@ -433,7 +433,7 @@ describe('ActiveGridService', () => {
 
             playerMovementServiceMock.movePlayer.and.returnValue(Promise.resolve());
 
-            findAndSelectPlayerSpy = spyOn(service as unknown, 'findAndSelectPlayer');
+            findAndSelectPlayerSpy = spyOn(service as any, 'findAndSelectPlayer');
 
             socketServiceMock.on.and.callFake(<T>(eventName: string, callback: (data: T) => void) => {
                 if (eventName === ActiveGameEvents.PlayerStartedMoving) {
@@ -446,7 +446,7 @@ describe('ActiveGridService', () => {
                 return socketServiceMock;
             });
 
-            (service as unknown).setUpMovementListeners();
+            (service as any).setUpMovementListeners();
         });
 
         it('should set _isMoving to true when PlayerStartedMoving event is triggered', () => {
@@ -817,11 +817,11 @@ describe('ActiveGridService', () => {
                 return socketServiceMock;
             });
 
-            spyOn(service as unknown, 'findAndSelectPlayer');
-            spyOn(service as unknown, 'deselectPlayer');
-            spyOn(service as unknown, 'removeStartingPoint');
+            spyOn(service as any, 'findAndSelectPlayer');
+            spyOn(service as any, 'deselectPlayer');
+            spyOn(service as any, 'removeStartingPoint');
 
-            (service as unknown).setLogicListeners();
+            (service as any).setLogicListeners();
         });
 
         it("should set isFirstMove and call findAndSelectPlayer when blockPlaying emits false and it's player's turn", () => {
@@ -829,21 +829,21 @@ describe('ActiveGridService', () => {
             blockPlayingSubject.next(false);
 
             expect(service['isFirstMove']).toBeTrue();
-            expect((service as unknown).findAndSelectPlayer).toHaveBeenCalled();
+            expect((service as any).findAndSelectPlayer).toHaveBeenCalled();
         });
 
         it('should call deselectPlayer when blockPlaying emits true and player is not moving', () => {
             service['_isMoving'] = false;
             blockPlayingSubject.next(true);
 
-            expect((service as unknown).deselectPlayer).toHaveBeenCalled();
+            expect((service as any).deselectPlayer).toHaveBeenCalled();
         });
 
         it('should not call deselectPlayer when blockPlaying emits true and player is moving', () => {
             service['_isMoving'] = true;
             blockPlayingSubject.next(true);
 
-            expect((service as unknown).deselectPlayer).not.toHaveBeenCalled();
+            expect((service as any).deselectPlayer).not.toHaveBeenCalled();
         });
 
         it('should update _isDebug when ToggleDebug event is triggered', () => {
@@ -858,7 +858,7 @@ describe('ActiveGridService', () => {
             const mockPlayerId = 'player1';
             quittingPlayerIdSubject.next(mockPlayerId);
 
-            expect((service as unknown).removeStartingPoint).toHaveBeenCalledWith(mockPlayerId);
+            expect((service as any).removeStartingPoint).toHaveBeenCalledWith(mockPlayerId);
         });
 
         it('should call gameModeService.sendMap when MapRequest event is triggered', () => {
