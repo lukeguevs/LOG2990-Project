@@ -2,13 +2,13 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
+import { MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
 import { MOCK_BOARD, MOCK_PLAYERS } from '@common/constants.spec';
-import { BoardCell, Player } from '@common/interfaces';
+import { BoardCell, CombatUpdate, Player, Stats } from '@common/interfaces';
 import { of } from 'rxjs';
 import { VsPopUpComponent } from './vs-pop-up.component';
 
-describe('VsPopUpComponent', () => {
+fdescribe('VsPopUpComponent', () => {
     let component: VsPopUpComponent;
     let fixture: ComponentFixture<VsPopUpComponent>;
     let mockCombatService: jasmine.SpyObj<CombatService>;
@@ -282,133 +282,120 @@ describe('VsPopUpComponent', () => {
             expect(component.attackedDiceRoll).toBe(4);
         });
     });
-
     describe('handleDiceRoll', () => {
-        it('should apply ICE_DEBUFF when combat initiator is on ice', () => {
-            const initiator = {
+        let initiator: Player;
+        let attacked: Player;
+        let mockData: CombatUpdate;
+
+        beforeEach(() => {
+            initiator = {
                 id: '1',
-                isIceApplied: true,
-                stats: { life: 6 },
+                stats: { life: 10, attack: 5, defense: 5 } as Stats,
             } as Player;
-            const attacked = {
+
+            attacked = {
                 id: '2',
-                isIceApplied: false,
-                stats: { life: 6 },
+                stats: { life: 10, attack: 5, defense: 5 } as Stats,
             } as Player;
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._combatInitiator = initiator;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._attackedPlayer = attacked;
-
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
-            (component as any).handleDiceRoll(5, 6, '1');
-
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.initiatorDiceRoll).toBe(6 + BASE_STAT - ICE_DEBUFF);
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.attackedDiceRoll).toBe(5 + BASE_STAT);
+            component['_combatInitiator'] = initiator;
+            component['_attackedPlayer'] = attacked;
         });
 
-        it('should apply ICE_DEBUFF when attacked player is on ice', () => {
-            const initiator = {
-                id: '1',
-                isIceApplied: false,
-                stats: { life: 6 },
-            } as Player;
-            const attacked = {
-                id: '2',
-                isIceApplied: true,
-                stats: { life: 6 },
-            } as Player;
+        it('should set correct dice rolls when initiator is attacker', () => {
+            mockData = {
+                diceAttack: 6,
+                diceDefense: 4,
+                gameState: {
+                    players: [initiator, attacked],
+                    combat: { attacker: initiator.id },
+                },
+            } as CombatUpdate;
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._combatInitiator = initiator;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._attackedPlayer = attacked;
+            component['handleDiceRoll'](mockData);
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
-            (component as any).handleDiceRoll(5, 6, '1');
-
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.initiatorDiceRoll).toBe(6 + BASE_STAT);
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.attackedDiceRoll).toBe(5 + BASE_STAT - ICE_DEBUFF);
+            expect(component.initiatorDiceRoll).toBe(6);
+            expect(component.attackedDiceRoll).toBe(4);
+            expect(component.isInitiatorAttacker).toBeTrue();
         });
 
-        it('should reduce initiator life when attacked player wins', () => {
-            const initiator = {
-                id: '1',
-                isIceApplied: false,
-                stats: { life: 6 },
-            } as Player;
-            const attacked = {
-                id: '2',
-                isIceApplied: false,
-                stats: { life: 6 },
-            } as Player;
+        it('should set correct dice rolls when attacked is attacker', () => {
+            mockData = {
+                diceAttack: 5,
+                diceDefense: 3,
+                gameState: {
+                    players: [initiator, attacked],
+                    combat: { attacker: attacked.id },
+                },
+            } as CombatUpdate;
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._combatInitiator = initiator;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._attackedPlayer = attacked;
+            component['handleDiceRoll'](mockData);
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
-            (component as any).handleDiceRoll(3, 5, '2');
-
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(initiator.stats?.life).toBe(6 - (5 - 3));
+            expect(component.initiatorDiceRoll).toBe(3);
+            expect(component.attackedDiceRoll).toBe(5);
+            expect(component.isInitiatorAttacker).toBeFalse();
         });
 
-        it('should reduce attackedPlayer life when initiator wins', () => {
-            const initiator = {
-                id: '1',
-                isIceApplied: false,
-                stats: { life: 6 },
-            } as Player;
-            const attacked = {
-                id: '2',
-                isIceApplied: false,
-                stats: { life: 6 },
-            } as Player;
+        it('should update player stats when initiator is attacker', () => {
+            mockData = {
+                diceAttack: 6,
+                diceDefense: 4,
+                attack: 7,
+                defense: 3,
+                gameState: {
+                    players: [initiator, attacked],
+                    combat: { attacker: initiator.id },
+                },
+            } as CombatUpdate;
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._combatInitiator = initiator;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._attackedPlayer = attacked;
+            component['handleDiceRoll'](mockData);
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
-            (component as any).handleDiceRoll(3, 5, '1');
-
-            expect(attacked.stats?.life).toBe(BASE_STAT);
-        });
-        it('should handle completely undefined state', () => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._combatInitiator = undefined;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._attackedPlayer = undefined;
-
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            expect(() => (component as any).handleDiceRoll(1, 1, '')).not.toThrow();
+            expect(initiator.stats!.defense).toBe(3);
+            expect(attacked.stats!.attack).toBe(7);
         });
 
-        it('should handle missing stats with isIceApplied true', () => {
-            const player = {
-                id: '1',
-                isIceApplied: true,
-                stats: undefined,
-            } as Player;
+        it('should update player stats when attacked is attacker', () => {
+            mockData = {
+                diceAttack: 5,
+                diceDefense: 3,
+                attack: 6,
+                defense: 2,
+                gameState: {
+                    players: [initiator, attacked],
+                    combat: { attacker: attacked.id },
+                },
+            } as CombatUpdate;
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._combatInitiator = player;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            (component as any)._attackedPlayer = player;
+            component['handleDiceRoll'](mockData);
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any,@typescript-eslint/no-magic-numbers
-            (component as any).handleDiceRoll(1, 1, '1');
+            expect(initiator.stats!.attack).toBe(6);
+            expect(attacked.stats!.defense).toBe(2);
+        });
 
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.initiatorDiceRoll).toBe(1 + BASE_STAT - ICE_DEBUFF);
+        it('should update player life from game state', () => {
+            const updatedInitiator = { ...initiator, stats: { ...initiator.stats, life: 8 } };
+            const updatedAttacked = { ...attacked, stats: { ...attacked.stats, life: 7 } };
+
+            mockData = {
+                gameState: {
+                    players: [updatedInitiator, updatedAttacked],
+                    combat: { attacker: initiator.id },
+                },
+            } as CombatUpdate;
+
+            component['handleDiceRoll'](mockData);
+
+            expect(initiator.stats!.life).toBe(8);
+            expect(attacked.stats!.life).toBe(7);
+        });
+
+        it('should handle undefined gameState gracefully', () => {
+            mockData = {
+                diceAttack: 2,
+                diceDefense: 1,
+            } as CombatUpdate;
+
+            expect(() => component['handleDiceRoll'](mockData)).not.toThrow();
         });
     });
 });

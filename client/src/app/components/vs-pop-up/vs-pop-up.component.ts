@@ -117,11 +117,7 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
         }
         return 'assets/avatar_idle/archer.gif';
     }
-    getRelevantStat(player: Player | undefined): number | undefined {
-        if (!player?.stats) return undefined;
 
-        return this.rolePlayer(player) === 'Attaquant:' ? player.stats.defense : player.stats.attack;
-    }
     ngOnInit(): void {
         this.gridSubscription = this.activeGridService.grid$.subscribe((grid) => {
             if (grid) {
