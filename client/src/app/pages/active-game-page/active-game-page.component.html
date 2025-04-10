@@ -15,8 +15,12 @@
         <app-player-panel class="player-panel"></app-player-panel>
         <app-game-info class="game-info"></app-game-info>
         <button class="button active-game" id="action" (click)="isAction()"
+                [class.pressed] = "isActionClicked"
             [disabled]="!isMyTurn || !getAdjacentPlayerOrDoor() || !hasActionLeft() || isMoving"
-            [class.transparent]="!isMyTurn || !getAdjacentPlayerOrDoor() || !hasActionLeft() || isMoving">
+            [class.transparent]="!isMyTurn || !getAdjacentPlayerOrDoor() || !hasActionLeft() || isMoving"
+  [matTooltip]="'Double cliquer sur une tuile clignotante pour effectuer l\'action' + (isActionClicked ? '&#10;━━━━━━━━━━━━━━&#10;&#10;Recliquer pour les mouvements&#10;' : '')"
+                matTooltipClass="custom-tooltip"
+                [matTooltipPosition]="'above'">
             Action
         </button>
         <button class="button active-game" id="finish" (click)="nextTurn()"

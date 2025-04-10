@@ -24,6 +24,7 @@ import { Actions } from '@common/enums';
 import { Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { combineLatest, Subscription } from 'rxjs';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-active-game-page',
@@ -38,6 +39,7 @@ import { combineLatest, Subscription } from 'rxjs';
         VsPopUpComponent,
         GameInfoComponent,
         InventoryPopUpComponent,
+        MatTooltip,
     ],
     providers: [
         ChatService,
@@ -89,6 +91,10 @@ export class ActiveGamePageComponent implements OnInit, OnDestroy {
 
     get isCombatStarted() {
         return this._isCombatStarted;
+    }
+
+    get isActionClicked() {
+        return this.actionService.isActionClicked;
     }
 
     onContextMenu(event: MouseEvent) {
