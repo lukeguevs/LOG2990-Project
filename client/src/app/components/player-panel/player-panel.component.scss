@@ -127,8 +127,12 @@ h3 {
 }
 
 .stats-container {
+    display: flex;
     margin-top: 1vmin;
-    max-height: 20vmin;
+    max-height: 10vmin;
+    align-items: center;
+    justify-content: left;
+    
 }
 
 ul {
