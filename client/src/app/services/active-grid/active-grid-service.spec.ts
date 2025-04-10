@@ -16,6 +16,7 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AlertService } from '../alert/alert.service';
 import { GameModeService } from '../game-mode/game-mode.service';
+import { ActiveGridService } from './active-grid.service';
 
 describe('ActiveGridService', () => {
     let service: ActiveGridService;
