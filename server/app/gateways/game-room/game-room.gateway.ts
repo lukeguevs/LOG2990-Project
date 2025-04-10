@@ -98,8 +98,8 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
                     doorsUsedPercent: 0,
                     flagHolders: [],
                 };
-                room.players.forEach((p) => {
-                    p.playerStats = {
+                room.players.forEach((playerToCheck) => {
+                    playerToCheck.playerStats = {
                         nCombats: 0,
                         nEvasions: 0,
                         nVictories: 0,
@@ -142,6 +142,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const player: PlayerDisconnect = this.gameRoomService.removeClientFromRooms(client);
         if (isGameStarted && this.debugService.hasHostLeft(roomId)) {
             client.broadcast.to(roomId).emit(DebugEvents.ToggleDebug, { isDebug: false });
+            if (typeof isGameStarted !== 'boolean' && isGameStarted?.type) {
+                this.virtualPlayerService.turnAction(roomId, isGameStarted);
+            }
         } else if (player.roomId) {
             if (player.isHost) {
                 client.broadcast.to(player.roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });

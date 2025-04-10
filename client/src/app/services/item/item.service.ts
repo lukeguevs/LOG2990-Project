@@ -82,7 +82,7 @@ export class ItemService implements OnDestroy {
             item,
             inventory: playerInventory,
         });
-        if (item.id.includes(ItemTypes.Flag)) {
+        if (item && item.id.includes(ItemTypes.Flag)) {
             this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
         }
     }
@@ -98,9 +98,9 @@ export class ItemService implements OnDestroy {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemUpdate, (data) => {
             for (const row of grid.board) {
                 for (const cell of row) {
-                    if (cell.player && cell.player?.id === data.playerId) {
-                        cell.item.name = data.item?.id as string;
-                        cell.item.description = data.item?.tooltip as string;
+                    if (data.item && cell.player && cell.player?.id === data.playerId) {
+                        cell.item.name = data.item.id as string;
+                        cell.item.description = data.item.tooltip as string;
                         return;
                     }
                 }
@@ -111,7 +111,7 @@ export class ItemService implements OnDestroy {
     onItemPickedUp(grid: Grid) {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemPickedUp, (data) => {
             const itemPosition = data.itemPosition;
-            if (itemPosition && !grid.board[itemPosition.x][itemPosition.y].item.name.includes(ItemTypes.StartingPoint)) {
+            if (itemPosition) {
                 if (this.playerService.player.id === data.playerId) {
                     this.pickUpItem({ x: itemPosition.x, y: itemPosition.y }, grid);
                 }
@@ -235,7 +235,7 @@ export class ItemService implements OnDestroy {
     }
 
     private dropItemsOnGrid(positions: Position[], inventory: Item[], grid: Grid): void {
-        const maxItemsToDrop = Math.min(positions.length, inventory.length ?? 0, 2);
+        const maxItemsToDrop = Math.min(positions.length, inventory.length, 2);
         for (let x = 0; x < maxItemsToDrop; x++) {
             const position = positions[x];
             if (position && grid.board[position.x] && grid.board[position.x][position.y]) {

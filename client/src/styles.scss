@@ -231,6 +231,7 @@ input {
     opacity: 1;
     animation: fadeOut 5s ease-in-out forwards;
     font-family: 'Press Start 2P', sans-serif;
+    pointer-events: none;
 }
 
 
@@ -244,8 +245,8 @@ input {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: linear-gradient(to bottom, #ff8c00, #ff0004); 
-    border-radius: 4px; 
+    background: linear-gradient(to bottom, #ff8c00, #ff0004);
+    border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

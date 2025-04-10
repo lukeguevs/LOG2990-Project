@@ -7,6 +7,9 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class EndGameService {
     setGlobalStats(room: RoomData) {
+        room.players.forEach((player) => {
+            this.setTilesVisitedPercentage(room, player, player.startingPoint);
+        });
         const totalDoors = this.findTotalDoors(room.map);
         if (totalDoors > 0) room.globalStats.doorsUsedPercent = (room.globalStats.doorsUsed.length / totalDoors) * FULL_PERCENT;
         room.globalStats.duration = this.getDuration(room);

@@ -308,7 +308,6 @@ describe('GameModeService', () => {
         ];
 
         beforeEach(() => {
-            // Mock the roomId getter from playerService
             (Object.getOwnPropertyDescriptor(playerServiceSpy, 'roomId')?.get as jasmine.Spy).and.returnValue('test-room');
         });
 
@@ -339,7 +338,6 @@ describe('GameModeService', () => {
         });
 
         it('should use the current roomId from playerService', () => {
-            // Change roomId for this specific test
             (Object.getOwnPropertyDescriptor(playerServiceSpy, 'roomId')?.get as jasmine.Spy).and.returnValue('different-room');
 
             service.sendMap(mockBoard);

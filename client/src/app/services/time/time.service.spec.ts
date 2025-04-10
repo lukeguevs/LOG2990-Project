@@ -68,7 +68,6 @@ describe('TimeService', () => {
         });
 
         it('should not start the timer if roomId is not set', () => {
-            // Simulate no roomId
             Object.defineProperty(playerServiceSpy, 'roomId', { get: () => null });
             service.startTimer();
             expect(socketServiceSpy.sendMessage).not.toHaveBeenCalled();
@@ -93,7 +92,6 @@ describe('TimeService', () => {
         });
 
         it('should not stop the timer if roomId is not set', () => {
-            // Simulate no roomId
             Object.defineProperty(playerServiceSpy, 'roomId', { get: () => null });
             service.stopTimer();
             expect(socketServiceSpy.sendMessage).not.toHaveBeenCalled();
@@ -130,7 +128,6 @@ describe('TimeService', () => {
         });
 
         it('should not reset the timer if roomId is not set', () => {
-            // Simulate no roomId
             Object.defineProperty(playerServiceSpy, 'roomId', { get: () => null });
             service.resetTimer();
             expect(socketServiceSpy.sendMessage).not.toHaveBeenCalled();

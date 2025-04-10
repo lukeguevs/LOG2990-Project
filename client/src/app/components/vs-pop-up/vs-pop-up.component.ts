@@ -4,9 +4,9 @@ import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choi
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, SNACKBAR_TIME } from '@common/constants';
+import { MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
 import { TileTypes } from '@common/enums';
-import { BoardCell, Player } from '@common/interfaces';
+import { BoardCell, CombatUpdate, Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -30,6 +30,7 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
     private winnerIdSubscription?: Subscription;
     private board: BoardCell[][];
     private _winnerId: string;
+    private _isInitiatorAttacker: boolean;
 
     constructor(
         private combatService: CombatService,
@@ -38,6 +39,9 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
 
     get attackedDiceRoll(): number | string {
         return this._attackedDiceRoll;
+    }
+    get isInitiatorAttacker(): boolean {
+        return this._isInitiatorAttacker;
     }
 
     get iceDebuff(): string {
@@ -91,7 +95,7 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
             this._attackedDiceRoll = '-';
             this._initiatorDiceRoll = '-';
             this._isVisible = false;
-        }, SNACKBAR_TIME);
+        }, MS_IN_SECOND);
     }
 
     rolePlayer(player: Player | undefined): string {
@@ -124,8 +128,8 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
             this.updateEscapeAttempts(playerId);
         });
 
-        this.diceRollSubscription = this.combatService.diceRoll.subscribe(({ defenseRoll, attackRoll, defendingPlayerId }) => {
-            this.handleDiceRoll(defenseRoll, attackRoll, defendingPlayerId);
+        this.diceRollSubscription = this.combatService.diceRoll.subscribe((data) => {
+            this.handleDiceRoll(data);
         });
 
         this.winnerIdSubscription = this.combatService.getCombatWinner().subscribe((winner) => {
@@ -157,22 +161,27 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
         }
     }
 
-    private handleDiceRoll(defenseRoll: number, attackRoll: number, attackPlayerId: string): void {
-        if (defenseRoll && attackRoll) {
-            if (this._combatInitiator?.id === attackPlayerId) {
-                this._initiatorDiceRoll = attackRoll + BASE_STAT - (this._combatInitiator?.isIceApplied ? 2 : 0);
-                this._attackedDiceRoll = defenseRoll + BASE_STAT - (this._attackedPlayer?.isIceApplied ? 2 : 0);
-                if (this._initiatorDiceRoll > this._attackedDiceRoll && this._attackedPlayer && this._attackedPlayer.stats) {
-                    this._attackedPlayer.stats.life -= this._initiatorDiceRoll - this._attackedDiceRoll;
-                }
+    private handleDiceRoll(data: CombatUpdate): void {
+        if (this._combatInitiator?.stats && this._attackedPlayer?.stats) {
+            const initiator = data.gameState?.players.find((player) => player.id === this._combatInitiator?.id) as Player;
+            const attacked = data.gameState?.players.find((player) => player.id === this._attackedPlayer?.id) as Player;
+            if (initiator?.stats && attacked?.stats) {
+                this._combatInitiator.stats.life = initiator.stats.life;
+                this._attackedPlayer.stats.life = attacked.stats.life;
             }
 
-            if (this._attackedPlayer?.id === attackPlayerId) {
-                this._initiatorDiceRoll = defenseRoll + BASE_STAT - (this._combatInitiator?.isIceApplied ? ICE_DEBUFF : 0);
-                this._attackedDiceRoll = attackRoll + BASE_STAT - (this._attackedPlayer?.isIceApplied ? ICE_DEBUFF : 0);
-                if (this._initiatorDiceRoll < this._attackedDiceRoll && this._combatInitiator && this._combatInitiator.stats) {
-                    this._combatInitiator.stats.life -= this._attackedDiceRoll - this._initiatorDiceRoll;
-                }
+            this._isInitiatorAttacker = this._combatInitiator?.id === data.gameState?.combat?.attacker;
+
+            if (this._isInitiatorAttacker) {
+                this._initiatorDiceRoll = data.diceAttack as number;
+                this._attackedDiceRoll = data.diceDefense as number;
+                this._attackedPlayer.stats.attack = data.attack as number;
+                this._combatInitiator.stats.defense = data.defense as number;
+            } else {
+                this._attackedDiceRoll = data.diceAttack as number;
+                this._initiatorDiceRoll = data.diceDefense as number;
+                this._combatInitiator.stats.attack = data.attack as number;
+                this._attackedPlayer.stats.defense = data.defense as number;
             }
         }
     }

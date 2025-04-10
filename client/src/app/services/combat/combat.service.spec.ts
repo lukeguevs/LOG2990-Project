@@ -168,16 +168,7 @@ describe('CombatService', () => {
             const callback = socketService.on.calls.argsFor(2)[1] as (data: CombatUpdate) => void;
             callback(mockCombatUpdateData);
 
-            expect(combatService.diceRoll.emit).toHaveBeenCalledWith({
-                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-                defenseRoll: mockCombatUpdateData.diceDefense!,
-                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-                attackRoll: mockCombatUpdateData.diceAttack!,
-                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-                attackingPlayerId: mockCombatUpdateData?.gameState?.combat?.attacker!,
-                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-                defendingPlayerId: mockCombatUpdateData?.gameState?.combat?.defender!,
-            });
+            expect(combatService.diceRoll.emit).toHaveBeenCalledWith(mockCombatUpdateData);
         });
 
         it('should emit choicePopUp when current player is the starting player', () => {
