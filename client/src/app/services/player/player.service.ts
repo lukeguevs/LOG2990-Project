@@ -102,11 +102,13 @@ export class PlayerService implements OnDestroy {
     }
 
     removeItemFromInventory(item: Item): void {
-        if (!this.player.inventory) {
+        if (!this.player.inventory || !item) {
             return;
         }
         const inventory = this.player.inventory as Item[];
-        this.player.inventory = inventory.filter((itemToCheck) => itemToCheck.id !== item.id);
+        this.player.inventory = inventory.filter((itemToCheck) => {
+            return itemToCheck.id !== item.id;
+        });
         this.updateInventory(this.player.inventory);
     }
 

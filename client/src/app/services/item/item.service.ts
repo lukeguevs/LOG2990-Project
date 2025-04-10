@@ -82,7 +82,7 @@ export class ItemService implements OnDestroy {
             item,
             inventory: playerInventory,
         });
-        if (item.id.includes(ItemTypes.Flag)) {
+        if (item && item.id.includes(ItemTypes.Flag)) {
             this.socketService.sendMessage(CTFEvents.FlagDropped, { roomId: this.playerService.roomId });
         }
     }
@@ -98,9 +98,9 @@ export class ItemService implements OnDestroy {
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemUpdate, (data) => {
             for (const row of grid.board) {
                 for (const cell of row) {
-                    if (cell.player && cell.player?.id === data.playerId) {
-                        cell.item.name = data.item?.id as string;
-                        cell.item.description = data.item?.tooltip as string;
+                    if (data.item && cell.player && cell.player?.id === data.playerId) {
+                        cell.item.name = data.item.id as string;
+                        cell.item.description = data.item.tooltip as string;
                         return;
                     }
                 }
