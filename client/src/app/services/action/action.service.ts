@@ -82,12 +82,12 @@ export class ActionService implements OnDestroy {
         return this._isAction;
     }
 
-    isSpecificPlayerAdjacent(rowIndex: number, colIndex: number, playerId: string, grid: Grid): boolean {
+    isSpecificPlayerAdjacent(position: Position, playerId: string, grid: Grid): boolean {
         const adjacentPositions = [
-            { x: rowIndex - 1, y: colIndex },
-            { x: rowIndex + 1, y: colIndex },
-            { x: rowIndex, y: colIndex - 1 },
-            { x: rowIndex, y: colIndex + 1 },
+            { x: position.x - 1, y: position.y },
+            { x: position.x + 1, y: position.y },
+            { x: position.x, y: position.y - 1 },
+            { x: position.x, y: position.y + 1 },
         ];
         for (const pos of adjacentPositions) {
             if (this.isValidPosition(pos, grid)) {

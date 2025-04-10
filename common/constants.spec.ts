@@ -1,5 +1,5 @@
 import { MAX_ESCAPE_ATTEMPTS, MAX_PLAYER } from './constants';
-import { Directions, ItemId, TileTypes } from './enums';
+import { Directions, ItemId, ItemTypes, TileTypes } from './enums';
 import { BoardCell, Combat, CombatUpdate, Item, Player, RoomData, Stats, ToggleDoor } from './interfaces';
 import { createItem } from './shared-utils';
 import { Game } from './types';
@@ -427,6 +427,16 @@ export const TOGGLE_DOOR_DATA: ToggleDoor = {
         isOpened: true,
         roomId: '123',
     };
+export const MOCK_BOARD_ITEM = [
+            [
+                { item: { name: '', description: '' }, player: { ...MOCK_PLAYERS[0] }, tile: TileTypes.Default },
+                { item: { name: ItemTypes.StartingPoint + '1', description: 'start' }, tile: TileTypes.Default },
+            ],
+            [
+                { item: { name: ItemTypes.Item, description: 'normal' }, tile: TileTypes.Default },
+                { item: { name: ItemTypes.Flag + '1', description: 'flag' }, tile: TileTypes.Default },
+            ],
+        ];
 
 export const POTION_ITEM: Item = {
     id: ItemId.Item1,
