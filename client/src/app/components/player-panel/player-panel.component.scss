@@ -128,6 +128,7 @@ h3 {
 
 .stats-container {
     margin-top: 1vmin;
+    max-height: 20vmin;
 }
 
 ul {
@@ -159,7 +160,7 @@ ul li:last-child {
     display: flex;
     align-items: center;
     width: 100%;
-    gap: 5vmin;
+    gap: 1vmin;
 }
 
 .stat-item {
