@@ -25,7 +25,7 @@ import { DebugService } from '@app/services/debug-service/debug-service.service'
 import { ActionService } from '@app/services/action/action.service';
 import { InventoryPopUpComponent } from '@app/components/inventory-popup/inventory-popup.component';
 
-fdescribe('ActiveGamePageComponent', () => {
+describe('ActiveGamePageComponent', () => {
     let component: ActiveGamePageComponent;
     let fixture: ComponentFixture<ActiveGamePageComponent>;
 
