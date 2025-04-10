@@ -106,6 +106,7 @@
 }
 
 .tile.is-door {
+    z-index: 1000;
     cursor: pointer;
     animation: flickerShadow 1s infinite;
 }
