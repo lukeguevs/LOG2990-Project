@@ -52,6 +52,7 @@ export interface Combat {
 export interface GameState {
     players: Player[];
     combat?: Combat;
+    isEscape?: boolean;
 }
 
 export interface RoomData {
@@ -262,7 +263,9 @@ export interface CombatUpdate extends SocketPayload {
     damage?: number;
     diceAttack?: number;
     diceDefense?: number;
-    finalDice?: FinalDice
+    finalDice?: FinalDice;
+    defense?: number;
+    attack?:number;
 }
 
 export interface FinalDice {

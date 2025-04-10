@@ -64,7 +64,7 @@ export class StartGameService {
         const placedItems: ItemId[] = [];
         for (const row of board) {
             for (const cell of row) {
-                if (cell.item?.name && !cell.item.description.includes(ItemCategory.Random)) {
+                if (cell.item.name !== '' && !cell.item.description.includes(ItemCategory.Random)) {
                     placedItems.push(cell.item.name as ItemId);
                 }
             }
@@ -76,16 +76,17 @@ export class StartGameService {
     private placeRandomItems(board: BoardCell[][]): void {
         const availableItemIds = this.getAvailableItemIds(board);
         const shuffledIds = shuffleArray(availableItemIds);
-        if (shuffledIds.length === 0) return;
         let itemIndex = 0;
-        for (const row of board) {
-            for (const cell of row) {
-                if (cell.item?.description.includes(ItemCategory.Random)) {
-                    cell.item.name = shuffledIds[itemIndex];
-                    cell.item.description = this.getTooltipById(shuffledIds[itemIndex]);
-                    itemIndex++;
+        if (shuffledIds.length !== 0) {
+            for (const row of board) {
+                for (const cell of row) {
+                    if (cell.item.description.includes(ItemCategory.Random)) {
+                        cell.item.name = shuffledIds[itemIndex];
+                        cell.item.description = this.getTooltipById(shuffledIds[itemIndex]);
+                        itemIndex++;
 
-                    if (itemIndex >= shuffledIds.length) return;
+                        if (itemIndex >= shuffledIds.length) return;
+                    }
                 }
             }
         }

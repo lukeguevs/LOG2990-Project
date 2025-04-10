@@ -4,6 +4,8 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AlertService } from '@app/services/alert/alert.service';
 import { SocketService } from '@app/services/socket/socket.service';
+import { MAX_INVENTORY_SIZE } from '@common/constants';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4, MOCK_PLAYERS } from '@common/constants.spec';
 import { VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { HttpMessage } from '@common/http-message';
@@ -11,8 +13,6 @@ import { Item, RoomData, SocketResponse } from '@common/interfaces';
 import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
-import { MAX_PLAYERS_2, MAX_PLAYERS_4, MOCK_PLAYERS } from '@common/constants.spec';
-import { MAX_INVENTORY_SIZE } from '@common/constants';
 
 describe('PlayerService', () => {
     let service: PlayerService;
@@ -399,6 +399,7 @@ describe('PlayerService', () => {
             service.addItemToInventory(testItem1);
 
             expect(service.player.inventory).toBeDefined();
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             expect(service.player.inventory!.length).toBe(1);
             expect(service.player.inventory?.[0]).toEqual(jasmine.objectContaining(testItem1));
         });
@@ -419,6 +420,7 @@ describe('PlayerService', () => {
             service.addItemToInventory(testItem2);
 
             expect(service.player.inventory).toEqual(initialInventory);
+            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
             expect(service.player.inventory!.length).toBe(2);
         });
     });

@@ -119,7 +119,6 @@ describe('ActiveGamePageComponent', () => {
         fixture = TestBed.createComponent(ActiveGamePageComponent);
         component = fixture.componentInstance;
 
-        // Mock VsPopUpComponent
         const mockVsPopUp = jasmine.createSpyObj('VsPopUpComponent', ['initiateFight', 'endFight']);
         component['vsPopUpComponent'] = mockVsPopUp as VsPopUpComponent;
 

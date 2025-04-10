@@ -20,9 +20,9 @@ export class CardsComponent implements OnInit, OnDestroy {
     @Input() gameData!: Game;
     @Output() gameUpdated = new EventEmitter<void>();
 
-    gameModeImage: string;
     playersIcon: string = 'assets/players.png';
     cardBackGround: string = 'assets/creation_cards_back_ground.png';
+    private _gameModeImage: string;
     private _maxPlayers: number;
     private destroy$ = new Subject<void>();
 
@@ -36,12 +36,15 @@ export class CardsComponent implements OnInit, OnDestroy {
     get maxPlayers(): number {
         return this._maxPlayers;
     }
+    get gameModeImage(): string {
+        return this._gameModeImage;
+    }
     set maxPlayers(value: number) {
         this._maxPlayers = value;
     }
 
     ngOnInit(): void {
-        this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
+        this._gameModeImage = this.getGameModeImage(this.gameData.gameMode);
         this.maxPlayers = this.getMaxPlayers(this.gameData.gridSize);
     }
     ngOnDestroy() {

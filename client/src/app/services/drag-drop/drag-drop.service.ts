@@ -7,29 +7,19 @@ import { BoardCell } from '@common/interfaces';
     providedIn: 'root',
 })
 export class DragDropService {
-    isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-    isDragging$ = this.isDragging.asObservable();
+    private isDragging: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+    private _isDragging$ = this.isDragging.asObservable();
     private itemCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
     private startCounter: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
+    get isDragging$() {
+        return this._isDragging$;
+    }
     getIsDragging() {
         return this.isDragging.value;
     }
-
     setIsDragging(isDragging: boolean): void {
         this.isDragging.next(isDragging);
-    }
-    incrementItemCounter(): void {
-        this.itemCounter.next(this.itemCounter.value + 1);
-    }
-    decrementItemCounter(): void {
-        this.itemCounter.next(this.itemCounter.value - 1);
-    }
-    incrementStartCounter(): void {
-        this.startCounter.next(this.startCounter.value + 1);
-    }
-    decrementStartCounter(): void {
-        this.startCounter.next(this.startCounter.value - 1);
     }
     incrementObject(item: HTMLElement): void {
         if (item.id.includes(ItemId.ItemStartingPoint)) {
@@ -139,5 +129,17 @@ export class DragDropService {
             }
             return newId + suffix;
         } else return id;
+    }
+    incrementItemCounter(): void {
+        this.itemCounter.next(this.itemCounter.value + 1);
+    }
+    incrementStartCounter(): void {
+        this.startCounter.next(this.startCounter.value + 1);
+    }
+    private decrementItemCounter(): void {
+        this.itemCounter.next(this.itemCounter.value - 1);
+    }
+    private decrementStartCounter(): void {
+        this.startCounter.next(this.startCounter.value - 1);
     }
 }
