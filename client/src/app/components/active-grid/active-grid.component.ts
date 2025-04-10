@@ -130,7 +130,8 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     getAdjacentPlayers(rowIndex: number, colIndex: number) {
-        return this.actionService.isSpecificPlayerAdjacent(rowIndex, colIndex, this.playerService.player.id, this._grid);
+        const position: Position = { x: rowIndex, y: colIndex };
+        return this.actionService.isSpecificPlayerAdjacent(position, this.playerService.player.id, this._grid);
     }
 
     isDefined() {

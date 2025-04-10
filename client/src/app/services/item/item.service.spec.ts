@@ -24,7 +24,7 @@ import { createItem } from '@common/shared-utils';
 import { Position } from '@common/types';
 import { ItemService } from './item.service';
 /* eslint-disable max-lines */
-fdescribe('ItemService', () => {
+describe('ItemService', () => {
     let service: ItemService;
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockSocketService: jasmine.SpyObj<SocketService>;
@@ -207,7 +207,7 @@ fdescribe('ItemService', () => {
             const position = { x: 1, y: 0 } as Position;
             mockPlayerService.canAddToInventory.and.returnValue(false);
             const emitSpy = spyOn(service['_inventoryPopUp'], 'emit');
-            mockGrid.board[1][0].item = { name: ItemTypes.ITEM, description: 'normal' } as ItemCell;
+            mockGrid.board[1][0].item = { name: ItemTypes.Item, description: 'normal' } as ItemCell;
 
             service.pickUpItem(position, mockGrid);
 
@@ -217,7 +217,7 @@ fdescribe('ItemService', () => {
 
     describe('itemSwapped', () => {
         it('should send item swap message and flag event when item is flag', () => {
-            const flagItem = { id: ItemTypes.FLAG + '1' } as Item;
+            const flagItem = { id: ItemTypes.Flag + '1' } as Item;
             service.itemSwapped(flagItem, []);
             expect(mockSocketService.sendMessage).toHaveBeenCalledWith(ActiveGameEvents.ItemSwapped, jasmine.any(Object));
             expect(mockSocketService.sendMessage).toHaveBeenCalledWith(CTFEvents.FlagDropped, { roomId: 'room1' });
@@ -307,7 +307,7 @@ fdescribe('ItemService', () => {
 
         it('should handle combat defeat for current player', () => {
             const combatData: CombatUpdate = {
-                message: CombatResults.ATTACK_DEFEATED,
+                message: CombatResults.AttackDefeated,
                 gameState: mockGameState,
                 roomId: '123',
             };
@@ -324,7 +324,7 @@ fdescribe('ItemService', () => {
         });
 
         it('should not process if not ATTACK_DEFEATED', () => {
-            const combatData: CombatUpdate = { roomId: '123', message: CombatResults.ATTACK_SUCCESSFUL, gameState: mockGameState };
+            const combatData: CombatUpdate = { roomId: '123', message: CombatResults.AttackNotDefeated, gameState: mockGameState };
             combatCallback(combatData);
             expect(mockSocketService.sendMessage).not.toHaveBeenCalled();
         });
@@ -425,11 +425,11 @@ fdescribe('ItemService', () => {
     });
     describe('getItemId', () => {
         it('should return ITEM_7 when id contains ITEM_7', () => {
-            expect(service.getItemId('prefix-item-7-suffix')).toBe(ItemId.ITEM_7);
+            expect(service.getItemId('prefix-item-7-suffix')).toBe(ItemId.Item7);
         });
 
         it('should return ITEM_STARTING_POINT_RED when id contains it', () => {
-            expect(service.getItemId('some-item-StartingPoint-red-thing')).toBe(ItemId.ITEM_STARTING_POINT_RED);
+            expect(service.getItemId('some-item-StartingPoint-red-thing')).toBe(ItemId.ItemStartingPoint);
         });
 
         it('should return original id when no special cases match', () => {
@@ -472,16 +472,16 @@ fdescribe('ItemService', () => {
 
             mockInventory = [
                 createItem('item-1-Potion' as ItemId, 'super') as Item,
-                { id: ItemTypes.FLAG + '1', tooltip: 'Flag tooltip', image: '' } as Item,
+                { id: ItemTypes.Flag + '1', tooltip: 'Flag tooltip', image: '' } as Item,
             ];
             mockGrid.board = [
                 [
-                    { item: { name: '', description: '' }, tile: TileTypes.DEFAULT },
-                    { item: { name: '', description: '' }, tile: TileTypes.DEFAULT },
+                    { item: { name: '', description: '' }, tile: TileTypes.Default },
+                    { item: { name: '', description: '' }, tile: TileTypes.Default },
                 ],
                 [
-                    { item: { name: '', description: '' }, tile: TileTypes.DEFAULT },
-                    { item: { name: '', description: '' }, tile: TileTypes.DEFAULT },
+                    { item: { name: '', description: '' }, tile: TileTypes.Default },
+                    { item: { name: '', description: '' }, tile: TileTypes.Default },
                 ],
             ];
         });
@@ -495,7 +495,7 @@ fdescribe('ItemService', () => {
             });
 
             expect(mockGrid.board[1][1].item).toEqual({
-                name: ItemTypes.FLAG + '1',
+                name: ItemTypes.Flag + '1',
                 description: 'Flag tooltip',
             });
         });

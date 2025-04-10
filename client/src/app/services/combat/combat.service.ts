@@ -16,7 +16,7 @@ export class CombatService implements OnDestroy {
     choicePopUp = new EventEmitter<void>();
     cancelEscapes = new EventEmitter<void>();
     escapeAttemptsUpdated = new EventEmitter<{ playerId: string }>();
-    diceRoll = new EventEmitter<{ defenseRoll: number; attackRoll: number; attackingPlayerId: string; defendingPlayerId: string }>();
+    diceRoll = new EventEmitter<CombatUpdate>();
     private _combatInitiator: Player | undefined = undefined;
     private _attackedPlayer: Player | undefined = undefined;
     private _combatWinner = new BehaviorSubject<string | undefined>(undefined);
@@ -76,12 +76,7 @@ export class CombatService implements OnDestroy {
 
     async onCombatUpdate() {
         this.socketService.on<CombatUpdate>(ActiveGameEvents.CombatUpdate, async (data) => {
-            this.diceRoll.emit({
-                defenseRoll: data.diceDefense as number,
-                attackRoll: data.diceAttack as number,
-                attackingPlayerId: data.gameState?.combat?.attacker as string,
-                defendingPlayerId: data.gameState?.combat?.defender as string,
-            });
+            this.diceRoll.emit(data);
             const startingPlayer = data.gameState?.combat?.turn;
             this._combatUpdateData = data;
 

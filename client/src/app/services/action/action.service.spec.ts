@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
+import { CombatService } from '@app/services/combat/combat.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
@@ -7,9 +8,9 @@ import { GAME_DATA, MOCK_PLAYERS, MOCK_ROOM, TOGGLE_DOOR_DATA } from '@common/co
 import { Actions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Player, ToggleDoor } from '@common/interfaces';
+import { Position } from '@common/types';
 import { BehaviorSubject, of, Subject, Subscription } from 'rxjs';
 import { ActionService } from './action.service';
-import { CombatService } from '@app/services/combat/combat.service';
 
 describe('ActionService', () => {
     let actionService: ActionService;
@@ -75,14 +76,14 @@ describe('ActionService', () => {
         const grid: Grid = JSON.parse(JSON.stringify(GAME_DATA));
         grid.board[0][1].player = undefined;
         grid.board[0][0].player = mockPlayer;
-        const result = actionService.isSpecificPlayerAdjacent(0, 1, mockPlayer.id, grid);
+        const result = actionService.isSpecificPlayerAdjacent({ x: 0, y: 1 } as Position, mockPlayer.id, grid);
         expect(result).toBeTrue();
     });
 
     it('should return false if a specific player is not adjacent', () => {
         const grid: Grid = JSON.parse(JSON.stringify(GAME_DATA));
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-        const result = actionService.isSpecificPlayerAdjacent(4, 4, 'nonexistent', grid);
+        const result = actionService.isSpecificPlayerAdjacent({ x: 4, y: 4 } as Position, 'nonexistent', grid);
         expect(result).toBeFalse();
     });
 
