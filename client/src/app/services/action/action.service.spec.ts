@@ -387,4 +387,12 @@ describe('ActionService', () => {
             expect(actionService.isCombat).toBeFalse();
         });
     });
+
+    describe('isAdjacent', () => {
+        it('should return true for adjacent positions', () => {
+            const pos1 = { x: 2, y: 2 };
+            expect(actionService.isAdjacent(pos1, { x: 1, y: 2 })).toBeTrue();
+            expect(actionService.isAdjacent(pos1, { x: 3, y: 2 })).toBeTrue();
+        });
+    });
 });
