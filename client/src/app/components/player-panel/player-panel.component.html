@@ -13,7 +13,7 @@
           <div class="inventory-container">
             @for (item of inventory; track item.uniqueId) {
                 <div class="inventory-item">
-                    <img [src]="item.image" [alt]="item.uniqueId" class="inventory-icon" draggable="false"/>
+                    <img alt='inventory-icon' [src]="item.image" [alt]="item.uniqueId" class="inventory-icon" draggable="false"/>
                     <span class="tooltip">{{ item.tooltip }}</span>
                 </div>
             }
