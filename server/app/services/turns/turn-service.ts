@@ -51,11 +51,10 @@ export class TurnService {
         const currentIndex = playerOrder.findIndex((player) => player.id === currentTurn.id);
         const nextIndex = (currentIndex + 1) % playerOrder.length;
         room.currentTurn = playerOrder[nextIndex];
-
         return room.currentTurn;
     }
 
-    handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean {
+    handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean | Player {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room || !room.map) return false;
 
@@ -90,8 +89,9 @@ export class TurnService {
                 return true;
             }
         }
+        let nextTurn: Player;
         if (room.currentTurn?.id === quittingPlayerId) {
-            this.nextTurn(roomId);
+            nextTurn = this.nextTurn(roomId);
         }
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
         server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
@@ -101,6 +101,6 @@ export class TurnService {
             itemInformation: { inventory: quittingPlayer.inventory ?? [], position: quittingPlayer.position },
         });
 
-        return true;
+        return nextTurn ? nextTurn : true;
     }
 }

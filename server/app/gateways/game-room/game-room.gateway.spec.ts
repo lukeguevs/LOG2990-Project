@@ -10,6 +10,7 @@ import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameRoomGateway } from './game-room.gateway';
+import { MOCK_PLAYERS } from '@common/constants.spec';
 
 describe('GameRoomGateway', () => {
     let gateway: GameRoomGateway;
@@ -245,9 +246,11 @@ describe('GameRoomGateway', () => {
         });
 
         it('should handle host leaving the room', () => {
+            const player = MOCK_PLAYERS[0];
+            player.type = VirtualPlayerTypes.Defensive;
             gameRoomService.rooms.set(roomId, room);
             mockTurnService.findRoomFromClient.mockReturnValue(roomId);
-            mockTurnService.handlePlayerQuit.mockReturnValue(true);
+            mockTurnService.handlePlayerQuit.mockReturnValue(player);
             mockDebug.hasHostLeft.mockReturnValue(true);
 
             gateway.handleDisconnect(client);
