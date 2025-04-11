@@ -72,7 +72,7 @@ export class TurnService {
     }
 
     private handleNoMorePlayers(room: RoomData, server: Server, roomId: string) {
-        if (room.players.length <= 1) {
+        if (room.players.length <= 1 || room.players.filter((player) => !player.type).length === 0) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
