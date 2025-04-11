@@ -141,7 +141,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const isGameStarted = this.turnService.handlePlayerQuit(roomId, client.id, this.server);
         const player: PlayerDisconnect = this.gameRoomService.removeClientFromRooms(client);
         if (isGameStarted) {
-            if (!this.debugService.hasHostLeft(roomId)) {
+            if (this.debugService.hasHostLeft(roomId)) {
                 client.broadcast.to(roomId).emit(DebugEvents.ToggleDebug, { isDebug: false });
             }
             if (typeof isGameStarted !== 'boolean' && isGameStarted?.type) {

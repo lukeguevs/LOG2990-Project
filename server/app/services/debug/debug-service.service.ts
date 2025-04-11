@@ -17,9 +17,8 @@ export class DebugService {
             const isHostStillThere = room.players.some((player) => player.isHost);
             if (!isHostStillThere && room.isDebug) {
                 room.isDebug = !room.isDebug;
-                return !isHostStillThere;
+                return true;
             }
-            return isHostStillThere;
         }
         return false;
     }
