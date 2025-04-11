@@ -14,7 +14,7 @@ export class DebugService {
     hasHostLeft(roomId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         if (room) {
-            const isHostStillThere = room.players.find((player) => player.isHost) !== undefined;
+            const isHostStillThere = room.players.some((player) => player.isHost);
             if (!isHostStillThere && room.isDebug) {
                 room.isDebug = !room.isDebug;
                 return !isHostStillThere;

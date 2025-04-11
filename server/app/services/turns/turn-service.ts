@@ -61,9 +61,6 @@ export class TurnService {
         const quittingPlayer = room.players.find((player) => player.id === quittingPlayerId);
         room.disconnectedPlayers.push(quittingPlayer);
 
-        room.players = room.players.filter((player) => player.id !== quittingPlayerId);
-        this.gameRoomService.rooms.set(roomId, room);
-
         const noMorePlayers = this.handleNoMorePlayers(room, server, roomId);
         if (noMorePlayers) return noMorePlayers;
         const combatDisconnect = this.handleCombatDisconnect(server, roomId, room, quittingPlayerId, quittingPlayer);
@@ -93,11 +90,11 @@ export class TurnService {
             if (!(combat.attacker === quittingPlayerId || combat.defender === quittingPlayerId)) {
                 server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
                     playerId: quittingPlayerId,
-                    remainingPlayers: room.players,
+                    remainingPlayers: room.players.filter((player) => player.id !== quittingPlayerId),
                     itemInformation: { inventory: quittingPlayer.inventory, position: quittingPlayer.position },
                 } as GameDisconnect);
-                return winningPlayer.id === room.currentTurn?.id ? winningPlayer : true;
-            }
+                return true;
+            } else if (winningPlayer.type) this.nextTurn(roomId);
         }
     }
     private handleDisconnectEnd(room: RoomData, server: Server, roomId: string, quittingPlayerId: string, quittingPlayer: Player) {
@@ -113,7 +110,7 @@ export class TurnService {
         server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
             roomId,
             playerId: quittingPlayerId,
-            remainingPlayers: room.players,
+            remainingPlayers: room.players.filter((player) => player.id !== quittingPlayerId),
             itemInformation: { inventory: quittingPlayer.inventory ?? [], position: quittingPlayer.position },
         });
 
