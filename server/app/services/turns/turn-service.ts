@@ -60,7 +60,10 @@ export class TurnService {
 
         const quittingPlayer = room.players.find((player) => player.id === quittingPlayerId);
         room.disconnectedPlayers.push(quittingPlayer);
-
+        if (room.flagHolderId === quittingPlayerId) {
+            room.flagHolderId = undefined;
+            server.to(roomId).emit(CTFEvents.FlagDropped);
+        }
         const noMorePlayers = this.handleNoMorePlayers(room, server, roomId);
         if (noMorePlayers) return noMorePlayers;
         const combatDisconnect = this.handleCombatDisconnect(server, roomId, room, quittingPlayerId, quittingPlayer);
@@ -101,10 +104,6 @@ export class TurnService {
         let nextTurn: Player;
         if (room.currentTurn?.id === quittingPlayerId) {
             nextTurn = this.nextTurn(roomId);
-        }
-        if (room.flagHolderId === room.currentTurn?.id) {
-            room.flagHolderId = undefined;
-            server.to(roomId).emit(CTFEvents.FlagDropped);
         }
         server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
         server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
