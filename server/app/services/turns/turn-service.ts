@@ -72,7 +72,7 @@ export class TurnService {
     }
 
     private handleNoMorePlayers(room: RoomData, server: Server, roomId: string) {
-        if (room.players.length <= 1) {
+        if (room.players.length <= 1 || room.players.filter((player) => !player.type).length === 0) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
@@ -96,13 +96,13 @@ export class TurnService {
                     remainingPlayers: room.players,
                     itemInformation: { inventory: quittingPlayer.inventory, position: quittingPlayer.position },
                 } as GameDisconnect);
-                return winningPlayer;
+                return winningPlayer.id === room.currentTurn?.id ? winningPlayer : true;
             }
         }
     }
     private handleDisconnectEnd(room: RoomData, server: Server, roomId: string, quittingPlayerId: string, quittingPlayer: Player) {
         let nextTurn: Player;
-        if (room.currentTurn?.id === quittingPlayerId || room.currentTurn?.type) {
+        if (room.currentTurn?.id === quittingPlayerId) {
             nextTurn = this.nextTurn(roomId);
         }
         if (room.flagHolderId === room.currentTurn?.id) {

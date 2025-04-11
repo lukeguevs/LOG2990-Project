@@ -55,18 +55,20 @@ export class VirtualPlayerService implements OnModuleInit {
     combatAnswer(virtualPlayer: Player, roomId: string) {
         setTimeout(
             async () => {
-                if (this.shouldEscape(virtualPlayer)) {
-                    this.gameLogicGateway.handleCombatAction({
-                        playerId: virtualPlayer.id,
-                        action: Actions.Escape,
-                        roomId,
-                    });
-                } else {
-                    this.gameLogicGateway.handleCombatAction({
-                        playerId: virtualPlayer.id,
-                        action: Actions.Attack,
-                        roomId,
-                    });
+                if (virtualPlayer) {
+                    if (this.shouldEscape(virtualPlayer)) {
+                        this.gameLogicGateway.handleCombatAction({
+                            playerId: virtualPlayer.id,
+                            action: Actions.Escape,
+                            roomId,
+                        });
+                    } else {
+                        this.gameLogicGateway.handleCombatAction({
+                            playerId: virtualPlayer.id,
+                            action: Actions.Attack,
+                            roomId,
+                        });
+                    }
                 }
             },
             ATTACK_DECISION_TIME * Math.random() + ATTACK_BASE_TIME,
