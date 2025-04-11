@@ -2,7 +2,7 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { TimerService } from '@app/services/time/time.service';
 import { RANDOMIZER } from '@common/constants';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { GameDisconnect, Player } from '@common/interfaces';
+import { GameDisconnect, Player, RoomData } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 @Injectable()
@@ -64,6 +64,14 @@ export class TurnService {
         room.players = room.players.filter((player) => player.id !== quittingPlayerId);
         this.gameRoomService.rooms.set(roomId, room);
 
+        const noMorePlayers = this.handleNoMorePlayers(room, server, roomId);
+        if (noMorePlayers) return noMorePlayers;
+        const combatDisconnect = this.handleCombatDisconnect(server, roomId, room, quittingPlayerId, quittingPlayer);
+        if (combatDisconnect) return combatDisconnect;
+        return this.handleDisconnectEnd(room, server, roomId, quittingPlayerId, quittingPlayer);
+    }
+
+    private handleNoMorePlayers(room: RoomData, server: Server, roomId: string) {
         if (room.players.length <= 1) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
@@ -72,6 +80,8 @@ export class TurnService {
             this.timeService.stopTimer({ roomId });
             return true;
         }
+    }
+    private handleCombatDisconnect(server: Server, roomId: string, room: RoomData, quittingPlayerId: string, quittingPlayer: Player) {
         if (room.gameState && room.gameState.combat) {
             const combat = room.gameState.combat;
             const winnerId = combat.attacker === quittingPlayerId ? combat.defender : combat.attacker;
@@ -83,12 +93,14 @@ export class TurnService {
             if (!(combat.attacker === quittingPlayerId || combat.defender === quittingPlayerId)) {
                 server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
                     playerId: quittingPlayerId,
-                    players: room.players,
+                    remainingPlayers: room.players,
                     itemInformation: { inventory: quittingPlayer.inventory, position: quittingPlayer.position },
                 } as GameDisconnect);
-                return true;
+                return winningPlayer;
             }
         }
+    }
+    private handleDisconnectEnd(room: RoomData, server: Server, roomId: string, quittingPlayerId: string, quittingPlayer: Player) {
         let nextTurn: Player;
         if (room.currentTurn?.id === quittingPlayerId || room.currentTurn?.type) {
             nextTurn = this.nextTurn(roomId);
@@ -101,7 +113,7 @@ export class TurnService {
         server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
             roomId,
             playerId: quittingPlayerId,
-            players: room.players,
+            remainingPlayers: room.players,
             itemInformation: { inventory: quittingPlayer.inventory ?? [], position: quittingPlayer.position },
         });
 
