@@ -119,13 +119,13 @@ export class GameRoomService {
             room.selectedAvatars.set(client, payload.nextAvatar);
         }
     }
-    removeClientFromRooms(client: Socket): PlayerDisconnect {
+    removeClientFromRooms(client: Socket, isGameStarted: boolean): PlayerDisconnect {
         for (const [roomId, room] of this._rooms.entries()) {
             const index = room.players.findIndex((player) => player.id === client.id);
             const hadAvatar = room.selectedAvatars.delete(client.id);
             if (index !== -1) {
                 const removedPlayer = room.players.splice(index, 1)[0];
-                if (room.players.length === 0 || removedPlayer.isHost) {
+                if (room.players.length === 0 || (removedPlayer.isHost && !isGameStarted)) {
                     this._rooms.delete(roomId);
                     return { isHost: true, roomId };
                 } else {
