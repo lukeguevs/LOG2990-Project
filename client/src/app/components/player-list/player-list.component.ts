@@ -1,14 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CombatService } from '@app/services/combat/combat.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { VirtualPlayerTypes } from '@common/enums';
+import { CTFEvents } from '@common/gateway-events';
 import { FlagHolderPayload, Player } from '@common/interfaces';
 import { Subscription } from 'rxjs';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { SocketService } from '@app/services/socket/socket.service';
-import { CTFEvents } from '@common/gateway-events';
-import { VirtualPlayerTypes } from '@common/enums';
 
 @Component({
     selector: 'app-player-list',
@@ -75,13 +75,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
         return '---';
     }
 
-    private trackPlayerChanges(): void {
-        this.socketService.on<FlagHolderPayload>(CTFEvents.FlagTaken, (data) => {
-            this._flagHolderId = data.flagHolder.id;
-        });
-        this.socketService.on(CTFEvents.FlagDropped, () => {
-            this._flagHolderId = undefined;
-        });
+    private trackCurrentTurn(){
         this._subscription.add(
             this.turnService.getCurrentTurn().subscribe({
                 next: (player) => {
@@ -89,15 +83,9 @@ export class PlayerListComponent implements OnDestroy, OnInit {
                 },
             }),
         );
-        this._subscription.add(
-            this.playerService.getPlayers().subscribe({
-                next: (staticPlayers) => {
-                    if (this._staticPlayers.length === 0) {
-                        this._staticPlayers = [...staticPlayers];
-                    }
-                },
-            }),
-        );
+    }
+
+    private trackGameUpdates(){
         this._subscription.add(
             this.turnService.getQuittingPlayerId().subscribe((playerId) => {
                 const player = this._staticPlayers.find((playerToFind) => playerToFind.id === playerId);
@@ -116,5 +104,32 @@ export class PlayerListComponent implements OnDestroy, OnInit {
                 }
             }),
         );
+    }
+
+    private trackPlayers(){
+        this._subscription.add(
+            this.playerService.getPlayers().subscribe({
+                next: (staticPlayers) => {
+                    if (this._staticPlayers.length === 0) {
+                        this._staticPlayers = [...staticPlayers];
+                    }
+                },
+            }),
+        );
+    }
+
+    private trackPlayerChanges(): void {
+        this.socketService.on<FlagHolderPayload>(CTFEvents.FlagTaken, (data) => {
+            this._flagHolderId = data.flagHolder.id;
+        });
+        this.socketService.on(CTFEvents.FlagDropped, () => {
+            this._flagHolderId = undefined;
+        });
+        this.trackCurrentTurn();
+        this.trackPlayers();
+        this.trackGameUpdates();
+
+
+ 
     }
 }
