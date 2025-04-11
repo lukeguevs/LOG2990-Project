@@ -110,7 +110,7 @@ export class PlayerMovementService {
         const reachableTiles: Position[] = [];
         const allPaths: Path[] = [];
 
-        if (!grid || !speed || !player.position) {
+        if (!grid || typeof speed !== 'number' || !player.position) {
             return { reachableTiles: [] };
         }
         if (!this.isPlayerValid(player)) {
@@ -179,9 +179,7 @@ export class PlayerMovementService {
 
             const neighborTileCost = this.getNeighborTileCost(grid, neighbor);
             const newCost = this.calculateNewCost(cost, neighborTileCost);
-
             if (this.isCostExceedsSpeed(newCost, speed)) continue;
-
             const costKey = this.getCostKey(neighbor);
             const newTurns = this.calculateTurns(turns, lastDirection, neighbor.direction);
 
