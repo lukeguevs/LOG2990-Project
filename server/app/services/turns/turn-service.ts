@@ -59,6 +59,7 @@ export class TurnService {
         if (!room || !room.map) return false;
         const currentTurn = room.currentTurn;
         const playerOrder = room.players;
+        if (!currentTurn) return;
         this.currentTurnIndex = playerOrder.findIndex((player) => player.id === currentTurn.id);
 
         const quittingPlayer = room.players.find((player) => player.id === quittingPlayerId);
