@@ -44,11 +44,11 @@
                 matTooltipClass="custom-tooltip"
         >Ajouter joueur virtuel</button>
         @if (isVirtualPlayerTypeVisible) {
-            <div class="type-prompt game-text">
+            <div class="type-prompt game-text" (click)="$event.stopPropagation()" *ngIf="isVirtualPlayerTypeVisible">
                 <p>Choisissez un type du joueur virtuel</p>
                 <div class="type-prompt-buttons">
-                    <button class="aggressive-button game-text" (click)="onChooseVirtualPlayerType('Aggressif')">Aggressif</button>
-                    <button class="defensive-button game-text" (click)="onChooseVirtualPlayerType('Défensif')">Défensif</button>
+                    <button class="aggressive-button game-text" (click)="onChooseVirtualPlayerType('Aggressif'); $event.stopPropagation()">Aggressif</button>
+                    <button class="defensive-button game-text" (click)="onChooseVirtualPlayerType('Défensif'); $event.stopPropagation()">Défensif</button>
                 </div>
             </div>}
     </div>}
