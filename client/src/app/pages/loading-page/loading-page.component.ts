@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { PlayerService } from '@app/services/player/player.service';
@@ -76,7 +76,19 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
         this.isVirtualPlayerTypeVisible = this.isLoading ? this.isVirtualPlayerTypeVisible : false;
     }
 
-    addVirtualPlayer(): void {
+    @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent): void {
+        const clickedInsideDropdown = 
+        event.target instanceof HTMLElement && 
+        (event.target.closest('.type-prompt') || event.target.closest('.add-player'));
+
+        if (!clickedInsideDropdown) {
+            this.isVirtualPlayerTypeVisible = false;
+        }
+    }
+
+    addVirtualPlayer(event?: MouseEvent): void {
+        if (event) event.stopPropagation();
         this.isVirtualPlayerTypeVisible = !this.isVirtualPlayerTypeVisible;
     }
 
