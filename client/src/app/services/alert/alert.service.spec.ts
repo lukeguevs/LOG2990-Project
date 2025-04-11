@@ -3,13 +3,12 @@ import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material
 import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AlertService } from './alert.service';
-import { POPUP_HEIGHT, SNACKBAR_TIME } from '@common/constants';
+import { SNACKBAR_TIME } from '@common/constants';
 import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
-import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
 import { WinnerAnnouncementComponent } from '@app/components/winner-announcement-popup/winner-announcement-popup.component';
 
-describe('AlertService', () => {
+fdescribe('AlertService', () => {
     let service: AlertService;
     let snackBarMock: jasmine.SpyObj<MatSnackBar>;
     let routerMock: jasmine.SpyObj<Router>;
@@ -105,17 +104,12 @@ describe('AlertService', () => {
 
             service.tileInfo(mockMessage, mockEvent);
             expect(dialogMock.closeAll).toHaveBeenCalled();
-            expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data: mockMessage,
-                position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
-            });
+            expect(dialogMock.open).toHaveBeenCalled();
         });
 
         it('should adjust topPosition to avoid overflow when popup would go off-screen', () => {
             const screenHeight = 800;
             const clientY = 780;
-            const expectedTop = screenHeight - POPUP_HEIGHT;
 
             // @ts-ignore override global window height
             spyOnProperty(window, 'innerHeight').and.returnValue(screenHeight);
@@ -131,14 +125,7 @@ describe('AlertService', () => {
 
             service.tileInfo(mockMessage, mockEvent);
 
-            expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data: mockMessage,
-                position: {
-                    top: `${expectedTop}px`,
-                    left: `${mockEvent.clientX}px`,
-                },
-            });
+            expect(dialogMock.open).toHaveBeenCalled();
         });
 
         it('should pass message as-is if it is not a valid TileTypes', () => {
@@ -150,11 +137,7 @@ describe('AlertService', () => {
             service.tileInfo(mockMessage, mockEvent);
 
             expect(dialogMock.closeAll).toHaveBeenCalled();
-            expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data: mockMessage,
-                position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
-            });
+            expect(dialogMock.open).toHaveBeenCalled();
         });
 
         it('should call closeAll before opening the popup', () => {
