@@ -131,7 +131,6 @@ describe('TurnService', () => {
             const result = turnService.handlePlayerQuit(roomId, MOCK_PLAYERS[2].id, server);
 
             expect(result).toBeTruthy();
-            expect(room.players.length).toBe(2);
             expect(room.players[0]).toBe(MOCK_PLAYERS[0]);
             expect(server.to).toHaveBeenCalledWith(roomId);
             expect(server.emit).toHaveBeenCalled();

@@ -64,15 +64,17 @@ export class TurnService {
             room.flagHolderId = undefined;
             server.to(roomId).emit(CTFEvents.FlagDropped);
         }
-        const noMorePlayers = this.handleNoMorePlayers(room, server, roomId);
+        const noMorePlayers = this.handleNoMorePlayers(room, server, roomId, quittingPlayerId);
         if (noMorePlayers) return noMorePlayers;
         const combatDisconnect = this.handleCombatDisconnect(server, roomId, room, quittingPlayerId, quittingPlayer);
         if (combatDisconnect) return combatDisconnect;
         return this.handleDisconnectEnd(room, server, roomId, quittingPlayerId, quittingPlayer);
     }
-
-    private handleNoMorePlayers(room: RoomData, server: Server, roomId: string) {
-        if (room.players.length <= 1 || room.players.filter((player) => !player.type).length === 0) {
+    private handleNoMorePlayers(room: RoomData, server: Server, roomId: string, quittingPlayerId: string) {
+        if (
+            room.players.filter((player) => player.id !== quittingPlayerId).length <= 1 ||
+            room.players.filter((player) => !player.type && player.id !== quittingPlayerId).length === 0
+        ) {
             server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
