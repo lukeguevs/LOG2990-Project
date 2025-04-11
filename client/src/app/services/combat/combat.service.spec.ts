@@ -337,9 +337,6 @@ describe('CombatService', () => {
             tick();
 
             expect(alertService.announceWinner).toHaveBeenCalledWith('VOUS AVEZ GAGNE LE COMBAT');
-        }));
-
-        it('should cover the catch block by forcing fetchPlayers to reject', fakeAsync(() => {
             fetchPlayersSpy.and.returnValue(Promise.reject(new Error('Mock error')));
             combatService['_combatUpdateData'] = MOCK_COMBAT_UPDATE;
             combatService['_gameRoomPlayers'] = [PLAYER_1, PLAYER_2];
