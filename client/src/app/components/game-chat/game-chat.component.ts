@@ -1,9 +1,9 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ChatService } from '@app/services/chat/chat.service';
+import { DOM_DELAY } from '@common/constants';
 import { Message } from '@common/interfaces';
 import { Subscription } from 'rxjs';
-import { DOM_DELAY } from '@common/constants';
 @Component({
     selector: 'app-game-chat',
     imports: [FormsModule],
@@ -11,11 +11,11 @@ import { DOM_DELAY } from '@common/constants';
     styleUrl: './game-chat.component.scss',
     standalone: true,
 })
-export class GameChatComponent implements OnInit, OnDestroy {
+export class GameChatComponent implements OnInit {
     @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
     messages: Message[] = [];
     messageText: string = '';
-    private _messagesSubscription = new Subscription();
+    messagesSubscription = new Subscription();
 
     constructor(private chatService: ChatService) {}
 
@@ -25,11 +25,6 @@ export class GameChatComponent implements OnInit, OnDestroy {
             this.scrollToBottom();
         }, DOM_DELAY);
         this.messagesListener();
-    }
-
-    ngOnDestroy(): void {
-        this.chatService.ngOnDestroy();
-        this._messagesSubscription.unsubscribe();
     }
 
     isMyMessage(message: Message) {
@@ -52,7 +47,7 @@ export class GameChatComponent implements OnInit, OnDestroy {
         }
     }
     private messagesListener() {
-        this._messagesSubscription = this.chatService.messages.subscribe((messages) => {
+        this.messagesSubscription = this.chatService.messages.subscribe((messages) => {
             this.messages = messages;
             this.scrollToBottom();
         });

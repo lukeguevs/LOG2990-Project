@@ -33,8 +33,12 @@
 }
 
 .card .game-mode-image {
+    margin-top: 1vmin;
+    margin-left: 2vmin;
     position: absolute;
     height: 5vmin;
+    width: 5vmin;
+    object-fit: cover;
 }
 
 .card #game-mode-Classic {
@@ -45,8 +49,7 @@
 .card #game-mode-CTF {
     top: -0.1vmin;
     left: -1vmin;
-    width: 3vmin;
-    height: 3vmin;
+    width: 7vmin;
 }
 
 .card .max-players {

@@ -12,6 +12,7 @@
         "lint:fix": "eslint -c .eslintrc.json \"./app/**/*.ts\" --format stylish --fix",
         "test": "jest",
         "coverage": "jest --coverage",
+        "coverage:focus": "jest --coverage -t \"BoardController\"",
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand"
     },
     "dependencies": {

@@ -9,6 +9,12 @@ export interface Stats {
     maxSpeed?: number;
     maxLife?: number;
 }
+
+export interface SeekResult {
+    hasActionsLeft: boolean;
+    hasOpenedDoor?: boolean;
+}
+
 export interface Player {
     id: string;
     isHost: boolean;
@@ -18,15 +24,18 @@ export interface Player {
     type?: VirtualPlayerTypes;
     victories?: number;
     position?: Position;
-    lastDirection?: Directions.LEFT | Directions.RIGHT;
+    lastDirection?: Directions.Left | Directions.Right;
     startingPoint?: Position;
     escapeAttempts?: number;
     isIceApplied?: boolean;
+    isReviveUsed?: boolean;
     inventory?: Item[];
+    seekResult?: SeekResult
+    playerStats?: PlayerStats;
 }
 export interface Door {
     DoorState: any;
-    state: DoorState.OPEN | DoorState.CLOSED;
+    state: DoorState.Open | DoorState.Closed;
     position: Position;
 }
 
@@ -43,6 +52,7 @@ export interface Combat {
 export interface GameState {
     players: Player[];
     combat?: Combat;
+    isEscape?: boolean;
 }
 
 export interface RoomData {
@@ -50,12 +60,17 @@ export interface RoomData {
     playerMax: number;
     playerMin: number;
     players: Player[];
-    selectedAvatars: string[];
+    teams?: Player[][];
+    selectedAvatars: Map<string, string>;
     isLocked: boolean;
     isDebug?: boolean;
     currentTurn?: Player;
     gameState?: GameState;
     map?: Grid;
+    startTime?: Date;
+    globalStats?: GlobalStats;
+    disconnectedPlayers?: Player[];
+    flagHolderId?: string;
     messages?: Message[];
     logs?: Log[];
 }
@@ -82,6 +97,7 @@ export interface CreateGameResponse {
 export interface ItemCell {
     name: string;
     description: string;
+    isOffensive?: boolean;
 }
 export interface BoardCell {
     tile: TileTypes;
@@ -204,6 +220,8 @@ export interface Item {
     id: string;
     image: string;
     tooltip: string;
+    selected?: boolean;
+    uniqueId?: string;
 }
 
 export interface Section {
@@ -245,11 +263,21 @@ export interface CombatUpdate extends SocketPayload {
     damage?: number;
     diceAttack?: number;
     diceDefense?: number;
+    finalDice?: FinalDice;
+    defense?: number;
+    attack?:number;
 }
+
+export interface FinalDice {
+    attack: number;
+    defense: number;
+}
+
+
 
 export interface CombatAction {
     playerId: string;
-    action: Actions.ATTACK | Actions.ESCAPE;
+    action: Actions.Attack | Actions.Escape;
     roomId: string;
 }
 
@@ -258,6 +286,7 @@ export interface MovePlayer {
     grid: Grid;
     player: Player;
     path: Path;
+    isRightClick?: boolean;
 }
 
 export interface PlayerNextPosition {
@@ -269,8 +298,15 @@ export interface SelectedAvatars {
 }
 
 export interface GameDisconnect {
+    roomId?:string;
     playerId: string;
+    itemInformation?: ItemInformation;
     remainingPlayers?: Player[];
+}
+
+export interface ItemInformation {
+    inventory: Item[];
+    position: Position;
 }
 
 export interface TurnUpdate {
@@ -282,4 +318,88 @@ export interface ToggleDoor {
     isOpened: boolean;
     player?: Player;
     roomId?: string
+}
+
+export interface PlayerStats {
+    nCombats: number;
+    nEvasions: number;
+    nVictories: number;
+    nDefeats: number;
+    hpLost: number;
+    hpDealt: number;
+    nItemsCollected: number;
+    tilesVisited: Position[];
+    tilesVisitedPercentage: number;
+}
+
+export interface GlobalStats {
+    duration: number;
+    totalTurns: number;
+    tilesVisited: Position[];
+    tilesVisitedPercentage: number;
+    doorsUsed: Position[];
+    doorsUsedPercent: number;
+    flagHolders: string[];
+}
+
+export interface GameStats {
+    players: Player[];
+    globalStats: GlobalStats;
+}
+
+export interface GameData {
+    map: Grid;
+    teams?: Player[][];
+}
+
+export interface Team {
+    players: Player[];
+    isOwnTeam: boolean;
+}
+
+export interface ItemUpdate {
+    roomId?:string;
+    itemPosition?: Position;
+    item?: Item;
+    playerId: string;
+    inventory?: Item[];
+}
+
+export interface ItemsDropped{
+    roomId?:string;
+    inventory: Item[];
+    positions: Position[];
+}
+
+export interface GameData {
+    map: Grid;
+    teams?: Player[][];
+}
+
+export interface Team {
+    players: Player[];
+    isOwnTeam: boolean;
+}
+
+export interface FlagTakenPayload extends SocketPayload {
+    roomId: string;
+    flagHolderId: string;
+}
+
+export interface FlagHolderPayload {
+    flagHolder: Player;
+}
+
+export interface FlagCapturedPayload {
+    winningTeam: Player[];
+}
+
+export interface NoMorePlayerPayload {
+    player: Player;
+}
+
+
+export interface AvatarUpdate extends SocketPayload {
+    roomId: string;
+    nextAvatar?: string;
 }

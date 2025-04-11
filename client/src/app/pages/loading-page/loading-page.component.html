@@ -8,7 +8,7 @@
     </div>
 
     <div class="lobby">
-        <h3 class="game-text">Players
+        <h3 class="game-text">Joueurs
             <span [ngClass]="{
             'below-min-players': players.length < minPlayers,
             'above-min-players': players.length >= minPlayers}">
@@ -37,14 +37,17 @@
     @if (isHost()) {
     <div class="right-actions">
         <button class="button add-player"
-            (click)="addVirtualPlayer()"
-            [disabled]="isLocked || true"
+                (click)="addVirtualPlayer()"
+                [disabled]="isLocked"
+                [matTooltip]="getVirtualPlayerText()"
+                [matTooltipDisabled]="!isLocked"
+                matTooltipClass="custom-tooltip"
         >Ajouter joueur virtuel</button>
         @if (isVirtualPlayerTypeVisible) {
             <div class="type-prompt game-text">
                 <p>Choisissez un type du joueur virtuel</p>
                 <div class="type-prompt-buttons">
-                    <button class="agressive-button game-text" (click)="onChooseVirtualPlayerType('Aggressif')">Aggressif</button>
+                    <button class="aggressive-button game-text" (click)="onChooseVirtualPlayerType('Aggressif')">Aggressif</button>
                     <button class="defensive-button game-text" (click)="onChooseVirtualPlayerType('Défensif')">Défensif</button>
                 </div>
             </div>}
@@ -53,7 +56,10 @@
         @if (isHost()) {
         <button class="button start-game"
                 (click)="startGame()"
-                [disabled]="players.length < minPlayers || !isLocked"
+                [disabled]="players.length < minPlayers || !isLocked || !canStartGame()"
+                [matTooltip]="getStartText()"
+                matTooltipClass="custom-tooltip"
+                [matTooltipPosition]="'above'"
         >Commencer partie</button>}
         <button class="button leave-game"
                 (click)="leaveGame()"

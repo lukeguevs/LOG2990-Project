@@ -1,3 +1,3 @@
 <ng-container>
-    <p>Mode débug {{ getDebug() }}</p>
+    <p [ngClass]="{'debugOFF': getDebug() === debugState.OFF}">Mode débug {{ getDebug() }}</p>
 </ng-container>

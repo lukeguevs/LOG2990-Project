@@ -2,7 +2,7 @@ import { BoardService } from '@app/services/board/board.service';
 import { AVATARS } from '@common/avatar';
 import { BASE_STAT, DIGIT_MULTIPLIER, HALF_PERCENTAGE, ID_LENGTH, MAX_PLAYER, MAX_STAT, MIN_PLAYER } from '@common/constants';
 import { VirtualPlayerTypes } from '@common/enums';
-import { Player, PlayerDisconnect, RoomData, Stats } from '@common/interfaces';
+import { AvatarUpdate, Player, PlayerDisconnect, RoomData, Stats } from '@common/interfaces';
 import { Position } from '@common/types';
 import { Injectable } from '@nestjs/common';
 import { Socket } from 'socket.io';
@@ -35,7 +35,7 @@ export class GameRoomService {
         const roomId = this.generateUniqueRoomId();
         this._rooms.set(roomId, {
             players: [],
-            selectedAvatars: [],
+            selectedAvatars: new Map<string, string>(),
             mapId: gameId,
             playerMax: MAX_PLAYER.get(size),
             playerMin: MIN_PLAYER,
@@ -48,12 +48,12 @@ export class GameRoomService {
     }
     selectAvatar(roomId: string, player: Player) {
         const room = this._rooms.get(roomId);
-        if (room.selectedAvatars.includes(player.avatar)) return false;
+        if (!this.isAvatarAvailable(room.players, player.avatar)) return false;
         player.victories = 0;
         player.name = this.generateUniqueName(player.name, room);
         player.stats.maxSpeed = player.stats.speed;
         player.stats.maxLife = player.stats.life;
-        room.selectedAvatars.push(player.avatar);
+        room.selectedAvatars.set(player.id, player.avatar);
         room.players.push(player);
 
         if (room.players.length >= room.playerMax) {
@@ -65,10 +65,8 @@ export class GameRoomService {
         const room = this._rooms.get(roomId);
         const playerIndex = room.players.findIndex((playerToKick) => playerToKick.id === playerId);
         if (playerIndex === -1) return false;
-        const avatarIndex = room.selectedAvatars.findIndex((avatar) => avatar === room.players[playerIndex].avatar);
-        if (avatarIndex === -1) return false;
         room.players.splice(playerIndex, 1);
-        room.selectedAvatars.splice(avatarIndex, 1);
+        room.selectedAvatars.delete(playerId);
         room.isLocked = false;
         return true;
     }
@@ -83,9 +81,10 @@ export class GameRoomService {
             type,
             stats: this.generateRandomStats(),
             victories: 0,
+            inventory: [],
         };
         room.players.push(virtualPlayer);
-        room.selectedAvatars.push(virtualPlayer.avatar);
+        room.selectedAvatars.set(virtualPlayer.id, virtualPlayer.avatar);
 
         if (room.players.length === room.playerMax) {
             room.isLocked = true;
@@ -109,17 +108,23 @@ export class GameRoomService {
     removeRoom(roomId: string) {
         this._rooms.delete(roomId);
     }
+    updateAvatar(payload: AvatarUpdate, client: string) {
+        const room = this._rooms.get(payload.roomId);
+        if (room) {
+            room.players.forEach((player) => {
+                if (player.avatar) {
+                    room.selectedAvatars.set(player.id, player.avatar);
+                }
+            });
+            room.selectedAvatars.set(client, payload.nextAvatar);
+        }
+    }
     removeClientFromRooms(client: Socket): PlayerDisconnect {
         for (const [roomId, room] of this._rooms.entries()) {
             const index = room.players.findIndex((player) => player.id === client.id);
+            const hadAvatar = room.selectedAvatars.delete(client.id);
             if (index !== -1) {
                 const removedPlayer = room.players.splice(index, 1)[0];
-                if (removedPlayer.avatar) {
-                    const avatarIndex = room.selectedAvatars.indexOf(removedPlayer.avatar);
-                    if (avatarIndex !== -1) {
-                        room.selectedAvatars.splice(avatarIndex, 1);
-                    }
-                }
                 if (room.players.length === 0 || removedPlayer.isHost) {
                     this._rooms.delete(roomId);
                     return { isHost: true, roomId };
@@ -127,8 +132,14 @@ export class GameRoomService {
                     return { isHost: false, roomId };
                 }
             }
+            if (hadAvatar) {
+                return { isHost: false, roomId };
+            }
         }
         return { isHost: undefined, roomId: undefined };
+    }
+    private isAvatarAvailable(players: Player[], playerAvatar: string): boolean {
+        return !players.some((player) => player.avatar === playerAvatar);
     }
     private generateUniqueRoomId(): string {
         let roomId: string;
@@ -155,7 +166,8 @@ export class GameRoomService {
     }
     private getRandomAvailableAvatar(room: RoomData): string | undefined {
         const allAvatars = AVATARS.map((avatar) => avatar.name);
-        const availableAvatars = allAvatars.filter((avatar) => !room.selectedAvatars.includes(avatar));
+        const usedAvatars = new Set(room.selectedAvatars.values());
+        const availableAvatars = allAvatars.filter((avatar) => !usedAvatars.has(avatar));
 
         const randomIndex = Math.floor(Math.random() * availableAvatars.length);
         return availableAvatars[randomIndex];

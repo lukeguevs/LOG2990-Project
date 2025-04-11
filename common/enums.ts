@@ -1,99 +1,95 @@
 export enum VirtualPlayerTypes {
-    DEFENSIVE = 'Défensif',
-    AGRESSIVE = 'Aggressif',
+    Defensive = 'Défensif',
+    Aggressive = 'Aggressif',
 }
 
 export enum ItemCounts {
-    SMALL_ITEM = 2,
-    MED_ITEM = 4,
-    BIG_ITEM = 6,
+    SmallItem = 2,
+    MediumItem = 4,
+    BigItem = 6,
 }
 export enum StatsType {
-    LIFE = 'life',
-    SPEED = 'speed',
-    ATTACK = 'attack',
-    DEFENSE = 'defense',
+    Life = 'life',
+    Speed = 'speed',
+    Attack = 'attack',
+    Defense = 'defense',
 }
 
 export enum Players {
-    SMALL_MAP = 2,
-    MED_MAP = 4,
-    BIG_MAP = 6,
+    SmallMap = 2,
+    MediumMap = 4,
+    BigMap = 6,
 }
 
 export enum GameSizes {
-    SMALL = 10,
-    MEDIUM = 15,
-    BIG = 20,
+    Small = 10,
+    Medium = 15,
+    Big = 20,
 }
 
 export enum TileTypes {
-    ICE = 'Glace',
-    WATER = 'Eau',
-    DOOR = 'Porte',
-    WALL = 'Mur',
-    OPENED_DOOR = 'PorteOuverte',
-    DEFAULT = 'TuileDeBase',
+    Ice = 'Glace',
+    Water = 'Eau',
+    Door = 'Porte',
+    Wall = 'Mur',
+    OpenedDoor = 'PorteOuverte',
+    Default = 'TuileDeBase',
 }
 
 export enum ItemTypes {
-    STARTING_POINT = 'StartingPoint',
-    FLAG = 'flag',
-    ITEM = 'item',
+    StartingPoint = 'StartingPoint',
+    Flag = 'flag',
+    Item = 'item',
 }
 
 export enum Directions {
-    UP = 'up',
-    DOWN = 'down',
-    LEFT = 'left',
-    RIGHT = 'right',
+    Up = 'up',
+    Down = 'down',
+    Left = 'left',
+    Right = 'right',
 }
 
 export enum GameModes {
     CTF = 'CTF',
-    CLASSIC = 'Classic',
+    Classic = 'Classic',
 }
 
 export enum ItemId {
-    ITEM_1 = 'item-1',
-    ITEM_2 = 'item-2',
-    ITEM_3 = 'item-3',
-    ITEM_4 = 'item-4',
-    ITEM_5 = 'item-5',
-    ITEM_6 = 'item-6',
-    ITEM_7 = 'item-7',
-    ITEM_FLAG = 'item-flag',
-    ITEM_STARTING_POINT_RED = 'item-StartingPoint-red',
+    Item1 = 'item-1-Potion',
+    Item2 = 'item-2-Dague',
+    Item3 = 'item-3-Bouclier',
+    Item4 = 'item-4-Poison',
+    Item5 = 'item-5-Revie',
+    Item6 = 'item-6-Dé',
+    Item7 = 'item-7',
+    ItemFlag = 'item-flag',
+    ItemStartingPoint = 'item-StartingPoint-red',
 }
 
 export enum ItemCategory {
-    ATTRIBUTES = 'Attributs',
-    CONDITIONAL = 'Conditionnel',
-    FUNCTIONING = 'Fonctionnement',
-    RANDOM = 'Item Aléatoire',
-    FLAG = 'Drapeau',
-    STARTING = 'Positions de Départ',
+    Attributes = 'Attributs',
+    Conditional = 'Conditionnel',
+    Functioning = 'Fonctionnement',
+    Random = 'Item Aléatoire',
+    Flag = 'Drapeau',
+    Starting = 'Positions de Départ',
 }
 
 export enum DoorState {
-    OPEN = 'open',
-    CLOSED = 'closed'
+    Open = 'open',
+    Closed = 'closed'
 }
 
 export enum Actions {
-    ATTACK = 'attack',
-    ESCAPE = 'escape',
-    OPEN_DOOR = 'openDoor',
-    CLOSE_DOOR = 'closeDoor',
-    START_COMBAT = 'startCombat'
+    Attack = 'attack',
+    Escape = 'escape',
+    StartCombat = 'startCombat'
 }
 
 export enum CombatResults {
-    ATTACK_DEFEATED = 'attackDefeated',
-    ATTACK_NOT_DEFEATED = 'attackNotDefeated',
-    ESCAPE_SUCCEEDED = 'escapeSucceeded',
-    ESCAPE_FAILED = 'escapeFailed',
-    NO_MORE_ESCAPES = 'noMoreEscapes',
-    COMBAT_STARTED = 'combatStarted',
-    TEST = 'test',
+    AttackDefeated = 'attackDefeated',
+    AttackNotDefeated = 'attackNotDefeated',
+    EscapeSucceeded = 'escapeSucceeded',
+    EscapeFailed = 'escapeFailed',
+    CombatStarted = 'combatStarted',
 }

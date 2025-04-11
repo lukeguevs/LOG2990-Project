@@ -11,9 +11,10 @@ import {
 import { Server, Socket } from 'socket.io';
 import { ActiveGameEvents, DebugEvents, GameRoomEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
+import { AvatarUpdate, KickPayload, PlayerDisconnect, SocketPayload, VirtualPlayerPayload } from '@common/interfaces';
 import { TurnService } from '@app/services/turns/turn-service';
 import { DebugService } from '@app/services/debug/debug-service.service';
+import { VirtualPlayerService } from '@app/services/virtual-player/virtual-player-service/virtual-player.service';
 
 @WebSocketGateway({ cors: true })
 @Injectable()
@@ -26,6 +27,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         private gameRoomService: GameRoomService,
         private turnService: TurnService,
         private debugService: DebugService,
+        private virtualPlayerService: VirtualPlayerService,
     ) {}
     @SubscribeMessage(GameRoomEvents.JoinGame)
     handleJoinGame(client: Socket, payload: SocketPayload): void {
@@ -36,7 +38,10 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         }
     }
     @SubscribeMessage(GameRoomEvents.AvatarUpdate)
-    handleAvatarUpdate(@MessageBody() payload: SocketPayload) {
+    handleAvatarUpdate(client: Socket, payload: AvatarUpdate) {
+        if (payload.nextAvatar) {
+            this.gameRoomService.updateAvatar(payload, client.id);
+        }
         this.broadcastAvatarUpdate(payload.roomId);
     }
     @SubscribeMessage(GameRoomEvents.RoomUpdate)
@@ -82,7 +87,35 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
             const room = this.gameRoomService.rooms.get(payload.roomId);
 
             if (room && room.players.length > 0) {
+                room.startTime = new Date();
+                room.disconnectedPlayers = [];
+                room.globalStats = {
+                    duration: 0,
+                    totalTurns: 1,
+                    tilesVisited: [],
+                    tilesVisitedPercentage: 0,
+                    doorsUsed: [],
+                    doorsUsedPercent: 0,
+                    flagHolders: [],
+                };
+                room.players.forEach((playerToCheck) => {
+                    playerToCheck.playerStats = {
+                        nCombats: 0,
+                        nEvasions: 0,
+                        nVictories: 0,
+                        nDefeats: 0,
+                        hpLost: 0,
+                        hpDealt: 0,
+                        nItemsCollected: 0,
+                        tilesVisited: [],
+                        tilesVisitedPercentage: 0,
+                    };
+                });
+
                 const player = this.turnService.setFirstTurn(payload.roomId, room.players);
+                if (player && player.type) {
+                    this.virtualPlayerService.turnAction(payload.roomId, player);
+                }
 
                 this.server.to(payload.roomId).emit(GameRoomEvents.StartGame);
                 this.server.to(payload.roomId).emit(ActiveGameEvents.TurnUpdate, { player });
@@ -109,6 +142,9 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const player: PlayerDisconnect = this.gameRoomService.removeClientFromRooms(client);
         if (isGameStarted && this.debugService.hasHostLeft(roomId)) {
             client.broadcast.to(roomId).emit(DebugEvents.ToggleDebug, { isDebug: false });
+            if (typeof isGameStarted !== 'boolean' && isGameStarted?.type) {
+                this.virtualPlayerService.turnAction(roomId, isGameStarted);
+            }
         } else if (player.roomId) {
             if (player.isHost) {
                 client.broadcast.to(player.roomId).emit(GameRoomEvents.KickUpdate, { message: "L'hôte a quitté la partie" });
@@ -134,7 +170,7 @@ export class GameRoomGateway implements OnGatewayConnection, OnGatewayDisconnect
         const room = this.gameRoomService.rooms.get(roomId);
         if (room) {
             this.server.to(roomId).emit(GameRoomEvents.AvatarUpdate, {
-                selectedAvatars: Array.from(room.selectedAvatars),
+                selectedAvatars: Array.from(room.selectedAvatars.values()),
             });
         }
     }

@@ -17,7 +17,7 @@ describe('DebugService', () => {
             playerMax: 4,
             playerMin: 2,
             isLocked: false,
-            selectedAvatars: [],
+            selectedAvatars: new Map(),
         };
 
         gameRoomService = {

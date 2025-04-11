@@ -36,7 +36,7 @@ export class TileBarComponent implements OnInit, OnDestroy {
             if (isDragging) {
                 this._currentTileDescription = '';
             }
-            this.gridService.clickedTile = TileTypes.DEFAULT;
+            this.gridService.clickedTile = TileTypes.Default;
         });
     }
 
@@ -55,7 +55,7 @@ export class TileBarComponent implements OnInit, OnDestroy {
             this.gridService.clickedTile = tile;
         } else {
             this._currentTileDescription = '';
-            this.gridService.clickedTile = TileTypes.DEFAULT;
+            this.gridService.clickedTile = TileTypes.Default;
         }
     }
 }

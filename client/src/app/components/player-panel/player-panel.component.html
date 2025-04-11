@@ -11,9 +11,15 @@
             </div>
           </div>
           <div class="inventory-container">
-            <div class="inventory"></div>
-            <div class="inventory"></div>
-          </div>
+            @for (item of inventory; track item.uniqueId) {
+                <div class="inventory-item">
+                    <img alt='inventory-icon' [src]="item.image" [alt]="item.uniqueId" class="inventory-icon" draggable="false"/>
+                    <span class="tooltip">{{ item.tooltip }}</span>
+                </div>
+            }
+        </div>
+        
+        
         </div>
 
         <div class="stats-container">
@@ -34,7 +40,8 @@
             </li>
             <li>
               <img draggable="false" [src]="iconPaths.Sword" alt="Attack" class="stat-icon" />
-              Attaque: 1d{{ player.stats?.attack }}
+              Attaque: <span class="stat-bonus">{{ buffedStats.attack}}</span> + 1d{{ player.stats?.attack }}
+           
               @if (player.stats?.attack === 4) {
                 <img draggable="false" [src]="iconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {
@@ -43,7 +50,7 @@
             </li>
             <li>
               <img draggable="false" [src]="iconPaths.Shield" alt="Defense" class="stat-icon" />
-              Defense: 1d{{ player.stats?.defense }}
+              Defense: <span class="stat-bonus">{{ buffedStats.defense}}</span> + 1d{{ player.stats?.defense }}
               @if (player.stats?.defense === 4) {
                 <img draggable="false" [src]="iconPaths.Dice4Face" alt="Attack" class="stat-icon" />
               }@else {

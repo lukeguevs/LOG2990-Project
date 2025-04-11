@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { TILE_COST } from '@common/constants';
-import { Directions, TileTypes } from '@common/enums';
+import { TileTypes } from '@common/enums';
 import { AddToQueueParams, Grid, Neighbor, Path, PathfindingResult, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
+import { getBestPath, getNeighbors, getNextTile, isInBoardBounds } from '@common/shared-utils';
 import { Position } from '@common/types';
 import { BehaviorSubject } from 'rxjs';
 
@@ -55,8 +56,8 @@ export class PlayerMovementService {
         if (!this.isPositionValid(grid, position)) return false;
 
         return (
-            grid.board[position.x][position.y].tile !== TileTypes.WALL &&
-            grid.board[position.x][position.y].tile !== TileTypes.DOOR &&
+            grid.board[position.x][position.y].tile !== TileTypes.Wall &&
+            grid.board[position.x][position.y].tile !== TileTypes.Door &&
             !grid.board[position.x][position.y].player
         );
     }
@@ -73,17 +74,15 @@ export class PlayerMovementService {
         ];
 
         for (const adjPos of adjacentPositions) {
-            if (
-                adjPos.x >= 0 &&
-                adjPos.x < grid.gridSize &&
-                adjPos.y >= 0 &&
-                adjPos.y < grid.gridSize &&
-                grid.board[adjPos.x][adjPos.y].tile === TileTypes.ICE
-            ) {
+            if (this.isIceTileInBounds(adjPos, grid)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private isIceTileInBounds(pos: Position, grid: Grid): boolean {
+        return isInBoardBounds(pos, grid.board.length) && grid.board[pos.x][pos.y].tile === TileTypes.Ice;
     }
 
     private setPlayerPosition(gridSubject: BehaviorSubject<Grid | undefined>, player: Player, position: Position) {
@@ -111,7 +110,7 @@ export class PlayerMovementService {
         const reachableTiles: Position[] = [];
         const allPaths: Path[] = [];
 
-        if (!grid || speed === undefined || !player.position) {
+        if (!grid || typeof speed !== 'number' || !player.position) {
             return { reachableTiles: [] };
         }
         if (!this.isPlayerValid(player)) {
@@ -123,7 +122,7 @@ export class PlayerMovementService {
         this.initializeQueue(queue, player);
 
         while (queue.length) {
-            const current = this.getNextTile(queue);
+            const current = getNextTile(queue);
             if (!current) break;
 
             const { position, cost, path, turns, lastDirection } = current;
@@ -150,7 +149,7 @@ export class PlayerMovementService {
                 speed,
             });
         }
-        return this.getBestPath(allPaths, reachableTiles);
+        return getBestPath(allPaths, reachableTiles);
     }
 
     private isPlayerValid(player: Player): boolean {
@@ -170,33 +169,17 @@ export class PlayerMovementService {
         return target?.x === position.x && target?.y === position.y;
     }
 
-    private getBestPath(allPaths: Path[], reachableTiles: Position[]): PathfindingResult {
-        if (allPaths.length > 0) {
-            allPaths.sort((a, b) => a.cost - b.cost || a.positions.length - b.positions.length || a.turns - b.turns);
-            return { path: allPaths[0], reachableTiles };
-        }
-        return { reachableTiles };
-    }
-
-    private getNextTile(queue: QueueItem[]): QueueItem | undefined {
-        if (queue.length === 0) return undefined;
-        queue.sort((a, b) => a.cost - b.cost || a.path.positions.length - b.path.positions.length || a.turns - b.turns);
-        return queue.shift();
-    }
-
     private processNeighbors(gridSubject: BehaviorSubject<Grid | undefined>, params: ProcessNeighborsParams) {
         const { grid, position, path, cost, turns, lastDirection, costs, queue, speed } = params;
 
-        const neighbors = this.getNeighbors(position);
+        const neighbors = getNeighbors(position);
 
         for (const neighbor of neighbors) {
             if (this.shouldSkipNeighbor(gridSubject, neighbor)) continue;
 
             const neighborTileCost = this.getNeighborTileCost(grid, neighbor);
             const newCost = this.calculateNewCost(cost, neighborTileCost);
-
             if (this.isCostExceedsSpeed(newCost, speed)) continue;
-
             const costKey = this.getCostKey(neighbor);
             const newTurns = this.calculateTurns(turns, lastDirection, neighbor.direction);
 
@@ -204,15 +187,6 @@ export class PlayerMovementService {
                 this.addToQueue({ queue, neighbor, newCost, path, newTurns, direction: neighbor.direction });
             }
         }
-    }
-
-    private getNeighbors(position: Position): Neighbor[] {
-        return [
-            { position: { x: position.x + 1, y: position.y }, direction: Directions.RIGHT },
-            { position: { x: position.x - 1, y: position.y }, direction: Directions.LEFT },
-            { position: { x: position.x, y: position.y + 1 }, direction: Directions.UP },
-            { position: { x: position.x, y: position.y - 1 }, direction: Directions.DOWN },
-        ];
     }
 
     private shouldSkipNeighbor(gridSubject: BehaviorSubject<Grid | undefined>, neighbor: Neighbor): boolean {

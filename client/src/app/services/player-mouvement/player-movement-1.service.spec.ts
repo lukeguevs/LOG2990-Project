@@ -121,7 +121,11 @@ describe('PlayerMovementService', () => {
 
         it('should remove the nextPosition from _highlightedPath.positions when nextPosition exists', async () => {
             const nextPosition = { x: 1, y: 0 };
-            service['_highlightedPath'] = { positions: [nextPosition, { x: 2, y: 0 }, { x: 3, y: 0 }], cost: 2, turns: 0 };
+            service['_highlightedPath'] = {
+                positions: [nextPosition, { x: 2, y: 0 }, { x: 3, y: 0 }],
+                cost: 2,
+                turns: 0,
+            };
 
             await service.movePlayer(gridSubject, { ...player, position: nextPosition }, nextPosition);
 
@@ -146,14 +150,14 @@ describe('PlayerMovementService', () => {
         it('should return the correct cost when the tile type exists in TILE_COST', () => {
             const grid = gridSubject.getValue();
             if (grid) {
-                const tileType = TileTypes.WALL;
+                const tileType = TileTypes.Wall;
                 const expectedCost = TILE_COST.get(tileType) ?? 0;
 
                 grid.board[1][1] = { tile: tileType, item: { name: '', description: '' } };
 
                 const neighbor: Neighbor = {
                     position: { x: 1, y: 1 },
-                    direction: Directions.RIGHT,
+                    direction: Directions.Right,
                 };
 
                 const result = service['getNeighborTileCost'](grid, neighbor);
@@ -164,156 +168,17 @@ describe('PlayerMovementService', () => {
         it('should return 0 when the tile type does not exist in TILE_COST', () => {
             const grid = gridSubject.getValue();
             if (grid) {
-                const tileType = TileTypes.DOOR;
+                const tileType = TileTypes.Door;
                 grid.board[1][1] = { tile: tileType, item: { name: '', description: '' } };
 
                 const neighbor: Neighbor = {
                     position: { x: 1, y: 1 },
-                    direction: Directions.RIGHT,
+                    direction: Directions.Right,
                 };
 
                 const result = service['getNeighborTileCost'](grid, neighbor);
                 expect(result).toBe(0);
             }
         });
-    });
-
-    describe('getNextTile', () => {
-        it('should return undefined if the queue is empty', () => {
-            const queue: QueueItem[] = [];
-            const result = service['getNextTile'](queue);
-            expect(result).toBeUndefined();
-        });
-
-        it('should return the QueueItem with the lowest cost', () => {
-            const queue: QueueItem[] = [
-                {
-                    position: { x: 1, y: 1 },
-                    cost: 5,
-                    path: { positions: [{ x: 1, y: 1 }], cost: 5, turns: 1 },
-                    turns: 1,
-                    lastDirection: Directions.RIGHT,
-                },
-                {
-                    position: { x: 2, y: 2 },
-                    cost: 3,
-                    path: { positions: [{ x: 2, y: 2 }], cost: 3, turns: 1 },
-                    turns: 1,
-                    lastDirection: Directions.LEFT,
-                },
-                {
-                    position: { x: 3, y: 3 },
-                    cost: 7,
-                    path: { positions: [{ x: 3, y: 3 }], cost: 7, turns: 1 },
-                    turns: 1,
-                    lastDirection: Directions.UP,
-                },
-            ];
-
-            const result = service['getNextTile'](queue);
-            expect(result?.position).toEqual({ x: 2, y: 2 });
-        });
-
-        it('should prioritize the shortest path if costs are equal', () => {
-            const queue: QueueItem[] = [
-                {
-                    position: { x: 1, y: 1 },
-                    cost: 5,
-                    path: {
-                        positions: [
-                            { x: 1, y: 1 },
-                            { x: 2, y: 2 },
-                        ],
-                        cost: 5,
-                        turns: 1,
-                    },
-                    turns: 1,
-                    lastDirection: Directions.RIGHT,
-                },
-                {
-                    position: { x: 2, y: 2 },
-                    cost: 5,
-                    path: { positions: [{ x: 2, y: 2 }], cost: 5, turns: 1 },
-                    turns: 1,
-                    lastDirection: Directions.LEFT,
-                },
-                {
-                    position: { x: 3, y: 3 },
-                    cost: 5,
-                    path: {
-                        positions: [
-                            { x: 3, y: 3 },
-                            { x: 4, y: 4 },
-                        ],
-                        cost: 5,
-                        turns: 1,
-                    },
-                    turns: 1,
-                    lastDirection: Directions.UP,
-                },
-            ];
-
-            const result = service['getNextTile'](queue);
-            expect(result?.position).toEqual({ x: 2, y: 2 });
-        });
-
-        it('should prioritize the fewest turns if costs and path lengths are equal', () => {
-            const queue: QueueItem[] = [
-                {
-                    position: { x: 1, y: 1 },
-                    cost: 5,
-                    path: { positions: [{ x: 1, y: 1 }], cost: 5, turns: 2 },
-                    turns: 2,
-                    lastDirection: Directions.RIGHT,
-                },
-                {
-                    position: { x: 2, y: 2 },
-                    cost: 5,
-                    path: { positions: [{ x: 2, y: 2 }], cost: 5, turns: 1 },
-                    turns: 1,
-                    lastDirection: Directions.LEFT,
-                },
-                {
-                    position: { x: 3, y: 3 },
-                    cost: 5,
-                    path: { positions: [{ x: 3, y: 3 }], cost: 5, turns: 3 },
-                    turns: 3,
-                    lastDirection: Directions.UP,
-                },
-            ];
-
-            const result = service['getNextTile'](queue);
-            expect(result?.position).toEqual({ x: 2, y: 2 });
-        });
-
-        it('should remove the returned item from the queue', () => {
-            const queue: QueueItem[] = [
-                {
-                    position: { x: 1, y: 1 },
-                    cost: 5,
-                    path: { positions: [{ x: 1, y: 1 }], cost: 5, turns: 1 },
-                    turns: 1,
-                    lastDirection: Directions.RIGHT,
-                },
-                {
-                    position: { x: 2, y: 2 },
-                    cost: 3,
-                    path: { positions: [{ x: 2, y: 2 }], cost: 3, turns: 1 },
-                    turns: 1,
-                    lastDirection: Directions.LEFT,
-                },
-            ];
-
-            const initialQueueLength = queue.length;
-            const result = service['getNextTile'](queue);
-            expect(result).toBeTruthy();
-            expect(queue.length).toBe(initialQueueLength - 1);
-        });
-    });
-    it('should return empty reachableTiles when the player is invalid', () => {
-        player.position = undefined;
-
-        const result = service['findPaths'](gridSubject, player);
-        expect(result).toEqual({ reachableTiles: [] });
     });
 });
