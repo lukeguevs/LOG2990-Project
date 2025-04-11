@@ -96,7 +96,7 @@ export class TurnService {
                     remainingPlayers: room.players,
                     itemInformation: { inventory: quittingPlayer.inventory, position: quittingPlayer.position },
                 } as GameDisconnect);
-                return true;
+                return winningPlayer;
             }
         }
     }
