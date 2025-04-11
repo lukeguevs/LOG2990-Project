@@ -20,9 +20,9 @@ export class DebugComponent implements OnInit, OnDestroy {
         private debugService: DebugService,
         private playerService: PlayerService,
     ) {}
-    @HostListener('document:keydown.d')
+    @HostListener('document:keydown.d', ['$event'])
     toggleDebug() {
-        if (this.playerService.player.isHost) {
+        if (this.playerService.player.isHost && !(document.activeElement?.tagName === 'INPUT')) {
             this.debugService.toggleDebug(this.playerService.roomId);
         }
     }
