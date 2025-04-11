@@ -2,14 +2,15 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { AlertService } from '@app/services/alert/alert.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { MAX_PLAYERS_2, MAX_PLAYERS_4, MAX_PLAYERS_6 } from '@common/constants.spec';
-import { GameModes, VirtualPlayerTypes } from '@common/enums';
+import { MAX_N_COLUMNS } from '@common/constants';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4 } from '@common/constants.spec';
+import { GameModes, Players, VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;
@@ -56,13 +57,36 @@ describe('LoadingPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should return correct grid columns format', () => {
-        component.players = [{ id: '1' }, { id: '2' }] as Player[];
-        component.maxPlayers = MAX_PLAYERS_6;
-        expect(component.gridColumns).toBe('repeat(2, 1fr)');
-
-        component.players = new Array(component.maxPlayers).fill({}) as Player[];
-        expect(component.gridColumns).toBe('repeat(3, 1fr)');
+    describe('gridColumns', () => {    
+        it('should return repeat(2, 1fr) for MediumMap with more than 2 players', () => {
+            component.maxPlayers = Players.MediumMap;
+            component.players = [{}, {}, {}] as Player[];
+            expect(component.gridColumns).toBe(`repeat(${MAX_N_COLUMNS - 1}, 1fr)`);
+        });
+    
+        it('should return repeat(n, 1fr) when players <= MAX_N_COLUMNS', () => {
+            component.maxPlayers = Players.BigMap;
+            component.players = [{}, {}] as Player[];
+            expect(component.gridColumns).toBe('repeat(2, 1fr)');
+        });
+    
+        it('should return repeat(MAX_N_COLUMNS, 1fr) when players > MAX_N_COLUMNS and not MediumMap', () => {
+            component.maxPlayers = Players.BigMap;
+            component.players = [{}, {}, {}, {}] as Player[];
+            expect(component.gridColumns).toBe(`repeat(${MAX_N_COLUMNS}, 1fr)`);
+        });
+    
+        it('should handle empty players array', () => {
+            component.maxPlayers = Players.MediumMap;
+            component.players = [];
+            expect(component.gridColumns).toBe('repeat(0, 1fr)');
+        });
+    
+        it('should handle exactly MAX_N_COLUMNS-1 players for MediumMap', () => {
+            component.maxPlayers = Players.MediumMap;
+            component.players = new Array(MAX_N_COLUMNS - 1).fill({}) as Player[];
+            expect(component.gridColumns).toBe(`repeat(${MAX_N_COLUMNS - 1}, 1fr)`);
+        });
     });
 
     it('should toggle lock state on calling onLock()', () => {

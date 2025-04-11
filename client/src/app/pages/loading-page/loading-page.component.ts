@@ -43,7 +43,10 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     ) {}
 
     get gridColumns(): string {
-        if (this.maxPlayers !== Players.BigMap || this.players.length <= MAX_N_COLUMNS) {
+        if (this.maxPlayers === Players.MediumMap && this.players.length > MAX_N_COLUMNS - 1) {
+            return `repeat(${MAX_N_COLUMNS - 1}, 1fr)`;
+        }
+        else if (this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
         } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
     }
