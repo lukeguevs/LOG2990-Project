@@ -75,7 +75,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
         return '---';
     }
 
-    private trackCurrentTurn(){
+    private trackCurrentTurn() {
         this._subscription.add(
             this.turnService.getCurrentTurn().subscribe({
                 next: (player) => {
@@ -85,7 +85,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
         );
     }
 
-    private trackGameUpdates(){
+    private trackGameUpdates() {
         this._subscription.add(
             this.turnService.getQuittingPlayerId().subscribe((playerId) => {
                 const player = this._staticPlayers.find((playerToFind) => playerToFind.id === playerId);
@@ -106,7 +106,7 @@ export class PlayerListComponent implements OnDestroy, OnInit {
         );
     }
 
-    private trackPlayers(){
+    private trackPlayers() {
         this._subscription.add(
             this.playerService.getPlayers().subscribe({
                 next: (staticPlayers) => {
@@ -128,8 +128,5 @@ export class PlayerListComponent implements OnDestroy, OnInit {
         this.trackCurrentTurn();
         this.trackPlayers();
         this.trackGameUpdates();
-
-
- 
     }
 }

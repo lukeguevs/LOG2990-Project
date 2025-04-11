@@ -57,31 +57,31 @@ describe('LoadingPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    describe('gridColumns', () => {    
+    describe('gridColumns', () => {
         it('should return repeat(2, 1fr) for MediumMap with more than 2 players', () => {
             component.maxPlayers = Players.MediumMap;
             component.players = [{}, {}, {}] as Player[];
             expect(component.gridColumns).toBe(`repeat(${MAX_N_COLUMNS - 1}, 1fr)`);
         });
-    
+
         it('should return repeat(n, 1fr) when players <= MAX_N_COLUMNS', () => {
             component.maxPlayers = Players.BigMap;
             component.players = [{}, {}] as Player[];
             expect(component.gridColumns).toBe('repeat(2, 1fr)');
         });
-    
+
         it('should return repeat(MAX_N_COLUMNS, 1fr) when players > MAX_N_COLUMNS and not MediumMap', () => {
             component.maxPlayers = Players.BigMap;
             component.players = [{}, {}, {}, {}] as Player[];
             expect(component.gridColumns).toBe(`repeat(${MAX_N_COLUMNS}, 1fr)`);
         });
-    
+
         it('should handle empty players array', () => {
             component.maxPlayers = Players.MediumMap;
             component.players = [];
             expect(component.gridColumns).toBe('repeat(0, 1fr)');
         });
-    
+
         it('should handle exactly MAX_N_COLUMNS-1 players for MediumMap', () => {
             component.maxPlayers = Players.MediumMap;
             component.players = new Array(MAX_N_COLUMNS - 1).fill({}) as Player[];
@@ -173,7 +173,7 @@ describe('LoadingPageComponent', () => {
             component.addVirtualPlayer();
             expect(component.isVirtualPlayerTypeVisible).toBeFalsy();
         });
-    
+
         it('should add a virtual player when choosing type', () => {
             component.players = [];
             component.maxPlayers = MAX_PLAYERS_4;
@@ -183,36 +183,36 @@ describe('LoadingPageComponent', () => {
 
         it('should call stopPropagation when event is provided', () => {
             const mockEvent = {
-                stopPropagation: jasmine.createSpy()
+                stopPropagation: jasmine.createSpy(),
             } as unknown as MouseEvent;
-            
+
             component.addVirtualPlayer(mockEvent);
-            
+
             expect(mockEvent.stopPropagation).toHaveBeenCalled();
         });
-    
+
         it('should not throw when no event is provided', () => {
             expect(() => component.addVirtualPlayer()).not.toThrow();
         });
-    
+
         it('should toggle visibility with event provided', () => {
             const mockEvent = {
-                stopPropagation: jasmine.createSpy()
+                stopPropagation: jasmine.createSpy(),
             } as unknown as MouseEvent;
-            
+
             component.isVirtualPlayerTypeVisible = false;
             component.addVirtualPlayer(mockEvent);
             expect(component.isVirtualPlayerTypeVisible).toBeTrue();
-            
+
             component.addVirtualPlayer(mockEvent);
             expect(component.isVirtualPlayerTypeVisible).toBeFalse();
         });
-    
+
         it('should toggle visibility without event provided', () => {
             component.isVirtualPlayerTypeVisible = false;
             component.addVirtualPlayer();
             expect(component.isVirtualPlayerTypeVisible).toBeTrue();
-            
+
             component.addVirtualPlayer();
             expect(component.isVirtualPlayerTypeVisible).toBeFalse();
         });
@@ -314,7 +314,7 @@ describe('LoadingPageComponent', () => {
         let mockElement: HTMLElement;
         let mockAddPlayerButton: HTMLElement;
         let mockTypePrompt: HTMLElement;
-    
+
         beforeEach(() => {
             mockElement = document.createElement('div');
             mockAddPlayerButton = document.createElement('div');
@@ -322,7 +322,7 @@ describe('LoadingPageComponent', () => {
             mockTypePrompt = document.createElement('div');
             mockTypePrompt.classList.add('type-prompt');
         });
-    
+
         function createMockEvent(target: EventTarget): MouseEvent {
             return {
                 target,
@@ -330,70 +330,70 @@ describe('LoadingPageComponent', () => {
                 stopPropagation: jasmine.createSpy(),
             } as unknown as MouseEvent;
         }
-    
+
         it('should close dropdown when clicking outside', () => {
             component.isVirtualPlayerTypeVisible = true;
             const event = createMockEvent(mockElement);
-            
+
             component.onDocumentClick(event);
-            
+
             expect(component.isVirtualPlayerTypeVisible).toBeFalse();
         });
-    
+
         it('should keep dropdown open when clicking add-player button', () => {
             component.isVirtualPlayerTypeVisible = true;
             const event = createMockEvent(mockAddPlayerButton);
-            
+
             component.onDocumentClick(event);
-            
+
             expect(component.isVirtualPlayerTypeVisible).toBeTrue();
         });
-    
+
         it('should keep dropdown open when clicking inside type-prompt', () => {
             component.isVirtualPlayerTypeVisible = true;
             const event = createMockEvent(mockTypePrompt);
-            
+
             component.onDocumentClick(event);
-            
+
             expect(component.isVirtualPlayerTypeVisible).toBeTrue();
         });
-    
+
         it('should handle null target gracefully', () => {
             component.isVirtualPlayerTypeVisible = true;
             const event = createMockEvent(null as unknown as EventTarget);
-            
+
             component.onDocumentClick(event);
-            
+
             expect(component.isVirtualPlayerTypeVisible).toBeFalse();
         });
-    
+
         it('should handle non-HTML element target', () => {
             component.isVirtualPlayerTypeVisible = true;
             const textNode = document.createTextNode('text');
             const event = createMockEvent(textNode);
-            
+
             component.onDocumentClick(event);
-            
+
             expect(component.isVirtualPlayerTypeVisible).toBeFalse();
         });
-    
+
         it('should not change state if dropdown is already closed', () => {
             component.isVirtualPlayerTypeVisible = false;
             const event = createMockEvent(mockElement);
-            
+
             component.onDocumentClick(event);
-            
+
             expect(component.isVirtualPlayerTypeVisible).toBeFalse();
         });
-    
+
         it('should find closest parent when clicking nested elements', () => {
             component.isVirtualPlayerTypeVisible = true;
             const nestedElement = document.createElement('span');
             mockTypePrompt.appendChild(nestedElement);
             const event = createMockEvent(nestedElement);
-            
+
             component.onDocumentClick(event);
-            
+
             expect(component.isVirtualPlayerTypeVisible).toBeTrue();
         });
     });

@@ -156,7 +156,7 @@ export class ActionService implements OnDestroy {
             { x: playerPosition.x, y: playerPosition.y - 1 },
             { x: playerPosition.x, y: playerPosition.y + 1 },
         ];
-    }    
+    }
 
     private resetCombatState(): void {
         this.combatService.combatInitiator = undefined;

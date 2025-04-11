@@ -45,10 +45,19 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     get gridColumns(): string {
         if (this.maxPlayers === Players.MediumMap && this.players.length > MAX_N_COLUMNS - 1) {
             return `repeat(${MAX_N_COLUMNS - 1}, 1fr)`;
-        }
-        else if (this.players.length <= MAX_N_COLUMNS) {
+        } else if (this.players.length <= MAX_N_COLUMNS) {
             return `repeat(${this.players.length}, 1fr)`;
         } else return `repeat(${MAX_N_COLUMNS}, 1fr)`;
+    }
+
+    @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent): void {
+        const clickedInsideDropdown =
+            event.target instanceof HTMLElement && (event.target.closest('.type-prompt') || event.target.closest('.add-player'));
+
+        if (!clickedInsideDropdown) {
+            this.isVirtualPlayerTypeVisible = false;
+        }
     }
 
     ngOnInit() {
@@ -77,17 +86,6 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     checkLoadingState() {
         this.isLoading = this.players.length < this.maxPlayers && !this.isLocked;
         this.isVirtualPlayerTypeVisible = this.isLoading ? this.isVirtualPlayerTypeVisible : false;
-    }
-
-    @HostListener('document:click', ['$event'])
-    onDocumentClick(event: MouseEvent): void {
-        const clickedInsideDropdown = 
-        event.target instanceof HTMLElement && 
-        (event.target.closest('.type-prompt') || event.target.closest('.add-player'));
-
-        if (!clickedInsideDropdown) {
-            this.isVirtualPlayerTypeVisible = false;
-        }
     }
 
     addVirtualPlayer(event?: MouseEvent): void {
