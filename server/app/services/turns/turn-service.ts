@@ -7,6 +7,7 @@ import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 @Injectable()
 export class TurnService {
+    private currentTurnIndex: number = 0;
     constructor(
         private gameRoomService: GameRoomService,
         private timeService: TimerService,
@@ -47,9 +48,8 @@ export class TurnService {
         const playerOrder = room.players;
 
         if (!currentTurn) return;
-
         const currentIndex = playerOrder.findIndex((player) => player.id === currentTurn.id);
-        const nextIndex = (currentIndex + 1) % playerOrder.length;
+        const nextIndex = (currentIndex === -1 ? this.currentTurnIndex : (currentIndex + 1)) % playerOrder.length;
         room.currentTurn = playerOrder[nextIndex];
         return room.currentTurn;
     }
@@ -57,6 +57,10 @@ export class TurnService {
     handlePlayerQuit(roomId: string, quittingPlayerId: string, server: Server): boolean | Player {
         const room = this.gameRoomService.rooms.get(roomId);
         if (!room || !room.map) return false;
+        const currentTurn = room.currentTurn;
+        const playerOrder = room.players;
+        if (!currentTurn) return;
+        this.currentTurnIndex = playerOrder.findIndex((player) => player.id === currentTurn.id);
 
         const quittingPlayer = room.players.find((player) => player.id === quittingPlayerId);
         room.disconnectedPlayers.push(quittingPlayer);
