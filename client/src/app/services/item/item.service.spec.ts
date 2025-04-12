@@ -54,8 +54,8 @@ describe('ItemService', () => {
         }).compileComponents();
 
         service = TestBed.inject(ItemService);
-        const mockBoard = MOCK_BOARD_ITEM;
-        mockGrid = { ...GAME_DATA } as Grid;
+        const mockBoard = JSON.parse(JSON.stringify(MOCK_BOARD_ITEM));
+        mockGrid = JSON.parse(JSON.stringify(GAME_DATA)) as Grid;
         mockGrid.board = mockBoard;
         originalPlayerId = mockPlayerService.player.id;
     });
@@ -181,6 +181,9 @@ describe('ItemService', () => {
     });
 
     describe('pickUpItem', () => {
+        beforeEach(() => {
+            mockGrid.board = JSON.parse(JSON.stringify(MOCK_BOARD_ITEM));
+        });
         it('should do nothing if position is undefined', () => {
             service.pickUpItem(undefined as unknown as Position, mockGrid);
             expect(mockPlayerService.addItemToInventory).not.toHaveBeenCalled();
