@@ -4,13 +4,14 @@ import { provideHttpClient, HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ActiveGridService } from './active-grid.service';
 import { environment } from 'src/environments/environment';
-import { Grid, Player } from '@common/interfaces';
+import { GameData, Grid, Player } from '@common/interfaces';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { MockService } from 'ng-mocks';
 import { AlertService } from '@app/services/alert/alert.service';
 import { of, throwError } from 'rxjs';
 import { Position } from '@common/types';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 describe('ActiveGridService', () => {
     let service: ActiveGridService;
@@ -32,6 +33,10 @@ describe('ActiveGridService', () => {
                 {
                     provide: AlertService,
                     useValue: MockService(AlertService),
+                },
+                {
+                    provide: GameModeService,
+                    useValue: MockService(GameModeService),
                 },
                 {
                     provide: Router,
@@ -88,7 +93,6 @@ describe('ActiveGridService', () => {
         service.loadGrid(mockRoomId);
         expect(router.navigate).toHaveBeenCalledWith(['/home']);
     });
-
     it('should handle network error when loading grid data', () => {
         const mockRoomId = 'test-room-id';
         spyOn(httpClient, 'post').and.returnValue(throwError(() => new ErrorEvent('Network error')));
@@ -96,10 +100,7 @@ describe('ActiveGridService', () => {
         service.loadGrid(mockRoomId);
         expect(router.navigate).toHaveBeenCalledWith(['/home']);
     });
-
-    it('should set up movement and logic listeners on successful grid load', () => {
-        const mockRoomId = 'test-room-id';
-        const mockGridData = GAME_DATA as Grid;
+    function loadGrid(mockGridData: GameData, mockRoomId = 'test-room-id') {
         spyOn(httpClient, 'post').and.returnValue(of(mockGridData));
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const setUpSpy = spyOn(service as any, 'setUpMovementListeners');
@@ -108,6 +109,15 @@ describe('ActiveGridService', () => {
         service.loadGrid(mockRoomId);
         expect(setUpSpy).toHaveBeenCalled();
         expect(setLogicSpy).toHaveBeenCalled();
+    }
+    it('should set up movement and logic listeners on successful grid load', () => {
+        const mockGridData = { ...GAME_DATA } as unknown as GameData;
+        loadGrid(mockGridData);
+    });
+    it('should set up movement and logic listeners on successful grid load for CTF', () => {
+        const mockGridData = { ...GAME_DATA } as unknown as GameData;
+        mockGridData.teams = [];
+        loadGrid(mockGridData);
     });
 
     it('should return immediately if ActiveClick.grid is undefined', () => {
