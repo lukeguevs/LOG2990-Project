@@ -25,8 +25,8 @@ describe('ActiveGridService', () => {
     let routerMock: jasmine.SpyObj<Router>;
     let turnServiceMock: jasmine.SpyObj<TurnService>;
     let gameModeServiceMock: jasmine.SpyObj<GameModeService>;
-    let mockGrid: Grid = GAME_DATA as Grid;
-    const mockPlayer = MOCK_PLAYERS[0];
+    let mockGrid: Grid = JSON.parse(JSON.stringify(GAME_DATA)) as Grid;
+    const mockPlayer = JSON.parse(JSON.stringify(MOCK_PLAYERS[0]));
     const mockSpeed = 5;
     const iceMockTile = TileTypes.Ice;
 
@@ -621,7 +621,7 @@ describe('ActiveGridService', () => {
             });
 
             it('should not update _canStillMove when player is not current player', async () => {
-                mockPlayer.id = 'other-player';
+                mockPlayer.id = 'other-player1';
                 const initialValue = false;
                 service['_canStillMove'].next(initialValue);
 
