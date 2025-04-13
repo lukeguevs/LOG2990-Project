@@ -180,10 +180,10 @@ export class ActionService implements OnDestroy {
         adjacentPositions.forEach((pos) => {
             if (isInBoardBounds(pos, grid.board.length)) {
                 const tile = grid.board[pos.x][pos.y];
-                const hasPlayer = tile.player !== undefined;
+                const hasPlayer = tile.player;
                 const hasDoor = tile.tile === TileTypes.Door || tile.tile === TileTypes.OpenedDoor;
 
-                if (hasPlayer) {
+                if (hasPlayer && !this.turnService.isPartOfOwnTeam(hasPlayer)) {
                     this.combatService.attackedPlayer = tile.player as Player;
                     tile.canCombat = true;
                     this._isAction = true;
