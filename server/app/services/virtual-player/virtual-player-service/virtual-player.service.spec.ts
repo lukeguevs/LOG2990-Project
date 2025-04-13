@@ -429,16 +429,11 @@ describe('VirtualPlayerService', () => {
                 expect(service['flagTakenSequence']).toHaveBeenCalled();
             });
             it('isOpponentOnStartingPoint should return true', () => {
-                const originalIncludes = Array.prototype.includes;
-                // eslint-disable-next-line no-unused-vars
-                Array.prototype.includes = jest.fn().mockImplementation(function (_) {
-                    return true;
-                });
                 mockPlayer.startingPoint = { x: 0, y: 0 };
                 gridInfo.grid.board[0][0].player = MOCK_PLAYERS[2];
                 mockRoom.teams = [[MOCK_PLAYERS[0], MOCK_PLAYERS[1]], [MOCK_PLAYERS[2]]];
+                mockVirtualMovement.getAdjacentPositions.mockReturnValue([{ x: 0, y: 0 }]);
                 expect(service['isOpponentOnStartingPoint'](mockPlayer, gridInfo, mockRoom)).toBe(true);
-                Array.prototype.includes = originalIncludes;
             });
         });
         describe('hasFlagSequence', () => {

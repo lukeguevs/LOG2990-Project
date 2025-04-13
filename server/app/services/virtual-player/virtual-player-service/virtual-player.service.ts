@@ -282,7 +282,9 @@ export class VirtualPlayerService implements OnModuleInit {
     }
     private isOpponentOnStartingPoint(player: Player, gridInfo: GridInfo, room: RoomData) {
         return (
-            this.virtualMovement.getAdjacentPositions(player.position).includes(player.startingPoint) &&
+            this.virtualMovement
+                .getAdjacentPositions(player.position)
+                .some((pos) => pos.x === player.startingPoint.x && pos.y === player.startingPoint.y) &&
             gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player &&
             !this.gameModeService.isPartOfTeam(player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player, room.teams)
         );
