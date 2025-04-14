@@ -1,5 +1,5 @@
 @if(isVisible) {
-<div class="vs-popup-container" [style.backgroundImage]="'url(' + backgroundPath + ')'">
+<div class="vs-popup-container" [style.backgroundImage]="'url(../../../' + backgroundPath + ')'">
     <app-combat-choice class="pop-up"></app-combat-choice>
 
     <div class="player-info left-info">
@@ -8,18 +8,18 @@
         <p>Évasions restantes: {{ combatInitiator?.escapeAttempts ?? 2 }}</p>
         <div class="stats-container">
             <div class="stat stat-heart">
-                <img src="assets/player_pannel_icons/heart.png" alt="Vie" />
+                <img src="./assets/player_pannel_icons/heart.png" alt="Vie" />
                 {{ combatInitiator?.stats?.life }}
             </div>
 
             @if(isInitiatorAttacker) {
             <div class="stat stat-attack">
-                <img src="assets/player_pannel_icons/sword.png" alt="Attaque" />
+                <img src="./assets/player_pannel_icons/sword.png" alt="Attaque" />
                 +{{ combatInitiator?.stats?.attack }}
             </div>
             } @else {
             <div class="stat stat-defense">
-                <img src="assets/player_pannel_icons/shield.png" alt="Défense" />
+                <img src="./assets/player_pannel_icons/shield.png" alt="Défense" />
                 +{{ combatInitiator?.stats?.defense }}
             </div>
             }
@@ -31,18 +31,18 @@
         <p>Évasions restantes: {{ attackedPlayer?.escapeAttempts ?? 2 }}</p>
         <div class="stats-container">
             <div class="stat stat-heart">
-                <img src="assets/player_pannel_icons/heart.png" alt="Vie" />
+                <img src="./assets/player_pannel_icons/heart.png" alt="Vie" />
                 {{ attackedPlayer?.stats?.life }}
             </div>
 
             @if(!isInitiatorAttacker) {
             <div class="stat stat-attack">
-                <img src="assets/player_pannel_icons/sword.png" alt="Attaque" />
+                <img src="./assets/player_pannel_icons/sword.png" alt="Attaque" />
                 +{{ attackedPlayer?.stats?.attack }}
             </div>
             } @else {
             <div class="stat stat-defense">
-                <img src="assets/player_pannel_icons/shield.png" alt="Défense" />
+                <img src="./assets/player_pannel_icons/shield.png" alt="Défense" />
                 +{{ attackedPlayer?.stats?.defense }}
             </div>
             }
