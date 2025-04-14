@@ -41,7 +41,7 @@ describe('ActionService', () => {
 
         socketService = jasmine.createSpyObj('SocketService', ['sendMessage', 'on', 'off']);
 
-        turnService = jasmine.createSpyObj('TurnService', ['getCurrentTurn', 'isMyTurn', 'nextTurn', 'unfreezeTurn'], {
+        turnService = jasmine.createSpyObj('TurnService', ['getCurrentTurn', 'isMyTurn', 'nextTurn', 'unfreezeTurn', 'isPartOfOwnTeam'], {
             onNewTurn: new BehaviorSubject<void>(undefined),
         });
         turnService.getCurrentTurn.and.returnValue(of(undefined));

@@ -2,9 +2,10 @@ import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { TimerService } from '@app/services/time/time.service';
 import { RANDOMIZER } from '@common/constants';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { GameDisconnect, Player } from '@common/interfaces';
+import { GameDisconnect, Player, RoomData } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
+import { TurnInfo } from '@app/interfaces/turn-service-interfaces';
 @Injectable()
 export class TurnService {
     constructor(
@@ -60,48 +61,58 @@ export class TurnService {
 
         const quittingPlayer = room.players.find((player) => player.id === quittingPlayerId);
         room.disconnectedPlayers.push(quittingPlayer);
-
-        room.players = room.players.filter((player) => player.id !== quittingPlayerId);
-        this.gameRoomService.rooms.set(roomId, room);
-
-        if (room.players.length <= 1) {
-            server.to(roomId).emit(ActiveGameEvents.NoMorePlayers, {
+        if (room.flagHolderId === quittingPlayerId) {
+            room.flagHolderId = undefined;
+            server.to(roomId).emit(CTFEvents.FlagDropped);
+        }
+        const noMorePlayers = this.handleNoMorePlayers(room, { server, roomId, quittingPlayerId });
+        if (noMorePlayers) return noMorePlayers;
+        const combatDisconnect = this.handleCombatDisconnect({ server, roomId, quittingPlayerId }, room, quittingPlayer);
+        if (combatDisconnect) return combatDisconnect;
+        return this.handleDisconnectEnd(room, { server, roomId, quittingPlayerId }, quittingPlayer);
+    }
+    private handleNoMorePlayers(room: RoomData, turnInfo: TurnInfo) {
+        if (
+            room.players.filter((player) => player.id !== turnInfo.quittingPlayerId).length <= 1 ||
+            room.players.filter((player) => !player.type && player.id !== turnInfo.quittingPlayerId).length === 0
+        ) {
+            turnInfo.server.to(turnInfo.roomId).emit(ActiveGameEvents.NoMorePlayers, {
                 player: room.players[0],
             });
-            this.gameRoomService.rooms.delete(roomId);
-            this.timeService.stopTimer({ roomId });
+            this.gameRoomService.rooms.delete(turnInfo.roomId);
+            this.timeService.stopTimer({ roomId: turnInfo.roomId });
             return true;
         }
+    }
+    private handleCombatDisconnect(turnInfo: TurnInfo, room: RoomData, quittingPlayer: Player) {
         if (room.gameState && room.gameState.combat) {
             const combat = room.gameState.combat;
-            const winnerId = combat.attacker === quittingPlayerId ? combat.defender : combat.attacker;
+            const winnerId = combat.attacker === turnInfo.quittingPlayerId ? combat.defender : combat.attacker;
             const winningPlayer = room.players.find((player) => player.id === winnerId);
             if (winningPlayer) {
                 winningPlayer.playerStats.nVictories++;
                 quittingPlayer.playerStats.nDefeats++;
             }
-            if (!(combat.attacker === quittingPlayerId || combat.defender === quittingPlayerId)) {
-                server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
-                    playerId: quittingPlayerId,
-                    players: room.players,
+            if (!(combat.attacker === turnInfo.quittingPlayerId || combat.defender === turnInfo.quittingPlayerId)) {
+                turnInfo.server.to(turnInfo.roomId).emit(ActiveGameEvents.PlayerDisconnect, {
+                    playerId: turnInfo.quittingPlayerId,
+                    remainingPlayers: room.players.filter((player) => player.id !== turnInfo.quittingPlayerId),
                     itemInformation: { inventory: quittingPlayer.inventory, position: quittingPlayer.position },
                 } as GameDisconnect);
                 return true;
-            }
+            } else if (winningPlayer.type) this.nextTurn(turnInfo.roomId);
         }
+    }
+    private handleDisconnectEnd(room: RoomData, turnInfo: TurnInfo, quittingPlayer: Player) {
         let nextTurn: Player;
-        if (room.currentTurn?.id === quittingPlayerId || room.currentTurn?.type) {
-            nextTurn = this.nextTurn(roomId);
+        if (room.currentTurn?.id === turnInfo.quittingPlayerId) {
+            nextTurn = this.nextTurn(turnInfo.roomId);
         }
-        if (room.flagHolderId === room.currentTurn?.id) {
-            room.flagHolderId = undefined;
-            server.to(roomId).emit(CTFEvents.FlagDropped);
-        }
-        server.to(roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
-        server.to(roomId).emit(ActiveGameEvents.PlayerDisconnect, {
-            roomId,
-            playerId: quittingPlayerId,
-            players: room.players,
+        turnInfo.server.to(turnInfo.roomId).emit(ActiveGameEvents.TurnUpdate, { player: room.currentTurn });
+        turnInfo.server.to(turnInfo.roomId).emit(ActiveGameEvents.PlayerDisconnect, {
+            roomId: turnInfo.roomId,
+            playerId: turnInfo.quittingPlayerId,
+            remainingPlayers: room.players.filter((player) => player.id !== turnInfo.quittingPlayerId),
             itemInformation: { inventory: quittingPlayer.inventory ?? [], position: quittingPlayer.position },
         });
 

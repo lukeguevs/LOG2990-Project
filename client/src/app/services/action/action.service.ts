@@ -7,7 +7,7 @@ import { TurnService } from '@app/services/turn/turn-service';
 import { Actions, TileTypes } from '@common/enums';
 import { ActiveGameEvents } from '@common/gateway-events';
 import { Grid, Player, ToggleDoor } from '@common/interfaces';
-import { DIRECTIONS } from '@common/shared-utils';
+import { DIRECTIONS, isInBoardBounds } from '@common/shared-utils';
 import { Position } from '@common/types';
 import { BehaviorSubject, Subscription } from 'rxjs';
 
@@ -90,7 +90,7 @@ export class ActionService implements OnDestroy {
             { x: position.x, y: position.y + 1 },
         ];
         for (const pos of adjacentPositions) {
-            if (this.isValidPosition(pos, grid)) {
+            if (isInBoardBounds(pos, grid.board.length)) {
                 const player = grid.board[pos.x][pos.y].player;
                 if (player && player.id === playerId) {
                     return true;
@@ -149,33 +149,41 @@ export class ActionService implements OnDestroy {
         return DIRECTIONS.some(([dx, dy]) => pos1.x + dx === pos2.x && pos1.y + dy === pos2.y);
     }
 
-    private checkAdjacentPlayersOrDoors(grid: Grid): void {
-        const playerPosition = this.getPlayerPosition(grid);
-        if (!playerPosition) {
-            this.combatService.combatInitiator = undefined;
-            this.combatService.attackedPlayer = undefined;
-            this._isAction = false;
-            this.isActionClicked = false;
-            return;
-        }
-
-        const adjacentPositions = [
+    private getAdjacentPositions(playerPosition: Position) {
+        return [
             { x: playerPosition.x - 1, y: playerPosition.y },
             { x: playerPosition.x + 1, y: playerPosition.y },
             { x: playerPosition.x, y: playerPosition.y - 1 },
             { x: playerPosition.x, y: playerPosition.y + 1 },
         ];
+    }
+
+    private resetCombatState(): void {
+        this.combatService.combatInitiator = undefined;
+        this.combatService.attackedPlayer = undefined;
+        this._isAction = false;
+        this.isActionClicked = false;
+    }
+
+    private checkAdjacentPlayersOrDoors(grid: Grid): void {
+        const playerPosition = this.getPlayerPosition(grid);
+        if (!playerPosition) {
+            this.resetCombatState();
+            return;
+        }
+
+        const adjacentPositions = this.getAdjacentPositions(playerPosition);
 
         this.getCurrentPlayer();
         this._isAction = false;
 
         adjacentPositions.forEach((pos) => {
-            if (this.isValidPosition(pos, grid)) {
+            if (isInBoardBounds(pos, grid.board.length)) {
                 const tile = grid.board[pos.x][pos.y];
-                const hasPlayer = tile.player !== undefined;
+                const hasPlayer = tile.player;
                 const hasDoor = tile.tile === TileTypes.Door || tile.tile === TileTypes.OpenedDoor;
 
-                if (hasPlayer) {
+                if (hasPlayer && !this.turnService.isPartOfOwnTeam(hasPlayer)) {
                     this.combatService.attackedPlayer = tile.player as Player;
                     tile.canCombat = true;
                     this._isAction = true;
@@ -191,10 +199,6 @@ export class ActionService implements OnDestroy {
             this._isCombat = false;
             this.combatService.attackedPlayer = undefined;
         }
-    }
-
-    private isValidPosition(position: Position, grid: Grid): boolean {
-        return position.x >= 0 && position.x < grid.gridSize && position.y >= 0 && position.y < grid.gridSize;
     }
 
     private listenForTurnChanges() {
