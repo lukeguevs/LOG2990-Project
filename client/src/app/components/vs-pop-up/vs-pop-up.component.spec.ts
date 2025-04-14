@@ -263,11 +263,11 @@ describe('VsPopUpComponent', () => {
 
     describe('getters', () => {
         it('should return correct background path', () => {
-            expect(component.backgroundPath).toBe('/assets/fire-background.gif');
+            expect(component.backgroundPath).toBe('./assets/fire-background.gif');
         });
 
         it('should return correct ice debuff path', () => {
-            expect(component.iceDebuff).toBe('/assets/ice-debuff.gif');
+            expect(component.iceDebuff).toBe('./assets/ice-debuff.gif');
         });
 
         it('should return current dice rolls', () => {
