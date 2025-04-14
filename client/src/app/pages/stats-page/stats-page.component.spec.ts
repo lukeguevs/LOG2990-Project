@@ -127,25 +127,25 @@ describe('StatsPageComponent', () => {
             component.avatars[0].isAvailable = true;
             expect(component.isAvailable(testAvatar)).toBeTrue();
         });
-    
+
         it('should return false for unavailable avatar', () => {
             const testAvatar = AVATARS[0];
             component.avatars[0].isAvailable = false;
             expect(component.isAvailable(testAvatar)).toBeFalse();
         });
-    
+
         it('should return false when avatar is not found', () => {
             const nonExistentAvatar: Avatar = { name: 'NonExistent', image: 'nonexistent.png', icon: '', animation: '', idle: '' };
             expect(component.isAvailable(nonExistentAvatar)).toBeFalse();
         });
-    
+
         it('should return true when avatar is the current player avatar regardless of availability', () => {
             const testAvatar = AVATARS[0];
             component['currentPlayerAvatar'] = testAvatar.name;
-            
+
             component.avatars[0].isAvailable = false;
             expect(component.isAvailable(testAvatar)).toBeTrue();
-            
+
             component.avatars[0].isAvailable = true;
             expect(component.isAvailable(testAvatar)).toBeTrue();
         });
@@ -191,19 +191,20 @@ describe('StatsPageComponent', () => {
 
     describe('makeInitialSelection', () => {
         beforeEach(() => {
-            component.avatars = AVATARS.map(avatar => ({ ...avatar, isAvailable: true }));
+            component.avatars = AVATARS.map((avatar) => ({ ...avatar, isAvailable: true }));
         });
-    
+
         it('should select the first available avatar and update player service and socket', () => {
             component.avatars[0].isAvailable = false;
             const availableAvatar = component.avatars[1];
-            
+
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(component as any, 'makeInitialSelection').and.callThrough();
-            
+
             component['setupRoomUpdateListener']();
             const callback = mockSocketService.on.calls.mostRecent().args[1];
             callback({ selectedAvatars: [AVATARS[0].name] });
-            
+
             expect(component['makeInitialSelection']).toHaveBeenCalled();
             expect(component.selectedAvatar).toEqual(availableAvatar);
             expect(component['currentPlayerAvatar']).toEqual(availableAvatar.name);
@@ -213,12 +214,12 @@ describe('StatsPageComponent', () => {
                 nextAvatar: availableAvatar.name,
             });
         });
-    
+
         it('should select the first avatar if no avatars are available', () => {
-            component.avatars.forEach(avatar => avatar.isAvailable = false);
-            
+            component.avatars.forEach((avatar) => (avatar.isAvailable = false));
+
             component['makeInitialSelection']();
-            
+
             expect(component.selectedAvatar).toEqual(AVATARS[0]);
             expect(component['currentPlayerAvatar']).toEqual(AVATARS[0].name);
             expect(mockPlayerService.player.avatar).toEqual(AVATARS[0].name);
@@ -236,17 +237,17 @@ describe('StatsPageComponent', () => {
             expect(component.avatars.find((a) => a.name === 'Phoenix')?.isAvailable).toBeFalse();
             expect(component.avatars.find((a) => a.name !== 'IceWolf' && a.name !== 'Phoenix')?.isAvailable).toBeTrue();
         });
-    
+
         it('should keep the current player avatar available even if in selectedAvatars', () => {
             component['currentPlayerAvatar'] = 'IceWolf';
-            
+
             component['updateAvatarsAvailability'](['IceWolf', 'Phoenix']);
-            
+
             expect(component.avatars.find((a) => a.name === 'IceWolf')?.isAvailable).toBeTrue();
             expect(component.avatars.find((a) => a.name === 'Phoenix')?.isAvailable).toBeFalse();
-            
-            const otherAvatars = component.avatars.filter(a => a.name !== 'IceWolf' && a.name !== 'Phoenix');
-            otherAvatars.forEach(avatar => {
+
+            const otherAvatars = component.avatars.filter((a) => a.name !== 'IceWolf' && a.name !== 'Phoenix');
+            otherAvatars.forEach((avatar) => {
                 expect(avatar.isAvailable).toBeTrue();
             });
         });
