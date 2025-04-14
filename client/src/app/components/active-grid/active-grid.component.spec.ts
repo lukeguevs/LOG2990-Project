@@ -236,20 +236,20 @@ describe('ActiveGridComponent', () => {
             const mockGrid = {
                 board: [[mockCurrentPlayerCell, mockOpposingPlayerCell]],
             } as Grid;
-    
+
             component['_grid'] = mockGrid;
             actionServiceMock.isActionClicked = true;
             activeGridServiceMock.isMoving = false;
-    
+
             actionServiceMock.getPlayerPosition = jasmine.createSpy('getPlayerPosition').and.returnValue({ x: 0, y: 0 });
             actionServiceMock.isAdjacent = jasmine.createSpy('isAdjacent').and.returnValue(true);
-    
+
             spyOn(component, 'isDoor').and.returnValue(false);
             activeGridServiceMock.isOpposingPlayer.and.returnValue(true);
             spyOn(component, 'startCombat');
-    
+
             component.onTileDoubleClick(mockOpposingPlayerCell.position);
-    
+
             expect(activeGridServiceMock.deselectPlayer).toHaveBeenCalled();
             expect(actionServiceMock.isCombat).toBeTrue();
             expect(component.startCombat).toHaveBeenCalled();
@@ -258,36 +258,32 @@ describe('ActiveGridComponent', () => {
         it('should freeze turn and send combat init when timeLeft > 0', () => {
             turnServiceMock.timeLeft = 10;
             component.startCombat();
-            
+
             expect(turnServiceMock.freezeTurn).toHaveBeenCalled();
-            expect(actionServiceMock.sendCombatInit).toHaveBeenCalledWith(
-                playerServiceMock.roomId, 
-                playerServiceMock.player, 
-                Actions.StartCombat
-            );
+            expect(actionServiceMock.sendCombatInit).toHaveBeenCalledWith(playerServiceMock.roomId, playerServiceMock.player, Actions.StartCombat);
         });
-    
+
         it('should not start combat when timeLeft is 0', () => {
             turnServiceMock.timeLeft = 0;
             component.startCombat();
-            
+
             expect(turnServiceMock.freezeTurn).not.toHaveBeenCalled();
             expect(actionServiceMock.sendCombatInit).not.toHaveBeenCalled();
         });
-    
+
         it('should not start combat when timeLeft is negative', () => {
             turnServiceMock.timeLeft = -1;
             component.startCombat();
-            
+
             expect(turnServiceMock.freezeTurn).not.toHaveBeenCalled();
             expect(actionServiceMock.sendCombatInit).not.toHaveBeenCalled();
         });
 
         it('should freeze the turn and send combat init', () => {
             component.startCombat();
-    
+
             expect(turnServiceMock.freezeTurn).toHaveBeenCalled();
-    
+
             expect(actionServiceMock.sendCombatInit).toHaveBeenCalledWith(playerServiceMock.roomId, playerServiceMock.player, Actions.StartCombat);
         });
     });
