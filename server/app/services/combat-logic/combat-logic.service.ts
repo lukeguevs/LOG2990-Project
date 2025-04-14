@@ -213,7 +213,7 @@ export class CombatService {
 
     private attack(attacker: Player, defender: Player, roomId: string) {
         let attackResult = 0;
-        const room = this.gameRoomService.rooms.get(roomId);  
+        const room = this.gameRoomService.rooms.get(roomId);
         const combat = room.gameState.combat;
         const isDebug = room.isDebug;
         const initialDefenderLife = defender.stats.life;

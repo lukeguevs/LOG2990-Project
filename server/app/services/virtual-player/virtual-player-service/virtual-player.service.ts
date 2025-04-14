@@ -55,18 +55,20 @@ export class VirtualPlayerService implements OnModuleInit {
     combatAnswer(virtualPlayer: Player, roomId: string) {
         setTimeout(
             async () => {
-                if (this.shouldEscape(virtualPlayer)) {
-                    this.gameLogicGateway.handleCombatAction({
-                        playerId: virtualPlayer.id,
-                        action: Actions.Escape,
-                        roomId,
-                    });
-                } else {
-                    this.gameLogicGateway.handleCombatAction({
-                        playerId: virtualPlayer.id,
-                        action: Actions.Attack,
-                        roomId,
-                    });
+                if (virtualPlayer) {
+                    if (this.shouldEscape(virtualPlayer)) {
+                        this.gameLogicGateway.handleCombatAction({
+                            playerId: virtualPlayer.id,
+                            action: Actions.Escape,
+                            roomId,
+                        });
+                    } else {
+                        this.gameLogicGateway.handleCombatAction({
+                            playerId: virtualPlayer.id,
+                            action: Actions.Attack,
+                            roomId,
+                        });
+                    }
                 }
             },
             ATTACK_DECISION_TIME * Math.random() + ATTACK_BASE_TIME,
@@ -280,7 +282,9 @@ export class VirtualPlayerService implements OnModuleInit {
     }
     private isOpponentOnStartingPoint(player: Player, gridInfo: GridInfo, room: RoomData) {
         return (
-            this.virtualMovement.getAdjacentPositions(player.position).includes(player.startingPoint) &&
+            this.virtualMovement
+                .getAdjacentPositions(player.position)
+                .some((pos) => pos.x === player.startingPoint.x && pos.y === player.startingPoint.y) &&
             gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player &&
             !this.gameModeService.isPartOfTeam(player, gridInfo.grid.board[player.startingPoint.x][player.startingPoint.y].player, room.teams)
         );

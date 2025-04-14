@@ -236,6 +236,7 @@ describe('ActiveGamePageComponent', () => {
     });
 
     it('should reset player speed', () => {
+        mockActiveGridService.gridSubject.next(GAME_DATA as Grid);
         const grid = mockActiveGridService.gridSubject.value;
         if (grid) {
             grid.board[0][0].player = MOCK_PLAYERS[0];

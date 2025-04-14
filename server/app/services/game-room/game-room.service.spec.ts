@@ -160,8 +160,8 @@ describe('GameRoomService', () => {
             const roles = new Map<string, string>([[player.id, player.avatar]]);
             setupRoom([player, player2], roles);
 
-            expect(service.removeClientFromRooms({ id: player.id } as Socket)).toEqual({ isHost: false, roomId });
-            expect(service.removeClientFromRooms({ id: player.id } as Socket)).toEqual({ isHost: undefined, roomId: undefined });
+            expect(service.removeClientFromRooms({ id: player.id } as Socket, true)).toEqual({ isHost: false, roomId });
+            expect(service.removeClientFromRooms({ id: player.id } as Socket, true)).toEqual({ isHost: undefined, roomId: undefined });
         });
 
         it('should return correct host status when removing a client', () => {
@@ -170,7 +170,7 @@ describe('GameRoomService', () => {
             const roles = new Map<string, string>([[mockPlayer.id, mockPlayer.avatar]]);
             setupRoom([mockPlayer], roles);
 
-            const result = service.removeClientFromRooms(client);
+            const result = service.removeClientFromRooms(client, true);
 
             expect(result).toEqual({ isHost: true, roomId });
         });
@@ -180,7 +180,7 @@ describe('GameRoomService', () => {
             const selectedAvatars = new Map([[clientId, 'avatar1']]);
             setupRoom([], selectedAvatars);
 
-            const result = service.removeClientFromRooms({ id: clientId } as Socket);
+            const result = service.removeClientFromRooms({ id: clientId } as Socket, true);
 
             expect(result).toEqual({ isHost: false, roomId });
             expect(service.rooms.get(roomId).selectedAvatars.has(clientId)).toBe(false);

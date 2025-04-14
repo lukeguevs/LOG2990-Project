@@ -8,7 +8,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
 import { WinnerAnnouncementComponent } from '@app/components/winner-announcement-popup/winner-announcement-popup.component';
 
-fdescribe('AlertService', () => {
+describe('AlertService', () => {
     let service: AlertService;
     let snackBarMock: jasmine.SpyObj<MatSnackBar>;
     let routerMock: jasmine.SpyObj<Router>;
