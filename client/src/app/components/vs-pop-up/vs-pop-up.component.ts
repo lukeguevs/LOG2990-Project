@@ -18,7 +18,7 @@ import { Subscription } from 'rxjs';
 })
 export class VsPopUpComponent implements OnInit, OnDestroy {
     private readonly _fireBackgroundPath: string = './assets/fire-background.gif';
-    private readonly _iceDebuff: string = '/assets/ice-debuff.gif';
+    private readonly _iceDebuff: string = './assets/ice-debuff.gif';
     private _isVisible: boolean = false;
     private _combatInitiator?: Player;
     private _attackedPlayer?: Player;
