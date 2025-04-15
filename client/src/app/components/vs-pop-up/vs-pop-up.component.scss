@@ -149,9 +149,7 @@
 .malus-right {
     bottom: 86vmin;
     right: 50vmin;
-
 }
-
 
 .stats-container {
     display: flex !important;
@@ -183,16 +181,15 @@
     image-rendering: pixelated;
 }
 
-
 .stat-heart {
-    color: #5aff5a; 
+    color: #5aff5a;
     text-shadow:
         0 0 0.2vmin white,
         0 0 0.4vmin #5aff5a;
 }
 
 .stat-attack {
-    color: #ff6b6b; 
+    color: #ff6b6b;
     text-shadow:
         0 0 0.2vmin white,
         0 0 0.4vmin #ff4c4c;
@@ -203,4 +200,11 @@
     text-shadow:
         0 0 0.2vmin white,
         0 0 0.4vmin #4a9fe7;
+}
+.attacker {
+    color: red;
+}
+
+.defender {
+    color: #4a9fe7;
 }
