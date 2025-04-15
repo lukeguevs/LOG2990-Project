@@ -58,7 +58,7 @@ export class ItemService {
     applyRevive(roomId: string, playerId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-        const revive = player.inventory.find((i) => i.id === ItemId.Item5);
+        const revive = player.inventory?.find((i) => i.id === ItemId.Item5);
         return !!revive;
     }
 }
