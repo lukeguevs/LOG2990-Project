@@ -4,7 +4,7 @@ import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { BoardCell, Grid, Item, Path, Player } from '@common/interfaces';
+import { BoardCell, Grid, Item, ItemsDropped, Path, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { GridInfo } from '@app/interfaces/item-search-interface';
 import { createItem, getBestPath } from '@common/shared-utils';
@@ -205,6 +205,10 @@ export class VirtualMovementService implements OnModuleInit {
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
         }
 
+        await this.handleDroppedItems(gridInfo, itemPosition, player);
+    }
+
+    private async handleDroppedItems(gridInfo: GridInfo, itemPosition: Position, player: Player) {
         const pickedUpItem = createItem(
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
@@ -212,16 +216,15 @@ export class VirtualMovementService implements OnModuleInit {
 
         const droppedItem = await this.addItem(player, pickedUpItem);
 
+        this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemPickedUp, {
+            item: pickedUpItem,
+            itemPosition,
+            playerId: player.id,
+            gridPosition: { x: itemPosition.x, y: itemPosition.y },
+        });
         if (!droppedItem) {
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = '';
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = '';
-            const item = pickedUpItem;
-            this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemPickedUp, {
-                item: item,
-                itemPosition,
-                playerId: player.id,
-                gridPosition: { x: itemPosition.x, y: itemPosition.y },
-            });
         } else {
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = droppedItem.id;
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = droppedItem.tooltip;
@@ -232,6 +235,9 @@ export class VirtualMovementService implements OnModuleInit {
             });
         }
     }
+
+
+
 
     private async addItem(player: Player, item: Item): Promise<Item | undefined> {
         player.inventory.push(item);
