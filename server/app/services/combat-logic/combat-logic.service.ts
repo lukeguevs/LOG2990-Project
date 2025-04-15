@@ -38,7 +38,6 @@ export class CombatService {
                 : defender.stats.maxSpeed > attacker.stats.maxSpeed
                 ? defenderId
                 : attackerId;
-
         const playerToFind = [attacker, defender].find((player) => player.id === firstTurnPlayer);
         if (playerToFind.type) {
             this.virtualPlayerService.combatAnswer(playerToFind, roomId);
@@ -56,8 +55,6 @@ export class CombatService {
         };
         this.isIce(attacker.id, roomId);
         this.isIce(defender.id, roomId);
-        // this.itemService.applyAttributesBuffs(roomId, attacker.id);
-        // this.itemService.applyAttributesBuffs(roomId, defender.id);
         attacker.isReviveUsed = false;
         defender.isReviveUsed = false;
 
@@ -221,8 +218,18 @@ export class CombatService {
         const daggerEffect = this.itemService.applyDagger(roomId, attacker.id);
         let effectiveAttack = attacker.stats.attack > BASE_STAT ? BASE_STAT : attacker.stats.attack;
         let effectiveDefense = Math.min(defender.stats.defense, BASE_STAT);
-        const attackerStats = this.itemService.applyAttributesBuffs(roomId, attacker.id, { attack: effectiveAttack, defense: 0, life: 0, speed: 0 });
-        const defenderStats = this.itemService.applyAttributesBuffs(roomId, defender.id, { attack: 0, defense: effectiveDefense, life: 0, speed: 0 });
+        const attackerStats = this.itemService.applyAttributesBuffs(roomId, attacker.id, {
+            attack: effectiveAttack,
+            defense: 0,
+            life: 0,
+            speed: 0,
+        });
+        const defenderStats = this.itemService.applyAttributesBuffs(roomId, defender.id, {
+            attack: 0,
+            defense: effectiveDefense,
+            life: 0,
+            speed: 0,
+        });
         if (daggerEffect) {
             attackerStats.attack += 2;
         }

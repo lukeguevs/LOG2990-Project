@@ -347,10 +347,8 @@ describe('ItemService', () => {
             } as Player;
 
             mockItemInfo = {
-                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-                position: mockDisconnectedPlayer.position!,
-                // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-                inventory: mockDisconnectedPlayer.inventory!,
+                position: mockDisconnectedPlayer.position as Position,
+                inventory: mockDisconnectedPlayer.inventory as Item[],
             };
 
             service.onPlayerDisconnect(mockGrid);

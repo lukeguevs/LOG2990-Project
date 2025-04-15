@@ -145,7 +145,10 @@ export class PlayerService implements OnDestroy {
                     this.router.navigate([`${Routes.Loading}/`, this.roomId]).then();
                 },
                 error: (error: HttpErrorResponse) => {
-                    this.alertService.alert(error.error?.message);
+                    this.quitGame();
+                    setTimeout(() => {
+                        this.alertService.alert(error.error?.message);
+                    });
                 },
             });
     }

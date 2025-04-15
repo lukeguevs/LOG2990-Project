@@ -63,8 +63,11 @@ describe('ItemService', () => {
     describe('applyPoison', () => {
         it('returns true if player has poison', () => {
             const player = mockRoom.players[0];
+            player.inventory = undefined;
+            itemService.applyPoison('room1', 'player1');
             player.inventory = [{ id: ItemId.Item4 }];
-            expect(itemService.applyPoison('room1', 'player1')).toBe(true);
+            const isApplied = itemService.applyPoison('room1', 'player1');
+            expect(isApplied).toBe(true);
         });
 
         it('returns false if player has no poison', () => {
@@ -77,6 +80,8 @@ describe('ItemService', () => {
     describe('applyDagger', () => {
         it('returns true if player has dagger and life is below threshold', () => {
             const player = mockRoom.players[0];
+            player.inventory = undefined;
+            itemService.applyDagger('room1', 'player1');
             player.inventory = [{ id: ItemId.Item2 }];
             player.stats.life = DAGGER_LIFE_APPLY - 1;
             expect(itemService.applyDagger('room1', 'player1')).toBe(true);
@@ -99,6 +104,8 @@ describe('ItemService', () => {
     describe('applyDiceEffect', () => {
         it('returns number if dice exists', () => {
             const player = mockRoom.players[0];
+            player.inventory = undefined;
+            itemService.applyDiceEffect('room1', 'player1', 2);
             player.inventory = [{ id: ItemId.Item6 }];
             const result = itemService.applyDiceEffect('room1', 'player1', 2);
             expect(typeof result).toBe('number');
@@ -116,6 +123,8 @@ describe('ItemService', () => {
     describe('applyRevive', () => {
         it('returns true if revive item is present', () => {
             const player = mockRoom.players[0];
+            player.inventory = undefined;
+            itemService.applyRevive('room1', 'player1');
             player.inventory = [{ id: ItemId.Item5 }];
             expect(itemService.applyRevive('room1', 'player1')).toBe(true);
         });

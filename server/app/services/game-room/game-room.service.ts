@@ -165,7 +165,7 @@ export class GameRoomService {
         return this.generateUniqueName(randomName, room);
     }
     private getRandomAvailableAvatar(room: RoomData): string | undefined {
-        const allAvatars = AVATARS.map((avatar) => avatar.name);
+        const allAvatars = AVATARS.filter((avatar) => avatar.name !== 'Knuckles').map((avatar) => avatar.name);
         const usedAvatars = new Set(room.selectedAvatars.values());
         const availableAvatars = allAvatars.filter((avatar) => !usedAvatars.has(avatar));
 
