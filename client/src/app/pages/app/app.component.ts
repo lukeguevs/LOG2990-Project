@@ -14,11 +14,14 @@ import { Routes } from '@app/enums/routes-enums';
 })
 export class AppComponent implements OnInit {
     showHeader = true;
-    public isMuted = true;
     private excludedRoutes: string[] = [Routes.Home, Routes.Game];
     private themeAudio: HTMLAudioElement;
     private audioInitialized = false;
 
+    get isMuted() {
+        return this.themeAudio.muted;
+    }
+    
     constructor(
         private router: Router,
         private socketService: SocketService,
@@ -39,13 +42,12 @@ export class AppComponent implements OnInit {
         this.audioInitialized = true;
         this.themeAudio = new Audio('/assets/audio/main-theme.mp3');
         this.themeAudio.loop = true;
-        this.themeAudio.volume = 0.5;
         this.themeAudio.muted = true;
         this.themeAudio.load();
     }
 
     public toggleMute() {
-        this.isMuted = !this.isMuted;
+        this.themeAudio.muted = !this.themeAudio.muted
         
         if (!this.audioInitialized) {
             this.initializeAudio();
