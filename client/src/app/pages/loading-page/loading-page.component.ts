@@ -62,7 +62,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         if (this.playerService.player.avatar === 'Knuckles') {
-            new Audio('/assets/audio/easter-egg.mp3').play();
+            new Audio('./assets/audio/easter-egg.mp3').play();
         }
         if (this.playerService.roomId === '') {
             this.router.navigate([Routes.Home]).then(() => this.alertService.alert('Vous avez quitter la partie'));
