@@ -8,4 +8,4 @@ import { RouterLink } from '@angular/router';
     imports: [RouterLink],
     standalone: true,
 })
-export class MainPageComponent{}
+export class MainPageComponent {}
