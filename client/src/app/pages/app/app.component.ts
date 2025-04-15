@@ -18,10 +18,6 @@ export class AppComponent implements OnInit {
     private themeAudio: HTMLAudioElement;
     private audioInitialized = false;
 
-    get isMuted() {
-        return this.themeAudio.muted;
-    }
-    
     constructor(
         private router: Router,
         private socketService: SocketService,
@@ -31,33 +27,37 @@ export class AppComponent implements OnInit {
         });
     }
 
+    get isMuted() {
+        return this.themeAudio.muted;
+    }
+
     ngOnInit() {
         this.socketService.connect();
         this.initializeAudio();
     }
 
-    private initializeAudio() {
-        if (this.audioInitialized) return;
-        
-        this.audioInitialized = true;
-        this.themeAudio = new Audio('/assets/audio/main-theme.mp3');
-        this.themeAudio.loop = true;
-        this.themeAudio.muted = true;
-        this.themeAudio.load();
-    }
+    toggleMute() {
+        this.themeAudio.muted = !this.themeAudio.muted;
 
-    public toggleMute() {
-        this.themeAudio.muted = !this.themeAudio.muted
-        
         if (!this.audioInitialized) {
             this.initializeAudio();
         }
 
         if (!this.isMuted) {
             this.themeAudio.muted = false;
-            this.themeAudio.play();
+            this.themeAudio.play().catch();
         } else {
             this.themeAudio.muted = true;
         }
+    }
+
+    private initializeAudio() {
+        if (this.audioInitialized) return;
+
+        this.audioInitialized = true;
+        this.themeAudio = new Audio('/assets/audio/main-theme.mp3');
+        this.themeAudio.loop = true;
+        this.themeAudio.muted = true;
+        this.themeAudio.load();
     }
 }
