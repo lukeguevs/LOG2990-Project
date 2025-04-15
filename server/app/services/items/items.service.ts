@@ -29,14 +29,14 @@ export class ItemService {
     applyPoison(roomId: string, playerId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-        const poison = player.inventory.find((i) => i.id === ItemId.Item4);
+        const poison = player.inventory?.find((i) => i.id === ItemId.Item4);
         return !!poison;
     }
 
     applyDagger(roomId: string, playerId: string) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-        const dagger = player.inventory.find((i) => i.id === ItemId.Item2);
+        const dagger = player.inventory?.find((i) => i.id === ItemId.Item2);
         if (dagger) {
             if (player.stats.life < DAGGER_LIFE_APPLY) {
                 return true;
@@ -48,7 +48,7 @@ export class ItemService {
     applyDiceEffect(roomId: string, playerId: string, numDice: number) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
-        const dice = player.inventory.find((i) => i.id === ItemId.Item6);
+        const dice = player.inventory?.find((i) => i.id === ItemId.Item6);
         if (dice) {
             return Math.floor(Math.random() * 2) + (numDice - 1);
         }
