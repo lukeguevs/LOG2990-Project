@@ -1,18 +1,18 @@
+import { ITEM_INFO, MILLISECOND_MULTIPLIER, TAKE_ITEM_DELAY } from '@app/constants/virtual-player-consts';
+import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
+import { GridInfo } from '@app/interfaces/item-search-interface';
+import { PathSeek, VirtualPath } from '@app/interfaces/virtual-player-interfaces';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { GameRoomService } from '@app/services/game-room/game-room.service';
+import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { MOVEMENT_DELAY, TILE_COST } from '@common/constants';
 import { ItemId, ItemTypes, TileTypes, VirtualPlayerTypes } from '@common/enums';
 import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
-import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { MovementService } from '@app/services/movement-logic/movement-logic.service';
-import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { BoardCell, Grid, Item, ItemsDropped, Path, Player } from '@common/interfaces';
-import { Position } from '@common/types';
-import { GridInfo } from '@app/interfaces/item-search-interface';
+import { BoardCell, Grid, Item, Path, Player } from '@common/interfaces';
 import { createItem, getBestPath } from '@common/shared-utils';
-import { GameLogicGateway } from '@app/gateways/game-logic/game-logic.gateway';
+import { Position } from '@common/types';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
-import { PathSeek, VirtualPath } from '@app/interfaces/virtual-player-interfaces';
-import { ITEM_INFO, MILLISECOND_MULTIPLIER, TAKE_ITEM_DELAY } from '@app/constants/virtual-player-consts';
 
 @Injectable()
 export class VirtualMovementService implements OnModuleInit {
@@ -235,9 +235,6 @@ export class VirtualMovementService implements OnModuleInit {
             });
         }
     }
-
-
-
 
     private async addItem(player: Player, item: Item): Promise<Item | undefined> {
         player.inventory.push(item);
