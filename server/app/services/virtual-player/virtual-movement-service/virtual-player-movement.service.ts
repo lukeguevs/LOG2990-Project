@@ -41,7 +41,7 @@ export class VirtualMovementService implements OnModuleInit {
             }
 
             if (!this.canAffordMovement(virtualPath.player, virtualPath.gridInfo.grid, nextPosition)) {
-                break;
+                return true;
             }
             this.gameModeService.setTilesVisited(room, playerRef, nextPosition);
             if (virtualPath.player.position !== nextPosition) {
