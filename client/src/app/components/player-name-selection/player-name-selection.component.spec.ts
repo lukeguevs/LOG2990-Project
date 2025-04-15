@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player/player.service';
 import { PlayerNameSelectionComponent } from './player-name-selection.component';
 
-fdescribe('PlayerNameSelectionComponent', () => {
+describe('PlayerNameSelectionComponent', () => {
     let component: PlayerNameSelectionComponent;
     let fixture: ComponentFixture<PlayerNameSelectionComponent>;
     let playerServiceMock: jasmine.SpyObj<PlayerService>;

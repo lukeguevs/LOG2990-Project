@@ -103,6 +103,15 @@ describe('LoadingPageComponent', () => {
         expect(mockAlertService.alert).toHaveBeenCalled();
     }));
 
+    it('should play an audio if player avatar is Knuckles', () => {
+        mockPlayerService.player.avatar = 'Knuckles';
+        const playSpy = spyOn(Audio.prototype, 'play');
+    
+        component.ngOnInit();
+    
+        expect(playSpy).toHaveBeenCalled();
+    });
+
     it('should update isLocked and call checkLoadingState() when toggleLock event is received', () => {
         const lockResponse: LockResponse = { isLocked: true };
         spyOn(component, 'checkLoadingState');
