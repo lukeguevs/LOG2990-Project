@@ -3,7 +3,14 @@
     <app-combat-choice class="pop-up"></app-combat-choice>
 
     <div class="player-info left-info">
-        <p>{{ rolePlayer(combatInitiator) }} {{ combatInitiator?.name }}</p>
+        <p
+            [ngClass]="{
+                attacker: rolePlayer(combatInitiator) === 'Attaquant:',
+                defender: rolePlayer(combatInitiator) === 'Defenseur:'
+            }"
+        >
+            {{ rolePlayer(combatInitiator) }} {{ combatInitiator?.name }}
+        </p>
         <p>Dernier déroulé: {{ initiatorDiceRoll }}</p>
         <p>Évasions restantes: {{ combatInitiator?.escapeAttempts ?? 2 }}</p>
         <div class="stats-container">
@@ -26,7 +33,14 @@
         </div>
     </div>
     <div class="player-info right-info">
-        <p>{{ rolePlayer(attackedPlayer) }} {{ attackedPlayer?.name }}</p>
+        <p
+            [ngClass]="{
+                attacker: rolePlayer(attackedPlayer) === 'Attaquant:',
+                defender: rolePlayer(attackedPlayer) === 'Defenseur:'
+            }"
+        >
+            {{ rolePlayer(attackedPlayer) }} {{ attackedPlayer?.name }}
+        </p>
         <p>Dernier dé roulé: {{ attackedDiceRoll }}</p>
         <p>Évasions restantes: {{ attackedPlayer?.escapeAttempts ?? 2 }}</p>
         <div class="stats-container">
@@ -51,7 +65,7 @@
     <div class="vs-content">
         <div class="fighter left">
             @if(combatInitiator?.avatar){
-            <img [src]="'./'+getAvatarIdleAnimation(combatInitiator?.avatar)" alt="Joueur 1" draggable="false" class="avatar" />
+            <img [src]="'./' + getAvatarIdleAnimation(combatInitiator?.avatar)" alt="Joueur 1" draggable="false" class="avatar" />
             <img [src]="iceDebuff" alt="Joueur 1" draggable="false" class="ice ice-left" [style.opacity]="combatInitiator?.isIceApplied ? 0.7 : 0" />
             <p class="malus malus-left" [style.opacity]="combatInitiator?.isIceApplied ? 1 : 0">Malus de glace -2</p>
             }
@@ -59,7 +73,7 @@
         <div class="vs-animation">VS</div>
         <div class="fighter right">
             @if(attackedPlayer?.avatar){
-            <img [src]="'./'+getAvatarIdleAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored avatar" draggable="false" />
+            <img [src]="'./' + getAvatarIdleAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored avatar" draggable="false" />
             <img
                 [src]="iceDebuff"
                 alt="Ice debuff"
