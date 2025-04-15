@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
+import { BASE_STAT, MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
 import { MOCK_BOARD, MOCK_PLAYERS } from '@common/constants.spec';
 import { BoardCell, CombatUpdate, Player, Stats } from '@common/interfaces';
 import { of } from 'rxjs';
@@ -32,6 +32,7 @@ describe('VsPopUpComponent', () => {
                 },
             },
         });
+
         mockCombatService.getCombatWinner.and.returnValue(of(initiator.id));
 
         mockActiveGridService = jasmine.createSpyObj('ActiveGridService', [], {
@@ -150,21 +151,27 @@ describe('VsPopUpComponent', () => {
 
     describe('isPlayerOnIceTile', () => {
         it('should return true for player on ice tile', () => {
-            const player = { position: { x: 0, y: 1 } } as Player;
+            const player = {
+                stats: { life: BASE_STAT, defense: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT },
+                position: { x: 0, y: 1 },
+            } as Player;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const result = (component as any).isPlayerOnIceTile(player);
             expect(result).toBeTrue();
         });
 
         it('should return false for player on normal tile', () => {
-            const player = { position: { x: 0, y: 0 } } as Player;
+            const player = {
+                stats: { life: BASE_STAT, defense: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT },
+                position: { x: 0, y: 0 },
+            } as Player;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const result = (component as any).isPlayerOnIceTile(player);
             expect(result).toBeFalse();
         });
 
         it('should return false for player with no position', () => {
-            const player = {} as Player;
+            const player = { stats: { life: BASE_STAT, defense: BASE_STAT, speed: BASE_STAT, attack: BASE_STAT } } as Player;
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const result = (component as any).isPlayerOnIceTile(player);
             expect(result).toBeFalse();
@@ -314,9 +321,9 @@ describe('VsPopUpComponent', () => {
 
             component['handleDiceRoll'](mockData);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.initiatorDiceRoll).toBe(6);
+            expect(component.initiatorDiceRoll).toBe(4);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.attackedDiceRoll).toBe(4);
+            expect(component.attackedDiceRoll).toBe(6);
             expect(component.isInitiatorAttacker).toBeTrue();
         });
 
@@ -332,9 +339,9 @@ describe('VsPopUpComponent', () => {
 
             component['handleDiceRoll'](mockData);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.initiatorDiceRoll).toBe(3);
+            expect(component.initiatorDiceRoll).toBe(5);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(component.attackedDiceRoll).toBe(5);
+            expect(component.attackedDiceRoll).toBe(3);
             expect(component.isInitiatorAttacker).toBeFalse();
         });
 

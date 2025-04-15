@@ -4,9 +4,9 @@ import { CombatChoiceComponent } from '@app/components/combat-choice/combat-choi
 import { ActiveGridService } from '@app/services/active-grid/active-grid.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { AVATARS } from '@common/avatar';
-import { MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
-import { TileTypes } from '@common/enums';
-import { BoardCell, CombatUpdate, Player } from '@common/interfaces';
+import { BASE_STAT, ICE_DEBUFF, MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
+import { CombatResults, TileTypes } from '@common/enums';
+import { BoardCell, CombatUpdate, Player, Stats } from '@common/interfaces';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -129,6 +129,10 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
         });
 
         this.diceRollSubscription = this.combatService.diceRoll.subscribe((data) => {
+            if (data.message === CombatResults.CombatStarted) {
+                this._isInitiatorAttacker = this._combatInitiator?.id === data.gameState?.combat?.attacker;
+                return;
+            }
             this.handleDiceRoll(data);
         });
 
@@ -148,8 +152,15 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
 
     private isPlayerOnIceTile(player: Player): boolean {
         if (!player.position || !this.board) return false;
-
+        const playerStats = player.stats as Stats;
         const tile = this.board[player.position.x]?.[player.position.y];
+        if (tile?.tile === TileTypes.Ice) {
+            playerStats.attack = ICE_DEBUFF;
+            playerStats.defense = ICE_DEBUFF;
+        } else {
+            playerStats.attack = BASE_STAT;
+            playerStats.defense = BASE_STAT;
+        }
         return tile?.tile === TileTypes.Ice;
     }
 
@@ -173,13 +184,13 @@ export class VsPopUpComponent implements OnInit, OnDestroy {
             this._isInitiatorAttacker = this._combatInitiator?.id === data.gameState?.combat?.attacker;
 
             if (this._isInitiatorAttacker) {
-                this._initiatorDiceRoll = data.diceAttack as number;
-                this._attackedDiceRoll = data.diceDefense as number;
+                this._initiatorDiceRoll = data.diceDefense as number;
+                this._attackedDiceRoll = data.diceAttack as number;
                 this._attackedPlayer.stats.attack = data.attack as number;
                 this._combatInitiator.stats.defense = data.defense as number;
             } else {
-                this._attackedDiceRoll = data.diceAttack as number;
-                this._initiatorDiceRoll = data.diceDefense as number;
+                this._attackedDiceRoll = data.diceDefense as number;
+                this._initiatorDiceRoll = data.diceAttack as number;
                 this._combatInitiator.stats.attack = data.attack as number;
                 this._attackedPlayer.stats.defense = data.defense as number;
             }

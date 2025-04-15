@@ -30,28 +30,32 @@ describe('ItemService', () => {
         it('applies potion effect', () => {
             const player = mockRoom.players[0];
             player.inventory = [{ id: ItemId.Item1 }];
-            itemService.applyAttributesBuffs('room1', 'player1');
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            const stats = itemService.applyAttributesBuffs('room1', 'player1', { attack: 2, defense: 5, life: 0, speed: 0 });
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             expect(player.stats.life).toBe(12);
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(player.stats.defense).toBe(4);
+            expect(stats.defense).toBe(4);
         });
 
         it('applies shield effect when no potion', () => {
             const player = mockRoom.players[0];
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             player.stats = { life: 10, attack: 5, defense: 5 };
             player.inventory = [{ id: ItemId.Item3 }];
-            itemService.applyAttributesBuffs('room1', 'player1');
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(player.stats.defense).toBe(7);
+            const stats = itemService.applyAttributesBuffs('room1', 'player1', { attack: 2, defense: 5, life: 0, speed: 0 });
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            expect(player.stats.attack).toBe(4);
+            expect(stats.defense).toBe(7);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(stats.attack).toBe(1);
         });
 
         it('does not crash if player has no inventory', () => {
             const player = mockRoom.players[0];
             delete player.inventory;
-            expect(() => itemService.applyAttributesBuffs('room1', 'player1')).not.toThrow();
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(() => itemService.applyAttributesBuffs('room1', 'player1', { attack: 2, defense: 5, life: 0, speed: 0 })).not.toThrow();
             expect(player.inventory).toEqual([]);
         });
     });

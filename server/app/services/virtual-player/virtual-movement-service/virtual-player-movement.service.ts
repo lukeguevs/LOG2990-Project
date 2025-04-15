@@ -217,7 +217,7 @@ export class VirtualMovementService implements OnModuleInit {
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = '';
             const item = pickedUpItem;
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemPickedUp, {
-                item: item,
+                item,
                 itemPosition,
                 playerId: player.id,
                 gridPosition: { x: itemPosition.x, y: itemPosition.y },

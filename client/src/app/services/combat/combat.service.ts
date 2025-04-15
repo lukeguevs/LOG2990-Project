@@ -117,6 +117,7 @@ export class CombatService implements OnDestroy {
 
                 if (isPlayerInGame) {
                     this.actionService.onCombatStart.emit();
+                    this.diceRoll.emit(data);
                 }
 
                 if (startingPlayer === this.playerService.player.id) {
