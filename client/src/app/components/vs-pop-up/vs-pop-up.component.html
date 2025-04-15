@@ -8,18 +8,18 @@
         <p>Évasions restantes: {{ combatInitiator?.escapeAttempts ?? 2 }}</p>
         <div class="stats-container">
             <div class="stat stat-heart">
-                <img src="assets/player_pannel_icons/heart.png" alt="Vie" />
+                <img src="./assets/player_pannel_icons/heart.png" alt="Vie" />
                 {{ combatInitiator?.stats?.life }}
             </div>
 
             @if(isInitiatorAttacker) {
             <div class="stat stat-attack">
-                <img src="assets/player_pannel_icons/sword.png" alt="Attaque" />
+                <img src="./assets/player_pannel_icons/sword.png" alt="Attaque" />
                 +{{ combatInitiator?.stats?.attack }}
             </div>
             } @else {
             <div class="stat stat-defense">
-                <img src="assets/player_pannel_icons/shield.png" alt="Défense" />
+                <img src="./assets/player_pannel_icons/shield.png" alt="Défense" />
                 +{{ combatInitiator?.stats?.defense }}
             </div>
             }
@@ -31,18 +31,18 @@
         <p>Évasions restantes: {{ attackedPlayer?.escapeAttempts ?? 2 }}</p>
         <div class="stats-container">
             <div class="stat stat-heart">
-                <img src="assets/player_pannel_icons/heart.png" alt="Vie" />
+                <img src="./assets/player_pannel_icons/heart.png" alt="Vie" />
                 {{ attackedPlayer?.stats?.life }}
             </div>
 
             @if(!isInitiatorAttacker) {
             <div class="stat stat-attack">
-                <img src="assets/player_pannel_icons/sword.png" alt="Attaque" />
+                <img src="./assets/player_pannel_icons/sword.png" alt="Attaque" />
                 +{{ attackedPlayer?.stats?.attack }}
             </div>
             } @else {
             <div class="stat stat-defense">
-                <img src="assets/player_pannel_icons/shield.png" alt="Défense" />
+                <img src="./assets/player_pannel_icons/shield.png" alt="Défense" />
                 +{{ attackedPlayer?.stats?.defense }}
             </div>
             }
@@ -51,7 +51,7 @@
     <div class="vs-content">
         <div class="fighter left">
             @if(combatInitiator?.avatar){
-            <img [src]="getAvatarIdleAnimation(combatInitiator?.avatar)" alt="Joueur 1" draggable="false" class="avatar" />
+            <img [src]="'./'+getAvatarIdleAnimation(combatInitiator?.avatar)" alt="Joueur 1" draggable="false" class="avatar" />
             <img [src]="iceDebuff" alt="Joueur 1" draggable="false" class="ice ice-left" [style.opacity]="combatInitiator?.isIceApplied ? 0.7 : 0" />
             <p class="malus malus-left" [style.opacity]="combatInitiator?.isIceApplied ? 1 : 0">Malus de glace -2</p>
             }
@@ -59,7 +59,7 @@
         <div class="vs-animation">VS</div>
         <div class="fighter right">
             @if(attackedPlayer?.avatar){
-            <img [src]="getAvatarIdleAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored avatar" draggable="false" />
+            <img [src]="'./'+getAvatarIdleAnimation(attackedPlayer?.avatar)" alt="Joueur 2" class="mirrored avatar" draggable="false" />
             <img
                 [src]="iceDebuff"
                 alt="Ice debuff"

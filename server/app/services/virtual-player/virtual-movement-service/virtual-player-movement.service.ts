@@ -41,7 +41,7 @@ export class VirtualMovementService implements OnModuleInit {
             }
 
             if (!this.canAffordMovement(virtualPath.player, virtualPath.gridInfo.grid, nextPosition)) {
-                break;
+                return true;
             }
             this.gameModeService.setTilesVisited(room, playerRef, nextPosition);
             if (virtualPath.player.position !== nextPosition) {
@@ -205,14 +205,19 @@ export class VirtualMovementService implements OnModuleInit {
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(CTFEvents.FlagTaken, { flagHolder: player });
         }
 
-        const droppedItem = await this.handleCollectItem(gridInfo, player, itemPosition);
+        const pickedUpItem = createItem(
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
+            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
+        );
+
+        const droppedItem = await this.addItem(player, pickedUpItem);
 
         if (!droppedItem) {
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name = '';
             gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description = '';
-            const item = { name: '', description: '' };
+            const item = pickedUpItem;
             this.gameLogicGateway.server.to(gridInfo.roomId).emit(ActiveGameEvents.ItemPickedUp, {
-                item,
+                item: item,
                 itemPosition,
                 playerId: player.id,
                 gridPosition: { x: itemPosition.x, y: itemPosition.y },
@@ -227,14 +232,7 @@ export class VirtualMovementService implements OnModuleInit {
             });
         }
     }
-    private async handleCollectItem(gridInfo: GridInfo, player: Player, itemPosition: Position) {
-        const item = createItem(
-            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.name as ItemId,
-            gridInfo.grid.board[itemPosition.x][itemPosition.y].item.description,
-        );
 
-        return await this.addItem(player, item);
-    }
     private async addItem(player: Player, item: Item): Promise<Item | undefined> {
         player.inventory.push(item);
         if (player.inventory.length <= 2) return;
