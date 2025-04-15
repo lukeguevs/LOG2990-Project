@@ -228,6 +228,59 @@ describe('ActiveGridService', () => {
         });
     });
 
+    describe('moveSelectedPlayer', () => {
+        beforeEach(() => {
+            service['_roomId'] = 'test-room';
+            service['_gridSubject'].next(mockGrid);
+            service['_selectedPlayer'] = mockPlayer;
+            service['_selectedPosition'] = { x: 0, y: 0 };
+        });
+
+        it('should send move message when both selectedPlayer and selectedPosition are defined', () => {
+            const mockPath: Path = { positions: [{ x: 0, y: 0 }], cost: 0, turns: 0 };
+
+            service.moveSelectedPlayer(mockPath);
+
+            expect(socketServiceMock.sendMessage).toHaveBeenCalledWith(
+                ActiveGameEvents.MovePlayer,
+                jasmine.objectContaining({
+                    roomId: 'test-room',
+                    grid: mockGrid,
+                    player: mockPlayer,
+                    path: mockPath,
+                }),
+            );
+        });
+
+        it('should return early when _selectedPlayer is undefined', () => {
+            service['_selectedPlayer'] = undefined;
+            const mockPath: Path = { positions: [{ x: 0, y: 0 }], cost: 0, turns: 0 };
+
+            service.moveSelectedPlayer(mockPath);
+
+            expect(socketServiceMock.sendMessage).not.toHaveBeenCalled();
+        });
+
+        it('should return early when _selectedPosition is undefined', () => {
+            service['_selectedPosition'] = undefined;
+            const mockPath: Path = { positions: [{ x: 0, y: 0 }], cost: 0, turns: 0 };
+
+            service.moveSelectedPlayer(mockPath);
+
+            expect(socketServiceMock.sendMessage).not.toHaveBeenCalled();
+        });
+
+        it('should return early when both _selectedPlayer and _selectedPosition are undefined', () => {
+            service['_selectedPlayer'] = undefined;
+            service['_selectedPosition'] = undefined;
+            const mockPath: Path = { positions: [{ x: 0, y: 0 }], cost: 0, turns: 0 };
+
+            service.moveSelectedPlayer(mockPath);
+
+            expect(socketServiceMock.sendMessage).not.toHaveBeenCalled();
+        });
+    });
+
     describe('handleClick', () => {
         beforeEach(() => {
             service['_roomId'] = 'test-room';
@@ -524,24 +577,67 @@ describe('ActiveGridService', () => {
             expect(service['_canStillMove'].value).toBeTrue();
         });
 
-        it("should toggle _isMoving and call findAndSelectPlayer when PlayerStoppedMoving event triggered and is player's turn", () => {
-            service['_isMoving'] = true;
-            turnServiceMock.isMyTurn.and.returnValue(true);
+        describe('PlayerStoppedMoving event', () => {
+            it("should call handleHovered with _hoveredPosition when it's defined and player's turn", () => {
+                const mockHoveredPosition = { x: 2, y: 3 };
+                service['_hoveredPosition'] = mockHoveredPosition;
+                service['_isMoving'] = true;
+                turnServiceMock.isMyTurn.and.returnValue(true);
+                const handleHoveredSpy = spyOn(service, 'handleHovered');
 
-            playerStoppedMovingCallback({});
+                playerStoppedMovingCallback({});
 
-            expect(service['_isMoving']).toBeFalse();
-            expect(findAndSelectPlayerSpy).toHaveBeenCalled();
-        });
+                expect(service['_isMoving']).toBeFalse();
+                expect(findAndSelectPlayerSpy).toHaveBeenCalled();
+                expect(handleHoveredSpy).toHaveBeenCalledWith(mockHoveredPosition);
+            });
 
-        it("should not call findAndSelectPlayer when PlayerStoppedMoving event is triggered and it is not the player's turn", () => {
-            service['_isMoving'] = true;
-            turnServiceMock.isMyTurn.and.returnValue(false);
+            it('should not call handleHovered when _hoveredPosition is undefined', () => {
+                service['_hoveredPosition'] = undefined;
+                service['_isMoving'] = true;
+                turnServiceMock.isMyTurn.and.returnValue(true);
+                const handleHoveredSpy = spyOn(service, 'handleHovered');
 
-            playerStoppedMovingCallback({});
+                playerStoppedMovingCallback({});
 
-            expect(service['_isMoving']).toBeFalse();
-            expect(findAndSelectPlayerSpy).not.toHaveBeenCalled();
+                expect(service['_isMoving']).toBeFalse();
+                expect(findAndSelectPlayerSpy).toHaveBeenCalled();
+                expect(handleHoveredSpy).not.toHaveBeenCalled();
+            });
+
+            it("should not call handleHovered when not player's turn", () => {
+                const mockHoveredPosition = { x: 2, y: 3 };
+                service['_hoveredPosition'] = mockHoveredPosition;
+                service['_isMoving'] = true;
+                turnServiceMock.isMyTurn.and.returnValue(false);
+                const handleHoveredSpy = spyOn(service, 'handleHovered');
+
+                playerStoppedMovingCallback({});
+
+                expect(service['_isMoving']).toBeFalse();
+                expect(findAndSelectPlayerSpy).not.toHaveBeenCalled();
+                expect(handleHoveredSpy).not.toHaveBeenCalled();
+            });
+
+            it("should toggle _isMoving and call findAndSelectPlayer when PlayerStoppedMoving event triggered and is player's turn", () => {
+                service['_isMoving'] = true;
+                turnServiceMock.isMyTurn.and.returnValue(true);
+
+                playerStoppedMovingCallback({});
+
+                expect(service['_isMoving']).toBeFalse();
+                expect(findAndSelectPlayerSpy).toHaveBeenCalled();
+            });
+
+            it("should not call findAndSelectPlayer when PlayerStoppedMoving event is triggered and it is not the player's turn", () => {
+                service['_isMoving'] = true;
+                turnServiceMock.isMyTurn.and.returnValue(false);
+
+                playerStoppedMovingCallback({});
+
+                expect(service['_isMoving']).toBeFalse();
+                expect(findAndSelectPlayerSpy).not.toHaveBeenCalled();
+            });
         });
 
         describe('PlayerNextPosition _canStillMove logic', () => {
@@ -923,6 +1019,7 @@ describe('ActiveGridService', () => {
         let quittingPlayerIdSubject: Subject<string>;
         let toggleDebugCallback: (response: DebugResponse) => void;
         let sendMapListenerCallback: () => void;
+        let handleHoveredSpy: jasmine.Spy;
 
         beforeEach(() => {
             blockPlayingSubject = new BehaviorSubject<boolean>(false);
@@ -948,6 +1045,7 @@ describe('ActiveGridService', () => {
             spyOn(service as any, 'deselectPlayer');
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'removeStartingPoint');
+            handleHoveredSpy = spyOn(service, 'handleHovered');
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (service as any).setLogicListeners();
         });
@@ -996,6 +1094,37 @@ describe('ActiveGridService', () => {
             sendMapListenerCallback();
 
             expect(service['gameModeService'].sendMap).toHaveBeenCalledWith(mockGrid.board);
+        });
+
+        describe('hover position handling', () => {
+            it('should call handleHovered when _hoveredPosition is defined and blockPlaying emits false', () => {
+                const mockHoveredPosition = { x: 2, y: 3 };
+                service['_hoveredPosition'] = mockHoveredPosition;
+                turnServiceMock.isMyTurn.and.returnValue(true);
+
+                blockPlayingSubject.next(false);
+
+                expect(handleHoveredSpy).toHaveBeenCalledWith(mockHoveredPosition);
+            });
+
+            it('should not call handleHovered when _hoveredPosition is undefined', () => {
+                service['_hoveredPosition'] = undefined;
+                turnServiceMock.isMyTurn.and.returnValue(true);
+
+                blockPlayingSubject.next(false);
+
+                expect(handleHoveredSpy).not.toHaveBeenCalled();
+            });
+
+            it("should not call handleHovered when not player's turn", () => {
+                const mockHoveredPosition = { x: 2, y: 3 };
+                service['_hoveredPosition'] = mockHoveredPosition;
+                turnServiceMock.isMyTurn.and.returnValue(false);
+
+                blockPlayingSubject.next(false);
+
+                expect(handleHoveredSpy).not.toHaveBeenCalled();
+            });
         });
     });
 });

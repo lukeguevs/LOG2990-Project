@@ -125,6 +125,7 @@ export class ActiveGridComponent implements OnInit, OnDestroy {
     }
 
     startCombat() {
+        if (this.turnService.timeLeft <= 0) return;
         this.turnService.freezeTurn();
         this.actionService.sendCombatInit(this.playerService.roomId, this.playerService.player, Actions.StartCombat);
     }

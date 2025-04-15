@@ -69,6 +69,7 @@ export class LogService implements OnDestroy {
         });
 
         this.socketService.on<ItemUpdate>(ActiveGameEvents.ItemPickedUp, (data) => {
+            console.log(data);
             if (data.item?.id === ItemId.ItemFlag) return;
             const player = this._remainingPlayers.value.find((playerToFind) => playerToFind.id === data.playerId);
             this.addLog(this.createNewLog(`${player?.name} a ramassé un item!`, player));
