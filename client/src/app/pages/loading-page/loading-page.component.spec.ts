@@ -106,9 +106,9 @@ describe('LoadingPageComponent', () => {
     it('should play an audio if player avatar is Knuckles', () => {
         mockPlayerService.player.avatar = 'Knuckles';
         const playSpy = spyOn(Audio.prototype, 'play');
-    
+
         component.ngOnInit();
-    
+
         expect(playSpy).toHaveBeenCalled();
     });
 

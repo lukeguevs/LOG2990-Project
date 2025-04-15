@@ -14,9 +14,8 @@ describe('PlayerNameSelectionComponent', () => {
 
     beforeEach(async () => {
         playerServiceMock = jasmine.createSpyObj('PlayerService', ['validateRoomId', 'selectAvatar'], {
-            player: { name: '', avatar: ''},
+            player: { name: '', avatar: '' },
             roomId: '1234',
-
         });
         routerMock = jasmine.createSpyObj('Router', ['navigate']);
 
@@ -100,7 +99,7 @@ describe('PlayerNameSelectionComponent', () => {
         component.username = 'Knuckles';
         component.validateButtonClick();
         expect(playerServiceMock.player.avatar).toEqual('Knuckles');
-    })
+    });
 
     it('should allow Enter key submission when validateUsername is true', () => {
         spyOn(component, 'validateUsername').and.returnValue(true);
