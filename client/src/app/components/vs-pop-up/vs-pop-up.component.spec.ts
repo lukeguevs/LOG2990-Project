@@ -109,11 +109,12 @@ describe('VsPopUpComponent', () => {
         }));
 
         it('should set combaInitior life to 0 if he loses', () => {
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            component['_winnerId'] = component.attackedPlayer!.id;
+            const attackedPlayer = component.attackedPlayer as Player;
+            component['_winnerId'] = attackedPlayer.id;
             component.endFight();
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            expect(component.combatInitiator!.stats!.life).toBe(0);
+            const combatInitiator = component.combatInitiator as Player;
+            const stats = combatInitiator.stats as Stats;
+            expect(stats.life).toBe(0);
         });
     });
 
@@ -358,10 +359,12 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
-            expect(initiator.stats!.defense).toBe(3);
-            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
-            expect(attacked.stats!.attack).toBe(7);
+            const initiatorStats = initiator.stats as Stats;
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(initiatorStats.defense).toBe(3);
+            const attackedStats = attacked.stats as Stats;
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(attackedStats.attack).toBe(7);
         });
 
         it('should update player stats when attacked is attacker', () => {
@@ -377,10 +380,12 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
-            expect(initiator.stats!.attack).toBe(6);
-            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-            expect(attacked.stats!.defense).toBe(2);
+            const initiatorStats = initiator.stats as Stats;
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(initiatorStats.attack).toBe(6);
+            const attackedStats = attacked.stats as Stats;
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(attackedStats.defense).toBe(2);
         });
 
         it('should update player life from game state', () => {
@@ -395,10 +400,12 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
-            expect(initiator.stats!.life).toBe(8);
-            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
-            expect(attacked.stats!.life).toBe(7);
+            const initatorStats = initiator.stats as Stats;
+            const attackedStats = attacked.stats as Stats;
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(initatorStats.life).toBe(8);
+            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
+            expect(attackedStats.life).toBe(7);
         });
 
         it('should handle undefined gameState gracefully', () => {
