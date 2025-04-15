@@ -34,7 +34,7 @@ export class PlayerNameSelectionComponent {
         this.isVisible = false;
         this.isVisibleChange.emit(this.isVisible);
         this.playerService.player.name = this.username;
-        if (this.username.toLowerCase() === 'knuckles') this.playerService.avatar = 'knuckles';
+        if (this.username.toLowerCase() === 'knuckles') this.playerService.player.avatar = 'Knuckles';
         this.playerService.validateRoomId().then((response) => {
             if (response) {
                 this.playerService.selectAvatar();
