@@ -125,7 +125,7 @@ export const GROUPED_ITEMS: GroupedItem[] = [
                 label: ItemCategory.Functioning,
                 items: [
                     [
-                        { id: ItemId.Item5, image: ITEM_IMAGE_MAP[ItemId.Item5], tooltip: 'Une deuxième vie est alloué lors de la première défaite du combat'},
+                        { id: ItemId.Item5, image: ITEM_IMAGE_MAP[ItemId.Item5], tooltip: 'Une deuxième vie est allouée lors de la première défaite du combat'},
                         { id: ItemId.Item6, image: ITEM_IMAGE_MAP[ItemId.Item6], tooltip: "Chaque fois que vous lancé un dé d'attaque vous avez soit le maximum du dé ou le maximum moins un"},
                     ],
                 ],

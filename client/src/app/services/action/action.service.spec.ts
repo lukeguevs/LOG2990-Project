@@ -197,8 +197,7 @@ describe('ActionService', () => {
     describe('sendCombatAction', () => {
         it('should call combatService.sendCombatAction with correct parameters', () => {
             const spy = spyOn(combatService, 'sendCombatAction');
-            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-            const roomId = MOCK_ROOM.mapId!;
+            const roomId = MOCK_ROOM.mapId as string;
             const player = MOCK_PLAYERS[0];
             const action = Actions.Attack;
 
@@ -209,8 +208,7 @@ describe('ActionService', () => {
 
         it('should handle Attack action correctly', () => {
             const spy = spyOn(combatService, 'sendCombatAction');
-            // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion
-            const roomId = MOCK_ROOM.mapId!;
+            const roomId = MOCK_ROOM.mapId as string;
             const player = MOCK_PLAYERS[0];
             const action = Actions.Attack;
 

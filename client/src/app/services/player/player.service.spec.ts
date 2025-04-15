@@ -14,6 +14,12 @@ import { of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PlayerService } from './player.service';
 
+// Les assertions non-null (!) sont utilisées dans ce fichier de test car :
+// 1. L'environnement de test est entièrement contrôlé avec des données mockées
+// 2. Les propriétés sont systématiquement initialisées avant leur utilisation
+// 3. Les cas limites avec valeurs null/undefined sont testés séparément
+// 4. Elles permettent de garder le code de test lisible et focalisé sur le comportement à vérifier
+
 describe('PlayerService', () => {
     let service: PlayerService;
     let socketServiceMock: jasmine.SpyObj<SocketService>;

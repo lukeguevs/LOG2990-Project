@@ -197,7 +197,7 @@ describe('PlayerListComponent', () => {
         expect(result).toBe('DEF');
     });
 
-    it('should return AGG for aggressive virtual player type', () => {
+    it('should return AGR for aggressive virtual player type', () => {
         const player: Player = {
             id: 'virtual-player',
             name: 'Virtual Player',
@@ -208,7 +208,7 @@ describe('PlayerListComponent', () => {
 
         const result = component.virtualPlayerType(player);
 
-        expect(result).toBe('AGG');
+        expect(result).toBe('AGR');
     });
 
     it('should return --- for player with no type', () => {

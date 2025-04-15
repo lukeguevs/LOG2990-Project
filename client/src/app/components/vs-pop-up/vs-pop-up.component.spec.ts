@@ -5,9 +5,8 @@ import { AVATARS } from '@common/avatar';
 import { BASE_STAT, MAX_ESCAPE_ATTEMPTS, MS_IN_SECOND } from '@common/constants';
 import { MOCK_BOARD, MOCK_PLAYERS } from '@common/constants.spec';
 import { BoardCell, CombatUpdate, Player, Stats } from '@common/interfaces';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { VsPopUpComponent } from './vs-pop-up.component';
-import { CombatResults } from '@common/enums';
 
 describe('VsPopUpComponent', () => {
     let component: VsPopUpComponent;
@@ -24,7 +23,7 @@ describe('VsPopUpComponent', () => {
             combatInitiator: initiator,
             attackedPlayer: attacked,
             escapeAttemptsUpdated: of({ playerId: '1' }),
-            diceRoll: new BehaviorSubject({ message: CombatResults.CombatStarted, defenseRoll: 5, attackRoll: 6, defendingPlayerId: '1' }),
+            diceRoll: of({ defenseRoll: 5, attackRoll: 6, defendingPlayerId: '1' }),
             combatUpdateData: {
                 gameState: {
                     combat: {
@@ -396,12 +395,6 @@ describe('VsPopUpComponent', () => {
             } as CombatUpdate;
 
             component['handleDiceRoll'](mockData);
-            mockCombatService.diceRoll.next({
-                message: CombatResults.AttackDefeated,
-                defenseRoll: 3,
-                attackRoll: 5,
-                defendingPlayerId: '2',
-            } as unknown as CombatUpdate);
             // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers
             expect(initiator.stats!.life).toBe(8);
             // eslint-disable-next-line  @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-magic-numbers

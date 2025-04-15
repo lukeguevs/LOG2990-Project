@@ -1,4 +1,3 @@
-import { Game, GameDocument, gameSchema } from '@app/model/database/game';
 import {
     addTileToGame,
     getValidFakeGame,
@@ -9,6 +8,7 @@ import {
     POSITION_6,
     TILE_PERCENTAGE,
 } from '@app/constants/board-service-constants';
+import { Game, GameDocument, gameSchema } from '@app/model/database/game';
 import { BoardService } from '@app/services/board/board.service';
 import { FAKE_ID } from '@common/constants.spec';
 import { GameModes, GameSizes, ItemTypes, TileTypes } from '@common/enums';
@@ -58,7 +58,7 @@ describe('BoardServiceEndToEnd', () => {
         if (connection) {
             await connection.close();
         }
-        await mongoServer.stop({ doCleanup: true });
+        if (mongoServer) await mongoServer.stop({ doCleanup: true });
     });
 
     it('should be defined', () => {
