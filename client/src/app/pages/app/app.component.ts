@@ -15,6 +15,13 @@ import { Routes } from '@app/enums/routes-enums';
 export class AppComponent implements OnInit {
     showHeader = true;
     private excludedRoutes: string[] = [Routes.Home, Routes.Game];
+    private themeAudio: HTMLAudioElement;
+    private audioInitialized = false;
+
+    get isMuted() {
+        return this.themeAudio.muted;
+    }
+    
     constructor(
         private router: Router,
         private socketService: SocketService,
@@ -26,5 +33,31 @@ export class AppComponent implements OnInit {
 
     ngOnInit() {
         this.socketService.connect();
+        this.initializeAudio();
+    }
+
+    private initializeAudio() {
+        if (this.audioInitialized) return;
+        
+        this.audioInitialized = true;
+        this.themeAudio = new Audio('/assets/audio/main-theme.mp3');
+        this.themeAudio.loop = true;
+        this.themeAudio.muted = true;
+        this.themeAudio.load();
+    }
+
+    public toggleMute() {
+        this.themeAudio.muted = !this.themeAudio.muted
+        
+        if (!this.audioInitialized) {
+            this.initializeAudio();
+        }
+
+        if (!this.isMuted) {
+            this.themeAudio.muted = false;
+            this.themeAudio.play();
+        } else {
+            this.themeAudio.muted = true;
+        }
     }
 }
