@@ -4,7 +4,7 @@ import { ActiveGameEvents, CTFEvents } from '@common/gateway-events';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { MovementService } from '@app/services/movement-logic/movement-logic.service';
 import { GameModeService } from '@app/services/game-mode/game-mode.service';
-import { BoardCell, Grid, Item, ItemsDropped, Path, Player } from '@common/interfaces';
+import { BoardCell, Grid, Item, Path, Player } from '@common/interfaces';
 import { Position } from '@common/types';
 import { GridInfo } from '@app/interfaces/item-search-interface';
 import { createItem, getBestPath } from '@common/shared-utils';
@@ -235,9 +235,6 @@ export class VirtualMovementService implements OnModuleInit {
             });
         }
     }
-
-
-
 
     private async addItem(player: Player, item: Item): Promise<Item | undefined> {
         player.inventory.push(item);
