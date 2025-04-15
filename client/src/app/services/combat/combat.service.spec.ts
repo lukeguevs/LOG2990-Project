@@ -13,8 +13,8 @@ import { BehaviorSubject, of } from 'rxjs';
 import { CombatService } from './combat.service';
 /* eslint-disable max-lines */
 
-//no-non-null-assertion est disabled pour des lignes qui utilisent gameStats. Puisque gameState est
-//défini dans le before each principale avec GAME_DATA. La même situation s'applique pour l'attribut turn.
+// no-non-null-assertion est disabled pour des lignes qui utilisent gameStats. Puisque gameState est
+// défini dans le before each principale avec GAME_DATA. La même situation s'applique pour l'attribut turn.
 describe('CombatService', () => {
     let combatService: CombatService;
     let playerService: jasmine.SpyObj<PlayerService>;
