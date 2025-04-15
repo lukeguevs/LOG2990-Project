@@ -12,6 +12,7 @@
     position: relative;
 }
 
+
 .access-code {
     margin-top: 5vmin;
     font-size: 3.5vmin;
@@ -36,7 +37,7 @@
 }
 
 .lobby button.locked {
-    background-color: red;  
+    background-color: red;
 }
 
 .lobby button.unlocked {
@@ -154,17 +155,15 @@
 }
 
 .chat {
-    border: 0.2vmin solid #ccc;
-    border-radius: 0.8vmin;
-    padding: 1vmin;
-    background-color: #3a3f47;
-    max-height: 200vmin;
-    overflow-y: auto;
     position: absolute;
     top: 2vmin;
-    left: 4vmin;
-    width: 36vmin;
-    font-size: 2vmin;
+    right: 4vmin;
+}
+
+.loading-page {
+    --chat-width: 40vmin;
+    --chat-height: 35vmin;
+    --placeholder-font-size: 1.5vmin;
 }
 
 .type-prompt {
@@ -191,7 +190,7 @@
     width: 14vmin;
 }
 
-.agressive-button {
+.aggressive-button {
     margin-top: 0.5vmin;
     background-color: red;
     border: none;

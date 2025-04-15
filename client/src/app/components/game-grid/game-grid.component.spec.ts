@@ -9,6 +9,8 @@ import { GAME_DATA } from '@common/constants.spec';
 import { GameSizes, ItemId, TileTypes } from '@common/enums';
 import { BehaviorSubject } from 'rxjs';
 import { GameGridComponent } from './game-grid.component';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('GameGridComponent', () => {
     let component: GameGridComponent;
@@ -23,16 +25,16 @@ describe('GameGridComponent', () => {
             {
                 grid$: new BehaviorSubject(GAME_DATA.board),
                 gridSubject: new BehaviorSubject(GAME_DATA.board),
-                clickedTile: TileTypes.DEFAULT,
+                clickedTile: TileTypes.Default,
                 objectGrid: { gridSize: '10' },
                 game: { grid: GAME_DATA.board },
                 isTooltipVisible: false,
             },
         );
         const grid = gridServiceSpyObj.gridSubject.value;
-        grid[0][0].item.name = ItemId.ITEM_7 + 'A';
+        grid[0][0].item.name = ItemId.Item7 + 'A';
         grid[0][0].item.description = 'desc';
-        grid[0][0].tile = TileTypes.ICE;
+        grid[0][0].tile = TileTypes.Ice;
         gridServiceSpyObj.gridSubject.next(grid);
 
         const alertSpyObj = jasmine.createSpyObj('alertService', ['alert']);
@@ -44,6 +46,8 @@ describe('GameGridComponent', () => {
                 { provide: GridService, useValue: gridServiceSpyObj },
                 { provide: AlertService, useValue: alertSpyObj },
                 { provide: Router, useValue: routerSpyObj },
+                provideHttpClient(),
+                provideHttpClientTesting(),
             ],
         }).compileComponents();
 
@@ -111,7 +115,7 @@ describe('GameGridComponent', () => {
     });
 
     it('should get size from GridService', () => {
-        expect(component.getSize()).toBe(GameSizes.SMALL);
+        expect(component.getSize()).toBe(GameSizes.Small);
     });
 
     it('should get isTooltipVisible from GridService', () => {
@@ -217,33 +221,33 @@ describe('GameGridComponent', () => {
             expect(component.getImage({ row: 0, col: 0 })).toBe('./assets/images/ice_tile.png');
         });
         it('should return item image', () => {
-            gridServiceSpy.getItem.and.returnValue(ItemId.ITEM_7 + 'A');
+            gridServiceSpy.getItem.and.returnValue(ItemId.Item7 + 'A');
             expect(component.getItemImage({ row: 0, col: 0 })).toBe('./assets/items/7.png');
         });
         it('should return start image', () => {
-            gridServiceSpy.getItem.and.returnValue(ItemId.ITEM_STARTING_POINT_RED + 'A');
+            gridServiceSpy.getItem.and.returnValue(ItemId.ItemStartingPoint + 'A');
             expect(component.getItemImage({ row: 0, col: 0 })).toBe('./assets/items/red.png');
         });
         it('should return item description', () => {
             expect(component.getItemDescription({ row: 0, col: 0 })).toBe('desc');
             Object.defineProperty(gridServiceSpy, 'clickedTile', {
                 get: () => {
-                    return TileTypes.ICE;
+                    return TileTypes.Ice;
                 },
             });
             expect(component.getItemDescription({ row: 0, col: 0 })).toBe('');
         });
         it('should return item ID', () => {
-            gridServiceSpy.getItem.and.returnValue('tile-' + ItemId.ITEM_7);
-            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.ITEM_7);
-            gridServiceSpy.getItem.and.returnValue(ItemId.ITEM_7);
-            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.ITEM_7);
+            gridServiceSpy.getItem.and.returnValue('tile-' + ItemId.Item7);
+            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.Item7);
+            gridServiceSpy.getItem.and.returnValue(ItemId.Item7);
+            expect(component.getId({ row: 0, col: 0 })).toBe('tile-' + ItemId.Item7);
         });
         it('should get cursor style', () => {
             expect(component.getCursorStyle()).toBe('grab');
             Object.defineProperty(gridServiceSpy, 'clickedTile', {
                 get: () => {
-                    return TileTypes.ICE;
+                    return TileTypes.Ice;
                 },
             });
             expect(component.getCursorStyle()).toBe('default');

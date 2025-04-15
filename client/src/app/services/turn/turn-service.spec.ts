@@ -9,6 +9,8 @@ import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
 import { Player } from '@common/interfaces';
 import { BehaviorSubject, of } from 'rxjs';
 import { TurnService } from './turn-service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { GameModes } from '@common/enums';
 
 describe('TurnService', () => {
     let turnService: TurnService;
@@ -16,6 +18,7 @@ describe('TurnService', () => {
     let mockPlayerService: jasmine.SpyObj<PlayerService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
     let mockTimeService: jasmine.SpyObj<TimeService>;
+    let mockGameMode: jasmine.SpyObj<GameModeService>;
     let timeSubject: BehaviorSubject<number>;
 
     const mockPlayer: Player = MOCK_PLAYERS[0];
@@ -33,6 +36,7 @@ describe('TurnService', () => {
         timeSubject = new BehaviorSubject<number>(TURN_DELAY);
         mockTimeService = jasmine.createSpyObj('TimeService', ['stopTimer', 'init', 'resetTimer', 'getTimeObservable']);
         mockTimeService.getTimeObservable.and.returnValue(timeSubject.asObservable());
+        mockGameMode = jasmine.createSpyObj('GameModeService', ['isPartOfOwnTeam', 'isCtf']);
     };
 
     const setupService = () => {
@@ -43,6 +47,7 @@ describe('TurnService', () => {
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: AlertService, useValue: mockAlertService },
                 { provide: TimeService, useValue: mockTimeService },
+                { provide: GameModeService, useValue: mockGameMode },
             ],
         });
         turnService = TestBed.inject(TurnService);
@@ -279,5 +284,14 @@ describe('TurnService', () => {
         const handler = mockSocketService.on.calls.allArgs().find((args) => args[0] === ActiveGameEvents.PlayerNextPosition)?.[1];
         if (handler) handler(mockEventData);
         expect(turnService['_playerLastPosition']).toEqual(mockNextPosition);
+    });
+    it('should return not part of team', () => {
+        mockGameMode['isCtf'] = jasmine.createSpy('isCtf').and.returnValue(true);
+        mockGameMode['isPartOfOwnTeam'] = jasmine.createSpy('isPartOfOwnTeam').and.returnValue(false);
+        expect(turnService.isPartOfOwnTeam(MOCK_PLAYERS[1])).toBeFalse();
+    });
+    it('should return false if not in CTF', () => {
+        mockGameMode['_gameMode'] = GameModes.Classic;
+        expect(turnService.isPartOfOwnTeam(MOCK_PLAYERS[1])).toBeFalse();
     });
 });

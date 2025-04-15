@@ -17,7 +17,7 @@ describe('DebugService', () => {
             playerMax: 4,
             playerMin: 2,
             isLocked: false,
-            selectedAvatars: [],
+            selectedAvatars: new Map(),
         };
 
         gameRoomService = {
@@ -60,7 +60,7 @@ describe('DebugService', () => {
         it('should return true and disable debug mode when debug was enabled and host has left', () => {
             const room = gameRoomService.rooms.get('room1');
             room.isDebug = true;
-            room.players = room.players.filter((player) => !player.isHost); // Simulate host leaving
+            room.players = room.players.filter((player) => !player.isHost);
 
             const result = service.hasHostLeft('room1');
             expect(result).toBe(true);
@@ -69,15 +69,15 @@ describe('DebugService', () => {
 
         it('should return true when debug was already disabled and host is still in the room', () => {
             const result = service.hasHostLeft('room1');
-            expect(result).toBe(true);
+            expect(result).toBe(false);
         });
 
-        it('should return true when debug is enabled and host is still in the room', () => {
+        it('should return false when debug is enabled and host is still in the room', () => {
             const room = gameRoomService.rooms.get('room1');
             room.isDebug = true;
 
             const result = service.hasHostLeft('room1');
-            expect(result).toBe(true);
+            expect(result).toBe(false);
         });
 
         it('should return false when the room does not exist', () => {

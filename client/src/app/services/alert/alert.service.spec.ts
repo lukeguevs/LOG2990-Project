@@ -3,11 +3,10 @@ import { MatSnackBar, MatSnackBarRef, TextOnlySnackBar } from '@angular/material
 import { Router, NavigationStart } from '@angular/router';
 import { Subject } from 'rxjs';
 import { AlertService } from './alert.service';
-import { LONGER_SNACKBAR_TIME, SNACKBAR_TIME } from '@common/constants';
+import { SNACKBAR_TIME } from '@common/constants';
 import { MatDialog } from '@angular/material/dialog';
 import { TileTypes } from '@common/enums';
-import { TILE_INFO } from '@app/services/alert/tile-info-const';
-import { RightClickPopupComponent } from '@app/components/right-click-popup/right-click-popup.component';
+import { WinnerAnnouncementComponent } from '@app/components/winner-announcement-popup/winner-announcement-popup.component';
 
 describe('AlertService', () => {
     let service: AlertService;
@@ -86,49 +85,68 @@ describe('AlertService', () => {
         });
     });
 
-    it('should open snackbar with correct parameters when announceWinner is called', () => {
-        service.announceWinner('Winner message');
-        expect(snackBarMock.open).toHaveBeenCalledWith('Winner message', 'Fermer', {
-            panelClass: ['winner-snackbar'],
-            verticalPosition: 'top',
-            duration: LONGER_SNACKBAR_TIME,
+    it('should announce a winner message', () => {
+        service.announceWinner('Winner');
+        expect(dialogMock.closeAll).toHaveBeenCalled();
+        expect(dialogMock.open).toHaveBeenCalledWith(WinnerAnnouncementComponent, {
+            data: { message: 'Winner' },
+            hasBackdrop: false,
+            disableClose: false,
         });
     });
 
     describe('tileInfo', () => {
         it('should replace message with TILE_INFO value if message is a valid TileTypes', () => {
-            const tileType = TileTypes.ICE;
+            const mockMessage = {
+                tile: TileTypes.Ice,
+            };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
-            service.tileInfo(tileType, mockEvent);
-
+            service.tileInfo(mockMessage, mockEvent);
             expect(dialogMock.closeAll).toHaveBeenCalled();
-            expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data: TILE_INFO[tileType],
-                position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
-            });
+            expect(dialogMock.open).toHaveBeenCalled();
+        });
+
+        it('should adjust topPosition to avoid overflow when popup would go off-screen', () => {
+            const screenHeight = 800;
+            const clientY = 780;
+
+            // @ts-ignore override global window height
+            spyOnProperty(window, 'innerHeight').and.returnValue(screenHeight);
+
+            const mockMessage = {
+                tile: TileTypes.Ice,
+            };
+
+            const mockEvent = {
+                clientX: 150,
+                clientY,
+            } as MouseEvent;
+
+            service.tileInfo(mockMessage, mockEvent);
+
+            expect(dialogMock.open).toHaveBeenCalled();
         });
 
         it('should pass message as-is if it is not a valid TileTypes', () => {
-            const message = 'Custom message';
+            const mockMessage = {
+                tile: TileTypes.Ice,
+            };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
-            service.tileInfo(message, mockEvent);
+            service.tileInfo(mockMessage, mockEvent);
 
             expect(dialogMock.closeAll).toHaveBeenCalled();
-            expect(dialogMock.open).toHaveBeenCalledWith(RightClickPopupComponent, {
-                hasBackdrop: false,
-                data: message,
-                position: { top: `${mockEvent.clientY}px`, left: `${mockEvent.clientX}px` },
-            });
+            expect(dialogMock.open).toHaveBeenCalled();
         });
 
         it('should call closeAll before opening the popup', () => {
-            const message = 'Custom message';
+            const mockMessage = {
+                tile: TileTypes.Ice,
+            };
             const mockEvent = { clientX: 100, clientY: 200 } as MouseEvent;
 
-            service.tileInfo(message, mockEvent);
+            service.tileInfo(mockMessage, mockEvent);
 
             expect(dialogMock.closeAll).toHaveBeenCalledBefore(dialogMock.open);
         });

@@ -3,13 +3,13 @@
     text-align: center;
     color: white;
     font-size: 3vmin;
-    width: 100%; // Make it take up the full width of the right panel
-    max-width: none; // Remove any max-width constraints
-    margin: 0 auto; // Center the container within the right panel
-    overflow-x: hidden; // Prevent horizontal scrolling
-    padding: 0; // Remove padding to allow the player list to take full width
-    background-color: inherit; // Inherit the background color from the right panel
-    box-sizing: border-box; // Ensure padding is included in the width
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    overflow-x: hidden;
+    padding: 0;
+    background-color: inherit;
+    box-sizing: border-box;
 }
 
 .player-list {
@@ -17,13 +17,12 @@
     margin: 0 auto;
     padding: 1%;
     border-radius: 2%;
-    box-shadow: 0 2% 4% rgba(0, 0, 0, 0.1);
     text-align: center;
-    width: 100%; // Ensure the list takes up the full width of its container
-    overflow-y: auto; // Allow vertical scrolling if needed
-    overflow-x: hidden; // Prevent horizontal scrolling
-    max-height: 60vh; // Optional: Set a max height to prevent it from taking too much space
-    box-sizing: border-box; // Ensure padding is included in the width
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 60vh;
+    box-sizing: border-box;
 }
 
 .player-list-individual {
@@ -33,14 +32,14 @@
     align-items: center;
     justify-content: space-between;
     padding: 2%;
-    border: 0.2vmin solid white; // Border for individual player items (optional)
+    border: 0.2vmin solid white;
     border-radius: 1vmin;
     font-weight: bold;
     transition: background-color 0.3s ease, transform 0.3s ease;
-    width: 100%; // Ensure each player item takes up the full width of the list
-    box-sizing: border-box; // Ensure padding and border are included in the width
-    overflow: hidden; // Prevent content from overflowing horizontally
-    max-width: 100%; // Ensure it doesn't exceed the container's width
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    max-width: 100%;
 }
 
 .barred {
@@ -51,32 +50,58 @@
 
 .player-list-individual span {
     font-size: 80%;
-    white-space: nowrap; // Prevent text from wrapping
-    overflow: hidden; // Hide overflow
-    text-overflow: ellipsis; // Add ellipsis if text overflows
-    max-width: 100%; // Ensure text doesn't exceed the container's width
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 
 .victories {
     font-weight: bold;
     color: rgb(0, 149, 255);
-    text-shadow: 0 0 1vmin rgb(0, 149, 255), 0 0 2vmin rgb(0, 149, 255), 0 0 3vmin rgb(0, 149, 255);
+    text-shadow: 0 0 1vmin rgb(0, 149, 255), 0 0 2vmin rgb(0, 149, 255);
+}
+
+.teams {
+    font-weight: bold;
+}
+
+.team-color {
+    color: rgb(243, 220, 0);
+    text-shadow: 0 0 1vmin rgb(243, 220, 0), 0 0 2vmin rgb(243, 220, 0);
+}
+
+.team-color-opponent {
+    color: rgb(112, 2, 2);
+    text-shadow: 0 0 1vmin rgb(112, 2, 2), 0 0 2vmin rgb(112, 2, 2);
+}
+
+.team-color-own {
+    color: rgb(1, 119, 5);
+    text-shadow: 0 0 1vmin rgb(1, 119, 5), 0 0 2vmin rgb(1, 119, 5);
+}
+
+.virtual {
+    color: rgb(128, 0, 253);
+    text-shadow: 0 0 1vmin rgb(128, 0, 253), 0 0 2vmin rgb(128, 0, 253);
 }
 
 .host {
-    font-size: 1vmin; // Match the font size of "Actif"
-    font-weight: bold; // Match the font weight of "Actif"
-    text-shadow: 0 0 1vmin red, 0 0 2vmin red, 0 0 3vmin red; // Match the text shadow style but with red color
-    color: red; // Keep the red color for "Hôte"
-    margin-left: auto; // Push the host label to the right
-    padding-left: 1vmin; // Add some spacing between "Actif" and "Hôte"
+    font-size: 1vmin;
+    font-weight: bold;
+    text-shadow: 0 0 1vmin red, 0 0 2vmin red;
+    color: red;
+    margin-left: auto;
+    padding-left: 1vmin;
 }
-
+.flag-holder {
+    font-size: 2vmin;
+}
 .currentTurn {
     font-size: 1vmin;
     color: rgb(0, 255, 0);
     font-weight: bold;
-    text-shadow: 0 0 1vmin rgb(0, 255, 0), 0 0 2vmin rgb(0, 255, 0), 0 0 3vmin rgb(0, 255, 0);
+    text-shadow: 0 0 1vmin rgb(0, 255, 0), 0 0 2vmin rgb(0, 255, 0);
 }
 
 .player-status {
@@ -89,4 +114,25 @@
 
 .hidden {
     visibility: hidden;
+}
+
+.player-list-individual > *:first-child {
+    min-width: 10ch;
+    margin-right: auto;
+}
+
+.info-row > *:first-child {
+    min-width: 5ch;
+}
+
+.player-list-individual > *:last-child {
+    margin-left: auto;
+}
+
+.player-list-individual > *:not(:first-child):not(:last-child) {
+    margin: 0 auto;
+}
+
+.pre {
+    white-space: pre;
 }

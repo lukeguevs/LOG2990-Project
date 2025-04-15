@@ -138,9 +138,9 @@ describe('CollapsibleMenuComponent', () => {
             _id: `${i + 1}`,
             name: `Game ${i + 1}`,
             description: `Description ${i + 1}`,
-            gameMode: i % 2 === 0 ? GameModes.CLASSIC : GameModes.CTF,
+            gameMode: i % 2 === 0 ? GameModes.Classic : GameModes.CTF,
             isHidden: false,
-            gridSize: i % 2 === 0 ? GameSizes.BIG : GameSizes.MEDIUM,
+            gridSize: i % 2 === 0 ? GameSizes.Big : GameSizes.Medium,
             imagePayload: `image${i + 1}`,
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             lastModified: `2025-02-0${i + 4}`,

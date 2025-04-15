@@ -60,8 +60,8 @@ describe('AdminPageComponent', () => {
             // eslint-disable-next-line @typescript-eslint/no-magic-numbers
             return date ? date.replace('T', ' ').slice(0, 19) : 'N/A';
         });
-
-        component.games = mockGames;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (component as any).games = mockGames;
     });
 
     it('should create', () => {
@@ -73,11 +73,13 @@ describe('AdminPageComponent', () => {
             adminServiceSpy.getAllGames.and.returnValue(of(mockGames));
             component.fetchGames();
             expect(adminServiceSpy.getAllGames).toHaveBeenCalled();
-            expect(component.games).toEqual(mockGames);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect((component as any).games).toEqual(mockGames);
         });
         it('should log an error if fetching games fails', () => {
             const errorMessage = 'Failed to fetch';
-            component.errorMessage = '';
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (component as any)._errorMessage = '';
             adminServiceSpy.getAllGames.and.returnValue(throwError(() => new Error(errorMessage)));
             component.fetchGames();
 
@@ -89,9 +91,11 @@ describe('AdminPageComponent', () => {
     describe('filteredGames', () => {
         it('should filter games by mode', () => {
             const resultClassic = component.filteredGames('Classic');
-            expect(resultClassic).toEqual([component.games[0], component.games[2]]);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect(resultClassic).toEqual([(component as any).games[0], (component as any).games[2]]);
             const resultCTF = component.filteredGames('CTF');
-            expect(resultCTF).toEqual([component.games[1]]);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            expect(resultCTF).toEqual([(component as any).games[1]]);
         });
     });
 
@@ -178,7 +182,8 @@ describe('AdminPageComponent', () => {
 
                 expect(adminServiceSpy.deleteGame).toHaveBeenCalledWith(`${i + 1}`);
                 expect(component.errorMessage).toBe('Error deleting game:' + errorMessage);
-                expect(component.games.length).toBe(mockGames.length);
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                expect((component as any).games.length).toBe(mockGames.length);
                 expect(component.fetchGames).toHaveBeenCalled();
             }
         });

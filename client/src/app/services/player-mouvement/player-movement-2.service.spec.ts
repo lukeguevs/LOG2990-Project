@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { GAME_DATA, MOCK_PLAYERS } from '@common/constants.spec';
 import { Directions, TileTypes } from '@common/enums';
-import { AddToQueueParams, Grid, Neighbor, Path, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
-import { Position } from '@common/types';
+import { AddToQueueParams, Grid, Neighbor, Player, ProcessNeighborsParams, QueueItem } from '@common/interfaces';
 import { BehaviorSubject } from 'rxjs';
 import { PlayerMovementService } from './player-movement.service';
 
@@ -38,35 +37,6 @@ describe('PlayerMovementService - Specific Function Tests', () => {
             const result = service['findPaths'](gridSubject, player, target);
             expect(result.reachableTiles.length).toBeGreaterThan(0);
             expect(result.path).toBeDefined();
-        });
-    });
-
-    describe('getBestPath', () => {
-        it('should return only reachableTiles when allPaths is empty', () => {
-            const allPaths: Path[] = [];
-            const reachableTiles: Position[] = [
-                { x: 1, y: 1 },
-                { x: 2, y: 2 },
-            ];
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result).toEqual({ reachableTiles });
-            expect(result.path).toBeUndefined();
-        });
-
-        it('should return the best path when allPaths is not empty', () => {
-            const allPaths: Path[] = [
-                { positions: [{ x: 1, y: 1 }], cost: 5, turns: 1 },
-                { positions: [{ x: 2, y: 2 }], cost: 3, turns: 1 },
-            ];
-            const reachableTiles: Position[] = [
-                { x: 1, y: 1 },
-                { x: 2, y: 2 },
-            ];
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result).toEqual({
-                path: { positions: [{ x: 2, y: 2 }], cost: 3, turns: 1 },
-                reachableTiles,
-            });
         });
     });
 
@@ -121,7 +91,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
                 path: { positions: [], cost: 0, turns: 0 },
                 cost: 0,
                 turns: 0,
-                lastDirection: Directions.RIGHT,
+                lastDirection: Directions.Right,
                 costs: new Map<string, number>(),
                 queue: [],
                 speed: 10,
@@ -134,7 +104,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
             }
         });
         it('should skip a neighbor if the new cost exceeds speed', () => {
-            grid.board[2][1] = { tile: TileTypes.WALL, item: { name: '1', description: '1' } };
+            grid.board[2][1] = { tile: TileTypes.Wall, item: { name: '1', description: '1' } };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(true);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -144,8 +114,8 @@ describe('PlayerMovementService - Specific Function Tests', () => {
         });
 
         it('should add a neighbor to the queue if the new cost does not exceed speed', () => {
-            grid.board[2][1] = { tile: TileTypes.DEFAULT, item: { name: '1', description: '1' } };
-            const neighbor: Neighbor = { position: { x: 2, y: 1 }, direction: Directions.RIGHT };
+            grid.board[2][1] = { tile: TileTypes.Default, item: { name: '1', description: '1' } };
+            const neighbor: Neighbor = { position: { x: 2, y: 1 }, direction: Directions.Right };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -158,7 +128,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
         });
 
         it('should skip a neighbor if shouldSkipNeighbor returns true', () => {
-            grid.board[2][1] = { tile: TileTypes.DEFAULT, item: { name: '1', description: '1' } };
+            grid.board[2][1] = { tile: TileTypes.Default, item: { name: '1', description: '1' } };
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(service as any, 'isCostExceedsSpeed').and.returnValue(false);
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -171,7 +141,7 @@ describe('PlayerMovementService - Specific Function Tests', () => {
 
     describe('shouldSkipNeighbor', () => {
         it('should return true if neighbor is not a valid move', () => {
-            const neighbor: Neighbor = { position: { x: -1, y: -1 }, direction: Directions.RIGHT };
+            const neighbor: Neighbor = { position: { x: -1, y: -1 }, direction: Directions.Right };
             const result = service['shouldSkipNeighbor'](gridSubject, neighbor);
             expect(result).toBeTrue();
         });
@@ -190,23 +160,23 @@ describe('PlayerMovementService - Specific Function Tests', () => {
     describe('calculateTurns', () => {
         it('should increment turns if direction changes', () => {
             const turns = 1;
-            const lastDirection = Directions.RIGHT;
-            const currentDirection = Directions.UP;
+            const lastDirection = Directions.Right;
+            const currentDirection = Directions.Up;
             const result = service['calculateTurns'](turns, lastDirection, currentDirection);
             expect(result).toBe(2);
         });
 
         it('should not increment turns if direction does not change', () => {
             const turns = 1;
-            const lastDirection = Directions.RIGHT;
-            const currentDirection = Directions.RIGHT;
+            const lastDirection = Directions.Right;
+            const currentDirection = Directions.Right;
             const result = service['calculateTurns'](turns, lastDirection, currentDirection);
             expect(result).toBe(1);
         });
 
         it('should return initial turns if lastDirection is undefined', () => {
             const turns = 1;
-            const result = service['calculateTurns'](turns, undefined, Directions.RIGHT);
+            const result = service['calculateTurns'](turns, undefined, Directions.Right);
             expect(result).toBe(1);
         });
     });
@@ -216,11 +186,11 @@ describe('PlayerMovementService - Specific Function Tests', () => {
             const queue: QueueItem[] = [];
             const params: AddToQueueParams = {
                 queue,
-                neighbor: { position: { x: 1, y: 1 }, direction: Directions.RIGHT },
+                neighbor: { position: { x: 1, y: 1 }, direction: Directions.Right },
                 newCost: 5,
                 path: { positions: [], cost: 0, turns: 0 },
                 newTurns: 1,
-                direction: Directions.RIGHT,
+                direction: Directions.Right,
             };
             service['addToQueue'](params);
             expect(queue.length).toBe(1);
@@ -272,58 +242,6 @@ describe('PlayerMovementService - Specific Function Tests', () => {
             const newCost = 5;
             const result = service['shouldAddToQueue'](costs, costKey, newCost);
             expect(result).toBeTrue();
-        });
-    });
-    describe('getBestPath', () => {
-        let allPaths: Path[];
-        let reachableTiles: Position[];
-
-        beforeEach(() => {
-            reachableTiles = [
-                { x: 1, y: 1 },
-                { x: 2, y: 2 },
-                { x: 3, y: 3 },
-            ];
-        });
-
-        it('should return the path with the lowest cost', () => {
-            allPaths = [
-                { positions: [{ x: 1, y: 1 }], cost: 5, turns: 1 },
-                { positions: [{ x: 2, y: 2 }], cost: 3, turns: 1 },
-                { positions: [{ x: 3, y: 3 }], cost: 7, turns: 1 },
-            ];
-
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result.path).toEqual(allPaths[0]);
-        });
-
-        it('should return the path with the fewest turns if cost and length are equal', () => {
-            allPaths = [
-                { positions: [{ x: 1, y: 1 }], cost: 5, turns: 2 },
-                { positions: [{ x: 2, y: 2 }], cost: 5, turns: 1 },
-                { positions: [{ x: 3, y: 3 }], cost: 5, turns: 3 },
-            ];
-
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result.path).toEqual(allPaths[0]);
-        });
-
-        it('should return the first path if cost, length, and turns are equal', () => {
-            allPaths = [
-                { positions: [{ x: 1, y: 1 }], cost: 5, turns: 1 },
-                { positions: [{ x: 2, y: 2 }], cost: 5, turns: 1 },
-                { positions: [{ x: 3, y: 3 }], cost: 5, turns: 1 },
-            ];
-
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result.path).toEqual(allPaths[0]);
-        });
-
-        it('should return only reachableTiles if allPaths is empty', () => {
-            allPaths = [];
-            const result = service['getBestPath'](allPaths, reachableTiles);
-            expect(result.path).toBeUndefined();
-            expect(result.reachableTiles).toEqual(reachableTiles);
         });
     });
 });

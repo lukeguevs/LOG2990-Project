@@ -8,6 +8,7 @@ import { ActiveGameEvents, TimerEvents } from '@common/gateway-events';
 import { GameDisconnect, Player, PlayerNextPosition, TimerEndPayload, TurnUpdate } from '@common/interfaces';
 import { Position } from '@common/types';
 import { BehaviorSubject, filter, Observable, Subscription, take } from 'rxjs';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Injectable({
     providedIn: 'root',
@@ -26,6 +27,7 @@ export class TurnService implements OnDestroy {
         private playerService: PlayerService,
         private alertService: AlertService,
         private timeService: TimeService,
+        private gameModeService: GameModeService,
     ) {}
 
     get isBlocking() {
@@ -68,6 +70,13 @@ export class TurnService implements OnDestroy {
             this._currentTimerSubscription.unsubscribe();
         }
         this.removeListeners();
+    }
+
+    isPartOfOwnTeam(player: Player): boolean {
+        if (this.gameModeService.isCtf()) {
+            return this.gameModeService.isPartOfOwnTeam(player.id);
+        }
+        return false;
     }
 
     getQuittingPlayerId(): Observable<string | undefined> {

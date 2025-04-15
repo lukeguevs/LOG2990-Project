@@ -7,6 +7,7 @@ import { GameModes, GameSizes, Players } from '@common/enums';
 import { HttpMessage } from '@common/http-message';
 import { Game } from '@common/types';
 import { Subject, takeUntil } from 'rxjs';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 
 @Component({
     selector: 'app-cards',
@@ -19,9 +20,9 @@ export class CardsComponent implements OnInit, OnDestroy {
     @Input() gameData!: Game;
     @Output() gameUpdated = new EventEmitter<void>();
 
-    gameModeImage: string;
     playersIcon: string = 'assets/players.png';
     cardBackGround: string = 'assets/creation_cards_back_ground.png';
+    private _gameModeImage: string;
     private _maxPlayers: number;
     private destroy$ = new Subject<void>();
 
@@ -29,17 +30,21 @@ export class CardsComponent implements OnInit, OnDestroy {
         private adminService: AdminService,
         private playerService: PlayerService,
         private alertService: AlertService,
+        private gameModeService: GameModeService,
     ) {}
 
     get maxPlayers(): number {
         return this._maxPlayers;
+    }
+    get gameModeImage(): string {
+        return this._gameModeImage;
     }
     set maxPlayers(value: number) {
         this._maxPlayers = value;
     }
 
     ngOnInit(): void {
-        this.gameModeImage = this.getGameModeImage(this.gameData.gameMode);
+        this._gameModeImage = this.getGameModeImage(this.gameData.gameMode);
         this.maxPlayers = this.getMaxPlayers(this.gameData.gridSize);
     }
     ngOnDestroy() {
@@ -51,7 +56,7 @@ export class CardsComponent implements OnInit, OnDestroy {
         switch (gameMode) {
             case GameModes.CTF:
                 return 'assets/ctf.png';
-            case GameModes.CLASSIC:
+            case GameModes.Classic:
                 return 'assets/classic.png';
             default:
                 return 'assets/classic.png';
@@ -60,14 +65,14 @@ export class CardsComponent implements OnInit, OnDestroy {
 
     getMaxPlayers(size: number): number {
         switch (size) {
-            case GameSizes.SMALL:
-                return Players.SMALL_MAP;
-            case GameSizes.MEDIUM:
-                return Players.MED_MAP;
-            case GameSizes.BIG:
-                return Players.BIG_MAP;
+            case GameSizes.Small:
+                return Players.SmallMap;
+            case GameSizes.Medium:
+                return Players.MediumMap;
+            case GameSizes.Big:
+                return Players.BigMap;
             default:
-                return Players.SMALL_MAP;
+                return Players.SmallMap;
         }
     }
     onCardClick(): void {
@@ -81,10 +86,11 @@ export class CardsComponent implements OnInit, OnDestroy {
                         this.gameUpdated.emit();
                     } else {
                         this.playerService.createGame(game._id);
+                        this.gameModeService.gameMode = game.gameMode as GameModes;
                     }
                 },
                 error: (err) => {
-                    if (err.status === HttpMessage.NOT_FOUND) {
+                    if (err.status === HttpMessage.NotFound) {
                         this.alertService.alert("Le jeu n'existe plus.");
                         this.gameUpdated.emit();
                     } else {

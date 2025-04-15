@@ -1,10 +1,12 @@
+import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
 import { CreateGameDto } from '@app/model/dto/create-game.dto';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
-import { ItemTypes } from '@common/enums';
-import { Injectable } from '@nestjs/common';
+import { GROUPED_ITEMS } from '@common/constants';
+import { GameModes, ItemCategory, ItemId, ItemTypes } from '@common/enums';
 import { BoardCell, Coords } from '@common/interfaces';
-import { PlayersStarters } from '@app/interfaces/start-game-interfaces';
+import { shuffleArray } from '@common/shared-utils';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class StartGameService {
@@ -12,6 +14,21 @@ export class StartGameService {
         private gameRoom: GameRoomService,
         private boardService: BoardService,
     ) {}
+
+    getTeams(roomId: string) {
+        const room = this.gameRoom.rooms.get(roomId);
+        if (room.map.gameMode === GameModes.CTF) {
+            const players = shuffleArray([...room.players]);
+
+            const midpoint = Math.ceil(players.length / 2);
+            const team1 = players.slice(0, midpoint);
+            const team2 = players.slice(midpoint);
+
+            return [team1, team2];
+        } else {
+            return undefined;
+        }
+    }
 
     async getGame(roomId: string) {
         const roomData = this.gameRoom.rooms.get(roomId);
@@ -22,30 +39,71 @@ export class StartGameService {
         const game = await this.getGame(roomId);
         const board = game.board;
         const roomPlayers = this.gameRoom.rooms.get(roomId).players;
-        const shuffledPlayers = this.shuffleArray(Array.from(roomPlayers));
+        const shuffledPlayers = shuffleArray(Array.from(roomPlayers));
+        this.placeRandomItems(board);
 
         const startingPoints: Coords[] = [];
         for (let rowIndex = 0; rowIndex < board.length; rowIndex++) {
             for (let colIndex = 0; colIndex < board[rowIndex].length; colIndex++) {
-                if (board[rowIndex][colIndex].item.name.includes(ItemTypes.STARTING_POINT)) {
+                if (board[rowIndex][colIndex].item.name.includes(ItemTypes.StartingPoint)) {
                     startingPoints.push({ row: rowIndex, col: colIndex });
                 }
             }
         }
 
-        const shuffledStartingPoints = this.shuffleArray(startingPoints);
+        const shuffledStartingPoints = shuffleArray(startingPoints);
 
         this.removeUnusedStartingPoints(board, { players: shuffledPlayers, startingPoints: shuffledStartingPoints }, roomId);
 
         return game;
     }
 
-    private shuffleArray<T>(array: T[]): T[] {
-        for (let i = array.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [array[i], array[j]] = [array[j], array[i]];
+    private getAvailableItemIds(board: BoardCell[][]): ItemId[] {
+        const allItemIds = Object.values(ItemId).filter((id) => /^item-[1-6]-/.test(id));
+
+        const placedItems: ItemId[] = [];
+        for (const row of board) {
+            for (const cell of row) {
+                if (cell.item.name !== '' && !cell.item.description.includes(ItemCategory.Random)) {
+                    placedItems.push(cell.item.name as ItemId);
+                }
+            }
         }
-        return array;
+
+        return allItemIds.filter((id) => !placedItems.includes(id));
+    }
+
+    private placeRandomItems(board: BoardCell[][]): void {
+        const availableItemIds = this.getAvailableItemIds(board);
+        const shuffledIds = shuffleArray(availableItemIds);
+        let itemIndex = 0;
+        if (shuffledIds.length !== 0) {
+            for (const row of board) {
+                for (const cell of row) {
+                    if (cell.item.description.includes(ItemCategory.Random)) {
+                        cell.item.name = shuffledIds[itemIndex];
+                        cell.item.description = this.getTooltipById(shuffledIds[itemIndex]);
+                        itemIndex++;
+
+                        if (itemIndex >= shuffledIds.length) return;
+                    }
+                }
+            }
+        }
+    }
+
+    private getTooltipById(itemId: ItemId): string {
+        for (const group of GROUPED_ITEMS) {
+            for (const section of group.sections) {
+                for (const row of section.items) {
+                    for (const item of row) {
+                        if (item.id === itemId) {
+                            return item.tooltip;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private removeUnusedStartingPoints(board: BoardCell[][], playerStarters: PlayersStarters, roomId: string): void {

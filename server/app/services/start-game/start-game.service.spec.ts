@@ -2,7 +2,8 @@ import { MOCK_ROOM_ID, MOCK_ROOMS } from '@app/constants/test-consts';
 import { BoardService } from '@app/services/board/board.service';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { GAME_DATA } from '@common/constants.spec';
-import { ItemTypes, TileTypes } from '@common/enums';
+import { GameModes, ItemCategory, ItemTypes, TileTypes } from '@common/enums';
+import * as sharedUtils from '@common/shared-utils';
 import { Test, TestingModule } from '@nestjs/testing';
 import { StartGameService } from './start-game.service';
 
@@ -20,6 +21,8 @@ describe('StartGameService', () => {
         boardService = {
             getGameById: jest.fn(),
         } as unknown as BoardService;
+
+        jest.spyOn(sharedUtils, 'shuffleArray').mockImplementation((arr) => arr);
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [StartGameService, { provide: GameRoomService, useValue: gameRoom }, { provide: BoardService, useValue: boardService }],
@@ -44,13 +47,97 @@ describe('StartGameService', () => {
         expect(result).toEqual(game);
     });
 
+    it('should split players into two teams when game mode is CTF', () => {
+        const MOCK_PLAYERS = [
+            { id: '1', name: 'Player1' },
+            { id: '2', name: 'Player2' },
+            { id: '3', name: 'Player3' },
+            { id: '4', name: 'Player4' },
+        ];
+
+        const mockRoom = {
+            players: MOCK_PLAYERS,
+            map: { gameMode: GameModes.CTF },
+        };
+
+        gameRoom.rooms.get = jest.fn().mockReturnValue(mockRoom);
+        const teams = service.getTeams(MOCK_ROOM_ID);
+
+        expect(teams).toHaveLength(2);
+        expect(teams[0]).toEqual([
+            { id: '1', name: 'Player1' },
+            { id: '2', name: 'Player2' },
+        ]);
+        expect(teams[1]).toEqual([
+            { id: '3', name: 'Player3' },
+            { id: '4', name: 'Player4' },
+        ]);
+    });
+
+    it('should return undefined if game mode is not CTF', () => {
+        const mockRoom = {
+            players: [],
+            map: { gameMode: GameModes.Classic },
+        };
+
+        gameRoom.rooms.get = jest.fn().mockReturnValue(mockRoom);
+
+        const teams = service.getTeams(MOCK_ROOM_ID);
+
+        expect(teams).toBeUndefined();
+    });
+
+    it('should place random items correctly based on Random category', async () => {
+        const game = { ...GAME_DATA };
+        game.board = [
+            [
+                {
+                    tile: TileTypes.Default,
+                    item: { name: 'item-7', description: ItemCategory.Random },
+                    position: { x: 0, y: 0 },
+                },
+                {
+                    tile: TileTypes.Default,
+                    item: { name: 'item-7', description: ItemCategory.Random },
+                    position: { x: 0, y: 0 },
+                },
+                {
+                    tile: TileTypes.Default,
+                    item: { name: 'item-1-Potion', description: 'Vous donne +2 Vies et -1 défense' },
+                    position: { x: 0, y: 0 },
+                },
+            ],
+        ];
+
+        const MOCK_PLAYERS = [
+            { id: '1', name: 'Player1' },
+            { id: '2', name: 'Player2' },
+        ];
+
+        boardService.getGameById = jest.fn().mockResolvedValue(game);
+        gameRoom.rooms.get = jest.fn().mockReturnValue({ players: MOCK_PLAYERS });
+
+        const availableItemIds = ['item-3-Bouclier', 'item-4-Poison'];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        jest.spyOn(service as any, 'getAvailableItemIds').mockReturnValue(availableItemIds);
+
+        await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
+
+        expect(game.board[0][0].item.name).toBe(availableItemIds[0]);
+
+        expect(game.board[0][1].item.name).toBe(availableItemIds[1]);
+
+        expect(game.board[0][2].item.name).toBe('item-1-Potion');
+        expect(game.board[0][2].item.description).toBe('Vous donne +2 Vies et -1 défense');
+    });
+
     it('should place players on starting points and remove unused ones', async () => {
         const game = { ...GAME_DATA };
         game.board = [
             [
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
-                { tile: TileTypes.DEFAULT, item: { name: ItemTypes.STARTING_POINT, description: 'hello' } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' }, position: { x: 0, y: 0 } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' }, position: { x: 0, y: 0 } },
+                { tile: TileTypes.Default, item: { name: ItemTypes.StartingPoint, description: 'hello' }, position: { x: 0, y: 0 } },
             ],
         ];
         boardService.getGameById = jest.fn().mockResolvedValue(game);
@@ -60,9 +147,6 @@ describe('StartGameService', () => {
             { id: '2', name: 'Player2' },
         ];
         gameRoom.rooms.get = jest.fn().mockReturnValue({ players: MOCK_PLAYERS });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        jest.spyOn(service as any, 'shuffleArray').mockImplementation((arr) => arr);
-
         await service.placePlayersOnStartingPoints(MOCK_ROOM_ID);
 
         expect(gameRoom.setStartingPoints).toHaveBeenCalledTimes(2);
@@ -79,31 +163,5 @@ describe('StartGameService', () => {
 
         expect(game.board[0][2].item.name).toBe('');
         expect(game.board[0][2].item.description).toBe('');
-    });
-    describe('shuffleArray', () => {
-        it('should shuffle the array and maintain all elements', () => {
-            // eslint-disable-next-line @typescript-eslint/no-magic-numbers
-            const originalArray = [1, 2, 3, 4, 5];
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const shuffledArray = (service as any).shuffleArray([...originalArray]);
-            expect(shuffledArray.length).toBe(originalArray.length);
-            originalArray.forEach((element) => {
-                expect(shuffledArray).toContain(element);
-            });
-        });
-
-        it('should return an empty array when given an empty array', () => {
-            const emptyArray: number[] = [];
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const result = (service as any).shuffleArray(emptyArray);
-            expect(result).toEqual([]);
-        });
-
-        it('should return the same array when given an array with one element', () => {
-            const singleElementArray = [1];
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const result = (service as any).shuffleArray(singleElementArray);
-            expect(result).toEqual(singleElementArray);
-        });
     });
 });

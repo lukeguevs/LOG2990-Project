@@ -74,7 +74,6 @@ body {
 body {
     margin: 0;
     font-family: Roboto, 'Helvetica Neue', sans-serif;
-    user-select: none;
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
@@ -116,7 +115,7 @@ input {
     cursor: pointer;
     background-color: #0056b3;
     border: 0.5vmin solid white;
-    color: #1010104D;
+    color: white;
 }
 
 .tool-container {
@@ -154,12 +153,12 @@ input {
 }
 
 .custom-tooltip {
-    background-color: #f5deb3 !important;
+    background-color: #272727 !important;
     color: #000000 !important;
     font-family: 'Courier New', Courier, monospace !important;
     font-size: 2vmin !important;
     padding: 1vmin 1vmin !important;
-    border: 0.5vmin solid #a0522d !important;
+    border: 0.5vmin solid #2121213a !important;
     border-radius: 1vmin !important;
     box-shadow: 0.5vmin  0.5vmin 2pt rgba(0, 0, 0, 0.2) !important;
     align-items: center !important;
@@ -182,6 +181,12 @@ input {
     text-align: center !important;
 }
 
+:root {
+    --chat-width: 40vmin;
+    --chat-height: 20vmin;
+    --placeholder-font-size: 1vmin;
+}
+
 
 .label {
     display: block;
@@ -195,7 +200,7 @@ input {
 
 .error-snackbar {
     background-color: #ff0000 !important;
-    color: #000000 !important;
+    color: #ffffff !important;
     font-family: 'Courier New', Courier, monospace !important;
     font-size: 2vmin !important;
     padding: 2vmin 2vmin !important;
@@ -204,27 +209,51 @@ input {
     box-shadow: 0.2vmin 0.2vmin 0.7vmin rgba(0, 0, 0, 0.2) !important;
     position: relative;
     white-space: pre-line;
-    max-width: none !important;
-    display: flex;
+    width: 55vmin;
+    height: 7vmin;
     justify-content: center;
     align-items: center;
     text-align: center;
 }
 
-.winner-snackbar {
-    background-color: #000000 !important;
-    color: #00ff00 !important;
-    font-family: 'Press Start 2P', sans-serif !important;
-    font-size: 25% !important;
-    border-radius: 5% !important;
-    padding: 5% 8% !important;
-    box-shadow: 0 0 15px #00ff00 !important;
-    text-align: center !important;
-    text-transform: uppercase !important;
-    border: 5% solid #00ff00 !important;
-    animation: winner-glow 1.5s infinite alternate ease-in-out;
-    transform: scale(4);
+.gameInfoPopup {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 2vmin 4vmin;
+    font-size: 4vmin;
+    border-radius: 1vmin;
+    text-align: center;
+    z-index: 1000;
+    opacity: 1;
+    animation: fadeOut 5s ease-in-out forwards;
+    font-family: 'Press Start 2P', sans-serif;
+    pointer-events: none;
 }
+
+
+
+::-webkit-scrollbar {
+    padding-left: 0.5vmin;
+    width: 1vmin ;
+}
+::-webkit-scrollbar-track {
+    background-color: #222 !important;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #ff8c00, #ff0004);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #ff4500, #ff0055);
+    transform: scale(1.1);
+}
+
 
 @keyframes winner-glow {
     0% {

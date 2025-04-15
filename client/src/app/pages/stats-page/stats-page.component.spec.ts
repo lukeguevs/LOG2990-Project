@@ -1,11 +1,9 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AvatarIconComponent } from '@app/components/avatar-icon/avatar-icon.component';
-import { CharacterStatsComponent } from '@app/components/character-stats/character-stats.component';
-import { PlayerNameSelectionComponent } from '@app/components/player-name-selection/player-name-selection.component';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { AVATARS, Avatar } from '@common/avatar';
+import { GameRoomEvents } from '@common/gateway-events';
 import { StatsPageComponent } from './stats-page.component';
 
 describe('StatsPageComponent', () => {
@@ -18,13 +16,16 @@ describe('StatsPageComponent', () => {
     beforeEach(async () => {
         mockPlayerService = jasmine.createSpyObj('PlayerService', ['updateAvatars'], {
             player: { name: '', avatar: '' },
+            roomId: 'test-room',
         });
-        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect']);
+
+        mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'off', 'disconnect', 'sendMessage']);
+
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
         mockRouter.navigate.and.returnValue(Promise.resolve(true));
 
         await TestBed.configureTestingModule({
-            imports: [StatsPageComponent, AvatarIconComponent, CharacterStatsComponent, PlayerNameSelectionComponent],
+            imports: [StatsPageComponent],
             providers: [
                 { provide: PlayerService, useValue: mockPlayerService },
                 { provide: SocketService, useValue: mockSocketService },
@@ -36,32 +37,66 @@ describe('StatsPageComponent', () => {
         component = fixture.componentInstance;
     });
 
+    afterEach(() => {
+        fixture.destroy();
+    });
+
     it('should create', () => {
         expect(component).toBeTruthy();
     });
 
     describe('ngOnInit', () => {
-        it('should setup room and update avatars when roomId is not empty and player name is empty', () => {
-            Object.defineProperty(mockPlayerService, 'roomId', { get: () => '1234' });
-            mockPlayerService.player.name = '';
-            // eslint-disable-next-line  @typescript-eslint/no-explicit-any
-            spyOn(component as any, 'setupRoomUpdateListener');
-            spyOn(component, 'isAvailable').and.returnValue(false);
-            component.ngOnInit();
-            expect(component['setupRoomUpdateListener']).toHaveBeenCalled();
-            expect(mockPlayerService.updateAvatars).toHaveBeenCalled();
-            expect(component.selectedAvatar).toBe(AVATARS[0]);
-            expect(mockPlayerService.player.avatar).toBe(AVATARS[0].name);
-        });
-
-        it('should navigate to home and disconnect when roomId is empty or player name is not empty', fakeAsync(() => {
-            Object.defineProperty(mockPlayerService, 'roomId', { get: () => '' });
-            mockPlayerService.player.name = 'Player';
+        it('should initialize room when valid conditions are met', fakeAsync(() => {
             component.ngOnInit();
             tick();
-            expect(mockRouter.navigate).toHaveBeenCalledWith(['/home']);
-            expect(mockSocketService.disconnect).toHaveBeenCalled();
+
+            expect(mockSocketService.on).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate, jasmine.any(Function));
+            expect(mockPlayerService.updateAvatars).toHaveBeenCalled();
         }));
+
+        describe('navigation cases', () => {
+            beforeEach(() => {
+                mockRouter.navigate.calls.reset();
+                mockSocketService.disconnect.calls.reset();
+                mockPlayerService.updateAvatars.calls.reset();
+            });
+
+            it('should navigate to home and disconnect when roomId is empty', fakeAsync(() => {
+                Object.defineProperty(mockPlayerService, 'roomId', { get: () => '' });
+                mockPlayerService.player.name = '';
+
+                component.ngOnInit();
+                tick();
+
+                expect(mockRouter.navigate).toHaveBeenCalledOnceWith(['/home']);
+                expect(mockSocketService.disconnect).toHaveBeenCalledTimes(1);
+                expect(mockPlayerService.updateAvatars).not.toHaveBeenCalled();
+            }));
+
+            it('should navigate to home and disconnect when player name exists', fakeAsync(() => {
+                Object.defineProperty(mockPlayerService, 'roomId', { get: () => 'test-room' });
+                mockPlayerService.player.name = 'existing-player';
+
+                component.ngOnInit();
+                tick();
+
+                expect(mockRouter.navigate).toHaveBeenCalledOnceWith(['/home']);
+                expect(mockSocketService.disconnect).toHaveBeenCalledTimes(1);
+                expect(mockPlayerService.updateAvatars).not.toHaveBeenCalled();
+            }));
+
+            it('should not navigate when both conditions are valid', fakeAsync(() => {
+                Object.defineProperty(mockPlayerService, 'roomId', { get: () => 'test-room' });
+                mockPlayerService.player.name = '';
+
+                component.ngOnInit();
+                tick();
+
+                expect(mockRouter.navigate).not.toHaveBeenCalled();
+                expect(mockSocketService.disconnect).not.toHaveBeenCalled();
+                expect(mockPlayerService.updateAvatars).toHaveBeenCalled();
+            }));
+        });
     });
 
     it('should update isValid on onIsValidChange', () => {
@@ -103,19 +138,95 @@ describe('StatsPageComponent', () => {
             const nonExistentAvatar: Avatar = { name: 'NonExistent', image: 'nonexistent.png', icon: '', animation: '', idle: '' };
             expect(component.isAvailable(nonExistentAvatar)).toBeFalse();
         });
+
+        it('should return true when avatar is the current player avatar regardless of availability', () => {
+            const testAvatar = AVATARS[0];
+            component['currentPlayerAvatar'] = testAvatar.name;
+
+            component.avatars[0].isAvailable = false;
+            expect(component.isAvailable(testAvatar)).toBeTrue();
+
+            component.avatars[0].isAvailable = true;
+            expect(component.isAvailable(testAvatar)).toBeTrue();
+        });
     });
 
     describe('setupRoomUpdateListener', () => {
-        it('should update avatars availability and select first available avatar', () => {
-            // eslint-disable-next-line  @typescript-eslint/no-explicit-any
+        it('should update avatars availability and make initial selection when first called', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(component as any, 'updateAvatarsAvailability');
-            // eslint-disable-next-line  @typescript-eslint/no-explicit-any
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'makeInitialSelection');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             spyOn(component as any, 'selectFirstAvailableAvatar');
+
             component['setupRoomUpdateListener']();
             const callback = mockSocketService.on.calls.mostRecent().args[1];
             callback({ selectedAvatars: ['Avatar1', 'Avatar2'] });
+
             expect(component['updateAvatarsAvailability']).toHaveBeenCalledWith(['Avatar1', 'Avatar2']);
+            expect(component['makeInitialSelection']).toHaveBeenCalled();
+            expect(component['selectFirstAvailableAvatar']).not.toHaveBeenCalled();
+        });
+
+        it('should update avatars availability and select first available avatar on subsequent calls', () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'updateAvatarsAvailability');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'makeInitialSelection');
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'selectFirstAvailableAvatar');
+
+            component['initialSelectionMade'] = true;
+
+            component['setupRoomUpdateListener']();
+            const callback = mockSocketService.on.calls.mostRecent().args[1];
+            callback({ selectedAvatars: ['Avatar1', 'Avatar2'] });
+
+            expect(component['updateAvatarsAvailability']).toHaveBeenCalledWith(['Avatar1', 'Avatar2']);
+            expect(component['makeInitialSelection']).not.toHaveBeenCalled();
             expect(component['selectFirstAvailableAvatar']).toHaveBeenCalled();
+        });
+    });
+
+    describe('makeInitialSelection', () => {
+        beforeEach(() => {
+            component.avatars = AVATARS.map((avatar) => ({ ...avatar, isAvailable: true }));
+        });
+
+        it('should select the first available avatar and update player service and socket', () => {
+            component.avatars[0].isAvailable = false;
+            const availableAvatar = component.avatars[1];
+
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            spyOn(component as any, 'makeInitialSelection').and.callThrough();
+
+            component['setupRoomUpdateListener']();
+            const callback = mockSocketService.on.calls.mostRecent().args[1];
+            callback({ selectedAvatars: [AVATARS[0].name] });
+
+            expect(component['makeInitialSelection']).toHaveBeenCalled();
+            expect(component.selectedAvatar).toEqual(availableAvatar);
+            expect(component['currentPlayerAvatar']).toEqual(availableAvatar.name);
+            expect(mockPlayerService.player.avatar).toEqual(availableAvatar.name);
+            expect(mockSocketService.sendMessage).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate, {
+                roomId: 'test-room',
+                nextAvatar: availableAvatar.name,
+            });
+        });
+
+        it('should select the first avatar if no avatars are available', () => {
+            component.avatars.forEach((avatar) => (avatar.isAvailable = false));
+
+            component['makeInitialSelection']();
+
+            expect(component.selectedAvatar).toEqual(AVATARS[0]);
+            expect(component['currentPlayerAvatar']).toEqual(AVATARS[0].name);
+            expect(mockPlayerService.player.avatar).toEqual(AVATARS[0].name);
+            expect(mockSocketService.sendMessage).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate, {
+                roomId: 'test-room',
+                nextAvatar: AVATARS[0].name,
+            });
         });
     });
 
@@ -126,22 +237,55 @@ describe('StatsPageComponent', () => {
             expect(component.avatars.find((a) => a.name === 'Phoenix')?.isAvailable).toBeFalse();
             expect(component.avatars.find((a) => a.name !== 'IceWolf' && a.name !== 'Phoenix')?.isAvailable).toBeTrue();
         });
+
+        it('should keep the current player avatar available even if in selectedAvatars', () => {
+            component['currentPlayerAvatar'] = 'IceWolf';
+
+            component['updateAvatarsAvailability'](['IceWolf', 'Phoenix']);
+
+            expect(component.avatars.find((a) => a.name === 'IceWolf')?.isAvailable).toBeTrue();
+            expect(component.avatars.find((a) => a.name === 'Phoenix')?.isAvailable).toBeFalse();
+
+            const otherAvatars = component.avatars.filter((a) => a.name !== 'IceWolf' && a.name !== 'Phoenix');
+            otherAvatars.forEach((avatar) => {
+                expect(avatar.isAvailable).toBeTrue();
+            });
+        });
     });
 
     describe('selectFirstAvailableAvatar', () => {
-        it('should select first available avatar and update player avatar', () => {
-            component.avatars[0].isAvailable = false;
-            component.avatars[1].isAvailable = true;
-            component['selectFirstAvailableAvatar']();
-            expect(component.selectedAvatar).toBe(component.avatars[1]);
-            expect(mockPlayerService.player.avatar).toBe(component.avatars[1].name);
+        beforeEach(() => {
+            component.selectedAvatar = AVATARS[1];
+            mockPlayerService.player.avatar = AVATARS[1].name;
         });
 
         it('should select first avatar if no avatars are available', () => {
             component.avatars.forEach((a) => (a.isAvailable = false));
+
+            spyOn(component, 'onAvatarSelected');
             component['selectFirstAvailableAvatar']();
-            expect(component.selectedAvatar).toBe(AVATARS[0]);
-            expect(mockPlayerService.player.avatar).toBe(AVATARS[0].name);
+
+            expect(component.onAvatarSelected).toHaveBeenCalledWith(AVATARS[0]);
+        });
+
+        it('should not call onAvatarSelected if fallback is same as current', () => {
+            component.avatars.forEach((a) => (a.isAvailable = false));
+
+            component.selectedAvatar = AVATARS[0];
+            mockPlayerService.player.avatar = AVATARS[0].name;
+
+            spyOn(component, 'onAvatarSelected');
+            component['selectFirstAvailableAvatar']();
+
+            expect(component.onAvatarSelected).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('ngOnDestroy', () => {
+        it('should clean up socket listeners', () => {
+            component.ngOnInit();
+            component.ngOnDestroy();
+            expect(mockSocketService.off).toHaveBeenCalledWith(GameRoomEvents.AvatarUpdate);
         });
     });
 });

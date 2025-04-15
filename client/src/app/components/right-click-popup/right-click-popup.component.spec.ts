@@ -1,21 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { PopUpData } from '@app/interfaces/popUp.interface';
+import { TILE_INFO } from '@app/constants/tile-info-const';
+import { DebugService } from '@app/services/debug-service/debug-service.service';
 import { AVATARS } from '@common/avatar';
-import { MOCK_PLAYERS } from '@common/constants.spec';
+import { MOCK_PLAYERS, MOCK_ROOM } from '@common/constants.spec';
+import { Subject } from 'rxjs';
 import { RightClickPopupComponent } from './right-click-popup.component';
+import { ItemId } from '@common/enums';
 
 describe('RightClickPopupComponent', () => {
     let component: RightClickPopupComponent;
     let fixture: ComponentFixture<RightClickPopupComponent>;
     let mockPlayer = { ...MOCK_PLAYERS[0] };
+    let debugService: jasmine.SpyObj<DebugService>;
+    let dialogRefSpy: jasmine.SpyObj<MatDialogRef<RightClickPopupComponent>>;
 
     beforeEach(async () => {
         mockPlayer = { ...MOCK_PLAYERS[0] };
+        debugService = jasmine.createSpyObj('DebugService', [], { isDebug: new Subject<boolean>() });
+        dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
+
         await TestBed.configureTestingModule({
             imports: [MatDialogModule],
             providers: [
                 { provide: MAT_DIALOG_DATA, useValue: mockPlayer },
-                { provide: MatDialogRef, useValue: {} },
+                { provide: MatDialogRef, useValue: dialogRefSpy },
+                { provide: DebugService, useValue: debugService },
             ],
         }).compileComponents();
 
@@ -28,26 +39,48 @@ describe('RightClickPopupComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should correctly set the displayText when data is a string', () => {
-        const mockString = 'Test String';
-        component.data = mockString;
+    it('should correctly set the displayText', () => {
+        const mockData = {
+            player: MOCK_PLAYERS[0],
+            item: MOCK_ROOM.map?.board[0][0].item,
+            tileInfo: TILE_INFO.TuileDeBase,
+        } as PopUpData;
+        component.data = mockData;
         component.ngOnInit();
+        expect(component.displayText).toBeDefined();
+    });
+
+    it('should correctly set the displayText if item is valid', () => {
+        const mockData = {
+            player: MOCK_PLAYERS[0],
+            item: { ...MOCK_ROOM.map?.board[0][0].item, description: ItemId.Item1 },
+            tileInfo: TILE_INFO.TuileDeBase,
+        } as PopUpData;
+        component.data = mockData;
+        component.ngOnInit();
+        expect(component.displayText).toBeDefined();
+    });
+
+    it('should correctly set the displayText if item is a starting point', () => {
+        const mockData = {
+            player: MOCK_PLAYERS[0],
+            item: { ...MOCK_ROOM.map?.board[0][0].item, name: ItemId.ItemStartingPoint },
+            tileInfo: TILE_INFO.TuileDeBase,
+        } as PopUpData;
+        component.data = mockData;
+        component.ngOnInit();
+
+        const mockString = `Joueur:\n ${mockData.player?.name}\n` + `${mockData.tileInfo}\n`;
 
         expect(component.displayText).toBe(mockString);
     });
 
     it('should close the dialog when onClose is called', () => {
-        const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).dialogRef = dialogRefSpy;
         component.onClose();
         expect(dialogRefSpy.close).toHaveBeenCalled();
     });
 
     it('should close the dialog when backdrop is clicked', () => {
-        const dialogRefSpy = jasmine.createSpyObj('MatDialogRef', ['close']);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (component as any).dialogRef = dialogRefSpy;
         component.onBackdropClick();
         expect(dialogRefSpy.close).toHaveBeenCalled();
     });
@@ -74,6 +107,20 @@ describe('RightClickPopupComponent', () => {
             };
 
             expect(component.getPlayerImage(wrongPlayer)).toBe(AVATARS[0].icon);
+        });
+    });
+
+    describe('DebugService subscription', () => {
+        it('should close the dialog when debugService emits true', () => {
+            const isDebugSubject = debugService.isDebug as unknown as Subject<boolean>;
+            isDebugSubject.next(true);
+            expect(dialogRefSpy.close).toHaveBeenCalled();
+        });
+
+        it('should not close the dialog when debugService emits false', () => {
+            const isDebugSubject = debugService.isDebug as unknown as Subject<boolean>;
+            isDebugSubject.next(false);
+            expect(dialogRefSpy.close).not.toHaveBeenCalled();
         });
     });
 });

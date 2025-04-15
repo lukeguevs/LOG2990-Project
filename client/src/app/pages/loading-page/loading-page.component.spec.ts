@@ -2,10 +2,12 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { Router } from '@angular/router';
 import { PlayerCardComponent } from '@app/components/player-card/player-card.component';
 import { AlertService } from '@app/services/alert/alert.service';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { SocketService } from '@app/services/socket/socket.service';
-import { MAX_PLAYERS_2, MAX_PLAYERS_4, MAX_PLAYERS_6 } from '@common/constants.spec';
-import { VirtualPlayerTypes } from '@common/enums';
+import { MAX_N_COLUMNS } from '@common/constants';
+import { MAX_PLAYERS_2, MAX_PLAYERS_4 } from '@common/constants.spec';
+import { GameModes, Players, VirtualPlayerTypes } from '@common/enums';
 import { GameRoomEvents } from '@common/gateway-events';
 import { LockResponse, Player, RoomData } from '@common/interfaces';
 import { LoadingPageComponent } from './loading-page.component';
@@ -17,6 +19,7 @@ describe('LoadingPageComponent', () => {
     let mockSocketService: jasmine.SpyObj<SocketService>;
     let mockAlertService: jasmine.SpyObj<AlertService>;
     let mockRouter: jasmine.SpyObj<Router>;
+    let mockGameModeService: jasmine.SpyObj<GameModeService>;
 
     beforeEach(async () => {
         mockPlayerService = jasmine.createSpyObj(
@@ -27,7 +30,7 @@ describe('LoadingPageComponent', () => {
                 roomId: '1234',
             },
         );
-
+        mockGameModeService = jasmine.createSpyObj('GameModeService', ['canStartGame']);
         mockSocketService = jasmine.createSpyObj('SocketService', ['on', 'disconnect', 'off']);
         mockAlertService = jasmine.createSpyObj('AlertService', ['alert']);
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -39,6 +42,7 @@ describe('LoadingPageComponent', () => {
                 { provide: SocketService, useValue: mockSocketService },
                 { provide: Router, useValue: mockRouter },
                 { provide: AlertService, useValue: mockAlertService },
+                { provide: GameModeService, useValue: mockGameModeService },
             ],
         }).compileComponents();
     });
@@ -53,13 +57,36 @@ describe('LoadingPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should return correct grid columns format', () => {
-        component.players = [{ id: '1' }, { id: '2' }] as Player[];
-        component.maxPlayers = MAX_PLAYERS_6;
-        expect(component.gridColumns).toBe('repeat(2, 1fr)');
+    describe('gridColumns', () => {
+        it('should return repeat(2, 1fr) for MediumMap with more than 2 players', () => {
+            component.maxPlayers = Players.MediumMap;
+            component.players = [{}, {}, {}] as Player[];
+            expect(component.gridColumns).toBe(`repeat(${MAX_N_COLUMNS - 1}, 1fr)`);
+        });
 
-        component.players = new Array(component.maxPlayers).fill({}) as Player[];
-        expect(component.gridColumns).toBe('repeat(3, 1fr)');
+        it('should return repeat(n, 1fr) when players <= MAX_N_COLUMNS', () => {
+            component.maxPlayers = Players.BigMap;
+            component.players = [{}, {}] as Player[];
+            expect(component.gridColumns).toBe('repeat(2, 1fr)');
+        });
+
+        it('should return repeat(MAX_N_COLUMNS, 1fr) when players > MAX_N_COLUMNS and not MediumMap', () => {
+            component.maxPlayers = Players.BigMap;
+            component.players = [{}, {}, {}, {}] as Player[];
+            expect(component.gridColumns).toBe(`repeat(${MAX_N_COLUMNS}, 1fr)`);
+        });
+
+        it('should handle empty players array', () => {
+            component.maxPlayers = Players.MediumMap;
+            component.players = [];
+            expect(component.gridColumns).toBe('repeat(0, 1fr)');
+        });
+
+        it('should handle exactly MAX_N_COLUMNS-1 players for MediumMap', () => {
+            component.maxPlayers = Players.MediumMap;
+            component.players = new Array(MAX_N_COLUMNS - 1).fill({}) as Player[];
+            expect(component.gridColumns).toBe(`repeat(${MAX_N_COLUMNS - 1}, 1fr)`);
+        });
     });
 
     it('should toggle lock state on calling onLock()', () => {
@@ -117,7 +144,10 @@ describe('LoadingPageComponent', () => {
                 { id: '1', name: 'Simon' },
                 { id: '2', name: 'Nicolas' },
             ] as Player[],
-            selectedAvatars: ['Archer', 'Cubic'],
+            selectedAvatars: new Map<string, string>([
+                ['player1', 'Archer'],
+                ['player2', 'Cubic'],
+            ]),
             isLocked: true,
         };
 
@@ -135,19 +165,57 @@ describe('LoadingPageComponent', () => {
         expect(component.isLocked).toBeTrue();
     });
 
-    it('should toggle virtual player type selection', () => {
-        expect(component.isVirtualPlayerTypeVisible).toBeFalsy();
-        component.addVirtualPlayer();
-        expect(component.isVirtualPlayerTypeVisible).toBeTruthy();
-        component.addVirtualPlayer();
-        expect(component.isVirtualPlayerTypeVisible).toBeFalsy();
-    });
+    describe('addVirtualPlayer', () => {
+        it('should toggle virtual player type selection', () => {
+            expect(component.isVirtualPlayerTypeVisible).toBeFalsy();
+            component.addVirtualPlayer();
+            expect(component.isVirtualPlayerTypeVisible).toBeTruthy();
+            component.addVirtualPlayer();
+            expect(component.isVirtualPlayerTypeVisible).toBeFalsy();
+        });
 
-    it('should add a virtual player when choosing type', () => {
-        component.players = [];
-        component.maxPlayers = MAX_PLAYERS_4;
-        component.onChooseVirtualPlayerType(VirtualPlayerTypes.AGRESSIVE as VirtualPlayerTypes);
-        expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.AGRESSIVE);
+        it('should add a virtual player when choosing type', () => {
+            component.players = [];
+            component.maxPlayers = MAX_PLAYERS_4;
+            component.onChooseVirtualPlayerType(VirtualPlayerTypes.Aggressive as VirtualPlayerTypes);
+            expect(mockPlayerService.addVirtualPlayer).toHaveBeenCalledWith(VirtualPlayerTypes.Aggressive);
+        });
+
+        it('should call stopPropagation when event is provided', () => {
+            const mockEvent = {
+                stopPropagation: jasmine.createSpy(),
+            } as unknown as MouseEvent;
+
+            component.addVirtualPlayer(mockEvent);
+
+            expect(mockEvent.stopPropagation).toHaveBeenCalled();
+        });
+
+        it('should not throw when no event is provided', () => {
+            expect(() => component.addVirtualPlayer()).not.toThrow();
+        });
+
+        it('should toggle visibility with event provided', () => {
+            const mockEvent = {
+                stopPropagation: jasmine.createSpy(),
+            } as unknown as MouseEvent;
+
+            component.isVirtualPlayerTypeVisible = false;
+            component.addVirtualPlayer(mockEvent);
+            expect(component.isVirtualPlayerTypeVisible).toBeTrue();
+
+            component.addVirtualPlayer(mockEvent);
+            expect(component.isVirtualPlayerTypeVisible).toBeFalse();
+        });
+
+        it('should toggle visibility without event provided', () => {
+            component.isVirtualPlayerTypeVisible = false;
+            component.addVirtualPlayer();
+            expect(component.isVirtualPlayerTypeVisible).toBeTrue();
+
+            component.addVirtualPlayer();
+            expect(component.isVirtualPlayerTypeVisible).toBeFalse();
+        });
     });
 
     it('should call playerService.quitGame() when leaveGame() is called', () => {
@@ -190,4 +258,143 @@ describe('LoadingPageComponent', () => {
         expect(component.loadingDots).toBe('');
         component.ngOnDestroy();
     }));
+    it('should call canStartGame from service', () => {
+        component.canStartGame();
+        expect(mockGameModeService.canStartGame).toHaveBeenCalled();
+    });
+    describe('getStartText', () => {
+        it('should return empty string when game is locked with enough players', () => {
+            component.isLocked = true;
+            component.players = [{}, {}] as Player[];
+            component.minPlayers = 2;
+            component.maxPlayers = 4;
+            mockGameModeService.gameMode = GameModes.Classic;
+
+            expect(component.getStartText()).toBe('');
+        });
+
+        it('should include locked message when game is not locked', () => {
+            component.isLocked = false;
+            expect(component.getStartText()).toContain('vérrouiller la partie');
+        });
+
+        it('should include min players message when players < minPlayers', () => {
+            component.players = [{}] as Player[];
+            component.minPlayers = 2;
+            expect(component.getStartText()).toContain('être un nombre pair de joueurs');
+        });
+
+        it('should include pair number message in team mode with odd players', () => {
+            component.players = [{}, {}, {}] as Player[];
+            component.maxPlayers = 4;
+            mockGameModeService.gameMode = GameModes.CTF;
+            expect(component.getStartText()).toContain('être un nombre pair de joueurs');
+        });
+
+        it('should combine multiple messages with commas', () => {
+            component.isLocked = false;
+            component.players = [{}] as Player[];
+            component.minPlayers = 2;
+            mockGameModeService.gameMode = GameModes.CTF;
+
+            const result = component.getStartText();
+            expect(result).toContain('vérrouiller la partie');
+            expect(result).toContain('être au moins deux joueurs');
+            expect(result).toContain('être un nombre pair de joueurs');
+            expect(result.match(/,/g)?.length).toBe(2);
+        });
+
+        it('should end with a period when there are messages', () => {
+            component.isLocked = false;
+            expect(component.getStartText().endsWith('.')).toBe(true);
+        });
+    });
+
+    describe('onDocumentClick', () => {
+        let mockElement: HTMLElement;
+        let mockAddPlayerButton: HTMLElement;
+        let mockTypePrompt: HTMLElement;
+
+        beforeEach(() => {
+            mockElement = document.createElement('div');
+            mockAddPlayerButton = document.createElement('div');
+            mockAddPlayerButton.classList.add('add-player');
+            mockTypePrompt = document.createElement('div');
+            mockTypePrompt.classList.add('type-prompt');
+        });
+
+        function createMockEvent(target: EventTarget): MouseEvent {
+            return {
+                target,
+                preventDefault: jasmine.createSpy(),
+                stopPropagation: jasmine.createSpy(),
+            } as unknown as MouseEvent;
+        }
+
+        it('should close dropdown when clicking outside', () => {
+            component.isVirtualPlayerTypeVisible = true;
+            const event = createMockEvent(mockElement);
+
+            component.onDocumentClick(event);
+
+            expect(component.isVirtualPlayerTypeVisible).toBeFalse();
+        });
+
+        it('should keep dropdown open when clicking add-player button', () => {
+            component.isVirtualPlayerTypeVisible = true;
+            const event = createMockEvent(mockAddPlayerButton);
+
+            component.onDocumentClick(event);
+
+            expect(component.isVirtualPlayerTypeVisible).toBeTrue();
+        });
+
+        it('should keep dropdown open when clicking inside type-prompt', () => {
+            component.isVirtualPlayerTypeVisible = true;
+            const event = createMockEvent(mockTypePrompt);
+
+            component.onDocumentClick(event);
+
+            expect(component.isVirtualPlayerTypeVisible).toBeTrue();
+        });
+
+        it('should handle null target gracefully', () => {
+            component.isVirtualPlayerTypeVisible = true;
+            const event = createMockEvent(null as unknown as EventTarget);
+
+            component.onDocumentClick(event);
+
+            expect(component.isVirtualPlayerTypeVisible).toBeFalse();
+        });
+
+        it('should handle non-HTML element target', () => {
+            component.isVirtualPlayerTypeVisible = true;
+            const textNode = document.createTextNode('text');
+            const event = createMockEvent(textNode);
+
+            component.onDocumentClick(event);
+
+            expect(component.isVirtualPlayerTypeVisible).toBeFalse();
+        });
+
+        it('should not change state if dropdown is already closed', () => {
+            component.isVirtualPlayerTypeVisible = false;
+            const event = createMockEvent(mockElement);
+
+            component.onDocumentClick(event);
+
+            expect(component.isVirtualPlayerTypeVisible).toBeFalse();
+        });
+
+        it('should find closest parent when clicking nested elements', () => {
+            component.isVirtualPlayerTypeVisible = true;
+            const nestedElement = document.createElement('span');
+            mockTypePrompt.appendChild(nestedElement);
+            const event = createMockEvent(nestedElement);
+
+            component.onDocumentClick(event);
+
+            expect(component.isVirtualPlayerTypeVisible).toBeTrue();
+        });
+    });
 });

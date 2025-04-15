@@ -1,15 +1,19 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, OnDestroy } from '@angular/core';
+import { inject, Injectable, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActiveClick } from '@app/interfaces/active-grid-interfaces';
+import { GameModeService } from '@app/services/game-mode/game-mode.service';
+import { ItemService } from '@app/services/item/item.service';
 import { PlayerMovementService } from '@app/services/player-mouvement/player-movement.service';
 import { SocketService } from '@app/services/socket/socket.service';
 import { TurnService } from '@app/services/turn/turn-service';
+import { GameModes } from '@common/enums';
 import { ActiveGameEvents, DebugEvents } from '@common/gateway-events';
-import { DebugResponse, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
+import { DebugResponse, GameData, Grid, Path, Player, PlayerNextPosition } from '@common/interfaces';
 import { Position } from '@common/types';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, take, takeUntil } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { Routes } from '@app/enums/routes-enums';
 
 @Injectable({
     providedIn: 'root',
@@ -19,21 +23,28 @@ export class ActiveGridService implements OnDestroy {
     private _destroy$ = new Subject<void>();
     private _gridSubject = new BehaviorSubject<Grid | undefined>(undefined);
     private _grid$ = this._gridSubject.asObservable();
+    private _hoveredPosition: Position | undefined;
     private _selectedPosition: Position | undefined;
     private _selectedPlayer: Player | undefined;
     private _isMoving: boolean;
     private isFirstMove = true;
     private _isDebug = false;
     private _canStillMove = new BehaviorSubject<boolean>(true);
-    private readonly apiUrl = environment.serverUrl + '/game/start';
+    private router = inject(Router);
+    private http = inject(HttpClient);
+    private readonly apiUrl = environment.serverUrl + Routes.StartGame;
 
     constructor(
-        private http: HttpClient,
         private socketService: SocketService,
         private playerMovementService: PlayerMovementService,
-        private router: Router,
         private turnService: TurnService,
+        private gameModeService: GameModeService,
+        private itemService: ItemService,
     ) {}
+
+    get roomId() {
+        return this._roomId;
+    }
 
     get isMoving() {
         return this._isMoving;
@@ -63,6 +74,10 @@ export class ActiveGridService implements OnDestroy {
         this._isDebug = isDebug;
     }
 
+    isCTF() {
+        return this.gameModeService.isCtf();
+    }
+
     ngOnDestroy() {
         this.removeListeners();
         this.reset();
@@ -78,7 +93,7 @@ export class ActiveGridService implements OnDestroy {
         const currentNavigation = this.router.getCurrentNavigation();
         if (currentNavigation) {
             const targetUrl = currentNavigation.finalUrl?.toString();
-            if (targetUrl && targetUrl.includes('/loading/')) {
+            if (targetUrl && targetUrl.includes(`${Routes.Loading}/`)) {
                 this.socketService.disconnect();
             }
         }
@@ -87,57 +102,61 @@ export class ActiveGridService implements OnDestroy {
 
     loadGrid(roomId: string): void {
         if (roomId === '') {
-            this.router.navigate(['/home']).then(() => this.turnService.alert('Vous avez quitter la partie'));
+            this.router.navigate([Routes.Home]).then(() => this.turnService.alert('Vous avez quitter la partie'));
             return;
         }
         this.playerMovementService.reachableTiles = [];
         this._roomId = roomId;
-        this.http.post<Grid>(this.apiUrl, { roomId }).subscribe({
-            next: (mapData) => {
-                this._gridSubject.next(mapData);
-                this.setUpMovementListeners();
-                this.setLogicListeners();
-            },
-            error: (error) => {
-                this.socketService.disconnect();
-                this.reset();
-                const errorMessage = error.error?.error || 'An unknown error occurred';
-                this.router.navigate(['/home']).then(() => this.turnService.alert(errorMessage));
-            },
-        });
+        this.http
+            .post<GameData>(this.apiUrl, { roomId })
+            .pipe(take(1))
+            .subscribe({
+                next: (gameData) => {
+                    this._gridSubject.next(gameData.map);
+                    if (gameData.teams) {
+                        this.gameModeService.setTeams(gameData.teams);
+                        this.gameModeService.gameMode = GameModes.CTF;
+                    } else this.gameModeService.gameMode = GameModes.Classic;
+                    this.setUpMovementListeners();
+                    this.setLogicListeners();
+                    this.itemService.setUpListeners(this.gridSubject.getValue() as Grid);
+                },
+                error: (error) => {
+                    this.socketService.disconnect();
+                    this.reset();
+                    const errorMessage = error.error?.error || 'An unknown error occurred';
+                    this.router.navigate([Routes.Home]).then(() => this.turnService.alert(errorMessage));
+                },
+            });
     }
 
     handleClick(activeClick: ActiveClick) {
         if (!activeClick.grid) return;
-        const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
 
-        if (activeClick.event.button === 0) {
-            if (this._selectedPlayer) {
-                const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
-                this.moveSelectedPlayer(path);
-            }
-        } else if (activeClick.event.button === 2) {
-            if (this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position)) {
-                const path = { positions: [activeClick.position], cost: 0, turns: 0 };
-                this.moveSelectedPlayer(path);
-                return;
+        const cell = activeClick.grid.board[activeClick.position.x][activeClick.position.y];
+        const isRightClick = activeClick.event.button === 2;
+
+        if (activeClick.event.button === 0 && this._selectedPlayer) {
+            const path = this.playerMovementService.getShortestPath(this._gridSubject, this._selectedPlayer, activeClick.position);
+            this.moveSelectedPlayer(path);
+        } else if (isRightClick) {
+            if (this.isTeleportable(activeClick)) {
+                this.moveSelectedPlayer({ positions: [activeClick.position], cost: 0, turns: 0 }, true);
             } else if (cell) {
-                if (cell.player) {
-                    return cell.player;
-                } else {
-                    return cell.tile;
-                }
+                return { player: cell.player, item: cell.item, tile: cell.tile };
             }
         }
         return;
     }
 
     handleHovered(position: Position) {
+        this._hoveredPosition = position;
         if (!this.selectedPlayer || this.isMoving) return;
         this.playerMovementService.highlightedPath = this.playerMovementService.getShortestPath(this.gridSubject, this.selectedPlayer, position);
     }
 
     handleUnhovered() {
+        this._hoveredPosition = undefined;
         if (!this.playerMovementService.highlightedPath || this.playerMovementService.highlightedPath.positions.length === 0) return;
 
         if (!this.isMoving) {
@@ -189,7 +208,25 @@ export class ActiveGridService implements OnDestroy {
         }
     }
 
-    moveSelectedPlayer(path: Path): void {
+    getPlayerPosition() {
+        const grid = this._gridSubject.getValue();
+        if (!grid) return { x: -1, y: -1 };
+
+        let playerPosition = { x: -1, y: -1 };
+        for (let row = 0; row < grid.board.length; row++) {
+            for (let col = 0; col < grid.board[row].length; col++) {
+                const cell = grid.board[row][col];
+                if (cell.player?.id === this.turnService.playerId) {
+                    playerPosition = { x: row, y: col };
+                    break;
+                }
+            }
+            if (playerPosition.x !== -1) break;
+        }
+        return playerPosition;
+    }
+
+    moveSelectedPlayer(path: Path, isRightClick?: boolean): void {
         if (!this._selectedPlayer || !this._selectedPosition) return;
 
         const grid = this._gridSubject.value;
@@ -203,7 +240,12 @@ export class ActiveGridService implements OnDestroy {
             grid,
             player: this._selectedPlayer,
             path,
+            isRightClick,
         });
+    }
+
+    private isTeleportable(activeClick: ActiveClick) {
+        return this._isDebug && this._selectedPlayer && this.playerMovementService.isValidMove(this._gridSubject, activeClick.position);
     }
 
     private selectPlayer(position: Position): void {
@@ -224,10 +266,12 @@ export class ActiveGridService implements OnDestroy {
     }
 
     private setLogicListeners() {
+        this.sendMapListener();
         this.turnService.blockPlaying.pipe(takeUntil(this._destroy$)).subscribe((isBlocking) => {
             if (!isBlocking && this.turnService.isMyTurn()) {
                 this.isFirstMove = true;
                 this.findAndSelectPlayer();
+                if (this._hoveredPosition) this.handleHovered(this._hoveredPosition);
             }
             if (isBlocking && !this.isMoving) this.deselectPlayer();
         });
@@ -271,26 +315,47 @@ export class ActiveGridService implements OnDestroy {
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerNextPosition, (data) => {
             this.playerMovementService.movePlayer(this._gridSubject, data.player, data.nextPosition).then(() => {
-                if (data.player.stats) {
-                    this._canStillMove.next(data.player.stats?.speed !== 0 || this.playerMovementService.reachableTiles.length !== 0);
+                if (data.player.stats && data.player.id === this.turnService.playerId) {
+                    this._canStillMove.next(
+                        data.player.stats?.speed !== 0 ||
+                            ((this.playerMovementService.reachableTiles?.length ?? 0) !== 0 &&
+                                this.playerMovementService.reachableTiles?.length === 1 &&
+                                this.playerMovementService.reachableTiles[0] !== this.getPlayerPosition()),
+                    );
                 }
+                this._canStillMove.next(this._canStillMove.value);
             });
         });
 
         this.socketService.on<PlayerNextPosition>(ActiveGameEvents.PlayerStoppedMoving, () => {
             this._isMoving = false;
+            this.deselectPlayer();
             if (this.turnService.isMyTurn()) {
                 this.findAndSelectPlayer();
+                if (this._hoveredPosition) this.handleHovered(this._hoveredPosition);
             }
         });
     }
 
     private removeListeners() {
         this.socketService.off(ActiveGameEvents.PlayerStartedMoving);
+        this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.PlayerNextPosition);
         this.socketService.off(ActiveGameEvents.PlayerStoppedMoving);
+        this.socketService.off(ActiveGameEvents.ItemUpdate);
         this.socketService.off(DebugEvents.ToggleDebug);
+        this.socketService.off(ActiveGameEvents.MapRequest);
+        this.socketService.off(ActiveGameEvents.PlayerDisconnect);
         this._destroy$.next();
         this._destroy$.complete();
+    }
+
+    private sendMapListener() {
+        this.socketService.on(ActiveGameEvents.MapRequest, () => {
+            const grid = this._gridSubject.value;
+            if (grid) {
+                this.gameModeService.sendMap(grid.board);
+            }
+        });
     }
 }
