@@ -200,7 +200,7 @@ input {
 
 .error-snackbar {
     background-color: #ff0000 !important;
-    color: #ffffff !important;
+    color: #000000 !important;
     font-family: 'Courier New', Courier, monospace !important;
     font-size: 2vmin !important;
     padding: 2vmin 2vmin !important;
@@ -209,8 +209,8 @@ input {
     box-shadow: 0.2vmin 0.2vmin 0.7vmin rgba(0, 0, 0, 0.2) !important;
     position: relative;
     white-space: pre-line;
-    width: 55vmin;
-    height: 7vmin;
+    max-width: none !important;
+    display: flex;
     justify-content: center;
     align-items: center;
     text-align: center;
