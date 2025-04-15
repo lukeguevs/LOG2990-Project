@@ -68,6 +68,9 @@ export class PlayerService implements OnDestroy {
     set roomId(roomId: string) {
         this._roomId = roomId;
     }
+    set avatar(avatar: string) {
+        this._avatar = avatar;
+    }
 
     updateInventory(newInventory: Item[]): void {
         this._inventory = newInventory;
