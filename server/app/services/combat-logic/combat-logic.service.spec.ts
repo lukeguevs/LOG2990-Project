@@ -30,13 +30,15 @@ describe('CombatService', () => {
     let defender: Player;
 
     const mockItemService = {
-        // eslint-disable-next-line @typescript-eslint/no-empty-function
-        applyAttributesBuffs: jest.fn().mockImplementation(() => {}),
+        applyAttributesBuffs: jest.fn(),
         applyPoison: jest.fn().mockReturnValue(false),
         applyDagger: jest.fn().mockReturnValue(false),
         applyDiceEffect: jest.fn().mockReturnValue(null),
         applyRevive: jest.fn().mockReturnValue(false),
     };
+    mockItemService.applyAttributesBuffs.mockImplementation((roomId, playerId, stats) => {
+        return stats;
+    });
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -82,7 +84,7 @@ describe('CombatService', () => {
     describe('handleStartCombat', () => {
         it('should return a message if no target is found', () => {
             const result = combatService.handleStartCombat('player1', ROOM_ID);
-            expect(result).toEqual({ message: 'No target found' });
+            expect(result).toEqual({ message: 'Erreur lors du debut de combat' });
         });
 
         it('should start combat if a target is found', () => {

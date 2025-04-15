@@ -19,7 +19,7 @@ export class CombatService {
         if (target && target.id !== playerId) {
             return this.startCombat(playerId, target.id, roomId);
         } else {
-            return { message: 'No target found' };
+            return { message: 'Erreur lors du debut de combat' };
         }
     }
 
@@ -56,8 +56,8 @@ export class CombatService {
         };
         this.isIce(attacker.id, roomId);
         this.isIce(defender.id, roomId);
-        this.itemService.applyAttributesBuffs(roomId, attacker.id);
-        this.itemService.applyAttributesBuffs(roomId, defender.id);
+        // this.itemService.applyAttributesBuffs(roomId, attacker.id);
+        // this.itemService.applyAttributesBuffs(roomId, defender.id);
         attacker.isReviveUsed = false;
         defender.isReviveUsed = false;
 
@@ -220,25 +220,30 @@ export class CombatService {
         const oneDamageCap = this.itemService.applyPoison(roomId, defender.id);
         const daggerEffect = this.itemService.applyDagger(roomId, attacker.id);
         let effectiveAttack = attacker.stats.attack > BASE_STAT ? BASE_STAT : attacker.stats.attack;
+        let effectiveDefense = Math.min(defender.stats.defense, BASE_STAT);
+        const attackerStats = this.itemService.applyAttributesBuffs(roomId, attacker.id, { attack: effectiveAttack, defense: 0, life: 0, speed: 0 });
+        const defenderStats = this.itemService.applyAttributesBuffs(roomId, defender.id, { attack: 0, defense: effectiveDefense, life: 0, speed: 0 });
         if (daggerEffect) {
-            effectiveAttack += 2;
+            attackerStats.attack += 2;
         }
         if (oneDamageCap) {
-            effectiveAttack = 1;
+            attackerStats.attack = 1;
         }
         const diceEffect = this.itemService.applyDiceEffect(roomId, attacker.id, combat.initialStats.attacker.attack);
-        const effectiveDefense = Math.min(defender.stats.defense, BASE_STAT);
+
         let diceAttackValue = this.rollDice(combat.initialStats.attacker.attack, isDebug, true);
         if (diceEffect && !isDebug) {
             diceAttackValue = diceEffect;
         }
         const diceDefenseValue = this.rollDice(combat.initialStats.defender.defense, isDebug, false);
-        const damage = diceDefenseValue + effectiveDefense - (diceAttackValue + effectiveAttack);
+        const damage = diceDefenseValue + defenderStats.defense - (diceAttackValue + attackerStats.attack);
         if (damage < 0) {
             attackResult = initialDefenderLife + damage;
         } else {
             attackResult = initialDefenderLife;
         }
+        effectiveAttack = attackerStats.attack;
+        effectiveDefense = defenderStats.defense;
         return {
             damage,
             attackResult,

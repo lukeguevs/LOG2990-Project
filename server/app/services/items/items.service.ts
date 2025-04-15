@@ -1,13 +1,14 @@
 import { DAGGER_LIFE_APPLY } from '@app/constants/test-consts';
 import { GameRoomService } from '@app/services/game-room/game-room.service';
 import { ItemId } from '@common/enums';
+import { Stats } from '@common/interfaces';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ItemService {
     constructor(private gameRoomService: GameRoomService) {}
 
-    applyAttributesBuffs(roomId: string, playerId: string) {
+    applyAttributesBuffs(roomId: string, playerId: string, stats: Stats) {
         const room = this.gameRoomService.rooms.get(roomId);
         const player = room.players.find((p) => p.id === playerId);
         if (!player.inventory) {
@@ -17,11 +18,12 @@ export class ItemService {
         const shield = player.inventory.find((i) => i.id === ItemId.Item3);
         if (potion) {
             player.stats.life += 2;
-            player.stats.defense -= 1;
+            stats.defense -= 1;
         } else if (shield) {
-            player.stats.defense += 2;
-            player.stats.attack -= 1;
+            stats.defense += 2;
+            stats.attack -= 1;
         }
+        return stats;
     }
 
     applyPoison(roomId: string, playerId: string) {
