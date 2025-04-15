@@ -9,6 +9,13 @@ import { CombatUpdate, Item, Player, Stats } from '@common/interfaces';
 import { Subject } from 'rxjs';
 import { MOCK_PLAYERS, POTION_ITEM, SHIELD_ITEM } from '@common/constants.spec';
 
+//  Les assertions non-null (!) sont utilisées intentionnellement dans ce fichier de test car :
+//  1. Nous avons un contrôle total sur l'environnement de test et les données mockées
+//  2. Toutes les propriétés requises sont explicitement initialisées dans beforeEach()
+//  3. Ajouter des vérifications de nullité ajouterait du bruit inutile aux cas de test
+//  4. Les cas limites avec valeurs undefined sont testés séparément
+//  5. Les assertions n'apparaissent que là où nous avons garanti des valeurs non-null via la configuration des tests
+
 describe('PlayerPanelComponent', () => {
     let component: PlayerPanelComponent;
     let fixture: ComponentFixture<PlayerPanelComponent>;
