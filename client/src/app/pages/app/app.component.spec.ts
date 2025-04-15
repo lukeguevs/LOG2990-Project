@@ -26,12 +26,11 @@ describe('AppComponent', () => {
         socketService = jasmine.createSpyObj('SocketService', ['connect', 'isConnected']);
         playerService = jasmine.createSpyObj('PlayerService', ['quitGame']);
 
-        audioSpy = jasmine.createSpyObj('HTMLAudioElement', ['load', 'play'], {
+        audioSpy = jasmine.createSpyObj('HTMLAudioElement', ['load'], {
             loop: false,
             volume: 1,
             muted: true,
-            // eslint-disable-next-line @typescript-eslint/no-empty-function
-            play: () => {},
+            play: jasmine.createSpy().and.returnValue(Promise.resolve()),
         });
         spyOn(window, 'Audio').and.returnValue(audioSpy);
 
@@ -114,15 +113,20 @@ describe('AppComponent', () => {
         component.toggleMute();
         expect(audioSpy.muted).toBeTrue();
     });
-    it('should mock isMuted getter using Object.defineProperty', () => {
+    it('should play audio when isMuted returns false', () => {
         component['themeAudio'] = audioSpy;
-        Object.defineProperty(component, 'isMuted', {
-            get: () => false,
-        });
+        component['audioInitialized'] = true;
+        spyOnProperty(component, 'isMuted', 'get').and.returnValue(false);
+
         component.toggleMute();
-        expect(component.isMuted).toBeTrue();
-        Object.defineProperty(component, 'isMuted', {
-            get: () => true,
-        });
+        expect(audioSpy.play).toHaveBeenCalled();
+    });
+    it('should mute audio when isMuted returns true', () => {
+        component['themeAudio'] = audioSpy;
+        component['audioInitialized'] = true;
+        spyOnProperty(component, 'isMuted', 'get').and.returnValue(true);
+
+        component.toggleMute();
+        expect(audioSpy.muted).toBeTrue();
     });
 });
