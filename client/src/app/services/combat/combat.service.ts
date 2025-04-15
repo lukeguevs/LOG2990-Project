@@ -142,20 +142,9 @@ export class CombatService implements OnDestroy {
                     const roomPlayers = this._gameRoomPlayers as Player[];
 
                     if (isPlayerInGame && roomPlayers.length >= 2) {
-                        if (this.playerService.player.id === combatWinner.id) {
-                            this.actionService.onCombatEnded.emit();
-                            this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
-                        } else {
-                            this.alertService.announceWinner(`Gagnant du combat est: ${combatWinner.name}`);
-                        }
-                        this._combatWinner.next(combatWinner.id);
+                        this.handleCombatWinnerDisconnect(combatWinner);
                     }
-                    this.turnService.unfreezeTurn(false);
-                    this._combatUpdateData = undefined;
-                    this._gameRoomPlayers = undefined;
-                    if (this.actionService.hasActionLeftSubject.getValue()) {
-                        this.actionService.hasActionLeftSubject.next(false);
-                    }
+                    this.endCombat();
                 })
                 .catch(() => {
                     return;
@@ -164,10 +153,7 @@ export class CombatService implements OnDestroy {
     }
 
     async combatEnded(data: CombatUpdate) {
-        this._combatInitiator = undefined;
-        this._attackedPlayer = undefined;
-        this._combatUpdateData = undefined;
-        this._isInCombat = false;
+        this.combatEndReset();
         const players = data.gameState?.players as Player[];
         const isPlayerInGame = players.some((player) => player.id === this.playerService.player.id);
         const winner = data.gameState?.players[0] as Player;
@@ -175,24 +161,10 @@ export class CombatService implements OnDestroy {
             this.actionService.onCombatEnded.emit();
             this.turnService.unfreezeTurn(false);
             if (isPlayerInGame) {
-                if ((winner.victories as number) <= 2) {
-                    if (this.playerService.player.id === winner.id) {
-                        this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
-                    } else {
-                        this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
-                    }
-                    await this.checkTurn(data);
-                    if (this.actionService.hasActionLeftSubject.getValue()) {
-                        this.actionService.hasActionLeftSubject.next(false);
-                    }
-                }
+                this.handleCombatWinner(winner, data);
             }
         } else if (data.message === CombatResults.EscapeSucceeded) {
-            this.actionService.onCombatEnded.emit();
-            this.turnService.unfreezeTurn(false);
-            if (this.actionService.hasActionLeftSubject.getValue()) {
-                this.actionService.hasActionLeftSubject.next(false);
-            }
+            this.escapeSucceedScenario();
         }
     }
 
@@ -216,20 +188,66 @@ export class CombatService implements OnDestroy {
         });
     }
 
-    init() {
+    ngOnDestroy(): void {
+        this.turnOffListeners();
+    }
+    private init() {
         this.setupCombatWinnerListener();
         this.onCombatStarted();
         this.onCombatUpdate();
         this.onPlayerDisconnect();
     }
 
-    turnOffListeners() {
+    private turnOffListeners() {
         this.socketService.off(ActiveGameEvents.CombatInitiated);
         this.socketService.off(ActiveGameEvents.CombatUpdate);
         this.socketService.off(ActiveGameEvents.PlayerDisconnect);
     }
 
-    ngOnDestroy(): void {
-        this.turnOffListeners();
+    private handleCombatWinnerDisconnect(combatWinner: Player) {
+        if (this.playerService.player.id === combatWinner.id) {
+            this.actionService.onCombatEnded.emit();
+            this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
+        } else {
+            this.alertService.announceWinner(`Gagnant du combat est: ${combatWinner.name}`);
+        }
+        this._combatWinner.next(combatWinner.id);
+    }
+
+    private endCombat() {
+        this.turnService.unfreezeTurn(false);
+        this._combatUpdateData = undefined;
+        this._gameRoomPlayers = undefined;
+        if (this.actionService.hasActionLeftSubject.getValue()) {
+            this.actionService.hasActionLeftSubject.next(false);
+        }
+    }
+
+    private async handleCombatWinner(winner: Player, data: CombatUpdate) {
+        if ((winner.victories as number) <= 2) {
+            if (this.playerService.player.id === winner.id) {
+                this.alertService.announceWinner('VOUS AVEZ GAGNE LE COMBAT');
+            } else {
+                this.alertService.announceWinner(`Gagnant du combat est: ${winner.name}`);
+            }
+            await this.checkTurn(data);
+            if (this.actionService.hasActionLeftSubject.getValue()) {
+                this.actionService.hasActionLeftSubject.next(false);
+            }
+        }
+    }
+    private combatEndReset() {
+        this._combatInitiator = undefined;
+        this._attackedPlayer = undefined;
+        this._combatUpdateData = undefined;
+        this._isInCombat = false;
+    }
+
+    private escapeSucceedScenario() {
+        this.actionService.onCombatEnded.emit();
+        this.turnService.unfreezeTurn(false);
+        if (this.actionService.hasActionLeftSubject.getValue()) {
+            this.actionService.hasActionLeftSubject.next(false);
+        }
     }
 }
