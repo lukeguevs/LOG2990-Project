@@ -14,8 +14,9 @@ describe('PlayerNameSelectionComponent', () => {
 
     beforeEach(async () => {
         playerServiceMock = jasmine.createSpyObj('PlayerService', ['validateRoomId', 'selectAvatar'], {
-            player: { name: '' },
+            player: { name: '', avatar: ''},
             roomId: '1234',
+
         });
         routerMock = jasmine.createSpyObj('Router', ['navigate']);
 
@@ -88,12 +89,18 @@ describe('PlayerNameSelectionComponent', () => {
         spyOn(component, 'validateUsername').and.returnValue(false);
         const event = new KeyboardEvent('keydown', { key: 'Enter' });
 
-        spyOn(event, 'preventDefault'); // Espionner preventDefault
+        spyOn(event, 'preventDefault');
 
         component.preventEnter(event);
 
         expect(event.preventDefault).toHaveBeenCalled();
     });
+
+    it('should change player avatar if name is Knuckles', () => {
+        component.username = 'Knuckles';
+        component.validateButtonClick();
+        expect(playerServiceMock.player.avatar).toEqual('Knuckles');
+    })
 
     it('should allow Enter key submission when validateUsername is true', () => {
         spyOn(component, 'validateUsername').and.returnValue(true);
