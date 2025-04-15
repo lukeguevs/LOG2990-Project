@@ -91,4 +91,13 @@ export const AVATARS: Avatar[] = [
         image: 'assets/avatar_png/yang.png',
         idle: 'assets/avatar_idle/yang.gif',
     },
+
+    {
+        name: 'Knuckles',
+        icon: 'assets/avatar_png/knuckles.png',
+        image: 'assets/avatar_png/knuckles.png',
+        idle: 'assets/avatar_png/knuckles.png',
+        animation: 'assets/avatar_png/knuckles.png'
+    }
+
 ];

@@ -21,12 +21,14 @@
 
     <div class="avatars-container">
         @for (avatar of avatars; track avatar.name) {
+            @if(avatar.name !== 'Knuckles') {
             <app-avatar-icon
                 [avatar]="avatar"
                 [isSelected]="selectedAvatar.name === avatar.name"
                 [isAvailable]="avatar.isAvailable"
                 (selected)="onAvatarSelected(avatar)"
             ></app-avatar-icon>
+            }
         }
     </div>
 
