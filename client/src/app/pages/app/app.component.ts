@@ -55,7 +55,7 @@ export class AppComponent implements OnInit {
         if (this.audioInitialized) return;
 
         this.audioInitialized = true;
-        this.themeAudio = new Audio('/assets/audio/main-theme.mp3');
+        this.themeAudio = new Audio('./assets/audio/main-theme.mp3');
         this.themeAudio.loop = true;
         this.themeAudio.muted = true;
         this.themeAudio.load();
