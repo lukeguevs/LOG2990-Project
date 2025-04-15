@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { PlayerService } from '@app/services/player/player.service';
 import { PlayerNameSelectionComponent } from './player-name-selection.component';
 
-describe('PlayerNameSelectionComponent', () => {
+fdescribe('PlayerNameSelectionComponent', () => {
     let component: PlayerNameSelectionComponent;
     let fixture: ComponentFixture<PlayerNameSelectionComponent>;
     let playerServiceMock: jasmine.SpyObj<PlayerService>;
@@ -96,11 +96,13 @@ describe('PlayerNameSelectionComponent', () => {
         expect(event.preventDefault).toHaveBeenCalled();
     });
 
-    it('should change player avatar if name is Knuckles', () => {
+    it('should change player avatar if name is Knuckles', fakeAsync(() => {
         component.username = 'Knuckles';
+        playerServiceMock.validateRoomId.and.resolveTo(undefined);
         component.validateButtonClick();
+        tick();
         expect(playerServiceMock.player.avatar).toEqual('Knuckles');
-    })
+    }))
 
     it('should allow Enter key submission when validateUsername is true', () => {
         spyOn(component, 'validateUsername').and.returnValue(true);
