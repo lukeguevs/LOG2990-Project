@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { HeaderComponent } from '@app/components/header/header.component';
 import { SocketService } from '@app/services/socket/socket.service';
 import { filter } from 'rxjs/operators';
+import { Routes } from '@app/enums/routes-enums';
 
 @Component({
     selector: 'app-root',
@@ -13,7 +14,7 @@ import { filter } from 'rxjs/operators';
 })
 export class AppComponent implements OnInit {
     showHeader = true;
-    private excludedRoutes = ['/home', '/game'];
+    private excludedRoutes: string[] = [Routes.Home, Routes.Game];
     constructor(
         private router: Router,
         private socketService: SocketService,
