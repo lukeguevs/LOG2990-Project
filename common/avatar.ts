@@ -94,7 +94,7 @@ export const AVATARS: Avatar[] = [
 
     {
         name: 'Knuckles',
-        icon: 'assets/avatar_png/knuckles.png',
+        icon: 'assets/avatar_icon/knuckles_icon.png',
         image: 'assets/avatar_png/knuckles.png',
         idle: 'assets/avatar_png/knuckles.png',
         animation: 'assets/avatar_png/knuckles.png'
